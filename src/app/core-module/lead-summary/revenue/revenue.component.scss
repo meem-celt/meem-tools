@@ -1,0 +1,129 @@
+.summary {
+    padding: 0 12px;
+
+    &:first-of-type {
+        padding-left: 0;
+    }
+
+    .summary-card {
+        padding: 12px 16px;
+    }
+    &.revenue-summary {
+        // max-width: 50%;
+        width: 100%;
+        color: white;
+
+        .summary-card {
+            width: 100%;
+            min-height: 272px;
+            border-radius: 6px;
+            background-color: #2e3146;
+            padding: 16px;
+        }
+
+        .graph_details {
+            display: flex;
+            // flex-direction: column;
+            height: 100%;
+            position: relative;
+
+            h5 {
+                font-size: 11px;
+                font-weight: normal;
+                font-stretch: normal;
+                font-style: normal;
+                line-height: normal;
+                letter-spacing: 0.67px;
+                color: rgba(255, 255, 255, 0.5);
+                margin-bottom: 4px;
+                text-transform: uppercase;
+                margin-top: 14px;
+            }
+
+            .overoll_revenue_graph {
+                width: calc(100% - 136px);
+                float: left;
+                height: 100%;
+                position: relative;
+                padding-left: 16px;
+
+                h5 {
+                    margin-bottom: 20px;
+                }
+
+                .ct-chart {
+                    display: flex;
+                    // overflow-x: scroll;
+                    width: 100%;
+                }
+
+                .ct-grid {
+                    stroke: rgba(65, 69, 92, 0.5);
+                    stroke-dasharray: none;
+                }
+
+                .ct-grid.ct-vertical {
+                    stroke: rgba(65, 69, 92, 0.5);
+                }
+
+                .ct-label {
+                    fill: #d7d9df;
+                    color: #d7d9df;
+                    font-size: 10px;
+                    font-weight: normal;
+                    font-stretch: normal;
+                    font-style: normal;
+                    line-height: normal;
+                    letter-spacing: normal;
+                    text-align: right;
+                    color: #d7d9df;
+                }
+
+                .ct-series-a .ct-bar,
+                .ct-series-a .ct-line,
+                .ct-series-a .ct-point,
+                .ct-series-a .ct-slice-donut {
+                    stroke: #37defc;
+                    opacity: 0.1;
+
+                    &:hover {
+                        opacity: 1;
+                    }
+                }
+
+                .ct-bar {
+                    fill: none;
+                    stroke-width: 7%;
+                }
+            }
+
+            .ct-series-b .ct-bar,
+            .ct-series-b .ct-line,
+            .ct-series-b .ct-point,
+            .ct-series-b .ct-slice-donut {
+
+                // opacity: 0.1;
+                &:hover {
+                    opacity: 1;
+                }
+
+                stroke: #41455c;
+            }
+
+            .ct-series-c .ct-bar,
+            .ct-series-c .ct-line,
+            .ct-series-c .ct-point,
+            .ct-series-c .ct-slice-donut {
+                stroke: #19d27e;
+            }
+        }
+
+        .targeted_by {
+            max-width: 136px;
+            float: left;
+            width: 100%;
+            border-right: solid 1px #292b3e;
+        }
+
+    }
+}

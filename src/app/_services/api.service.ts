@@ -1,0 +1,51 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { URLSearchParams } from '@angular/http'
+import { AppConfig } from '../app.config';
+
+import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
+import { Info } from '../core-module/lead-summary/info/info';
+import { LoginModel } from '../login/login';
+import { Notch } from '../top-header/notch/notch';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+
+  constructor(private http: HttpClient, private config: AppConfig) { }
+
+    private headers = new HttpHeaders({
+        'Content-Type' : 'application/json; charset=utf-8',
+        Accept : 'application/json, text/plain'
+    });
+
+    postLogin(data): Observable<LoginModel> {
+      return this.http.post<LoginModel>(this.config.login, data, {headers: this.headers});
+    }
+
+    getLead(offset, filters, limit) {
+      let params = new URLSearchParams();
+      for (let key in filters) {
+        params.set(key, filters[key]);
+      }
+      const url = this.config.leadSummary + '?length=' + limit + '&start=' + offset + '&' + params.toString();
+      return this.http.get(url, {headers: this.headers});
+    }
+
+    getTodaySection(): Observable<TodaySummary> {
+      return this.http.get<TodaySummary>(this.config.todaySection, {headers: this.headers});
+    }
+
+    getSummaryInfo(): Observable<Info> {
+      return this.http.get<Info>(this.config.summaryInfo, {headers: this.headers});
+    }
+
+    getTableConfig() {
+      return this.http.get(this.config.leadSummaryTableConfig, {headers: this.headers});
+    }
+    getNotchData(): Observable<Notch> {
+      return this.http.get<Notch>(this.config.notchData, {headers: this.headers});
+    }
+}

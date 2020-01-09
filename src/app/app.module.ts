@@ -1,0 +1,56 @@
+// Angular library import
+import { BrowserModule } from '@angular/platform-browser';
+import { NgModule } from '@angular/core';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { ReactiveFormsModule } from '@angular/forms';
+
+// Services and helper
+import { ApiService } from './_services/api.service';
+import { DataShareService } from './_services/dataShare.service';
+import { AppConfig } from './app.config';
+import { JwtInterceptor } from './_helper/jwt.interceptor';
+import { ErrorInterceptor } from './_helper/error.interceptor';
+
+// Component for root app
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { HeaderComponent } from './header/header.component';
+import { TopHeaderComponent } from './top-header/top-header.component';
+import { NotchComponent } from './top-header/notch/notch.component';
+import { LoginComponent } from './login/login.component';
+
+// chartist for angular
+import { ChartistModule } from 'ng-chartist';
+
+// Shared Modules link - (Datatable)
+import { SharedModuleModule } from './shared-module/shared-module.module';
+
+
+@NgModule({
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    TopHeaderComponent,
+    NotchComponent,
+    LoginComponent,
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    HttpClientModule,
+    ReactiveFormsModule,
+    ChartistModule,
+    SharedModuleModule
+  ],
+  providers: [
+    ApiService,
+    DataShareService,
+    AppConfig,
+    { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+  ],
+  bootstrap: [
+    AppComponent
+  ]
+})
+export class AppModule { }

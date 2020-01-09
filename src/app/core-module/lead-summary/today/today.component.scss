@@ -1,0 +1,65 @@
+.summary {
+    padding: 0 12px;
+
+    &:first-of-type {
+        padding-left: 0;
+    }
+
+    .summary-card {
+        padding: 12px 16px;
+    }
+
+    &.today-summary {
+        // max-width: 15%;
+        width: 100%;
+        padding-right: 0;
+
+        .summary-card {
+            height: 272px;
+            border-radius: 6px;
+            background-color: #303349;
+        }
+
+        ul {
+            padding-left: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: self-end;
+            margin-bottom: 0;
+            height: calc(100% - 30px);
+
+            li {
+                p {
+                    // font-size: 12px;
+                    font-size: 11px;
+                    font-weight: normal;
+                    font-stretch: normal;
+                    font-style: normal;
+                    line-height: 3.17;
+                    letter-spacing: normal;
+                    color: rgba(255, 255, 255, 0.5);
+                    margin-bottom: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+
+                    span {
+                        display: inline-block;
+                        font-size: 14px;
+                        font-weight: normal;
+                        font-stretch: normal;
+                        font-style: normal;
+                        line-height: 2.71;
+                        letter-spacing: normal;
+                        color: #ffffff;
+                        margin-right: 8px;
+
+                    }
+                }
+            }
+
+        }
+    }
+}

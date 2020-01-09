@@ -1,0 +1,33 @@
+$blue_color:#228cff;
+ul {
+    display: flex;
+    list-style-type: none;
+    li {
+        padding: 0.75rem;
+        // margin: 10px 0px;
+          &:not(.disabled) {
+            &.active {
+              a {
+                padding: 2px;
+                border-bottom: thick;
+                border-color:$blue_color;
+              }
+            }
+            &:hover {
+              a {
+                color: white;
+                padding: 8px;
+                border-radius: 2px;
+                background-color: $blue_color;
+                font-weight: bold;
+              }
+            }
+        }
+        &.disabled {
+          pointer-events: none;
+          a {
+            color: grey;
+          }
+        }
+    }
+}

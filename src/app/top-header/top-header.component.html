@@ -1,0 +1,32 @@
+<section class="quick-header" [ngClass]="sticky?'sticky':''">
+    <div class="container-fluid p-0">
+        <div class="top-quick-details">
+            <div class="today-date">
+                <p id="date" class="date">{{ dateString }}</p>
+                <span class="day">Today</span>
+            </div>
+            <app-notch></app-notch>
+            <div class="top-quick-links">
+                <ul>
+                    <li><a href="Javascript:;" class="btn --live_now">Live view</a></li>
+                    <li>
+                        <a href="Javascript:;" class="btn round-btn-with-icon --chat-btn" data-toggle="tooltip"
+                            data-placement="bottom" title="Comments">
+                            <span class="badge-round"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="Javascript:;" class="btn round-btn-with-icon --history-btn" data-toggle="tooltip"
+                            data-placement="bottom" title="Change History">
+                        </a>
+                    </li>
+                    <li>
+                        <a href="Javascript:;" data-toggle="tooltip" data-placement="bottom" title="Create Lead"
+                            class="btn  round-btn-with-icon --add-btn" (click)="toggle()">
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>

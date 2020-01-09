@@ -1,0 +1,116 @@
+<div class="datatable">
+    <div class="tab-header">
+        <ul class="nav nav-tabs theme-tabs" id="myTab" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link" [ngClass]="active == '' ? 'active': ''" id="all-tab" data-toggle="tab" href="#" role="tab" aria-controls="all"
+                    aria-selected="true" (click)="loadTab('')">all</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" [ngClass]="active == 'Created' ? 'active': ''" id="created-tab" data-toggle="tab" href="#" role="tab"
+                    aria-controls="created" aria-selected="false" (click)="loadTab('Created')">created</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" [ngClass]="active == 'Approved' ? 'active': ''" id="approved-tab" data-toggle="tab" href="#" role="tab"
+                    aria-controls="approved" aria-selected="false" (click)="loadTab('Approved')">approved</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" [ngClass]="active == 'Live' ? 'active': ''" id="live-tab" data-toggle="tab" href="#" role="tab" aria-controls="live"
+                    aria-selected="false" (click)="loadTab('Live')">live</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" [ngClass]="active == 'Groups' ? 'active': ''" id="groups-tab" data-toggle="tab" href="#" role="tab" aria-controls="groups"
+                    aria-selected="false" (click)="loadTab('Groups')">groups</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" [ngClass]="active == 'Archived' ? 'active': ''" id="archived-tab" data-toggle="tab" href="#" role="tab"
+                    aria-controls="archived" aria-selected="false" (click)="loadTab('Archived')">archived</a>
+            </li>
+        </ul>
+        <div class="sort-options">
+            <ul class="sort-option">
+                <li><a href="Javascript:;"> <span class="icon-filter"></span></a></li>
+                <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
+                <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li>
+                <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search" [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></li>
+                <li><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search" (keyup)="searchFilter($event)"></li>
+            </ul>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <ngx-datatable #table
+                class="bootstrap"
+                [count]="count"
+                [rows]="rows"
+                [columnMode]="ColumnMode.force"
+                [headerHeight]="40"
+                [footerHeight]="60"
+                rowHeight="auto"
+                [selected]="selected"
+                [selectionType]="SelectionType.checkbox"
+                [selectAllRowsOnPage]="false"
+                [limit]="limit"
+                [sortType]="'multi'"
+                (select)="onSelect($event)" >
+            <ngx-datatable-column
+
+                *ngFor="let column of columns"
+                name="{{column.name}}"
+                prop="{{column.dataKey}}"
+                [sortable]="column.isSortable"
+                [headerCheckboxable]="column.isCheckBox"
+                [checkboxable]="column.isCheckBox"
+                [maxWidth]="column.width == 0 ? '' : column.width">
+
+                <!-- start of header cell call back -->
+                <ng-template ngx-datatable-header-template>
+                    <app-header-cell [headerColumn]="column" [isExpandable]="column.isExpandable" (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"></app-header-cell>
+                </ng-template>
+                <!-- end of header cell call back -->
+
+
+                <!-- Start of row cell call back -->
+                <ng-template
+                    let-row="row"
+                    let-value="value"
+                    let-isSelected="isSelected"
+                    let-onCheckboxChangeFn="onCheckboxChangeFn"
+                    ngx-datatable-cell-template>
+
+                    <app-cell [cellValue]='value' [cellColumn]='column.dataKey' [expandable]="column.isExpandable"></app-cell>
+                </ng-template>
+                <!-- end of row cell call back -->
+
+                
+            </ngx-datatable-column>
+
+            <!-- datatable pagination -->
+            <ngx-datatable-footer>
+                    <ng-template ngx-datatable-footer-template
+                        let-rowCount="rowCount"
+                        let-pageSize="pageSize"
+                        let-selectedCount="selectedCount"
+                        let-curPage="curPage"
+                        let-offset="offset"
+                       >
+                        <div class="datatable-footer-inner selected-count">
+                            <div class="page-count" *ngIf="count">
+                                <span> showing {{ ((page * limit) - limit) + 1 }} to {{ rowCount * page }} of enteries </span> {{ count }} total  &nbsp;&nbsp; {{ selected.length }} selected
+                            </div>
+                            <app-pager
+                                [page]="curPage"
+                                [size]="pageSize"
+                                [count]="count"
+                                [hidden]="!((count / limit) > 1)"
+                                (change)="LoadInfo($event)">
+                            </app-pager>
+                        </div>
+
+                    </ng-template>
+                </ngx-datatable-footer>
+            </ngx-datatable>
+
+
+        </div>
+    </div>
+</div>

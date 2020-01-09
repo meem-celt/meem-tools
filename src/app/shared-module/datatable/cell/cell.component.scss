@@ -1,0 +1,20 @@
+.end-action-buttons {
+    display: none;
+}
+
+::ng-deep datatable-body-row:hover .end-date {
+    display: none;
+}
+
+::ng-deep datatable-body-row:hover .end-action-buttons {
+    display: block;
+}
+
+.end-action-buttons a {
+    margin: 5px;
+    text-decoration: none;
+}
+
+.type-icon, .icon, .end-action-buttons  {
+    font-size: 16px;
+}

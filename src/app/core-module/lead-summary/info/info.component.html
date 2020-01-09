@@ -1,0 +1,68 @@
+<div class="summary summary-list" *ngIf="data">
+    <div class="summary-card">
+        <div class="summary-lead-title">
+            <span class="icon icon-campaigns"></span>
+            <p>
+                Campaigns
+            </p>
+        </div>
+        <div class="lead-status">
+            <div class="status-grid danger">
+                <p id="at_risk"> {{ data.campaign_summary.at_risk }}</p>
+                <span>At Risk</span>
+            </div>
+            <div class="status-grid">
+                <p id="ending_today">{{ data.campaign_summary.ending_today }}</p>
+                <span>Ending Today</span>
+            </div>
+            <div class="status-grid">
+                <p id="campaign_live"> {{ data.campaign_summary.live }} </p>
+                <span class="live">Live <i class="live_badge"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="summary-card leads">
+        <div class="summary-lead-title">
+            <span class="icon icon-Leads3x"></span>
+            <p>
+                Leads
+            </p>
+        </div>
+        <div class="lead-status">
+            <div class="status-grid">
+                <p id="approved">{{ data.lead_summary.approved }}</p>
+                <span>Approved</span>
+            </div>
+            <div class="status-grid warning">
+                <p id="pending_approval">{{ data.lead_summary.pending_approval }}</p>
+                <span>Pending approval</span>
+            </div>
+            <div class="status-grid">
+                <p id="lead_live">{{ data.lead_summary.live }}</p>
+                <span class="live">Live <i class="live_badge"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-lead-title">
+            <span class="icon icon-custom"></span>
+            <p>
+                Custom
+            </p>
+        </div>
+        <div class="lead-status">
+            <div class="status-grid">
+                <p id="advertisers">{{ data.custom_summary.advertisers }}</p>
+                <span>Advertiser</span>
+            </div>
+            <div class="status-grid">
+                <p id="campaigns">{{ data.custom_summary.campaigns}}</p>
+                <span>Campaigns</span>
+            </div>
+            <div class="status-grid info">
+                <p id="leads">{{ data.custom_summary.leads }}</p>
+                <span class="live">Total leads</span>
+            </div>
+        </div>
+    </div>
+</div>
