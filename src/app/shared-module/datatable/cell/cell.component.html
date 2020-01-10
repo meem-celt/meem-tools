@@ -1,56 +1,21 @@
-<div *ngIf="cellColumn=='status'">
-    <!-- <div *ngIf="value.name == 'RO IN'">
-            <div>
-                <i class="icon"><span class="icon-pending"></span></i>
-                <p>Pending Approval</p>
-                <span class="small-text">3/5 Approved</span>
-            </div>
-            
-        </div> -->
-    {{ cellValue.name }}
-    <!-- <div class="progress">
-            <div class="progress-bar" role="progressbar" aria-valuenow="93" aria-valuemin="0" aria-valuemax="100" style="width:93%">
-                <span class="sr-only">93% Complete</span>
-            </div>
-        </div>
-        <div class="progress-labels">
-            <div class="label">2.7CR</div>
-            <span class="small-text">3/5 goals</span>
-            <div class="label">3CR</div>
-        </div> -->
-</div>
-
-<div *ngIf="cellColumn == 'leadType.name'">
-    {{ cellValue }}
-    <span class="type-icon icon-type_pg"><span class="path1"></span><span class="path2"></span></span>
-</div>
-
-<div *ngIf="cellColumn =='created_date'">
-    {{ cellValue | date: 'yyyy-MM-dd'}}
-</div>
-
-<div *ngIf="cellColumn =='tentativeEndDate'">
-    <div class="show-hide-hover">
-        <div class="end-date">
-            {{ cellValue | date: 'yyyy-MM-dd'}}
-        </div>
-        <div class="end-action-buttons">
-            <!-- <ul class="end-date-buttons-align">
-                    <li><a href="Javascript:;"> <span class="icon-filter"></span></a></li>
-                    <li><a href="Javascript:;"> <span class="icon-download"></span></a></li>
-                </ul> -->
-            <a href="Javascript:;" class="table-comment-btn"><span class="icon-table-comment"></span></a>
-            <a href="Javascript:;" class="table-duplicate-btn"><span class="icon-table-duplicate"></span></a>
-            <a href="Javascript:;" class="table-archive-btn"><span class="icon-table-archive"></span></a>
-            <a href="Javascript:;" class="table-delete-btn"><span class="icon-table-delete"></span></a>
-        </div>
+<div [ngClass]="endAction ? 'show-hide-hover' : ''" class="cell-text">
+    <span  *ngIf="cellColumn==='checkbox'" [ngClass]="endAction ? '' : ''">
+          <!-- <label class="container">
+            <input type="checkbox" [checked]="isSelected" (change)="checkBox($event)" >
+            <span class="checkmark"></span>
+        </label> -->
+        <div class="md-checkbox"> <input id="all_table_new_check_box_td_{{index}}" type="checkbox" name="table_checkbox" [checked]="checked" (change)="checkBox($event)"><label for="all_table_new_check_box_td_{{index}}"></label></div>
+    </span>
+    <span *ngIf="cellColumn===''" [ngClass]="endAction ? '' : ''">{{ cellValue }}</span>
+    <span *ngIf="cellColumn==='date'" [ngClass]="endAction ? '' : ''">{{ cellValue | date: 'yyyy-MM-dd'}}</span>
+    <span *ngIf="cellColumn==='icon'" [ngClass]="endAction ? '' : ''" [innerHTML]="cellValue | typeIcon"></span>
+    <span *ngIf="cellColumn==='status'" [ngClass]="endAction ? '' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML">
+    </span>
+    <div class="end-action-buttons" *ngIf="endAction">
+        <a href="Javascript:;" class="table-comment-btn"><span class="icon-table-comment"></span></a>
+        <a href="Javascript:;" class="table-duplicate-btn"><span class="icon-table-duplicate"></span></a>
+        <a href="Javascript:;" class="table-archive-btn"><span class="icon-table-archive"></span></a>
+        <a href="Javascript:;" class="table-delete-btn"><span class="icon-table-delete"></span></a>
     </div>
 </div>
 
-<div *ngIf="cellColumn!='status' 
-        && cellColumn!='created_date' 
-        && cellColumn!='leadType.name'
-        && cellColumn!='tentativeEndDate'
-        ">
-    {{ cellValue }}
-</div>

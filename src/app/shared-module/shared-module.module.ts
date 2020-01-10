@@ -5,11 +5,19 @@ import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { CellComponent } from './datatable/cell/cell.component';
 import { PagerComponent } from './datatable/pager/pager.component';
 import { HeaderCellComponent } from './datatable/header-cell/header-cell.component';
-
+import { TypeIconPipe } from './_pipes/type-icon/type-icon.pipe';
+import { StatusHTMLPipe } from './_pipes/status-html/status-html.pipe';
 
 
 @NgModule({
-  declarations: [CommonDatatableComponent, CellComponent, PagerComponent, HeaderCellComponent],
+  declarations: [
+    CommonDatatableComponent,
+    CellComponent,
+    PagerComponent,
+    HeaderCellComponent,
+    TypeIconPipe,
+    StatusHTMLPipe
+  ],
   imports: [
     CommonModule,
     NgxDatatableModule

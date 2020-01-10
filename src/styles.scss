@@ -1199,6 +1199,7 @@ i.live_badge {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	margin-bottom: -0.5rem;
 
 	.sort-options {
 		margin-right: -10px;
@@ -1898,41 +1899,7 @@ table.dataTable tbody tr {
 
 }
 
-//   progressbar 
-.progress {
-	max-width: 136px;
-	width: 100%;
-	height: 4px;
-	background-color: #e9e9eb;
 
-	.progress-bar {
-		background-color: $info_color;
-	}
-}
-
-.progress-labels {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding-top: 4px;
-	max-width: 136px;
-	width: 100%;
-
-	.label {
-		font-size: 10px;
-		font-weight: normal;
-		font-stretch: normal;
-		font-style: normal;
-		line-height: normal;
-		letter-spacing: normal;
-		color: #2f325a;
-	}
-
-	.small-text {
-		padding-left: 0 !important;
-		margin-top: 0 !important;
-	}
-}
 
 //  material radio button
 
@@ -2238,3 +2205,183 @@ i.icon.negotiation {
 ::ng-deep .datatable-body-cell-label {
 	padding: 5px;
 }
+
+
+// Datatable cell status for the PIPE
+.cell-status {
+	.icon {
+		font-size: 16px;
+	}
+    .icon-title {
+        font-family: 'Roboto';
+		font-size: 12px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #2f325a;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    .small-text {
+        font-family: 'Roboto';
+        font-size: 10px;
+        font-weight: normal;
+        font-stretch: normal;
+        font-style: normal;
+        line-height: normal;
+        letter-spacing: normal;
+        color: #8990ad;
+    }
+}
+
+.type-icon {
+	font-size: 16px;
+}
+
+//   progressbar 
+.progress {
+	width: 100%;
+	height: 4px;
+	background-color: #e9e9eb;
+
+	.progress-bar {
+		background-color: $info_color;
+	}
+}
+
+.progress-labels {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 4px;
+	width: 100%;
+
+	.label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #2f325a;
+	}
+
+	.small-text {
+		padding-left: 0 !important;
+		margin-top: 0 !important;
+	}
+}
+
+.icon-status{
+	display: flex;
+}
+
+.datatable-checkbox input {
+	position: absolute;
+	opacity: 0;
+}
+
+.datatable-checkbox {
+	height: 12px;
+	width: 12px;
+	background-color: transparent;
+	border-radius: 2px;
+	border: solid 1.2px #8990ad;
+	transform: rotate(-90deg);
+	transition: all 0.3s;
+	&input:checked {
+		content: '\2714';
+		height: 12px;
+		width: 12px;
+		border: 1.2px solid #228cff;
+		background-color: #228cff;
+		border-radius: 2px;
+	}
+}
+
+.active .datatable-checkbox  {
+	// position: absolute;
+	// top: 0px;
+	// left: 0px;
+	// display: contents;
+	content: '\2714';
+	height: 12px;
+	width: 12px;
+	border: 1.2px solid #228cff;
+	background-color: #228cff;
+	border-radius: 2px;
+}
+
+
+/* Customize the label (the container) */
+.checkbox-container {
+	display: block;
+	position: absolute;
+	padding: inherit;
+	cursor: pointer;
+	font-size: 16px;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+  }
+  
+  /* Hide the browser's default checkbox */
+  .checkbox-container input {
+	position: relative;
+	opacity: 0;
+	cursor: pointer;
+	height: 0;
+	width: 0;
+  }
+  
+  /* Create a custom checkbox */
+  .checkmark {
+	position: absolute;
+	height: 12px;
+	width: 12px;
+	background-color: transparent;
+	border-radius: 2px;
+	border: solid 1.2px #8990ad;
+	background-color: #eee;
+  }
+  
+  /* On mouse-over, add a grey background color */
+  .checkbox-container:hover input ~ .checkmark {
+	background-color: #ccc;
+  }
+  
+  /* When the checkbox is checked, add a blue background */
+  .checkbox-container input:checked ~ .checkmark {
+	background-color: #2196F3;
+  }
+  
+  /* Create the checkmark/indicator (hidden when not checked) */
+  .checkmark:after {
+	// content: "";
+	position: absolute;
+	display: none;
+  }
+  
+  /* Show the checkmark when checked */
+  .checkbox-container input:checked ~ .checkmark:after {
+	display: block;
+  }
+  
+  /* Style the checkmark/indicator */
+  .checkbox-container .checkmark:after {
+	// left: 9px;
+	// top: 5px;
+	// content: '\2714';
+	width: 8px;
+	height: 8px;
+	border: solid white;
+	border-width: 0 3px 3px 0;
+	-webkit-transform: rotate(45deg);
+	-ms-transform: rotate(45deg);
+	transform: rotate(45deg);
+  }
+
+

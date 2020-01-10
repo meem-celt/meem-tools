@@ -8,9 +8,12 @@ declare var $:any;
 export class HeaderCellComponent implements OnInit {
 
   @Output() public expandable = new EventEmitter<Boolean>();
+  @Output() public changeCheckBoxHeader = new EventEmitter<Boolean>();
   @Output() public sorting = new EventEmitter<Sorting>();
   @Input() headerColumn: any;
   @Input() isExpandable: boolean;
+  @Input() checkedHead: Boolean;
+  @Input() index: number;
   expand = false;
   isCheckBox = false;
 
@@ -42,6 +45,10 @@ export class HeaderCellComponent implements OnInit {
     data.orderingKey = columnName;
     data.order = ordering;
     this.sorting.emit(data)
+  }
+
+  checkBox(event) {
+    this.changeCheckBoxHeader.emit(event);
   }
 
 }

@@ -54,30 +54,45 @@
                 (select)="onSelect($event)" >
             <ngx-datatable-column
 
-                *ngFor="let column of columns"
+                *ngFor="let column of columns; let i = index"
                 name="{{column.name}}"
                 prop="{{column.dataKey}}"
                 [sortable]="column.isSortable"
-                [headerCheckboxable]="column.isCheckBox"
+                
                 [checkboxable]="column.isCheckBox"
-                [maxWidth]="column.width == 0 ? '' : column.width">
+                [width]="column.width == 0 ? '' : column.width">
 
+                <!-- [headerCheckboxable]="column.isCheckBox"
+                [checkboxable]="column.isCheckBox" -->
+                
                 <!-- start of header cell call back -->
-                <ng-template ngx-datatable-header-template>
-                    <app-header-cell [headerColumn]="column" [isExpandable]="column.isExpandable" (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"></app-header-cell>
+                <ng-template 
+                    let-allRowsSelected="allRowsSelected"
+                    let-selectFn="selectFn"
+                    ngx-datatable-header-template>
+                    <!-- <div class="custom-control custom-checkbox my-1 mr-sm-2" *ngIf="column.isCheckBox">
+                        <input type="checkbox" class="custom-control-input" id="header-checkbox" [checked]="allRowsSelected" (change)="selectFn(!allRowsSelected)" >
+                        <label class="custom-control-label" for="header-checkbox"></label>
+                    </div> -->
+                    <!-- <input type="checkbox" class="checkbox-dev" [checked]="allRowsSelected" (change)="selectFn(!allRowsSelected)" *ngIf="column.isCheckBox"/> -->
+                    <label class="checkbox-container" *ngIf="column.isCheckBox">
+                        <input type="checkbox" [checked]="allRowsSelected" (change)="selectFn(!allRowsSelected)" *ngIf="column.isCheckBox">
+                        <span class="checkmark"></span>
+                    </label>
+
+                    <app-header-cell *ngIf="!column.isCheckBox" [index]="i"  [checkedHead]="allRowsSelected" (changeCheckBoxHeader)="selectFn(!allRowsSelected)" [headerColumn]="column" [isExpandable]="column.isExpandable" (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"></app-header-cell>
                 </ng-template>
                 <!-- end of header cell call back -->
 
 
                 <!-- Start of row cell call back -->
                 <ng-template
-                    let-row="row"
                     let-value="value"
                     let-isSelected="isSelected"
                     let-onCheckboxChangeFn="onCheckboxChangeFn"
                     ngx-datatable-cell-template>
-
-                    <app-cell [cellValue]='value' [cellColumn]='column.dataKey' [expandable]="column.isExpandable"></app-cell>
+                    <!-- <div  *ngIf="column.isCheckBox" class="md-checkbox"> <input id="all_table_new_check_box_td_{{index}}" type="checkbox" name="table_checkbox" [checked]="checked" (change)="checkBox($event)"><label for="all_table_new_check_box_td_{{index}}"></label></div> --> 
+                    <app-cell  *ngIf="!column.isCheckBox" [index]="i" [checked]="isSelected" (changeCheckBox)="onCheckboxChangeFn($event)" [cellValue]='value' [cellColumn]='column.columnType' [expandable]="column.isExpandable"></app-cell>
                 </ng-template>
                 <!-- end of row cell call back -->
 
