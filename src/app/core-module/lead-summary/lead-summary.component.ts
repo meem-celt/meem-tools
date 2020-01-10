@@ -12,11 +12,6 @@ export class LeadSummaryComponent implements OnInit {
   constructor(private dataShare: DataShareService) {
     this.dataShare.gettoggleAddState().subscribe(result => {
       this.addButtonToggle = result;
-      // if (result) {
-      //   document.getElementById("mySidenav").style.width = "250px";
-      // } else {
-      //   document.getElementById("mySidenav").style.width = "0";
-      // }
     });
   }
 
@@ -26,9 +21,4 @@ export class LeadSummaryComponent implements OnInit {
   toggleView(event) {
     this.hide = event;
   }
-
-  closeNav() {
-    this.dataShare.toggleAddState(false);
-  }
-
 }

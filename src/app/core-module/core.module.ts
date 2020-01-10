@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -17,13 +18,13 @@ import { ReactiveFormsComponent } from './reactive-forms/reactive-forms.componen
     TodayComponent,
     RevenueComponent,
     LeadSummaryComponent,
-    ReactiveFormsComponent,
-    
+    ReactiveFormsComponent
   ],
   imports: [
     CommonModule,
     CoreRoutingModule,
-    SharedModuleModule
+    SharedModuleModule,
+    ReactiveFormsModule,
   ]
 })
 export class CoreModule { }
