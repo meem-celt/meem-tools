@@ -5,7 +5,7 @@ dist/*
 
 
 ##VS-CODE
-~/.vscode-root
+.vscode-root/*
 .vscode/*
 
 
