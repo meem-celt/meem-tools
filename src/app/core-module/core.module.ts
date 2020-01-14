@@ -9,6 +9,7 @@ import { InfoComponent } from './lead-summary/info/info.component';
 import { TodayComponent } from './lead-summary/today/today.component';
 import { RevenueComponent } from './lead-summary/revenue/revenue.component';
 import { ReactiveFormsComponent } from './reactive-forms/reactive-forms.component';
+import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 
 
 @NgModule({
@@ -18,6 +19,7 @@ import { ReactiveFormsComponent } from './reactive-forms/reactive-forms.componen
     RevenueComponent,
     LeadSummaryComponent,
     ReactiveFormsComponent,
+    LeadDetailComponent
     
   ],
   imports: [
