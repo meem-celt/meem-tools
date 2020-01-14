@@ -1,7 +1,6 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
-import { DatePickerRangeField } from '../fields/datepicker-range-field';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -9,7 +8,7 @@ import { DatePickerRangeField } from '../fields/datepicker-range-field';
   styleUrls: ['./typehead-dropdown.component.scss']
 })
 export class TypeheadDropdownComponent implements AfterViewInit {
-  @Input() fields: DatePickerRangeField;
+  @Input() fields: any;
   @Input() form: FormGroup;
   @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
   show = false;
@@ -33,9 +32,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   getValue() {
     if (this.form.controls[this.fields.key].value) {
+      if (!this.valueDropDown) {
+        this.valueDropDown = this.form.controls[this.fields.key].value;
+      }
       return this.valueDropDown['name'];
     } else {
-      return this.fields.placeHolder;
+      this.form.controls[this.fields.key].reset();
+      // return this.fields.placeHolder;
     }
   }
 

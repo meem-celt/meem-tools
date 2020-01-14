@@ -1,0 +1,23 @@
+<div [formGroup]="form" class="form-group " #dropDown>
+    <label [attr.for]="fields.key">{{fields.label}}</label>
+    <br>
+    <span class="tag badge badge-pill badge-primary" *ngFor="let i of t">
+        <span class="text">Primary</span>
+        <a><i class="icon icon-delete"></i></a> 
+    </span>    
+    <br>
+    <div class="dropdown">
+        <button type="button" class="btn btn-link btn-sm" (click)="toggle()">+ Add More</button>
+        <div class="col-12 dropdown-content" *ngIf="show">
+            <div class="input-group add-on">
+                <input class="form-control" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)"/>
+                <div class="input-group-btn">
+                    <button class="btn btn-default">
+                        <i class="icon icon-search"></i>
+                    </button>
+                </div>
+            </div>
+            <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+        </div>
+    </div>
+</div>

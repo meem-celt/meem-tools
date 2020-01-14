@@ -4,10 +4,12 @@ import { DataShareService } from '../../_services/dataShare.service';
 
 
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { DropdownField } from 'src/app/shared-module/custom-forms/fields/dropdown-field';
-import { TextboxField } from 'src/app/shared-module/custom-forms/fields/textbox-field';
+import { DropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/dropdown-field';
+import { TextboxField } from 'src/app/shared-module/custom-forms/text-box/textbox-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { DatePickerRangeField } from 'src/app/shared-module/custom-forms/fields/datepicker-range-field';
+import { DatePickerRangeField } from 'src/app/shared-module/custom-forms/date-range-picker/datepicker-range-field';
+import { ProgressChipsField } from 'src/app/shared-module/custom-forms/progress-chips/progess-chips.field';
+import { TagField } from 'src/app/shared-module/custom-forms/tags/tags.field';
 
 @Component({
   selector: 'app-reactive-forms',
@@ -46,11 +48,11 @@ export class ReactiveFormsComponent implements OnInit {
       new DropdownField({
         key: 'advertiser',
         label: 'ADVERTISER',
-        order: 3,
+        order: 2,
         placeHolder: 'Select advertiser',
-        // value: 'solid',
+        // value: {name: 'Vivo Mobile India Pvt Ltd', id: 86},
         url: 'core/advertiser/?fields=id,name&',
-        required: true
+        // required: true
       }),
 
       new TextboxField({
@@ -65,7 +67,7 @@ export class ReactiveFormsComponent implements OnInit {
         key: 'sale_person',
         label: 'SALES PERSON',
         type: 'text',
-        order: 2,
+        order: 5,
         placeHolder: 'Select sales person'
       }),
       
@@ -73,11 +75,33 @@ export class ReactiveFormsComponent implements OnInit {
         key: 'date_range',
         label: 'DATE RANGE',
         type: 'text',
-        order: 4,
+        order: 3,
         placeHolder: '',
-        // required: true,
-
         value: null
+      }),
+
+      new ProgressChipsField({
+        key: 'status',
+        label: 'STATUS',
+        order: 4,
+        value: 'booked',
+        options: [
+          {key: 'booked',  value: 'Booked'},
+          {key: 'confirmed',  value: 'Confirmed'},
+          {key: 'negotiation',  value: 'Negotiation'},
+          {key: 'approched',  value: 'Approched'},
+          {key: 'prospect',  value: 'Prospect'},
+          {key: 'pitched',  value: 'Pitched'},
+        ],
+        required: true
+      }),
+
+      new TagField({
+          key: 'tags',
+          label: 'TAGS',
+          order: 6,
+          // value: 'booked',
+          // required: true
       })
     ];
 

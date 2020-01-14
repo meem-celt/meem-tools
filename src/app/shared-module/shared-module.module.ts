@@ -19,6 +19,7 @@ import { DateRangePickerComponent } from './custom-forms/date-range-picker/date-
 import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/typehead-dropdown.component';
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
+import { TagsComponent } from './custom-forms/tags/tags.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-c
     TypeheadDropdownComponent,
     TextBoxComponent,
     ProgressChipsComponent,
+    TagsComponent,
   ],
   imports: [
     CommonModule,

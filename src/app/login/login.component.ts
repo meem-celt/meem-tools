@@ -4,9 +4,10 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from './login';
 
 import { AuthenticationService } from '../_services/authentication.service';
-import { TextboxField } from '../shared-module/custom-forms/fields/textbox-field';
+import { TextboxField } from '../shared-module/custom-forms/text-box/textbox-field';
 import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -58,6 +59,7 @@ export class LoginComponent implements OnInit {
   login() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
+      data = environment.test_user; // remove this after the login backend if fixed
       this.authService.login(data).subscribe((result) => {
         this.router.navigate([this.returnUrl]);
       }, error => {
