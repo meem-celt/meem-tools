@@ -35,7 +35,7 @@ export class ProgressChipsComponent implements AfterViewInit {
   }
 
   mouseEnter(index) {
-    this.hoverIndex = index;
+    this.hoverIndex = index + 1;
   }
 
   mouseLeave() {

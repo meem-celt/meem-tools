@@ -1,9 +1,9 @@
 <div [formGroup]="form" class="form-group " #dropDown>
     <label [attr.for]="fields.key">{{fields.label}}</label>
     <br>
-    <span class="tag badge badge-pill badge-primary" *ngFor="let i of t">
-        <span class="text">Primary</span>
-        <a><i class="icon icon-delete"></i></a> 
+    <span class="tag badge badge-pill badge-primary" *ngFor="let val of badges">
+        <span class="text">{{ val.name }}</span>
+        <a (click)="delete(val.id)"><i class="icon icon-delete"></i></a> 
     </span>    
     <br>
     <div class="dropdown">
@@ -17,7 +17,7 @@
                     </button>
                 </div>
             </div>
-            <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+            <option class="dropdown-options" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
         </div>
     </div>
 </div>

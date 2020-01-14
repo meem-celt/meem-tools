@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, HostListener, AfterViewInit } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -7,14 +7,27 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './tags.component.html',
   styleUrls: ['./tags.component.scss']
 })
-export class TagsComponent {
-  t = [1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+export class TagsComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
 
+  options: any[];
+  badges: any[];
+
   show = false;
-  constructor(private service: ApiService) { }
+  constructor(private service: ApiService) {
+  }
+
+  ngAfterViewInit() {
+    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (!val) {
+        this.badges = null;
+      }
+    });
+    this.badges = this.fields.value;
+    this.search('');
+  }
 
   toggle() {
     this.show = !this.show;
@@ -27,27 +40,19 @@ export class TagsComponent {
     }
   }
 
-  getValue() {
-    // if (this.form.controls[this.fields.key].value) {
-    //   if (!this.valueDropDown) {
-    //     this.valueDropDown = this.form.controls[this.fields.key].value;
-    //   }
-    //   return this.valueDropDown['name'];
-    // } else {
-    //   this.form.controls[this.fields.key].reset();
-    //   // return this.fields.placeHolder;
-    // }
+  delete(id) {
+    const index = this.fields.options.findIndex(p => p.key == id);
+    this.fields.value.pop(index);
   }
 
   search(search) {
     this.service.getTypeHeadSearch(this.fields.url + 'search=' + search).subscribe((result) => {
-      // this.options = result.results;
+      this.options = result.results;
     });
   }
 
-  setValue(value) {
-    // this.valueDropDown = value;
-    this.form.controls[this.fields.key].setValue(value.id);
+  addValue(value) {
+    this.form.controls[this.fields.key].value.push(value);
     this.show = false;
   }
 

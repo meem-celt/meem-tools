@@ -17,4 +17,10 @@ export class FieldControlService {
     });
     return new FormGroup(group);
   }
+
+  toFormFieldObjects(json: any[]) {
+    // json.forEach(field => {
+    //   if 
+    // });
+  }
 }

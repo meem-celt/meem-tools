@@ -1,7 +1,7 @@
 import { BaseInputField } from '../base-input-field';
 
 
-export class DropdownField extends BaseInputField<string> {
+export class TypeheadDropdownField extends BaseInputField<string> {
   controlType = 'dropdown';
   options: {key: string, value: string}[] = [];
 

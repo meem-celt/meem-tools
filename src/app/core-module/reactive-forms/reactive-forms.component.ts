@@ -4,7 +4,7 @@ import { DataShareService } from '../../_services/dataShare.service';
 
 
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { DropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/dropdown-field';
+import { TypeheadDropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { TextboxField } from 'src/app/shared-module/custom-forms/text-box/textbox-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { DatePickerRangeField } from 'src/app/shared-module/custom-forms/date-range-picker/datepicker-range-field';
@@ -45,7 +45,7 @@ export class ReactiveFormsComponent implements OnInit {
 
     let questions: BaseInputField<any>[] = [
 
-      new DropdownField({
+      new TypeheadDropdownField({
         key: 'advertiser',
         label: 'ADVERTISER',
         order: 2,
@@ -60,7 +60,7 @@ export class ReactiveFormsComponent implements OnInit {
         label: 'LEAD NAME',
         order: 1,
         placeHolder: 'Enter lead name',
-        value: 'sachin'
+        value: null
       }),
 
       new TextboxField({
@@ -68,7 +68,8 @@ export class ReactiveFormsComponent implements OnInit {
         label: 'SALES PERSON',
         type: 'text',
         order: 5,
-        placeHolder: 'Select sales person'
+        placeHolder: 'Select sales person',
+        value: 'Sachin'
       }),
       
       new DatePickerRangeField({
@@ -100,7 +101,8 @@ export class ReactiveFormsComponent implements OnInit {
           key: 'tags',
           label: 'TAGS',
           order: 6,
-          // value: 'booked',
+          url: 'core/advertiser/?fields=id,name&',
+          value: [{name: 'Flipkart', id: 86}, {name: 'Tamil', id: 80}],
           // required: true
       })
     ];
