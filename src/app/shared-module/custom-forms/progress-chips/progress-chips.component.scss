@@ -1,0 +1,24 @@
+.badge {
+    font-size: 10px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    text-align: center;
+    margin: 0.5em;
+}
+
+.badge-pill {
+    padding-right: 3em !important;
+    padding-left: 3em !important;
+}
+
+.badge {
+    padding: .5em .4em;
+}
+
+.active {
+    color: white;
+    background-color: #228cff;
+}

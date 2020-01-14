@@ -25,6 +25,8 @@ import { ChartistModule } from 'ng-chartist';
 // Shared Modules link - (Datatable)
 import { SharedModuleModule } from './shared-module/shared-module.module';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
+import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 
 @NgModule({
@@ -41,7 +43,9 @@ import { FieldControlService } from './shared-module/custom-forms/_service/field
     HttpClientModule,
     ReactiveFormsModule,
     ChartistModule,
-    SharedModuleModule
+    SharedModuleModule,
+    BsDatepickerModule.forRoot(),
+    BrowserAnimationsModule
   ],
   providers: [
     ApiService,

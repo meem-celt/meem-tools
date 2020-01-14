@@ -7,6 +7,7 @@ import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-fi
 import { DropdownField } from 'src/app/shared-module/custom-forms/fields/dropdown-field';
 import { TextboxField } from 'src/app/shared-module/custom-forms/fields/textbox-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { DatePickerRangeField } from 'src/app/shared-module/custom-forms/fields/datepicker-range-field';
 
 @Component({
   selector: 'app-reactive-forms',
@@ -14,14 +15,20 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
   styleUrls: ['./reactive-forms.component.scss']
 })
 export class ReactiveFormsComponent implements OnInit {
+
   questions: any[];
   form: FormGroup;
+  addButtonToggle: boolean;
+
   constructor(private dataShare: DataShareService,
       private fieldCS: FieldControlService) { }
 
   ngOnInit() {
     this.questions = this.getQuestions();
     this.form = this.fieldCS.toFormGroup(this.questions);
+    this.dataShare.gettoggleAddState().subscribe(result => {
+      this.addButtonToggle = result;
+    });
   }
 
   closeNav() {
@@ -39,24 +46,19 @@ export class ReactiveFormsComponent implements OnInit {
       new DropdownField({
         key: 'advertiser',
         label: 'ADVERTISER',
-        options: [
-          {key: 'solid',  value: 'Solid'},
-          {key: 'great',  value: 'Great'},
-          {key: 'good',   value: 'Good'},
-          {key: 'unproven', value: 'Unproven'}
-        ],
         order: 3,
-        placeHolder: 'Select advertiser'
-        // required: true
+        placeHolder: 'Select advertiser',
+        // value: 'solid',
+        url: 'core/advertiser/?fields=id,name&',
+        required: true
       }),
 
       new TextboxField({
         key: 'lead_name',
         label: 'LEAD NAME',
-        // value: 'Bombasto',
-        // required: true,
         order: 1,
-        placeHolder: 'Enter lead name'
+        placeHolder: 'Enter lead name',
+        value: 'sachin'
       }),
 
       new TextboxField({
@@ -65,6 +67,17 @@ export class ReactiveFormsComponent implements OnInit {
         type: 'text',
         order: 2,
         placeHolder: 'Select sales person'
+      }),
+      
+      new DatePickerRangeField({
+        key: 'date_range',
+        label: 'DATE RANGE',
+        type: 'text',
+        order: 4,
+        placeHolder: '',
+        // required: true,
+
+        value: null
       })
     ];
 

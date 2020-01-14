@@ -1,0 +1,54 @@
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { FormGroup }        from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
+import { DatePickerRangeField } from '../fields/datepicker-range-field';
+
+@Component({
+  selector: 'app-typehead-dropdown',
+  templateUrl: './typehead-dropdown.component.html',
+  styleUrls: ['./typehead-dropdown.component.scss']
+})
+export class TypeheadDropdownComponent implements AfterViewInit {
+  @Input() fields: DatePickerRangeField;
+  @Input() form: FormGroup;
+  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
+  show = false;
+  options: any;
+
+  valueDropDown: {};
+
+  constructor(private service: ApiService) {
+  }
+
+  ngAfterViewInit() {
+    this.search('');
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onGlobalClick(event): void {
+    if (!this.dropDown.nativeElement.contains(event.target)) {
+      this.show = false;
+    }
+  }
+
+  getValue() {
+    if (this.form.controls[this.fields.key].value) {
+      return this.valueDropDown['name'];
+    } else {
+      return this.fields.placeHolder;
+    }
+  }
+
+  search(search) {
+    this.service.getTypeHeadSearch(this.fields.url + 'search=' + search).subscribe((result) => {
+      this.options = result.results;
+    });
+  }
+
+  setValue(value) {
+    this.valueDropDown = value;
+    this.form.controls[this.fields.key].setValue(value.id);
+    this.show = false;
+  }
+
+}

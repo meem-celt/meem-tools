@@ -6,6 +6,7 @@ export class BaseInputField<T> {
     order: number;
     controlType: string;
     placeHolder: string;
+    url: String;
 
     constructor(options: {
         value?: T,
@@ -14,7 +15,8 @@ export class BaseInputField<T> {
         required?: boolean,
         order?: number,
         controlType?: string,
-        placeHolder?: string
+        placeHolder?: string,
+        url?: String
       } = {}) {
       this.value = options.value;
       this.key = options.key || '';
@@ -23,5 +25,6 @@ export class BaseInputField<T> {
       this.order = options.order === undefined ? 1 : options.order;
       this.controlType = options.controlType || '';
       this.placeHolder = options.placeHolder || '';
+      this.url =  options.url || '';
     }
   }

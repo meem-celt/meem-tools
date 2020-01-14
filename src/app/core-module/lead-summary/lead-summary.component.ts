@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { DataShareService } from '../../_services/dataShare.service';
 
 @Component({
@@ -6,7 +6,7 @@ import { DataShareService } from '../../_services/dataShare.service';
   templateUrl: './lead-summary.component.html',
   styleUrls: ['./lead-summary.component.scss']
 })
-export class LeadSummaryComponent implements OnInit {
+export class LeadSummaryComponent {
   addButtonToggle: boolean;
   hide = false;
   constructor(private dataShare: DataShareService) {

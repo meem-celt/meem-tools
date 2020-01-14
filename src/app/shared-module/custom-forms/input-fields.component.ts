@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
-import { BaseInputField } from './base-input-field';
+
 
 @Component({
   selector: 'app-input-fields',
@@ -8,9 +8,13 @@ import { BaseInputField } from './base-input-field';
   styleUrls: ['./input-fields.component.scss']
 })
 export class InputFieldsComponent {
-
-  @Input() fields: BaseInputField<any>;
+  @Input() fields: any;
   @Input() form: FormGroup;
-  get isValid() { return this.form.controls[this.fields.key].valid; }
 
+  constructor() {
+  }  
+
+  get isValid() {
+    return this.form.controls[this.fields.key].valid; 
+  }
 }

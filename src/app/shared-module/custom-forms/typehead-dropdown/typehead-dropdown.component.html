@@ -1,0 +1,15 @@
+<div [formGroup]="form" class="form-group" #dropDown>
+    <label [attr.for]="fields.key">{{ fields.label }}</label>
+    <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()" [placeholder]="fields.placeHolder" [formControlName]="fields.key" (click)="show = !show" readonly="readonly">
+    <div class="col-12 dropdown-content" *ngIf="show">
+        <div class="input-group add-on">
+            <input class="form-control" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)"/>
+            <div class="input-group-btn">
+                <button class="btn btn-default">
+                    <i class="icon icon-search"></i>
+                </button>
+            </div>
+        </div>
+        <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+    </div>
+</div>
