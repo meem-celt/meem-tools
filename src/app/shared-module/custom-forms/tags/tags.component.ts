@@ -22,7 +22,9 @@ export class TagsComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (!val) {
-        this.badges = null;
+        this.badges = [];
+      } else {
+        this.badges = val;
       }
     });
     this.badges = this.fields.value;
@@ -52,7 +54,11 @@ export class TagsComponent implements AfterViewInit {
   }
 
   addValue(value) {
-    this.form.controls[this.fields.key].value.push(value);
+    if (this.badges.length == 0) {
+      this.form.controls[this.fields.key].setValue([]);
+    } else {
+      this.form.controls[this.fields.key].value.push(value);
+    }
     this.show = false;
   }
 

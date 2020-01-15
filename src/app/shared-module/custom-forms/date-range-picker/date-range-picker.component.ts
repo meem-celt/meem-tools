@@ -13,7 +13,13 @@ export class DateRangePickerComponent {
   bsConfig: Partial<BsDatepickerConfig>;
 
   constructor() {
-    this.bsConfig = Object.assign({}, { containerClass: 'theme-default', isAnimated: true });
+    this.bsConfig = Object.assign({}, 
+      { 
+        containerClass: 'theme-default',
+        dateInputFormat: 'DD-MM-YYYY',
+        isAnimated: true,
+        rangeSeparator: '                                                            |    '
+      });
   }
 
 }
