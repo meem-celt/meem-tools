@@ -89,7 +89,7 @@ $md-checkbox-label-padding: .75em;
 
 .tab-header ul::-moz-focus-inner {
     border: 0;
-}  
+}
 
 .theme-tabs {
     border-bottom: none;
@@ -144,7 +144,7 @@ $md-checkbox-label-padding: .75em;
     background: none;
     color: #2f325a;
 }
- 
+
 ::ng-deep .ngx-datatable.bootstrap .datatable-footer .datatable-pager ul li:not(.disabled).active a {
     background-color: #228cff;
     color: white;
@@ -216,3 +216,34 @@ $md-checkbox-label-padding: .75em;
     border-top: none;
 }
 
+.dropdown-menu {
+  width: 184px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
+  background-color: #ffffff;
+}
+
+.dropdown-item-text {
+    height: 30px;
+}
+
+.dropdown-item {
+  padding-bottom: 5.5px;
+  margin-bottom: 0px
+}
+
+.dropdown-item:hover {
+  background-color: #f5f9ff;
+  color: #228cff;
+}
+
+.small-link-button {
+  font-size: 10px;
+  color: #54a0ff;
+}
+
+.dropdown-heading-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #2f325a;
+}

@@ -15,12 +15,13 @@ import { Sorting } from './header-cell/header-cell.component';
 export class CommonDatatableComponent {
   @Output() public expandTable = new EventEmitter<Boolean>();
 
-  columns: Array <any> = new Array <any> (); 
+  columns: Array <any> = new Array <any> ();
   rows: Array <any> = new Array <any> ();
   temp: Array <any> = new Array <any> ();
 
   selected = [];
   searchInput = false;
+  filterInput = true;
   expand = false;
   ColumnMode = ColumnMode;
   SelectionType = SelectionType;
@@ -36,6 +37,7 @@ export class CommonDatatableComponent {
   loadingIndicator: boolean;
   filters: {} = {};
   sortingFilter: Array<Sorting> = new Array<Sorting>();
+  datatable_filters: any;
 
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
@@ -43,6 +45,7 @@ export class CommonDatatableComponent {
     this.tableConfig();
     this.filters['depth'] = 2;
     this.fetch(0);
+    this.populate_datatable_filters();
   }
 
   onSelect( {selected} ) {
@@ -58,6 +61,27 @@ export class CommonDatatableComponent {
     }
     this.fetch(0);
   }
+
+  fieldFilter(event) {
+    const val = event.target.value.toLowerCase();
+    this.filters = [];
+    if (val !== '') {
+      this.filters['search'] = val;
+    }
+    this.fetch(0);
+  }
+
+  datatable_filters_show_hide(event, datatable_filter){
+    console.log(datatable_filter.name);
+    event.stopPropagation();
+  }
+
+  populate_datatable_filters(){
+    this.service.getDatatableFilters(1).subscribe((result) => {
+      this.datatable_filters = result['results'];
+    });
+  }
+
 
   tableConfig() {
     this.service.getTableConfig().subscribe((result) => {
@@ -79,6 +103,11 @@ export class CommonDatatableComponent {
     this.searchInput = !this.searchInput;
   }
 
+
+  filterShowHide(event) {
+    this.filterInput = !this.filterInput;
+  }
+
   getCellClass({ row, column, value }): any {
     return {
       'is-female is-circle': value === 'female'
@@ -86,6 +115,7 @@ export class CommonDatatableComponent {
   }
 
   LoadInfo(offset) {
+    this.selected = [];
     this.page = offset.page;
     this.fetch(offset.page * this.limit);
   }
