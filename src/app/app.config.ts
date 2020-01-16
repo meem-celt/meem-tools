@@ -1,6 +1,7 @@
 import { environment } from '../environments/environment';
 
 export class AppConfig {
+    public readonly baseUrl = environment.host;
     public readonly login = environment.host + 'o/token/';
 
     public readonly leadSummary = environment.host + 'core/lead/';

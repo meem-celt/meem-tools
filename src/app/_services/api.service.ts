@@ -48,6 +48,9 @@ export class ApiService {
     getNotchData(): Observable<Notch> {
       return this.http.get<Notch>(this.config.notchData, {headers: this.headers});
     }
+    getTypeHeadSearch(searchUrl): Observable<any> {
+      return this.http.get<any>(this.config.baseUrl + searchUrl, {headers: this.headers});
+    }
     getDatatableFilters(id): Observable<any> {
       return this.http.get<any>(this.config.dataTableFiltersData + '?dataTables=' + id, {headers: this.headers});
     }

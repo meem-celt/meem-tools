@@ -2385,3 +2385,47 @@ i.icon.negotiation {
   }
 
 
+/* The side navigation menu */
+.side-pane {
+	height: 100%; /* 100% Full-height */
+	width: 0; /* 0 width - change this with JavaScript */
+	position: fixed; /* Stay in place */
+	z-index: 1000; /* Stay on top */
+	top: 0; /* Stay at the top */
+	right: 0;
+	background-color: #fff; /* Black*/
+	overflow-x: hidden; /* Disable horizontal scroll */
+	// padding-top: 60px; /* Place content 60px from the top */
+	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
+}
+
+/* Position and style the close button (top right corner) */
+// .side-pane .closebtn {
+// 	position: absolute;
+// 	top: 0;
+// 	right: 25px;
+	
+// 	margin-left: 50px;
+// }
+
+
+label {
+    font-size: 10px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    color: #838baa;
+}
+
+.form-control {
+    border-radius: 6px;
+    border: solid 1px #838baa;
+}
+
+.form-control, .form-control option {
+    font-size: 12px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    color: #2f325a;
+}

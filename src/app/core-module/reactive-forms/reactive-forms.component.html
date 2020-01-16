@@ -1,3 +1,21 @@
-<div class="container">
-    
+<div class="container" #pane>
+    <div class="row pane-header">
+        <div class="col-9 pane-header-title">Create Lead</div>
+        <div class="col-3 text-right closebtn" (click)="closeNav()">&times;</div>
+    </div>
+    <hr>
+    <div>
+        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
+            <button type="reset" class="btn btn-link btn-sm float-right">Reset</button>
+            <br>
+            <div *ngFor="let question of questions">
+                <app-input-fields [fields]="question" [form]="form"></app-input-fields>
+            </div>
+
+            <div class="footer-form-submission">
+                <button type="button" (click)="onSubmit()" [disabled]="!form.valid" class="btn btn-link btn-lg">Save & Create New</button>
+                <button type="button" (click)="onSubmit()" [disabled]="!form.valid" class="btn btn-primary btn-lg">Create Lead</button>
+            </div>
+        </form>
+    </div>
 </div>
