@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, HostListener, AfterViewInit } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, HostListener, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -16,7 +16,8 @@ export class TagsComponent implements AfterViewInit {
   badges: any[];
 
   show = false;
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private cdref: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -28,6 +29,7 @@ export class TagsComponent implements AfterViewInit {
       }
     });
     this.badges = this.fields.value;
+    this.cdref.detectChanges();
     this.search('');
   }
 
@@ -55,7 +57,7 @@ export class TagsComponent implements AfterViewInit {
 
   addValue(value) {
     if (this.badges.length == 0) {
-      this.form.controls[this.fields.key].setValue([]);
+      this.form.controls[this.fields.key].setValue([value]);
     } else {
       this.form.controls[this.fields.key].value.push(value);
     }

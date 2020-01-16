@@ -1,4 +1,4 @@
-<div [formGroup]="form" class="form-group " #dropDown>
+<div [formGroup]="form" class="form-group mb-5">
     <label [attr.for]="fields.key">{{fields.label}}</label>
     <br>
     <span class="tag badge badge-pill badge-primary" *ngFor="let val of badges">
@@ -6,7 +6,7 @@
         <a (click)="delete(val.id)"><i class="icon icon-delete"></i></a> 
     </span>    
     <br>
-    <div class="dropdown">
+    <div class="dropdown"  #dropDown>
         <button type="button" class="btn btn-link btn-sm" (click)="toggle()">+ Add More</button>
         <div class="col-12 dropdown-content" *ngIf="show">
             <div class="input-group add-on">
