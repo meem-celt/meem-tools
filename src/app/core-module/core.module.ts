@@ -10,7 +10,7 @@ import { TodayComponent } from './lead-summary/today/today.component';
 import { RevenueComponent } from './lead-summary/revenue/revenue.component';
 import { ReactiveFormsComponent } from './reactive-forms/reactive-forms.component';
 import { LeadDetailComponent } from './lead-detail/lead-detail.component';
-
+import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component';
 
 @NgModule({
   declarations: [
@@ -19,8 +19,8 @@ import { LeadDetailComponent } from './lead-detail/lead-detail.component';
     RevenueComponent,
     LeadSummaryComponent,
     ReactiveFormsComponent,
-    LeadDetailComponent
-    
+    LeadDetailComponent,
+    LeadMetadataComponent
   ],
   imports: [
     CommonModule,

@@ -1,0 +1,50 @@
+.outer-rectangle {
+  // width: 663px;
+  // height: 208px;
+  border-radius: 10px;
+  padding: 0;
+  margin: 0;
+  // height: 210px;
+  // background-color: #373b56;
+  overflow: hidden;
+  // overflow-y: scroll;
+  // padding-top: 160px;
+  // padding-left: 121px;
+  // background-image: linear-gradient(to right, #292b40, #2d3046);
+}
+.view-more {
+  background-image: linear-gradient(to bottom right, #292b40, #2d3046);
+}
+.rectangle {
+  width: 205px;
+  background-color: #2d3046;
+  // width: 165px;
+  height: 68px;
+  // border-radius: 6px;
+  margin: 1px;
+  // background-color: transparent;
+
+}
+
+.card-text {
+  font-size: 12px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #ffffff;
+  padding-top: 16px;
+  padding-left: 16px;
+}
+.card-title {
+
+  font-size: 10px;
+  font-weight: 500;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: 0.6px;
+  color: #838baa;
+  padding-left: 16px;
+}
