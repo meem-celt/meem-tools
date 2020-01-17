@@ -29,7 +29,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.show = false;
     }
   }
-
+  
   getValue() {
     if (this.form.controls[this.fields.key].value) {
       if (!this.valueDropDown) {
@@ -37,8 +37,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       }
       return this.valueDropDown['name'];
     } else {
-      this.form.controls[this.fields.key].reset();
-      // return this.fields.placeHolder;
+      // return this.form.controls[this.fields.key].reset();
+      return this.fields.placeHolder;
     }
   }
 
@@ -51,7 +51,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setValue(value) {
     this.valueDropDown = value;
     this.form.controls[this.fields.key].setValue(value.id);
-    this.show = false;
+    this.show = !this.show;
   }
 
 }

@@ -20,7 +20,7 @@
 .content {
     position: relative;
     min-height: 100%;
-    padding: 0px 0 30px 0; /* Header height and footer height */
+    padding: 0px 0 70px 0; /* Header height and footer height */
     margin:0 auto 0 auto; /* Center content */
     height:100%;
     -moz-box-sizing:border-box;
@@ -41,4 +41,5 @@ footer {
     width: 28%;
     background-color: white;
     padding: 1rem 0 1rem 0;
+    margin-top: 30px;
 }

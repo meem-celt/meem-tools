@@ -11,7 +11,8 @@
             <button type="reset" class="btn btn-link btn-sm float-right">Reset</button>
             <br>
             <div class="content">
-                <app-input-fields *ngFor="let question of questions" [fields]="question" [form]="form"></app-input-fields>
+                <app-input-fields *ngFor="let field of requiredFields" [fields]="field" [form]="form"></app-input-fields>
+                <app-input-fields *ngFor="let field of optionalFields" [fields]="field" [form]="form"></app-input-fields>
             </div>
             
             <footer class="footer">

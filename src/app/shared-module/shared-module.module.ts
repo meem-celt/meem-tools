@@ -4,7 +4,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
-import { RatingModule } from 'ngx-bootstrap/rating';
 
 
 import { CommonDatatableComponent } from './datatable/datatable.component';
@@ -41,7 +40,6 @@ import { TagsComponent } from './custom-forms/tags/tags.component';
     NgxDatatableModule,
     ReactiveFormsModule,
     BsDatepickerModule.forRoot(),
-    RatingModule.forRoot(),
   ],
   exports: [
     CommonDatatableComponent,

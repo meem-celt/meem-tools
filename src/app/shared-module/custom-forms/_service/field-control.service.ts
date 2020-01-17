@@ -1,6 +1,11 @@
 import { Injectable }   from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BaseInputField } from '../base-input-field';
+import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
+import { TextboxField } from '../text-box/textbox-field';
+import { DatePickerRangeField } from '../date-range-picker/datepicker-range-field';
+import { TagField } from '../tags/tags.field';
+import { ProgressChipsField } from '../progress-chips/progess-chips.field';
 
 
 
@@ -18,9 +23,41 @@ export class FieldControlService {
     return new FormGroup(group);
   }
 
+  toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
+    fields.forEach(field => {
+      let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+      formGroup.addControl(field.key, control);
+    });
+    return formGroup;
+  }
+
   toFormFieldObjects(json: any[]) {
-    // json.forEach(field => {
-    //   if 
-    // });
+    let fields: BaseInputField<any>[] = [];
+    json.forEach(field => {
+      let control;
+      switch (field['controlType']) {
+        case ("typeheadDropdown"):
+          control = new TypeheadDropdownField(field);
+          break;
+        case ("textbox"):
+          control = new TextboxField(field);
+          break;
+        case ("datapickerRange"):
+          control = new DatePickerRangeField(field);
+          break;
+        case ("tag"):
+          control = new TagField(field);
+          break;
+        case ("progressChips"):
+          control = new ProgressChipsField(field);
+          break;
+        default:
+          control = null;
+          break
+      }
+      if (control !== null)
+      fields.push(control);
+    });
+    return fields;
   }
 }
