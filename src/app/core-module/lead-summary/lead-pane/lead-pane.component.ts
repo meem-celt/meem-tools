@@ -1,17 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { DataShareService } from '../../_services/dataShare.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
-  selector: 'app-reactive-forms',
-  templateUrl: './reactive-forms.component.html',
-  styleUrls: ['./reactive-forms.component.scss']
+  selector: 'app-lead-pane',
+  templateUrl: './lead-pane.component.html',
+  styleUrls: ['./lead-pane.component.scss']
 })
-export class ReactiveFormsComponent implements OnInit {
-
+export class LeadPaneComponent implements OnInit {
   requiredFields: any[];
   optionalFields: any[];
 
@@ -63,4 +61,5 @@ export class ReactiveFormsComponent implements OnInit {
       this.form = this.fieldCS.toExistingGroup(this.form, this.optionalFields);    
     });
   }
+
 }
