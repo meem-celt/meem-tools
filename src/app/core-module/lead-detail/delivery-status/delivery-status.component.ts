@@ -1,0 +1,38 @@
+import { Component, OnInit } from '@angular/core'
+import { ApiService } from 'src/app/_services/api.service';
+@Component({
+	selector: 'delivery-status',
+	templateUrl: './delivery-status.component.html',
+	styleUrls: ['./delivery-status.component.scss']
+})
+
+export class DeliveryStatusComponent implements OnInit{
+	deliveryData = []
+	stateData = {}
+	constructor(private service: ApiService){
+	}
+
+
+	assignClassToObjects( dict: JSON){
+
+	}
+
+    ngOnInit() {
+		this.service.getGoalDeliveryData()
+			.subscribe((result: any) => {
+				for(let i = 0; i < result.length; i++){
+					if (result[i].state in this.stateData){
+					this.stateData[result[i].state] += 1;
+						}
+					else{
+						this.stateData[result[i].state] = 1;
+						}
+					this.assignClassToObjects(result[i]);
+					}
+					console.log(this.stateData)
+					this.deliveryData = result;
+			});
+		}
+
+
+	}

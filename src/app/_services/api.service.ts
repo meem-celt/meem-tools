@@ -8,6 +8,7 @@ import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
 import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
+import { GoalDeliveryState } from '../core-module/lead-detail/delivery-status/delivery-status'
 
 @Injectable({
   providedIn: 'root'
@@ -56,5 +57,9 @@ export class ApiService {
     }
     getLeadName(id): Observable<any> {
       return this.http.get<any>(this.config.leadMetadata + id + '.json?fields=name', {headers: this.headers});
+    }
+
+    getGoalDeliveryData(): Observable<GoalDeliveryState> {
+      return this.http.get<GoalDeliveryState>(this.config.goalDeliveryData, {headers: this.headers});
     }
 }

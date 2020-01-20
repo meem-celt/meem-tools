@@ -13,19 +13,27 @@ export class LeadDetailComponent implements OnInit{
     private routeSub: Subscription;
     id: number;
     name: String;
-    constructor(private route: ActivatedRoute, private service: ApiService) {}
+    expand = false;
 
+    constructor(private route: ActivatedRoute, private service: ApiService) {}
 
     ngOnInit() {
       this.routeSub = this.route.params.subscribe(params => {
         this.id = params['id'];
+        this.getData();
       });
-      this.getData();
     }
 
     getData() {
-      this.service.getLeadName(this.id).subscribe(result => {
-        this.name = result;
-      });
+      if(this.id){
+        this.service.getLeadName(this.id).subscribe(result => {
+          this.name = result;
+        });
+      }
+    }
+
+
+    onExpand(event) {
+        this.expand = event;
     }
 }
