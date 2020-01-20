@@ -1,15 +1,5 @@
 <div class="outer-rectangle d-flex flex-wrap">
-  <div class="row row-header">
-    <p class="p-header">
-      Goal Delivery Status
-    </p>
-      <div class="header-rectangle">
-        <span class="rectangle">
-          <div class="row">
-            <p class="p-header2" *ngFor="let data of stateData | keyvalue">{{data.key}} ( {{data.value}})
-            </p>
-          </div>
-        </span>
-      </div>
-    </div>
+  <app-delivery-header  [stateData]="stateData"></app-delivery-header>
+  <div class="empty-space">
+  </div>
   </div>

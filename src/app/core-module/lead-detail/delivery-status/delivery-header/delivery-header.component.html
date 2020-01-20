@@ -1,0 +1,18 @@
+<div class="header">
+    <div class="row">
+        <div class="col-3">
+            <p class="p-header">
+            Goal Delivery Status
+            </p>
+        </div>
+        <div class="col-9">
+            <div class="state-rectangle">
+                <div class="row">
+                    <p class="p-header2" *ngFor="let data of stateData | keyvalue">
+                        {{data.key}} ({{data.value}})
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

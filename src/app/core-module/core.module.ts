@@ -13,6 +13,7 @@ import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component';
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
 import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
+import { DeliveryHeaderComponent } from './lead-detail/delivery-status/delivery-header/delivery-header.component';
 
 @NgModule({
   declarations: [
@@ -24,7 +25,8 @@ import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
     LeadDetailComponent,
     LeadMetadataComponent,
     DictToArrayPipe,
-    DeliveryStatusComponent
+    DeliveryStatusComponent,
+    DeliveryHeaderComponent
   ],
   imports: [
     CommonModule,
