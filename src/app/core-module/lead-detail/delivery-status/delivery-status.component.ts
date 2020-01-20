@@ -7,7 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 
 export class DeliveryStatusComponent implements OnInit{
-	deliveryData = []
+	deliveryData: any;
 	stateData = {}
 	constructor(private service: ApiService){
 	}
@@ -19,7 +19,8 @@ export class DeliveryStatusComponent implements OnInit{
 
     ngOnInit() {
 		this.service.getGoalDeliveryData()
-			.subscribe((result: any) => {
+		.subscribe((result: any) => {
+				this.deliveryData = result;
 				for(let i = 0; i < result.length; i++){
 					if (result[i].state in this.stateData){
 					this.stateData[result[i].state] += 1;
@@ -29,8 +30,7 @@ export class DeliveryStatusComponent implements OnInit{
 						}
 					this.assignClassToObjects(result[i]);
 					}
-					console.log(this.stateData)
-					this.deliveryData = result;
+					console.log(this.deliveryData)
 			});
 		}
 

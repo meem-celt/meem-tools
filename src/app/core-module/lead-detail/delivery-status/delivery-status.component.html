@@ -1,5 +1,10 @@
 <div class="outer-rectangle d-flex flex-wrap">
-  <app-delivery-header  [stateData]="stateData"></app-delivery-header>
-  <div class="empty-space">
-  </div>
-  </div>
+
+  <app-delivery-header [stateData]="stateData"></app-delivery-header>
+</div>
+
+<div class="empty-space">
+</div>
+<div class="outer-rectangle" style="padding-bottom:3em;">
+  <app-delivery-cards [deliveryData]="deliveryData"></app-delivery-cards>
+</div>

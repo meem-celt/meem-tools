@@ -1,0 +1,28 @@
+<div #widgetsContent1 class="widget" style="padding: 5px;"  >
+  <div class="info-widget"  [ngClass]="{'red-border': data.state=='At Risk', 'maize-border': data.state=='On Track', 'normal-border': data.state=='Over Performing'}" *ngFor="let data of deliveryData | evenodd: 'even'">
+    <span *ngIf="data.progress">
+      <p class="progress-perc">{{ data.progress }} %</p>
+    </span>
+    <span *ngIf="data.name">
+      <p class="name-perc">{{ data.name }}</p>
+    </span>
+  </div>
+</div>
+<div #widgetsContent2 class="widget" style="padding: 5px;">
+  <div class="info-widget" [ngClass]="{'red-border': data.state=='At Risk', 'maize-border': data.state=='On Track', 'normal-border': data.state=='Over Performing'}"  *ngFor="let data of deliveryData | evenodd: 'odd'">
+    <span *ngIf="data.progress">
+      <p class="progress-perc">{{ data.progress }} %</p>
+    </span>
+    <span *ngIf="data.name">
+      <p class="name-perc">{{ data.name }}</p>
+    </span>
+  </div>
+</div>
+
+
+  <div style="float: top;">
+    <button (click)="scrollLeft()" style=" margin: 10px;">left</button>
+  </div>
+  <div style="float: bottom; margin: 16px;">
+    <button (click)="scrollRight()" style=" margin: 10px;">right</button>
+  </div>

@@ -1,0 +1,98 @@
+.rectangle{
+    // border-radius: 6px;
+    // border: solid 1px #ffd740;
+    // background-color: #1f2232;
+    // padding-left: 0.1em;
+    // padding-right: 0em;
+    // margin: 0.3em;
+    // max-height: 160px;
+    width:50%;
+    border: 1px solid black;
+    display: inline-block;
+}
+
+.progress-perc{
+    font-family: Roboto;
+    font-size: 14px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    text-align: center;
+    color: #e5e7ef;
+    padding-top: 0.2em;
+    padding-left: 0.2em;
+}
+
+.name-perc{
+    width: 104px;
+    height: 11px;
+    font-family: Roboto;
+    font-size: 10px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #8990ad;
+    padding-left: 0.3em;
+}
+
+#horizontal{
+    // height: 210px;
+    // padding-left: 4em;
+
+    }
+
+.scroll-rectangle {
+    // width: 24px;
+    // height: 180px;
+    // border-radius: 4px;
+    // border: solid 1px #494c60;
+    float: left;
+    width: 90%;
+    overflow: auto;
+    /*will change this to hidden later to deny scolling to user*/
+    white-space: nowrap;
+
+  }
+
+
+  .info-widget {
+    width:50%;
+    border: 1px solid black;
+    display: inline-block;
+    border-radius: 6px;
+    background-color: #1f2232;
+    padding-left: 0.1em;
+    padding-right: 0em;
+    margin: 0.3em;
+    max-height: 160px;
+  }
+
+  .widget {
+    float: left;
+    width: 90%;
+    overflow: hidden;
+    // height: 210px;
+    // padding-left: 4em;
+    /*will change this to hidden later to deny scolling to user*/
+    white-space: nowrap;
+  }
+
+
+  .red-border{
+    border: solid 1px #ff5252;
+
+  }
+
+  .maize-border{
+    border: solid 1px #ffd740;
+
+  }
+
+  .normal-border{
+    border: solid 1px  #1f2232
+
+  }
