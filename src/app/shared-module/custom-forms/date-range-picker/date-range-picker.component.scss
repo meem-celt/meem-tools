@@ -70,3 +70,21 @@
     box-shadow: 0 2px 7px 3px rgba(0, 0, 0, 0.06);
     background-color: #ffffff;
 }
+
+
+::ng-deep .bs-calendar-container:before {
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+    font-stretch: normal;
+    font-style: normal;
+    letter-spacing: normal;
+    color: #2f325a;
+    padding: 1em;
+    line-height: 4em;
+    content: "Select Start Date";
+}
+
+::ng-deep .bs-datepicker .bs-media-container {
+    border-top: 1px solid #E9E9EB;
+}
