@@ -10,4 +10,5 @@ export class AppConfig {
     public readonly leadSummaryTableConfig = environment.host + 'cosmetix/pageDatatableConfigurations/1/getDatatableConfigurations/';
     public readonly notchData = environment.host + 'core/top-bar-data/';
     public readonly dataTableFiltersData = environment.host + 'cosmetix/dataTableFilter/';
+    public readonly formConfiguration = environment.host + `cosmetix/formConfigurations/`;
 }

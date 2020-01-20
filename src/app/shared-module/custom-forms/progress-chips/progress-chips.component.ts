@@ -1,5 +1,6 @@
 import { Component, Input, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-progress-chips',
@@ -11,9 +12,10 @@ export class ProgressChipsComponent implements AfterViewInit {
   @Input() form: FormGroup;
   active: number;
   hoverIndex: number;
+  options: any[];
 
-  constructor(private cdref: ChangeDetectorRef) {
-
+  constructor(private api: ApiService,
+    private cdref: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -24,10 +26,17 @@ export class ProgressChipsComponent implements AfterViewInit {
       }
     });
     if (this.fields.value) {
-      this.active = this.fields.options.findIndex(p => p.key == this.fields.value) + 1;
+      this.active = this.options.findIndex(p => p.key == this.fields.value) + 1;
       this.hoverIndex = this.active;
       this.cdref.detectChanges();
     }
+    this.getOptions();
+  }
+
+  getOptions() {
+    this.api.getTypeHeadSearch('oms/getSelect2ValuesByAjax/core/objectstate/name/').subscribe((result) => {
+      this.options = result;
+    });
   }
 
   hoverChip(index) {
