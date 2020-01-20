@@ -11,6 +11,8 @@ import { RevenueComponent } from './lead-summary/revenue/revenue.component';
 import { ReactiveFormsComponent } from './reactive-forms/reactive-forms.component';
 import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component';
+import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
+
 
 @NgModule({
   declarations: [
@@ -20,7 +22,8 @@ import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component
     LeadSummaryComponent,
     ReactiveFormsComponent,
     LeadDetailComponent,
-    LeadMetadataComponent
+    LeadMetadataComponent,
+    DictToArrayPipe
   ],
   imports: [
     CommonModule,

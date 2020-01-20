@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
+import { ApiService } from '../../../_services/api.service';
 
 @Component({
     selector: 'metadata',
@@ -6,30 +7,18 @@ import { Component, OnInit } from '@angular/core';
     styleUrls: ['./metadata.component.scss']
 })
 
-export class LeadMetadataComponent implements OnInit{
+export class LeadMetadataComponent implements AfterViewInit{
+    @Input() id: number;
     data_list: any[];
     temp: any[];
     expand = false;
     end = 11;
-    constructor() { this.data_list = [{key: 'NAME', value: 'Cool Shit'},
-                                      {key: 'NAME2', value: 'Cool Shit2'},
-                                      {key: 'NAME3', value: 'Cool Shit3'},
-                                      {key: 'NAME4', value: 'Cool Shit4'},
-                                      {key: 'NAME5', value: 'Cool Shit5'},
-                                      {key: 'NAME6', value: 'Cool Shit6'},
-                                      {key: 'NAME7', value: 'Cool Shit7'},
-                                      {key: 'NAME8', value: 'Cool Shit8'},
-                                      {key: 'NAME9', value: 'Cool Shit9'},
-                                      {key: 'NAME10', value: 'Cool Shit10'},
-                                      {key: 'NAME11', value: 'Cool Shit11'},
-                                      {key: 'NAME12', value: 'Cool Shit12'},
-                                      {key: 'NAME13', value: 'Cool Shit13'},
-                                      {key: 'NAME14', value: 'Cool Shit14'},
-                                      {key: 'NAME15', value: 'Cool Shit15'}]}
-
-
-    ngOnInit() {
-
+    data_dict: {};
+    constructor(private service: ApiService) {
+    }
+    ngAfterViewInit() {
+        console.log(this.id);
+        this.getData();
     }
 
     expandView(event) {
@@ -39,5 +28,13 @@ export class LeadMetadataComponent implements OnInit{
       } else {
         this.end = 11;
       }
+    }
+    getData() {
+      this.service.getLeadMetadata(this.id).subscribe(result => {
+        this.data_dict = result;
+      });
+      this.service.getLeadRevenuedata(this.id).subscribe(result => {
+        this.data_dict = Object.assign({}, this.data_dict, result);
+      });
     }
 }

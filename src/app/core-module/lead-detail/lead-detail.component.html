@@ -2,10 +2,10 @@
     <div class="container-fluid p-0">
         <div class="container-fluid top-half" *ngIf="!hide">
             <div class="caption">
-                <h1>< Lead Name ></h1>
+                <h1>{{ name.name }}</h1>
             </div>
             <div class="row" >
-                <metadata></metadata>
+                <metadata [id]="id"></metadata>
             </div>
 
         </div>

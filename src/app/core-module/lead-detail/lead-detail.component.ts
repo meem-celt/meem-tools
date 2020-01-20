@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ApiService } from '../../_services/api.service';
 
 @Component({
     selector: 'app-lead-detail',
@@ -7,10 +10,22 @@ import { Component, OnInit } from '@angular/core';
 })
 
 export class LeadDetailComponent implements OnInit{
-    constructor() {}
+    private routeSub: Subscription;
+    id: number;
+    name: String;
+    constructor(private route: ActivatedRoute, private service: ApiService) {}
 
 
     ngOnInit() {
+      this.routeSub = this.route.params.subscribe(params => {
+        this.id = params['id'];
+      });
+      this.getData();
+    }
 
+    getData() {
+      this.service.getLeadName(this.id).subscribe(result => {
+        this.name = result;
+      });
     }
 }

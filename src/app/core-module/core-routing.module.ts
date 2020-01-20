@@ -6,7 +6,7 @@ import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 
 const routes: Routes = [
   {path: 'leadSummary', component: LeadSummaryComponent },
-  {path: 'leadDetail', component: LeadDetailComponent },
+  {path: 'leadDetail/:id', component: LeadDetailComponent },
   {path: '**', redirectTo: 'login'}
 ];
 

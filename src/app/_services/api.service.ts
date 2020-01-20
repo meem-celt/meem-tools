@@ -48,4 +48,13 @@ export class ApiService {
     getNotchData(): Observable<Notch> {
       return this.http.get<Notch>(this.config.notchData, {headers: this.headers});
     }
+    getLeadMetadata(id): Observable<any> {
+      return this.http.get<any>(this.config.leadMetadata + id + '.json?fields=tentativeStartDate,tentativeEndDate,agency,masterAgency,salesPersonName,currency,brand', {headers: this.headers});
+    }
+    getLeadRevenuedata(id): Observable<any> {
+      return this.http.get<any>(this.config.leadMetadata + id + '/get_revenue_data/', {headers: this.headers});
+    }
+    getLeadName(id): Observable<any> {
+      return this.http.get<any>(this.config.leadMetadata + id + '.json?fields=name', {headers: this.headers});
+    }
 }
