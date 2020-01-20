@@ -9,6 +9,8 @@ import { ApiService } from 'src/app/_services/api.service';
 export class DeliveryStatusComponent implements OnInit{
 	deliveryData: any;
 	stateData = {}
+	bookedRevenue: Number;
+	deliveredRevenue: Number;
 	constructor(private service: ApiService){
 	}
 
@@ -28,6 +30,8 @@ export class DeliveryStatusComponent implements OnInit{
 					else{
 						this.stateData[result[i].state] = 1;
 						}
+					this.bookedRevenue += this.deliveryData.bookedRevenue
+					this.deliveredRevenue += this.deliveryData.deliveredRevenue
 					this.assignClassToObjects(result[i]);
 					}
 					console.log(this.deliveryData)

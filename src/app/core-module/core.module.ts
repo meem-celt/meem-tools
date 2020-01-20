@@ -16,6 +16,7 @@ import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
 import { DeliveryHeaderComponent } from './lead-detail/delivery-status/delivery-header/delivery-header.component';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { EvenOddPipe } from '../_pipes/evenodd/evenodd.pipe';
+import { DeliveryRevenueComponent } from './lead-detail/delivery-status/delivery-revenue/delivery-revenue.component';
 
 @NgModule({
   declarations: [
@@ -30,7 +31,8 @@ import { EvenOddPipe } from '../_pipes/evenodd/evenodd.pipe';
     DeliveryStatusComponent,
     DeliveryHeaderComponent,
     DeliveryCardsComponent,
-    EvenOddPipe
+    EvenOddPipe,
+    DeliveryRevenueComponent
   ],
   imports: [
     CommonModule,
