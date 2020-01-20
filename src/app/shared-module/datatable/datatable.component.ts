@@ -87,11 +87,6 @@ export class CommonDatatableComponent {
     });
   }
 
-  LoadInfo(offset) {
-      this.page = offset.page;
-      this.fetch((this.page - 1) * this.limit);
-    }
-
   searchShowHide(event) {
     this.searchInput = !this.searchInput;
   }
@@ -100,6 +95,15 @@ export class CommonDatatableComponent {
     return {
       'is-female is-circle': value === 'female'
     };
+  }
+
+  getRowIndex(row): number {
+    return this.table.bodyComponent.getRowIndex(row);
+  }
+
+  LoadInfo(offset) {
+    this.page = offset.page;
+    this.fetch(offset.page * this.limit);
   }
 
   download() {
