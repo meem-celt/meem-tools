@@ -4,7 +4,10 @@
             <input type="checkbox" [checked]="isSelected" (change)="checkBox($event)" >
             <span class="checkmark"></span>
         </label> -->
-        <div class="md-checkbox"> <input id="all_table_new_check_box_td_{{index}}" type="checkbox" name="table_checkbox" [checked]="checked" (change)="checkBox($event)"><label for="all_table_new_check_box_td_{{index}}"></label></div>
+        <div class="md-checkbox">
+            <input id="all_table_new_check_box_td_{{index}}" type="checkbox" [checked]="checked" (change)="checkBox($event)">
+            <label for="all_table_new_check_box_td_{{index}}"></label>
+        </div>
     </span>
     <span *ngIf="cellColumn===''" [ngClass]="endAction ? '' : ''">{{ cellValue }}</span>
     <span *ngIf="cellColumn==='date'" [ngClass]="endAction ? '' : ''">{{ cellValue | date: 'yyyy-MM-dd'}}</span>

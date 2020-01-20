@@ -85,6 +85,10 @@ export class CommonDatatableComponent {
     };
   }
 
+  getRowIndex(row): number {
+    return this.table.bodyComponent.getRowIndex(row);
+  }
+
   LoadInfo(offset) {
     this.page = offset.page;
     this.fetch(offset.page * this.limit);
