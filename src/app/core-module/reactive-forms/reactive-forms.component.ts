@@ -46,12 +46,12 @@ export class ReactiveFormsComponent implements OnInit {
     let questions: BaseInputField<any>[] = [
 
       new TypeheadDropdownField({
-        key: 'advertiser',
+        key: 'lead',
         label: 'ADVERTISER',
         order: 2,
-        placeHolder: 'Select advertiser',
+        placeHolder: 'Select lead',
         // value: {name: 'Vivo Mobile India Pvt Ltd', id: 86},
-        url: 'core/advertiser/?fields=id,name&',
+        url: 'core/lead/?fields=id,name&',
         // required: true
       }),
 
@@ -71,7 +71,7 @@ export class ReactiveFormsComponent implements OnInit {
         placeHolder: 'Select sales person',
         value: 'Sachin'
       }),
-      
+
       new DatePickerRangeField({
         key: 'date_range',
         label: 'DATE RANGE',
@@ -101,7 +101,7 @@ export class ReactiveFormsComponent implements OnInit {
           key: 'tags',
           label: 'TAGS',
           order: 6,
-          url: 'core/advertiser/?fields=id,name&',
+          url: 'core/lead/?fields=id,name&',
           value: [{name: 'Flipkart', id: 86}, {name: 'Tamil', id: 80}],
           // required: true
       })

@@ -29,15 +29,7 @@
         <div class="sort-options">
             <ul class="sort-option">
                 <li class="dropdown">
-                  <a data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" href="Javascript:;" (click)="filterShowHide($event)"> <span class="icon-filter"></span></a>
-                  <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
-                    <div class="dropdown-item-text row align-items-center justify-content-md-center">
-                      <div class="col col-lg-6 dropdown-heading-text">Filter</div>
-                      <div class="col col-lg-4 small-link-button">Clear All</div>
-                    </div>
-                    <div class="dropdown-divider"></div>
-                    <p class="dropdown-item" (click)="datatable_filters_show_hide($event, datatable_filter)" *ngFor="let datatable_filter of datatable_filters">{{datatable_filter.displayName}}</p>
-                  </div>
+                  <app-filter [filters]="filters" (reloadDatatable)="fetch(0)"></app-filter>                  
                 </li>
                 <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
                 <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li>
@@ -123,7 +115,7 @@
                                 <span> showing {{ ((page * limit) - limit) + 1 }} to {{ rowCount * page }} of enteries </span> {{ count }} total  &nbsp;&nbsp; {{ selected.length }} selected
                             </div>
                             <app-pager
-                                [page]="curPage"
+                                [page]="page"
                                 [size]="pageSize"
                                 [count]="count"
                                 [hidden]="!((count / limit) > 1)"

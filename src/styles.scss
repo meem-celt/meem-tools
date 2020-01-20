@@ -135,6 +135,17 @@ span.badge-round {
 	right: 6px;
 }
 
+span.badge-round-front {
+	width: 4px;
+	height: 4px;
+	// border: solid 1.5px #11131e;
+	background-color: #ff9800;
+	border-radius: 50%;
+	position: absolute;
+	bottom: 15px;
+	left: 7px;
+}
+
 header {
 	width: 80px;
 	height: 100vh;
@@ -2240,7 +2251,7 @@ i.icon.negotiation {
 	font-size: 16px;
 }
 
-//   progressbar 
+//   progressbar
 .progress {
 	width: 100%;
 	height: 4px;
@@ -2327,7 +2338,7 @@ i.icon.negotiation {
 	-ms-user-select: none;
 	user-select: none;
   }
-  
+
   /* Hide the browser's default checkbox */
   .checkbox-container input {
 	position: relative;
@@ -2336,7 +2347,7 @@ i.icon.negotiation {
 	height: 0;
 	width: 0;
   }
-  
+
   /* Create a custom checkbox */
   .checkmark {
 	position: absolute;
@@ -2347,29 +2358,29 @@ i.icon.negotiation {
 	border: solid 1.2px #8990ad;
 	background-color: #eee;
   }
-  
+
   /* On mouse-over, add a grey background color */
   .checkbox-container:hover input ~ .checkmark {
 	background-color: #ccc;
   }
-  
+
   /* When the checkbox is checked, add a blue background */
   .checkbox-container input:checked ~ .checkmark {
 	background-color: #2196F3;
   }
-  
+
   /* Create the checkmark/indicator (hidden when not checked) */
   .checkmark:after {
 	// content: "";
 	position: absolute;
 	display: none;
   }
-  
+
   /* Show the checkmark when checked */
   .checkbox-container input:checked ~ .checkmark:after {
 	display: block;
   }
-  
+
   /* Style the checkmark/indicator */
   .checkbox-container .checkmark:after {
 	// left: 9px;
@@ -2404,7 +2415,7 @@ i.icon.negotiation {
 // 	position: absolute;
 // 	top: 0;
 // 	right: 25px;
-	
+
 // 	margin-left: 50px;
 // }
 
