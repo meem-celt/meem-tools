@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, HostListener, Output, Input, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewChildren, ElementRef, HostListener, Output, Input, EventEmitter } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 
 @Component({
@@ -10,6 +10,7 @@ export class FilterComponent implements OnInit {
   @Output() public reloadDatatable = new EventEmitter<number>();
   @Input() filters;
   @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
+  @ViewChildren('linkRef') linkRefs;
   show = false;
 
   filterInput = true;
@@ -22,11 +23,11 @@ export class FilterComponent implements OnInit {
   }
 
   datatable_filters_show_hide(event, datatable_filter, i){
-    console.log(datatable_filter.name);
+    var open_or_close = !this.subMenuFilterInput[i];
     for (let element_id in this.subMenuFilterInput) {
       this.subMenuFilterInput[element_id] = false;
     }
-    this.subMenuFilterInput[i] = !this.subMenuFilterInput[i];
+    this.subMenuFilterInput[i] = open_or_close;
     event.stopPropagation();
   }
 
@@ -52,20 +53,28 @@ export class FilterComponent implements OnInit {
 
 
   applyDataTableFilter($event, datatable_filter, i) {
+    var value = this.linkRefs._results[i].nativeElement.value
     // this.filterInput = false;
-    this.filters['name'] = "voot";
-    console.log("--_>", datatable_filter);
+    if (value){
+      this.filters[datatable_filter['field_config']['key']] = value;
+    }
+    console.log(this.filters)
     this.appliedDataTableSubFilter[i] = true;
     this.reloadDatatable.emit(0);
   }
 
   clear_datatable_sub_filter($event, datatable_filter, i) {
     this.appliedDataTableSubFilter[i] = false;
+    delete this.filters[datatable_filter['field_config']['key']];
+    this.linkRefs._results[i].nativeElement.value = null
+    event.stopPropagation();
+    console.log(this.filters)
   }
 
   clearAllDatatableFilters($event) {
     for (let element_id in this.appliedDataTableSubFilter) {
       this.appliedDataTableSubFilter[element_id] = false;
+      this.linkRefs._results[element_id].nativeElement.value = null
     }
     if ('search' in this.filters) {
       var searchFilter = this.filters['search']
@@ -74,6 +83,11 @@ export class FilterComponent implements OnInit {
     else{
       this.filters = {}
     }
+    this.reloadDatatable.emit(0)
+  }
+
+  datatable_sub_filter_popup_click($event) {
+    event.stopPropagation();
   }
 
   ngOnInit() {
