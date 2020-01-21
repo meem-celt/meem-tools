@@ -1,5 +1,8 @@
 import { Component, OnInit, ViewChild, ViewChildren, ElementRef, HostListener, Output, Input, EventEmitter } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
+import { FormGroup } from '@angular/forms';
+import { FieldControlService } from '../../custom-forms/_service/field-control.service';
+import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/typehead-dropdown-field';
 
 @Component({
   selector: 'app-filter',
@@ -10,15 +13,21 @@ export class FilterComponent implements OnInit {
   @Output() public reloadDatatable = new EventEmitter<number>();
   @Input() filters;
   @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
-  @ViewChildren('linkRef') linkRefs;
+  // @ViewChildren('linkRef') linkRefs;
   show = false;
 
   filterInput = true;
   subMenuFilterInput = {};
   appliedDataTableSubFilter = {};
   datatable_filters: any;
+  form: FormGroup;
+  field = new TypeheadDropdownField({
+      key: 'muilt',
+      label: 'hi',
+      url: 'core/advertiser/?fields=id,name&'
+    });
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService, private fieldCS: FieldControlService) {
     this.populate_datatable_filters();
   }
 
@@ -53,7 +62,7 @@ export class FilterComponent implements OnInit {
 
 
   applyDataTableFilter($event, datatable_filter, i) {
-    var value = this.linkRefs._results[i].nativeElement.value
+    var value = 1;//this.linkRefs._results[i].nativeElement.value
     // this.filterInput = false;
     if (value){
       this.filters[datatable_filter['field_config']['key']] = value;
@@ -66,7 +75,7 @@ export class FilterComponent implements OnInit {
   clear_datatable_sub_filter($event, datatable_filter, i) {
     this.appliedDataTableSubFilter[i] = false;
     delete this.filters[datatable_filter['field_config']['key']];
-    this.linkRefs._results[i].nativeElement.value = null
+    // this.linkRefs._results[i].nativeElement.value = null
     event.stopPropagation();
     console.log(this.filters)
   }
@@ -74,7 +83,7 @@ export class FilterComponent implements OnInit {
   clearAllDatatableFilters($event) {
     for (let element_id in this.appliedDataTableSubFilter) {
       this.appliedDataTableSubFilter[element_id] = false;
-      this.linkRefs._results[element_id].nativeElement.value = null
+      // this.linkRefs._results[element_id].nativeElement.value = null
     }
     if ('search' in this.filters) {
       var searchFilter = this.filters['search']
@@ -91,6 +100,8 @@ export class FilterComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.form = this.fieldCS.toFormGroupSingle(this.field);
+    console.log(this.form);
   }
 
 }

@@ -13,6 +13,13 @@ import { ProgressChipsField } from '../progress-chips/progess-chips.field';
 export class FieldControlService {
   constructor() { }
 
+  toFormGroupSingle(field: BaseInputField<any> ) {
+    let group: any = {};
+    group[field.key] = field.required ? new FormControl(field.value || '', Validators.required)
+                                              : new FormControl(field.value || '');
+    return new FormGroup(group);
+  }
+
   toFormGroup(fields: BaseInputField<any>[] ) {
     let group: any = {};
 
@@ -23,12 +30,44 @@ export class FieldControlService {
     return new FormGroup(group);
   }
 
+
+  toExistingGroupSingle(formGroup: FormGroup, field: BaseInputField<any>) {
+    let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+    formGroup.addControl(field.key, control);
+    return formGroup;
+  }
+
   toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
       let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
       formGroup.addControl(field.key, control);
     });
     return formGroup;
+  }
+
+  toFormFieldObjectsSingle(field: any) {
+      let control;
+      switch (field['controlType']) {
+        case ("typeheadDropdown"):
+          control = new TypeheadDropdownField(field);
+          break;
+        case ("textbox"):
+          control = new TextboxField(field);
+          break;
+        case ("datapickerRange"):
+          control = new DatePickerRangeField(field);
+          break;
+        case ("tag"):
+          control = new TagField(field);
+          break;
+        case ("progressChips"):
+          control = new ProgressChipsField(field);
+          break;
+        default:
+          control = null;
+          break
+      }
+    return control;
   }
 
   toFormFieldObjects(json: any[]) {

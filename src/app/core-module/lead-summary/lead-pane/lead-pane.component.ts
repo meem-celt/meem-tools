@@ -50,15 +50,15 @@ export class LeadPaneComponent implements OnInit {
   getForm() {
     this.api.getFormConfig(1).subscribe((result) => {
       this.requiredFields = this.fieldCS.toFormFieldObjects(result['fields']);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);    
+      this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
       // this.validator();
     });
   }
-  
+
   getAdditionalForm() {
     this.api.getFormConfig(2).subscribe((result) => {
       this.optionalFields = this.fieldCS.toFormFieldObjects(result['fields']);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.optionalFields);    
+      this.form = this.fieldCS.toExistingGroup(this.form, this.optionalFields);
     });
   }
 
