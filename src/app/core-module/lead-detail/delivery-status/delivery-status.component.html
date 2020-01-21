@@ -1,13 +1,39 @@
-<div class="outer-rectangle d-flex flex-wrap">
+<div class="container outer-rectangle col-12">
+  <div class="row d-flex justify-content-between p-2">
+    <div class="p-header p-2 pl-4">
+      Goal Delivery Status
+    </div>
+    <div class=" row stateData-class justify-content-between align-items-center col-xs-6" [style.width]='width'>
+      <span class="p-header" *ngFor="let data of stateData | keyvalue">
+        <span class="bullet-icon" [style.color]="getStateColor(data)">
+        </span>
+        {{data.key}} ({{data.value}})
+      </span>
+    </div>
+    <div>
+      <span class="expand-table with_expand_btn" (click)="expandView(event)"
+        [ngClass]="expandDeliveryStatus ? 'icon-collapse' : 'icon-expand'"
+        style="font-size: 16px; border: solid 1px white;"></span>
+    </div>
+  </div>
 
-  <app-delivery-header [stateData]="stateData"></app-delivery-header>
-</div>
+  <div>
+    <app-delivery-cards [deliveryData]="deliveryData"></app-delivery-cards>
+  </div>
+  <div>
+    <div class="row d-flex justify-content-between p-2 header  float-right"
+      [style.width]='!expandDeliveryStatus ? "100%": "50%"'>
+      <p class="p-delivered col-2">
+        D: INR {{ deliveredRevenue }}
+      </p>
+      <div class="progress-bar">
+        <div class="progress col-8">
 
-<div class="empty-space">
-</div>
-<div class="outer-rectangle" style="padding-bottom:3em;">
-  <app-delivery-cards [deliveryData]="deliveryData"></app-delivery-cards>
-</div>
-<div class="outer-rectangle" >
-  <app-delivery-revenue [deliveredRevenue]="deliveredRevenue" bookedRevenue="bookedRevenue"></app-delivery-revenue>
+        </div>
+      </div>
+      <p class="p-booked col-2">
+        B: INR {{ bookedRevenue }}
+      </p>
+    </div>
+  </div>
 </div>

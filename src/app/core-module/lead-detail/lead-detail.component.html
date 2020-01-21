@@ -4,9 +4,11 @@
             <div class="caption">
                 <h1 *ngIf="name">{{ name.name }}</h1>
             </div>
-            <div class="row" >
-                <metadata [id]="id" (expandEvent)="onExpand($event)" [ngClass]="expand? 'col-10' : 'col-6'"></metadata>
-                <delivery-status *ngIf="!expand" class="col-6"></delivery-status>
+            <div class="row">
+                <metadata [id]="id" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)"
+                    [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
+                <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+                    [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
             </div>
 
         </div>

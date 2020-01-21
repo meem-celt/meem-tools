@@ -13,7 +13,7 @@ export class LeadMetadataComponent implements AfterViewInit{
   @Output() public expandEvent = new EventEmitter<Boolean>();
     data_list: any[];
     temp: any[];
-    expand = false;
+    expandMetaData = false;
     end = 11;
     data_dict: {};
     constructor(private service: ApiService) {
@@ -26,15 +26,15 @@ export class LeadMetadataComponent implements AfterViewInit{
 
 
     expandView(event) {
-      this.expand = !this.expand;
+      this.expandMetaData = !this.expandMetaData;
       if(this.data_list){
-        if (this.expand) {
+        if (this.expandMetaData) {
           this.end = this.data_list.length;
         } else {
           this.end = 11;
         }
       }
-      this.expandEvent.emit(this.expand);
+      this.expandEvent.emit(this.expandMetaData);
     }
 
     getData() {

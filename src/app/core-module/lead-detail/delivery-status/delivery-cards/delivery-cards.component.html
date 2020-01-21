@@ -1,28 +1,36 @@
-<div #widgetsContent1 class="widget" style="padding: 5px;"  >
-  <div class="info-widget"  [ngClass]="{'red-border': data.state=='At Risk', 'maize-border': data.state=='On Track', 'normal-border': data.state=='Over Performing'}" *ngFor="let data of deliveryData | evenodd: 'even'">
-    <span *ngIf="data.progress">
-      <p class="progress-perc">{{ data.progress }} %</p>
-    </span>
-    <span *ngIf="data.name">
-      <p class="name-perc">{{ data.name }}</p>
-    </span>
+<div style="padding: 5px;">
+  <div class="flex-nowrap">
+    <div #widgetsContent1 class="widget">
+      <div class="info-widget" [style.border]="getStateBorder(data)"
+        *ngFor="let data of deliveryData | evenodd: 'even'">
+        <span *ngIf="data.progress">
+          <p class="progress-perc">{{ data.progress }} %</p>
+        </span>
+        <span *ngIf="data.name">
+          <p class="name-perc">{{ data.name }}</p>
+        </span>
+      </div>
+    </div>
+    <div #widgetsContent2 class="widget">
+      <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of deliveryData | evenodd: 'odd'">
+        <span *ngIf="data.progress">
+          <p class="progress-perc">{{ data.progress }} %</p>
+        </span>
+        <span *ngIf="data.name">
+          <p class="name-perc">{{ data.name }}</p>
+        </span>
+      </div>
+    </div>
   </div>
-</div>
-<div #widgetsContent2 class="widget" style="padding: 5px;">
-  <div class="info-widget" [ngClass]="{'red-border': data.state=='At Risk', 'maize-border': data.state=='On Track', 'normal-border': data.state=='Over Performing'}"  *ngFor="let data of deliveryData | evenodd: 'odd'">
-    <span *ngIf="data.progress">
-      <p class="progress-perc">{{ data.progress }} %</p>
-    </span>
-    <span *ngIf="data.name">
-      <p class="name-perc">{{ data.name }}</p>
-    </span>
+  <div class="scroller">
+    <a (click)="scrollRight()"><i class="icon icon-chevron-right"></i></a>
+    <a (click)="scrollLeft()"><i class="icon icon-chevron-left"></i></a>
   </div>
-</div>
 
-
-  <div style="float: top;">
-    <button (click)="scrollLeft()" style=" margin: 10px;">left</button>
+  <!-- <div class="scroll-button">
+    <a role="button" tabindex="0" (click)="scrollLeft()"><i class="icon-chevron-left"></i></a>
   </div>
-  <div style="float: bottom; margin: 16px;">
-    <button (click)="scrollRight()" style=" margin: 10px;">right</button>
-  </div>
+  <div class="scroll-button">
+    <a role="button" tabindex="0" (click)="scrollRight()"><i class="icon-chevron-right"></i></a>
+</div> -->
+</div>

@@ -26,11 +26,24 @@ export class DeliveryCardsComponent implements AfterViewInit {
 
   }
 
+  getStateBorder(object: any) {
+    console.log(object.state)
+    if (object.state === 'At Risk') {
+      return 'solid 1px #ff5252';
 
+    }
+    if (object.state === 'On Track') {
+      return 'solid 1px #ffd740';
+    }
+    if (object.state === 'Over Performing') {
+      return 'solid 1px  #1f2232';
+    }
+  }
 
   scrollRight() {
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft + 150), behavior: 'smooth' });
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft + 150), behavior: 'smooth' });
+    console.log("ABCD")
   }
 
   scrollLeft() {
