@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from './login';
 
@@ -59,7 +59,7 @@ export class LoginComponent implements OnInit {
   login() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
-      data = environment.test_user; // remove this after the login backend if fixed
+      // data = environment.test_user; // remove this after the login backend if fixed
       this.authService.login(data).subscribe((result) => {
         this.router.navigate([this.returnUrl]);
       }, error => {
