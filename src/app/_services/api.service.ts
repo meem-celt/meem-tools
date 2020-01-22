@@ -59,4 +59,7 @@ export class ApiService {
     getGoalDeliveryData(): Observable<GoalDeliveryState> {
       return this.http.get<GoalDeliveryState>(this.config.goalDeliveryData, {headers: this.headers});
     }
+    getGoalSummaryPane(): Observable<GoalDeliveryState> {
+      return this.http.get<GoalDeliveryState>(this.config.goalSummaryPane, {headers: this.headers});
+    }
 }
