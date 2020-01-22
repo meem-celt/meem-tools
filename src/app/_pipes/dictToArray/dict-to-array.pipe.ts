@@ -5,10 +5,18 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class DictToArrayPipe implements PipeTransform {
 
-  transform(value: any, ...args: any[]): any {
+  transform(value: any, end: number): any {
+    if (typeof value == 'string'){
+      value = value.split(", ");
+    }
     let arr = [];
+    let i = 0;
     for (let key in value) {
+      if(i == end){
+        break;
+      }
       arr.push({key: key, value: value[key]});
+      i++;
     }
     return arr;
   }

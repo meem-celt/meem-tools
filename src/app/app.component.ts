@@ -12,8 +12,8 @@ export class AppComponent {
   constructor(private router: Router) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
-        console.log(event);
-        console.log(this.isLoginPage);
+        // console.log(event);
+        // console.log(this.isLoginPage);
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
         } else {

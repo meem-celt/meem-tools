@@ -10,6 +10,7 @@ export class LeadSummaryComponent implements OnInit {
   addButtonToggle: boolean;
   hide = false;
   constructor(private dataShare: DataShareService) {
+    this.dataShare.toggleEditPencilTopHeaderState(false);
     this.dataShare.gettoggleAddState().subscribe(result => {
       this.addButtonToggle = result;
       // if (result) {
