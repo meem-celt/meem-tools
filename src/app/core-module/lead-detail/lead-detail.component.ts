@@ -8,9 +8,9 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 
 @Component({
-    selector: 'app-lead-detail',
-    templateUrl: './lead-detail.component.html',
-    styleUrls: ['./lead-detail.component.scss']
+  selector: 'app-lead-detail',
+  templateUrl: './lead-detail.component.html',
+  styleUrls: ['./lead-detail.component.scss']
 })
 
 export class LeadDetailComponent implements OnInit{
@@ -20,6 +20,8 @@ export class LeadDetailComponent implements OnInit{
     end = 3;
     count: number;
     expand = false;
+    expandMetaData = false;
+    expandDeliveryStatus = false;
     @ViewChild('leadOptions', {static: false}) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
                 private service: ApiService,
@@ -27,13 +29,12 @@ export class LeadDetailComponent implements OnInit{
                   this.dataShare.toggleEditPencilTopHeaderState(true);
                 }
 
-
-    ngOnInit() {
-      this.routeSub = this.route.params.subscribe(params => {
-        this.id = params['id'];
-      });
+  ngOnInit() {
+    this.routeSub = this.route.params.subscribe(params => {
+      this.id = params['id'];
       this.getData();
-    }
+    });
+  }
 
     getData() {
       this.service.getLeadCaptionData(this.id).subscribe(result => {
@@ -70,5 +71,12 @@ export class LeadDetailComponent implements OnInit{
       if (!this.leadOptions.nativeElement.contains(event.target)) {
         this.expand = false;
       }
+    }
+    onExpandMetadata(event) {
+      this.expandMetaData = event;
+
+    }
+    onExpandDeliveryStatus(event) {
+      this.expandDeliveryStatus = event;
     }
 }

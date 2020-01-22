@@ -1,0 +1,121 @@
+.outer-rectangle {
+    border-radius: 10px;
+    width: 100%;
+    margin: 0;
+    background-color: #2e3146;
+    padding-left: 20px;
+    display: inline-block;
+    // height: 18em;
+}
+
+.empty-space{
+    border-radius: 20px;
+    border-color: #2e3146;
+}
+
+.header{
+    width: 100%;
+    line-height: normal;
+    letter-spacing: normal;
+    padding-top: 0.5em;
+    padding-bottom: 0.3em;
+}
+
+.bullet-icon::before {
+    content: "• ";
+    font-size: 14px;
+}
+
+.stateData-class {
+    width: 60%;
+    border-radius: 14px;
+    background-color: #232638;
+    padding: 0.75em;
+    position: sticky;
+    margin: 6px;
+}
+
+.p-header{
+    font-size: 14px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    color: #ffffff;
+}
+
+
+.state-header-rectangle{
+    width: 60%;
+    height: 24px;
+    border-radius: 40px;
+    background-color: #232638;
+    padding-left: 4em;
+    margin-top: 0em;
+    margin-bottom: 0em;
+}
+
+
+.p-header2{
+    font-size: 10px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    font-family: Roboto;
+    letter-spacing: 0.67px;
+    color: #8990ad;
+    margin-left: 0em;
+    display: contents;
+    align-items: baseline;
+}
+
+.p-header:hover{
+    overflow: visible;
+
+}
+
+
+.p-booked{
+    // width: 58px;
+    // height: 11px;
+    font-family: Roboto;
+    font-size: 10px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #bdbec4;
+    padding-left: 30px;
+}
+
+.p-delivered{
+    width: 100px;
+    height: 11px;
+    font-family: Roboto;
+    font-size: 10px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #37defc;   
+    padding-right: 20px;
+    padding-left: 20px;
+}
+
+
+.progress-bar{
+    width: 60%;
+    height: 4px;
+    opacity: 0.1;
+    border-radius: 2px;
+    background-color: #37defc;
+}
+
+.progress{
+    width: 87px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: #ffffff;
+}

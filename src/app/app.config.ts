@@ -10,4 +10,5 @@ export class AppConfig {
     public readonly notchData = environment.host + 'core/top-bar-data/';
     public readonly leadMetadata = environment.host + 'core/lead/';
     // public readonly leadRevenueData = environment.host + 'core/lead/' + lead_id + '/get_revenue_data/';
+    public readonly goalDeliveryData = environment.host + 'core/campaignDS/';
 }

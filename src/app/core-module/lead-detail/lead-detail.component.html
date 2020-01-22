@@ -34,11 +34,12 @@
                   <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img src="/assets/images/icons/delete.png">Delete</a></div>
                 </div>
               </div>
-
-
             </div>
-            <div class="row" >
-                <metadata [id]="id"></metadata>
+            <div class="row">
+                <metadata [id]="id" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)"
+                    [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
+                <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+                    [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
             </div>
 
         </div>

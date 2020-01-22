@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
+import { Component, Output, EventEmitter , Input, AfterViewInit} from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
@@ -11,28 +11,36 @@ import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 })
 
 export class LeadMetadataComponent implements AfterViewInit{
-    @Input() id: number;
+  @Input() id: number;
+
+  @Output() public expandEvent = new EventEmitter<Boolean>();
     data_list: any[];
     temp: any[];
-    expand = false;
+    expandMetaData = false;
     end = 11;
     data_dict: {};
     count: number;
     constructor(private service: ApiService) {
     }
+
     ngAfterViewInit() {
       this.getData();
     }
 
+
     expandView(event) {
-      this.expand = !this.expand;
-      if (this.expand) {
-        this.end = Object.keys(this.data_dict).length;
-      } else {
-        this.end = 11;
+      this.expandMetaData = !this.expandMetaData;
+      if(this.data_list){
+        if (this.expandMetaData) {
+          this.end = Object.keys(this.data_dict).length;
+        } else {
+          this.end = 11;
+        }
       }
+      this.expandEvent.emit(this.expandMetaData);
       this.count = Object.keys(this.data_dict).length;
     }
+
     getData() {
       this.service.getLeadMetadata(this.id).subscribe(result => {
         this.data_dict = result;

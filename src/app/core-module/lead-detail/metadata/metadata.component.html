@@ -1,4 +1,4 @@
-<div class="outer-rectangle d-flex flex-wrap" [ngClass]="expand?'col-md-10':'col-md-6'">
+<div class="outer-rectangle d-flex flex-wrap">
     <span class="rectangle" *ngFor="let data of data_dict | dictToArray: end">
       <div class="d-flex justify-content-start card-text pb-2" *ngIf="data.value.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom" title="{{data.value.value}}">{{ getValue(data.value) }}</div>
       <div class="d-flex justify-content-start card-text pb-2" *ngIf="data.value.pipe!='truncate'">{{ getValue(data.value) }}</div>
@@ -8,6 +8,6 @@
       <button type="button" (click)="expandView()" class="btn btn-link btn-md"> View More >></button>
     </span>
     <span class="rectangle d-flex justify-content-around" *ngIf="expand">
-      <button type="button" (click)="expandView()" class="btn btn-link btn-md"> View Less << </button>
+      <button type="button" (click)="expandView(event)" class="btn btn-link btn-md"> View Less << </button>
     </span>
 </div>

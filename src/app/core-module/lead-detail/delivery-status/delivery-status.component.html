@@ -1,0 +1,41 @@
+<div class="container outer-rectangle col-12">
+  <div class="row d-flex justify-content-between p-2">
+    <div class="p-header p-2 pl-4">
+      Goal Delivery Status
+    </div>
+    <div class=" row stateData-class justify-content-between align-items-center col-xs-6" [style.width]='width'>
+      <span class="p-header" *ngFor="let data of stateData | keyvalue">
+        <span class="bullet-icon" [style.color]="getStateColor(data)">
+        </span>
+        {{data.key}} ({{data.value}})
+      </span>
+    </div>
+    <div>
+      <span class="expand-table with_expand_btn" (click)="expandView(event)"
+        [ngClass]="expandDeliveryStatus ? 'icon-collapse' : 'icon-expand'">
+        <img src="../../../../assets/icons/expand.png" />
+      </span>
+
+    </div>
+  </div>
+
+  <div>
+    <app-delivery-cards [deliveryData]="deliveryData"></app-delivery-cards>
+  </div>
+  <div>
+    <div class="row d-flex justify-content-between p-2 header  float-right"
+      [style.width]='!expandDeliveryStatus ? "100%": "50%"'>
+      <p class="p-delivered col-2">
+        D: INR {{ deliveredRevenue }}
+      </p>
+      <div class="progress-bar">
+        <div class="progress col-8">
+
+        </div>
+      </div>
+      <p class="p-booked col-2">
+        B: INR {{ bookedRevenue }}
+      </p>
+    </div>
+  </div>
+</div>
