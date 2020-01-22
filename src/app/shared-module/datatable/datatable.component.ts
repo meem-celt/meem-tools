@@ -5,6 +5,7 @@ import { ApiService } from '../../_services/api.service';
 
 import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
 import { Sorting } from './header-cell/header-cell.component';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -37,19 +38,21 @@ export class CommonDatatableComponent {
   filters: {} = {};
   sortingFilter: Array<Sorting> = new Array<Sorting>();
 
+  //dynamic fields
+  tableApiURL: string;
+
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private router: Router) {
     this.tableConfig();
-    this.filters['depth'] = 2;
-    this.fetch(0);
   }
-
+  
   onSelect( {selected} ) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
   }
-
+  
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -58,18 +61,22 @@ export class CommonDatatableComponent {
     }
     this.fetch(0);
   }
-
+  
   tableConfig() {
-    this.service.getTableConfig().subscribe((result) => {
-        this.columns = result['columnData'];
+    let page_name = this.router.url.split('/');
+    this.service.getDataTableConfig(page_name[page_name.length - 1]).subscribe((result) => {
+      this.tableApiURL = result[0]['dataTable']['dataURL'];
+      this.columns = result[0]['dataTable']['columns'];
+      this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
+      this.fetch(0);
     });
   }
 
   fetch(offset) {
     this.loadingIndicator = true;
     this.offset = offset;
-    this.service.getLead(offset, this.filters, this.limit).subscribe((result) => {
-        this.count = result['recordsTotal'];
+    this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
+      this.count = result['recordsTotal'];
         this.rows = [...result['results']];
         this.loadingIndicator = false;
     });
