@@ -47,20 +47,19 @@
     display: inline-block;
     border-radius: 6px;
     background-color: #1f2232;
-    padding-left: 0.1em;
-    padding-right: 0em;
     margin: 0.3em;
+    padding: 0em 0em 0em 2em;
   }
 
   .widget {
     float: left;
-    width: 90%;
+    width: 96%;
     overflow: hidden;
     white-space: nowrap;
   }
 
   .scroll-button{
-    width: 24px;
+    width: 30px;
     height: 60px;
     border-radius: 4px;
     border: solid 1px #494c60;
