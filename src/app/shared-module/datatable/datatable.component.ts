@@ -67,7 +67,6 @@ export class CommonDatatableComponent {
     this.service.getDataTableConfig(page_name).subscribe((result) => {
       this.tableApiURL = result[0]['dataTable']['dataURL'];
       this.columns = result[0]['dataTable']['columns'];
-      console.log(this.tableApiURL, this.columns);
       this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
       this.fetch(0);
     });
@@ -79,6 +78,7 @@ export class CommonDatatableComponent {
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
         this.rows = [...result['results']];
+        console.log(this.tableApiURL, this.rows);
         this.loadingIndicator = false;
     });
   }

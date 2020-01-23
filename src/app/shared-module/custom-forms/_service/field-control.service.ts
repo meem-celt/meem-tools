@@ -42,7 +42,7 @@ export class FieldControlService {
         case ("textbox"):
           control = new TextboxField(field);
           break;
-        case ("datapickerRange"):
+        case ("datepickerRange"):
           control = new DatePickerRangeField(field);
           break;
         case ("tag"):
