@@ -12,4 +12,5 @@ export class AppConfig {
     // public readonly leadRevenueData = environment.host + 'core/lead/' + lead_id + '/get_revenue_data/';
     public readonly goalDeliveryData = environment.host + 'core/campaignDS/';
     public readonly formConfiguration = environment.host + `cosmetix/formConfigurations/`;
+    public readonly goalSummaryPane = environment.host + 'core/campaignDS/test/';
 }

@@ -1,0 +1,17 @@
+<div class="rectangle">
+  <table class="table">
+    <thead>
+      <th class="header">
+        Campaigns({{ count }})
+      </th>
+    </thead>
+    <tbody class="scroll">
+      <tr class="card-rectangle" *ngFor="let item of data">
+        <td><p  class="name">{{ item.name }}</p><p class="display-id" style="opacity: 0.8px;">{{item.id}}</p></td>
+
+        <td><p class="state" [style.background-color]="getBackGroundColor(item)" [style.text-color]="getTextColor(item)">{{ item.state }}</p></td>
+
+      </tr>
+    </tbody>
+  </table>
+</div>

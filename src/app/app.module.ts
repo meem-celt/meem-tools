@@ -24,7 +24,9 @@ import { ChartistModule } from 'ng-chartist';
 
 // Shared Modules link - (Datatable)
 import { SharedModuleModule } from './shared-module/shared-module.module';
-
+import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
+import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
+import { FormatNumberPipe } from './_pipes/formatNumber/format-number.pipe';
 
 @NgModule({
   declarations: [
@@ -33,6 +35,9 @@ import { SharedModuleModule } from './shared-module/shared-module.module';
     TopHeaderComponent,
     NotchComponent,
     LoginComponent,
+    FormatDatePipe,
+    TruncatePipe,
+    FormatNumberPipe,
   ],
   imports: [
     BrowserModule,

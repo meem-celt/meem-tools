@@ -8,19 +8,17 @@ import { DataShareService } from '../_services/dataShare.service';
 })
 export class TopHeaderComponent implements OnInit {
   sticky = false;
-  month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-  ];
   date = new Date();
-  dateString = this.date.getDate() + " "
-               + this.month_names[this.date.getMonth()] + " '"
-               + this.date.getFullYear() % 100;
-
+  dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
   addToggle = false;
+  editPencil = false;
 
   constructor(private dataShare: DataShareService) { }
 
   ngOnInit() {
+    this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
+      this.editPencil = result;
+    });
   }
 
   @HostListener("window:scroll", [])
