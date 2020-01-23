@@ -38,7 +38,6 @@
   padding-left: 16px;
 }
 .card-title {
-
   font-size: 10px;
   font-weight: 500;
   font-stretch: normal;
@@ -47,4 +46,13 @@
   letter-spacing: 0.6px;
   color: #838baa;
   padding-left: 16px;
+}
+.dummy-box{
+  color: white;
+  background: repeating-radial-gradient(
+    circle at 0 0,
+    #232638,
+    #2d3046 220px
+  );
+  -webkit-font-smoothing: antialiased;
 }

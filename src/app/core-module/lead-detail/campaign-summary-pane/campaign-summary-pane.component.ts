@@ -17,10 +17,13 @@ export class CampaignSummaryPaneComponent implements OnInit {
   }
 
   getData() {
-    this.service.getGoalSummaryPane().subscribe(result => {
-      this.data = result;
-      this.count = result.length;
-    });
+    // this.service.getGoalSummaryPane().subscribe(result => {
+    //   this.data = result;
+    //   if(result){
+    //     this.count = result.length;
+    //   }
+    //
+    // });
   }
 
   getBackGroundColor(data: any){

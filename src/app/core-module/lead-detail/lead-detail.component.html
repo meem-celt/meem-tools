@@ -17,9 +17,11 @@
               data-placement="bottom" title="{{data.advertiser.value}}"> {{ getValue(data.advertiser) }}</div>
             <div class="sub-caption" *ngIf="data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
               data-placement="bottom" title="{{data.brand.value}}"> - {{ getValue(data.brand) }}</div>
-            <div class="p-1 ml-2 lead-options m-1 align-items-center"
-              *ngFor="let option of data.leadOptions.value | dictToArray: end">{{ option.value }}</div>
-            <div class="dropdown">
+            <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
+              <div class="p-2 ml-2 lead-options m-1 align-items-center"
+                *ngFor="let option of data.leadOptions.value | dictToArray: end">{{ option.value }}</div>
+            </div>
+            <div class="dropdown" *ngIf="data.leadOptions.value">
               <div class="btn btn-link view-more " (click)="expandView()" #leadOptions>
                 + {{count - end }} More
               </div>
@@ -34,8 +36,7 @@
         </div>
         <div class="col-6">
           <div class="d-flex flex-row justify-content-end pb-3">
-            <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img
-                  class="lead-hover-options-icons" src="/assets/images/icons/pinboard.png"></a></div>
+            <div class="mr-4 mt-2"><a href="Javascript:;" class=" icon-pinboard"></a></div>
             <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img
                   src="/assets/images/icons/download.png">Download</a></div>
             <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img
@@ -47,14 +48,14 @@
           </div>
         </div>
       </div>
-      <div class="row">
-        <metadata [id]="id" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)"
-          [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
-        <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
-          [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
-      </div>
-
     </div>
+    <div class="row">
+      <metadata [id]="id" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)"
+        [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
+      <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+        [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
+    </div>
+
     <div class="row">
       <div class="bottom-half col-9">
         <app-datatable (expandTable)="toggleView($event)"></app-datatable>
