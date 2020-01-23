@@ -13,18 +13,37 @@ export class FormatDatePipe implements PipeTransform {
     let end_date = new Date();
     let dates = date.split(",");
     if(dates.length > 1){
-      start_date = new Date(dates[0]);
-      end_date = new Date(dates[1]);
+      if(dates[0]){
+        start_date = new Date(dates[0]);
+      }
+      else{
+        start_date = None;
+      }
+      if(dates[1]){
+        end_date = new Date(dates[1]);
+      }
+      else{
+        end_date = None;
+      }
+
     }
-    else{
+    else if(date){
       start_date = new Date(date);
     }
-
+    else{
+      start_date = None;
+    }
     let dateString = "";
-    dateString = start_date.getDate() + " "
-                 + month_names[start_date.getMonth()] + " '"
-                 + start_date.getFullYear() % 100;
-    if(dates.length > 1){
+    if (start_date){
+      dateString = start_date.getDate() + " "
+                   + month_names[start_date.getMonth()] + " '"
+                   + start_date.getFullYear() % 100;
+    }
+    else{
+      dateString = "-"
+    }
+
+    if(dates.length > 1 && end_date){
       end_date = new Date(end_date);
       let endDateString = "";
       endDateString = end_date.getDate() + " "

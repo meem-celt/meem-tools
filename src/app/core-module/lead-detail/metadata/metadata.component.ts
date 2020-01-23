@@ -61,7 +61,7 @@ export class LeadMetadataComponent implements AfterViewInit{
         }
         if (dict["pipe"] == "truncate"){
           let pipe = new TruncatePipe();
-          value = pipe.transform(dict["value"], 30, '...');
+          value = pipe.transform(dict["value"], 20, '...');
         }
       }
       else{
