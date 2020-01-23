@@ -1,3 +1,9 @@
+<span  *ngIf="isCheckBox">
+  <div class="md-checkbox"> 
+        <input id="check_box_th" type="checkbox" [checked]="checkedHead" (change)="checkBox($event)">
+        <label for="check_box_th"></label>
+    </div>
+</span>
 <div class="table-head" scope="col" *ngIf="!isCheckBox" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
     {{ headerColumn.name }}
     <div class="sorting-controls" style="display: block;" [style.width]="headerColumn.isExpandable ? '40px' : '15px'">

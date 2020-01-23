@@ -1,5 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ElementRef } from '@angular/core';
-declare var $:any;
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'app-header-cell',
   templateUrl: './header-cell.component.html',
@@ -8,23 +7,20 @@ declare var $:any;
 export class HeaderCellComponent implements OnInit {
 
   @Output() public expandable = new EventEmitter<Boolean>();
+  @Output() public changeCheckBoxHeader = new EventEmitter<Boolean>();
   @Output() public sorting = new EventEmitter<Sorting>();
   @Input() headerColumn: any;
   @Input() isExpandable: boolean;
+  @Input() checkedHead: Boolean;
   expand = false;
   isCheckBox = false;
 
   over = false;
 
-  constructor(private elRef:ElementRef) {
-   }
-
+  constructor() {
+  }
   ngOnInit() {
     this.isCheckBox = this.headerColumn.name == 'Checkbox' ? true: false;
-  }
-
-  ngAfterViewInit(){
-  
   }
 
   toggleTableView() {
@@ -37,13 +33,15 @@ export class HeaderCellComponent implements OnInit {
   }
 
   sort(columnName, ordering) {
-    // console.log(columnName, ordering);
     let data = new Sorting();
     data.orderingKey = columnName;
     data.order = ordering;
     this.sorting.emit(data)
   }
 
+  checkBox(event) {
+    this.changeCheckBoxHeader.emit(event);
+  }
 }
 
 export class Sorting {
