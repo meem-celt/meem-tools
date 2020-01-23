@@ -55,7 +55,7 @@ export class LeadMetadataComponent implements AfterViewInit{
           let pipe = new FormatDatePipe();
           value = pipe.transform(dict["value"]);
         }
-        if (dict["pipe"] == "formatNumber"){
+        if (dict["pipe"] == "formatNumber" && Number(dict["value"])){
           let pipe = new FormatNumberPipe();
           value = pipe.transform(dict["value"], "{{ global_preferences.formats__currency_locale }}", {'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"});
         }

@@ -68,7 +68,7 @@ export class LeadDetailComponent implements OnInit{
     }
     @HostListener('document:mousedown', ['$event'])
     onGlobalClick(event): void {
-      if (!this.leadOptions.nativeElement.contains(event.target)) {
+      if (this.leadOptions && !this.leadOptions.nativeElement.contains(event.target)) {
         this.expand = false;
       }
     }

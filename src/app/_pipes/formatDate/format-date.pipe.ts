@@ -9,21 +9,22 @@ export class FormatDatePipe implements PipeTransform {
     let month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     ];
-    let start_date = new Date();
-    let end_date = new Date();
-    let dates = date.split(",");
+    let start_date: any;
+    let end_date: any;
+    let dates = date.split(", ");
     if(dates.length > 1){
       if(dates[0]){
         start_date = new Date(dates[0]);
       }
       else{
-        start_date = None;
+        start_date = "";
       }
       if(dates[1]){
+        console.log(dates);
         end_date = new Date(dates[1]);
       }
       else{
-        end_date = None;
+        end_date = "";
       }
 
     }
@@ -31,7 +32,7 @@ export class FormatDatePipe implements PipeTransform {
       start_date = new Date(date);
     }
     else{
-      start_date = None;
+      start_date = "";
     }
     let dateString = "";
     if (start_date){
@@ -40,16 +41,20 @@ export class FormatDatePipe implements PipeTransform {
                    + start_date.getFullYear() % 100;
     }
     else{
-      dateString = "-"
+      dateString = "-";
     }
-
-    if(dates.length > 1 && end_date){
-      end_date = new Date(end_date);
-      let endDateString = "";
-      endDateString = end_date.getDate() + " "
-                   + month_names[end_date.getMonth()] + " '"
-                   + end_date.getFullYear() % 100;
-      dateString += ' - ' + endDateString
+    if(dates.length > 1){
+      if(end_date){
+        end_date = new Date(end_date);
+        let endDateString = "";
+        endDateString = end_date.getDate() + " "
+                     + month_names[end_date.getMonth()] + " '"
+                     + end_date.getFullYear() % 100;
+        dateString += ' - ' + endDateString;
+      }
+      else{
+        dateString += ' - ';
+      }
     }
     return dateString;
   }
