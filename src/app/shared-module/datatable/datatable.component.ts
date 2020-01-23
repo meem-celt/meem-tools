@@ -16,7 +16,7 @@ import { Router } from '@angular/router';
 export class CommonDatatableComponent {
   @Output() public expandTable = new EventEmitter<Boolean>();
 
-  columns: Array <any> = new Array <any> (); 
+  columns: Array <any> = new Array <any> ();
   rows: Array <any> = new Array <any> ();
   temp: Array <any> = new Array <any> ();
 
@@ -47,12 +47,12 @@ export class CommonDatatableComponent {
     private router: Router) {
     this.tableConfig();
   }
-  
+
   onSelect( {selected} ) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
   }
-  
+
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -61,12 +61,13 @@ export class CommonDatatableComponent {
     }
     this.fetch(0);
   }
-  
+
   tableConfig() {
     let page_name = this.router.url.split('/');
     this.service.getDataTableConfig(page_name[page_name.length - 1]).subscribe((result) => {
       this.tableApiURL = result[0]['dataTable']['dataURL'];
       this.columns = result[0]['dataTable']['columns'];
+      console.log(this.tableApiURL, this.columns);
       this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
       this.fetch(0);
     });

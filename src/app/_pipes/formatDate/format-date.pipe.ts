@@ -20,7 +20,6 @@ export class FormatDatePipe implements PipeTransform {
         start_date = "";
       }
       if(dates[1]){
-        console.log(dates);
         end_date = new Date(dates[1]);
       }
       else{
