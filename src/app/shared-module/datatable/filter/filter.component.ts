@@ -19,16 +19,23 @@ export class FilterComponent implements OnInit {
   filterInput = true;
   subMenuFilterInput = {};
   appliedDataTableSubFilter = {};
+  appliedDataTableSubFilterKeySet = new Set()
   datatable_filters: any;
   form: FormGroup;
-  field = new TypeheadDropdownField({
-      key: 'muilt',
-      label: 'hi',
-      url: 'core/advertiser/?fields=id,name&'
-    });
+  // field = new TypeheadDropdownField({
+  //     key: 'advertiser',
+  //     label: '',
+  //     url: 'core/advertiser/?fields=id,name&'
+  //   });
 
   constructor(private service: ApiService, private fieldCS: FieldControlService) {
     this.populate_datatable_filters();
+  }
+
+  initialize_field(field_config){
+    let controller = this.fieldCS.toFormFieldObjectsSingle(field_config);
+    this.form = this.fieldCS.toExistingGroupSingle(this.form, controller);
+    return controller
   }
 
   datatable_filters_show_hide(event, datatable_filter, i){
@@ -40,15 +47,15 @@ export class FilterComponent implements OnInit {
     event.stopPropagation();
   }
 
-  @HostListener('document:mousedown', ['$event'])
-  onGlobalClick(event): void {
-    if (!this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
-      for (let element_id in this.subMenuFilterInput) {
-        this.subMenuFilterInput[element_id] = false;
-      }
-      this.filterInput = false;
-    }
-  }
+  // @HostListener('document:mousedown', ['$event'])
+  // onGlobalClick(event): void {
+  //   if (!this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
+  //     for (let element_id in this.subMenuFilterInput) {
+  //       this.subMenuFilterInput[element_id] = false;
+  //     }
+  //     this.filterInput = false;
+  //   }
+  // }
 
   populate_datatable_filters(){
     this.service.getDatatableFilters(1).subscribe((result) => {
@@ -62,36 +69,36 @@ export class FilterComponent implements OnInit {
 
 
   applyDataTableFilter($event, datatable_filter, i) {
-    var value = 1;//this.linkRefs._results[i].nativeElement.value
-    // this.filterInput = false;
+    var key = datatable_filter['field_config']['key']
+    var value = this.form.value[key];
     if (value){
-      this.filters[datatable_filter['field_config']['key']] = value;
+      this.filters[key] = value;
     }
-    console.log(this.filters)
     this.appliedDataTableSubFilter[i] = true;
+    this.appliedDataTableSubFilterKeySet.add(key)
     this.reloadDatatable.emit(0);
   }
 
   clear_datatable_sub_filter($event, datatable_filter, i) {
+    var key = datatable_filter['field_config']['key'];
     this.appliedDataTableSubFilter[i] = false;
-    delete this.filters[datatable_filter['field_config']['key']];
+    this.appliedDataTableSubFilterKeySet.delete(key);
+    delete this.filters[key];
+    this.form.controls[key].reset()
+    this.reloadDatatable.emit(0);
     // this.linkRefs._results[i].nativeElement.value = null
     event.stopPropagation();
-    console.log(this.filters)
   }
 
   clearAllDatatableFilters($event) {
     for (let element_id in this.appliedDataTableSubFilter) {
       this.appliedDataTableSubFilter[element_id] = false;
-      // this.linkRefs._results[element_id].nativeElement.value = null
     }
-    if ('search' in this.filters) {
-      var searchFilter = this.filters['search']
-      this.filters = {'search': searchFilter}
+
+    for (var it = this.appliedDataTableSubFilterKeySet.values(), key= null; key=it.next().value; ) {
+      delete this.filters[key];
     }
-    else{
-      this.filters = {}
-    }
+    this.form.reset();
     this.reloadDatatable.emit(0)
   }
 
@@ -100,8 +107,7 @@ export class FilterComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.form = this.fieldCS.toFormGroupSingle(this.field);
-    console.log(this.form);
+    this.form = this.fieldCS.toFormGroup([]);
   }
 
 }
