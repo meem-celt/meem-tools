@@ -26,15 +26,6 @@ export class ApiService {
       return this.http.post<LoginModel>(this.config.login, data, {headers: this.headers});
     }
 
-    getLead(offset, filters, limit) {
-      let params = new URLSearchParams();
-      for (let key in filters) {
-        params.set(key, filters[key]);
-      }
-      const url = this.config.leadSummary + '?length=' + limit + '&start=' + offset + '&' + params.toString();
-      return this.http.get(url, {headers: this.headers});
-    }
-
     getTodaySection(): Observable<TodaySummary> {
       return this.http.get<TodaySummary>(this.config.todaySection, {headers: this.headers});
     }
@@ -43,8 +34,21 @@ export class ApiService {
       return this.http.get<Info>(this.config.summaryInfo, {headers: this.headers});
     }
 
-    getTableConfig() {
-      return this.http.get(this.config.leadSummaryTableConfig, {headers: this.headers});
+    getDataTableConfig(page) {
+      return this.http.get(this.config.dataTableConfig + page, {headers: this.headers});
+    }
+
+    getDataTableRows(endPoint, offset, filters, limit) {
+      let params = new URLSearchParams();
+      for (let key in filters) {
+        params.set(key, filters[key]);
+      }
+      const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + params.toString();
+      return this.http.get(url, {headers: this.headers});
+    }
+
+    getFormConfig(formName) {
+      return this.http.get(this.config.formConfiguration + formName + '/?depth=2', {headers: this.headers});
     }
     getNotchData(): Observable<Notch> {
       return this.http.get<Notch>(this.config.notchData, {headers: this.headers});
