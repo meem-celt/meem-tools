@@ -50,9 +50,6 @@ export class ApiService {
     getFormConfig(formName) {
       return this.http.get(this.config.formConfiguration + formName + '/?depth=2', {headers: this.headers});
     }
-    getFormConfig(formName) {
-      return this.http.get(this.config.formConfiguration + formName + '/?depth=2', {headers: this.headers});
-    }
     getNotchData(): Observable<Notch> {
       return this.http.get<Notch>(this.config.notchData, {headers: this.headers});
     }

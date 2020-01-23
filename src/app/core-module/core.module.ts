@@ -9,7 +9,6 @@ import { LeadSummaryComponent } from './lead-summary/lead-summary.component';
 import { InfoComponent } from './lead-summary/info/info.component';
 import { TodayComponent } from './lead-summary/today/today.component';
 import { RevenueComponent } from './lead-summary/revenue/revenue.component';
-import { ReactiveFormsComponent } from './reactive-forms/reactive-forms.component';
 import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component';
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
@@ -26,7 +25,6 @@ import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component'
     TodayComponent,
     RevenueComponent,
     LeadSummaryComponent,
-    ReactiveFormsComponent,
     LeadDetailComponent,
     LeadMetadataComponent,
     DictToArrayPipe,
