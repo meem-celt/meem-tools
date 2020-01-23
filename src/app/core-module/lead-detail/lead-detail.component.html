@@ -51,11 +51,16 @@
   <div class="row">
     <metadata [id]="id" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)"
         [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
-    <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
-    [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
-  </div>
-  <div class="row">
-    <app-datatable class="col-9" (expandTable)="toggleView($event)"></app-datatable>
-    <app-campaign-summary-pane class="col-3 pane"></app-campaign-summary-pane>
-  </div>
+      <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+        [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
+    </div>
+
+    <div class="row">
+      <div class="bottom-half col-9">
+        <app-datatable (expandTable)="toggleView($event)"></app-datatable>
+      </div>
+      <div class="col-3" style="top: 60px">
+        <app-campaign-summary-pane></app-campaign-summary-pane>
+      </div>
+    </div>
 </div>

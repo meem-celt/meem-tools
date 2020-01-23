@@ -1,17 +1,36 @@
-<div class="rectangle">
-  <table class="table">
-    <thead>
-      <th class="header">
-        Campaigns({{ count }})
-      </th>
-    </thead>
-    <tbody class="scroll">
-      <tr class="card-rectangle" *ngFor="let item of data">
-        <td><p  class="name">{{ item.name }}</p><p class="display-id" style="opacity: 0.8px;">{{item.id}}</p></td>
+<!-- <table class="table">
+  <thead>
+    <th class="header">
+      Campaigns({{ count }})
+    </th>
+  </thead>
+  <tbody class="scroll">
+    <tr class="card-rectangle" *ngFor="let item of data">
+      <td>
+        <p class="name">{{ item.name }}</p>
+        <p class="display-id" style="opacity: 0.8px;">{{item.id}}</p>
+      </td>
 
-        <td><p class="state" [style.background-color]="getBackGroundColor(item)" [style.text-color]="getTextColor(item)">{{ item.state }}</p></td>
+      <td>
+        <p class="state" [style.background-color]="getBackGroundColor(item)" [style.text-color]="getTextColor(item)">
+          {{ item.state }}</p>
+      </td>
 
-      </tr>
-    </tbody>
-  </table>
+    </tr>
+  </tbody>
+</table> -->
+
+<div class="table panel panel-primary" id="result_panel">
+  <div class="header p-3">Campaigns({{ count }})</div>
+  <div class="scroll">
+      <div class="row card-summary p-1 m-3 d-flex justify-content-between align-items-center" *ngFor="let item of data">
+        <div class="col-8">
+          <p class="name ellipsis-wrap">{{ item.name }}</p>
+          <p class="display-id ellipsis-wrap">{{item.id}}</p>
+        </div>
+        <div class="col-4">
+          <p class="p-1 state d-flex flex-wrap justify-content-center align-items-center" [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">{{ item.state }}</p>
+        </div>
+      </div>
+  </div>
 </div>

@@ -40,7 +40,7 @@ export class CampaignSummaryPaneComponent implements OnInit {
 
   getTextColor(data: any){
     if(data.state=="Paused"){
-      return "##051bc8";
+      return "#051bc8";
     }
     else if(data.state=="Live"){
       return "#00a359";
