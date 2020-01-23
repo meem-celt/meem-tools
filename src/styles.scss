@@ -1940,7 +1940,7 @@ i.icon.negotiation {
 	font-size: 16px;
 }
 
-//   progressbar 
+//   progressbar
 .progress {
 	width: 100%;
 	height: 4px;
@@ -2027,7 +2027,7 @@ i.icon.negotiation {
 	-ms-user-select: none;
 	user-select: none;
   }
-  
+
   /* Hide the browser's default checkbox */
   .checkbox-container input {
 	position: relative;
@@ -2036,7 +2036,7 @@ i.icon.negotiation {
 	height: 0;
 	width: 0;
   }
-  
+
   /* Create a custom checkbox */
   .checkmark {
 	position: absolute;
@@ -2047,29 +2047,29 @@ i.icon.negotiation {
 	border: solid 1.2px #8990ad;
 	background-color: #eee;
   }
-  
+
   /* On mouse-over, add a grey background color */
   .checkbox-container:hover input ~ .checkmark {
 	background-color: #ccc;
   }
-  
+
   /* When the checkbox is checked, add a blue background */
   .checkbox-container input:checked ~ .checkmark {
 	background-color: #2196F3;
   }
-  
+
   /* Create the checkmark/indicator (hidden when not checked) */
   .checkmark:after {
 	// content: "";
 	position: absolute;
 	display: none;
   }
-  
+
   /* Show the checkmark when checked */
   .checkbox-container input:checked ~ .checkmark:after {
 	display: block;
   }
-  
+
   /* Style the checkmark/indicator */
   .checkbox-container .checkmark:after {
 	// left: 9px;
@@ -2104,7 +2104,7 @@ i.icon.negotiation {
 // 	position: absolute;
 // 	top: 0;
 // 	right: 25px;
-	
+
 // 	margin-left: 50px;
 // }
 
@@ -2120,6 +2120,7 @@ label {
 .form-control {
     border-radius: 6px;
     border: solid 1px #838baa;
+	height: unset;
 }
 
 .form-control, .form-control option {
@@ -2139,4 +2140,19 @@ label {
 	line-height: normal;
 	letter-spacing: normal;
 	color: #2f325a;
+}
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 2px rgba(200,200,200,1);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    -webkit-box-shadow: inset 0 0 2px rgba(90,90,90,0.7);
+    width: 6px;
+    height: 243px;
+    opacity: 0.5;
+    border-radius: 4px;
+    background-color: #6c7499;
 }

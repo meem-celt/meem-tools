@@ -5,7 +5,7 @@ import { ApiService } from '../../_services/api.service';
 
 import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
 import { Sorting } from './header-cell/header-cell.component';
-import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
@@ -44,7 +44,7 @@ export class CommonDatatableComponent {
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
   constructor(private service: ApiService,
-    private router: Router) {
+    private route: ActivatedRoute) {
     this.tableConfig();
   }
 
@@ -63,8 +63,8 @@ export class CommonDatatableComponent {
   }
 
   tableConfig() {
-    let page_name = this.router.url.split('/');
-    this.service.getDataTableConfig(page_name[page_name.length - 1]).subscribe((result) => {
+    let page_name = this.route.url['_value'][0].path;
+    this.service.getDataTableConfig(page_name).subscribe((result) => {
       this.tableApiURL = result[0]['dataTable']['dataURL'];
       this.columns = result[0]['dataTable']['columns'];
       console.log(this.tableApiURL, this.columns);
