@@ -22,8 +22,10 @@
     "@angular/router": "~8.2.14",
     "@swimlane/ngx-datatable": "^16.0.2",
     "angular-csv-ext": "^1.0.2",
+    "bootstrap": "4.1.1",
     "chartist": "^0.11.4",
     "ng-chartist": "^4.1.0",
+    "ngx-bootstrap": "^5.3.2",
     "rxjs": "~6.4.0",
     "tslib": "^1.10.0",
     "zone.js": "~0.9.1"

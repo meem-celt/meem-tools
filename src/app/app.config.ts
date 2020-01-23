@@ -11,5 +11,5 @@ export class AppConfig {
     public readonly leadMetadata = environment.host + 'core/lead/';
     public readonly goalDeliveryData = environment.host + 'core/campaignDS/';
     public readonly goalSummaryPane = environment.host + 'core/campaignDS/test/';
-    public readonly formConfiguration = environment.host + `cosmetix/formConfigurations/`;
+    public readonly formConfiguration = environment.host + 'cosmetix/formConfigurations/';
 }

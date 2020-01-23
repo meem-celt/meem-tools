@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -16,6 +17,8 @@ import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { EvenOddPipe } from '../_pipes/evenodd/evenodd.pipe';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
+import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component';
+
 
 @NgModule({
   declarations: [
@@ -30,12 +33,14 @@ import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pan
     DeliveryStatusComponent,
     DeliveryCardsComponent,
     EvenOddPipe,
-    CampaignSummaryPaneComponent
+    CampaignSummaryPaneComponent,
+    LeadPaneComponent
   ],
   imports: [
     CommonModule,
     CoreRoutingModule,
-    SharedModuleModule
+    SharedModuleModule,
+    ReactiveFormsModule,
   ]
 })
 export class CoreModule { }

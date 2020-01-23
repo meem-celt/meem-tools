@@ -27,6 +27,10 @@ import { SharedModuleModule } from './shared-module/shared-module.module';
 import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from './_pipes/formatNumber/format-number.pipe';
+import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
+import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+
 
 @NgModule({
   declarations: [
@@ -45,7 +49,9 @@ import { FormatNumberPipe } from './_pipes/formatNumber/format-number.pipe';
     HttpClientModule,
     ReactiveFormsModule,
     ChartistModule,
-    SharedModuleModule
+    SharedModuleModule,
+    BsDatepickerModule.forRoot(),
+    BrowserAnimationsModule
   ],
   providers: [
     ApiService,
@@ -53,9 +59,13 @@ import { FormatNumberPipe } from './_pipes/formatNumber/format-number.pipe';
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+    FieldControlService,
   ],
   bootstrap: [
     AppComponent
+  ],
+  exports: [
+    ReactiveFormsModule,
   ]
 })
 export class AppModule { }
