@@ -59,15 +59,12 @@ export class LoginComponent implements OnInit {
   login() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
-<<<<<<< HEAD
       data['username'] = 'voiroadmin';
       data['password'] = 'Voiroadmin123';
       data['grant_type'] = 'password';
       data['client_id'] = 'test123';
       data['client_secret'] = 'test123';
-=======
       // data = environment.test_user; // remove this after the login backend if fixed
->>>>>>> a7ac62d1377d8bd1ef1772ee7b3709c8faa21e04
       this.authService.login(data).subscribe((result) => {
         this.router.navigate([this.returnUrl]);
       }, error => {

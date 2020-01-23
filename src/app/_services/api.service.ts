@@ -68,6 +68,7 @@ export class ApiService {
     }
     getGoalSummaryPane(): Observable<GoalDeliveryState> {
       return this.http.get<GoalDeliveryState>(this.config.goalSummaryPane, {headers: this.headers});
+    }
 
     getTypeHeadSearch(searchUrl): Observable<any> {
       return this.http.get<any>(this.config.baseUrl + searchUrl, {headers: this.headers});
