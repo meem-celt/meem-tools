@@ -45,7 +45,6 @@ export class DeliveryStatusComponent implements OnInit {
 
 				}
 				this.deliveryData = result;
-				console.log(result)
 			});
 	}
 
