@@ -8,6 +8,8 @@ import {
 import { ChartEvent, ChartType } from 'ng-chartist';
 import { ApiService } from '../../_services/api.service';
 import { Notch } from './notch';
+// import { SharedModuleModule } from '../shared-module/shared-module.module';
+// import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @Component({
   selector: 'app-notch',

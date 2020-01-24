@@ -4,8 +4,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
+import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @Component({
   selector: 'app-lead-detail',
@@ -22,6 +22,7 @@ export class LeadDetailComponent implements OnInit{
     expand = false;
     expandMetaData = false;
     expandDeliveryStatus = false;
+    expandTableView=false;
     @ViewChild('leadOptions', {static: false}) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
                 private service: ApiService,
@@ -99,5 +100,8 @@ export class LeadDetailComponent implements OnInit{
       }
 
       return width;
+    }
+    toggleView(event){
+      this.expandTableView = event;
     }
 }

@@ -36,11 +36,11 @@
 }
 
 .p-header{
-    font-size: 14px;
+    font-size: 12px;
     font-weight: normal;
     font-stretch: normal;
     font-style: normal;
-    color: #ffffff;
+    color: #8990ad;
 }
 
 
@@ -86,12 +86,12 @@
     line-height: normal;
     letter-spacing: normal;
     color: #bdbec4;
-    padding-left: 30px;
+    // padding-left: 30px;
 }
 
 .p-delivered{
-    width: 100px;
-    height: 11px;
+    // width: 110px;
+    // height: 11px;
     font-family: Roboto;
     font-size: 10px;
     font-weight: 500;
@@ -99,23 +99,37 @@
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #37defc;   
-    padding-right: 20px;
+    color: #37defc;
+    // padding-right: 20px;
     padding-left: 20px;
 }
 
 
 .progress-bar{
-    width: 60%;
+    width: 66%;
     height: 4px;
-    opacity: 0.1;
+    // opacity: 0.1;
     border-radius: 2px;
-    background-color: #37defc;
+    background-color: #525563;
 }
 
 .progress{
-    width: 87px;
-    height: 4px;
+    width: 50%;
     border-radius: 2px;
-    background-color: #ffffff;
+    background-color: #37defc;
+    z-index: 1;
+}
+.divider-line {
+  height: 1px;
+  background-color: #222536;
+}
+.delivery-status-header {
+  font-family: Roboto;
+  font-size: 14px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #ffffff;
 }

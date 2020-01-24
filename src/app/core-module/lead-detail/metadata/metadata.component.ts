@@ -52,7 +52,6 @@ export class LeadMetadataComponent implements AfterViewInit{
           this.end = 11;
         }
       }
-      console.log(this.end, this.count);
     }
 
     getData() {

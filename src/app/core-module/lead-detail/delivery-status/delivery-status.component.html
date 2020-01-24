@@ -1,6 +1,6 @@
 <div class="container outer-rectangle col-12">
   <div class="row d-flex justify-content-between p-2">
-    <div class="p-header p-2 pl-4">
+    <div class="delivery-status-header p-2 mt-3">
       Goal Delivery Status
     </div>
     <div class=" row stateData-class justify-content-between align-items-center col-xs-6" [style.width]='width'>
@@ -18,7 +18,7 @@
 
     </div>
   </div>
-
+  <div class="divider-line"></div>
   <div>
     <app-delivery-cards [deliveryData]="deliveryData"></app-delivery-cards>
   </div>
@@ -26,15 +26,15 @@
     <div class="row d-flex justify-content-between p-2 header  float-right"
       [style.width]='!expandDeliveryStatus ? "100%": "50%"'>
       <p class="p-delivered col-2">
-        D: INR {{ deliveredRevenue }}
+        D: INR {{ deliveredRevenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
       </p>
-      <div class="progress-bar">
-        <div class="progress col-8">
+      <div class="progress-bar mt-1">
+        <div class="progress col-12">
 
         </div>
       </div>
       <p class="p-booked col-2">
-        B: INR {{ bookedRevenue }}
+        B: INR {{ bookedRevenue  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
       </p>
     </div>
   </div>

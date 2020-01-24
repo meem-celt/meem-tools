@@ -4,7 +4,7 @@
       <div class="info-widget" [style.border]="getStateBorder(data)"
         *ngFor="let data of deliveryData | evenodd: 'even'">
         <span *ngIf="data.progress">
-          <p class="progress-perc">{{ data.progress }} %</p>
+          <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
         <span *ngIf="data.name">
           <p class="name-perc">{{ data.name }}</p>
@@ -14,7 +14,7 @@
     <div #widgetsContent2 class="widget">
       <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of deliveryData | evenodd: 'odd'">
         <span *ngIf="data.progress">
-          <p class="progress-perc">{{ data.progress }} %</p>
+          <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
         <span *ngIf="data.name">
           <p class="name-perc">{{ data.name }}</p>

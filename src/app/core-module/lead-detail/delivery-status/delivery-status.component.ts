@@ -1,5 +1,7 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
+import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
+
 @Component({
 	selector: 'delivery-status',
 	templateUrl: './delivery-status.component.html',
@@ -45,7 +47,6 @@ export class DeliveryStatusComponent implements OnInit {
 
 				}
 				this.deliveryData = result;
-				console.log(result)
 			});
 	}
 

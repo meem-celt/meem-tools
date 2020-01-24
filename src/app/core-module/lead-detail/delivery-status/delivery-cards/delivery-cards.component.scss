@@ -9,8 +9,9 @@
     letter-spacing: normal;
     // text-align: center;
     color: #e5e7ef;
-    padding-top: 0.8em;
+    padding-top: 0.3em;
     padding-left: 0.2em;
+    margin: 5px;
 }
 
 .name-perc{
@@ -27,7 +28,8 @@
   text-overflow: ellipsis;
   padding-left: 0.3em;
   overflow: hidden;
-  padding: 1em 0.2em 0.2em 1em;
+
+  // padding: 1em 0.2em 0.2em 1em;
 }
 
 .scroll-rectangle {
@@ -50,7 +52,7 @@
     border-radius: 6px;
     background-color: #1f2232;
     margin: 0.3em;
-    padding: 1em 1em 1em 0em;
+    // padding: 1em 1em 1em 0em;
   }
 
   .widget {

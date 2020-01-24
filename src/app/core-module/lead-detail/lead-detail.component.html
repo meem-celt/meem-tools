@@ -1,5 +1,5 @@
 <div class="container col-12">
-  <div class="container-fluid top-half" *ngIf="!hide">
+  <div class="container-fluid top-half" *ngIf="!expandTableView">
     <div class="caption row" *ngIf="data">
       <div class="col-6">
         <div class="d-flex flex-row">
@@ -54,10 +54,10 @@
   </div>
 
     <div class="row">
-      <div class="bottom-half col-9">
+      <div class="bottom-half" [ngClass]="expandTableView? 'col-12': 'col-9'">
         <app-datatable (expandTable)="toggleView($event)"></app-datatable>
       </div>
-      <div class="col-3" style="top: 60px">
+      <div class="col-3" style="top: 50px" *ngIf="!expandTableView">
         <app-campaign-summary-pane></app-campaign-summary-pane>
       </div>
     </div>

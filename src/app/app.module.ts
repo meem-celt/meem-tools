@@ -26,11 +26,10 @@ import { ChartistModule } from 'ng-chartist';
 import { SharedModuleModule } from './shared-module/shared-module.module';
 import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
-import { FormatNumberPipe } from './_pipes/formatNumber/format-number.pipe';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-
+// import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @NgModule({
   declarations: [
@@ -41,7 +40,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     LoginComponent,
     FormatDatePipe,
     TruncatePipe,
-    FormatNumberPipe,
+    // FormatNumberPipe
   ],
   imports: [
     BrowserModule,

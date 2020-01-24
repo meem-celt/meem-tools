@@ -19,6 +19,7 @@ import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/type
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
+import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @NgModule({
   declarations: [
@@ -34,6 +35,7 @@ import { TagsComponent } from './custom-forms/tags/tags.component';
     TextBoxComponent,
     ProgressChipsComponent,
     TagsComponent,
+    FormatNumberPipe
   ],
   imports: [
     CommonModule,
@@ -43,7 +45,8 @@ import { TagsComponent } from './custom-forms/tags/tags.component';
   ],
   exports: [
     CommonDatatableComponent,
-    InputFieldsComponent
+    InputFieldsComponent,
+    FormatNumberPipe
   ]
 })
 export class SharedModuleModule { }
