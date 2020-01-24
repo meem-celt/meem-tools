@@ -15,7 +15,7 @@ export class PaneCloseDirective {
   }
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
-    if (!this.el.nativeElement.contains(event.target) && this.addButtonToggle) {
+    if (this.el && !this.el.nativeElement.contains(event.target) && this.addButtonToggle) {
       this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
     }
   }

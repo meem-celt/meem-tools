@@ -81,7 +81,6 @@ export class LeadDetailComponent implements OnInit {
     onExpandDeliveryStatus(event) {
         this.expandDeliveryStatus = event;
     }
-<<<<<<< HEAD
     setElementCount(count){
       this.count = count;
     }
@@ -106,7 +105,4 @@ export class LeadDetailComponent implements OnInit {
     toggleView(event){
       this.expandTableView = event;
     }
-=======
-
->>>>>>> 1d4d5a3ac31ddc363e79d519e6bdc33e9375fb2f
 }
