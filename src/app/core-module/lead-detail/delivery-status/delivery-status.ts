@@ -1,6 +1,9 @@
 
 export interface GoalDeliveryState {
-        name: string;
-        progress: number;
-        state: string;
-    }
+    name: string;
+    id: number;
+    progress: number;
+    bookedRevenue: number;
+    deliveredRevenue: number;
+    state: string[];
+}

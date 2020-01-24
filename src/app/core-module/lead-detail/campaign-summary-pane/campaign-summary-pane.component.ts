@@ -1,4 +1,4 @@
-import { Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../../_services/api.service'
 
 
@@ -8,8 +8,8 @@ import { ApiService } from '../../../_services/api.service'
   styleUrls: ['./campaign-summary-pane.component.scss']
 })
 export class CampaignSummaryPaneComponent implements OnInit {
-  data: any;
-  count: any;
+  data: JSON;
+  count=0;
   constructor(private service: ApiService) { }
 
   ngOnInit() {
@@ -17,35 +17,49 @@ export class CampaignSummaryPaneComponent implements OnInit {
   }
 
   getData() {
-    // this.service.getGoalSummaryPane().subscribe(result => {
-    //   this.data = result;
-    //   if(result){
-    //     this.count = result.length;
-    //   }
-    //
-    // });
+    this.service.getGoalSummaryPane()
+      .subscribe((result: any) => {
+        for (let i = 0; i < result.length; i++) {
+          if (result[i].state) {
+            if (result[i].state.includes("Paused")) {
+              this.count += 1;
+              result[i].state = "Paused";
+            }
+            if (result[i].state.includes("Completed")) {
+              this.count += 1;
+              result[i].state = "Completed";
+            }
+            if (result[i].state.includes("Live")) {
+              this.count += 1;
+              result[i].state = "Live";
+            }
+          }
+          console.log(result[i].state)
+        }
+        this.data = result;
+      });
   }
 
-  getBackGroundColor(data: any){
-    if(data.state=="Paused"){
+  getBackGroundColor(data: any) {
+    if (data.state == "Paused") {
       return "#e4e7ff";
     }
-    else if(data.state=="Live"){
+    else if (data.state == "Live") {
       return "#ddfaed";
     }
-    else if(data.state=="Completed"){
+    else if (data.state == "Completed") {
       return "#eeeff5";
     }
   }
 
-  getTextColor(data: any){
-    if(data.state=="Paused"){
+  getTextColor(data: any) {
+    if (data.state == "Paused") {
       return "#051bc8";
     }
-    else if(data.state=="Live"){
+    else if (data.state == "Live") {
       return "#00a359";
     }
-    else if(data.state=="Completed"){
+    else if (data.state == "Completed") {
       return "#636681";
     }
   }

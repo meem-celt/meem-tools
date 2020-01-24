@@ -31,10 +31,10 @@ export class DeliveryCardsComponent implements AfterViewInit {
 
     }
     if (object.state === 'On Track') {
-      return 'solid 1px #ffd740';
+      return 'solid 1px #979797';
     }
     if (object.state === 'Over Performing') {
-      return 'solid 1px  #1f2232';
+      return 'solid 1px #ffd740';
     }
   }
 

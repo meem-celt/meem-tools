@@ -9,7 +9,7 @@ export class AppConfig {
     public readonly dataTableConfig = environment.host + 'cosmetix/pageDatatableConfigurations/?depth=2&noPagination=true&page__name=';
     public readonly notchData = environment.host + 'core/top-bar-data/';
     public readonly leadMetadata = environment.host + 'core/lead/';
-    public readonly goalDeliveryData = environment.host + 'core/campaignDS/';
+    public readonly goalDeliveryData = environment.host + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
     public readonly formConfiguration = environment.host + `cosmetix/formConfigurations/`;
-    public readonly goalSummaryPane = environment.host + 'core/campaignDS/test/';
+    public readonly goalSummaryPane = environment.host + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
 }

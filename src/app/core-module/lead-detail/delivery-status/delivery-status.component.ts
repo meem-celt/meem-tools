@@ -8,8 +8,8 @@ import { ApiService } from 'src/app/_services/api.service';
 
 export class DeliveryStatusComponent implements OnInit {
 	@Output() public expandEvent = new EventEmitter<Boolean>();
-	deliveryData: any;
-	stateData = {}
+	deliveryData: JSON;
+	stateData = {"At Risk": 0, "Over Performing": 0, "On Track": 0}
 	bookedRevenue = 0;
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;
@@ -21,17 +21,31 @@ export class DeliveryStatusComponent implements OnInit {
 	ngOnInit() {
 		this.service.getGoalDeliveryData()
 			.subscribe((result: any) => {
-				this.deliveryData = result;
-				for (let i = 0; i < result.length; i++) {
-					if (result[i].state in this.stateData) {
-						this.stateData[result[i].state] += 1;
+				for (let i=0; i<result.length; i++) {
+					// if (result[i].state in this.stateData) {
+					// 	this.stateData[result[i].state] += 1;
+					// }
+					// else {
+					// 	this.stateData[result[i].state] = 1;
+					// }
+					if (result[i].state.includes("At Risk")) {
+						this.stateData["At Risk"] += 1;
+						result[i].state = "At Risk";
 					}
-					else {
-						this.stateData[result[i].state] = 1;
+					if (result[i].state.includes("Over Performing")) {
+						this.stateData["Over Performing"] += 1;
+						result[i].state = "Over Performing";
+					}
+					if (result[i].state.includes("On Track")) {
+						this.stateData["On Track"] += 1;
+						result[i].state = "On Track";
 					}
 					this.bookedRevenue += result[i].bookedRevenue
 					this.deliveredRevenue += result[i].deliveredRevenue
+
 				}
+				this.deliveryData = result;
+				console.log(result)
 			});
 	}
 

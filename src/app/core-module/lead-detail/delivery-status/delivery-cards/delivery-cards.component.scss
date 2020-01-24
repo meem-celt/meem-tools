@@ -14,19 +14,20 @@
 }
 
 .name-perc{
-    width: 100%;
-    height: 11px;
-    font-family: Roboto;
-    font-size: 10px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: #8990ad;
-    text-overflow: ellipsis;
-    padding-left: 0.3em;
-    overflow: hidden;
+  width: 100%;
+  height: 24px;
+  font-family: Roboto;
+  font-size: 10px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #8990ad;
+  text-overflow: ellipsis;
+  padding-left: 0.3em;
+  overflow: hidden;
+  padding: 1em 0.2em 0.2em 1em;
 }
 
 .scroll-rectangle {
@@ -44,11 +45,12 @@
 
   .info-widget {
     width:150px;
+    height: 4em;
     display: inline-block;
     border-radius: 6px;
     background-color: #1f2232;
     margin: 0.3em;
-    padding: 0em 0em 0em 1em;
+    padding: 1em 1em 1em 0em;
   }
 
   .widget {
