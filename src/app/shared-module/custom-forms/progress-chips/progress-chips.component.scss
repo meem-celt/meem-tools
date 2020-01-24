@@ -1,0 +1,43 @@
+.badge {
+    font-size: 10px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    text-align: center;
+    // margin: 0.5em;
+    min-width: 100px;
+    max-width: 100px;
+}
+
+.badge-pill {
+    padding-right: 3em !important;
+    padding-left: 3em !important;
+}
+
+.badge {
+    padding: .5em .4em;
+}
+
+.active {
+    background-color: #D7E0E7;
+}
+
+.inactive {
+    color: white;
+    background-color: #228cff;
+}
+
+.labl {
+    display : block;
+    max-width: 100px;
+}
+.labl > input{ /* HIDE RADIO */
+    visibility: hidden; /* Makes input not-clickable */
+    position: absolute; /* Remove input from document flow */
+}
+.labl > input + div{ /* DIV STYLES */
+    cursor:pointer;
+    border:2px solid transparent;
+}

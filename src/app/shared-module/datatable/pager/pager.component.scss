@@ -1,33 +1,50 @@
 $blue_color:#228cff;
-ul {
-    display: flex;
-    list-style-type: none;
-    li {
-        padding: 0.75rem;
-        // margin: 10px 0px;
-          &:not(.disabled) {
-            &.active {
-              a {
-                padding: 2px;
-                border-bottom: thick;
-                border-color:$blue_color;
-              }
-            }
-            &:hover {
-              a {
-                color: white;
-                padding: 8px;
-                border-radius: 2px;
-                background-color: $blue_color;
-                font-weight: bold;
-              }
-            }
-        }
-        &.disabled {
-          pointer-events: none;
-          a {
-            color: grey;
-          }
-        }
-    }
+$white: #ffffff;
+$non_active_color: #2f325a;
+$disabled_color: #6c7499;
+
+$font-size: 10px;
+
+.page-item.disabled .page-link, .page-link {
+  border: none;
+  background-color: transparent;
+
+  font-size: $font-size;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: 0.8px;
+  color: $disabled_color;
+}
+
+.page-item.active .page-link, .page-link {
+  border: none;
+  background-color: transparent;
+  border-radius: 3px;
+  font-size: $font-size;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: 0.8px;
+  color: $white;
+  background-color: $blue_color;
+}
+
+.page-item .page-link, .page-link {
+  border: none;
+  background-color: transparent;
+
+  font-size: $font-size;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: 0.8px;
+  color: $non_active_color;
+}
+
+.icon {
+  font-size: 10px;
 }
