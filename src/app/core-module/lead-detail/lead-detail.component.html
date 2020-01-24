@@ -24,8 +24,7 @@
             <div class="btn btn-link view-more " (click)="expandView()" #leadOptions>
               + {{count - end }} More
             </div>
-            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center"
-              *ngIf="expand">
+            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
               <div class="m-1 lead-options-2 p-1"
                 *ngFor="let option of data.leadOptions.value | dictToArray: count | slice: end:count">
                 {{ option.value }}</div>
@@ -50,17 +49,21 @@
   </div>
   <div class="row">
     <metadata [id]="id" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)"
-        [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
-      <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
-        [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
-    </div>
+      [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
+    <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+      [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
+  </div>
 
-    <div class="row">
-      <div class="bottom-half col-9">
-        <app-datatable (expandTable)="toggleView($event)"></app-datatable>
-      </div>
-      <div class="col-3" style="top: 60px">
-        <app-campaign-summary-pane></app-campaign-summary-pane>
-      </div>
+  <div class="row">
+    <div class="bottom-half col-9">
+      <app-datatable (expandTable)="toggleView($event)"></app-datatable>
     </div>
+    <div class="col-3" style="top: 60px">
+      <app-campaign-summary-pane></app-campaign-summary-pane>
+    </div>
+  </div>
+
+  <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-li-pane appPaneClose></app-lead-li-pane>
+  </div>
 </div>

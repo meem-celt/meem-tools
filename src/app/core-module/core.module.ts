@@ -17,6 +17,8 @@ import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-c
 import { EvenOddPipe } from '../_pipes/evenodd/evenodd.pipe';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
 import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component';
+import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
+import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 
 
 @NgModule({
@@ -32,7 +34,9 @@ import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component'
     DeliveryCardsComponent,
     EvenOddPipe,
     CampaignSummaryPaneComponent,
-    LeadPaneComponent
+    LeadPaneComponent,
+    PaneCloseDirective,
+    LeadLIPaneComponent
   ],
   imports: [
     CommonModule,
