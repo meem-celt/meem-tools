@@ -83,7 +83,7 @@ export class LeadDetailComponent implements OnInit{
       this.count = count;
     }
     calculateMetadataTableWidth(){
-      let width = 0;
+      let width = '';
       // console.log(this.count);
       if(this.count >= 12 && this.count <= 14){
         width = 'col-7';
