@@ -33,27 +33,25 @@
           </div>
         </div>
       </div>
-      <div class="col-6">
-        <div class="d-flex flex-row justify-content-end pb-3">
-          <div class="mr-4 mt-2"><a href="Javascript:;" class=" icon-pinboard"></a></div>
-          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img
-                src="/assets/images/icons/download.png">Download</a></div>
-          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img
-                src="/assets/images/icons/archive.png">Archive</a></div>
-          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img
-                src="/assets/images/icons/duplicate.png">Duplicate</a></div>
-          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><img
-                src="/assets/images/icons/delete.png">Delete</a></div>
+      <div class="col-6 lead-hover-options">
+        <div class="d-flex flex-row justify-content-end align-items-center pb-3">
+          <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
+          <div class="mr-4">
+            <a href="Javascript:;" class=" lead-hover-options-text"><span class="download-icon icon-size-16 mr-2"></span>Download</a>
+          </div>
+          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
+          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <metadata [id]="id" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)"
-        [ngClass]="expandMetaData? 'col-10' : 'col-6'"></metadata>
-      <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
-        [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
+    <div class="row">
+      <metadata [id]="id" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+          [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
+        <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+          [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
     </div>
+  </div>
 
     <div class="row">
       <div class="bottom-half col-9">

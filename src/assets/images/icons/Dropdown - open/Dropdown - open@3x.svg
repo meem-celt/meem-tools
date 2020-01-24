@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="8px" height="8px" viewBox="0 0 8 8" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 62 (91390) - https://sketch.com -->
+    <title>Icon / Dropdown - open@3x</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <path d="M8,1.20710678 L8,7.5 C8,7.77614237 7.77614237,8 7.5,8 L1.20710678,8 C0.930964406,8 0.707106781,7.77614237 0.707106781,7.5 C0.707106781,7.36739176 0.759785201,7.2402148 0.853553391,7.14644661 L7.14644661,0.853553391 C7.34170876,0.658291245 7.65829124,0.658291245 7.85355339,0.853553391 C7.94732158,0.94732158 8,1.07449854 8,1.20710678 Z" id="path-1"></path>
+    </defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Desktop-HD" transform="translate(-1146.000000, -453.000000)">
+            <g id="Icons" transform="translate(89.000000, 79.000000)">
+                <g id="Dropdown---Open" transform="translate(1001.000000, 334.000000)">
+                    <g id="Icon-/-Dropdown---open" transform="translate(48.000000, 32.000000)">
+                        <g id="Dropdown---open">
+                            <path d="M24,0 L24,24 L0,24 L0,0 L24,0 Z M22,2 L2,2 L2,22 L22,22 L22,2 Z" id="Icon-Bounding-Box-/-24px-Copy" opacity="0.5"></path>
+                            <g id="Rectangle-Copy" transform="translate(8.000000, 8.000000)">
+                                <mask id="mask-2" fill="white">
+                                    <use xlink:href="#path-1"></use>
+                                </mask>
+                                <use id="Mask" fill="#E5E7EF" transform="translate(4.000000, 4.000000) rotate(-360.000000) translate(-4.000000, -4.000000) " xlink:href="#path-1"></use>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

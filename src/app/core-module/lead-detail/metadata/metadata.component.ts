@@ -14,6 +14,7 @@ export class LeadMetadataComponent implements AfterViewInit{
   @Input() id: number;
 
   @Output() public expandEvent = new EventEmitter<Boolean>();
+  @Output() public elementCount = new EventEmitter<number>();
     data_list: any[];
     temp: any[];
     expandMetaData = false;
@@ -30,15 +31,28 @@ export class LeadMetadataComponent implements AfterViewInit{
 
     expandView(event) {
       this.expandMetaData = !this.expandMetaData;
-      if(this.data_list){
+      this.expandEvent.emit(this.expandMetaData);
+      this.count = Object.keys(this.data_dict).length;
+      this.elementCount.emit(this.count);
+      if(this.data_dict){
         if (this.expandMetaData) {
-          this.end = Object.keys(this.data_dict).length;
+          if(this.count >= 12 && this.count <= 14){
+            this.end = 14;
+          }
+          else if(this.count >= 15 && this.count <= 17){
+            this.end = 17;
+          }
+          else if(this.count >= 18 && this.count <= 20){
+            this.end = 20;
+          }
+          else if(this.count >= 21 && this.count <= 23){
+            this.end = 23;
+          }
         } else {
           this.end = 11;
         }
       }
-      this.expandEvent.emit(this.expandMetaData);
-      this.count = Object.keys(this.data_dict).length;
+      console.log(this.end, this.count);
     }
 
     getData() {

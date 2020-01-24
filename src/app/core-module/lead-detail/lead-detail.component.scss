@@ -146,9 +146,6 @@
   letter-spacing: normal;
   color: #8990ad;
 }
-.lead-hover-options-icons {
-
-}
 .show {
   display: flex;
 }
@@ -159,4 +156,18 @@
   color: #a2a7be;
   font-size: 10px;
   height: fit-content;
+}
+.oval {
+  width: 24px;
+  height: 24px;
+  border: solid 1px #838baa;
+  padding: 3px;
+}
+.top-half:hover{
+  .lead-hover-options{
+    display: block;
+  }
+}
+.lead-hover-options{
+  display: none;
 }

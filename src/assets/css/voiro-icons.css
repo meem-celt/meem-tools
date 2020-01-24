@@ -1,0 +1,46 @@
+.icon-size-16 {
+  width: 16px;
+  height: 16px;
+}
+.pencil-icon{
+  content: url("/assets/images/icons/Edit/Edit@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+.pencil-icon:hover{
+  filter: none;
+}
+.pin-board-icon{
+  content: url("/assets/images/icons/Pinboard/Pinboard@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+.pin-board-icon:hover{
+  filter: none;
+}
+.download-icon{
+  content: url("/assets/images/icons/Download/Download@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+.download-icon:hover{
+  filter: none;
+}
+.archive-icon{
+  content: url("/assets/images/icons/Archive/Archive@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+.archive-icon:hover{
+  filter: none;
+}
+.duplicate-icon{
+  content: url("/assets/images/icons/Duplicate/Duplicate@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+.duplicate-icon:hover{
+  filter: none;
+}
+.delete-icon{
+  content: url("/assets/images/icons/Delete/Delete@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+.delete-icon:hover{
+  filter: none;
+}

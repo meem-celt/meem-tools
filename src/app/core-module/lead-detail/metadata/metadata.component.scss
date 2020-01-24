@@ -19,7 +19,7 @@
   width: 190px;
   background-color: #2d3046;
   // width: 165px;
-  height: 82px;
+  height: 77px;
   // border-radius: 6px;
   margin: 1px;
   // background-color: transparent;
@@ -53,6 +53,16 @@
     circle at 0 0,
     #232638,
     #2d3046 220px
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+.test-box{
+  color: white;
+  background: repeating-linear-gradient(
+    45deg,
+    #232638,
+    #2d3046 2px
   );
   -webkit-font-smoothing: antialiased;
 }

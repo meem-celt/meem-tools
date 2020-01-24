@@ -79,4 +79,25 @@ export class LeadDetailComponent implements OnInit{
     onExpandDeliveryStatus(event) {
       this.expandDeliveryStatus = event;
     }
+    setElementCount(count){
+      this.count = count;
+    }
+    calculateMetadataTableWidth(){
+      let width = 0;
+      // console.log(this.count);
+      if(this.count >= 12 && this.count <= 14){
+        width = 'col-7';
+      }
+      else if(this.count >= 15 && this.count <= 17){
+        width = 'col-9';
+      }
+      else if(this.count >= 18 && this.count <= 20){
+        width = 'col-10';
+      }
+      else if(this.count >= 21 && this.count <= 23){
+        width = 'col-12';
+      }
+
+      return width;
+    }
 }

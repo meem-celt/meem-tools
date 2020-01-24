@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="18px" height="18px" viewBox="0 0 18 18" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 62 (91390) - https://sketch.com -->
+    <title>Icon / Minus - Circle@3x</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Desktop-HD" transform="translate(-569.000000, -734.000000)">
+            <g id="Icons" transform="translate(89.000000, 79.000000)">
+                <g id="Minus-circle" transform="translate(429.000000, 620.000000)">
+                    <g id="Icon-/-Minus---Circle" transform="translate(48.000000, 32.000000)">
+                        <g id="Minus---Circle">
+                            <path d="M24,0 L24,24 L0,24 L0,0 L24,0 Z M21,3 L3,3 L3,21 L21,21 L21,3 Z" id="Icon-Bounding-Box-/-24px" opacity="0.5"></path>
+                            <circle id="Oval" fill="#FF5252" cx="12" cy="12" r="9"></circle>
+                            <path d="M16.3127988,11.3063994 C16.6441697,11.3063994 16.9127988,11.5750286 16.9127988,11.9063994 C16.9127988,12.2046332 16.6952092,12.4520462 16.410122,12.4985464 L16.3127988,12.5063994 L7.5,12.5063994 C7.16862915,12.5063994 6.9,12.2377703 6.9,11.9063994 C6.9,11.6081657 7.11758961,11.3607527 7.40267688,11.3142524 L7.5,11.3063994 L16.3127988,11.3063994 Z" id="Path" fill="#FFFFFF" fill-rule="nonzero"></path>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
