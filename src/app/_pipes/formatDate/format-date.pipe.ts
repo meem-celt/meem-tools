@@ -9,7 +9,7 @@ export class FormatDatePipe implements PipeTransform {
     let month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     ];
-    console.log(date);
+    // console.log(date);
     let start_date: any;
     let end_date: any;
     let dates = date.split(", ");
@@ -56,7 +56,7 @@ export class FormatDatePipe implements PipeTransform {
         dateString += ' - ';
       }
     }
-    console.log(dateString);
+    // console.log(dateString);
     return dateString;
   }
 

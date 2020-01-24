@@ -34,7 +34,6 @@ export class CampaignSummaryPaneComponent implements OnInit {
               result[i].state = "Live";
             }
           }
-          console.log(result[i].state)
         }
         this.data = result;
       });
