@@ -1,7 +1,7 @@
 import {BehaviorSubject} from "rxjs"
 
 export class DataShareService {
-    private toggleAdd = new BehaviorSubject<boolean>(false);
+    private toggleAdd = new BehaviorSubject<{}>({'isOpened': false, 'activeURL': ''});
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
 
     toggleAddState(state) {

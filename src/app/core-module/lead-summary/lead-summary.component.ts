@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { DataShareService } from '../../_services/dataShare.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-lead-summary',
@@ -9,11 +10,16 @@ import { DataShareService } from '../../_services/dataShare.service';
 export class LeadSummaryComponent {
   addButtonToggle: boolean;
   hide = false;
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService,
+    private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
-    this.dataShare.gettoggleAddState().subscribe(result => {
-      this.addButtonToggle = result;
-    });
+    if (this.router.url === '/core/leadSummary') {
+      this.dataShare.gettoggleAddState().subscribe(result => {
+        if (this.router.url === result['activeURL']) {
+          this.addButtonToggle = result['isOpened'];
+        }
+      });
+    }
   }
 
   toggleView(event) {
