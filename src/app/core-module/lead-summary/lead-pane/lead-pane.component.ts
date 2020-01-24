@@ -1,8 +1,9 @@
-import { Component, OnInit, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-lead-pane',
@@ -10,7 +11,6 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./lead-pane.component.scss']
 })
 export class LeadPaneComponent implements OnInit {
-  @ViewChild('leadPane', {static: false}) leadPane: ElementRef;
   requiredFields: any[];
   optionalFields: any[];
 
@@ -18,6 +18,7 @@ export class LeadPaneComponent implements OnInit {
   addButtonToggle: boolean;
 
   constructor(private dataShare: DataShareService,
+    private router: Router,
       private fieldCS: FieldControlService,
       private api: ApiService) { }
 
@@ -26,15 +27,10 @@ export class LeadPaneComponent implements OnInit {
     this.getForm();
     this.getAdditionalForm();
     this.dataShare.gettoggleAddState().subscribe(result => {
-      this.addButtonToggle = result;
+      if (this.router.url === result['activeURL']) {
+        this.addButtonToggle = result['isOpened'];
+      }
     });
-  }
-
-  @HostListener('document:mousedown', ['$event'])
-  onGlobalClick(event): void {
-    if (!this.leadPane.nativeElement.contains(event.target) && this.addButtonToggle) {
-      this.closeNav();
-    }
   }
 
   validator() {
@@ -48,24 +44,23 @@ export class LeadPaneComponent implements OnInit {
   }
 
   closeNav() {
-    this.dataShare.toggleAddState(false);
+    this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
   }
 
   onSubmit() {
-    console.log(this.form.value);
   }
 
   getForm() {
     this.api.getFormConfig(1).subscribe((result) => {
       this.requiredFields = this.fieldCS.toFormFieldObjects(result['fields']);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);    
+      this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
     });
   }
-  
+
   getAdditionalForm() {
     this.api.getFormConfig(2).subscribe((result) => {
       this.optionalFields = this.fieldCS.toFormFieldObjects(result['fields']);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.optionalFields);    
+      this.form = this.fieldCS.toExistingGroup(this.form, this.optionalFields);
     });
   }
 

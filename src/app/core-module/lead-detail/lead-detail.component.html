@@ -24,8 +24,7 @@
             <div class="btn btn-link view-more " (click)="expandView()" #leadOptions>
               + {{count - end }} More
             </div>
-            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center"
-              *ngIf="expand">
+            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
               <div class="m-1 lead-options-2 p-1"
                 *ngFor="let option of data.leadOptions.value | dictToArray: count | slice: end:count">
                 {{ option.value }}</div>
@@ -61,4 +60,12 @@
         <app-campaign-summary-pane></app-campaign-summary-pane>
       </div>
     </div>
+    <div class="col-3" style="top: 60px">
+      <app-campaign-summary-pane></app-campaign-summary-pane>
+    </div>
+  </div>
+
+  <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-li-pane appPaneClose></app-lead-li-pane>
+  </div>
 </div>

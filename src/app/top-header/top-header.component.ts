@@ -1,5 +1,6 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-top-header',
@@ -13,7 +14,7 @@ export class TopHeaderComponent implements OnInit {
   addToggle = false;
   editPencil = false;
 
-  constructor(private dataShare: DataShareService) { }
+  constructor(private dataShare: DataShareService, private router: Router) { }
 
   ngOnInit() {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
@@ -35,7 +36,7 @@ export class TopHeaderComponent implements OnInit {
 
   toggle() {
     // this.addToggle = !this.addToggle;
-    this.dataShare.toggleAddState(true);
+    this.dataShare.toggleAddState({'isOpened': true, 'activeURL': this.router.url});
   }
 
 }

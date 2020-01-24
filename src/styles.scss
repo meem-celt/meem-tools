@@ -2096,14 +2096,14 @@ i.icon.negotiation {
 	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
-/* Position and style the close button (top right corner) */
-// .side-pane .closebtn {
-// 	position: absolute;
-// 	top: 0;
-// 	right: 25px;
 
-// 	margin-left: 50px;
-// }
+.side-pane-open {
+	width: 30%;
+	}
+
+.side-pane-close {
+	width: 0;
+	}
 
 
 label {
