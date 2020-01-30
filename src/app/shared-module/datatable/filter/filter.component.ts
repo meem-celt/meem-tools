@@ -19,6 +19,7 @@ export class FilterComponent implements OnInit {
   filterInput = true;
   subMenuFilterInput = {};
   appliedDataTableSubFilter = {};
+  key_mapping = [];
   appliedDataTableSubFilterKeySet = new Set()
   datatable_filters: any;
   form: FormGroup;
@@ -32,10 +33,12 @@ export class FilterComponent implements OnInit {
     this.populate_datatable_filters();
   }
 
-  initialize_field(field_config){
-    let controller = this.fieldCS.toFormFieldObjectsSingle(field_config);
-    this.form = this.fieldCS.toExistingGroupSingle(this.form, controller);
-    return controller
+  initialize_field(){
+    for (let i=0; i<this.datatable_filters.length; i++) {
+      this.key_mapping[i] = this.fieldCS.toFormFieldObjectsSingle(this.datatable_filters[i].field_config);
+      this.form = this.fieldCS.toExistingGroupSingle(this.form, this.key_mapping[i]);
+    }
+    // return this.key_mapping[i];
   }
 
   datatable_filters_show_hide(event, datatable_filter, i){
@@ -60,6 +63,7 @@ export class FilterComponent implements OnInit {
   populate_datatable_filters(){
     this.service.getDatatableFilters(1).subscribe((result) => {
       this.datatable_filters = result['results'];
+      this.initialize_field();
     });
   }
 
@@ -67,26 +71,34 @@ export class FilterComponent implements OnInit {
     this.filterInput = !this.filterInput;
   }
 
+  getKey(datatable_filter, i){
+    let key = datatable_filter['field_config']['key']
+    if (this.key_mapping[i]["queryOperator"]){
+      key = key + this.key_mapping[i]["queryOperator"]
+    }
+    return key;
+  }
+
 
   applyDataTableFilter($event, datatable_filter, i) {
-    var key = datatable_filter['field_config']['key']
-    var value = this.form.value[key];
+    let key = this.getKey(datatable_filter, i);
+    var value = this.form.value[datatable_filter['field_config']['key']];
     if (value){
       this.filters[key] = value;
     }
     this.appliedDataTableSubFilter[i] = true;
     this.appliedDataTableSubFilterKeySet.add(key)
+
     this.reloadDatatable.emit(0);
   }
 
   clear_datatable_sub_filter($event, datatable_filter, i) {
-    var key = datatable_filter['field_config']['key'];
+    let key = this.getKey(datatable_filter, i);
     this.appliedDataTableSubFilter[i] = false;
     this.appliedDataTableSubFilterKeySet.delete(key);
     delete this.filters[key];
-    this.form.controls[key].reset()
+    this.form.controls[datatable_filter['field_config']['key']].reset()
     this.reloadDatatable.emit(0);
-    // this.linkRefs._results[i].nativeElement.value = null
     event.stopPropagation();
   }
 

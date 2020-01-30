@@ -2,6 +2,8 @@ import { Injectable }   from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
+import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
+import { SingleDatePickerField } from '../single-date-picker/single-date-picker-field';
 import { TextboxField } from '../text-box/textbox-field';
 import { DatePickerRangeField } from '../date-range-picker/datepicker-range-field';
 import { TagField } from '../tags/tags.field';
@@ -51,6 +53,12 @@ export class FieldControlService {
         case ("typeheadDropdown"):
           control = new TypeheadDropdownField(field);
           break;
+        case ("multiSelectCheckboxDropdown"):
+          control = new MultiSelectCheckboxDropdownField(field);
+          break;
+        case ("singleDatePicker"):
+          control = new SingleDatePickerField(field);
+          break;
         case ("textbox"):
           control = new TextboxField(field);
           break;
@@ -77,6 +85,12 @@ export class FieldControlService {
       switch (field['controlType']) {
         case ("typeheadDropdown"):
           control = new TypeheadDropdownField(field);
+          break;
+        case ("multiSelectCheckboxDropdown"):
+          control = new MultiSelectCheckboxDropdownField(field);
+          break;
+        case ("singleDatePicker"):
+          control = new SingleDatePickerField(field);
           break;
         case ("textbox"):
           control = new TextboxField(field);

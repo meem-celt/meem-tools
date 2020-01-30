@@ -20,7 +20,7 @@
         </div>
         <div class="dropdown-divider"></div>
         <div>
-          <app-input-fields [fields]="initialize_field(datatable_filter.field_config)" [form]="form"></app-input-fields>
+          <app-input-fields [fields]="key_mapping[i]" [form]="form"></app-input-fields>
         </div>
         <button type="button" class="btn btn-primary bottom-right-submit-button" (click)="applyDataTableFilter($event, datatable_filter, i)">Apply</button>
       </div>
