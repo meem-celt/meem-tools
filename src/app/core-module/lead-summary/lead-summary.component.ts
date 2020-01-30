@@ -15,9 +15,6 @@ export class LeadSummaryComponent {
     });
   }
 
-  ngOnInit() {
-  }
-
   toggleView(event) {
     this.hide = event;
   }

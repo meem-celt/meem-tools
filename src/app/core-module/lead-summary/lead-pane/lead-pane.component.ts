@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -10,6 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./lead-pane.component.scss']
 })
 export class LeadPaneComponent implements OnInit {
+  @ViewChild('leadPane', {static: false}) leadPane: ElementRef;
   requiredFields: any[];
   optionalFields: any[];
 
@@ -27,6 +28,13 @@ export class LeadPaneComponent implements OnInit {
     this.dataShare.gettoggleAddState().subscribe(result => {
       this.addButtonToggle = result;
     });
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onGlobalClick(event): void {
+    if (!this.leadPane.nativeElement.contains(event.target) && this.addButtonToggle) {
+      this.closeNav();
+    }
   }
 
   validator() {
@@ -51,7 +59,6 @@ export class LeadPaneComponent implements OnInit {
     this.api.getFormConfig(1).subscribe((result) => {
       this.requiredFields = this.fieldCS.toFormFieldObjects(result['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
-      // this.validator();
     });
   }
 
