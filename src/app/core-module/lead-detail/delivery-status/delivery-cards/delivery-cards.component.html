@@ -7,7 +7,7 @@
           <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
         <span *ngIf="data.name">
-          <p class="name-perc">{{ data.name }}</p>
+          <p class="name-perc ml-2">{{ data.name }}</p>
         </span>
       </div>
     </div>
@@ -17,12 +17,12 @@
           <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
         <span *ngIf="data.name">
-          <p class="name-perc">{{ data.name }}</p>
+          <p class="name-perc ml-2">{{ data.name }}</p>
         </span>
       </div>
     </div>
   </div>
-  <div class="scroller">
+  <div class="scroller mt-1">
     <a (click)="scrollRight()"><i class="icon icon-chevron-right"></i></a>
     <a (click)="scrollLeft()"><i class="icon icon-chevron-left"></i></a>
   </div>

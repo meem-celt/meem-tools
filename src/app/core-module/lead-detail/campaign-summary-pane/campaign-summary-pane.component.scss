@@ -22,6 +22,7 @@
 .card-summary {
     border-radius: 6px;
     border: solid 1px #e9e9eb;
+    max-height: 15%;
 }
 
 .ellipsis-wrap {
@@ -64,4 +65,9 @@
     line-height: normal;
     letter-spacing: normal;
     color: #676976;
+    margin-top: -3%;
+}
+.campaign-pane{
+  height: 83%;
+  margin-top: 1%
 }

@@ -1,9 +1,9 @@
-<div class="table panel panel-primary" id="result_panel">
-  <div class="header p-3">Campaigns({{ count }})</div>
-  <div class="scroll">
+<div class="table panel panel-primary campaign-pane" id="result_panel">
+  <div class="header p-3 pb-3">Campaigns({{ count }})</div>
+  <div class="scroll campaign-pane">
       <div class="row card-summary p-1 m-3 d-flex justify-content-between align-items-center" *ngFor="let item of data">
         <div class="col-8">
-          <p class="name ellipsis-wrap">{{ item.name }}</p>
+          <p class="name ellipsis-wrap pt-2">{{ item.name }}</p>
           <p class="display-id ellipsis-wrap">{{item.id}}</p>
         </div>
         <div class="col-4">

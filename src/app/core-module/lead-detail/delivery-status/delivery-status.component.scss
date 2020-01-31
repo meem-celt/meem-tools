@@ -27,16 +27,17 @@
 }
 
 .stateData-class {
-    width: 60%;
+    // width: 60%;
+    height: 24px;
     border-radius: 14px;
     background-color: #232638;
-    padding: 0.75em;
     position: sticky;
     margin: 6px;
+    width: 324px;
 }
 
 .p-header{
-    font-size: 12px;
+    font-size: 10px;
     font-weight: normal;
     font-stretch: normal;
     font-style: normal;
@@ -86,6 +87,7 @@
     line-height: normal;
     letter-spacing: normal;
     color: #bdbec4;
+    margin-right: -4%;
     // padding-left: 30px;
 }
 
@@ -101,20 +103,20 @@
     letter-spacing: normal;
     color: #37defc;
     // padding-right: 20px;
-    padding-left: 20px;
+    margin-left: -4%;
 }
 
 
 .progress-bar{
-    width: 66%;
+    width: 78%;
     height: 4px;
     // opacity: 0.1;
     border-radius: 2px;
     background-color: #525563;
+    margin-left: -4%;
 }
 
 .progress{
-    width: 50%;
     border-radius: 2px;
     background-color: #37defc;
     z-index: 1;
@@ -122,6 +124,8 @@
 .divider-line {
   height: 1px;
   background-color: #222536;
+  width: 105%;
+  margin-left: -3%;
 }
 .delivery-status-header {
   font-family: Roboto;
@@ -132,4 +136,5 @@
   line-height: normal;
   letter-spacing: normal;
   color: #ffffff;
+  margin-top: 7%;
 }

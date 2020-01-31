@@ -1,5 +1,5 @@
 <div class="container col-12">
-  <div class="container-fluid top-half" *ngIf="!expandTableView">
+  <div class="top-half" *ngIf="!expandTableView">
     <div class="caption row" *ngIf="data">
       <div class="col-6">
         <div class="d-flex flex-row">
@@ -22,7 +22,7 @@
           </div>
           <div class="dropdown" *ngIf="data.leadOptions.value">
             <div class="btn btn-link view-more " (click)="expandView()" #leadOptions>
-              + {{count - end }} More
+              + {{leadOptionsCount - end }} More
             </div>
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
               <div class="m-1 lead-options-2 p-1"
@@ -56,12 +56,9 @@
     <div class="bottom-half" [ngClass]="expandTableView? 'col-12': 'col-9'">
       <app-datatable (expandTable)="toggleView($event)"></app-datatable>
     </div>
-    <div class="col-3" style="top: 50px" *ngIf="!expandTableView">
+    <div class="col-3 pt-2 mt-5" *ngIf="!expandTableView">
       <app-campaign-summary-pane></app-campaign-summary-pane>
     </div>
-  </div>
-  <div class="col-3" style="top: 60px">
-    <app-campaign-summary-pane></app-campaign-summary-pane>
   </div>
   <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-li-pane appPaneClose></app-lead-li-pane>
