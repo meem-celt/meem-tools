@@ -67,4 +67,7 @@ export class DeliveryStatusComponent implements OnInit {
 		this.expandEvent.emit(this.expandDeliveryStatus);
 	}
 
+	getPercentage(bookedRevenue, deliveredRevenue){
+		return Math.round((bookedRevenue/deliveredRevenue) * 100).toString().concat("%");
+	}
 }
