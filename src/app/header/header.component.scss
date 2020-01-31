@@ -1,0 +1,69 @@
+.menu-container-right {
+    left: 60px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 0 !important;
+    border: none;
+
+    padding: 0;
+    width: 30vh;
+    border-radius: 6px;
+    box-shadow: 0 10px 24px 0 rgba(32, 32, 35, 0.3);
+
+    .logout-container {
+        background-color: #242739;
+        display: grid;
+    }
+    
+    .profile-dropdown {
+        background-color: white;
+        display: grid;
+        line-height: 5em;
+        .profile-img {
+            margin: auto;
+            display: grid;
+            border: solid 6px rgba(34, 140, 255, 0.1);
+            img {
+                border: #228cff;
+            }
+            span {
+                padding: 6px;
+                width: 30px;
+                height: 30px;
+                top: 80px;
+                right: 100px;
+                position: absolute;
+                border-radius: 50%;
+                background-color: #228cff;
+                filter: none;
+            }
+        }
+        .identifier, .username {
+            color: #242739;
+        }
+        
+        .username {
+            font-size: 14px;
+            font-weight: 500;
+            font-stretch: normal;
+            font-style: normal;
+            line-height: normal;
+            letter-spacing: normal;
+            text-align: center;
+        } 
+        
+        .identifier {
+            font-size: 10px;
+            font-weight: normal;
+            font-stretch: normal;
+            font-style: normal;
+            line-height: normal;
+            letter-spacing: normal;
+            text-align: center;
+        }
+    }
+}
+
+
+
+

@@ -6,7 +6,7 @@
     <div class="top-nav">
       <ul class="main-navigation pinned-links">
         <li>
-          <a href="Javascript:;" data-toggle="tooltip" data-placement="right" title="Dashboard" routerLink='/'>
+          <a href="Javascript:;" data-toggle="tooltip" data-placement="right" title="Dashboard">
             <span class="icon-dashboard"></span>
           </a>
         </li>
@@ -64,10 +64,24 @@
             <span class="icon-support"></span>
           </a>
         </li>
-        <li>
-          <a href="Javascript:;" data-toggle="tooltip" data-placement="right" title="User Name">
+        <li class="dropdown" dropdown [isAnimated]="true">
+          <a dropdownToggle   data-toggle="tooltip" title="User Name" >
             <img src="/assets/images/avatar.svg" alt="avatar">
           </a>
+          <ul *dropdownMenu class="dropdown-menu menu-container-right">
+            <div class="profile-dropdown p-4">
+              <span class="profile-img rounded-circle">
+                <img src="/assets/images/voiro_logo.svg" alt="voiro logo" width="70px"/>
+                <span class="pencil-icon"></span>
+              </span>
+              <span class="username pt-3">Veronica Lodha</span>
+              <span class="identifier">OPS Manger</span>
+            </div>
+            <div class="logout-container p-4">
+              <button class="btn btn-outline-primary btn-lg" (click)="logout()">Logout</button>
+              <button type="button" class="btn btn-link btn-md">Reset password</button>
+            </div>
+          </ul>
         </li>
       </ul>
     </div>
