@@ -14,7 +14,6 @@ import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
 import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
-import { EvenOddPipe } from '../_pipes/evenodd/evenodd.pipe';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
 import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component';
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
@@ -32,7 +31,6 @@ import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.com
     DictToArrayPipe,
     DeliveryStatusComponent,
     DeliveryCardsComponent,
-    EvenOddPipe,
     CampaignSummaryPaneComponent,
     LeadPaneComponent,
     PaneCloseDirective,
