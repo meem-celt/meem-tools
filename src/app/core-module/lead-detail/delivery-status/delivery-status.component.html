@@ -1,40 +1,45 @@
 <div class="container outer-rectangle col-12">
   <div class="row d-flex justify-content-between p-2">
-    <div class="delivery-status-header p-2 mt-3">
-      Goal Delivery Status
+    <div class="row ml-1">
+      <div class="delivery-status-header justify-content-start ml-3">
+        Goal Delivery Status
+      </div>
     </div>
-    <div class=" row stateData-class justify-content-between align-items-center col-xs-6" [style.width]='width'>
-      <span class="p-header" *ngFor="let data of stateData | keyvalue">
-        <span class="bullet-icon" [style.color]="getStateColor(data)">
+    <div class="row d-flex justify-content-end mr-3">
+      <div class="stateData-class">
+        <span class="p-header mr-3" *ngFor="let data of stateData | keyvalue">
+          <span class="bullet-icon ml-3" [style.color]="getStateColor(data)">
+          </span>
+          {{data.key}} ({{data.value}})
         </span>
-        {{data.key}} ({{data.value}})
-      </span>
-    </div>
-    <div>
-      <span class="expand-table with_expand_btn" (click)="expandView(event)"
-        [ngClass]="expandDeliveryStatus ? 'icon-collapse' : 'icon-expand'">
-        <img src="../../../../assets/icons/expand.png" />
-      </span>
+      </div>
+      <div>
+        <span class="expand-table with_expand_btn" (click)="expandView(event)"
+          [ngClass]="expandDeliveryStatus ? 'icon-collapse' : 'icon-expand'">
+          <img src="../../../../assets/icons/expand.png" class="mt-2">
+        </span>
 
+      </div>
     </div>
   </div>
   <div class="divider-line"></div>
   <div>
     <app-delivery-cards [deliveryData]="deliveryData"></app-delivery-cards>
   </div>
+  <div class="divider-line mt-2"></div>
   <div>
     <div class="row d-flex justify-content-between p-2 header  float-right"
       [style.width]='!expandDeliveryStatus ? "100%": "50%"'>
       <p class="p-delivered col-2">
-        D: INR {{ deliveredRevenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
+        D: {{ deliveredRevenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
       </p>
       <div class="progress-bar mt-1">
-        <div class="progress col-12">
+        <div class="progress col-12" [style.width] = "getPercentage(deliveredRevenue, bookedRevenue)">
 
         </div>
       </div>
       <p class="p-booked col-2">
-        B: INR {{ bookedRevenue  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
+        B: {{ bookedRevenue  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
       </p>
     </div>
   </div>

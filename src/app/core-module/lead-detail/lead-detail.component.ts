@@ -19,6 +19,7 @@ export class LeadDetailComponent implements OnInit {
     data: {};
     end = 3;
     count: number;
+    leadOptionsCount: number;
     expand = false;
     expandMetaData = false;
     expandDeliveryStatus = false;
@@ -49,7 +50,7 @@ export class LeadDetailComponent implements OnInit {
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
             this.data = result;
-            this.count = result.leadOptions.value.split(", ").length;
+            this.leadOptionsCount = result.leadOptions.value.split(", ").length;
         });
     }
     getValue(dict) {
@@ -104,5 +105,8 @@ export class LeadDetailComponent implements OnInit {
     }
     toggleView(event){
       this.expandTableView = event;
+    }
+    expandView() {
+      this.expand = !this.expand;
     }
 }

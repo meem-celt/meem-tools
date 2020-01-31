@@ -10,7 +10,7 @@
                 <ul>
                     <li><a href="Javascript:;" class="btn --live_now">Live view</a></li>
                     <li *ngIf="editPencil">
-                      <a  href="Javascript:;" data-toggle="tooltip" data-placement="bottom" title="Edit">
+                      <a  href="Javascript:;" (click)="openEditPane()" data-toggle="tooltip" data-placement="bottom" title="Edit">
                           <span class="pencil-icon"></span>
                       </a>
                     </li>
