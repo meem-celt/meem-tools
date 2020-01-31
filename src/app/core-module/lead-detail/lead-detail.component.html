@@ -3,7 +3,7 @@
     <div class="caption row" *ngIf="data">
       <div class="col-6">
         <div class="d-flex flex-row">
-          <div class="p-1 lead-icon"><img src="/assets/images/icons/leads.png"></div>
+          <div class="pl-3 lead-icon"><img src="/assets/images/icons/leads.png"></div>
           <div class="p-1 caption" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
             title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
