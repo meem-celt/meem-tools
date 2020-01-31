@@ -2,7 +2,7 @@
   <div class="flex-nowrap">
     <div #widgetsContent1 class="widget">
       <div class="info-widget" [style.border]="getStateBorder(data)"
-        *ngFor="let data of deliveryData | evenodd: 'even'">
+        *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)">
         <span *ngIf="data.progress">
           <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
@@ -12,7 +12,7 @@
       </div>
     </div>
     <div #widgetsContent2 class="widget">
-      <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of deliveryData | evenodd: 'odd'">
+      <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of deliveryData.slice(deliveryData.length/2, deliveryData.length)">
         <span *ngIf="data.progress">
           <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
