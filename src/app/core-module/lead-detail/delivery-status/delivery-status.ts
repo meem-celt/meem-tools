@@ -1,5 +1,5 @@
 
-export interface GoalDeliveryState {
+export interface GoalStateObject {
     name: string;
     id: number;
     progress: number;
