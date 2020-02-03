@@ -2,7 +2,7 @@
     <label class="control-label" [attr.for]="fields.key">{{fields.label}}</label>
     <div class="input-group add-on">
         <input class="form-control" [formControlName]="fields.key" placeholder="Start Date &#x09;&#x09;&#x09;&#x09;&#x09;&#x09;&#x09;&#x09; |  End Date" 
-            type="text" [id]="fields.key" bsDaterangepicker [bsConfig]="bsConfig" #datePickerRange/>
+            type="text" [id]="fields.key" bsDaterangepicker [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)" #datePickerRange/>
         <div class="input-group-btn">
             <button class="btn btn-default" (click)="datePickerRange.click()">
                 <i class="icon icon-dashboard"></i>

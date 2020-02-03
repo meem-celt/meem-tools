@@ -16,7 +16,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 export class LeadDetailComponent implements OnInit {
     private routeSub: Subscription;
     id: number;
-    data: {};
+    data: any;
     end = 3;
     count: number;
     leadOptionsCount: number;
@@ -32,9 +32,8 @@ export class LeadDetailComponent implements OnInit {
         private dataShare: DataShareService) {
         this.dataShare.toggleEditPencilTopHeaderState(true);
 
-        this.dataShare.gettoggleAddState().subscribe(result => {
+        this.dataShare.getToggleAddState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
-                console.log(result);
                 this.addButtonToggle = result['isOpened'];
             }
         });

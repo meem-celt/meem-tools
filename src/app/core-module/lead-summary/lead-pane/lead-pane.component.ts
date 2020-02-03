@@ -26,7 +26,7 @@ export class LeadPaneComponent implements OnInit {
     this.form = this.fieldCS.toFormGroup([]);
     this.getForm();
     this.getAdditionalForm();
-    this.dataShare.gettoggleAddState().subscribe(result => {
+    this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
       }

@@ -14,7 +14,7 @@ export class LeadSummaryComponent {
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     if (this.router.url === '/core/leadSummary') {
-      this.dataShare.gettoggleAddState().subscribe(result => {
+      this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           this.addButtonToggle = result['isOpened'];
         }

@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -12,7 +13,7 @@ export class DateRangePickerComponent {
   @Input() form: FormGroup;
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor() {
+  constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({}, 
       { 
         containerClass: 'theme-default',
@@ -22,4 +23,7 @@ export class DateRangePickerComponent {
       });
   }
 
+  closeable(event) {
+    this.dataShare.toggleIsDirectiveClose(event);
+  }
 }

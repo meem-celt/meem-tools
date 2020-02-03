@@ -6,16 +6,20 @@ import { Router } from '@angular/router';
 })
 export class PaneCloseDirective {
   addButtonToggle: any;
+  isCloseable: boolean;
   constructor(private el: ElementRef,
     private router: Router,
     private dataShare: DataShareService) {
-      this.dataShare.gettoggleAddState().subscribe((result) => {
+      this.dataShare.getToggleAddState().subscribe((result) => {
         this.addButtonToggle = result['isOpened'];
       });
+      this.dataShare.getToggleIsDirectiveClose().subscribe((result) => {
+        this.isCloseable = result;
+      })
   }
   @HostListener('document:mousedown', ['$event'])
-  onGlobalClick(event): void {
-    if (this.el && !this.el.nativeElement.contains(event.target) && this.addButtonToggle) {
+  onClick(event): void {
+    if (this.el && !this.el.nativeElement.contains(event.target) && this.addButtonToggle &&  this.isCloseable) {
       this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
     }
   }

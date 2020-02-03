@@ -3,12 +3,13 @@ import {BehaviorSubject} from "rxjs"
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({'isOpened': false, 'activeURL': ''});
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
+    private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
     }
 
-    gettoggleAddState() {
+    getToggleAddState() {
         return this.toggleAdd.asObservable();
     }
 
@@ -18,5 +19,13 @@ export class DataShareService {
 
     getToggleEditPencilTopHeaderState() {
         return this.toggleEditPencilTopHeader.asObservable();
+    }
+
+    toggleIsDirectiveClose(state) {
+        this.toggleIsPaneClosedable.next(state);
+    }
+
+    getToggleIsDirectiveClose() {
+        return this.toggleIsPaneClosedable.asObservable();
     }
 }

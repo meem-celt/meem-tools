@@ -5,12 +5,12 @@
       <div class="d-flex justify-content-start card-title">{{ data.key }}</div>
     </span>
     <span class="rectangle d-flex justify-content-around " *ngIf="!expandMetaData && count > 11">
-      <button type="button" (click)="expandView()" class="btn btn-link btn-md"> View More >></button>
+      <button type="button" (click)="expandView($event)" class="btn btn-link btn-md"> View More >></button>
     </span>
     <span class="rectangle test-box d-flex justify-content-around" *ngFor="let item of [].constructor(expandMetaData? end-count:0); let i = index">
       <div class="d-flex justify-content-start pb-2 m-4"></div>
     </span>
     <span class="rectangle d-flex justify-content-around" *ngIf="expandMetaData">
-      <button type="button" (click)="expandView(event)" class="btn btn-link btn-md"> View Less << </button>
+      <button type="button" (click)="expandView($event)" class="btn btn-link btn-md"> View Less << </button>
     </span>
 </div>
