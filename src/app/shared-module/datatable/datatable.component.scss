@@ -29,7 +29,7 @@ $md-checkbox-label-padding: .75em;
 }
 
 ::ng-deep ngx-datatable, ::ng-deep ngx-datatable-column {
-    border-radius: 6px;
+    // border-radius: 6px;
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
 }
@@ -44,15 +44,6 @@ $md-checkbox-label-padding: .75em;
     background-color: #DFDFE6;
     font-weight: bold;
     padding: 0px;
-}
-
-::ng-deep datatable-body-row {
-    word-wrap: break-word;
-    word-break: break-all;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 11px;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.datatable-row-even {
@@ -216,4 +207,37 @@ $md-checkbox-label-padding: .75em;
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row {
     border-top: none;
+}
+
+::ng-deep .empty-row {
+    display: none;
+}
+
+::ng-deep .datatable-body-cell-label {
+    width: calc(100%);
+ }
+
+ 
+
+.empty-state {
+    margin: 0;
+    img {
+        background-color: yellow;
+    }
+    .text {
+        display: grid;
+    }
+    background-color: white;
+    min-height: calc(40vh);
+    border-radius: 0 0 6px 6px;
+    .message {
+        opacity: 0.5;
+        font-size: 12px;
+        font-weight: normal;
+        font-stretch: normal;
+        font-style: normal;
+        line-height: 1.58;
+        letter-spacing: normal;
+        color: #2f325a;
+    }
 }

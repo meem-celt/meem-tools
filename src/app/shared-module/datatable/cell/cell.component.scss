@@ -45,4 +45,11 @@
     color: #2f325a;
 }
 
+.wrap-extra-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    width: 100%;
+}
+
 

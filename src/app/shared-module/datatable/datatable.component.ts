@@ -5,6 +5,7 @@ import { ApiService } from '../../_services/api.service';
 
 import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
 import { Sorting } from './header-cell/header-cell.component';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -38,17 +39,20 @@ export class CommonDatatableComponent {
   filters: {} = {};
   sortingFilter: Array<Sorting> = new Array<Sorting>();
 
-  constructor(private service: ApiService) {
-    this.tableConfig();
-    this.filters['depth'] = 2;
-    this.fetch(0);
-  }
+  //dynamic fields
+  tableApiURL: string;
 
+
+  constructor(private service: ApiService,
+    private router: Router) {
+    this.tableConfig();
+  }
+  
   onSelect( {selected} ) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
   }
-
+  
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -69,8 +73,12 @@ export class CommonDatatableComponent {
 
 
   tableConfig() {
-    this.service.getTableConfig().subscribe((result) => {
-        this.columns = result['columnData'];
+    let page_name = this.router.url.split('/');
+    this.service.getDataTableConfig(page_name[page_name.length - 1]).subscribe((result) => {
+      this.tableApiURL = result[0]['dataTable']['dataURL'];
+      this.columns = result[0]['dataTable']['columns'];
+      this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
+      this.fetch(0);
     });
   }
 
@@ -80,8 +88,8 @@ export class CommonDatatableComponent {
     if (offset === 0) {
       this.page = 1;
     }
-    this.service.getLead(offset, this.filters, this.limit).subscribe((result) => {
-        this.count = result['recordsTotal'];
+    this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
+      this.count = result['recordsTotal'];
         this.rows = [...result['results']];
         this.loadingIndicator = false;
     });
