@@ -14,7 +14,7 @@ export class LeadLIPaneComponent implements OnInit {
       private dataShare: DataShareService,
       private router: Router
   ) {
-    this.dataShare.gettoggleAddState().subscribe(result => {
+    this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
             console.log(result);
             this.addButtonToggle = result['isOpened'];

@@ -9,29 +9,20 @@ export class FormatDatePipe implements PipeTransform {
     let month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     ];
-    let start_date: any;
-    let end_date: any;
+    let start_date: any = '';
+    let end_date: any = '';
     let dates = date.split(", ");
-    if(dates.length > 1){
+    if(dates.length == 2){
       if(dates[0].trim()){
         start_date = new Date(dates[0]);
       }
-      else{
-        start_date = "";
-      }
       if(dates[1].trim()){
         end_date = new Date(dates[1]);
-      }
-      else{
-        end_date = "";
       }
     }
 
     else if(date.trim()){
       start_date = new Date(date);
-    }
-    else{
-      start_date = "";
     }
     let dateString = "";
     if (start_date){
