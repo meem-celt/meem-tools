@@ -28,7 +28,9 @@
         </ul>
         <div class="sort-options">
             <ul class="sort-option">
-                <li><a href="Javascript:;"> <span class="icon-filter"></span></a></li>
+                <li class="dropdown">
+                  <app-filter [filters]="filters" (reloadDatatable)="fetch(0)"></app-filter>
+                </li>
                 <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
                 <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li>
                 <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search" [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></li>
@@ -58,10 +60,15 @@
                 name="{{column.name}}"
                 prop="{{column.dataKey}}"
                 [sortable]="column.isSortable"
+
+                [checkboxable]="column.isCheckBox"
                 [width]="column.width == 0 ? '' : column.width">
-                
+
+                <!-- [headerCheckboxable]="column.isCheckBox"
+                [checkboxable]="column.isCheckBox" -->
+
                 <!-- start of header cell call back -->
-                <ng-template 
+                <ng-template
                     let-allRowsSelected="allRowsSelected"
                     let-selectFn="selectFn"
                     ngx-datatable-header-template>
@@ -76,10 +83,12 @@
                     let-isSelected="isSelected"
                     let-onCheckboxChangeFn="onCheckboxChangeFn"
                     ngx-datatable-cell-template>
-                    <app-cell [index]="getRowIndex(row)" [checked]="isSelected" (changeCheckBox)="onCheckboxChangeFn($event)" [cellValue]='value' [cellColumn]='column.columnType' [expandable]="column.isExpandable"></app-cell>
+                    <!-- <div  *ngIf="column.isCheckBox" class="md-checkbox"> <input id="all_table_new_check_box_td_{{index}}" type="checkbox" name="table_checkbox" [checked]="checked" (change)="checkBox($event)"><label for="all_table_new_check_box_td_{{index}}"></label></div> -->
+                    <app-cell  *ngIf="!column.isCheckBox" [index]="i" [checked]="isSelected" (changeCheckBox)="onCheckboxChangeFn($event)" [cellValue]='value' [cellColumn]='column.columnType' [expandable]="column.isExpandable"></app-cell>
                 </ng-template>
                 <!-- end of row cell call back -->
-                
+
+
             </ngx-datatable-column>
 
             <!-- datatable pagination -->
@@ -96,7 +105,7 @@
                                 <span> showing {{ ((page * limit) - limit) + 1 }} to {{ rowCount * page }} of enteries </span> {{ count }} total  &nbsp;&nbsp; {{ selected.length }} selected
                             </div>
                             <app-pager
-                                [page]="curPage"
+                                [page]="page"
                                 [size]="pageSize"
                                 [count]="count"
                                 [hidden]="!((count / limit) > 1)"

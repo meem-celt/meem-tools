@@ -14,8 +14,9 @@ import { Sorting } from './header-cell/header-cell.component';
 })
 export class CommonDatatableComponent {
   @Output() public expandTable = new EventEmitter<Boolean>();
+  @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
-  columns: Array <any> = new Array <any> (); 
+  columns: Array <any> = new Array <any> ();
   rows: Array <any> = new Array <any> ();
   temp: Array <any> = new Array <any> ();
 
@@ -37,8 +38,6 @@ export class CommonDatatableComponent {
   filters: {} = {};
   sortingFilter: Array<Sorting> = new Array<Sorting>();
 
-  @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
-
   constructor(private service: ApiService) {
     this.tableConfig();
     this.filters['depth'] = 2;
@@ -59,6 +58,16 @@ export class CommonDatatableComponent {
     this.fetch(0);
   }
 
+  fieldFilter(event) {
+    const val = event.target.value.toLowerCase();
+    this.filters = [];
+    if (val !== '') {
+      this.filters['search'] = val;
+    }
+    this.fetch(0);
+  }
+
+
   tableConfig() {
     this.service.getTableConfig().subscribe((result) => {
         this.columns = result['columnData'];
@@ -68,6 +77,9 @@ export class CommonDatatableComponent {
   fetch(offset) {
     this.loadingIndicator = true;
     this.offset = offset;
+    if (offset === 0) {
+      this.page = 1;
+    }
     this.service.getLead(offset, this.filters, this.limit).subscribe((result) => {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];
