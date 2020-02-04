@@ -44,7 +44,7 @@ export class CommonDatatableComponent {
 
 
   constructor(private service: ApiService,
-    private router: Router) {
+    private route: ActivatedRoute) {
     this.tableConfig();
   }
 
