@@ -87,7 +87,6 @@ export class CommonDatatableComponent implements AfterViewInit {
     if (offset === 0) {
       this.page = 1;
     }
-    this.limit = 2;
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];
