@@ -1,0 +1,74 @@
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+  name: 'formatNumber'
+})
+export class FormatNumberPipe implements PipeTransform {
+  locales = {
+      'en-IN':{
+          'crore':{
+              'longForm': 'Crore',
+              'shortForm': 'Cr',
+              'limit': 10**7
+          },
+          'lakh':{
+              'longForm': 'Lakh',
+              'shortForm': 'L',
+              'limit': 10**5
+          },
+          'thousand':{
+              'longForm': 'Thousand',
+              'shortForm': 'K',
+              'limit': 10**3
+          },
+      },
+      'en-US':{
+          'billion':{
+              'longForm': 'Billion',
+              'shortForm': 'B',
+              'limit': 10**9
+          },
+          'million':{
+              'longForm': 'Million',
+              'shortForm': 'M',
+              'limit': 10**6
+          },
+          'thousand':{
+              'longForm': 'Thousand',
+              'shortForm': 'K',
+              'limit': 10**3
+          },
+      }
+  }
+  transform(number: number, locale: string, options: any): any {
+    var suffix = '';
+    var suffixForm = ('suffixForm' in options)?options['suffixForm']:'short';
+    var suffixSelected = false;
+    if ('suffix' in options && options['suffix']) {
+        var absNumber = Math.abs(number)
+        if (!(locale in this.locales)) {
+            locale = 'en-IN';
+        }
+        let localeDict = this.locales[locale]
+        if ('suffixType' in options && options['suffixType'] in localeDict) {
+            localeDict = Object.keys(localeDict).filter(key=>[options['suffixType']].includes(key)).reduce((obj, key)=>{obj[key] = localeDict[key]; return obj;}, {});
+            suffixSelected = true;
+        }
+        for (let key in localeDict){
+            if (suffixSelected || (absNumber >= localeDict[key]['limit'])) {
+                absNumber = absNumber/localeDict[key]['limit'];
+                if (suffixForm == 'long'){
+                    suffix = localeDict[key]['longForm'];
+                }
+                else if (suffixForm == 'short'){
+                    suffix = localeDict[key]['shortForm'];
+                }
+                break;
+            }
+        }
+        number = (number/Math.abs(number))*absNumber;
+    }
+    return new Intl.NumberFormat(locale, options).format(number) + " " + suffix;
+  }
+
+}

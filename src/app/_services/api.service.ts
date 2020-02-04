@@ -8,6 +8,7 @@ import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
 import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
+import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 
 @Injectable({
   providedIn: 'root'
@@ -49,12 +50,23 @@ export class ApiService {
     getFormConfig(formName) {
       return this.http.get(this.config.formConfiguration + formName + '/?depth=2', {headers: this.headers});
     }
-    getFormConfig(formName) {
-      return this.http.get(this.config.formConfiguration + formName + '/?depth=2', {headers: this.headers});
-    }
     getNotchData(): Observable<Notch> {
       return this.http.get<Notch>(this.config.notchData, {headers: this.headers});
     }
+    getLeadMetadata(id): Observable<any> {
+      return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-metadata&depth=2', {headers: this.headers});
+    }
+    getLeadCaptionData(id): Observable<any> {
+      return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-caption&depth=2', {headers: this.headers});
+    }
+
+    getGoalDeliveryData(): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalDeliveryData, {headers: this.headers});
+    }
+    getGoalSummaryPane(): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalSummaryPane, {headers: this.headers});
+    }
+
     getTypeHeadSearch(searchUrl): Observable<any> {
       return this.http.get<any>(this.config.baseUrl + searchUrl, {headers: this.headers});
     }

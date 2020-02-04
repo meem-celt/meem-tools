@@ -4,6 +4,7 @@
 @import '~@swimlane/ngx-datatable/assets/icons.css';
 
 @import './assets/css/icomoon.css';
+@import './assets/css/voiro-icons.css';
 
 // Fonts
 @import url('https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap');
@@ -96,10 +97,6 @@ body {
 
 img {
 	max-width: 100%;
-}
-
-* {
-	user-select: none;
 }
 
 a {
@@ -2110,14 +2107,14 @@ i.icon.negotiation {
 	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
-/* Position and style the close button (top right corner) */
-// .side-pane .closebtn {
-// 	position: absolute;
-// 	top: 0;
-// 	right: 25px;
 
-// 	margin-left: 50px;
-// }
+.side-pane-open {
+	width: 30%;
+	}
+
+.side-pane-close {
+	width: 0;
+	}
 
 
 label {
@@ -2131,6 +2128,7 @@ label {
 .form-control {
     border-radius: 6px;
     border: solid 1px #838baa;
+	height: unset;
 }
 
 .form-control, .form-control option {
@@ -2150,4 +2148,19 @@ label {
 	line-height: normal;
 	letter-spacing: normal;
 	color: #2f325a;
+}
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 2px rgba(200,200,200,1);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    -webkit-box-shadow: inset 0 0 2px rgba(90,90,90,0.7);
+    width: 6px;
+    height: 243px;
+    opacity: 0.5;
+    border-radius: 4px;
+    background-color: #6c7499;
 }

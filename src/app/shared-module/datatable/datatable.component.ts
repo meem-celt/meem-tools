@@ -5,7 +5,7 @@ import { ApiService } from '../../_services/api.service';
 
 import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
 import { Sorting } from './header-cell/header-cell.component';
-import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
@@ -47,12 +47,12 @@ export class CommonDatatableComponent {
     private router: Router) {
     this.tableConfig();
   }
-  
+
   onSelect( {selected} ) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
   }
-  
+
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -73,8 +73,8 @@ export class CommonDatatableComponent {
 
 
   tableConfig() {
-    let page_name = this.router.url.split('/');
-    this.service.getDataTableConfig(page_name[page_name.length - 1]).subscribe((result) => {
+    let page_name = this.route.url['_value'][0].path;
+    this.service.getDataTableConfig(page_name).subscribe((result) => {
       this.tableApiURL = result[0]['dataTable']['dataURL'];
       this.columns = result[0]['dataTable']['columns'];
       this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
@@ -91,6 +91,7 @@ export class CommonDatatableComponent {
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
         this.rows = [...result['results']];
+        console.log(this.tableApiURL, this.rows);
         this.loadingIndicator = false;
     });
   }

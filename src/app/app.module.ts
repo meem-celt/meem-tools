@@ -24,10 +24,13 @@ import { ChartistModule } from 'ng-chartist';
 
 // Shared Modules link - (Datatable)
 import { SharedModuleModule } from './shared-module/shared-module.module';
+import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
+import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+// import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @NgModule({
   declarations: [
@@ -36,6 +39,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     TopHeaderComponent,
     NotchComponent,
     LoginComponent,
+    FormatDatePipe,
+    TruncatePipe,
+    // FormatNumberPipe
   ],
   imports: [
     BrowserModule,
@@ -45,7 +51,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     ChartistModule,
     SharedModuleModule,
     BsDatepickerModule.forRoot(),
-    BrowserAnimationsModule
+    BrowserAnimationsModule,
+    BsDropdownModule.forRoot(),
   ],
   providers: [
     ApiService,

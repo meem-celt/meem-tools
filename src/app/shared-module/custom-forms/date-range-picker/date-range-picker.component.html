@@ -11,6 +11,8 @@
           [id]="fields.key"
           bsDaterangepicker
           [bsConfig]="bsConfig"
+          (onHidden)="closeable(true)"
+          (onShown)="closeable(false)"
           (bsValueChange)="onValueChange($event)"
           #datePickerRange/>
         <div class="input-group-btn">

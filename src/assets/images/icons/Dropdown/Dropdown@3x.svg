@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="10px" height="6px" viewBox="0 0 10 6" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 62 (91390) - https://sketch.com -->
+    <title>Icon / Dropdown@3x</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <path d="M10,3.36396103 L10,9.65685425 C10,9.93299662 9.77614237,10.1568542 9.5,10.1568542 L3.20710678,10.1568542 C2.93096441,10.1568542 2.70710678,9.93299662 2.70710678,9.65685425 C2.70710678,9.524246 2.7597852,9.39706905 2.85355339,9.30330086 L9.14644661,3.01040764 C9.34170876,2.81514549 9.65829124,2.81514549 9.85355339,3.01040764 C9.94732158,3.10417583 10,3.23135279 10,3.36396103 Z" id="path-1"></path>
+    </defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Desktop-HD" transform="translate(-1002.000000, -455.000000)">
+            <g id="Icons" transform="translate(89.000000, 79.000000)">
+                <g id="Dropdown" transform="translate(858.000000, 334.000000)">
+                    <g id="Icon-/-Dropdown" transform="translate(48.000000, 32.000000)">
+                        <g id="Dropdown">
+                            <path d="M24,0 L24,24 L0,24 L0,0 L24,0 Z M22,2 L2,2 L2,22 L22,22 L22,2 Z" id="Icon-Bounding-Box-/-24px-Copy" opacity="0.5"></path>
+                            <g id="Rectangle-Copy" transform="translate(6.000000, 4.000000)">
+                                <mask id="mask-2" fill="white">
+                                    <use xlink:href="#path-1"></use>
+                                </mask>
+                                <use id="Mask" fill="#E5E7EF" transform="translate(6.000000, 6.156854) rotate(-315.000000) translate(-6.000000, -6.156854) " xlink:href="#path-1"></use>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

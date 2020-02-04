@@ -1,0 +1,14 @@
+<div class="table panel panel-primary campaign-pane" id="result_panel">
+  <div class="header p-3 pb-3">Campaigns({{ count }})</div>
+  <div class="scroll campaign-pane">
+      <div class="row card-summary p-1 m-3 d-flex justify-content-between align-items-center" *ngFor="let item of data">
+        <div class="col-8">
+          <p class="name ellipsis-wrap pt-2">{{ item.name }}</p>
+          <p class="display-id ellipsis-wrap">{{item.id}}</p>
+        </div>
+        <div class="col-4">
+          <p class="p-1 state d-flex flex-wrap justify-content-center align-items-center" [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">{{ item.state }}</p>
+        </div>
+      </div>
+  </div>
+</div>

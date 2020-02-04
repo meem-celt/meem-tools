@@ -1,6 +1,7 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -13,7 +14,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor() {
+  constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default',
@@ -23,6 +24,9 @@ export class DateRangePickerComponent implements AfterViewInit {
       });
   }
 
+  closeable(event) {
+    this.dataShare.toggleIsDirectiveClose(event);
+  }
   ngAfterViewInit() {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){

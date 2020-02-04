@@ -15,13 +15,13 @@
         ></x-chartist>
         <div class="progress_chart_labels">
           <div class="info_label ">
-            <label for="" id="delivered_revenue" class="info">D: INR {{ resultData.delivered_revenue }}</label>
+            <label for="" id="delivered_revenue" class="info">D: {{ resultData.delivered_revenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</label>
           </div>
           <div class="booked_label">
-            <label for="" id="booked_revenue" class="booked">B: INR {{ resultData.booked_revenue }}</label>
+            <label for="" id="booked_revenue" class="booked">B: {{ resultData.booked_revenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</label>
           </div>
           <div class="target_label ">
-            <label for="" id="target" class="target">T: INR {{ resultData.target }}</label>
+            <label for="" id="target" class="target">T: {{ resultData.target  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</label>
           </div>
         </div>
       </div>
@@ -43,21 +43,12 @@
           ></x-chartist>
         </div>
       </div>
-
-        <!-- <div class="point-graphs">
-          <div class="inv_graph">
-            <div class="ct-chart inv"></div>
-          </div>
-          <div class="imp_graph">
-            <div class="ct-chart imp"></div>
-          </div>
-        </div> -->
       <div class="fill-rate">
         <span id="fill_rate" class="fill_percentage">{{ resultData.fill_rate }} %</span>
         <span class="fill_rate">Fill Rate</span>
       </div>
       <div class="revenue">
-        <span id="revenue" class="revennue_amount">{{ resultData.booked_revenue }}</span>
+        <span id="revenue" class="revennue_amount">{{ resultData.booked_revenue  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</span>
         <span class="revennue_title">Revenue</span>
       </div>
 

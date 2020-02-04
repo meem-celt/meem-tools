@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="18px" height="18px" viewBox="0 0 18 18" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 62 (91390) - https://sketch.com -->
+    <title>Icon / Approve@3x</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Desktop-HD" transform="translate(-855.000000, -162.000000)">
+            <g id="Icons" transform="translate(89.000000, 79.000000)">
+                <g id="Approve" transform="translate(715.000000, 48.000000)">
+                    <g id="Icon-/-Approve" transform="translate(48.000000, 32.000000)">
+                        <g id="Approve">
+                            <path d="M24,0 L24,24 L0,24 L0,0 L24,0 Z M22,2 L2,2 L2,22 L22,22 L22,2 Z" id="Icon-Bounding-Box-/-24px-Copy" opacity="0.5"></path>
+                            <g id="Group-5" transform="translate(3.000000, 3.000000)">
+                                <circle id="Oval" stroke="#19D27E" stroke-width="1.2" cx="9" cy="9" r="8.4"></circle>
+                                <g id="check" transform="translate(5.625000, 6.750000)" fill="#19D27E" fill-rule="nonzero">
+                                    <path d="M7.00073593,-0.424264069 C7.23505051,-0.658578644 7.61494949,-0.658578644 7.84926407,-0.424264069 C8.05754369,-0.215984446 8.08068587,0.107324835 7.91869061,0.341166604 L7.84926407,0.424264069 L2.74457657,5.52895157 C2.53629695,5.73723119 2.21298767,5.76037337 1.9791459,5.59837811 L1.89604843,5.52895157 L-0.424264069,3.20863907 C-0.658578644,2.97432449 -0.658578644,2.59442551 -0.424264069,2.36011093 C-0.215984446,2.15183131 0.107324835,2.12868913 0.341166604,2.29068439 L0.424264069,2.36011093 L2.32,4.256 L7.00073593,-0.424264069 Z" id="Path"></path>
+                                </g>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

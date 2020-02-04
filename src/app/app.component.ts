@@ -8,7 +8,8 @@ import { Router, NavigationEnd } from '@angular/router';
 })
 export class AppComponent {
   title = 'voiro-frontend';
-  isLoginPage = true;
+  loaded: boolean;
+  isLoginPage: boolean;
   constructor(private router: Router) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
@@ -17,6 +18,7 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
         }
+        this.loaded = true;
       }
     });
   }
