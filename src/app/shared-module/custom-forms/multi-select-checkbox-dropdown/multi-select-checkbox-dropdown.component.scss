@@ -1,0 +1,82 @@
+/* The container <div> - needed to position the dropdown content */
+.dropdown {
+  position: relative;
+
+  // display: inline-block;
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
+  z-index: 100;
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
+  background-color: #ffffff;
+  z-index: 1;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.input-group-btn {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  border: solid 1px #8990ad;
+  border-left: none;
+  background-color: #f2f4fa;
+}
+
+/* remove border between controls */
+.add-on .input-group-btn > .btn {
+  border-left-width: 0;
+  left:-2px;
+  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+          box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+/* stop the glowing blue shadow */
+.add-on .form-control:focus {
+  -webkit-box-shadow: none;
+          box-shadow: none;
+  border-color:#cccccc;
+}
+
+.dropdown-options-content {
+  overflow-y: auto;
+}
+
+.dropdown-options {
+  padding: 0.3rem;
+  font-size: 12px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #2f325a;
+  line-height: 1.5rem;
+}
+
+.form-control[readonly] {
+background-color: transparent;
+}
+
+// .scrollable-menu {
+//     height: auto;
+//     max-height: 100px;
+//     overflow-x: hidden;
+// }
+
+.scrollable-menu {
+    position: relative;
+    max-height: 50px;
+    min-height: 100%;
+    padding: 0px 0 70px 0; /* Header height and footer height */
+    margin:0 auto 0 auto; /* Center content */
+    height:100%;
+    -moz-box-sizing:border-box;
+    -webkit-box-sizing:border-box;
+    -o-box-sizing:border-box;
+    -ms-box-sizing:border-box;
+    box-sizing:border-box;
+}

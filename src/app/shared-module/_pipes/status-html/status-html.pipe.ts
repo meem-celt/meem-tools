@@ -31,7 +31,7 @@ export class StatusHTMLPipe implements PipeTransform {
     //       </div>
     //   </div>
     // `;
-    
+
     html = `
       <div class="progress">
           <div class="progress-bar" style="width:70%;"></div>

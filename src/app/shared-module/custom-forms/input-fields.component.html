@@ -1,10 +1,11 @@
 <div [formGroup]="form" *ngIf="fields">
     <div [ngSwitch]="fields.controlType">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
+        <app-multi-select-checkbox-dropdown *ngSwitchCase="'multiSelectCheckboxDropdown'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown>
         <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-typehead-dropdown>
-        <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
+        <app-date-range-picker *ngSwitchCase="'datapickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
+        <app-single-date-picker *ngSwitchCase="'singleDatePicker'" [fields]="fields" [form]="form"></app-single-date-picker>
         <app-progress-chips *ngSwitchCase="'progressChips'" [fields]="fields" [form]="form"></app-progress-chips>
         <app-tags *ngSwitchCase="'tag'" [fields]="fields" [form]="form"></app-tags>
     </div>
 </div>
-

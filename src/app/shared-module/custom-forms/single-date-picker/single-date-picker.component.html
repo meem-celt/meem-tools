@@ -1,0 +1,22 @@
+<div [formGroup]="form" class="form-group has-feedback">
+    <input
+      class="form-control"
+      type="hidden"
+      [formControlName]="fields.key"/>
+    <label class="control-label" [attr.for]="fields.key">{{fields.label}}</label>
+    <div class="input-group add-on">
+        <input
+          [placeholder]="fields.placeHolder"
+          type="text"
+          [id]="fields.key"
+          bsDatepicker
+          [bsConfig]="bsConfig"
+          (bsValueChange)="onValueChange($event)"
+          #datePickerRange/>
+        <div class="input-group-btn">
+            <button class="btn btn-default" (click)="datePickerRange.click()">
+                <i class="icon icon-dashboard"></i>
+            </button>
+        </div>
+    </div>
+</div>

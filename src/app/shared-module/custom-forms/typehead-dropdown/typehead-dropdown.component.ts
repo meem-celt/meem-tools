@@ -29,7 +29,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.show = false;
     }
   }
-  
+
   getValue() {
     if (this.form.controls[this.fields.key].value) {
       if (!this.valueDropDown) {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -8,22 +8,39 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './date-range-picker.component.html',
   styleUrls: ['./date-range-picker.component.scss']
 })
-export class DateRangePickerComponent {
+export class DateRangePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
 
   constructor(private dataShare: DataShareService) {
-    this.bsConfig = Object.assign({}, 
-      { 
+    this.bsConfig = Object.assign({},
+      {
         containerClass: 'theme-default',
-        dateInputFormat: 'DD-MM-YYYY',
+        rangeInputFormat: 'YYYY-MM-DD',
         isAnimated: true,
-        rangeSeparator: '                                                            |    '
+        rangeSeparator: ' | '
       });
   }
 
   closeable(event) {
     this.dataShare.toggleIsDirectiveClose(event);
+  }
+  ngAfterViewInit() {
+    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (val==null){
+        this.datePickerRangeRef.nativeElement.value=null
+
+      }
+    });
+  }
+
+  onValueChange(event) {
+    let value = null
+    if(event){
+      value = event[0].toISOString().split('T')[0] + "," + event[1].toISOString().split('T')[0]
+    }
+    this.form.controls[this.fields.key].setValue(value);
   }
 }
