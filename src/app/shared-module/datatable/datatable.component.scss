@@ -23,6 +23,9 @@ $md-checkbox-border-radius: 2px;
 $md-checkmark-width: 0.125em;
 $md-checkmark-color: #fff;
 $md-checkbox-label-padding: .75em;
+:root {
+    --height: calc(40vh);
+}
 
 .datatable {
     padding-top: 20px;
@@ -35,6 +38,7 @@ $md-checkbox-label-padding: .75em;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body {
+    min-height: var(--height);
     border-bottom-left-radius: 6px;
     border-bottom-right-radius: 6px;
 }
