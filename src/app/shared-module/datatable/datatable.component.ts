@@ -15,8 +15,9 @@ import { Router } from '@angular/router';
 })
 export class CommonDatatableComponent {
   @Output() public expandTable = new EventEmitter<Boolean>();
+  @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
-  columns: Array <any> = new Array <any> (); 
+  columns: Array <any> = new Array <any> ();
   rows: Array <any> = new Array <any> ();
   temp: Array <any> = new Array <any> ();
 
@@ -41,7 +42,6 @@ export class CommonDatatableComponent {
   //dynamic fields
   tableApiURL: string;
 
-  @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
   constructor(private service: ApiService,
     private router: Router) {
@@ -61,7 +61,17 @@ export class CommonDatatableComponent {
     }
     this.fetch(0);
   }
-  
+
+  fieldFilter(event) {
+    const val = event.target.value.toLowerCase();
+    this.filters = [];
+    if (val !== '') {
+      this.filters['search'] = val;
+    }
+    this.fetch(0);
+  }
+
+
   tableConfig() {
     let page_name = this.router.url.split('/');
     this.service.getDataTableConfig(page_name[page_name.length - 1]).subscribe((result) => {
@@ -75,6 +85,9 @@ export class CommonDatatableComponent {
   fetch(offset) {
     this.loadingIndicator = true;
     this.offset = offset;
+    if (offset === 0) {
+      this.page = 1;
+    }
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
         this.rows = [...result['results']];

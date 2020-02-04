@@ -7,6 +7,7 @@ export class BaseInputField<T> {
     controlType: string;
     placeHolder: string;
     url: String;
+    queryOperator: String;
 
     constructor(options: {
         value?: T,
@@ -16,7 +17,8 @@ export class BaseInputField<T> {
         order?: number,
         controlType?: string,
         placeHolder?: string,
-        url?: String
+        url?: String,
+        queryOperator?: String
       } = {}) {
       this.value = options.value;
       this.key = options.key || '';
@@ -26,5 +28,6 @@ export class BaseInputField<T> {
       this.controlType = options.controlType || '';
       this.placeHolder = options.placeHolder || '';
       this.url =  options.url || '';
+      this.queryOperator =  options.queryOperator || '';
     }
   }
