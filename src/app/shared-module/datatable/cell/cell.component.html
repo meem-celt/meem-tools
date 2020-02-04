@@ -9,10 +9,10 @@
             <label for="all_table_new_check_box_td_{{index}}"></label>
         </div>
     </span>
-    <span *ngIf="cellColumn===''" [ngClass]="endAction ? '' : ''">{{ cellValue }}</span>
-    <span *ngIf="cellColumn==='date'" [ngClass]="endAction ? '' : ''">{{ cellValue | date: 'yyyy-MM-dd'}}</span>
-    <span *ngIf="cellColumn==='icon'" [ngClass]="endAction ? '' : ''" [innerHTML]="cellValue | typeIcon"></span>
-    <span *ngIf="cellColumn==='status'" [ngClass]="endAction ? '' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML">
+    <span *ngIf="cellColumn===''" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
+    <span *ngIf="cellColumn==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: 'yyyy-MM-dd'}}</span>
+    <span *ngIf="cellColumn==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>
+    <span *ngIf="cellColumn==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML">
     </span>
     <div class="end-action-buttons" *ngIf="endAction">
         <a href="Javascript:;" class="table-comment-btn"><span class="icon-table-comment"></span></a>

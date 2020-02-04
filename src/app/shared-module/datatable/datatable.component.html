@@ -42,8 +42,9 @@
         <div class="col" >
             <ngx-datatable #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
-                [selected]="selected" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
-                [limit]="limit" [sortType]="'multi'" (select)="onSelect($event)">
+                [selected]="selected" (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
+                [limit]="limit" [sortType]="'multi'" (select)="onSelect($event)" 
+                >
                 <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
                     prop="{{column.dataKey}}" [sortable]="column.isSortable"
                     [width]="column.width == 0 ? '' : column.width" cellClass="myClass">
@@ -51,7 +52,7 @@
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
-                        <app-header-cell [checkedHead]="allRowsSelected"
+                        <app-header-cell [checkedHead]="allRowsSelected" 
                             (changeCheckBoxHeader)="selectFn(!allRowsSelected)" [headerColumn]="column"
                             [isExpandable]="column.isExpandable" (expandable)="toggleTableView($event)"
                             (sorting)="sortCallback($event)"></app-header-cell>
@@ -59,11 +60,11 @@
                     <!-- end of header cell call back -->
 
                     <!-- Start of row cell call back -->
-                    <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
+                    <ng-template let-value="value" let-row="row"  let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell [index]="getRowIndex(row)" [checked]="isSelected"
+                        <app-cell [rowIndex]="getRowIndex(row)" [columnKey]="column.dataKey" [checked]="isSelected"
                             (changeCheckBox)="onCheckboxChangeFn($event)" [cellValue]='value'
-                            [cellColumn]='column.columnType' [expandable]="column.isExpandable"></app-cell>
+                            [cellColumn]='column.columnType' [endKey]="lastFieldKey" [expandable]="column.isExpandable"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>

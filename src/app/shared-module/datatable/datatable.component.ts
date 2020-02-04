@@ -41,6 +41,9 @@ export class CommonDatatableComponent implements AfterViewInit {
   //dynamic fields
   tableApiURL: string;
 
+  //end action button and expand
+  lastFieldKey: String;
+
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
   constructor(private service: ApiService,
@@ -66,6 +69,25 @@ export class CommonDatatableComponent implements AfterViewInit {
     this.fetch(0);
   }
 
+  reorderColumn(event) {
+    console.log(event);
+    // let i = 0;
+    // let newOrderedColumns = [];
+    // for (let col of this.columns) {
+    //     if (event.newValue == i) {
+    //         newOrderedColumns.push(event.column);
+    //         newOrderedColumns.push(col);
+    //     } else if (event.prevValue == i) {
+
+    //     } else {
+    //         newOrderedColumns.push(col);
+    //     }
+    //     ++i;
+    // }
+    // this.columns = newOrderedColumns;
+    // this.saveColumnOrder(); //save in Local Storige
+  }
+
   tableConfig() {
     let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(page_name).subscribe((result) => {
@@ -74,7 +96,10 @@ export class CommonDatatableComponent implements AfterViewInit {
               result[0]['dataTable']['columns']) {
 
         this.tableApiURL = result[0]['dataTable']['dataURL'];
-        this.columns = result[0]['dataTable']['columns'];  
+        this.columns = result[0]['dataTable']['columns'];
+        
+        this.lastFieldKey = this.columns[this.columns.length - 1].dataKey;
+  
         this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
         this.fetch(0);
       }
