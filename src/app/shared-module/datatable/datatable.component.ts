@@ -42,8 +42,9 @@ export class CommonDatatableComponent {
   //dynamic fields
   tableApiURL: string;
 
+
   constructor(private service: ApiService,
-    private route: ActivatedRoute) {
+    private router: Router) {
     this.tableConfig();
   }
 
