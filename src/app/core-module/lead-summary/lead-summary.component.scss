@@ -1,69 +1,7 @@
-app-info {
-    min-width: 35%;
-    max-width: 35%;
-    width: 100%;
+.side-pane-open {
+    width: 30%;
 }
 
-app-revenue {
-    min-width: 50%;
-    max-width: 50%;
-    width: 100%;
+.side-pane-close {
+    width: 0;
 }
-
-app-today {
-    min-width: 15%;
-    max-width: 15%;
-    width: 100%;
-}
-
-.summary-title {
-    font-size: 14px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: #ffffff;
-    padding-bottom: 15px;
-    border-bottom: solid 1px #292b3e;
-    line-height: 1;
-    margin-bottom: 0;
-}
-
-/* The side navigation menu */
-.sidenav {
-    height: 100%; /* 100% Full-height */
-    width: 0; /* 0 width - change this with JavaScript */
-    position: fixed; /* Stay in place */
-    z-index: 1000; /* Stay on top */
-    top: 0; /* Stay at the top */
-    right: 0;
-    background-color: #fff; /* Black*/
-    overflow-x: hidden; /* Disable horizontal scroll */
-    padding-top: 60px; /* Place content 60px from the top */
-    transition: 0.5s; /* 0.5 second transition effect to slide in the sidenav */
-  }
-  
-  /* The navigation menu links */
-  .sidenav a {
-    padding: 8px 8px 8px 32px;
-    text-decoration: none;
-    font-size: 25px;
-    color: #818181;
-    display: block;
-    transition: 0.3s;
-  }
-  
-  /* When you mouse over the navigation links, change their color */
-  .sidenav a:hover {
-    color: #f1f1f1;
-  }
-  
-  /* Position and style the close button (top right corner) */
-  .sidenav .closebtn {
-    position: absolute;
-    top: 0;
-    right: 25px;
-    font-size: 36px;
-    margin-left: 50px;
-  }
