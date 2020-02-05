@@ -12,11 +12,10 @@ export class DictToArrayPipe implements PipeTransform {
     let arr = [];
     let i = 0;
     for (let key in value) {
-      if(i == end){
-        break;
+      if(i < end){
+        arr.push({key: key, value: value[key]});
+        i++;
       }
-      arr.push({key: key, value: value[key]});
-      i++;
     }
     return arr;
   }

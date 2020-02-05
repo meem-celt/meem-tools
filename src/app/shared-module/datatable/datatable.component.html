@@ -28,7 +28,9 @@
         </ul>
         <div class="sort-options">
             <ul class="sort-option">
-                <li><a href="Javascript:;"> <span class="icon-filter"></span></a></li>
+                <li class="dropdown">
+                  <app-filter [filters]="filters" (reloadDatatable)="fetch(0)"></app-filter>
+                </li>
                 <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
                 <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li>
                 <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search"
@@ -96,8 +98,12 @@
                                 <span> showing {{ ((page * limit) - limit) + 1 }} to {{ rowCount * page }} of enteries
                                 </span> {{ count }} total &nbsp;&nbsp; {{ selected.length }} selected
                             </div>
-                            <app-pager [page]="curPage" [size]="pageSize" [count]="count"
-                                [hidden]="!((count / limit) > 1)" (change)="LoadInfo($event)">
+                            <app-pager
+                                [page]="page"
+                                [size]="pageSize"
+                                [count]="count"
+                                [hidden]="!((count / limit) > 1)"
+                                (change)="LoadInfo($event)">
                             </app-pager>
                         </div>
 

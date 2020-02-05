@@ -89,6 +89,16 @@ export class CommonDatatableComponent implements AfterViewInit {
     // this.saveColumnOrder(); //save in Local Storige
   }
 
+  fieldFilter(event) {
+    const val = event.target.value.toLowerCase();
+    this.filters = [];
+    if (val !== '') {
+      this.filters['search'] = val;
+    }
+    this.fetch(0);
+  }
+
+
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {

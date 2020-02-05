@@ -132,6 +132,17 @@ span.badge-round {
 	right: 6px;
 }
 
+span.badge-round-front {
+	width: 4px;
+	height: 4px;
+	// border: solid 1.5px #11131e;
+	background-color: #ff9800;
+	border-radius: 50%;
+	position: absolute;
+	bottom: 15px;
+	left: 7px;
+}
+
 header {
 	width: 80px;
 	height: 100vh;
