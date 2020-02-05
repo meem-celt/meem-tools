@@ -1,4 +1,4 @@
-import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, AfterViewInit } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
@@ -13,7 +13,7 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './datatable.component.html',
   styleUrls: ['./datatable.component.scss']
 })
-export class CommonDatatableComponent {
+export class CommonDatatableComponent implements AfterViewInit {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
@@ -48,6 +48,10 @@ export class CommonDatatableComponent {
     this.tableConfig();
   }
 
+  ngAfterViewInit() {
+    this.toggleMinHeight();
+  }
+
   onSelect( {selected} ) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
@@ -75,10 +79,15 @@ export class CommonDatatableComponent {
   tableConfig() {
     let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(page_name).subscribe((result) => {
-      this.tableApiURL = result[0]['dataTable']['dataURL'];
-      this.columns = result[0]['dataTable']['columns'];
-      this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
-      this.fetch(0);
+      if (result[0] && result[0]['dataTable'] && 
+              result[0]['dataTable']['dataURL'] && 
+              result[0]['dataTable']['columns']) {
+
+        this.tableApiURL = result[0]['dataTable']['dataURL'];
+        this.columns = result[0]['dataTable']['columns'];  
+        this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
+        this.fetch(0);
+      }
     });
   }
 
@@ -89,9 +98,8 @@ export class CommonDatatableComponent {
       this.page = 1;
     }
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
-      this.count = result['recordsTotal'];
+        this.count = result['recordsTotal'];
         this.rows = [...result['results']];
-        console.log(this.tableApiURL, this.rows);
         this.loadingIndicator = false;
     });
   }
@@ -112,7 +120,7 @@ export class CommonDatatableComponent {
 
   LoadInfo(offset) {
     this.page = offset.page;
-    this.fetch(offset.page * this.limit);
+    this.fetch((this.page - 1) * this.limit);
   }
 
   download() {
@@ -166,5 +174,10 @@ export class CommonDatatableComponent {
     this.limit = this.expand ? 20 : 10;
     this.fetch(0);
     this.expandTable.emit(this.expand);
+    this.toggleMinHeight();
+  }
+  
+  toggleMinHeight() {
+    document.documentElement.style.setProperty('--height', this.expand? '70vh' : '40vh');
   }
 }
