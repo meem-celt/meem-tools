@@ -1,4 +1,4 @@
-import { Component, ViewChild, Output, EventEmitter, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
@@ -15,6 +15,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class CommonDatatableComponent implements AfterViewInit {
   @Output() public expandTable = new EventEmitter<Boolean>();
+  @Input() public dataTableId: number;
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
   columns: Array <any> = new Array <any> ();
@@ -41,14 +42,17 @@ export class CommonDatatableComponent implements AfterViewInit {
 
   //dynamic fields
   tableApiURL: string;
+  isCheckable: boolean;
+  isExpandable: boolean;
 
 
   constructor(private service: ApiService,
     private route: ActivatedRoute) {
-    this.tableConfig();
-  }
-
+    }
+    
   ngAfterViewInit() {
+    this.dataTableId = 1;
+    this.tableConfig();
     this.toggleMinHeight();
   }
 
@@ -66,6 +70,25 @@ export class CommonDatatableComponent implements AfterViewInit {
     this.fetch(0);
   }
 
+  reorderColumn(event) {
+    console.log(event);
+    // let i = 0;
+    // let newOrderedColumns = [];
+    // for (let col of this.columns) {
+    //     if (event.newValue == i) {
+    //         newOrderedColumns.push(event.column);
+    //         newOrderedColumns.push(col);
+    //     } else if (event.prevValue == i) {
+
+    //     } else {
+    //         newOrderedColumns.push(col);
+    //     }
+    //     ++i;
+    // }
+    // this.columns = newOrderedColumns;
+    // this.saveColumnOrder(); //save in Local Storige
+  }
+
   fieldFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -77,14 +100,16 @@ export class CommonDatatableComponent implements AfterViewInit {
 
 
   tableConfig() {
-    let page_name = this.route.url['_value'][0].path;
-    this.service.getDataTableConfig(page_name).subscribe((result) => {
-      if (result[0] && result[0]['dataTable'] && 
-              result[0]['dataTable']['dataURL'] && 
-              result[0]['dataTable']['columns']) {
+    // let page_name = this.route.url['_value'][0].path;
+    this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
+      if (result && result['dataTable'] && 
+              result['dataTable']['dataURL'] && 
+              result['dataTable']['columns']) {
 
-        this.tableApiURL = result[0]['dataTable']['dataURL'];
-        this.columns = result[0]['dataTable']['columns'];  
+        this.tableApiURL = result['dataTable']['dataURL'];
+        this.columns = result['dataTable']['columns'];  
+        this.isCheckable = result['dataTable']['isCheckBox'];
+        this.isExpandable = result['dataTable']['isExpandable'];
         this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
         this.fetch(0);
       }
@@ -102,6 +127,7 @@ export class CommonDatatableComponent implements AfterViewInit {
         this.rows = [...result['results']];
         this.loadingIndicator = false;
     });
+    this.table.recalculate();
   }
 
   searchShowHide(event) {

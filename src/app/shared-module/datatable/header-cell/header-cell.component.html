@@ -1,16 +1,12 @@
-<span  *ngIf="isCheckBox">
-  <div class="md-checkbox"> 
-        <input id="check_box_th" type="checkbox" [checked]="checkedHead" (change)="checkBox($event)">
-        <label for="check_box_th"></label>
+<span class="datatable-header-cell-wrapper">
+    <div class="table-head datatable-header-cell-label draggable" scope="col" *ngIf="!isCheckBox" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
+        {{ headerColumn.name }}
+        <div class="sorting-controls" style="display: block;" [style.width]="headerColumn.isExpandable ? '40px' : '15px'">
+            <span *ngIf="headerColumn.isSortable">
+                <a (click)="sort(headerColumn.orderingField, '')" href="Javascript:;" class="table-sort-asc sorting" [hidden]="!over"></a>
+                <a (click)="sort(headerColumn.orderingField, '-')" href="Javascript:;" class="table-sort-desc sorting" [hidden]="!over"></a>
+            </span>
+            <a *ngIf="headerColumn.isExpandable" (click)="toggleTableView()"><span class="expand-table with_expand_btn" [ngClass]="expand ? 'icon-collapse' : 'icon-expand'" style="font-size: 16px;"></span></a>
+        </div>
     </div>
 </span>
-<div class="table-head" scope="col" *ngIf="!isCheckBox" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
-    {{ headerColumn.name }}
-    <div class="sorting-controls" style="display: block;" [style.width]="headerColumn.isExpandable ? '40px' : '15px'">
-        <span *ngIf="headerColumn.isSortable">
-            <a (click)="sort(headerColumn.orderingField, '')" href="Javascript:;" class="table-sort-asc sorting" [hidden]="!over"></a>
-            <a (click)="sort(headerColumn.orderingField, '-')" href="Javascript:;" class="table-sort-desc sorting" [hidden]="!over"></a>
-        </span>
-        <a *ngIf="headerColumn.isExpandable" (click)="toggleTableView()"><span class="expand-table with_expand_btn" [ngClass]="expand ? 'icon-collapse' : 'icon-expand'" style="font-size: 16px;"></span></a>
-    </div>
-</div>
