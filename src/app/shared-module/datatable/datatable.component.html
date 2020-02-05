@@ -29,10 +29,13 @@
         <div class="sort-options">
             <ul class="sort-option">
                 <li class="dropdown">
-                  <app-filter [filters]="filters" (reloadDatatable)="fetch(0)"></app-filter>
+                  <app-filter [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
                 </li>
                 <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
-                <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li>
+                <!-- <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li> -->
+                <li class="dropdown">
+                    <app-column-selection (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
+                </li>
                 <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search"
                             [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></li>
                 <li><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search"
@@ -76,14 +79,14 @@
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable" (expandable)="toggleTableView($event)"
-                            (sorting)="sortCallback($event)"></app-header-cell>
+                            (sorting)="sortCallback($event)" [draggable]="columnDraggable" [columnKey]="column.dataKey" [endKey]="lastColumnKey"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
 
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row"  let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell [rowIndex]="getRowIndex(row)" [cellValue]='value' [cellColumn]='column.columnType'></app-cell>
+                        <app-cell [rowIndex]="getRowIndex(row)" [cellValue]="value" [columnKey]="column.dataKey" [endKey]="lastColumnKey" [cellColumn]='column.columnType'></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>

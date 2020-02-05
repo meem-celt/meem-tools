@@ -23,6 +23,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
 import { SingleDatePickerComponent } from './custom-forms/single-date-picker/single-date-picker.component';
+import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
 
 @NgModule({
   declarations: [
@@ -41,7 +42,8 @@ import { SingleDatePickerComponent } from './custom-forms/single-date-picker/sin
     FormatNumberPipe,
     FilterComponent,
     MultiSelectCheckboxDropdownComponent,
-    SingleDatePickerComponent
+    SingleDatePickerComponent,
+    ColumnSelectionComponent
   ],
   imports: [
     CommonModule,

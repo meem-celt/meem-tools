@@ -1,0 +1,36 @@
+.display-dropdown {
+  display: block;
+}
+.dropdown-menu {
+  width: 184px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
+  background-color: #ffffff;
+}
+
+.dropdown-submenu .dropdown-menu {
+  top: 0;
+  right: 100%;
+  margin-top: -1px;
+}
+
+
+.title {
+  font-size: 14px;
+  font-weight: 500;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #2f325a;
+}
+
+.checkbox-text {
+  font-size: 12px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #2f325a;
+}

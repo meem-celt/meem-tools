@@ -26,7 +26,6 @@ export class CellComponent implements AfterViewInit {
 
   reCalculateEndAction() {
     this.endAction = false;
-    console.log(this.endKey);
     if (this.columnKey === this.endKey) {
       this.endAction = true;
     }

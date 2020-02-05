@@ -6,6 +6,8 @@ import { ApiService } from '../../_services/api.service';
 import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
 import { Sorting } from './header-cell/header-cell.component';
 import { ActivatedRoute } from '@angular/router';
+import { ColumnReorder } from './_models/column-reorder.model';
+
 
 
 @Component({
@@ -18,9 +20,9 @@ export class CommonDatatableComponent implements AfterViewInit {
   @Input() public dataTableId: number;
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
 
-  columns: Array <any> = new Array <any> ();
-  rows: Array <any> = new Array <any> ();
-  temp: Array <any> = new Array <any> ();
+  columns: Array<any> = new Array<any>();
+  rows: Array<any> = new Array<any>();
+  temp: Array<any> = new Array<any>();
 
   selected = [];
   searchInput = false;
@@ -42,21 +44,25 @@ export class CommonDatatableComponent implements AfterViewInit {
 
   //dynamic fields
   tableApiURL: string;
-  isCheckable: boolean;
-  isExpandable: boolean;
+  lastColumnKey: string;
+  isCheckable: boolean = true;
+  isExpandable: boolean = false;
+  columnDraggable: boolean = false;
 
+  temp1: any;
 
   constructor(private service: ApiService,
     private route: ActivatedRoute) {
-    }
-    
+      this.page = 1;
+  }
+
   ngAfterViewInit() {
-    this.dataTableId = 1;
+    this.dataTableId = 2;
     this.tableConfig();
     this.toggleMinHeight();
   }
 
-  onSelect( {selected} ) {
+  onSelect({ selected }) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
   }
@@ -71,22 +77,25 @@ export class CommonDatatableComponent implements AfterViewInit {
   }
 
   reorderColumn(event) {
-    console.log(event);
-    // let i = 0;
-    // let newOrderedColumns = [];
-    // for (let col of this.columns) {
-    //     if (event.newValue == i) {
-    //         newOrderedColumns.push(event.column);
-    //         newOrderedColumns.push(col);
-    //     } else if (event.prevValue == i) {
+    let newOrderedColumns = [...this.columns];
+    newOrderedColumns.splice(event.newValue - 1, 0, newOrderedColumns.splice(event.prevValue - 1, 1)[0]);
+    let columnReorder = new Array<ColumnReorder>();
+    let i = 0;
+    newOrderedColumns.forEach(function(newColumn) {
+      let col = new ColumnReorder;
+      col.id = newColumn['id'];
+      col.orderingNumber = 0;
+      i++;
+      columnReorder.push(col);
+    });
+    // console.log(columnReorder);
+    this.service.putDatatableReorder(this.dataTableId, {'columns': columnReorder}).subscribe((result) => {
+      this.tableConfig();
+    });
+  }
 
-    //     } else {
-    //         newOrderedColumns.push(col);
-    //     }
-    //     ++i;
-    // }
-    // this.columns = newOrderedColumns;
-    // this.saveColumnOrder(); //save in Local Storige
+  columnSelection(event) {
+    console.log(event);
   }
 
   fieldFilter(event) {
@@ -102,16 +111,18 @@ export class CommonDatatableComponent implements AfterViewInit {
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
-      if (result && result['dataTable'] && 
-              result['dataTable']['dataURL'] && 
-              result['dataTable']['columns']) {
+      if (result && result['dataTable'] &&
+        result['dataTable']['dataURL'] &&
+        result['dataTable']['columns']) {
 
         this.tableApiURL = result['dataTable']['dataURL'];
-        this.columns = result['dataTable']['columns'];  
+        this.columns = result['dataTable']['columns'];
         this.isCheckable = result['dataTable']['isCheckBox'];
         this.isExpandable = result['dataTable']['isExpandable'];
-        this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
-        this.fetch(0);
+        this.columnDraggable = result['dataTable']['isDraggable'];
+        this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+        this.fetch(this.page);
+        this.lastColumn();
       }
     });
   }
@@ -123,11 +134,16 @@ export class CommonDatatableComponent implements AfterViewInit {
       this.page = 1;
     }
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
-        this.count = result['recordsTotal'];
-        this.rows = [...result['results']];
-        this.loadingIndicator = false;
+      this.count = result['recordsTotal'];
+      this.rows = [...result['results']];
+      this.loadingIndicator = false;
     });
     this.table.recalculate();
+  }
+
+  lastColumn() {
+    this.temp1 = [...this.columns];
+    this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
   }
 
   searchShowHide(event) {
@@ -158,14 +174,14 @@ export class CommonDatatableComponent implements AfterViewInit {
     this.rows = [];
     this.active = filter;
     if (filter !== '') {
-      if(filter == "Created"){
+      if (filter == "Created") {
         var date = new Date();
         var dateString = date.getFullYear() + "-"
-                     + (date.getMonth() + 1) + "-"
-                     + date.getDate();
+          + (date.getMonth() + 1) + "-"
+          + date.getDate();
         this.filters['created_date__date'] = dateString;
       }
-      else{
+      else {
         this.filters['object_state'] = filter;
       }
     }
@@ -188,7 +204,7 @@ export class CommonDatatableComponent implements AfterViewInit {
 
   updateSortingFilter() {
     let data: Array<String> = Array<String>(); // varaible initialized to form the query value for order params
-    this.sortingFilter.forEach(function(key) {
+    this.sortingFilter.forEach(function (key) {
       data.unshift(key.order + '' + key.orderingKey);
     });
     this.filters['ordering'] = data.join(',');
@@ -202,8 +218,8 @@ export class CommonDatatableComponent implements AfterViewInit {
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
   }
-  
+
   toggleMinHeight() {
-    document.documentElement.style.setProperty('--height', this.expand? '70vh' : '40vh');
+    document.documentElement.style.setProperty('--height', this.expand ? '70vh' : '40vh');
   }
 }

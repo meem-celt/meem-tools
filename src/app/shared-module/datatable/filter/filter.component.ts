@@ -16,7 +16,7 @@ export class FilterComponent implements OnInit {
   // @ViewChildren('linkRef') linkRefs;
   show = false;
 
-  filterInput = true;
+  filterInput = false;
   subMenuFilterInput = {};
   appliedDataTableSubFilter = {};
   key_mapping = [];

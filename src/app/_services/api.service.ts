@@ -8,7 +8,7 @@ import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
 import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
-import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
+import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status';
 
 @Injectable({
   providedIn: 'root'
@@ -35,7 +35,7 @@ export class ApiService {
     }
 
     getDataTableConfig(id) {
-      return this.http.get(this.config.dataTableConfig(id), {headers: this.headers});
+      return this.http.get(this.config.dataTableConfig + id.toString() + '/getDatatableConfigurations/', {headers: this.headers});
     }
 
     getDataTableRows(endPoint, offset, filters, limit) {
@@ -45,6 +45,14 @@ export class ApiService {
       }
       const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + params.toString();
       return this.http.get(url, {headers: this.headers});
+    }
+
+    putDatatableReorder(id, data) {
+      return this.http.put(this.config.dataTableConfig + id.toString() + '/updateColumnReordering/', data, {headers: this.headers});
+    }
+
+    getDatatableColumnSelection(id) {
+      return this.http.get(this.config.datatableColumn + id.toString() + '/columnSelection/', {headers: this.headers});
     }
 
     getFormConfig(formName) {

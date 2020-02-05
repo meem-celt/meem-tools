@@ -6,10 +6,11 @@ export class AppConfig {
 
     public readonly todaySection = environment.host + 'core/today-section-data/';
     public readonly summaryInfo = environment.host + 'core/lead-summary-table/';
-    // public readonly dataTableConfig = environment.host + 'cosmetix/pageDatatableConfigurations/?depth=2&noPagination=true&page__name=';
-    public dataTableConfig(id :number): string {
-        return `${environment.host}cosmetix/pageDatatableConfigurations/${id}/getDatatableConfigurations/`;
-    };
+    public readonly dataTableConfig = environment.host + 'cosmetix/pageDatatableConfigurations/';
+    public readonly datatableColumn = environment.host + 'cosmetix/datatableColumnConfigurations/';
+    // public dataTableConfig(id :number): string {
+    //     return `${environment.host}cosmetix/pageDatatableConfigurations/${id}/getDatatableConfigurations/`;
+    // };
     public readonly notchData = environment.host + 'core/top-bar-data/';
     public readonly leadMetadata = environment.host + 'core/lead/';
     public readonly goalDeliveryData = environment.host + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
