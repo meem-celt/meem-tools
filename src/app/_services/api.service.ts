@@ -34,8 +34,8 @@ export class ApiService {
       return this.http.get<Info>(this.config.summaryInfo, {headers: this.headers});
     }
 
-    getDataTableConfig(page) {
-      return this.http.get(this.config.dataTableConfig + page, {headers: this.headers});
+    getDataTableConfig(id) {
+      return this.http.get(this.config.dataTableConfig(id), {headers: this.headers});
     }
 
     getDataTableRows(endPoint, offset, filters, limit) {

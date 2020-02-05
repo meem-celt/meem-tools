@@ -1,9 +1,3 @@
-<span  *ngIf="isCheckBox">
-    <div class="md-checkbox"> 
-        <input id="check_box_th" type="checkbox" [checked]="checkedHead" (change)="checkBox($event)">
-        <label for="check_box_th"></label>
-    </div>
-</span>
 <span class="datatable-header-cell-wrapper">
     <div class="table-head datatable-header-cell-label draggable" scope="col" *ngIf="!isCheckBox" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
         {{ headerColumn.name }}

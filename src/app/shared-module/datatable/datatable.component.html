@@ -40,11 +40,32 @@
     </div>
     <div class="row">
         <div class="col" >
-            <ngx-datatable #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
+            <ngx-datatable  #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
-                [selected]="selected" (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
-                [limit]="limit" [sortType]="'multi'" (select)="onSelect($event)" 
-                >
+                [selected]="selected"  (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
+                [limit]="limit" [sortType]="'multi'" (select)="onSelect($event)">
+
+                <!-- Checkbox Start -->
+                <ngx-datatable-column  [maxWidth]="'40'"  *ngIf="isCheckable">
+
+                    <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
+                        ngx-datatable-header-template>
+                        <div class="md-checkbox"> 
+                            <input id="check_box_th" type="checkbox" [checked]="checkedHead" (change)="selectFn(!allRowsSelected)">
+                            <label for="check_box_th"></label>
+                        </div>
+                    </ng-template>
+
+                    <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
+                        let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
+                        <div class="md-checkbox">
+                            <input id="all_table_new_check_box_td_{{getRowIndex(row)}}" type="checkbox" [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
+                            <label for="all_table_new_check_box_td_{{getRowIndex(row)}}"></label>
+                        </div>
+                    </ng-template>
+                </ngx-datatable-column>
+                <!-- Checkbox End -->
+
                 <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
                     prop="{{column.dataKey}}" [sortable]="column.isSortable"
                     [width]="column.width == 0 ? '' : column.width" cellClass="myClass">
@@ -52,9 +73,7 @@
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
-                        <app-header-cell [checkedHead]="allRowsSelected" 
-                            (changeCheckBoxHeader)="selectFn(!allRowsSelected)" [headerColumn]="column"
-                            [isExpandable]="column.isExpandable" (expandable)="toggleTableView($event)"
+                        <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable" (expandable)="toggleTableView($event)"
                             (sorting)="sortCallback($event)"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
@@ -62,9 +81,7 @@
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row"  let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell [rowIndex]="getRowIndex(row)" [columnKey]="column.dataKey" [checked]="isSelected"
-                            (changeCheckBox)="onCheckboxChangeFn($event)" [cellValue]='value'
-                            [cellColumn]='column.columnType' [endKey]="lastFieldKey" [expandable]="column.isExpandable"></app-cell>
+                        <app-cell [rowIndex]="getRowIndex(row)" [cellValue]='value' [cellColumn]='column.columnType'></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
@@ -86,7 +103,7 @@
 
                     </ng-template>
                 </ngx-datatable-footer>
-            </ngx-datatable>
+            </ngx-datatable >
 
         </div>
     </div>
