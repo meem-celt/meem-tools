@@ -1,4 +1,4 @@
-import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
@@ -52,12 +52,13 @@ export class CommonDatatableComponent implements AfterViewInit {
   temp1: any;
 
   constructor(private service: ApiService,
-    private route: ActivatedRoute) {
+    private cdr: ChangeDetectorRef) {
       this.page = 1;
   }
 
   ngAfterViewInit() {
     this.dataTableId = 2;
+    this.cdr.detectChanges();
     this.tableConfig();
     this.toggleMinHeight();
   }
@@ -95,7 +96,36 @@ export class CommonDatatableComponent implements AfterViewInit {
   }
 
   columnSelection(event) {
-    console.log(event);
+    let columnSelections = new Array<ColumnReorder>();
+    let newColumnsSelection = [...this.columns];
+    event.forEach(function(newColumn) {
+      const index = newColumnsSelection.findIndex(p => p.id == newColumn.id);
+      if (index !== undefined && index > -1) {
+        if (newColumn.isChecked) {
+          // newColumnsSelection.splice(index, 0);
+          let col = new ColumnReorder;
+          col.id = newColumn.id;
+          col.orderingNumber = newColumnsSelection[index].orderingNumber;
+          columnSelections.push(col);
+        }
+      } else {
+        if (newColumn.isChecked) {
+          let col = new ColumnReorder;
+          col.id = newColumn.id;
+          col.orderingNumber = newColumnsSelection.length + 1;
+          columnSelections.push(col);
+        }
+      }
+    });
+    columnSelections.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+    let i = 0;
+    columnSelections.forEach(function(col) {
+      col['orderingNumber'] = i;
+      i++;
+    });
+    this.service.putDatatableReorder(this.dataTableId, {'columns': columnSelections}).subscribe((result) => {
+      this.tableConfig();
+    });
   }
 
   fieldFilter(event) {

@@ -34,7 +34,7 @@
                 <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
                 <!-- <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li> -->
                 <li class="dropdown">
-                    <app-column-selection (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
+                    <app-column-selection [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
                 </li>
                 <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search"
                             [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></li>
