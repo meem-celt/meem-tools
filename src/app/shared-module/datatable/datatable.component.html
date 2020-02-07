@@ -28,21 +28,22 @@
         </ul>
         <div class="sort-options">
             <ul class="sort-option">
-                <li class="dropdown">
+                <li class="dropdown" *ngIf="filterAble">
                   <app-filter [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
                 </li>
-                <li>
+                <li *ngIf="downloadAble">
                    <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
                 </li>
-                <!-- <li></li> -->
-                <!-- <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li> -->
-                <li class="dropdown">
+                <li class="dropdown" *ngIf="columnSelectionAble">
                     <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable" [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
                 </li>
-                <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search"
-                            [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></li>
-                <li><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search"
-                        (keyup)="searchFilter($event)"></li>
+                <li *ngIf="searchShowable">
+                    <a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search"
+                            [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a>
+                </li>
+                <li>
+                    <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search" (keyup)="searchFilter($event)">
+                </li>
             </ul>
         </div>
     </div>
@@ -76,7 +77,7 @@
 
                 <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
                     prop="{{column.dataKey}}" [sortable]="column.isSortable"
-                    [width]="column.width == 0 ? '' : column.width" cellClass="myClass">
+                    [width]="getWidth(column)" cellClass="myClass">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"

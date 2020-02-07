@@ -1,6 +1,7 @@
 import { Component, TemplateRef, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
+import { FormGroup, FormControl, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-download-json',
@@ -13,17 +14,22 @@ export class DownloadJSONComponent implements OnChanges {
   modalRef: BsModalRef;
   message: string;
   allowDownload = false;
-  file_name: string;
-  format: string = "csv";
-  preference: boolean;
+
+  downloadForm = new FormGroup({
+    file_name: new FormControl('', [Validators.required]),
+    format: new FormControl('csv', [Validators.required]),
+    preference: new FormControl('', [Validators.required])
+  });
+
 
   constructor(private modalService: BsModalService,
-    private service: ApiService) {}
+    private service: ApiService) {
+  }
 
   ngOnChanges(changes: SimpleChanges) {
-    // if (changes.tableId.currentValue !== undefined && changes.downloadUrl.currentValue !== undefined) {
-    //   this.allowDownload = true;
-    // }
+    if (changes.tableId && changes.downloadUrl && changes.tableId.currentValue !== undefined && changes.downloadUrl.currentValue !== undefined) {
+      this.allowDownload = true;
+    }
   }
 
   openModal(template: TemplateRef<any>) {
@@ -48,7 +54,8 @@ export class DownloadJSONComponent implements OnChanges {
 
     var link = document.createElement('a');
     link.href = downloadData;
-    link.download = `${this.file_name}.${this.format}`;
+    const value = this.downloadForm.value;
+    link.download = `${value.file_name}.${value.format}`;
     // this is necessary as link.click() does not work on the latest firefox
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
 
@@ -60,13 +67,17 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   download() {
-    this.downloadUrl = this.downloadUrl.split('?')[0];
-    this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId, this.preference, this.file_name, this.format).subscribe((result) => {
-      this.downloadFile(result);
+    if (this.downloadForm.valid) {
+      this.downloadUrl = this.downloadUrl.split('?')[0];
+      const value = this.downloadForm.value;
+      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId, 
+              value.preference, value.file_name, value.format).subscribe((result) => {
+        this.downloadFile(result);
+      }, error => {
+        console.error(error);
+      });
       this.modalRef.hide();
-    }, error => {
-      console.log(error);
-    });
+    }
   }
 
 }

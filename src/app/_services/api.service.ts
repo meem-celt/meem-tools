@@ -9,6 +9,7 @@ import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status';
+import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 
 @Injectable({
   providedIn: 'root'
@@ -34,8 +35,8 @@ export class ApiService {
       return this.http.get<Info>(this.config.summaryInfo, {headers: this.headers});
     }
 
-    getDataTableConfig(id) {
-      return this.http.get(this.config.dataTableConfig + id.toString() + '/getDatatableConfigurations/', {headers: this.headers});
+    getDataTableConfig(id):Observable<DataTableConfirgurations> {
+      return this.http.get<DataTableConfirgurations>(this.config.dataTableConfig + id.toString() + '/getDatatableConfigurations/', {headers: this.headers});
     }
 
     getDataTableRows(endPoint, offset, filters, limit) {

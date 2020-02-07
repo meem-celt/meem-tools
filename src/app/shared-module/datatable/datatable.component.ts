@@ -50,6 +50,11 @@ export class CommonDatatableComponent implements AfterViewInit {
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
 
+  searchShowable: boolean =  false;
+  downloadAble: boolean =  false;
+  filterAble: boolean =  false;
+  columnSelectionAble: boolean =  false;
+
   temp1: any;
 
   constructor(private service: ApiService,
@@ -137,21 +142,32 @@ export class CommonDatatableComponent implements AfterViewInit {
     this.fetch(0);
   }
 
+  getWidth(column) {
+    if (column.dataKey == this.lastColumnKey && column.width < 150) {
+      return 150;
+    }
+    return column.width;
+    // console.log(column.dataKey, column.width, column.dataKey == this.lastColumnKey);
+  }
+
 
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
-      if (result && result['dataTable'] &&
-        result['dataTable']['dataURL'] &&
-        result['dataTable']['columns']) {
+      if(result && result.dataTable && result.dataTable.dataURL && result.dataTable.columns) {
+        this.tableApiURL = result.dataTable.dataURL;
+        this.columns = result.dataTable.columns;
+        this.isCheckable = result.dataTable.isCheckBox;
+        this.isExpandable = result.dataTable.isExpandable;
+        this.columnDraggable = result.dataTable.isDraggable;
+        this.minColumnsShowable = result.dataTable.minColumnsShowable;
+        this.maxColumnsShowable = result.dataTable.maxColumnsShowable;
 
-        this.tableApiURL = result['dataTable']['dataURL'];
-        this.columns = result['dataTable']['columns'];
-        this.isCheckable = result['dataTable']['isCheckBox'];
-        this.isExpandable = result['dataTable']['isExpandable'];
-        this.columnDraggable = result['dataTable']['isDraggable'];
-        this.minColumnsShowable = result['dataTable']['minColumnsShowable'];
-        this.maxColumnsShowable = result['dataTable']['maxColumnsShowable'];
+        this.searchShowable = result.dataTable.search;
+        this.downloadAble = result.dataTable.download;
+        this.filterAble = result.dataTable.filters;
+        this.columnSelectionAble = result.dataTable.columnSelection;
+
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         this.fetch(this.offset);
         this.lastColumn();

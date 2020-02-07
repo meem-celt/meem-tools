@@ -1,0 +1,53 @@
+export class Page {
+    id: number;
+    created_date: Date;
+    modified_date: Date;
+    is_deleted: boolean;
+    name: string;
+}
+
+export class Column {
+    id: number;
+    created_date: Date;
+    modified_date: Date;
+    is_deleted: boolean;
+    name: string;
+    dataKey: string;
+    isSortable: boolean;
+    orderingField: string;
+    width: number;
+    orderingNumber: number;
+    columnType: string;
+    isShownAlways: boolean;
+}
+
+export class DataTable {
+    id: number;
+    created_date: Date;
+    modified_date: Date;
+    is_deleted: boolean;
+    name: string;
+    dataURL: string;
+    isExpandable: boolean;
+    isCheckBox: boolean;
+    isDraggable: boolean;
+    isActive: boolean;
+    minColumnsShowable: number;
+    maxColumnsShowable: number;
+    columns: Column[];
+    columnSelection: boolean;
+    search: boolean;
+    filters: boolean;
+    download: boolean;
+}
+
+export class DataTableConfirgurations {
+    id: number;
+    created_date: Date;
+    modified_date: Date;
+    is_deleted: boolean;
+    orderingNumber: number;
+    isActive: boolean;
+    page: Page;
+    dataTable: DataTable;
+}
