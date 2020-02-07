@@ -3,9 +3,8 @@ import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-dat
 
 import { ApiService } from '../../_services/api.service';
 
-import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
 import { Sorting } from './header-cell/header-cell.component';
-import { ActivatedRoute } from '@angular/router';
+// import { ActivatedRoute } from '@angular/router';
 import { ColumnReorder } from './_models/column-reorder.model';
 
 
@@ -31,7 +30,7 @@ export class CommonDatatableComponent implements AfterViewInit {
   SelectionType = SelectionType;
   limit = 10;
   count: number;
-  offset: number;
+  offset: number = 0;
   end: number;
   page: number = 1;
 
@@ -48,12 +47,13 @@ export class CommonDatatableComponent implements AfterViewInit {
   isCheckable: boolean = true;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
+  minColumnsShowable: number = 0;
+  maxColumnsShowable: number = 0;
 
   temp1: any;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
-      this.page = 1;
   }
 
   ngAfterViewInit() {
@@ -150,8 +150,10 @@ export class CommonDatatableComponent implements AfterViewInit {
         this.isCheckable = result['dataTable']['isCheckBox'];
         this.isExpandable = result['dataTable']['isExpandable'];
         this.columnDraggable = result['dataTable']['isDraggable'];
+        this.minColumnsShowable = result['dataTable']['minColumnsShowable'];
+        this.maxColumnsShowable = result['dataTable']['maxColumnsShowable'];
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-        this.fetch(this.page);
+        this.fetch(this.offset);
         this.lastColumn();
       }
     });
@@ -193,10 +195,6 @@ export class CommonDatatableComponent implements AfterViewInit {
   LoadInfo(offset) {
     this.page = offset.page;
     this.fetch((this.page - 1) * this.limit);
-  }
-
-  download() {
-    new AngularCsv(this.rows, 'My Data');
   }
 
   loadTab(filter) {

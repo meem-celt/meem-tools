@@ -31,10 +31,13 @@
                 <li class="dropdown">
                   <app-filter [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
                 </li>
-                <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
+                <li>
+                   <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
+                </li>
+                <!-- <li></li> -->
                 <!-- <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li> -->
                 <li class="dropdown">
-                    <app-column-selection [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
+                    <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable" [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
                 </li>
                 <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search"
                             [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></li>
@@ -56,7 +59,7 @@
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
                         <div class="md-checkbox"> 
-                            <input id="check_box_th" type="checkbox" [checked]="checkedHead" (change)="selectFn(!allRowsSelected)">
+                            <input id="check_box_th" type="checkbox" (change)="selectFn(!allRowsSelected)">
                             <label for="check_box_th"></label>
                         </div>
                     </ng-template>

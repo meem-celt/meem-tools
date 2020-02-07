@@ -1,0 +1,38 @@
+<a (click)="openModal(template)"> <span class="icon-download"></span></a>
+<ng-template #template>
+    <div class="container datable-download-modal p-3">
+        <div>
+            Download
+        </div>
+        <div class="dropdown-divider"></div>
+
+        <div>
+            <label class="input-group-label">Download document as</label>
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="File Name" [(ngModel)]="file_name" required
+                    #fileName>
+                <div class="input-group-append">
+                    <select class="btn btn-outline-dark" [(ngModel)]="format">
+                        <option value="xls">.xls</option>
+                        <option value="csv">.csv</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex p-3 align-self-center">
+            <div class="radio">
+                <input id="all" [(ngModel)]="preference" type="radio" value="false">
+                <label for="all" class="radio-label">Advertiser</label>
+            </div>
+            <div class="radio">
+                <input id="seen" [(ngModel)]="preference" type="radio" value="true">
+                <label for="seen" class="radio-label">Agency</label>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end">
+            <button type="button" (click)="cancel()" class="btn btn-link btn-lg">Cancel</button>
+            <button type="button" (click)="download()" [disabled]="!file_name && !allowDownload && !preference"
+                class="btn btn-primary btn-lg">Download</button>
+        </div>
+    </div>
+</ng-template>

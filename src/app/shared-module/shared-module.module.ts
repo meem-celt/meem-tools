@@ -24,6 +24,11 @@ import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
 import { SingleDatePickerComponent } from './custom-forms/single-date-picker/single-date-picker.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
+import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
+
+import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
+import { FormsModule } from '@angular/forms'; 
+
 
 @NgModule({
   declarations: [
@@ -43,18 +48,24 @@ import { ColumnSelectionComponent } from './datatable/column-selection/column-se
     FilterComponent,
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
-    ColumnSelectionComponent
+    ColumnSelectionComponent,
+    DownloadJSONComponent
   ],
   imports: [
     CommonModule,
     NgxDatatableModule,
     ReactiveFormsModule,
     BsDatepickerModule.forRoot(),
+    ModalModule.forRoot(),
+    FormsModule,
   ],
   exports: [
     CommonDatatableComponent,
     InputFieldsComponent,
     FormatNumberPipe
+  ],
+  providers: [
+    BsModalRef
   ]
 })
 export class SharedModuleModule { }

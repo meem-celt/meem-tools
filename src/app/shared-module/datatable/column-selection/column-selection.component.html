@@ -12,7 +12,7 @@
         </div>
     <div class="dropdown-divider"></div>
     <div class="footer float-right p-1">
-        <button type="reset" class="btn btn-light" (click)="columnSelection = !columnSelection">Cancel</button>
+        <button type="reset" class="btn btn-light" (click)="columnSelection = !columnSelection;getColumns();">Cancel</button>
         <button type="submit" class="btn btn-primary" (click)="applyChanges()">Apply</button>
     </div>
 </div>

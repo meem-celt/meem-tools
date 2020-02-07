@@ -8,6 +8,8 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class ColumnSelectionComponent implements OnChanges {
   @Input() public tableId;
+  @Input() public minSelectionAllowed;
+  @Input() public maxSelectionAllowed;
   @Output() public changeSelectionColumn = new EventEmitter<any>();
 
   columnSelection = false;
@@ -18,7 +20,7 @@ export class ColumnSelectionComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.tableId.currentValue !== undefined) {
+    if (changes.tableId && changes.tableId.currentValue !== undefined) {
       this.getColumns();
     }
   }
@@ -28,7 +30,24 @@ export class ColumnSelectionComponent implements OnChanges {
       this.columns = result;
     });
   }
+
+  checkMinMaxCounts(event) {
+    const columnsCheckedCount = this.columns.filter(p => p.isChecked == true);
+    if (event.target.checked && (columnsCheckedCount.length == this.maxSelectionAllowed)) {
+      event.preventDefault()
+      return false;
+    }
+    if (!event.target.checked && (columnsCheckedCount.length == this.minSelectionAllowed)) {
+      event.preventDefault()
+      return false;
+    }
+    return true;
+  }
+
   columnSelectionChange(event, id) {
+    if (!this.checkMinMaxCounts(event)) {
+      return false;
+    }
     const index = this.columns.findIndex(p => p.id == id);
     if (index !== undefined && index > -1) {
       if (event.target.checked === this.columns[index].isChecked) {
