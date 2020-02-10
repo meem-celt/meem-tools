@@ -8,7 +8,7 @@
         <app-today class="col-md-2"></app-today>
     </div>
     <div>
-        <app-datatable (expandTable)="toggleView($event)"></app-datatable>
+        <app-tabs [pageName]="dataTablePage" (expandTable)="toggleView($event)"></app-tabs>
     </div>
 </div>
 

@@ -27,9 +27,9 @@ $md-checkbox-label-padding: .75em;
     --height: calc(40vh);
 }
 
-.datatable {
-    padding-top: 20px;
-}
+// .datatable {
+//     padding-top: 20px;
+// }
 
 ::ng-deep ngx-datatable, ::ng-deep ngx-datatable-column {
     // border-radius: 6px;
@@ -240,5 +240,12 @@ $md-checkbox-label-padding: .75em;
         line-height: 1.58;
         letter-spacing: normal;
         color: #2f325a;
+    }
+}
+
+
+.filters {
+    span {
+        padding-left: 10px;
     }
 }

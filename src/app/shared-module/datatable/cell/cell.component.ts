@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, AfterViewInit, AfterContentInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-cell',
@@ -7,18 +9,20 @@ import { Component, OnInit, Input, Output, EventEmitter, AfterViewInit, AfterCon
 })
 export class CellComponent implements AfterViewInit {
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
+  @Output() public endActionEmitter = new EventEmitter<String>();
   @Input() cellValue: any;
   @Input() cellColumn: string;
-  @Input() expandable: Boolean;
-  @Input() checked: Boolean;
   @Input() rowIndex: number;
   @Input() endKey: number;
   @Input() columnKey: any;
+  
+  // 
 
   endAction: boolean;
 
-
-  constructor(private cdref: ChangeDetectorRef) { }
+  constructor(private cdref: ChangeDetectorRef,
+    private dataShare: DataShareService,
+    private service: ApiService) { }
 
   ngAfterViewInit() {
     this.reCalculateEndAction();  
@@ -36,4 +40,7 @@ export class CellComponent implements AfterViewInit {
     this.changeCheckBox.emit(event);
   }
 
+  actionEmitter(type) {
+    this.endActionEmitter.emit(type);
+  }
 }

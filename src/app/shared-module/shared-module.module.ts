@@ -27,7 +27,8 @@ import { ColumnSelectionComponent } from './datatable/column-selection/column-se
 import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
-import { FormsModule } from '@angular/forms'; 
+import { FormsModule } from '@angular/forms';
+import { TabsComponent } from './tabs/tabs.component'; 
 
 
 @NgModule({
@@ -49,7 +50,8 @@ import { FormsModule } from '@angular/forms';
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
     ColumnSelectionComponent,
-    DownloadJSONComponent
+    DownloadJSONComponent,
+    TabsComponent
   ],
   imports: [
     CommonModule,
@@ -60,7 +62,7 @@ import { FormsModule } from '@angular/forms';
     FormsModule,
   ],
   exports: [
-    CommonDatatableComponent,
+    TabsComponent,
     InputFieldsComponent,
     FormatNumberPipe
   ],

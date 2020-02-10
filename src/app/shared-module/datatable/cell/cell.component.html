@@ -5,9 +5,9 @@
     <span *ngIf="cellColumn==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML">
     </span>
     <div class="end-action-buttons" *ngIf="endAction">
-        <a href="Javascript:;" class="table-comment-btn"><span class="icon-table-comment"></span></a>
-        <a href="Javascript:;" class="table-duplicate-btn"><span class="icon-table-duplicate"></span></a>
-        <a href="Javascript:;" class="table-archive-btn"><span class="icon-table-archive"></span></a>
-        <a href="Javascript:;" class="table-delete-btn"><span class="icon-table-delete"></span></a>
+        <a class="table-comment-btn" (click)="actionEmitter('comment')"><span class="icon-table-comment"></span></a>
+        <!-- <a class="table-duplicate-btn" (click)="actionEmitter('duplicate')"><span class="icon-table-duplicate"></span></a> -->
+        <a class="table-archive-btn" (click)="actionEmitter('archive')"><span class="icon-table-archive"></span></a>
+        <a class="table-delete-btn" (click)="actionEmitter('delete')"><span class="icon-table-delete"></span></a>
     </div>
 </div>

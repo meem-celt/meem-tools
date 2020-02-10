@@ -4,6 +4,7 @@ export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({'isOpened': false, 'activeURL': ''});
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
+    private toggleCommentSidePane = new BehaviorSubject<boolean>(false);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -27,5 +28,13 @@ export class DataShareService {
 
     getToggleIsDirectiveClose() {
         return this.toggleIsPaneClosedable.asObservable();
+    }
+
+    toggleCommentPane(state) {
+        this.toggleCommentSidePane.next(state);
+    }
+
+    gettoggleCommentPane() {
+        return this.toggleCommentSidePane.asObservable();
     }
 }

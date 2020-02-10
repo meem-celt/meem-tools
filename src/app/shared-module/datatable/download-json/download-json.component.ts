@@ -24,12 +24,16 @@ export class DownloadJSONComponent implements OnChanges {
 
   constructor(private modalService: BsModalService,
     private service: ApiService) {
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.tableId && changes.downloadUrl && changes.tableId.currentValue !== undefined && changes.downloadUrl.currentValue !== undefined) {
-      this.allowDownload = true;
     }
+    
+    ngOnChanges(changes: SimpleChanges) {
+      if (changes.tableId && changes.tableId.currentValue !== undefined) {
+        this.tableId = changes.tableId.currentValue;
+      }
+      if (changes.downloadUrl && changes.downloadUrl.currentValue !== undefined) {
+        this.downloadUrl = changes.downloadUrl.currentValue;
+    }
+    this.allowDownload = true;
   }
 
   openModal(template: TemplateRef<any>) {
@@ -68,7 +72,9 @@ export class DownloadJSONComponent implements OnChanges {
 
   download() {
     if (this.downloadForm.valid) {
+      console.log(this.downloadUrl);
       this.downloadUrl = this.downloadUrl.split('?')[0];
+      console.log(this.downloadUrl);
       const value = this.downloadForm.value;
       this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId, 
               value.preference, value.file_name, value.format).subscribe((result) => {

@@ -6,6 +6,7 @@ import { DataShareService } from '../../_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
+import { DatatableConfig } from '../../app.config';
 
 @Component({
     selector: 'app-lead-detail',
@@ -25,6 +26,8 @@ export class LeadDetailComponent implements OnInit {
     expandDeliveryStatus = false;
     addButtonToggle: boolean;
     expandTableView=false;
+    dataTablePage: string;
+    
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
         private router: Router,
@@ -37,6 +40,7 @@ export class LeadDetailComponent implements OnInit {
                 this.addButtonToggle = result['isOpened'];
             }
         });
+        this.dataTablePage = DatatableConfig.LEADDETAILS;
     }
 
     ngOnInit() {

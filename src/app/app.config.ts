@@ -17,5 +17,11 @@ export class AppConfig {
     public readonly formConfiguration = environment.host + `cosmetix/formConfigurations/`;
     public readonly goalSummaryPane = environment.host + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
     public readonly dataTableFiltersData = environment.host + 'cosmetix/dataTableFilter/';
+    public readonly tabConfiguration = environment.host + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
 
+}
+
+export namespace DatatableConfig {
+    export const LEADSUMMARY: string = 'leadSummary';
+    export const LEADDETAILS: string = 'leadDetail';
 }

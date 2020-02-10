@@ -1,4 +1,4 @@
-<a (click)="openModal(template)"> <span class="icon-download"></span></a>
+<a (click)="openModal(template)"> <span class="icon-download ic-20"></span></a>
 <ng-template #template>
     <div class="container datable-download-modal p-3">
         <div>
@@ -21,11 +21,11 @@
             <div class="d-flex p-3 align-self-center">
                 <div class="radio">
                     <input id="all" formControlName="preference" type="radio" value="false">
-                    <label for="all" class="radio-label">Advertiser</label>
+                    <label for="all" class="radio-label">All Columns</label>
                 </div>
                 <div class="radio">
                     <input id="seen" formControlName="preference" type="radio" value="true">
-                    <label for="seen" class="radio-label">Agency</label>
+                    <label for="seen" class="radio-label">Only Seen</label>
                 </div>
             </div>
             <div class="d-flex justify-content-end">

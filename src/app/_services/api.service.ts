@@ -10,6 +10,8 @@ import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
+import { Tabs } from '../shared-module/_model/tab.model';
+
 
 @Injectable({
   providedIn: 'root'
@@ -57,6 +59,15 @@ export class ApiService {
       return this.http.put(this.config.dataTableConfig + id.toString() + '/updateColumnReordering/', data, {headers: this.headers});
     }
 
+    deleteDatatableEndActionsRow(url) {
+      return this.http.delete(this.config.baseUrl + url + '/destroy/' , {headers: this.headers});
+    }
+
+    archiveDatatableEndActionsRow(url) {
+      // return this.http.delete(this.config.baseUrl + url + '/destroy/' , {headers: this.headers});
+      return null;
+    }
+
     getDatatableColumnSelection(id) {
       return this.http.get(this.config.datatableColumn + id.toString() + '/columnSelection/', {headers: this.headers});
     }
@@ -86,5 +97,9 @@ export class ApiService {
     }
     getDatatableFilters(id): Observable<any> {
       return this.http.get<any>(this.config.dataTableFiltersData + '?dataTables=' + id, {headers: this.headers});
+    }
+
+    getTabConfiguration(pageName): Observable<Tabs> {
+      return this.http.get<Tabs>(this.config.tabConfiguration + pageName, {headers: this.headers});
     }
 }

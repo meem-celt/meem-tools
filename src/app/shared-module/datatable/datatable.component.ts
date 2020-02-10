@@ -1,4 +1,4 @@
-import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
@@ -6,6 +6,7 @@ import { ApiService } from '../../_services/api.service';
 import { Sorting } from './header-cell/header-cell.component';
 // import { ActivatedRoute } from '@angular/router';
 import { ColumnReorder } from './_models/column-reorder.model';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 
 
@@ -14,7 +15,7 @@ import { ColumnReorder } from './_models/column-reorder.model';
   templateUrl: './datatable.component.html',
   styleUrls: ['./datatable.component.scss']
 })
-export class CommonDatatableComponent implements AfterViewInit {
+export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public dataTableId: number;
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
@@ -58,14 +59,20 @@ export class CommonDatatableComponent implements AfterViewInit {
   temp1: any;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService) {
   }
 
   ngAfterViewInit() {
-    this.dataTableId = 2;
-    this.cdr.detectChanges();
-    this.tableConfig();
     this.toggleMinHeight();
+  }
+  
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
+      this.tableConfig();
+      this.cdr.detectChanges();
+      // this.getColumns();
+    }
   }
 
   onSelect({ selected }) {
@@ -265,5 +272,32 @@ export class CommonDatatableComponent implements AfterViewInit {
 
   toggleMinHeight() {
     document.documentElement.style.setProperty('--height', this.expand ? '70vh' : '40vh');
+  }
+
+  getEndActionUrl(): String {
+    const url = this.tableApiURL.split('?')[0];
+    return url;
+  }
+
+  endAction(event) {
+    switch (event) {
+        case ('comment'):
+          this.dataShare.toggleCommentPane(this.dataTableId);
+          break;
+        case ('duplicate'):
+          this.getEndActionUrl();
+          break;
+        case ('archive'):
+          break;  
+        case ('delete'):
+          this.service.deleteDatatableEndActionsRow(this.getEndActionUrl()).subscribe((result) => {
+          });
+          break;
+
+        // default:
+        //   this.header="Default";
+        //   this.instructions="Default";
+        //   break;
+    }    
   }
 }
