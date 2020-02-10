@@ -13,5 +13,7 @@ export class AppConfig {
     public readonly formConfiguration = environment.host + `cosmetix/formConfigurations/`;
     public readonly goalSummaryPane = environment.host + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
     public readonly dataTableFiltersData = environment.host + 'cosmetix/dataTableFilter/';
+    public readonly lineItem = environment.host + 'core/lineItem/';
+    public readonly salesxLineItemUrl = environment.host + 'salesx/lineItem/';
 
 }

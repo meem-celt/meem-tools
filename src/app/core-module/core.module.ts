@@ -18,7 +18,8 @@ import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pan
 import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component';
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
-
+import { LineitemTargetingComponent } from './lead-detail/lead-li-pane/lineitem-targeting/lineitem-targeting.component';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 
 @NgModule({
   declarations: [
@@ -34,13 +35,15 @@ import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.com
     CampaignSummaryPaneComponent,
     LeadPaneComponent,
     PaneCloseDirective,
-    LeadLIPaneComponent
+    LeadLIPaneComponent,
+    LineitemTargetingComponent
   ],
   imports: [
     CommonModule,
     CoreRoutingModule,
     SharedModuleModule,
     ReactiveFormsModule,
+    AccordionModule.forRoot(),
   ]
 })
 export class CoreModule { }

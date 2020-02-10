@@ -1,5 +1,5 @@
 <div style="padding: 5px;">
-  <div class="flex-nowrap">
+  <div class="flex-nowrap" *ngIf="deliveryData">
     <div #widgetsContent1 class="widget">
       <div class="info-widget" [style.border]="getStateBorder(data)"
         *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)">

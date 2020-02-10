@@ -9,6 +9,8 @@ import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
+import { LineItemTargetingObject } from '../_models/lineItemDetail'
+
 
 @Injectable({
   providedIn: 'root'
@@ -70,7 +72,12 @@ export class ApiService {
     getTypeHeadSearch(searchUrl): Observable<any> {
       return this.http.get<any>(this.config.baseUrl + searchUrl, {headers: this.headers});
     }
+
     getDatatableFilters(id): Observable<any> {
       return this.http.get<any>(this.config.dataTableFiltersData + '?dataTables=' + id, {headers: this.headers});
+    }
+
+    getLineItemDetails(id): Observable<LineItemTargetingObject> {
+      return this.http.get<LineItemTargetingObject>(this.config.lineItem + id + "/getLineItemTargeting/", {headers: this.headers});
     }
 }

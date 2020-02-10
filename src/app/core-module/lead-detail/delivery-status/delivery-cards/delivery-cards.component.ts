@@ -11,8 +11,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
   midLength: Number;
 
   @Input() public deliveryData: any;
-  @ViewChild('widgetsContent1', { read: ElementRef, static: true }) public widgetsContent1: ElementRef<any>;
-  @ViewChild('widgetsContent2', { read: ElementRef, static: true }) public widgetsContent2: ElementRef<any>;
+  @ViewChild('widgetsContent1', { read: ElementRef, static: false }) public widgetsContent1: ElementRef<any>;
+  @ViewChild('widgetsContent2', { read: ElementRef, static: false }) public widgetsContent2: ElementRef<any>;
   constructor() {
   }
   ngAfterViewInit() {
@@ -44,7 +44,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
   }
 
   scrollLeft() {
-    this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft - 150), behavior: 'smooth' });
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft - 150), behavior: 'smooth' });
+    this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft - 150), behavior: 'smooth' });
   }
+
 }

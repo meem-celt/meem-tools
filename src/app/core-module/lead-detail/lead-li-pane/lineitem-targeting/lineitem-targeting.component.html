@@ -1,0 +1,5 @@
+<accordion  *ngFor="let element of table; let i = index;">
+    <accordion-group heading="{{element.displayName}}">
+        <span [innerHTML]="element.table"></span>
+    </accordion-group>
+</accordion>
