@@ -38,8 +38,6 @@ export class SingleDatePickerComponent implements AfterViewInit {
   onValueChange(event) {
     let value = null
     if(event){
-      console.log('-----------------')
-      // console.log(event)
       value = event.toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);

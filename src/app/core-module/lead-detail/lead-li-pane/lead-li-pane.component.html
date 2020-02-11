@@ -9,26 +9,27 @@
 
   <div class="container">
     <div class="col-6 mr-0 card" *ngFor="let data of data_dict | dictToArray: count">
-      <div class="text" style="color: #2f325a" *ngIf="data.value.value&&data.value.value!='0'">{{ getValue(data.value) }}</div>
+      <div class="text" style="color: #2f325a" *ngIf="data.value.value&&data.value.value!='0'">
+        {{ getValue(data.value) }}</div>
       <div class="text" *ngIf="!data.value.value||data.value.value=='0'">-</div>
       <div class="sub-text">{{ data.key }}</div>
     </div>
   </div>
+  <div class="row">
 
-  <div class="col-12">
-    <ul class="nav align-items-center">
-      <li class="nav-item">
+    <ul class="nav">
+      <li class="nav-item col-4">
         <button type="button" class="btn btn-link nav-link" (click)="loadTargetingComponent();">Targeting</button>
       </li>
-      <li class="nav-item">
+      <li class="nav-item col-4">
         <button type="button" class="btn btn-link nav-link">Documents</button>
       </li>
-      <li class="nav-item">
+      <li class="nav-item col-4">
         <button type="button" class="btn btn-link nav-link">Creatives</button>
       </li>
     </ul>
-  </div>
 
+  </div>
   <div *ngIf="loadTargeting">
     <app-lineitem-targeting></app-lineitem-targeting>
   </div>

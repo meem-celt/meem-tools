@@ -63,7 +63,6 @@ export class LeadLIPaneComponent implements OnInit {
 
   getValue(dict) {
     let value = ''
-    console.log(dict)
     if ("pipe" in dict){
       if (dict["pipe"] == "formatDate"){
         let pipe = new FormatDatePipe();

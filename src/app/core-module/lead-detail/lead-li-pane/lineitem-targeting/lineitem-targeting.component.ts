@@ -10,6 +10,7 @@ export class LineitemTargetingComponent implements OnInit {
   lineItemDetails: any;
   activePresets: JSON;
   table: Array<{}>;
+  isOpen: Boolean = true;
 
 
   constructor(

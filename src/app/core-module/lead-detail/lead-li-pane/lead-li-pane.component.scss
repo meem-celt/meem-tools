@@ -34,15 +34,19 @@ footer {
 }
 
 .card-rectangle{
-    width: 384px;
-    height: 185px;
     border: solid 1px #2f325a;
 }
 
 .card {
-    height: 90px;
+    height: 78px;
+    width: 244px;
     display: inline-block;
     border: solid 1px #2f325a;
     text-align: center;
     padding-top: 20px;
+  }
+
+  button{
+    border-radius: 6px;
+    border: solid 1px var(--clear-blue);
   }
