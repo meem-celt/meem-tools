@@ -59,13 +59,12 @@ export class ApiService {
       return this.http.put(this.config.dataTableConfig + id.toString() + '/updateColumnReordering/', data, {headers: this.headers});
     }
 
-    deleteDatatableEndActionsRow(url) {
-      return this.http.delete(this.config.baseUrl + url + '/destroy/' , {headers: this.headers});
+    deleteDatatableEndActionsRow(url, id) {
+      return this.http.delete(this.config.baseUrl + url + id + '/' , {headers: this.headers});
     }
 
-    archiveDatatableEndActionsRow(url) {
-      // return this.http.delete(this.config.baseUrl + url + '/destroy/' , {headers: this.headers});
-      return null;
+    archiveDatatableEndActionsRow(url, id) {
+      return this.http.patch(this.config.baseUrl + url + id + '/to_archive/' , {headers: this.headers});
     }
 
     getDatatableColumnSelection(id) {

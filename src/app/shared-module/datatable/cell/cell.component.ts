@@ -9,7 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class CellComponent implements AfterViewInit {
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
-  @Output() public endActionEmitter = new EventEmitter<String>();
+  @Output() public endActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() cellColumn: string;
   @Input() rowIndex: number;
@@ -41,6 +41,6 @@ export class CellComponent implements AfterViewInit {
   }
 
   actionEmitter(type) {
-    this.endActionEmitter.emit(type);
+    this.endActionEmitter.emit({'type': type, 'id': this.rowIndex});
   }
 }

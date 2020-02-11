@@ -154,7 +154,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       return 150;
     }
     return column.width;
-    // console.log(column.dataKey, column.width, column.dataKey == this.lastColumnKey);
   }
 
 
@@ -162,7 +161,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     // let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if(result && result.dataTable && result.dataTable.dataURL && result.dataTable.columns) {
-        this.tableApiURL = result.dataTable.dataURL;
+        this.tableApiURL = this.urlReform(result.dataTable.dataURL);
         this.columns = result.dataTable.columns;
         this.isCheckable = result.dataTable.isCheckBox;
         this.isExpandable = result.dataTable.isExpandable;
@@ -180,6 +179,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.lastColumn();
       }
     });
+  }
+
+  urlReform(url) {
+    if (url.includes('created')) {
+      var date = new Date();
+      var dateString = date.getFullYear() + "-"
+        + (date.getMonth() + 1) + "-"
+        + date.getDate();
+      url = url + dateString;
+    } 
+    return url;
   }
 
   fetch(offset) {
@@ -201,9 +211,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
   }
 
-  searchShowHide(event) {
-    this.searchInput = !this.searchInput;
-  }
 
   getCellClass({ row, column, value }): any {
     return {
@@ -216,28 +223,29 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   LoadInfo(offset) {
+    // For pagenation
     this.page = offset.page;
     this.fetch((this.page - 1) * this.limit);
   }
 
-  loadTab(filter) {
-    this.filters = [];
-    this.rows = [];
-    this.active = filter;
-    if (filter !== '') {
-      if (filter == "Created") {
-        var date = new Date();
-        var dateString = date.getFullYear() + "-"
-          + (date.getMonth() + 1) + "-"
-          + date.getDate();
-        this.filters['created_date__date'] = dateString;
-      }
-      else {
-        this.filters['object_state'] = filter;
-      }
-    }
-    this.fetch(0);
-  }
+  // loadTab(filter) {
+  //   this.filters = [];
+  //   this.rows = [];
+  //   this.active = filter;
+  //   if (filter !== '') {
+  //     if (filter == "Created") {
+  //       var date = new Date();
+  //       var dateString = date.getFullYear() + "-"
+  //         + (date.getMonth() + 1) + "-"
+  //         + date.getDate();
+  //       this.filters['created_date__date'] = dateString;
+  //     }
+  //     else {
+  //       this.filters['object_state'] = filter;
+  //     }
+  //   }
+  //   this.fetch(0);
+  // }
 
   sortCallback(event): void {
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);
@@ -259,13 +267,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       data.unshift(key.order + '' + key.orderingKey);
     });
     this.filters['ordering'] = data.join(',');
-    this.fetch(0);
+    this.fetch(this.offset);
   }
 
   toggleTableView(event) {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
-    this.fetch(0);
+    this.fetch(this.offset);
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
   }
@@ -279,8 +287,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return url;
   }
 
+  getRowId(id): String {
+    return this.rows[id]['id'];
+  }
+
   endAction(event) {
-    switch (event) {
+    switch (event.type) {
         case ('comment'):
           this.dataShare.toggleCommentPane(this.dataTableId);
           break;
@@ -288,9 +300,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.getEndActionUrl();
           break;
         case ('archive'):
+          this.service.archiveDatatableEndActionsRow(this.getEndActionUrl(), this.getRowId(event.id)).subscribe((result) => {
+            this.fetch(this.offset);
+          });
           break;  
         case ('delete'):
-          this.service.deleteDatatableEndActionsRow(this.getEndActionUrl()).subscribe((result) => {
+          this.service.deleteDatatableEndActionsRow(this.getEndActionUrl(), this.getRowId(event.id)).subscribe((result) => {
+            this.fetch(this.offset);
           });
           break;
 

@@ -229,7 +229,7 @@ $md-checkbox-label-padding: .75em;
         display: grid;
     }
     background-color: white;
-    min-height: calc(40vh);
+    min-height: var(--height);
     border-radius: 0 0 6px 6px;
     .message {
         opacity: 0.5;
