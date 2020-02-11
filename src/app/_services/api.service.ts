@@ -10,6 +10,7 @@ import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail'
+import { LineItemMetaData } from '../_models/lineItem';
 
 
 @Injectable({
@@ -80,4 +81,13 @@ export class ApiService {
     getLineItemDetails(id): Observable<LineItemTargetingObject> {
       return this.http.get<LineItemTargetingObject>(this.config.lineItem + id + "/getLineItemTargeting/", {headers: this.headers});
     }
+
+    getLineItemMetadata(id): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + "/", {headers: this.headers});
+    }
+
+    getLeadLineItemPaneMetadataDetail(id): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + ".json/?depth=4&component=lead-li-pane", {headers: this.headers});
+    }
+
 }

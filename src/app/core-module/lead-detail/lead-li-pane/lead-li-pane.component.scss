@@ -5,22 +5,11 @@
     // float: right;
     // top: 1rem;
 }
-.pane-header-title {
-    font-family: 'Roboto';
-    font-size: 20px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: 1.3;
-    letter-spacing: normal;
-    color: #2f325a;
-    // margin-left: -2rem;
-}
 
 .content {
     position: relative;
     min-height: 100%;
-    padding: 0px 0 70px 0; /* Header height and footer height */
+    padding: 0px 0 60px 0; /* Header height and footer height */
     margin:0 auto 0 auto; /* Center content */
     height:100%;
     -moz-box-sizing:border-box;
@@ -31,8 +20,8 @@
 }
 
 hr {
-    margin-left: -15px;
-    margin-right: -15px;
+    margin-left: -10px;
+    margin-right: -10px;
 }
 
 footer {
@@ -43,3 +32,17 @@ footer {
     padding: 1rem 0 1rem 0;
     margin-top: 30px;
 }
+
+.card-rectangle{
+    width: 384px;
+    height: 185px;
+    border: solid 1px #2f325a;
+}
+
+.card {
+    height: 90px;
+    display: inline-block;
+    border: solid 1px #2f325a;
+    text-align: center;
+    padding-top: 20px;
+  }

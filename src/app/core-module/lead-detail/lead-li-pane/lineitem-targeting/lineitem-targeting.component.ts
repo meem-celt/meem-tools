@@ -142,8 +142,6 @@ export class LineitemTargetingComponent implements OnInit {
     if (included && excluded) {
       var includedPreset = presetDetails.included;
       var excludedPreset = presetDetails.excluded;
-      console.log("inc", includedPreset);
-      console.log("exc", excludedPreset)
       if (includedPreset) {
         var presetList = []
         includedPreset.forEach(element => {
@@ -194,7 +192,6 @@ export class LineitemTargetingComponent implements OnInit {
       tableContruct += `</tbody>`;
       tableContruct += `</table>`;
     }
-    console.log(tableContruct)
     return tableContruct;
   }
 
@@ -259,7 +256,6 @@ export class LineitemTargetingComponent implements OnInit {
             tableConstruct += `</tbody>`;
             tableConstruct += `</table>`;
 
-            console.log(tableConstruct)
             this.table.push({
               "table": tableConstruct,
               "code": "age_gender",

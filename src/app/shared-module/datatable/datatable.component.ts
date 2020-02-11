@@ -91,7 +91,7 @@ export class CommonDatatableComponent {
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
         this.rows = [...result['results']];
-        console.log(this.tableApiURL, this.rows);
+        // console.log(this.tableApiURL, this.rows);
         this.loadingIndicator = false;
     });
   }

@@ -52,6 +52,7 @@ export class LeadDetailComponent implements OnInit {
             this.leadOptionsCount = result.leadOptions.value.split(", ").length;
         });
     }
+
     getValue(dict) {
         let value = ''
         if ("pipe" in dict) {
