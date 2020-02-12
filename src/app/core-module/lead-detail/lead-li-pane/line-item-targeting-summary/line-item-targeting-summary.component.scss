@@ -1,0 +1,42 @@
+
+::ng-deep div.card-header{
+    background-color: white;
+    padding: .75rem 1.25rem;
+    margin-bottom: 0;
+    border-top: 1px solid #e2e4ec;
+    border-bottom: none;
+    color: black;
+}
+
+
+::ng-deep button.btn{
+    color: black;
+}
+
+::ng-deep div.btn{
+    color: #000000;
+
+}
+
+::ng-deep div.card{
+    background-color: white;
+    border: none;
+}
+
+
+::ng-deep accordion.panel-group{
+    border: white;
+}
+::ng-deep div.card-header:hover {
+    background-color: white;
+
+    }
+
+    ::ng-deep div.card-header a {
+    background-color: white;
+    text-decoration: none !important;
+    }
+
+    ::ng-deep div.card-body {
+    background-color: white;
+}

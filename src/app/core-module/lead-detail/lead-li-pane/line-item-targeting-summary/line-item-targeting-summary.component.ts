@@ -1,0 +1,272 @@
+import { Component, OnInit } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'app-line-item-targeting-summary',
+  templateUrl: './line-item-targeting-summary.component.html',
+  styleUrls: ['./line-item-targeting-summary.component.scss']
+})
+export class LineItemTargetingSummaryComponent implements OnInit {
+  lineItemDetails: any;
+  activePresets: JSON;
+  table: Array<{}>;
+  isOpen: Boolean = true;
+
+
+  constructor(
+    private service: ApiService
+
+  ) { }
+
+  ngOnInit() {
+    this.service.getLineItemDetails(825)
+      .subscribe((result: any) => {
+        if (result) {
+          this.lineItemDetails = result.lineItemDetails;
+          this.activePresets = result.activePresetType;
+          this.getSummaryPaneData(this.activePresets, this.lineItemDetails)
+        }
+      })
+  }
+
+
+  getFrequencyTable(frequencytableDetails) {
+    //Creates a display format for the frequencytable
+    var frequencyTableHTML = "";
+    var frequencySelected = []
+    frequencytableDetails.included.forEach(element => {
+      var frequencyString = ""
+      frequencyString = element.impressions + " per " + element.timeUnit.name
+      frequencySelected.push(frequencyString);
+    });
+
+    frequencyTableHTML += `<table class="table table-borderless">`;
+    frequencyTableHTML += `<tbody>`;
+    frequencyTableHTML += `<tr>`;
+    frequencyTableHTML += `<td>Cap</td>`;
+    frequencyTableHTML += `<td>${frequencySelected.join(", ")}</td>`;
+    frequencyTableHTML += `</tr>`;
+    frequencyTableHTML += `</tbody>`;
+    frequencyTableHTML += `</table>`;
+    return frequencyTableHTML;
+  }
+
+
+
+  getGeoTableData(geoTableDetails) {
+    var geoTableHTML = "";
+    var includedPreset = geoTableDetails.included[0];
+    var excludedPreset = geoTableDetails.excluded[0];
+    var cityStr = "";
+    var state = "";
+    var others = "";
+    var tempList = []
+
+    if (includedPreset) {
+      tempList = []
+      if (includedPreset.city && includedPreset.city.length > 0) {
+        includedPreset.city.forEach(element => {
+          tempList.push(element.name)
+        });
+        cityStr += `<span class="text-success">${tempList.join(", ")}</span>`
+      }
+      if (includedPreset.state && includedPreset.state.length > 0) {
+        tempList = []
+        includedPreset.state.forEach(element => {
+          tempList.push(element.name)
+        });
+        state += `<span class="text-success">${tempList.join(", ")}</span>`
+      }
+      if (includedPreset.others && includedPreset.others.length > 0) {
+        tempList = []
+        includedPreset.others.forEach(element => {
+          tempList.push(element.name)
+        });
+        others += `<span class="text-success">${tempList.join(", ")}</span>`
+      }
+    }
+    if (excludedPreset) {
+      if (excludedPreset.city && excludedPreset.city.length > 0) {
+        tempList = []
+        excludedPreset.city.forEach(element => {
+          tempList.push(element.name)
+        });
+        cityStr += ` | <span class="text-danger">${tempList.join(", ")}</span>`
+      }
+      if (excludedPreset.state && excludedPreset.state.length > 0) {
+        tempList = []
+        excludedPreset.state.forEach(element => {
+          tempList.push(element.name)
+        });
+        state += ` | <span class="text-danger">, ${tempList.join(", ")}</span>`
+      }
+      if (excludedPreset.others && excludedPreset.others.length > 0) {
+        tempList = []
+        excludedPreset.others.forEach(element => {
+          tempList.push(element.name)
+        });
+        others += ` | <span class="text-danger">, ${tempList.join(", ")}</span>`
+      }
+    }
+
+    if (cityStr || state || others) {
+      geoTableHTML += `<table class="table table-borderless">`;
+      geoTableHTML += `<tbody>`;
+      if (cityStr) {
+        geoTableHTML += `<tr>`
+        geoTableHTML += `<td>City</td>`;
+        geoTableHTML += `<td>${cityStr}</td>`;
+        geoTableHTML += `</tr>`
+
+      }
+      if (state) {
+        geoTableHTML += `<tr>`
+        geoTableHTML += `<td>State</td>`;
+        geoTableHTML += `<td>${state}</td>`;
+        geoTableHTML += `</tr>`
+      }
+      if (others) {
+        geoTableHTML += `<tr>`
+        geoTableHTML += `<td>Others</td>`;
+        geoTableHTML += `<td>${others}</td>`;
+        geoTableHTML += `</tr>`
+      }
+      geoTableHTML += `</tbody>`;
+      geoTableHTML += `</table>`;
+    }
+    return geoTableHTML;
+  }
+
+  getGenericPresetTableData(presetDetails, included = true, excluded = true, sendTableBody = false) {
+    var tableContruct = ""
+    var tableContructBody = ""
+    if (included && excluded) {
+      var includedPreset = presetDetails.included;
+      var excludedPreset = presetDetails.excluded;
+      if (includedPreset) {
+        var presetList = []
+        includedPreset.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `<tr>`;
+          tableContructBody += `<td>Included</td>`;
+          tableContructBody += `<td>${presetList.join(", ")}</td>`;
+          tableContructBody += `</tr>`;
+        }
+      }
+      if (excludedPreset) {
+        var presetList = []
+        excludedPreset.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `<tr>`;
+          tableContructBody += `<td>Excluded</td>`;
+          tableContructBody += `<td>${presetList.join(", ")}</td>`;
+          tableContructBody += `</tr>`;
+        }
+      }
+    }
+    else if (included && (excluded == false)) {
+      var includedPreset = presetDetails.included;
+      if (includedPreset) {
+        var presetList = []
+        includedPreset.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `<tr>`;
+          tableContructBody += `<td>${presetDetails.displayName}</td>`;
+          tableContructBody += `<td>${presetList.join(", ")}</td>`;
+          tableContructBody += `</tr>`;
+        }
+      }
+    }
+    if (sendTableBody) {
+      return tableContructBody;
+    }
+    if (tableContructBody != "") {
+      tableContruct += `<table class="table table-borderless">`;
+      tableContruct += `<tbody>`;
+      tableContruct += tableContructBody
+      tableContruct += `</tbody>`;
+      tableContruct += `</table>`;
+    }
+    return tableContruct;
+  }
+
+  getSummaryPaneData(activePresetType, lineItemDetails) {
+    var tempActivePresetType = new Set(activePresetType)
+    this.table = [];
+    var inactiveTargeting = []
+    lineItemDetails.forEach(element => {
+      if (tempActivePresetType && tempActivePresetType.has(element.key)) {
+        if (element.key == "frequencytable") {
+          var frequencyTable = this.getFrequencyTable(element);
+          if (frequencyTable) {
+            this.table.push({
+              "table": frequencyTable,
+              "code": element.key,
+              "displayName": element.displayName
+            });
+            tempActivePresetType.delete(element.key)
+          }
+        }
+        else if (element.key == "geo") {
+          var temp = this.getGeoTableData(element);
+          if (temp) {
+            this.table.push({
+              "table": temp,
+              "code": element.key,
+              "displayName": element.displayName
+            });
+            tempActivePresetType.delete(element.key)
+          }
+        }
+        else {
+          var temp = this.getGenericPresetTableData(element);
+          if (temp) {
+            this.table.push({
+              "table": temp,
+              "code": element.key,
+              "displayName": element.displayName
+            });
+            tempActivePresetType.delete(element.key)
+          }
+        }
+      }
+      else {
+        inactiveTargeting.push(element)
+      }
+    });
+    if (tempActivePresetType && tempActivePresetType.size > 0) {
+      tempActivePresetType.forEach(presetCode => {
+        var tableConstruct = ""
+        if (presetCode == "age_gender") {
+          var tableBody = ""
+          inactiveTargeting.forEach(element => {
+            if (["gender", "age"].includes(element.key)) {
+              tableBody += this.getGenericPresetTableData(element, true, false, false)
+            }
+          });
+          if (tableBody != "") {
+            tableConstruct += `<table class="table table-borderless">`;
+            tableConstruct += `<tbody>`;
+            tableConstruct += tableBody
+            tableConstruct += `</tbody>`;
+            tableConstruct += `</table>`;
+
+            this.table.push({
+              "table": tableConstruct,
+              "code": "age_gender",
+              "displayName": "Demographics"
+            });
+            tempActivePresetType.delete("age_gender")
+          }
+        }
+      })
+    }
+  }
+
+}
