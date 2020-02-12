@@ -2,6 +2,7 @@ import { Component, Output, EventEmitter, ViewChild, Input } from '@angular/core
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { ConfirmDialog } from './dialog.model';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-confirm-dialog',
@@ -23,9 +24,9 @@ export class ConfirmDialogComponent {
 
   action(event) {
     if(event) {
-      if (this.data.type === 'delete') {
+      if (this.data.type === DatatableConfig.DELETE) {
         this.delete()
-      } else if (this.data.type === 'archive') {
+      } else if (this.data.type === DatatableConfig.ARCHIVE) {
         this.archive();
       }
     } else {

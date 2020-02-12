@@ -9,7 +9,8 @@ import { ColumnReorder } from './_models/column-reorder.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ConfirmDialog } from '../dailog/confirm-dialog/dialog.model';
 import { ConfirmDialogComponent } from '../dailog/confirm-dialog/confirm-dialog.component';
-
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -58,6 +59,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   downloadAble: boolean =  false;
   filterAble: boolean =  false;
   columnSelectionAble: boolean =  false;
+  uiElement: String;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -65,7 +67,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService,
+    private router: Router) {
   }
 
   ngAfterViewInit() {
@@ -178,7 +181,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.downloadAble = result.dataTable.download;
         this.filterAble = result.dataTable.filters;
         this.columnSelectionAble = result.dataTable.columnSelection;
-
+        this.uiElement = result.dataTable.ui_element.name;
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         this.fetch(this.offset);
         this.lastColumn();
@@ -300,22 +303,22 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
     switch (event.type) {
-        case ('comment'):
-          this.dataShare.toggleCommentPane(this.dataTableId);
+        case (DatatableConfig.COMMENT):
+          this.dataShare.toggleCommentPane({'isOpened': true, 'id': this.dataTableId});
           break;
-        case ('duplicate'):
-          this.getEndActionUrl();
-          break;
-        case ('archive'):
+        // case (DatatableConfig.DUPLICATE):
+        //   this.getEndActionUrl();
+        //   break;
+        case (DatatableConfig.ARCHIVE):
           this.dialogData.title = 'Archived';
           this.dialogData.message = 'Want to archive';
-          this.dialogData.type = 'archive';
+          this.dialogData.type = DatatableConfig.ARCHIVE;
           this.confirmDialog.openDialog();
           break;  
-        case ('delete'):
+        case (DatatableConfig.DELETE):
           this.dialogData.title = 'Delete';
           this.dialogData.message = 'Are you sure you want to delete ?';
-          this.dialogData.type = 'delete';
+          this.dialogData.type = DatatableConfig.DELETE;
           this.confirmDialog.openDialog();
 
           break;
@@ -333,7 +336,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   onActivate(event) {
     if (event.type == 'click') {
-      console.log(event.row['id']);
+      const action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
+      if (action) {
+        switch(action.type) {
+          case (DatatableConfig.LINK):
+            this.router.navigateByUrl(action.url + event.row['id']);
+            break;
+          case (DatatableConfig.LEAD_DETAILS):
+            this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id']});
+            break;
+        }
+      }
     }
   }
 }

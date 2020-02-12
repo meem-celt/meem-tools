@@ -1,3 +1,5 @@
+import { UiElement } from '../../_model/tab.model';
+
 export class Page {
     id: number;
     created_date: Date;
@@ -39,6 +41,7 @@ export class DataTable {
     search: boolean;
     filters: boolean;
     download: boolean;
+    ui_element: UiElement;
 }
 
 export class DataTableConfirgurations {

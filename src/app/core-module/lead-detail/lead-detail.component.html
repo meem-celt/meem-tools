@@ -54,7 +54,7 @@
 
   <div class="row">
     <div class="bottom-half" [ngClass]="expandTableView? 'col-12': 'col-9'">
-      <app-tabs [pageName]="dataTablePage" (expandTable)="toggleView($event)"></app-tabs>
+      <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>
     <div class="col-3 pt-2 mt-5" *ngIf="!expandTableView">
       <app-campaign-summary-pane></app-campaign-summary-pane>

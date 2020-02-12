@@ -72,9 +72,7 @@ export class DownloadJSONComponent implements OnChanges {
 
   download() {
     if (this.downloadForm.valid) {
-      console.log(this.downloadUrl);
       this.downloadUrl = this.downloadUrl.split('?')[0];
-      console.log(this.downloadUrl);
       const value = this.downloadForm.value;
       this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
         value.preference, value.file_name, value.format).subscribe((result) => {
