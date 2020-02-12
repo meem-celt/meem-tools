@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  host: 'http://localhost:9500/'
+  host: 'http://localhost:9000/',
 };
 
 /*
