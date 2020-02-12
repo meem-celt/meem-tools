@@ -24,32 +24,32 @@ export class DownloadJSONComponent implements OnChanges {
 
   constructor(private modalService: BsModalService,
     private service: ApiService) {
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.tableId && changes.tableId.currentValue !== undefined) {
+      this.tableId = changes.tableId.currentValue;
     }
-    
-    ngOnChanges(changes: SimpleChanges) {
-      if (changes.tableId && changes.tableId.currentValue !== undefined) {
-        this.tableId = changes.tableId.currentValue;
-      }
-      if (changes.downloadUrl && changes.downloadUrl.currentValue !== undefined) {
-        this.downloadUrl = changes.downloadUrl.currentValue;
+    if (changes.downloadUrl && changes.downloadUrl.currentValue !== undefined) {
+      this.downloadUrl = changes.downloadUrl.currentValue;
     }
     this.allowDownload = true;
   }
 
   openModal(template: TemplateRef<any>) {
-    this.modalRef = this.modalService.show(template, {class: 'modal-dialog-centered modal-md'});
+    this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
   }
 
   cancel() {
     this.modalRef.hide();
   }
 
-  
+
   downloadFile(data: any) {
     var newBlob = new Blob([data]);
     if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-    window.navigator.msSaveOrOpenBlob(newBlob);
-    return;
+      window.navigator.msSaveOrOpenBlob(newBlob);
+      return;
     }
 
     // For other browsers: 
@@ -76,12 +76,12 @@ export class DownloadJSONComponent implements OnChanges {
       this.downloadUrl = this.downloadUrl.split('?')[0];
       console.log(this.downloadUrl);
       const value = this.downloadForm.value;
-      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId, 
-              value.preference, value.file_name, value.format).subscribe((result) => {
-        this.downloadFile(result);
-      }, error => {
-        console.error(error);
-      });
+      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+        value.preference, value.file_name, value.format).subscribe((result) => {
+          this.downloadFile(result);
+        }, error => {
+          console.error(error);
+        });
       this.modalRef.hide();
     }
   }

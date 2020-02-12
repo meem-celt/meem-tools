@@ -7,6 +7,8 @@ import { Sorting } from './header-cell/header-cell.component';
 // import { ActivatedRoute } from '@angular/router';
 import { ColumnReorder } from './_models/column-reorder.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ConfirmDialog } from '../dailog/confirm-dialog/dialog.model';
+import { ConfirmDialogComponent } from '../dailog/confirm-dialog/confirm-dialog.component';
 
 
 
@@ -19,6 +21,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public dataTableId: number;
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
+  @ViewChild('dialog', {static: false}) confirmDialog: ConfirmDialogComponent;
 
   columns: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
@@ -56,7 +59,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   filterAble: boolean =  false;
   columnSelectionAble: boolean =  false;
 
-  temp1: any;
+  // temp1: any;
+  dialogData = new ConfirmDialog();
+
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -207,7 +212,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   lastColumn() {
-    this.temp1 = [...this.columns];
+    // this.temp1 = [...this.columns];
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
   }
 
@@ -282,16 +287,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     document.documentElement.style.setProperty('--height', this.expand ? '70vh' : '40vh');
   }
 
-  getEndActionUrl(): String {
+  getEndActionUrl(): string {
     const url = this.tableApiURL.split('?')[0];
     return url;
   }
 
-  getRowId(id): String {
+  getRowId(id): string {
     return this.rows[id]['id'];
   }
 
   endAction(event) {
+    this.dialogData.id = this.getRowId(event.id);
+    this.dialogData.url = this.getEndActionUrl();
     switch (event.type) {
         case ('comment'):
           this.dataShare.toggleCommentPane(this.dataTableId);
@@ -300,14 +307,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.getEndActionUrl();
           break;
         case ('archive'):
-          this.service.archiveDatatableEndActionsRow(this.getEndActionUrl(), this.getRowId(event.id)).subscribe((result) => {
-            this.fetch(this.offset);
-          });
+          this.dialogData.title = 'Archived';
+          this.dialogData.message = 'Want to archive';
+          this.dialogData.type = 'archive';
+          this.confirmDialog.openDialog();
           break;  
         case ('delete'):
-          this.service.deleteDatatableEndActionsRow(this.getEndActionUrl(), this.getRowId(event.id)).subscribe((result) => {
-            this.fetch(this.offset);
-          });
+          this.dialogData.title = 'Delete';
+          this.dialogData.message = 'Are you sure you want to delete ?';
+          this.dialogData.type = 'delete';
+          this.confirmDialog.openDialog();
+
           break;
 
         // default:
@@ -315,5 +325,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         //   this.instructions="Default";
         //   break;
     }    
+  }
+
+  dialogCallBack(event) {
+    this.fetch(this.offset);
+  }
+
+  onActivate(event) {
+    if (event.type == 'click') {
+      console.log(event.row['id']);
+    }
   }
 }

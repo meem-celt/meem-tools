@@ -22,7 +22,7 @@
         <div class="col" >
             <ngx-datatable  #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
-                [selected]="selected"  (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
+                [selected]="selected" (activate)="onActivate($event)"  (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
                 [limit]="limit" [sortType]="'multi'" (select)="onSelect($event)">
 
                 <!-- Checkbox Start -->
@@ -101,3 +101,6 @@
         <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create Lead</button>
     </div>
 </div>
+
+
+<app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>

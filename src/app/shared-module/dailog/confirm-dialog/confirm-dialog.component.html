@@ -1,0 +1,14 @@
+<ng-template #confirmDialog>
+    <div class="container p-3">
+        <div>
+            {{ data.title }}
+        </div>
+        <div class="dropdown-divider"></div>
+        {{ data.message }}
+
+        <div class="d-flex justify-content-end pt-3">
+            <button type="button" (click)="action(false)" class="btn btn-light btn-lg">Cancel</button>
+            <button type="button" (click)="action(true)" class="btn btn-danger btn-lg">{{ data.title }}</button>
+        </div>
+    </div>
+</ng-template>

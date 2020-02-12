@@ -28,7 +28,8 @@ import { DownloadJSONComponent } from './datatable/download-json/download-json.c
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { FormsModule } from '@angular/forms';
-import { TabsComponent } from './tabs/tabs.component'; 
+import { TabsComponent } from './tabs/tabs.component';
+import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component'; 
 
 
 @NgModule({
@@ -51,7 +52,8 @@ import { TabsComponent } from './tabs/tabs.component';
     SingleDatePickerComponent,
     ColumnSelectionComponent,
     DownloadJSONComponent,
-    TabsComponent
+    TabsComponent,
+    ConfirmDialogComponent
   ],
   imports: [
     CommonModule,
