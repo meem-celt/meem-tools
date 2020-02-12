@@ -1,17 +1,17 @@
-import { Component, OnInit, ViewChild, ViewChildren, ElementRef, HostListener, Output, Input, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
-import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/typehead-dropdown-field';
 
 @Component({
   selector: 'app-filter',
   templateUrl: './filter.component.html',
   styleUrls: ['./filter.component.scss']
 })
-export class FilterComponent implements OnInit {
+export class FilterComponent implements OnChanges {
   @Output() public reloadDatatable = new EventEmitter<number>();
   @Input() filters;
+  @Input() tableId;
   @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
   // @ViewChildren('linkRef') linkRefs;
   show = false;
@@ -23,14 +23,17 @@ export class FilterComponent implements OnInit {
   appliedDataTableSubFilterKeySet = new Set()
   datatable_filters: any;
   form: FormGroup;
-  // field = new TypeheadDropdownField({
-  //     key: 'advertiser',
-  //     label: '',
-  //     url: 'core/advertiser/?fields=id,name&'
-  //   });
 
-  constructor(private service: ApiService, private fieldCS: FieldControlService) {
-    this.populate_datatable_filters();
+  constructor(private service: ApiService,
+    private fieldCS: FieldControlService) {
+  }
+  
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.tableId && changes.tableId.currentValue !== undefined) {
+      this.tableId = changes.tableId.currentValue;
+      this.form = this.fieldCS.toFormGroup([]);
+      this.populate_datatable_filters();
+    }
   }
 
   initialize_field(){
@@ -38,7 +41,6 @@ export class FilterComponent implements OnInit {
       this.key_mapping[i] = this.fieldCS.toFormFieldObjectsSingle(this.datatable_filters[i].field_config);
       this.form = this.fieldCS.toExistingGroupSingle(this.form, this.key_mapping[i]);
     }
-    // return this.key_mapping[i];
   }
 
   datatable_filters_show_hide(event, datatable_filter, i){
@@ -50,18 +52,8 @@ export class FilterComponent implements OnInit {
     event.stopPropagation();
   }
 
-  // @HostListener('document:mousedown', ['$event'])
-  // onGlobalClick(event): void {
-  //   if (!this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
-  //     for (let element_id in this.subMenuFilterInput) {
-  //       this.subMenuFilterInput[element_id] = false;
-  //     }
-  //     this.filterInput = false;
-  //   }
-  // }
-
   populate_datatable_filters(){
-    this.service.getDatatableFilters(1).subscribe((result) => {
+    this.service.getDatatableFilters(this.tableId).subscribe((result) => {
       this.datatable_filters = result['results'];
       this.initialize_field();
     });
@@ -117,9 +109,4 @@ export class FilterComponent implements OnInit {
   datatable_sub_filter_popup_click($event) {
     event.stopPropagation();
   }
-
-  ngOnInit() {
-    this.form = this.fieldCS.toFormGroup([]);
-  }
-
 }

@@ -1,6 +1,6 @@
 <div class="d-inline-flex justify-content-end col-6 filters">
     <span class="dropdown" *ngIf="filterAble">
-        <app-filter [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
+        <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
     </span>
     <span *ngIf="downloadAble">
         <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 

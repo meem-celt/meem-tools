@@ -19,7 +19,7 @@
           <div class="dropdown-heading-text">{{datatable_filter.field_config.label}}</div>
         </div>
         <div class="dropdown-divider"></div>
-        <div>
+        <div class="p-3">
           <app-input-fields [fields]="key_mapping[i]" [form]="form"></app-input-fields>
         </div>
         <button type="button" class="btn btn-primary bottom-right-submit-button" (click)="applyDataTableFilter($event, datatable_filter, i)">Apply</button>

@@ -95,7 +95,7 @@ export class ApiService {
       return this.http.get<any>(this.config.baseUrl + searchUrl, {headers: this.headers});
     }
     getDatatableFilters(id): Observable<any> {
-      return this.http.get<any>(this.config.dataTableFiltersData + '?dataTables=' + id, {headers: this.headers});
+      return this.http.get<any>(this.config.dataTableFiltersData + '?fields=id,name,field_config&depth=2&dataTables=' + id, {headers: this.headers});
     }
 
     getTabConfiguration(pageName): Observable<Tabs> {
