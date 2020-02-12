@@ -6,7 +6,7 @@ export namespace DatatableConfig {
     export const DUPLICATE: string = 'duplicate';
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';
-    export const DATATABLE_LINK_ACTION = {
+    export const DATATABLE_LINK_ACTION: {} = {
         'leadSummary' : {'type': 'link', 'url':'core/leadDetail/'},
         'leadDetail' : {'type': LEAD_DETAILS, 'url':''},
     };

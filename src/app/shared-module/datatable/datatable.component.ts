@@ -59,7 +59,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   downloadAble: boolean =  false;
   filterAble: boolean =  false;
   columnSelectionAble: boolean =  false;
-  uiElement: String;
+  uiElement: string;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -79,7 +79,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
       this.cdr.detectChanges();
-      // this.getColumns();
     }
   }
 
@@ -168,20 +167,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
-      if(result && result.dataTable && result.dataTable.dataURL && result.dataTable.columns) {
-        this.tableApiURL = this.urlReform(result.dataTable.dataURL);
-        this.columns = result.dataTable.columns;
-        this.isCheckable = result.dataTable.isCheckBox;
-        this.isExpandable = result.dataTable.isExpandable;
-        this.columnDraggable = result.dataTable.isDraggable;
-        this.minColumnsShowable = result.dataTable.minColumnsShowable;
-        this.maxColumnsShowable = result.dataTable.maxColumnsShowable;
+      if(result && result.dataURL && result.columns) {
+        this.tableApiURL = this.urlReform(result.dataURL);
+        this.columns = result.columns;
+        this.isCheckable = result.isCheckBox;
+        this.isExpandable = result.isExpandable;
+        this.columnDraggable = result.isDraggable;
+        this.minColumnsShowable = result.minColumnsShowable;
+        this.maxColumnsShowable = result.maxColumnsShowable;
 
-        this.searchShowable = result.dataTable.search;
-        this.downloadAble = result.dataTable.download;
-        this.filterAble = result.dataTable.filters;
-        this.columnSelectionAble = result.dataTable.columnSelection;
-        this.uiElement = result.dataTable.ui_element.name;
+        this.searchShowable = result.search;
+        this.downloadAble = result.download;
+        this.filterAble = result.filters;
+        this.columnSelectionAble = result.columnSelection;
+        this.uiElement = result.ui_element.name;
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         this.fetch(this.offset);
         this.lastColumn();

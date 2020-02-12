@@ -23,7 +23,7 @@ export class Column {
     isShownAlways: boolean;
 }
 
-export class DataTable {
+export class DataTableConfirgurations {
     id: number;
     created_date: Date;
     modified_date: Date;
@@ -44,13 +44,13 @@ export class DataTable {
     ui_element: UiElement;
 }
 
-export class DataTableConfirgurations {
-    id: number;
-    created_date: Date;
-    modified_date: Date;
-    is_deleted: boolean;
-    orderingNumber: number;
-    isActive: boolean;
-    page: Page;
-    dataTable: DataTable;
-}
+// export class DataTableConfirgurations {
+//     id: number;
+//     created_date: Date;
+//     modified_date: Date;
+//     is_deleted: boolean;
+//     orderingNumber: number;
+//     isActive: boolean;
+//     page: Page;
+//     dataTable: DataTable;
+// }
