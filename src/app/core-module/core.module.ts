@@ -20,6 +20,7 @@ import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineitemTargetingComponent } from './lead-detail/lead-li-pane/lineitem-targeting/lineitem-targeting.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
 
 @NgModule({
   declarations: [
@@ -36,7 +37,8 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
     LeadPaneComponent,
     PaneCloseDirective,
     LeadLIPaneComponent,
-    LineitemTargetingComponent
+    LineitemTargetingComponent,
+    LineItemDetailComponent,
   ],
   imports: [
     CommonModule,
