@@ -90,4 +90,9 @@ export class ApiService {
       return this.http.get<any>(this.config.lineItem + id + ".json/?depth=4&component=lead-li-pane", {headers: this.headers});
     }
 
+    getLineItemActivePresetType(): Observable<any>{
+      return this.http.get<any>(this.config.lineItem + "activeTargetingPreset/", {headers: this.headers});
+
+    }
+
 }
