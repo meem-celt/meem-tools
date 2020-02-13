@@ -29,7 +29,9 @@ import { DownloadJSONComponent } from './datatable/download-json/download-json.c
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
-import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component'; 
+import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
+import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
+import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
 
 
 @NgModule({
@@ -53,7 +55,9 @@ import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.c
     ColumnSelectionComponent,
     DownloadJSONComponent,
     TabsComponent,
-    ConfirmDialogComponent
+    ConfirmDialogComponent,
+    MultiSelectCheckboxComponent,
+    ValueRangeComponent
   ],
   imports: [
     CommonModule,

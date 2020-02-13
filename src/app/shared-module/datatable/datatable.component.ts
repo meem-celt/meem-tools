@@ -80,6 +80,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.tableConfig();
       this.cdr.detectChanges();
     }
+    if (changes.filters && changes.filters.currentValue) {
+      this.filters = changes.filters.currentValue;
+    }
   }
 
   onSelect({ selected }) {

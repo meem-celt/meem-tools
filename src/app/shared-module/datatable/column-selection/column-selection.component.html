@@ -1,5 +1,5 @@
-<a data-toggle="dropdown" (click)="columnSelection = !columnSelection"> <span class="icon-modify ic-20"></span> </a>
-<div class="dropdown-menu dropdown-menu-right" [ngClass]="columnSelection?'display-dropdown':''">
+<a data-toggle="dropdown" (click)="columnSelection = !columnSelection" #iconTarget> <span class="icon-modify ic-20"></span> </a>
+<div class="dropdown-menu dropdown-menu-right" [ngClass]="columnSelection?'display-dropdown':''" #columnSelectionTarget>
     <div class="title p-2">
         Modify Columns
     </div>

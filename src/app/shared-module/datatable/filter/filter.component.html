@@ -1,4 +1,4 @@
-<a data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" href="Javascript:;" (click)="filterShowHide($event)"> <span class="icon-filter ic-20"></span></a>
+<a data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" href="Javascript:;" (click)="filterShowHide($event)" #iconTarget> <span class="icon-filter ic-20"></span></a>
 <div class="dropdown-menu dropdown-menu-right" [ngClass]="filterInput?'display-dropdown':''" aria-labelledby="navbarDropdown" #dataTableFilterDropDownDiv>
   <div class="dropdown-item-text d-flex justify-content-between align-items-center">
     <div class="dropdown-heading-text">Filter</div>
@@ -14,7 +14,7 @@
         </div>
         <div class="small-link-button" [ngClass]="appliedDataTableSubFilter[i]?'':'applied-datatable-sub-filter'" (click)="clear_datatable_sub_filter($event, datatable_filter, i)">Clear</div>
       </div>
-      <div class="dropdown-menu dropdown-filter-sub-menu dropdown-menu-right" [ngClass]="subMenuFilterInput[i]?'display-sub-dropdown':''" (click)="datatable_sub_filter_popup_click($event)" aria-labelledby="navbarDropdown">
+      <div class="dropdown-menu dropdown-filter-sub-menu dropdown-menu-right" [ngClass]="subMenuFilterInput[i]?'display-sub-dropdown':''" (click)="datatable_sub_filter_popup_click($event)" aria-labelledby="navbarDropdown" #subMenuFilter>
         <div class="dropdown-item-text d-flex justify-content-between align-items-center">
           <div class="dropdown-heading-text">{{datatable_filter.field_config.label}}</div>
         </div>

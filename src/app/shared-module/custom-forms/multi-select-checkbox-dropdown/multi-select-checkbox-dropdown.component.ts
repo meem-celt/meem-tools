@@ -14,6 +14,8 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
   options: any;
 
+  id_list = [];
+
   valueDropDown: {};
   selectedItems: {} = {};
 
@@ -46,14 +48,15 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   };
 
   updateSelection(event, object_id) {
-    this.selectedItems[object_id] = event.target.checked;
-    var id_list = []
-    for (var key in this.selectedItems) {
-      if(this.selectedItems[key]){
-        id_list.push(key)
+    if (event.target.checked) {
+      this.id_list.push(object_id);
+    } else {
+      var index = this.id_list.indexOf(object_id);
+      if (index !== -1) {
+        this.id_list.splice(index, 1);
       }
     }
-
-    this.form.controls[this.fields.key].setValue(id_list.toString());
+    this.selectedItems[object_id] = event.target.checked;
+    this.form.controls[this.fields.key].setValue(this.id_list.toString());
   };
 }

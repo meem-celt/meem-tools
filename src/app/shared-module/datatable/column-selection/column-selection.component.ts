@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ViewChild, HostListener } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -11,7 +11,9 @@ export class ColumnSelectionComponent implements OnChanges {
   @Input() public minSelectionAllowed;
   @Input() public maxSelectionAllowed;
   @Output() public changeSelectionColumn = new EventEmitter<any>();
-
+  @ViewChild('columnSelectionTarget', {static: false}) columnSelectionTarget;
+  @ViewChild('iconTarget', {static: false}) iconTarget;
+  
   columnSelection = false;
   columns: any;
 
@@ -22,6 +24,15 @@ export class ColumnSelectionComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.tableId && changes.tableId.currentValue !== undefined) {
       this.getColumns();
+    }
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onClick(event): void {
+    if (this.iconTarget && !this.iconTarget.nativeElement.contains(event.target) 
+          && this.columnSelection && this.columnSelectionTarget 
+          && !this.columnSelectionTarget.nativeElement.contains(event.target)) {
+      this.columnSelection = false;
     }
   }
   

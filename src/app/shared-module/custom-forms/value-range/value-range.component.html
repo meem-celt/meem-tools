@@ -1,0 +1,12 @@
+<div [formGroup]="form" class="form-group">
+    <input class="form-control" type="hidden" [formControlName]="fields.key" />
+    <label [attr.for]="fields.key">{{fields.label}}</label>
+    <div class="form-row">
+        <div class="col">
+            <input type="number" class="material-text-field" (input)="setValue($event.target.value, 0)" [id]="fields.key + '_start'" [placeholder]="getPlaceHolder(0)" #start>
+        </div>
+        <div class="col">
+            <input type="number" class="material-text-field" (input)="setValue($event.target.value, 1)" [id]="fields.key + '_end'" [placeholder]="getPlaceHolder(1)" #end>
+        </div>
+    </div>
+</div>

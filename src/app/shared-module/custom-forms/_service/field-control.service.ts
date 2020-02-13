@@ -1,4 +1,4 @@
-import { Injectable }   from '@angular/core';
+import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
@@ -8,6 +8,9 @@ import { TextboxField } from '../text-box/textbox-field';
 import { DatePickerRangeField } from '../date-range-picker/datepicker-range-field';
 import { TagField } from '../tags/tags.field';
 import { ProgressChipsField } from '../progress-chips/progess-chips.field';
+import { InputFieldConfig } from '../../_config/input-field.config';
+import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox-field';
+import { ValueRangeField } from '../value-range/value-range-field';
 
 
 
@@ -15,19 +18,19 @@ import { ProgressChipsField } from '../progress-chips/progess-chips.field';
 export class FieldControlService {
   constructor() { }
 
-  toFormGroupSingle(field: BaseInputField<any> ) {
+  toFormGroupSingle(field: BaseInputField<any>) {
     let group: any = {};
     group[field.key] = field.required ? new FormControl(field.value || '', Validators.required)
-                                              : new FormControl(field.value || '');
+      : new FormControl(field.value || '');
     return new FormGroup(group);
   }
 
-  toFormGroup(fields: BaseInputField<any>[] ) {
+  toFormGroup(fields: BaseInputField<any>[]) {
     let group: any = {};
 
     fields.forEach(field => {
       group[field.key] = field.required ? new FormControl(field.value || '', Validators.required)
-                                              : new FormControl(field.value || '');
+        : new FormControl(field.value || '');
     });
     return new FormGroup(group);
   }
@@ -48,68 +51,48 @@ export class FieldControlService {
   }
 
   toFormFieldObjectsSingle(field: any) {
-      let control;
-      switch (field['controlType']) {
-        case ("typeheadDropdown"):
-          control = new TypeheadDropdownField(field);
-          break;
-        case ("multiSelectCheckboxDropdown"):
-          control = new MultiSelectCheckboxDropdownField(field);
-          break;
-        case ("singleDatePicker"):
-          control = new SingleDatePickerField(field);
-          break;
-        case ("textbox"):
-          control = new TextboxField(field);
-          break;
-        case ("datepickerRange"):
-          control = new DatePickerRangeField(field);
-          break;
-        case ("tag"):
-          control = new TagField(field);
-          break;
-        case ("progressChips"):
-          control = new ProgressChipsField(field);
-          break;
-        default:
-          control = null;
-          break
-      }
+    let control;
+    switch (field['controlType']) {
+      case (InputFieldConfig.typeheadDropdown):
+        control = new TypeheadDropdownField(field);
+        break;
+      case (InputFieldConfig.multiSelectCheckboxDropdown):
+        control = new MultiSelectCheckboxDropdownField(field);
+        break;
+      case (InputFieldConfig.singleDatePicker):
+        control = new SingleDatePickerField(field);
+        break;
+      case (InputFieldConfig.textbox):
+        control = new TextboxField(field);
+        break;
+      case (InputFieldConfig.datepickerRange):
+        control = new DatePickerRangeField(field);
+        break;
+      case (InputFieldConfig.tag):
+        control = new TagField(field);
+        break;
+      case (InputFieldConfig.progressChips):
+        control = new ProgressChipsField(field);
+        break;
+      case (InputFieldConfig.multiSelectCheckbox):
+        control = new MultiSelectCheckboxField(field);
+        break;
+      case (InputFieldConfig.valueRange):
+        control = new ValueRangeField(field);
+        break;
+      default:
+        control = null;
+        break
+    }
     return control;
   }
 
   toFormFieldObjects(json: any[]) {
     let fields: BaseInputField<any>[] = [];
     json.forEach(field => {
-      let control;
-      switch (field['controlType']) {
-        case ("typeheadDropdown"):
-          control = new TypeheadDropdownField(field);
-          break;
-        case ("multiSelectCheckboxDropdown"):
-          control = new MultiSelectCheckboxDropdownField(field);
-          break;
-        case ("singleDatePicker"):
-          control = new SingleDatePickerField(field);
-          break;
-        case ("textbox"):
-          control = new TextboxField(field);
-          break;
-        case ("datepickerRange"):
-          control = new DatePickerRangeField(field);
-          break;
-        case ("tag"):
-          control = new TagField(field);
-          break;
-        case ("progressChips"):
-          control = new ProgressChipsField(field);
-          break;
-        default:
-          control = null;
-          break
-      }
+      let control = this.toFormFieldObjectsSingle(field);
       if (control !== null)
-      fields.push(control);
+        fields.push(control);
     });
     return fields;
   }

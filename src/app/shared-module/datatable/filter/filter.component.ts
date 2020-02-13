@@ -1,7 +1,8 @@
-import { Component, OnInit, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-filter',
@@ -13,7 +14,9 @@ export class FilterComponent implements OnChanges {
   @Input() filters;
   @Input() tableId;
   @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
-  // @ViewChildren('linkRef') linkRefs;
+  @ViewChild('subMenuFilter', {static: false}) subMenuFilter: ElementRef;
+  @ViewChild('iconTarget', {static: false}) iconTarget;
+
   show = false;
 
   filterInput = false;
@@ -23,9 +26,15 @@ export class FilterComponent implements OnChanges {
   appliedDataTableSubFilterKeySet = new Set()
   datatable_filters: any;
   form: FormGroup;
+  isCloseable: boolean;
 
   constructor(private service: ApiService,
-    private fieldCS: FieldControlService) {
+    private fieldCS: FieldControlService,
+    private dataShare: DataShareService) {
+
+      this.dataShare.getToggleIsDirectiveClose().subscribe((result) => {
+        this.isCloseable = result;
+      })
   }
   
   ngOnChanges(changes: SimpleChanges) {
@@ -45,9 +54,7 @@ export class FilterComponent implements OnChanges {
 
   datatable_filters_show_hide(event, datatable_filter, i){
     var open_or_close = !this.subMenuFilterInput[i];
-    for (let element_id in this.subMenuFilterInput) {
-      this.subMenuFilterInput[element_id] = false;
-    }
+    this.closeAll();
     this.subMenuFilterInput[i] = open_or_close;
     event.stopPropagation();
   }
@@ -61,12 +68,13 @@ export class FilterComponent implements OnChanges {
 
   filterShowHide(event) {
     this.filterInput = !this.filterInput;
+    this.closeAll();
   }
 
   getKey(datatable_filter, i){
-    let key = datatable_filter['field_config']['key']
+    let key = datatable_filter['field_config']['key'];
     if (this.key_mapping[i]["queryOperator"]){
-      key = key + this.key_mapping[i]["queryOperator"]
+      key = key + this.key_mapping[i]["queryOperator"];
     }
     return key;
   }
@@ -75,12 +83,9 @@ export class FilterComponent implements OnChanges {
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     var value = this.form.value[datatable_filter['field_config']['key']];
-    if (value){
-      this.filters[key] = value;
-    }
+    this.filters[key] = value;
     this.appliedDataTableSubFilter[i] = true;
-    this.appliedDataTableSubFilterKeySet.add(key)
-
+    this.appliedDataTableSubFilterKeySet.add(key);
     this.reloadDatatable.emit(0);
   }
 
@@ -89,7 +94,7 @@ export class FilterComponent implements OnChanges {
     this.appliedDataTableSubFilter[i] = false;
     this.appliedDataTableSubFilterKeySet.delete(key);
     delete this.filters[key];
-    this.form.controls[datatable_filter['field_config']['key']].reset()
+    this.form.controls[datatable_filter['field_config']['key']].reset();
     this.reloadDatatable.emit(0);
     event.stopPropagation();
   }
@@ -103,10 +108,25 @@ export class FilterComponent implements OnChanges {
       delete this.filters[key];
     }
     this.form.reset();
-    this.reloadDatatable.emit(0)
+    this.reloadDatatable.emit(0);
   }
 
   datatable_sub_filter_popup_click($event) {
     event.stopPropagation();
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onClick(event): void {
+    if (this.iconTarget && !this.iconTarget.nativeElement.contains(event.target) && this.isCloseable
+          && this.dataTableFilterDropDownDiv && !this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
+        this.closeAll();
+        this.filterInput = false;
+    }
+  }
+
+  closeAll() {
+    for (let element_id in this.subMenuFilterInput) {
+      this.subMenuFilterInput[element_id] = false;
+    }
   }
 }
