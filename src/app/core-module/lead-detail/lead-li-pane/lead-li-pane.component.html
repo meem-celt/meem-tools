@@ -1,25 +1,24 @@
 <div class="container" #leadPane>
-  <div class="d-flex justify-content-between align-items-center row">
-    <div class="h-26 col-10" *ngIf="lineItemdata"> {{ lineItemdata.name }} <p class="sbh-12">LineItem |
+  <div class="d-flex justify-content-between align-items-center row pl-2">
+    <div class="h-26 col-10 pt-5 pl-4" *ngIf="lineItemdata"> {{ lineItemdata.name }} <p class="sbh-12">LINE ITEM |
         {{ lineItemdata.id }}</p>
     </div>
-    <div class="p-2 text-center closebtn col-2" (click)="closeNav()">&times;</div>
+    <div class="closebtn col-2" (click)="closeNav()">&times;</div>
   </div>
   <hr>
 
-  <div class="container">
+  <div class="card-rectangle">
     <div class="col-6 mr-0 card" *ngFor="let data of data_dict | dictToArray: count">
-      <div class="text" style="color: #2f325a" *ngIf="data.value.value&&data.value.value!='0'">
+      <div class="text-12" style="color: #2f325a" *ngIf="data.value.value&&data.value.value!='0'">
         {{ getValue(data.value) }}</div>
-      <div class="text" *ngIf="!data.value.value||data.value.value=='0'">-</div>
-      <div class="sub-text">{{ data.key }}</div>
+      <div class="text-12" *ngIf="!data.value.value||data.value.value=='0'||data.value.value==' '">-</div>
+      <div class="sub-text pt-1">{{ data.key }}</div>
     </div>
   </div>
-  <div class="row">
-
+  <div class="pl-2 pt-4">
     <ul class="nav">
       <li class="nav-item col-4">
-        <button type="button" class="btn btn-link nav-link" (click)="loadTargetingComponent();">Targeting</button>
+        <button type="button" class="btn btn-link nav-link active" (click)="loadTargetingComponent();">Targeting</button>
       </li>
       <li class="nav-item col-4">
         <button type="button" class="btn btn-link nav-link">Documents</button>
@@ -28,9 +27,8 @@
         <button type="button" class="btn btn-link nav-link">Creatives</button>
       </li>
     </ul>
-
   </div>
-  <div *ngIf="loadTargeting">
+  <div *ngIf="loadTargeting" class="mt-1 pl-2">
     <app-lineitem-targeting></app-lineitem-targeting>
   </div>
 </div>

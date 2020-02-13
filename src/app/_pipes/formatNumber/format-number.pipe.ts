@@ -66,7 +66,9 @@ export class FormatNumberPipe implements PipeTransform {
                 break;
             }
         }
-        number = (number/Math.abs(number))*absNumber;
+        if(number){
+          number = (number/Math.abs(number))*absNumber;
+        }
     }
     return new Intl.NumberFormat(locale, options).format(number) + " " + suffix;
   }

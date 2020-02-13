@@ -11,7 +11,7 @@
                     <li><a href="Javascript:;" class="btn --live_now">Live view</a></li>
                     <li *ngIf="editPencil">
                       <a  href="Javascript:;" data-toggle="tooltip" data-placement="bottom" title="Edit">
-                          <span class="pencil-icon"></span>
+                          <span class="pencil-icon" (click)="toggleEdit()"></span>
                       </a>
                     </li>
                     <li>

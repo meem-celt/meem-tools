@@ -38,5 +38,8 @@ export class TopHeaderComponent implements OnInit {
     // this.addToggle = !this.addToggle;
     this.dataShare.toggleAddState({'isOpened': true, 'activeURL': this.router.url});
   }
+  toggleEdit() {
+    this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
+  }
 
 }

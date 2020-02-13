@@ -35,7 +35,7 @@ export class LeadLIPaneComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadTargeting = false;
+    this.loadTargeting = true;
     this.service.getLineItemMetadata(825)
       .subscribe((result: any) => {
         if (result) {

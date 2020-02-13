@@ -10,7 +10,7 @@ export class AppConfig {
     public readonly notchData = environment.host + 'core/top-bar-data/';
     public readonly leadMetadata = environment.host + 'core/lead/';
     public readonly goalDeliveryData = environment.host + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
-    public readonly formConfiguration = environment.host + `cosmetix/formConfigurations/`;
+    public readonly formConfiguration = environment.host + `cosmetix/formConfiguration/`;
     public readonly goalSummaryPane = environment.host + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
     public readonly dataTableFiltersData = environment.host + 'cosmetix/dataTableFilter/';
     public readonly lineItem = environment.host + 'core/lineItem/';

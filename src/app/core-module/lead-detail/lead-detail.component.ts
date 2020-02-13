@@ -24,6 +24,7 @@ export class LeadDetailComponent implements OnInit {
     expandMetaData = false;
     expandDeliveryStatus = false;
     addButtonToggle: boolean;
+    editButtonToggle: boolean;
     expandTableView=false;
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -35,6 +36,11 @@ export class LeadDetailComponent implements OnInit {
         this.dataShare.getToggleAddState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.addButtonToggle = result['isOpened'];
+            }
+        });
+        this.dataShare.getToggleEditPaneState().subscribe(result => {
+            if (this.router.url === result['activeURL']) {
+                this.editButtonToggle = result['isOpened'];
             }
         });
     }
@@ -87,7 +93,6 @@ export class LeadDetailComponent implements OnInit {
     }
     calculateMetadataTableWidth(){
       let width = '';
-      // console.log(this.count);
       if(this.count >= 12 && this.count <= 14){
         width = 'col-7';
       }

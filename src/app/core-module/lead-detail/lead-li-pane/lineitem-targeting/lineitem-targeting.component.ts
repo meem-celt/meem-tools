@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit} from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -10,7 +10,7 @@ export class LineitemTargetingComponent implements OnInit {
   lineItemDetails: any;
   activePresets: JSON;
   table: Array<{}>;
-  isOpen: Boolean = true;
+  isOpenStates= {};
 
 
   constructor(
@@ -24,27 +24,34 @@ export class LineitemTargetingComponent implements OnInit {
         if (result) {
           this.lineItemDetails = result.lineItemDetails;
           this.activePresets = result.activePresetType;
-          this.getSummaryPaneData(this.activePresets, this.lineItemDetails)
+          this.getSummaryPaneData(this.activePresets, this.lineItemDetails);
+          for (let i = 0; i < this.table.length; i++){
+            this.isOpenStates[i] = true;
+          }
         }
       })
   }
 
-
+  toggleChevron(isOpen: boolean, i: number)
+  {
+    this.isOpenStates[i] = isOpen;
+  }
   getFrequencyTable(frequencytableDetails) {
     //Creates a display format for the frequencytable
     var frequencyTableHTML = "";
-    var frequencySelected = []
-    frequencytableDetails.included.forEach(element => {
-      var frequencyString = ""
-      frequencyString = element.impressions + " per " + element.timeUnit.name
-      frequencySelected.push(frequencyString);
-    });
-
+    var frequencySelected = [];
+    if(frequencytableDetails.included){
+      frequencytableDetails.included.forEach(element => {
+        var frequencyString = ""
+        frequencyString = element.impressions + " per " + element.timeUnit.name
+        frequencySelected.push(frequencyString);
+      });
+    }
     frequencyTableHTML += `<table class="table table-borderless">`;
     frequencyTableHTML += `<tbody>`;
     frequencyTableHTML += `<tr>`;
-    frequencyTableHTML += `<td>Cap</td>`;
-    frequencyTableHTML += `<td>${frequencySelected.join(", ")}</td>`;
+    frequencyTableHTML += `<td class="sbh-12">CAP</td>`;
+    frequencyTableHTML += `<td class="text-12">${frequencySelected.join(", ")}</td>`;
     frequencyTableHTML += `</tr>`;
     frequencyTableHTML += `</tbody>`;
     frequencyTableHTML += `</table>`;
@@ -114,20 +121,20 @@ export class LineitemTargetingComponent implements OnInit {
       geoTableHTML += `<tbody>`;
       if (cityStr) {
         geoTableHTML += `<tr>`
-        geoTableHTML += `<td>City</td>`;
+        geoTableHTML += `<td class="sbh-12">CITY</td>`;
         geoTableHTML += `<td>${cityStr}</td>`;
         geoTableHTML += `</tr>`
 
       }
       if (state) {
         geoTableHTML += `<tr>`
-        geoTableHTML += `<td>State</td>`;
+        geoTableHTML += `<td class="sbh-12">STATE</td>`;
         geoTableHTML += `<td>${state}</td>`;
         geoTableHTML += `</tr>`
       }
       if (others) {
         geoTableHTML += `<tr>`
-        geoTableHTML += `<td>Others</td>`;
+        geoTableHTML += `<td class="sbh-12">OTHERS</td>`;
         geoTableHTML += `<td>${others}</td>`;
         geoTableHTML += `</tr>`
       }
@@ -138,6 +145,7 @@ export class LineitemTargetingComponent implements OnInit {
   }
 
   getGenericPresetTableData(presetDetails, included = true, excluded = true, sendTableBody = false) {
+    presetDetails.displayName = presetDetails.displayName.toLocaleUpperCase()
     var tableContruct = ""
     var tableContructBody = ""
     if (included && excluded) {
@@ -150,8 +158,8 @@ export class LineitemTargetingComponent implements OnInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `<tr>`;
-          tableContructBody += `<td>Included</td>`;
-          tableContructBody += `<td>${presetList.join(", ")}</td>`;
+          tableContructBody += `<td class="sbh-12">INCLUDED</td>`;
+          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
           tableContructBody += `</tr>`;
         }
       }
@@ -162,8 +170,8 @@ export class LineitemTargetingComponent implements OnInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `<tr>`;
-          tableContructBody += `<td>Excluded</td>`;
-          tableContructBody += `<td>${presetList.join(", ")}</td>`;
+          tableContructBody += `<td class="sbh-12">EXCLUDED</td>`;
+          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
           tableContructBody += `</tr>`;
         }
       }
@@ -177,8 +185,8 @@ export class LineitemTargetingComponent implements OnInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `<tr>`;
-          tableContructBody += `<td>${presetDetails.displayName}</td>`;
-          tableContructBody += `<td>${presetList.join(", ")}</td>`;
+          tableContructBody += `<td class="sbh-12">${presetDetails.displayName}</td>`;
+          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
           tableContructBody += `</tr>`;
         }
       }

@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter , Input, AfterViewInit} from '@angular/core';
+import { Component, Output, EventEmitter, Input, AfterViewInit} from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';

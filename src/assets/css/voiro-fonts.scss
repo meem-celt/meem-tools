@@ -19,7 +19,15 @@
     letter-spacing: normal;
     color: #838baa;
 }
-
+.text-12{
+    font-family: Roboto;
+    font-size: 12px;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #2f325a;
+}
 
 .text{
     font-family: Roboto;
@@ -41,4 +49,35 @@
     line-height: normal;
     letter-spacing: 0.6px;
     color: #8990ad;
+}
+.side-pane-closebtn {
+    font-size: 36px;
+    opacity: 0.5;
+    font-weight: 100;
+    // float: right;
+    // top: 1rem;
+}
+.side-pane-header-title {
+    font-family: 'Roboto';
+    font-size: 20px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.3;
+    letter-spacing: normal;
+    color: #2f325a;
+    // margin-left: -2rem;
+}
+
+.side-pane-content {
+    position: relative;
+    min-height: 100%;
+    padding: 0px 0 70px 0; /* Header height and footer height */
+    margin:0 auto 0 auto; /* Center content */
+    height:100%;
+    -moz-box-sizing:border-box;
+    -webkit-box-sizing:border-box;
+    -o-box-sizing:border-box;
+    -ms-box-sizing:border-box;
+    box-sizing:border-box;
 }

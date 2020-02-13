@@ -1,10 +1,9 @@
 <accordion  *ngFor="let element of table; let i = index;">
-    <accordion-group [isOpen]="isOpen">
+    <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
         <button class="btn btn-link btn-block clearfix" accordion-heading type="button">
-            <div class="pull-left float-left">{{element.displayName}}</div>
-            <span class="badge badge-secondary float-right pull-right">
-                <img *ngIf="!isOpen" src="../../../../../assets/images/icons/Chevron - Up/Chevron - Up.png">
-                <img *ngIf="isOpen" src="../../../../../assets/images/icons/Chevron - Down/Chevron - Down.png">
+            <div class="float-left">{{element.displayName}}</div>
+            <span class="float-right pull-right">
+                <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
             </span>
           </button>
         <span [innerHTML]="element.table"></span>

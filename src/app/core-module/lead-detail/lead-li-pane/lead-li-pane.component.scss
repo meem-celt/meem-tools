@@ -1,3 +1,7 @@
+$nav_menu_item_bg:#0c0e16;
+$nav_menu_item_border:#2b2e43;
+$nav_menu_item_hover:#228cff;
+
 .closebtn {
     font-size: 36px;
     opacity: 0.5;
@@ -34,19 +38,85 @@ footer {
 }
 
 .card-rectangle{
-    border: solid 1px #2f325a;
+    width: 488px;
+    border: solid 1px #d5d6de;
+    overflow: hidden;
+    border-radius: 6px;
+    margin-left: 14px;
 }
 
 .card {
     height: 78px;
     width: 244px;
     display: inline-block;
-    border: solid 1px #2f325a;
+    border: solid 1px #d5d6de;
     text-align: center;
     padding-top: 20px;
+    border-radius: 0px;
   }
 
-  button{
-    border-radius: 6px;
-    border: solid 1px var(--clear-blue);
-  }
+button{
+  border-radius: 6px;
+  border: solid 1px var(--clear-blue);
+}
+.nav-item {
+    cursor: pointer;
+    color: #676976;
+    padding-right: 20px;
+    padding-left: 6px;
+}
+
+.nav-link,
+.nav-link.active {
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #676976;
+    text-transform: capitalize;
+    padding-left: 0;
+    position: relative;
+    transition: all 0.3s ease-in;
+    padding: 0;
+    padding-bottom: 7px;
+    &::after {
+        transition: all 0.3s ease-in;
+        width: 0;
+        height: 4px;
+        border-radius: 4px;
+        background-color: $nav_menu_item_hover;
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+}
+
+.nav-link.active {
+    color: $nav_menu_item_hover;
+
+    &::after {
+        width: 100%;
+    }
+}
+.tab-header ul {
+    display: flex;
+    list-style: none;
+    flex-direction: row;
+    padding-left: 0px;
+    margin-bottom: 8px;
+}
+
+.tab-header ul li a {
+    text-decoration: none;
+}
+
+.tab-header ul::-moz-focus-inner {
+    border: 0;
+}
