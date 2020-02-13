@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LineitemTargetingComponent } from './lineitem-targeting.component';
+import { LineItemTargetingComponent } from './line-item-targeting.component';
 
-describe('LineitemTargetingComponent', () => {
-  let component: LineitemTargetingComponent;
-  let fixture: ComponentFixture<LineitemTargetingComponent>;
+describe('LineItemTargetingComponent', () => {
+  let component: LineItemTargetingComponent;
+  let fixture: ComponentFixture<LineItemTargetingComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LineitemTargetingComponent ]
+      declarations: [ LineItemTargetingComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LineitemTargetingComponent);
+    fixture = TestBed.createComponent(LineItemTargetingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

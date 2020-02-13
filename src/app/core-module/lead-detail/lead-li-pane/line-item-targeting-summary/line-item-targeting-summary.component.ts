@@ -2,11 +2,11 @@ import { Component, OnInit} from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
-  selector: 'app-lineitem-targeting',
-  templateUrl: './lineitem-targeting.component.html',
-  styleUrls: ['./lineitem-targeting.component.scss']
+  selector: 'app-line-item-targeting-summary',
+  templateUrl: './line-item-targeting-summary.component.html',
+  styleUrls: ['./line-item-targeting-summary.component.scss']
 })
-export class LineitemTargetingComponent implements OnInit {
+export class LineItemTargetingSummaryComponent implements OnInit {
   lineItemDetails: any;
   activePresets: JSON;
   table: Array<{}>;

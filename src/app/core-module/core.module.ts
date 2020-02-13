@@ -18,7 +18,10 @@ import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pan
 import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component';
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
-import { LineitemTargetingComponent } from './lead-detail/lead-li-pane/lineitem-targeting/lineitem-targeting.component';
+import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
+import { LineItemTargetingComponent } from './line-item-detail/line-item-targeting/line-item-targeting.component';
+import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
+import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
 
@@ -37,7 +40,9 @@ import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
     LeadPaneComponent,
     PaneCloseDirective,
     LeadLIPaneComponent,
-    LineitemTargetingComponent,
+    LineItemDetailComponent,
+    LineItemTargetingComponent,
+    LineItemTargetingSummaryComponent,
     LeadEditComponent
   ],
   imports: [
@@ -46,6 +51,7 @@ import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
     SharedModuleModule,
     ReactiveFormsModule,
     AccordionModule.forRoot(),
+    TabsModule.forRoot(),
   ]
 })
 export class CoreModule { }
