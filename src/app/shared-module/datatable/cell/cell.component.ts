@@ -40,7 +40,8 @@ export class CellComponent implements AfterViewInit {
     this.changeCheckBox.emit(event);
   }
 
-  actionEmitter(type) {
+  actionEmitter(event, type) {
+    event.stopPropagation();
     this.endActionEmitter.emit({'type': type, 'id': this.rowIndex});
   }
 }
