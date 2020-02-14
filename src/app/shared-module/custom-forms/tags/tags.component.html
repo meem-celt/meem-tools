@@ -3,8 +3,8 @@
     <br>
     <span class="tag badge badge-pill badge-primary" *ngFor="let val of badges">
         <span class="text">{{ val.name }}</span>
-        <a (click)="delete(val.id)"><i class="icon icon-delete"></i></a> 
-    </span>    
+        <a (click)="delete(val.id)"><i class="icon icon-delete"></i></a>
+    </span>
     <br>
     <div class="dropdown"  #dropDown>
         <button type="button" class="btn btn-link btn-sm" (click)="toggle()">+ Add More</button>

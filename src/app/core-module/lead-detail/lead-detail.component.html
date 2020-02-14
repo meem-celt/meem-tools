@@ -18,7 +18,7 @@
             data-placement="bottom" title="{{data.brand.value}}"> - {{ getValue(data.brand) }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
             <div class="p-2 ml-2 lead-options m-1 align-items-center"
-              *ngFor="let option of data.leadOptions.value | dictToArray: end">{{ option.value }}</div>
+              *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
           </div>
           <div class="dropdown" *ngIf="data.leadOptions.value">
             <div class="btn btn-link view-more " (click)="expandView()" #leadOptions>
@@ -26,26 +26,26 @@
             </div>
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
               <div class="m-1 lead-options-2 p-1"
-                *ngFor="let option of data.leadOptions.value | dictToArray: count | slice: end:count">
-                {{ option.value }}</div>
+                *ngFor="let option of data.leadOptions.value | slice: end:count">
+                {{ option.name }}</div>
             </div>
           </div>
         </div>
       </div>
-      <div class="col-6 lead-hover-options">
+      <div class="col-6 hover-options">
         <div class="d-flex flex-row justify-content-end align-items-center pb-3">
           <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
           <div class="mr-4">
-            <a href="Javascript:;" class=" lead-hover-options-text"><span class="download-icon icon-size-16 mr-2"></span>Download</a>
+            <a href="Javascript:;" class="hover-options-text"><span class="download-icon icon-size-16 mr-2"></span>Download</a>
           </div>
-          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
-          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
-          <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
         </div>
       </div>
     </div>
     <div class="row">
-      <metadata [id]="id" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+      <metadata [data_dict]="data_dict" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
         <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>

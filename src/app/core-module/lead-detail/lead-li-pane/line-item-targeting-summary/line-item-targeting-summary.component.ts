@@ -1,4 +1,4 @@
-import { Component, OnInit} from '@angular/core';
+import { Component, OnInit, Input} from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -11,7 +11,7 @@ export class LineItemTargetingSummaryComponent implements OnInit {
   activePresets: JSON;
   table: Array<{}>;
   isOpenStates= {};
-
+  @Input() header="";
 
   constructor(
     private service: ApiService
@@ -75,21 +75,21 @@ export class LineItemTargetingSummaryComponent implements OnInit {
         includedPreset.city.forEach(element => {
           tempList.push(element.name)
         });
-        cityStr += `<span class="text-success">${tempList.join(", ")}</span>`
+        cityStr += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
       }
       if (includedPreset.state && includedPreset.state.length > 0) {
         tempList = []
         includedPreset.state.forEach(element => {
           tempList.push(element.name)
         });
-        state += `<span class="text-success">${tempList.join(", ")}</span>`
+        state += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
       }
       if (includedPreset.others && includedPreset.others.length > 0) {
         tempList = []
         includedPreset.others.forEach(element => {
           tempList.push(element.name)
         });
-        others += `<span class="text-success">${tempList.join(", ")}</span>`
+        others += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
       }
     }
     if (excludedPreset) {
@@ -98,21 +98,21 @@ export class LineItemTargetingSummaryComponent implements OnInit {
         excludedPreset.city.forEach(element => {
           tempList.push(element.name)
         });
-        cityStr += ` | <span class="text-danger">${tempList.join(", ")}</span>`
+        cityStr += ` | <span class="text-12 text-danger">${tempList.join(", ")}</span>`
       }
       if (excludedPreset.state && excludedPreset.state.length > 0) {
         tempList = []
         excludedPreset.state.forEach(element => {
           tempList.push(element.name)
         });
-        state += ` | <span class="text-danger">, ${tempList.join(", ")}</span>`
+        state += ` | <span class="text-12 text-danger">, ${tempList.join(", ")}</span>`
       }
       if (excludedPreset.others && excludedPreset.others.length > 0) {
         tempList = []
         excludedPreset.others.forEach(element => {
           tempList.push(element.name)
         });
-        others += ` | <span class="text-danger">, ${tempList.join(", ")}</span>`
+        others += ` | <span class="text-12 text-danger">, ${tempList.join(", ")}</span>`
       }
     }
 

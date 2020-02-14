@@ -1,35 +1,63 @@
-<div class="top-half">
-  <div class="row">
-    <div class="col-6">
-    </div>
-    <div class="col-6 lead-hover-options">
-      <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-        <div class="mr-4 pt-2"><a href="Javascript:;"><span
-              class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
-        <div class="mr-4">
-          <a href="Javascript:;" class=" lead-hover-options-text"><span
-              class="download-icon icon-size-16 mr-2"></span>Download</a>
+<div class="container col-12">
+  <div class="top-half" *ngIf="!expandTableView">
+    <div class="caption row" *ngIf="data">
+      <div class="col-6">
+        <div class="d-flex flex-row pl-4">
+          <div class="lineItem-icon"><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
+          <div class="p-1 caption" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
+            title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
+          <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
+          <div class="p-2 live-dot" *ngIf="data.state&&data.state.value.includes('Live')">.</div>
+          <div class="p-1 live" *ngIf="data.state&&data.state.value.includes('Live')">LIVE</div>
         </div>
-        <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span
-              class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
-        <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span
-              class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
-        <div class="mr-4"><a href="Javascript:;" class=" lead-hover-options-text"><span
-              class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+        <div class="d-flex align-items-center pb-3">
+          <div class="sub-caption pl-1" *ngIf="data.advertiser&&data.advertiser.pipe=='truncate'" data-toggle="tooltip"
+            data-placement="bottom" title="{{data.advertiser.value}}"> {{ getValue(data.advertiser) }}</div>
+          <div class="sub-caption" *ngIf="data.brand&&data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
+            data-placement="bottom" title="{{data.brand.value}}"> - {{ getValue(data.brand) }}</div>
+          <div class="d-flex align-items-center" *ngIf="data.lineItemOptions&&data.lineItemOptions.value">
+            <div class="p-2 ml-2 lineItem-options m-1 align-items-center"
+              *ngFor="let option of data.lineItemOptions.value | dictToArray: end">{{ option.value }}</div>
+          </div>
+          <div class="dropdown" *ngIf="data.lineItemOptions&&data.lineItemOptions.value">
+            <div class="btn btn-link view-more " (click)="expandView()" #lineItemOptions>
+              + {{liOptionsCount - end }} More
+            </div>
+            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
+              <div class="m-1 lineItem-options-2 p-1"
+                *ngFor="let option of data.lineItemOptions.value | dictToArray: count | slice: end:count">
+                {{ option.value }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 hover-options">
+        <div class="d-flex flex-row justify-content-end align-items-center pb-3">
+          <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
+          <div class="mr-4">
+            <a href="Javascript:;" class="hover-options-text"><span class="download-icon icon-size-16 mr-2"></span>Download</a>
+          </div>
+          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+        </div>
       </div>
     </div>
+    <div class="row">
+      <metadata [data_dict]="data_dict" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+          [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
+        <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+          [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
+    </div>
   </div>
-</div>
 
-<div class="row">
-  <div class="bottom-half col-9">
-    <app-line-item-targeting></app-line-item-targeting>
-  </div>
-  <div class="col-3 pt-2 mt-5">
-    <h4>
-      LineItem Summary
-    </h4>
-    <app-line-item-targeting-summary></app-line-item-targeting-summary>
-    <hr>
+  <div class="row">
+    <div class="bottom-half col-9">
+      <app-line-item-targeting></app-line-item-targeting>
+    </div>
+    <div class="col-3 pt-2 mt-5">
+      <app-line-item-targeting-summary [header]="header"></app-line-item-targeting-summary>
+      <hr>
+    </div>
   </div>
 </div>

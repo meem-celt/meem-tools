@@ -17,6 +17,7 @@ export class LeadDetailComponent implements OnInit {
     private routeSub: Subscription;
     id: number;
     data: any;
+    data_dict: {};
     end = 3;
     count: number;
     leadOptionsCount: number;
@@ -49,13 +50,20 @@ export class LeadDetailComponent implements OnInit {
         this.routeSub = this.route.params.subscribe(params => {
             this.id = params['id'];
             this.getData();
+            this.getMetaData();
         });
     }
-
+    getMetaData(){
+      this.service.getLeadMetadata(this.id).subscribe(result => {
+        this.data_dict = result;
+        this.count = Object.keys(this.data_dict).length;
+      });
+    }
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
             this.data = result;
-            this.leadOptionsCount = result.leadOptions.value.split(", ").length;
+            this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
+            this.leadOptionsCount = result.leadOptions.value.length;
         });
     }
 

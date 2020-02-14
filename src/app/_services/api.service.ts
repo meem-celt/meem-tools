@@ -62,6 +62,9 @@ export class ApiService {
     getLeadCaptionData(id): Observable<any> {
       return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-caption&depth=2', {headers: this.headers});
     }
+    getLineItemCaptionData(id): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + '.json?component=li-caption&depth=2', {headers: this.headers});
+    }
     getLeadEditFormData(id): Observable<any> {
       return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-edit-form&depth=2', {headers: this.headers});
     }

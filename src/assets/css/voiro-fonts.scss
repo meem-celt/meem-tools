@@ -19,6 +19,16 @@
     letter-spacing: normal;
     color: #838baa;
 }
+.sub-header-10, .sbh-10{
+    font-family: Roboto;
+    font-size: 10px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #838baa;
+}
 .text-12{
     font-family: Roboto;
     font-size: 12px;
@@ -28,7 +38,15 @@
     letter-spacing: normal;
     color: #2f325a;
 }
-
+.text-10{
+    font-family: Roboto;
+    font-size: 10px;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #2f325a;
+}
 .text{
     font-family: Roboto;
     font-size: 16px;
@@ -80,4 +98,22 @@
     -o-box-sizing:border-box;
     -ms-box-sizing:border-box;
     box-sizing:border-box;
+}
+.hover-options-text {
+  font-family: Roboto;
+  font-size: 12px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #8990ad;
+}
+.top-half:hover{
+  .hover-options{
+    display: block;
+  }
+}
+.hover-options{
+  display: none;
 }

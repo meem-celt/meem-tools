@@ -52,14 +52,19 @@ export class LeadEditComponent implements OnChanges {
                                }
                 );
               }
+              else if(result['fields'][i]["controlType"] == "tag"){
+                result['fields'][i]["value"] = JSON.parse(leadFormData[result['fields'][i]['key']]['value'].replace(/'/g, '"'));
+              }
               else{
                 Object.assign(result['fields'][i], {'value': leadFormData[result['fields'][i]['key']]['value']});
               }
             }
           }
         }
+        console.log(result['fields']);
         this.requiredFields = this.fieldCS.toFormFieldObjects(result['fields']);
         this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
+        console.log(this.form);
       });
 
     });

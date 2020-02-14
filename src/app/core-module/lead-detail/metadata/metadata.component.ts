@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, AfterViewInit} from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges} from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
@@ -10,24 +10,23 @@ import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
     styleUrls: ['./metadata.component.scss']
 })
 
-export class LeadMetadataComponent implements AfterViewInit{
+export class LeadMetadataComponent implements OnChanges{
   @Input() id: number;
-
+  @Input() data_dict: {};
   @Output() public expandEvent = new EventEmitter<Boolean>();
   @Output() public elementCount = new EventEmitter<number>();
     data_list: any[];
     temp: any[];
     expandMetaData = false;
     end = 11;
-    data_dict: {};
     count: number;
     constructor(private service: ApiService) {
     }
-
-    ngAfterViewInit() {
-      this.getData();
+    ngOnChanges(changes: SimpleChanges) {
+      if(this.data_dict){
+        this.count = Object.keys(this.data_dict).length;
+      }
     }
-
 
     expandView(event) {
       this.expandMetaData = !this.expandMetaData;
