@@ -233,7 +233,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   LoadInfo(offset) {
-    // For pagenation
+    // For pagination
     this.page = offset.page;
     this.fetch((this.page - 1) * this.limit);
   }

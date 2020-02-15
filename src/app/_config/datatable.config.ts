@@ -1,8 +1,8 @@
 export namespace DatatableConfig {
     export const LEAD_SUMMARY: string = 'leadSummary';
     export const LEAD_DETAILS: string = 'leadDetail';
-    export const ARCHIVE: string = 'delete';
-    export const DELETE: string = 'archive';
+    export const ARCHIVE: string = 'archive';
+    export const DELETE: string = 'delete';
     export const DUPLICATE: string = 'duplicate';
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';

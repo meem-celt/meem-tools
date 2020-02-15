@@ -191,9 +191,9 @@ $md-checkbox-label-padding: .75em;
     border-top: none;
 }
 
-::ng-deep .empty-row {
-    display: none;
-}
+// ::ng-deep .empty-row {
+//     display: none;
+// }
 
 ::ng-deep .datatable-body-cell-label {
     width: calc(100%);
@@ -202,6 +202,7 @@ $md-checkbox-label-padding: .75em;
 
 
 .empty-state {
+    z-index: 10;
     margin: 0;
     .text {
         display: grid;

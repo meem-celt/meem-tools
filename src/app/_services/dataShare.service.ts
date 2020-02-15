@@ -6,6 +6,7 @@ export class DataShareService {
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private toggleCommentSidePane = new BehaviorSubject<{}>({'isOpened': false, 'id': null});
     private lineItemPane = new BehaviorSubject<{}>({'isOpened': false, 'id': null});
+    private datepickerClose = new BehaviorSubject<boolean>(true);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -45,5 +46,13 @@ export class DataShareService {
 
     getLineItemPane() {
         return this.lineItemPane.asObservable();
+    }
+
+    toggleCloseDatePicker(state) {
+        this.datepickerClose.next(state);
+    }
+
+    getToggleCloseDatePicker() {
+        return this.datepickerClose.asObservable();
     }
 }

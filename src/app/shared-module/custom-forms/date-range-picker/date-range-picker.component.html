@@ -15,6 +15,7 @@
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"
           (bsValueChange)="onValueChange($event)"
+          #dp="bsDaterangepicker"
           #datePickerRange/>
         <div class="input-group-btn">
             <button class="btn btn-default" (click)="datePickerRange.click()">

@@ -38,6 +38,9 @@ export class ConfirmDialogComponent {
     this.service.archiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
       this.actionPerformed.emit(true);
       this.modalRef.hide();
+    }, error => {
+      this.modalRef.hide();
+      alert("Either Configurations missing or check for error");
     });
   }
 
@@ -45,6 +48,9 @@ export class ConfirmDialogComponent {
     this.service.deleteDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
       this.actionPerformed.emit(true);
       this.modalRef.hide();
+    }, error => {
+      this.modalRef.hide();
+      alert("Either Configurations missing or check for error");
     });
   }
 

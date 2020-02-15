@@ -1,6 +1,6 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
-import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -12,27 +12,35 @@ export class DateRangePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
+  @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
+
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService,
+    private _el: ElementRef) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default',
         rangeInputFormat: 'YYYY-MM-DD',
         isAnimated: true,
-        rangeSeparator: ' | '
+        rangeSeparator: ' | ',
       });
   }
 
   closeable(event) {
     this.dataShare.toggleIsDirectiveClose(event);
   }
+
+
   ngAfterViewInit() {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
         this.datePickerRangeRef.nativeElement.value=null
 
       }
+    });
+    this.dataShare.getToggleCloseDatePicker().subscribe(event => {
+      this.datepicker.hide();
     });
   }
 

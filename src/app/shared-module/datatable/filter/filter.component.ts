@@ -125,6 +125,7 @@ export class FilterComponent implements OnChanges {
   }
 
   closeAll() {
+    this.dataShare.toggleCloseDatePicker(true);
     for (let element_id in this.subMenuFilterInput) {
       this.subMenuFilterInput[element_id] = false;
     }
