@@ -22,6 +22,7 @@ $danger_color:#ff5252;
 $warning_color:#ffba00;
 $info_color:#37defc;
 $progress_bar:#37defc;
+$gray: #838baa;
 
 // material checkbox
 $md-checkbox-checked-color:$nav_menu_item_hover;
@@ -2139,4 +2140,59 @@ app-tabs {
 .form-control:focus {
 	border-color: #838baa;
 	box-shadow: none;
+}
+
+
+.material-text-field-group {
+    position: relative;
+    padding: 15px 0 0;
+    .form__field {
+        font-family: inherit;
+        width: 100%;
+        border: 0;
+        border-bottom: 1px solid $gray;
+        outline: 0;
+        color: $gray;
+        padding: 7px 0;
+        background: transparent;
+        transition: border-color 0.2s;
+      
+        &::placeholder {
+          color: transparent;
+        }
+      
+        &:placeholder-shown ~ .form__label {
+          cursor: text;
+          top: 20px;
+        }
+      }
+      
+      .form__label {
+        position: absolute;
+		display: block;
+		top: 0;
+        transition: 0.2s;
+        font-size: 1rem;
+        color: $gray;
+      }
+      
+      .form__field:focus {
+        ~ .form__label {
+          position: absolute;
+          top: 0;
+          display: block;
+          transition: 0.2s;
+		}
+		// padding-bottom: 6px;  
+		// font-weight: 700;
+		// border-width: 3px;
+		// border-image: linear-gradient(to right, yellow, red);
+		// border-image-slice: 1;
+      }
+      /* reset input */
+      .form__field{
+        &:required,&:invalid { box-shadow:none; }
+      }
   }
+  
+  

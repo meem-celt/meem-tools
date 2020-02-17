@@ -40,5 +40,4 @@ export class ValueRangeComponent implements AfterViewInit {
     formValue[index] = value;
     this.form.controls[this.fields.key].setValue(formValue);
   }
-
 }

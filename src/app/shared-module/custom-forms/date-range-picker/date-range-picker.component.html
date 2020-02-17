@@ -3,7 +3,7 @@
       class="form-control"
       type="hidden"
       [formControlName]="fields.key"/>
-    <label class="control-label" [attr.for]="fields.key">{{fields.label}}</label>
+    <label class="control-label" [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
     <div class="input-group add-on">
         <input
           class="form-control"
