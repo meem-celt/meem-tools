@@ -2135,3 +2135,8 @@ app-tabs {
         width: 100%;
     }
 }
+
+.form-control:focus {
+	border-color: #838baa;
+	box-shadow: none;
+  }

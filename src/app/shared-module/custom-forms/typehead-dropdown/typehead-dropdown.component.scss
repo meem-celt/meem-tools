@@ -27,19 +27,19 @@
     background-color: #f2f4fa;
 }
 
-/* remove border between controls */
-.add-on .input-group-btn > .btn {
-    border-left-width: 0;
-    left:-2px;
-    -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
-            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
-}
-/* stop the glowing blue shadow */
-.add-on .form-control:focus {
-    -webkit-box-shadow: none;
-            box-shadow: none;
-    border-color:#cccccc;
-}
+// /* remove border between controls */
+// .add-on .input-group-btn > .btn {
+//     border-left-width: 0;
+//     left:-2px;
+//     -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+//             box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+// }
+// /* stop the glowing blue shadow */
+// .add-on .form-control:focus {
+//     -webkit-box-shadow: none;
+//             box-shadow: none;
+//     border-color:#cccccc;
+// }
 
 .dropdown-options-content {
     overflow-y: auto;
@@ -63,4 +63,14 @@
 
 .form-control {
   height: unset;
+}
+
+
+.input-group .form-control {
+  border-left: none;
+}
+
+.input-group-text {
+  background-color: transparent;
+  border: solid 1px #8990ad;
 }
