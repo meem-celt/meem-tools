@@ -10,19 +10,23 @@ import { ApiService } from 'src/app/_services/api.service';
 export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  // @Input() key_mapping;
   @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
-  options: any;
+  @ViewChild('scrollMe', {static: false}) private myScrollContainer: ElementRef;
+
+  options: any[] = [];
 
   id_list = [];
 
   valueDropDown: {};
   selectedItems: {} = {};
+  
+  searchTerm: string;
+  offset: number = 0;
 
   constructor(private service: ApiService) { }
 
   ngAfterViewInit() {
-    this.search('');
+    this.getData();
     this.fields["queryOperator"] = "__in"
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
@@ -35,9 +39,20 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   }
 
   search(search) {
-    this.service.getTypeHeadSearch(this.fields.url + 'search=' + search).subscribe((result) => {
-      this.options = result.results;
+    this.searchTerm = search;
+    this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
+      this.options.push.apply(this.options, [...result.results]);
     });
+  }
+
+  getData() {
+    if (this.searchTerm === undefined) {
+      this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
+        this.options.push.apply(this.options, [...result.results]);
+      });
+    } else {
+      this.search(this.searchTerm);
+    }
   }
 
   checkIfAlreadySelected(object_id) {
@@ -59,4 +74,13 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     this.selectedItems[object_id] = event.target.checked;
     this.form.controls[this.fields.key].setValue(this.id_list.toString());
   };
+
+  onScroll(event) {
+    let element = this.myScrollContainer.nativeElement;
+    let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
+    if (atBottom) {
+      this.offset += 10;
+      this.getData();
+    }
+  }
 }

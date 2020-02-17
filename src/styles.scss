@@ -380,9 +380,9 @@ header {
 main {
 	width: calc(100% - 80px);
 	float: right;
-	padding: 90px 40px;
-	position: relative;
-	overflow: hidden;
+	padding: 0 40px;
+	// position: relative;
+	// overflow: hidden;
 	padding-top: 90px;
 
 	section.quick-header {

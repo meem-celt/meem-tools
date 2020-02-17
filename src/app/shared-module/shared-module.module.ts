@@ -32,6 +32,7 @@ import { TabsComponent } from './tabs/tabs.component';
 import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
+import { FilterPipe } from './_pipes/filter/filter.pipe';
 
 
 @NgModule({
@@ -57,7 +58,8 @@ import { ValueRangeComponent } from './custom-forms/value-range/value-range.comp
     TabsComponent,
     ConfirmDialogComponent,
     MultiSelectCheckboxComponent,
-    ValueRangeComponent
+    ValueRangeComponent,
+    FilterPipe,
   ],
   imports: [
     CommonModule,
