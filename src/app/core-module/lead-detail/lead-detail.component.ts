@@ -31,7 +31,10 @@ export class LeadDetailComponent implements OnInit {
     constructor(private route: ActivatedRoute,
         private router: Router,
         private service: ApiService,
-        private dataShare: DataShareService) {
+        private dataShare: DataShareService,
+        private datePipe: FormatDatePipe,
+        private numberPipe: FormatNumberPipe,
+        private truncatePipe: TruncatePipe) {
         this.dataShare.toggleEditPencilTopHeaderState(true);
 
         this.dataShare.getToggleAddState().subscribe(result => {
@@ -72,15 +75,13 @@ export class LeadDetailComponent implements OnInit {
         if ("pipe" in dict) {
             if (dict["pipe"] == "formatDate") {
                 let pipe = new FormatDatePipe();
-                value = pipe.transform(dict["value"]);
+                value = this.datePipe.transform(dict["value"]);
             }
             if (dict["pipe"] == "formatNumber") {
-                let pipe = new FormatNumberPipe();
-                value = pipe.transform(dict["value"], "{{ global_preferences.formats__currency_locale }}", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR" });
+                value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency'});
             }
             if (dict["pipe"] == "truncate") {
-                let pipe = new TruncatePipe();
-                value = pipe.transform(dict["value"], 30, '...');
+                value = this.truncatePipe.transform(dict["value"], 30, '...');
             }
         }
         else {

@@ -53,6 +53,9 @@ import { SingleDatePickerComponent } from './custom-forms/single-date-picker/sin
     CommonDatatableComponent,
     InputFieldsComponent,
     FormatNumberPipe
+  ],
+  providers: [
+    FormatNumberPipe
   ]
 })
 export class SharedModuleModule { }

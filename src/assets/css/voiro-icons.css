@@ -52,3 +52,9 @@
 .delete-icon:hover{
   filter: none;
 }
+.icon-delete:before {
+    content: "\e119";
+}
+.icon-cross:before {
+  content: "\e117";
+}

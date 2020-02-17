@@ -20,7 +20,10 @@ export class LeadMetadataComponent implements OnChanges{
     expandMetaData = false;
     end = 11;
     count: number;
-    constructor(private service: ApiService) {
+    constructor(private service: ApiService,
+                private datePipe: FormatDatePipe,
+                private numberPipe: FormatNumberPipe,
+                private truncatePipe: TruncatePipe) {
     }
     ngOnChanges(changes: SimpleChanges) {
       if(this.data_dict){
@@ -63,17 +66,15 @@ export class LeadMetadataComponent implements OnChanges{
     getValue(dict) {
       let value = ''
       if ("pipe" in dict){
-        if (dict["pipe"] == "formatDate"){
-          let pipe = new FormatDatePipe();
-          value = pipe.transform(dict["value"]);
+        if (dict["pipe"] == "formatDate") {
+            let pipe = new FormatDatePipe();
+            value = this.datePipe.transform(dict["value"]);
         }
-        if (dict["pipe"] == "formatNumber" && Number(dict["value"])){
-          let pipe = new FormatNumberPipe();
-          value = pipe.transform(dict["value"], "{{ global_preferences.formats__currency_locale }}", {'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"});
+        if (dict["pipe"] == "formatNumber") {
+            value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency'});
         }
-        if (dict["pipe"] == "truncate"){
-          let pipe = new TruncatePipe();
-          value = pipe.transform(dict["value"], 20, '...');
+        if (dict["pipe"] == "truncate") {
+            value = this.truncatePipe.transform(dict["value"], 30, '...');
         }
       }
       else{

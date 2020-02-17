@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { PrefrencesService } from '../../_services/preferences.service';
 
 @Pipe({
   name: 'formatNumber'
@@ -40,10 +41,29 @@ export class FormatNumberPipe implements PipeTransform {
           },
       }
   }
+  currency="";
+  locale="";
+
+  constructor(private preferences: PrefrencesService) {
+      this.preferences.getPreferences().subscribe(result => {
+        if(result['results'][1] && result['results'][2]){
+          this.currency = result['results'][1]['value'];
+          this.locale = result['results'][2]['value'];
+        }
+      });
+  }
+
+  
   transform(number: number, locale: string, options: any): any {
     var suffix = '';
     var suffixForm = ('suffixForm' in options)?options['suffixForm']:'short';
     var suffixSelected = false;
+    if(!locale){
+      locale = this.locale;
+    }
+    if('style' in options && options['style'] == 'currency' && !('currency' in options)){
+      options['currency'] = this.currency;
+    }
     if ('suffix' in options && options['suffix']) {
         var absNumber = Math.abs(number)
         if (!(locale in this.locales)) {

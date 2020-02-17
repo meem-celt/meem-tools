@@ -61,15 +61,15 @@ export class LeadEditComponent implements OnChanges {
             }
           }
         }
-        console.log(result['fields']);
         this.requiredFields = this.fieldCS.toFormFieldObjects(result['fields']);
         this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
-        console.log(this.form);
       });
 
     });
   }
   closeNav() {
     this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
+  }
+  onSubmit() {
   }
 }

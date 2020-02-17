@@ -11,7 +11,7 @@ export class FormatDatePipe implements PipeTransform {
     ];
     let start_date: any = '';
     let end_date: any = '';
-    let dates = date.split(", ");
+    let dates = date.split(" | ");
     if(dates.length == 2){
       if(dates[0].trim()){
         start_date = new Date(dates[0]);
