@@ -7,7 +7,6 @@ export class AppConfig {
     public readonly todaySection = environment.host + 'core/today-section-data/';
     public readonly summaryInfo = environment.host + 'core/lead-summary-table/';
     public readonly dataTableConfig = environment.host + 'cosmetix/datatableConfigurations/';
-    public readonly datatableColumn = environment.host + 'cosmetix/datatableColumnConfigurations/';
     public readonly notchData = environment.host + 'core/top-bar-data/';
     public readonly leadMetadata = environment.host + 'core/lead/';
     public readonly goalDeliveryData = environment.host + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';

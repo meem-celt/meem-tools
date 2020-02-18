@@ -68,7 +68,7 @@ export class ApiService {
     }
 
     getDatatableColumnSelection(id) {
-      return this.http.get(this.config.datatableColumn + id.toString() + '/columnSelection/', {headers: this.headers});
+      return this.http.get(this.config.dataTableConfig + id.toString() + '/columnSelection/', {headers: this.headers});
     }
 
     getFormConfig(formName) {
