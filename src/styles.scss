@@ -2173,3 +2173,24 @@ label {
 	white-space: nowrap;
 	overflow: hidden;
 }
+.material-text-field {
+    background: none;
+    color: $md-checkbox-border-color;
+    display: block;
+    width: 90%;
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid $md-checkbox-border-color;
+    &:focus {
+        outline: none;
+    }
+    &:focus ~ label,
+    &:valid ~ label {
+        top: -14px;
+        font-size: 12px;
+        color: $info_color;
+    }
+    &:focus ~ .bar:before {
+        width: 100%;
+    }
+}

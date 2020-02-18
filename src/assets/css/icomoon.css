@@ -335,6 +335,11 @@
   content: "\e91c";
   color: #676976;
 }
+.icon-search-16:before {
+  content: "\e91c";
+  color: #676976;
+  font-size: 16px;
+}
 .icon-settings:before {
   content: "\e91d";
   color: #676976;

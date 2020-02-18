@@ -24,6 +24,8 @@ import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/li
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
+import { FilterPipe } from '../_pipes/filter/filter.pipe';
+
 
 @NgModule({
   declarations: [
@@ -43,7 +45,8 @@ import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
     LineItemDetailComponent,
     LineItemTargetingComponent,
     LineItemTargetingSummaryComponent,
-    LeadEditComponent
+    LeadEditComponent,
+    FilterPipe
   ],
   imports: [
     CommonModule,

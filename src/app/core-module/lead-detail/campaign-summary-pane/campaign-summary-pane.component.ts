@@ -10,6 +10,8 @@ import { ApiService } from '../../../_services/api.service'
 export class CampaignSummaryPaneComponent implements OnInit {
   data: JSON;
   count=0;
+  searchText: string="";
+  searchInput = false;
   constructor(private service: ApiService) { }
 
   ngOnInit() {
@@ -62,5 +64,7 @@ export class CampaignSummaryPaneComponent implements OnInit {
       return "#636681";
     }
   }
-
+  searchShowHide(event) {
+    this.searchInput = !this.searchInput;
+  }
 }
