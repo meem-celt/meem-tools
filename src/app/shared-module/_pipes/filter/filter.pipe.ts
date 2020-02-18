@@ -10,7 +10,14 @@ export class FilterPipe implements PipeTransform {
         if(!searchText) return items;
         searchText = searchText.toLowerCase();
         return items.filter( it => {
-          return it['name'].toLowerCase().includes(searchText);
+          var exists = Object.keys(it).some(function(k) {
+            if (it[k]) {
+              return it[k].toString().toLowerCase().includes(searchText);
+            } else {
+              return false;
+            }
+          });
+          return exists;
         });
   }
 
