@@ -2165,3 +2165,11 @@ label {
     border-radius: 4px;
     background-color: #6c7499;
 }
+
+
+.tr-title{
+  width: 100px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+}
