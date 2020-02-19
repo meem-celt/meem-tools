@@ -13,6 +13,7 @@ import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 export class LeadMetadataComponent implements OnChanges{
   @Input() id: number;
   @Input() data_dict: {};
+  @Input() leadUpdated=false;
   @Output() public expandEvent = new EventEmitter<Boolean>();
   @Output() public elementCount = new EventEmitter<number>();
     data_list: any[];

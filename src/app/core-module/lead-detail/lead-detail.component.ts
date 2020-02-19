@@ -52,8 +52,7 @@ export class LeadDetailComponent implements OnInit {
     ngOnInit() {
         this.routeSub = this.route.params.subscribe(params => {
             this.id = params['id'];
-            this.getData();
-            this.getMetaData();
+            this.getLeadData();
         });
     }
     getMetaData(){
@@ -65,7 +64,12 @@ export class LeadDetailComponent implements OnInit {
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
             this.data = result;
-            this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
+            if(!result.leadOptions.value){
+              this.data.leadOptions.value = "";
+            }
+            else{
+              this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
+            }
             this.leadOptionsCount = result.leadOptions.value.length;
         });
     }
@@ -89,7 +93,10 @@ export class LeadDetailComponent implements OnInit {
         }
         return value;
     }
-
+    getLeadData(){
+      this.getData();
+      this.getMetaData();
+    }
     onExpandMetadata(event) {
         this.expandMetaData = event;
 
