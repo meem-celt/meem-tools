@@ -6,6 +6,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 // Services and helper
 import { ApiService } from './_services/api.service';
+import { PrefrencesService } from './_services/preferences.service';
+import { HttpClientService } from './_services/http-client.service';
+import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
@@ -56,11 +59,16 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
   ],
   providers: [
     ApiService,
+    PrefrencesService,
+    HttpClientService,
+    CacheService,
     DataShareService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     FieldControlService,
+    FormatDatePipe,
+    TruncatePipe
   ],
   bootstrap: [
     AppComponent

@@ -15,13 +15,13 @@
         ></x-chartist>
         <div class="progress_chart_labels">
           <div class="info_label ">
-            <label for="" id="delivered_revenue" class="info">D: {{ resultData.delivered_revenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</label>
+            <label for="" id="delivered_revenue" class="info">D: {{ resultData.delivered_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
           </div>
           <div class="booked_label">
-            <label for="" id="booked_revenue" class="booked">B: {{ resultData.booked_revenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</label>
+            <label for="" id="booked_revenue" class="booked">B: {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
           </div>
           <div class="target_label ">
-            <label for="" id="target" class="target">T: {{ resultData.target  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</label>
+            <label for="" id="target" class="target">T: {{ resultData.target  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
           </div>
         </div>
       </div>
@@ -48,7 +48,7 @@
         <span class="fill_rate">Fill Rate</span>
       </div>
       <div class="revenue">
-        <span id="revenue" class="revennue_amount">{{ resultData.booked_revenue  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}</span>
+        <span id="revenue" class="revennue_amount">{{ resultData.booked_revenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</span>
         <span class="revennue_title">Revenue</span>
       </div>
 

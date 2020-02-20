@@ -31,7 +31,7 @@
     <div class="row d-flex justify-content-between p-2 header  float-right"
       [style.width]='!expandDeliveryStatus ? "100%": "50%"'>
       <p class="p-delivered col-2">
-        D: {{ deliveredRevenue | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
+        D: {{ deliveredRevenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
       </p>
       <div class="progress-bar mt-1">
         <div class="progress col-12" [style.width] = "getPercentage(deliveredRevenue, bookedRevenue)">
@@ -39,7 +39,7 @@
         </div>
       </div>
       <p class="p-booked col-2">
-        B: {{ bookedRevenue  | formatNumber: "global_preferences.formats__currency_locale":{'suffix':true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR"} }}
+        B: {{ bookedRevenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
       </p>
     </div>
   </div>

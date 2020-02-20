@@ -53,11 +53,16 @@
   filter: none;
 }
 
-
 .close-circle-icon{
   content: url("/assets/images/icons/Close - Circle/Close - Circle@3x.svg");
   filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
 }
 .close-circle-icon:hover{
   filter: none;
+}
+.icon-delete:before {
+    content: "\e119";
+}
+.icon-cross:before {
+  content: "\e117";
 }

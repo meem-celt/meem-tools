@@ -56,6 +56,9 @@ import { FormArrayComponent } from './custom-forms/form-array/form-array.compone
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent
+  ],
+  providers: [
+    FormatNumberPipe
   ]
 })
 export class SharedModuleModule { }

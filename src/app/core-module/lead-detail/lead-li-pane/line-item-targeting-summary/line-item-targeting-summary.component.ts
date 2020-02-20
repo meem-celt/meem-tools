@@ -1,4 +1,4 @@
-import { Component, OnInit, Input} from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -50,7 +50,7 @@ export class LineItemTargetingSummaryComponent implements OnInit {
     frequencyTableHTML += `<table class="table table-borderless">`;
     frequencyTableHTML += `<tbody>`;
     frequencyTableHTML += `<tr>`;
-    frequencyTableHTML += `<td class="sbh-12">CAP</td>`;
+    frequencyTableHTML += `<td class="sbh-12 tr-title">CAP</td>`;
     frequencyTableHTML += `<td class="text-12">${frequencySelected.join(", ")}</td>`;
     frequencyTableHTML += `</tr>`;
     frequencyTableHTML += `</tbody>`;
@@ -121,20 +121,20 @@ export class LineItemTargetingSummaryComponent implements OnInit {
       geoTableHTML += `<tbody>`;
       if (cityStr) {
         geoTableHTML += `<tr>`
-        geoTableHTML += `<td class="sbh-12">CITY</td>`;
+        geoTableHTML += `<td class="sbh-12 tr-title">CITY</td>`;
         geoTableHTML += `<td>${cityStr}</td>`;
         geoTableHTML += `</tr>`
 
       }
       if (state) {
         geoTableHTML += `<tr>`
-        geoTableHTML += `<td class="sbh-12">STATE</td>`;
+        geoTableHTML += `<td class="sbh-12 tr-title">STATE</td>`;
         geoTableHTML += `<td>${state}</td>`;
         geoTableHTML += `</tr>`
       }
       if (others) {
         geoTableHTML += `<tr>`
-        geoTableHTML += `<td class="sbh-12">OTHERS</td>`;
+        geoTableHTML += `<td class="sbh-12 tr-title">OTHERS</td>`;
         geoTableHTML += `<td>${others}</td>`;
         geoTableHTML += `</tr>`
       }
@@ -158,7 +158,7 @@ export class LineItemTargetingSummaryComponent implements OnInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12">INCLUDED</td>`;
+          tableContructBody += `<td class="sbh-12 tr-title">INCLUDED</td>`;
           tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
           tableContructBody += `</tr>`;
         }
@@ -170,7 +170,7 @@ export class LineItemTargetingSummaryComponent implements OnInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12">EXCLUDED</td>`;
+          tableContructBody += `<td class="sbh-12 tr-title">EXCLUDED</td>`;
           tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
           tableContructBody += `</tr>`;
         }
@@ -185,7 +185,7 @@ export class LineItemTargetingSummaryComponent implements OnInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12">${presetDetails.displayName}</td>`;
+          tableContructBody += `<td class="sbh-12 tr-title">${presetDetails.displayName}</td>`;
           tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
           tableContructBody += `</tr>`;
         }

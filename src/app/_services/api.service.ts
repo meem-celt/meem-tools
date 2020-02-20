@@ -28,6 +28,9 @@ export class ApiService {
     postLogin(data): Observable<LoginModel> {
       return this.http.post<LoginModel>(this.config.login, data, {headers: this.headers});
     }
+    patchLead(id, data): Observable<any> {
+      return this.http.patch<any>(this.config.leadMetadata + id + '/', data, {headers: this.headers});
+    }
 
     getTodaySection(): Observable<TodaySummary> {
       return this.http.get<TodaySummary>(this.config.todaySection, {headers: this.headers});

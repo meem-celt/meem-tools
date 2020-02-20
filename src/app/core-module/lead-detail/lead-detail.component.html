@@ -1,7 +1,7 @@
 <div class="container col-12">
   <div class="top-half" *ngIf="!expandTableView">
     <div class="caption row" *ngIf="data">
-      <div class="col-6">
+      <div class="col-6" >
         <div class="d-flex flex-row">
           <div class="pl-3 lead-icon"><img src="/assets/images/icons/leads.png"></div>
           <div class="p-1 caption" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
@@ -20,7 +20,7 @@
             <div class="p-2 ml-2 lead-options m-1 align-items-center"
               *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
           </div>
-          <div class="dropdown" *ngIf="data.leadOptions.value">
+          <div class="dropdown" *ngIf="data.leadOptions.value&&leadOptionsCount - end > 0">
             <div class="btn btn-link view-more " (click)="expandView()" #leadOptions>
               + {{leadOptionsCount - end }} More
             </div>
@@ -45,7 +45,7 @@
       </div>
     </div>
     <div class="row">
-      <metadata [data_dict]="data_dict" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+      <metadata [data_dict]="data_dict"  *ngIf="!expandDeliveryStatus" [leadUpdated]="leadUpdated" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
         <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
@@ -64,6 +64,6 @@
     <app-lead-li-pane appPaneClose></app-lead-li-pane>
   </div>
   <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">
-    <app-lead-edit [id]="id"></app-lead-edit>
+    <app-lead-edit [id]="id" (leadUpdated)="getLeadData()"></app-lead-edit>
   </div>
 </div>
