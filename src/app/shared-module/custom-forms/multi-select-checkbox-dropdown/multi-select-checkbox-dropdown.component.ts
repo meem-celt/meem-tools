@@ -23,6 +23,12 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     this.search('');
     this.fields["queryOperator"] = "__in"
 
+    const val = this.form.controls[this.fields.key].value;
+    if (val) {
+      val.split(',').forEach(element => {
+        this.selectedItems[element] = true;
+      });
+    }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
         for (var key in this.selectedItems) {

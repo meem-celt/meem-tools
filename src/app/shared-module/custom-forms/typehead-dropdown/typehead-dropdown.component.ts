@@ -45,6 +45,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   search(search) {
     this.service.getTypeHeadSearch(this.fields.url + 'search=' + search).subscribe((result) => {
       this.options = result.results;
+      const val = this.form.controls[this.fields.key].value;
+      if(val) {
+        this.valueDropDown = {
+          'id': val,
+          'name': this.options.filter((obj) => obj.id === val)[0].name
+        }
+      }
     });
   }
 
