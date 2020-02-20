@@ -1,9 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'filter'
+  name: 'nonAjaxSearch'
 })
-export class FilterPipe implements PipeTransform {
+export class NonAjaxSearchPipe implements PipeTransform {
 
   transform(items: any[], searchText: string): any {
     if(!items) return [];

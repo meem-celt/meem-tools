@@ -38,20 +38,25 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     });
   }
 
-  search(search) {
+  search(search, onScroll = false) {
     this.searchTerm = search;
     this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
-      this.options.push.apply(this.options, [...result.results]);
+      if (onScroll) {
+        this.options.push.apply(this.options, [...result.results]);
+      } else {
+        this.options = [...result.results];
+      }
     });
   }
 
   getData() {
-    if (this.searchTerm === undefined) {
+    if (this.searchTerm === undefined || this.searchTerm === '') {
       this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
         this.options.push.apply(this.options, [...result.results]);
       });
     } else {
-      this.search(this.searchTerm);
+      this.offset = 0;
+      this.search(this.searchTerm, true);
     }
   }
 

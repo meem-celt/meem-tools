@@ -10,7 +10,7 @@
     </div>
   </div>
   <div class="overflow-auto dropdown-options scrollable-menu" #scrollMe (scroll)="onScroll($event)">
-    <div class="custom-control custom-checkbox mr-sm-2" *ngFor="let option of options | filter : searchTerm; let i = index;" >
+    <div class="custom-control custom-checkbox mr-sm-2" *ngFor="let option of options; let i = index;" >
       <input type="checkbox" class="custom-control-input" id="item{{option.id}}" (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
       <label class="custom-control-label" for="item{{option.id}}">{{ option.name }}</label>
     </div>
