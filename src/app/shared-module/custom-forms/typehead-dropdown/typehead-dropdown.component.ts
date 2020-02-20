@@ -25,13 +25,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
-    if (!this.dropDown.nativeElement.contains(event.target)) {
+    if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     }
   }
 
   getValue() {
-    if (this.form.controls[this.fields.key].value) {
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       if (!this.valueDropDown) {
         this.valueDropDown = this.form.controls[this.fields.key].value;
       }

@@ -1,7 +1,33 @@
-<div class="col-4">
-    <tabset *ngFor="let presetType of activePresetType" [vertical]="true" type="pills">
-        <tab heading="{{presetType.name}}">Vertical content 1</tab>
-    </tabset>
-</div>
-<div class="col-3">
+<div class="white-background row">
+    <div class="col-3 tabs">
+        <h3 class=""> Targeting Tab</h3>
+        <hr>
+        <tabset [vertical]="true" type="pills">
+            <tab *ngFor="let presetType of activePresetType" (selectTab)="onTabSelect(presetType.form__name)"
+                [customClass]="verticalTabs">
+                <ng-template tabHeading>
+                    <b class="boldtest">{{presetType.name}}</b>
+                </ng-template>
+            </tab>
+        </tabset>
+    </div>
+    <div class="col-9">
+        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
+            <br>
+            <div class="" *ngIf="isFormArray">
+                <div *ngIf="formFields">
+                    <app-form-array   [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"></app-form-array>
+                </div>
+            </div>
+            <div class="" *ngIf="!isFormArray">
+                <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"></app-input-fields>
+            </div>
+            <footer class="footer">
+                <div class="d-flex justify-content-end">
+                    <button type="button" (click)="onSubmit()" [disabled]="!form.valid"
+                        class="btn btn-primary btn-lg">Update</button>
+                </div>
+            </footer>
+        </form>
+    </div>
 </div>

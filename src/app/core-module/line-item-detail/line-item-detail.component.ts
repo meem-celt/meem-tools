@@ -24,97 +24,99 @@ export class LineItemDetailComponent implements OnInit {
   expandDeliveryStatus = false;
   addButtonToggle: boolean;
   editButtonToggle: boolean;
-  expandTableView=false;
+  expandTableView = false;
   data_dict: {};
   header = "Line Item Targeting Summary";
+  formData: any;
 
   constructor(private route: ActivatedRoute,
-      private router: Router,
-      private service: ApiService,
-      private dataShare: DataShareService) {
-        this.dataShare.toggleEditPencilTopHeaderState(true);
+    private router: Router,
+    private service: ApiService,
+    private dataShare: DataShareService) {
+    this.dataShare.toggleEditPencilTopHeaderState(true);
 
-        this.dataShare.getToggleAddState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.addButtonToggle = result['isOpened'];
-            }
-        });
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-            }
-        });
+    this.dataShare.getToggleAddState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.addButtonToggle = result['isOpened'];
       }
+    });
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.editButtonToggle = result['isOpened'];
+      }
+    });
+  }
 
   ngOnInit() {
     this.routeSub = this.route.params.subscribe(params => {
-        this.id = params['id'];
-        this.getData();
-        this.getMetaData();
+      this.id = params['id'];
+      this.getData();
+      this.getMetaData();
     });
   }
+
   getData() {
-      this.service.getLineItemCaptionData(this.id).subscribe(result => {
-          this.data = result;
-          this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
-      });
+    this.service.getLineItemCaptionData(this.id).subscribe(result => {
+      this.data = result;
+      this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
+    });
   }
-  getMetaData(){
+  getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
       this.count = Object.keys(this.data_dict).length;
     });
   }
   getValue(dict) {
-      let value = ''
-      if ("pipe" in dict) {
-          if (dict["pipe"] == "formatDate") {
-              let pipe = new FormatDatePipe();
-              value = pipe.transform(dict["value"]);
-          }
-          if (dict["pipe"] == "formatNumber") {
-              let pipe = new FormatNumberPipe();
-              value = pipe.transform(dict["value"], "{{ global_preferences.formats__currency_locale }}", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR" });
-          }
-          if (dict["pipe"] == "truncate") {
-              let pipe = new TruncatePipe();
-              value = pipe.transform(dict["value"], 30, '...');
-          }
+    let value = ''
+    if ("pipe" in dict) {
+      if (dict["pipe"] == "formatDate") {
+        let pipe = new FormatDatePipe();
+        value = pipe.transform(dict["value"]);
       }
-      else {
-          value = dict["value"];
+      if (dict["pipe"] == "formatNumber") {
+        let pipe = new FormatNumberPipe();
+        value = pipe.transform(dict["value"], "{{ global_preferences.formats__currency_locale }}", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency', 'currency': "INR" });
       }
-      return value;
+      if (dict["pipe"] == "truncate") {
+        let pipe = new TruncatePipe();
+        value = pipe.transform(dict["value"], 30, '...');
+      }
+    }
+    else {
+      value = dict["value"];
+    }
+    return value;
   }
 
   onExpandMetadata(event) {
-      this.expandMetaData = event;
+    this.expandMetaData = event;
 
   }
   onExpandDeliveryStatus(event) {
-      this.expandDeliveryStatus = event;
+    this.expandDeliveryStatus = event;
   }
-  setElementCount(count){
+  setElementCount(count) {
     this.count = count;
   }
-  calculateMetadataTableWidth(){
+  calculateMetadataTableWidth() {
     let width = '';
-    if(this.count >= 12 && this.count <= 14){
+    if (this.count >= 12 && this.count <= 14) {
       width = 'col-7';
     }
-    else if(this.count >= 15 && this.count <= 17){
+    else if (this.count >= 15 && this.count <= 17) {
       width = 'col-9';
     }
-    else if(this.count >= 18 && this.count <= 20){
+    else if (this.count >= 18 && this.count <= 20) {
       width = 'col-10';
     }
-    else if(this.count >= 21 && this.count <= 23){
+    else if (this.count >= 21 && this.count <= 23) {
       width = 'col-12';
     }
 
     return width;
   }
-  toggleView(event){
+  toggleView(event) {
     this.expandTableView = event;
   }
   expandView() {

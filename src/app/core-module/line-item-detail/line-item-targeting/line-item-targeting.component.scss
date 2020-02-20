@@ -1,0 +1,29 @@
+::ng-deep ul.nav.flex-column {
+        background-color: white !important;
+        color: black;
+        .nav-item{
+            background-color: white;
+            color: 1px solid black ;
+            .active{
+                background-color: #f2f3f9;
+                color: black;
+                border: black;
+                b{
+                    color: black;
+                }
+            }
+        }
+        .nav-link{
+            background-color: white;
+            color: black;
+        }
+}
+
+.tabs {
+    border-right: 1px solid black;
+  }
+
+.white-background{
+    background-color: white;
+    max-height: 50em;
+}
