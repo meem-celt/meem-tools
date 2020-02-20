@@ -73,13 +73,10 @@ export class FieldControlService {
 
   toController(fields: BaseInputField<any>[]) {
     let controller = this.toFormGroup([]);
-    console.log(typeof fields);
-    console.log(fields);
     for (let index = 0; index < fields.length; index++) {
       const field = fields[index];
       let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
       // formGroup.addControl(field.key, control);
-      console.log(control);
       controller.addControl(field.key, control);
     }
     return controller;

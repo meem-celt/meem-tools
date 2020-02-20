@@ -40,7 +40,6 @@ export class FormArrayComponent implements AfterViewInit {
   }
 
   deleteItem(index){
-    console.log(index)
     this.array = this.form.get(this.formArrayName) as FormArray;
     this.array.removeAt(index)
   }
