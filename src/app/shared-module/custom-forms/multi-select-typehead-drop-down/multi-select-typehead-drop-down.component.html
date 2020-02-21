@@ -1,0 +1,21 @@
+<div [formGroup]="form" class="dropdown form-group" #dropDown>
+    <label [attr.for]="fields.key">{{ fields.label }}</label>
+    <input type="hidden" [id]="fields.key" [formControlName]="fields.key">
+        <div id="textarea" (click)="show = !show">
+            <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1" *ngFor="let val of valueDropDown">
+                <span class="text">{{ val.name }}</span>
+                <a (click)="$event.preventDefault();delete(val.id)" class="text">x</a>
+            </span>
+        </div>
+    <div class="col-12 dropdown-content" *ngIf="show">
+        <div class="input-group add-on">
+            <input class="form-control" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)"/>
+            <div class="input-group-btn">
+                <button class="btn btn-default">
+                    <i class="icon icon-search"></i>
+                </button>
+            </div>
+        </div>
+        <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+    </div>
+</div>

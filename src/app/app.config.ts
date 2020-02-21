@@ -15,5 +15,6 @@ export class AppConfig {
     public readonly dataTableFiltersData = environment.host + 'cosmetix/dataTableFilter/';
     public readonly lineItem = environment.host + 'core/lineItem/';
     public readonly salesxLineItemUrl = environment.host + 'salesx/lineItem/';
+    public readonly formGroupConfiguration =  environment.host + 'cosmetix/formGroupConfiguration/';
 
 }

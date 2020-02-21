@@ -104,4 +104,12 @@ export class ApiService {
 
     }
 
+    getFormGroupConfiguration(name): Observable<any>{
+      return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name, {headers: this.headers});
+    }
+
+    toQueryParams(params) {
+      return new URLSearchParams(params).toString();
+    }
+
 }

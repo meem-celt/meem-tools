@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -12,7 +12,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
   templateUrl: './line-item-detail.component.html',
   styleUrls: ['./line-item-detail.component.scss']
 })
-export class LineItemDetailComponent implements OnInit {
+export class LineItemDetailComponent implements AfterViewInit {
   private routeSub: Subscription;
   id: number;
   data: any;
@@ -24,45 +24,59 @@ export class LineItemDetailComponent implements OnInit {
   expandDeliveryStatus = false;
   addButtonToggle: boolean;
   editButtonToggle: boolean;
-  expandTableView=false;
+  expandTableView = false;
   data_dict: {};
   header = "Line Item Targeting Summary";
+  formData: any;
+  lineItemDetails: any;
 
   constructor(private route: ActivatedRoute,
-      private router: Router,
-      private service: ApiService,
-      private dataShare: DataShareService,
-      private datePipe: FormatDatePipe,
-      private numberPipe: FormatNumberPipe,
-      private truncatePipe: TruncatePipe) {
-        this.dataShare.toggleEditPencilTopHeaderState(true);
+    private router: Router,
+    private service: ApiService,
+    private dataShare: DataShareService,
+    private datePipe: FormatDatePipe,
+    private numberPipe: FormatNumberPipe,
+    private truncatePipe: TruncatePipe) {
+    this.dataShare.toggleEditPencilTopHeaderState(true);
 
-        this.dataShare.getToggleAddState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.addButtonToggle = result['isOpened'];
-            }
-        });
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-            }
-        });
+    this.dataShare.getToggleAddState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.addButtonToggle = result['isOpened'];
       }
-
-  ngOnInit() {
+    });
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.editButtonToggle = result['isOpened'];
+      }
+    });
     this.routeSub = this.route.params.subscribe(params => {
-        this.id = params['id'];
-        this.getData();
-        this.getMetaData();
+    this.id = params['id'];
+    this.getData();
+    this.getMetaData();
+    this.getLineItemDetails();
     });
   }
-  getData() {
-      this.service.getLineItemCaptionData(this.id).subscribe(result => {
-          this.data = result;
-          this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
-      });
+
+  ngViewAfterInit() {
+
   }
-  getMetaData(){
+
+  getLineItemDetails(){
+    this.service.getLineItemDetails(this.id).subscribe(results => {
+      if(results && results.lineItemDetails){
+        this.lineItemDetails = results.lineItemDetails
+      }
+    })
+
+  }
+
+  getData() {
+    this.service.getLineItemCaptionData(this.id).subscribe(result => {
+      this.data = result;
+      this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
+    });
+  }
+  getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
       this.count = Object.keys(this.data_dict).length;
@@ -86,37 +100,36 @@ export class LineItemDetailComponent implements OnInit {
           value = dict["value"]
           break;
       }
-      return value;
   }
 
   onExpandMetadata(event) {
-      this.expandMetaData = event;
+    this.expandMetaData = event;
 
   }
   onExpandDeliveryStatus(event) {
-      this.expandDeliveryStatus = event;
+    this.expandDeliveryStatus = event;
   }
-  setElementCount(count){
+  setElementCount(count) {
     this.count = count;
   }
-  calculateMetadataTableWidth(){
+  calculateMetadataTableWidth() {
     let width = '';
-    if(this.count >= 12 && this.count <= 14){
+    if (this.count >= 12 && this.count <= 14) {
       width = 'col-7';
     }
-    else if(this.count >= 15 && this.count <= 17){
+    else if (this.count >= 15 && this.count <= 17) {
       width = 'col-9';
     }
-    else if(this.count >= 18 && this.count <= 20){
+    else if (this.count >= 18 && this.count <= 20) {
       width = 'col-10';
     }
-    else if(this.count >= 21 && this.count <= 23){
+    else if (this.count >= 21 && this.count <= 23) {
       width = 'col-12';
     }
 
     return width;
   }
-  toggleView(event){
+  toggleView(event) {
     this.expandTableView = event;
   }
   expandView() {
