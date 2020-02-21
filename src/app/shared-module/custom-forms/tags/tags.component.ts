@@ -21,7 +21,7 @@ export class TagsComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    if(this.form.controls[this.fields.key].value) {
+    if(this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       this.badges = this.form.controls[this.fields.key].value;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {

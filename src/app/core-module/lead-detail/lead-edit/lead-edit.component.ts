@@ -40,49 +40,13 @@ export class LeadEditComponent implements OnChanges {
   }
 
   getForm() {
+    let formFields = [];
     this.api.getFormConfig(3).subscribe((result) => {
       this.api.getLeadEditFormData(this.id).subscribe((leadFormData) => {
         if(result['fields']){
-          for(let i = 0; i < result['fields'].length; i++){
-            if(result['fields'][i]['key'] in leadFormData){
-              if(result['fields'][i]["controlType"] == "typeheadDropdown"){
-                if(leadFormData[result['fields'][i]['key']]['value'] && leadFormData[result['fields'][i]['key']]['id']){
-                  Object.assign(result['fields'][i],
-                                {'value': {
-                                    'name': leadFormData[result['fields'][i]['key']]['value'],
-                                    'id': leadFormData[result['fields'][i]['key']]['id']
-                                  }
-                                 }
-                  );
-                }
-                else{
-                  Object.assign(result['fields'][i],
-                                {'value': {}
-                                 }
-                  );
-                }
-
-              }
-              else if(result['fields'][i]["controlType"] == "tag"){
-                if(leadFormData[result['fields'][i]['key']]['value']){
-                  result['fields'][i]["value"] = JSON.parse(leadFormData[result['fields'][i]['key']]['value'].replace(/'/g, '"'));
-                }
-                else{
-                  result['fields'][i]["value"] = []
-                }
-              }
-              else{
-                if(leadFormData[result['fields'][i]['key']]['value']){
-                  Object.assign(result['fields'][i], {'value': leadFormData[result['fields'][i]['key']]['value']});
-                }
-                else{
-                  Object.assign(result['fields'][i], {'value': []});
-                }
-              }
-            }
-          }
+          formFields = this.fieldCS.populateFormData(result['fields'], leadFormData);
         }
-        this.requiredFields = this.fieldCS.toFormFieldObjects(result['fields']);
+        this.requiredFields = this.fieldCS.toFormFieldObjects(formFields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
       });
 

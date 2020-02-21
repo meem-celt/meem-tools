@@ -46,9 +46,11 @@ export class FormatNumberPipe implements PipeTransform {
 
   constructor(private preferences: PrefrencesService) {
       this.preferences.getPreferences().subscribe(result => {
-        if(result[1] && result[2]){
-          this.currency = result[1]['value'];
-          this.locale = result[2]['value'];
+        let currency_index = result['results'].findIndex(x => x.name ==="currency");
+        let locale_index = result['results'].findIndex(x => x.name ==="currency_locale");
+        if(result['results'][currency_index] && result['results'][locale_index]){
+          this.currency = result['results'][currency_index]['value'];
+          this.locale = result['results'][locale_index]['value'];
         }
       });
   }

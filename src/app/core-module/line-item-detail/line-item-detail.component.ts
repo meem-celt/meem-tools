@@ -83,24 +83,23 @@ export class LineItemDetailComponent implements AfterViewInit {
     });
   }
   getValue(dict) {
-    let value = ''
-    if ("pipe" in dict) {
-      if (dict["pipe"] == "formatDate") {
-        let pipe = new FormatDatePipe();
-        value = this.datePipe.transform(dict["value"]);
+      let value = ''
+      switch (dict["pipe"]) {
+        case('formatDate'):
+          let pipe = new FormatDatePipe();
+          value = this.datePipe.transform(dict["value"]);
+          break;
+        case('formatNumber'):
+          value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency'});
+          break;
+        case('truncate'):
+          value = this.truncatePipe.transform(dict["value"], 30, '...');
+          break;
+
+        default:
+          value = dict["value"]
+          break;
       }
-      if (dict["pipe"] == "formatNumber") {
-        value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency' });
-      }
-      if (dict["pipe"] == "truncate") {
-        let pipe = new TruncatePipe();
-        value = pipe.transform(dict["value"], 30, '...');
-      }
-    }
-    else {
-      value = dict["value"];
-    }
-    return value;
   }
 
   onExpandMetadata(event) {
