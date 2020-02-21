@@ -198,6 +198,10 @@
   content: "\e953";
   color: #2f325a;
 }
+.icon-table-delete-white:before {
+  content: "\e953";
+  color: #ffffff;
+}
 .icon-table-duplicate:before {
   content: "\e954";
   color: #2f325a;

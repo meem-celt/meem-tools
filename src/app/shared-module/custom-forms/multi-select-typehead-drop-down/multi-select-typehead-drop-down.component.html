@@ -4,7 +4,7 @@
         <div id="textarea" (click)="show = !show">
             <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1" *ngFor="let val of valueDropDown">
                 <span class="text">{{ val.name }}</span>
-                <a (click)="$event.preventDefault();delete(val.id)" class="text">x</a>
+                <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
             </span>
         </div>
     <div class="col-12 dropdown-content" *ngIf="show">

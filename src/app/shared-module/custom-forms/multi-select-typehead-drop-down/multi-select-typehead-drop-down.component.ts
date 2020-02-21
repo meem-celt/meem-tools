@@ -24,6 +24,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getData();
+    if (this.form.controls[this.fields.key].value) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+    }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result;
     });
@@ -67,18 +70,28 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.searchText = search;
   }
 
+  updateValue(val) {
+    this.form.controls[this.fields.key].setValue(val);
+    this.getData();
+  }
+
   setValue(value) {
     let val = [];
     if(this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
     val.push(value);
-    this.form.controls[this.fields.key].setValue(val);
-    this.getData();
+    this.updateValue(val);
   }
 
   delete(id) {
-
+    let val = [];
+    if(this.form.controls[this.fields.key].value) {
+      val = this.form.controls[this.fields.key].value;
+    }
+    const index = val.findIndex(v => v.id === id);
+    val.splice(index, 1);
+    this.updateValue(val);
   }
 
 }
