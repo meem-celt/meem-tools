@@ -12,7 +12,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
   templateUrl: './line-item-detail.component.html',
   styleUrls: ['./line-item-detail.component.scss']
 })
-export class LineItemDetailComponent implements AfterViewInit {
+export class LineItemDetailComponent  {
   private routeSub: Subscription;
   id: number;
   data: any;
@@ -57,12 +57,9 @@ export class LineItemDetailComponent implements AfterViewInit {
     });
   }
 
-  ngViewAfterInit() {
-
-  }
 
   getLineItemDetails(){
-    this.service.getLineItemDetails(this.id).subscribe(results => {
+    this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
       if(results && results.lineItemDetails){
         this.lineItemDetails = results.lineItemDetails
       }
@@ -76,6 +73,7 @@ export class LineItemDetailComponent implements AfterViewInit {
       this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
     });
   }
+
   getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
