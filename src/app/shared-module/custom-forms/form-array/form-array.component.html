@@ -1,19 +1,15 @@
 <form [formGroup]="form">
     <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName).controls; let i = index">
         <div [formGroupName]="i">
-            <div class="row">
-                <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="a"></app-input-fields>
-                <div class="mr-4">
-                    <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
-                        <span class="close-circle-icon icon-size-16 mr-2">
-
-                        </span>
-                        Delete
-                    </a>
-                </div>
+            <div class="row d-flex">
+                <app-input-fields class="col-4" *ngFor="let field of formFields" [fields]="field" [form]="a"></app-input-fields>
+                <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
+                    <span class="close-circle-icon icon-size-16 mr-2"></span>
+                </a>
             </div>
         </div>
     </div>
     <br>
-    <button type="button" (click)="addItem()" style="margin-right: 5px;">Add</button>
+    <button type="button" (click)="addItem()" class="btn btn-link"> + add more</button>
+
 </form>

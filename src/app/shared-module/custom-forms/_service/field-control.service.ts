@@ -8,6 +8,7 @@ import { TextboxField } from '../text-box/textbox-field';
 import { DatePickerRangeField } from '../date-range-picker/datepicker-range-field';
 import { TagField } from '../tags/tags.field';
 import { ProgressChipsField } from '../progress-chips/progess-chips.field';
+import { MultiSelectTypeheadDropdownField } from '../multi-select-typehead-drop-down/multi-select-typehead-dropdown-field';
 
 
 
@@ -71,6 +72,9 @@ export class FieldControlService {
       case ("progressChips"):
         control = new ProgressChipsField(field);
         break;
+      case ("multiSelectDropDown"):
+        control = new MultiSelectTypeheadDropdownField(field);
+        break;
       default:
         control = null;
         break
@@ -103,6 +107,9 @@ export class FieldControlService {
           break;
         case ("progressChips"):
           control = new ProgressChipsField(field);
+          break;
+        case ("multiSelectDropDown"):
+          control = new MultiSelectTypeheadDropdownField(field);
           break;
         default:
           control = null;

@@ -1,0 +1,84 @@
+import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
+import { element } from 'protractor';
+
+@Component({
+  selector: 'app-multi-select-typehead-drop-down',
+  templateUrl: './multi-select-typehead-drop-down.component.html',
+  styleUrls: ['./multi-select-typehead-drop-down.component.scss']
+})
+export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
+
+  @Input() fields: any;
+  @Input() form: FormGroup;
+  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
+  show = false;
+  options: any;
+  searchText: string = '';
+
+  valueDropDown = [];
+
+  constructor(private service: ApiService) {
+  }
+
+  ngAfterViewInit() {
+    this.getData();
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown = result;
+    });
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onGlobalClick(event): void {
+    if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+      this.show = false;
+    }
+  }
+
+  getValue() {
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      if (!this.valueDropDown) {
+        this.valueDropDown = this.form.controls[this.fields.key].value;
+      }
+      return this.valueDropDown['name'];
+    } else {
+      return this.fields.placeHolder;
+    }
+  }
+
+  getData() {
+    const ids = this.valueDropDown.map((element) => {
+      return element['id'];
+    })
+    const params = {};
+    if (this.searchText) {
+      params['search'] = this.searchText;
+    }
+    if (ids.length > 0) {
+      params['id__not'] = ids;
+    }
+    this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(params)).subscribe((result) => {
+      this.options = result.results;
+    });
+  }
+
+  search(search) {
+    this.searchText = search;
+  }
+
+  setValue(value) {
+    let val = [];
+    if(this.form.controls[this.fields.key].value) {
+      val = this.form.controls[this.fields.key].value;
+    }
+    val.push(value);
+    this.form.controls[this.fields.key].setValue(val);
+    this.getData();
+  }
+
+  delete(id) {
+
+  }
+
+}

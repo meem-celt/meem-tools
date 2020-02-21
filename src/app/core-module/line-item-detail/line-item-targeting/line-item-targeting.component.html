@@ -1,33 +1,39 @@
-<div class="white-background row">
-    <div class="col-3 tabs">
-        <h3 class=""> Targeting Tab</h3>
+<div class="white-background row rounded">
+    <div class="col-3 p-0 border-right">
+        <div class="p-3">Targeting Tab</div>
         <hr>
-        <tabset [vertical]="true" type="pills">
-            <tab *ngFor="let presetType of activePresetType" (selectTab)="onTabSelect(presetType.form__name)"
-                [customClass]="verticalTabs">
-                <ng-template tabHeading>
-                    <b class="boldtest">{{presetType.name}}</b>
-                </ng-template>
-            </tab>
-        </tabset>
+        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+            <div class="d-flex justify-content-between"> 
+                <span class="preset-name" [style.Color]="isTabActive(presetType.form__name) ? '#2f325a' : '#838baa'">{{presetType.name}}</span>
+                <span *ngIf="isTabActive(presetType.form__name)"><i class="icon icon-chevron-right" style="font-size: 16px;"></i></span>
+            </div>
+        </div>
     </div>
-    <div class="col-9">
+    <div class="col-9 p-0">
+        <div class="p-3">
+            <div class="title">
+                Edit Frequency Cap
+            </div>
+            <div class="description">
+                Frequency cap is the number of times a user sees ads in your Display or Video campaign over a given time period.
+            </div>
+        </div>
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
             <br>
-            <div class="" *ngIf="isFormArray">
-                <div *ngIf="formFields">
-                    <app-form-array   [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"></app-form-array>
+            <div class="p-3" style="overflow: auto; overflow-x: hidden; height: 30vh;">
+                <div class="" *ngIf="isFormArray">
+                    <div *ngIf="formFields">
+                        <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"></app-form-array>
+                    </div>
+                </div>
+                <div class="" *ngIf="!isFormArray">
+                    <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"></app-input-fields>
                 </div>
             </div>
-            <div class="" *ngIf="!isFormArray">
-                <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"></app-input-fields>
+            <div class="d-flex justify-content-end mt-1 p-3 border-top" >
+                <button type="reset" [disabled]="!form.valid" class="btn btn-link btn-lg pr-3">Cancel</button>
+                <button type="submit" [disabled]="!form.valid" class="btn btn-primary btn-lg">Update</button>
             </div>
-            <footer class="footer">
-                <div class="d-flex justify-content-end">
-                    <button type="button" (click)="onSubmit()" [disabled]="!form.valid"
-                        class="btn btn-primary btn-lg">Update</button>
-                </div>
-            </footer>
         </form>
     </div>
 </div>

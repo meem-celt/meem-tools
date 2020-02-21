@@ -1,29 +1,26 @@
-::ng-deep ul.nav.flex-column {
-        background-color: white !important;
-        color: black;
-        .nav-item{
-            background-color: white;
-            color: 1px solid black ;
-            .active{
-                background-color: #f2f3f9;
-                color: black;
-                border: black;
-                b{
-                    color: black;
-                }
-            }
-        }
-        .nav-link{
-            background-color: white;
-            color: black;
-        }
-}
-
 .tabs {
-    border-right: 1px solid black;
+    border-right: 1px solid #2f325a;
   }
 
 .white-background{
     background-color: white;
-    max-height: 50em;
+    min-height: 40vh;
+}
+
+ul {
+    list-style-type:none;
+}
+
+.active {
+    background-color: #f2f3f9;
+    color: #2f325a;
+}
+
+.preset-name {
+  font-size: 12px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
 }

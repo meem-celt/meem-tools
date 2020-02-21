@@ -24,6 +24,7 @@ import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
 import { SingleDatePickerComponent } from './custom-forms/single-date-picker/single-date-picker.component';
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
+import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 
 @NgModule({
   declarations: [
@@ -43,7 +44,8 @@ import { FormArrayComponent } from './custom-forms/form-array/form-array.compone
     FilterComponent,
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
-    FormArrayComponent
+    FormArrayComponent,
+    MultiSelectTypeheadDropDownComponent
   ],
   imports: [
     CommonModule,

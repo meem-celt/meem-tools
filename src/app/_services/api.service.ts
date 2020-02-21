@@ -108,4 +108,8 @@ export class ApiService {
       return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name, {headers: this.headers});
     }
 
+    toQueryParams(params) {
+      return new URLSearchParams(params).toString();
+    }
+
 }

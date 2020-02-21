@@ -15,20 +15,22 @@ export class LineItemTargetingComponent implements OnChanges {
   formFields: any[];
   isFormArray: boolean;
   formArrayName: string;
-  arrayGroup: [];
+  arrayGroup: FormGroup;
+  activeTabName: string;
+  formLoaded = false;
   @Input() lineItemDetails: any;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: FormBuilder
   ) {
-    this.arrayGroup = [];
   }
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.lineItemDetails && changes.lineItemDetails !== undefined && changes.lineItemDetails.firstChange) {
+    if (changes.lineItemDetails && changes.lineItemDetails !== undefined && changes.lineItemDetails.firstChange && !this.formLoaded) {
       this.getActivePreset();
       this.form = this.fieldCS.toFormGroup([]);
+      this.formLoaded = true;
     }
   }
 
@@ -74,6 +76,10 @@ export class LineItemTargetingComponent implements OnChanges {
     return addForm;
   }
 
+  isTabActive(formName) {
+    return formName.includes(this.activeTabName);
+  }
+
   getFrequencyCap(formArrayName: string) {
     let data: [];
     if (this.lineItemDetails) {
@@ -89,26 +95,26 @@ export class LineItemTargetingComponent implements OnChanges {
 
 
 
-  processFrequencyData(fields){
+  processFrequencyData(fields) {
 
-          let processedFields = [];
-          if (this.formArrayName == "frequencytable") {
-            let values = this.getFrequencyCap(this.formArrayName);
-            for (let i = 0; i < values.length; i++) {
-              const val = values[i];
-              const tempArr = [];
-              for (let j = 0; j < fields.length; j++) {
-                const field = fields[j];
-                if (field.key in val) {
-                  let a = Object.assign({}, field);
-                  a.value = val[field.key];
-                  tempArr.push(a);
-                }
-              }
-              processedFields.push(tempArr);
-            }
+    let processedFields = [];
+    if (this.formArrayName == "frequencytable") {
+      let values = this.getFrequencyCap(this.formArrayName);
+      for (let i = 0; i < values.length; i++) {
+        const val = values[i];
+        const tempArr = [];
+        for (let j = 0; j < fields.length; j++) {
+          const field = fields[j];
+          if (field.key in val) {
+            let a = Object.assign({}, field);
+            a.value = val[field.key];
+            tempArr.push(a);
           }
-          return processedFields;
+        }
+        processedFields.push(tempArr);
+      }
+    }
+    return processedFields;
 
   }
 
@@ -144,7 +150,8 @@ export class LineItemTargetingComponent implements OnChanges {
     if (form_name) {
       this.formFields = null;
       this.getFormConfiguration(form_name);
-      this.loadForm()
+      this.activeTabName = form_name;
+      this.loadForm();
     }
   }
 
