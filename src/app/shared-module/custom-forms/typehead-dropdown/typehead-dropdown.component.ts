@@ -15,6 +15,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   options: any;
 
   valueDropDown: {};
+  searchText: string = '';
 
   constructor(private service: ApiService) {
   }
@@ -42,10 +43,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
-  search(search) {
-    this.service.getTypeHeadSearch(this.fields.url + 'search=' + search).subscribe((result) => {
+  getData() {
+    let  params = {};
+    if(this.searchText) {
+      params['search'] = this.searchText;
+    }
+    this.service.getTypeHeadSearch(this.fields.url).subscribe((result) => {
       this.options = result.results;
       const val = this.form.controls[this.fields.key].value;
+      // console.log(this.options.filter((obj) => obj.id === val));
       if(val) {
         this.valueDropDown = {
           'id': val,
@@ -53,6 +59,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
       }
     });
+  }
+
+  search(search) {
+    this.searchText = search;
+    this.getData();
   }
 
   setValue(value) {
