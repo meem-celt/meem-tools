@@ -228,7 +228,6 @@ loadForm() {
         this.processIncludedDataForDropdown(config.fields, "geo")
         this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
-        console.log(this.form)
       }
     };
   }
