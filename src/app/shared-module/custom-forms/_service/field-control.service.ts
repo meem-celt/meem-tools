@@ -120,6 +120,7 @@ export class FieldControlService {
     });
     return fields;
   }
+
   populateFormData(formFields: any[], leadFormData: any = {}){
     for(let i = 0; i < formFields.length; i++){
       if(formFields[i]['key'] in leadFormData){
@@ -160,7 +161,7 @@ export class FieldControlService {
       }
     }
     return formFields;
-
+  }
 
   toArrayOfFormFieldObjects(fieldArray: any){
     let processedArray = [];
