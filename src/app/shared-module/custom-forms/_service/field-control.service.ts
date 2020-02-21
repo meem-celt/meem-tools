@@ -32,30 +32,6 @@ export class FieldControlService {
     return new FormGroup(group);
   }
 
-  addFormArrayFieldToExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[], formArrayKey: string) {
-    // console.log(fields);
-    // let group = this.toFormGroup(fields);
-    // console.log(group);
-    // let control = new FormArray([group]);
-    // formGroup.addControl(formArrayKey, control);
-    // return formGroup;
-    // console.log(fields);
-
-    let arrayControl = new FormArray([]);
-    console.log(formArrayKey);
-    formGroup.addControl(formArrayKey, arrayControl);
-    fields.forEach(field => {
-      let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
-      // formGroup.addControl(field.key, control);
-      // console.log(control);
-      // arrayControl.addControl([control]);
-      (<FormArray>formGroup.controls[formArrayKey]).push(new FormControl(field.key));
-    });
-    // // let control = this.toController(fields);
-    // // console.log(control);
-    // console.log(formGroup);
-    return formGroup;
-  }
 
   toExistingGroupSingle(formGroup: FormGroup, field: BaseInputField<any>) {
     let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
@@ -69,17 +45,6 @@ export class FieldControlService {
       formGroup.addControl(field.key, control);
     });
     return formGroup;
-  }
-
-  toController(fields: BaseInputField<any>[]) {
-    let controller = this.toFormGroup([]);
-    for (let index = 0; index < fields.length; index++) {
-      const field = fields[index];
-      let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
-      // formGroup.addControl(field.key, control);
-      controller.addControl(field.key, control);
-    }
-    return controller;
   }
 
   toFormFieldObjectsSingle(field: any) {
@@ -148,6 +113,17 @@ export class FieldControlService {
     });
     return fields;
   }
+
+
+  toArrayOfFormFieldObjects(fieldArray: any){
+    let processedArray = [];
+    for (let index = 0; index < fieldArray.length; index++) {
+      const fields = fieldArray[index];
+      processedArray.push(this.toFormFieldObjects(fields));
+    }
+    return processedArray;
+  }
+
 
   toArrayController(arrayName: string, form: FormGroup, fields: FormGroup) {
     form.addControl(arrayName, this.fb.array([fields]));

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -12,7 +12,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
   templateUrl: './line-item-detail.component.html',
   styleUrls: ['./line-item-detail.component.scss']
 })
-export class LineItemDetailComponent implements OnInit {
+export class LineItemDetailComponent implements AfterViewInit {
   private routeSub: Subscription;
   id: number;
   data: any;
@@ -28,6 +28,7 @@ export class LineItemDetailComponent implements OnInit {
   data_dict: {};
   header = "Line Item Targeting Summary";
   formData: any;
+  lineItemDetails: any;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -48,14 +49,25 @@ export class LineItemDetailComponent implements OnInit {
         this.editButtonToggle = result['isOpened'];
       }
     });
+    this.routeSub = this.route.params.subscribe(params => {
+    this.id = params['id'];
+    this.getData();
+    this.getMetaData();
+    this.getLineItemDetails();
+    });
   }
 
-  ngOnInit() {
-    this.routeSub = this.route.params.subscribe(params => {
-      this.id = params['id'];
-      this.getData();
-      this.getMetaData();
-    });
+  ngViewAfterInit() {
+
+  }
+
+  getLineItemDetails(){
+    this.service.getLineItemDetails(this.id).subscribe(results => {
+      if(results && results.lineItemDetails){
+        this.lineItemDetails = results.lineItemDetails
+      }
+    })
+
   }
 
   getData() {
