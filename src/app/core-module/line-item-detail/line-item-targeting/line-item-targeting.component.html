@@ -1,10 +1,10 @@
 <div class="white-background row rounded">
     <div class="col-3 p-0 border-right">
-        <div class="p-3">Targeting Tab</div>
+        <div class="p-3">Targeting categories</div>
         <hr>
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
             <div class="d-flex justify-content-between"> 
-                <span class="preset-name" [style.Color]="isTabActive(presetType.form__name) ? '#2f325a' : '#838baa'">{{presetType.name}}</span>
+                <span class="preset-name" [style.Color]="isTabActive(presetType.form__name) ? '#2f325a' : '#838baa'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
                 <span *ngIf="isTabActive(presetType.form__name)"><i class="icon icon-chevron-right" style="font-size: 16px;"></i></span>
             </div>
         </div>
@@ -31,8 +31,8 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-1 p-3 border-top" >
-                <button type="reset" [disabled]="!form.valid" class="btn btn-link btn-lg pr-3">Cancel</button>
-                <button type="submit" [disabled]="!form.valid" class="btn btn-primary btn-lg">Update</button>
+                <button type="reset" [disabled]="!form.valid" class="btn btn-link btn-md pr-3">Cancel</button>
+                <button type="submit" [disabled]="!form.valid" class="btn btn-primary btn-md">Update</button>
             </div>
         </form>
     </div>

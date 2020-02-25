@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -17,11 +17,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   valueDropDown: {};
   searchText: string = '';
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
     this.search('');
+    this.valueDropDown = this.form.controls[this.fields.key].value;
+    this.cdr.detectChanges();
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -32,13 +35,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   getValue() {
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      if (!this.valueDropDown) {
-        this.valueDropDown = this.form.controls[this.fields.key].value;
-      }
+    if (this.valueDropDown) {
       return this.valueDropDown['name'];
     } else {
-      // return this.form.controls[this.fields.key].reset();
       return this.fields.placeHolder;
     }
   }
@@ -50,14 +49,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
     this.service.getTypeHeadSearch(this.fields.url).subscribe((result) => {
       this.options = result.results;
-      const val = this.form.controls[this.fields.key].value;
-      // console.log(this.options.filter((obj) => obj.id === val));
-      if(val) {
-        this.valueDropDown = {
-          'id': val,
-          'name': this.options.filter((obj) => obj.id === val)[0].name
-        }
-      }
     });
   }
 

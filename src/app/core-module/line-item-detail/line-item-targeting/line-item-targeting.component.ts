@@ -8,7 +8,7 @@ import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
   templateUrl: './line-item-targeting.component.html',
   styleUrls: ['./line-item-targeting.component.scss']
 })
-export class LineItemTargetingComponent implements OnChanges, AfterViewInit {
+export class LineItemTargetingComponent implements OnChanges {
   activePresetType: any;
   formConfigurations: any;
   form: FormGroup;
@@ -19,48 +19,44 @@ export class LineItemTargetingComponent implements OnChanges, AfterViewInit {
   activeTabName: string;
   formLoaded = false;
   // arrayGroup: [];
-  formValues: {}
+  formValues: {} = {};
+  tempCount = 0;
   @Input() lineItemDetails: any;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private fb: FormBuilder
-  ) {
+    private fb: FormBuilder ) {
+    this.form = this.fieldCS.toFormGroup([]);
+    this.formValues = new Object();
   }
-
-
+  
+  
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.lineItemDetails && changes.lineItemDetails !== undefined && changes.lineItemDetails.firstChange && !this.formLoaded) {
+
+    if (this.lineItemDetails && !this.formLoaded) {
       this.getActivePreset();
-      this.form = this.fieldCS.toFormGroup([]);
       this.formLoaded = true;
-      this.formValues = new Object();
     }
   }
-
-
-  ngAfterViewInit(){
-  }
-
-
+  
 
   getActivePreset() {
     this.service.getLineItemActivePresetType().subscribe(result => {
       this.activePresetType = result;
-      for (let index = 0; index < result.length; index++) {
-        const ele = result[index];
-      }
       this.getFormValues();
       this.onTabSelect(this.activePresetType[0].form__name);
     });
   }
 
+  loadFormConfig() {
+    
+  }
+
   getFormConfiguration(form_name) {
     this.service.getFormGroupConfiguration(form_name).subscribe(result => {
-
       if (result && result.results) {
         this.formConfigurations = result.results;
-        this.loadForm()
+        this.loadForm();
       }
     });
   }
@@ -86,51 +82,36 @@ export class LineItemTargetingComponent implements OnChanges, AfterViewInit {
     }
     return addForm;
   }
+
   isTabActive(formName) {
     return formName.includes(this.activeTabName);
   }
 
   addIncludedPresetToFormValues(included: any) {
-    for (let index = 0; index < included.length; index++) {
-      const preset = included[index];
-      if (preset.type.code) {
+    included.forEach(preset => {
         const preset_code = preset.type.code;
-        if ((preset_code in Object.keys(this.formValues)) && ("included" in this.formValues[preset_code])) {
-          this.formValues[preset_code]["included"].push({ "id": preset.id, "name": preset.name })
+        if(!this.formValues[preset_code]) {
+          this.formValues[preset_code] = new Object();
         }
-        else if (preset_code in Object.keys(this.formValues)) {
-          this.formValues[preset_code] = { "included": [] };
-          this.formValues[preset_code]["included"].push({ "id": preset.id, "name": preset.name })
+        if (!this.formValues[preset_code]['included']) {
+          Object.assign(this.formValues[preset_code], { "included": [] });
         }
-        else if (!(preset_code in Object.keys(this.formValues))) {
-          this.formValues[preset_code] = new Object()
-          this.formValues[preset_code] = { "included": [] };
-          this.formValues[preset_code]["included"].push({ "id": preset.id, "name": preset.name })
-        }
-      }
-    }
+        this.formValues[preset_code]["included"].push({ "id": preset.id, "name": preset.name })
+    });
   }
 
 
   addExcludedPresetToFormValues(excluded: any) {
-    for (let index = 0; index < excluded.length; index++) {
-      const preset = excluded[index];
-      if (preset.type.code) {
-        const preset_code = preset.type.code;
-        if (Object.keys(this.formValues).includes(preset_code) && ("excluded" in this.formValues[preset_code])) {
-          this.formValues[preset_code]["excluded"].push({ "id": preset.id, "name": preset.name })
+    excluded.forEach(preset => {
+      const preset_code = preset.type.code;
+        if(!this.formValues[preset_code]) {
+          this.formValues[preset_code] = new Object();
         }
-        else if (Object.keys(this.formValues).includes(preset_code)) {
-          this.formValues[preset_code] = { "excluded": [] };
-          this.formValues[preset_code]["excluded"].push({ "id": preset.id, "name": preset.name })
+        if (!this.formValues[preset_code]['excluded']) {
+          Object.assign(this.formValues[preset_code], { "excluded": [] });
         }
-        else if (!(Object.keys(this.formValues).includes(preset_code))) {
-          this.formValues[preset_code] = new Object()
-          this.formValues[preset_code] = { "excluded": [] };
-          this.formValues[preset_code]["excluded"].push({ "id": preset.id, "name": preset.name })
-        }
-      }
-    }
+        this.formValues[preset_code]["excluded"].push({ "id": preset.id, "name": preset.name })
+    });
   }
 
 
@@ -153,9 +134,9 @@ export class LineItemTargetingComponent implements OnChanges, AfterViewInit {
 
 
   processFrequencyData(fields) {
-    if (this.formValues != {}) {
-      this.getFormValues();
-    }
+    // if (this.formValues != {}) {
+    //   this.getFormValues();
+    // }
     let processedFields = [];
     let values = this.formValues[this.formArrayName];
     if (this.formArrayName == "frequencytable" && values) {
@@ -178,33 +159,42 @@ export class LineItemTargetingComponent implements OnChanges, AfterViewInit {
   }
 
   processIncludedDataForDropdown(fields, preset_code: string) {
-    let values = this.formValues[preset_code];
-    let included = values.included;
-    let excluded = values.excluded;
-    // if (values && values.included) {
-    //   for (let index = 0; index < values.included.length; index++) {
-    //     const val = values.included[index];
-    //     included.push(val.id)
-    //   }
-    // }
-    // if (values && values.excluded) {
-    //   for (let index = 0; index < values.excluded.length; index++) {
-    //     const val = values.excluded[index];
-    //     excluded.push(val.id)
-    //   }
-    // }
-    for (let index = 0; index < fields.length; index++) {
-      const field = fields[index];
-      if (field.key.includes("include") && included) {
-        field.value = included.toString();
+    fields.forEach(field => {
+      if(this.formValues && this.formValues[preset_code]) {
+        const key = field.key;
+        if (key.toLowerCase().includes(preset_code + 'excluded')) {
+          field.value = this.formValues[preset_code]['excluded'];
+        } else if (key.toLowerCase().includes(preset_code + 'included')) {
+          field.value = this.formValues[preset_code]['included'];
+        }
       }
-      else if (field.key.includes("exclude") && excluded) {
-        field.value = excluded.toString();
-      }
-    }
-
+    });
     return fields;
   }
+
+  processDemographicsForDropdown(fields) {
+    fields.forEach(field => {
+      const key = field.key;
+      if (this.formValues && this.formValues[key]){
+        field.value = this.formValues[key]['included'];
+      }
+    });
+    return fields;
+  }
+
+  isFormLoaded(formName) {
+    return this.form.controls[formName];
+  }
+
+loadToFormControllerArray(processedFields) {
+  this.form.addControl(this.formArrayName, this.fb.array([]));
+  processedFields.forEach(element => {
+    (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
+  });
+  if (processedFields.length === 0) {
+    (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
+  }
+}
 
 loadForm() {
   if (this.formConfigurations) {
@@ -217,20 +207,26 @@ loadForm() {
         if (this.formFields) {
           this.arrayGroup = this.fieldCS.toFormGroup(config.fields);
         }
-        this.form.addControl(this.formArrayName, this.fb.array([]));
-        const processedFields = this.processFrequencyData(config.fields);
-        processedFields.forEach(element => {
-          (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
-        });
+        if (!this.form.controls[this.formArrayName]) {
+          this.loadToFormControllerArray(this.processFrequencyData(config.fields));
+        }
       }
       else if(config) {
         this.isFormArray = false;
-        this.processIncludedDataForDropdown(config.fields, "geo")
+        if (this.activeTabName.toLowerCase().includes('demo')) {
+          config.field = this.processDemographicsForDropdown(config.fields);
+        } else {
+          config.field = this.processIncludedDataForDropdown(config.fields, this.activeTabName);
+        }
         this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
       }
     };
   }
+}
+
+loadActiveTabField() {
+  
 }
 
 
@@ -239,11 +235,35 @@ onTabSelect(form_name) {
     this.formFields = null;
     this.getFormConfiguration(form_name);
     this.activeTabName = form_name;
-    this.loadForm();
+  }
+}
+
+getCount(formName) {
+  if (formName === 'geo') {
+    return "(" + this.formValues[formName]['included'].length + ")  (" +  this.formValues[formName]['excluded'].length + ")";
+  } if(formName.includes('demo')) {
+    return "(" + this.formValues['age']['included'].length + ")  (" +  this.formValues['gender']['included'].length + ")";
+  } else {
+    return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
   }
 }
 
 onSubmit() {
+  let submissionData = {};
+  let data = {};
+  Object.assign(data, this.form.value);
+
+  Object.assign(submissionData, {'lineItemFrequencyCaps' : []});
+  Object.assign(submissionData['lineItemFrequencyCaps'], data['frequencytable']);
+  
+  Object.assign(submissionData, {'includedTargetingPresets' : []});
+  Object.assign(submissionData['includedTargetingPresets'], data['gender']);
+  Object.assign(submissionData['includedTargetingPresets'], data['age']);
+  Object.assign(submissionData['includedTargetingPresets'], data['geoincluded']);
+
+  Object.assign(submissionData, {'excludedTargetingPresets' : []});
+  Object.assign(submissionData['excludedTargetingPresets'], data['geoexcluded']);
+  console.log(submissionData, this.lineItemDetails.id);
 }
 
 

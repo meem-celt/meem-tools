@@ -16,6 +16,6 @@
                 </button>
             </div>
         </div>
-        <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+        <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)" [style.background-color]="isSelect(opt.id) ? 'yellow' : ''">{{opt.name}}</option>
     </div>
 </div>

@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { element } from 'protractor';
@@ -19,7 +19,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   valueDropDown = [];
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -30,6 +31,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result;
     });
+    this.cdr.detectChanges();
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -76,12 +78,24 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   setValue(value) {
+    const index = this.valueDropDown.findIndex(v => v.id === value.id);
+    if (index > -1) {
+      return;
+    }
     let val = [];
     if(this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
     val.push(value);
     this.updateValue(val);
+  }
+
+  isSelect(id) {
+    const index = this.valueDropDown.findIndex(v => v.id === id);
+    if(index > -1) {
+      return true;
+    }
+    return false;
   }
 
   delete(id) {
