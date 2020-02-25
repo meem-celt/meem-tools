@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -6,20 +6,21 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './line-item-targeting-summary.component.html',
   styleUrls: ['./line-item-targeting-summary.component.scss']
 })
-export class LineItemTargetingSummaryComponent implements OnInit {
+export class LineItemTargetingSummaryComponent implements AfterViewInit {
   lineItemDetails: any;
   activePresets: JSON;
   table: Array<{}>;
   isOpenStates= {};
   @Input() header="";
+  @Input() id: number;
 
   constructor(
     private service: ApiService
 
   ) { }
 
-  ngOnInit() {
-    this.service.getLineItemDetails(825)
+  ngAfterViewInit() {
+    this.service.getLineItemDetails(this.id)
       .subscribe((result: any) => {
         if (result) {
           this.lineItemDetails = result.lineItemDetails;
