@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
+import { formConfigName } from 'src/app/_config/formConfig.config';
 
 @Component({
   selector: 'app-lead-edit',
@@ -41,15 +42,17 @@ export class LeadEditComponent implements OnChanges {
 
   getForm() {
     let formFields = [];
-    this.api.getFormConfig(3).subscribe((result) => {
+    this.api.getFormGroupConfiguration(formConfigName.leadSummaryEdit).subscribe((result) => {
+      
       this.api.getLeadEditFormData(this.id).subscribe((leadFormData) => {
-        if(result['fields']){
-          formFields = this.fieldCS.populateFormData(result['fields'], leadFormData);
-        }
-        this.requiredFields = this.fieldCS.toFormFieldObjects(formFields);
-        this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
+        result.results.forEach(field => {
+          if(field['fields']){
+            formFields = this.fieldCS.populateFormData(field['fields'], leadFormData);
+            this.requiredFields = this.fieldCS.toFormFieldObjects(formFields);
+            this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
+          }
+        });
       });
-
     });
   }
   closeNav() {

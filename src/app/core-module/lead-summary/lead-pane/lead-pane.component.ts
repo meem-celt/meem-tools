@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
+import { formConfigName } from 'src/app/_config/formConfig.config';
 
 @Component({
   selector: 'app-lead-pane',
@@ -51,16 +52,21 @@ export class LeadPaneComponent implements OnInit {
   }
 
   getForm() {
-    this.api.getFormConfig(1).subscribe((result) => {
-      this.requiredFields = this.fieldCS.toFormFieldObjects(result['fields']);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
+    this.api.getFormGroupConfiguration(formConfigName.leadSummaryCreate).subscribe((result) => {
+      const formFields = result.results;
+      formFields.forEach(fields => {
+        this.requiredFields = this.fieldCS.toFormFieldObjects(fields['fields']);
+        this.form = this.fieldCS.toExistingGroup(this.form, this.requiredFields);
+      });
     });
   }
 
   getAdditionalForm() {
-    this.api.getFormConfig(2).subscribe((result) => {
-      this.optionalFields = this.fieldCS.toFormFieldObjects(result['fields']);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.optionalFields);
+    this.api.getFormGroupConfiguration(formConfigName.leadSummaryCreateAdditional).subscribe((result) => {
+      result.results.forEach(fields => {
+        this.optionalFields = this.fieldCS.toFormFieldObjects(fields['fields']);
+        this.form = this.fieldCS.toExistingGroup(this.form, this.optionalFields);
+      });
     });
   }
 
