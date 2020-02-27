@@ -1,11 +1,11 @@
 <div class="container white-container">
   <div *ngIf="header" class="pt-4 pl-4 pb-4">
-    <span class="form-header ">{{header}}</span>
+    <span class="sbh-14 d-color">{{header}}</span>
   </div>
   <accordion  *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
           <button class="btn btn-link btn-block clearfix" accordion-heading type="button">
-              <div class="float-left accordion-tab-header">{{element.displayName}}</div>
+              <div class="float-left sbh-12 d-color">{{element.displayName}}</div>
               <span class="float-right pull-right">
                   <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
               </span>

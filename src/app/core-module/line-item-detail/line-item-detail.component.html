@@ -1,26 +1,26 @@
 <div class="container col-12">
   <div class="top-half" *ngIf="!expandTableView">
-    <div class="caption row" *ngIf="data">
+    <div class="sbh-24 w-color row" *ngIf="data">
       <div class="col-6">
         <div class="d-flex flex-row pl-4">
           <div class="lineItem-icon"><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
-          <div class="p-1 caption" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
+          <div class="p-1 sbh-24 w-color" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
             title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-2 live-dot" *ngIf="data.state&&data.state.value.includes('Live')">.</div>
-          <div class="p-1 live" *ngIf="data.state&&data.state.value.includes('Live')">LIVE</div>
+          <div class="p-1 t-13 live" *ngIf="data.state&&data.state.value.includes('Live')">LIVE</div>
         </div>
         <div class="d-flex align-items-center pb-3">
-          <div class="sub-caption pl-1" *ngIf="data.advertiser&&data.advertiser.pipe=='truncate'" data-toggle="tooltip"
+          <div class="text-14 l-color pl-1" *ngIf="data.advertiser&&data.advertiser.pipe=='truncate'" data-toggle="tooltip"
             data-placement="bottom" title="{{data.advertiser.value}}"> {{ getValue(data.advertiser) }}</div>
-          <div class="sub-caption" *ngIf="data.brand&&data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
+          <div class="text-14 l-color" *ngIf="data.brand&&data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
             data-placement="bottom" title="{{data.brand.value}}"> - {{ getValue(data.brand) }}</div>
           <div class="d-flex align-items-center" *ngIf="data.lineItemOptions&&data.lineItemOptions.value">
             <div class="p-2 ml-2 lineItem-options m-1 align-items-center"
               *ngFor="let option of data.lineItemOptions.value | dictToArray: end">{{ option.value }}</div>
           </div>
           <div class="dropdown" *ngIf="data.lineItemOptions&&data.lineItemOptions.value">
-            <div class="btn btn-link view-more " (click)="expandView()" #lineItemOptions>
+            <div class="btn btn-link t-10" (click)="expandView()" #lineItemOptions>
               + {{liOptionsCount - end }} More
             </div>
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
@@ -35,11 +35,11 @@
         <div class="d-flex flex-row justify-content-end align-items-center pb-3">
           <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
           <div class="mr-4">
-            <a href="Javascript:;" class="hover-options-text"><span class="download-icon icon-size-16 mr-2"></span>Download</a>
+            <a href="Javascript:;" class="text-12 pw-color"><span class="download-icon icon-size-16 mr-2"></span>Download</a>
           </div>
-          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
-          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
-          <div class="mr-4"><a href="Javascript:;" class="hover-options-text"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+          <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
         </div>
       </div>
     </div>

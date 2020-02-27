@@ -1,12 +1,6 @@
+@import 'voiro-color';
 .badge {
-    font-size: 10px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
     text-align: center;
-    // margin: 0.5em;
     min-width: 100px;
     max-width: 100px;
 }
@@ -21,12 +15,12 @@
 }
 
 .active {
-    background-color: #D7E0E7;
+    background-color: $pale-white-color;
 }
 
 .inactive {
-    color: white;
-    background-color: #228cff;
+    color: $white-color;
+    background-color: $primary-blue;
 }
 
 .labl {

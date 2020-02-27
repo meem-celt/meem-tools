@@ -1,26 +1,26 @@
 <div class="white-background row rounded">
-    <div class="col-3 p-0 border-right">
-        <div class="p-3">Targeting categories</div>
+    <div class="col-2 p-0 border-right">
+        <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
             <div class="d-flex justify-content-between"> 
-                <span class="preset-name" [style.Color]="isTabActive(presetType.form__name) ? '#2f325a' : '#838baa'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
+                <span class="t-12" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
                 <span *ngIf="isTabActive(presetType.form__name)"><i class="icon icon-chevron-right" style="font-size: 16px;"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-9 p-0">
+    <div class="col-10 p-0">
         <div class="p-3">
-            <div class="title">
+            <div class="t-14 d-color">
                 Edit Frequency Cap
             </div>
-            <div class="description">
+            <div class="t-10 l-color pt-1">
                 Frequency cap is the number of times a user sees ads in your Display or Video campaign over a given time period.
             </div>
         </div>
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
             <br>
-            <div class="p-3" style="overflow: auto; overflow-x: hidden; height: 30vh;">
+            <div class="col-8 p-3 form-elements">
                 <div class="" *ngIf="isFormArray">
                     <div *ngIf="formFields">
                         <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"></app-form-array>

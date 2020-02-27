@@ -4,7 +4,7 @@
         <label for="check_box_th"></label>
     </div>
 </span>
-<div class="table-head" scope="col" *ngIf="!isCheckBox" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
+<div class="table-head t-10" scope="col" *ngIf="!isCheckBox" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
     {{ headerColumn.name }}
     <div class="sorting-controls" style="display: block;" [style.width]="headerColumn.isExpandable ? '40px' : '15px'">
         <span *ngIf="headerColumn.isSortable">

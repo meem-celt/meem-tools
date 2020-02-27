@@ -1,68 +1,19 @@
+@import 'voiro-color';
+
 .lead-icon{
   margin-left: -18px;
-}
-.caption {
-  font-family: Roboto;
-  font-size: 24px;
-  font-weight: 500;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: normal;
-  color: #ffffff;
-
-}
-.truncate{
-  text-overflow: ellipsis;
-  overflow: hidden;
-  width: 100px;
-}
-.truncate:hover{
-  overflow: visible;
-  display: block;
-}
-.tooltip-box {
-  width: 86px;
-  height: 33px;
-  border-radius: 1px;
-  border: solid 0.5px #343c5f;
-  background-color: #000000;
-}
-.tooltip-text {
-  width: 54px;
-  height: 14px;
-  font-family: Roboto;
-  font-size: 12px;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: normal;
-  color: #ffffff;
-}
-.sub-caption {
-  font-family: Roboto;
-  font-size: 14px;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: normal;
-  color: #828ba9;
-  // margin-bottom: 23px;
-  // margin-left: -25px;
 }
 .id-box {
   width: 50px;
   height: 19px;
   font-size: 10px;
   border-radius: 4px;
-  border: solid 1px #3c425e;
-  background-color: #2a2e43;
+  border: solid 1px $gulf-blue;
+  background-color: $valhalla;
   text-align: center;
   margin-left: 16px;
   margin-top: 10px;
-  color: #a2a7be;
+  color: $light-gray;
 }
 .delivered-box {
   width: 29px;
@@ -70,22 +21,19 @@
   font-size: 11px;
   text-align: center;
   border-radius: 8px;
-  background-color: #2a2e43;
+  background-color: $valhalla;
   margin-left: 16px;
   margin-top: 11px;
-  color: #a2a7be;
+  color: $light-gray;
 }
 .lead-options {
   border-radius: 2px;
-  background-color: #303448;
-  color: #a2a7be;
-  // margin-left: 10px;
-  // margin-top: 10px;
-  // text-align: center;
+  background-color: $licorice;
+  color: $light-gray;
   font-size: 10px;
 }
 .live-dot {
-  color: #19d27e;
+  color: $live-green;
   margin-top: -21px;
   margin-left: 10px;
   font-size: 40px;
@@ -93,14 +41,8 @@
 .live {
   width: 28px;
   height: 14px;
-  font-family: Roboto;
-  font-size: 13px;
-  font-weight: bold;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
   letter-spacing: 0.8px;
-  color: #19d27e;
+  color: $live-green;
   margin-top: 9px;
   margin-left: -10px;
 }
@@ -108,7 +50,7 @@
   width: 190px;
   height: 78px;
   border-radius: 4px;
-  background-color: #11131e;
+  background-color: $navbar_bg;
   margin-left: 560px;
   margin-top: -40px;
   text-align: center;
@@ -116,51 +58,34 @@
   display: none;
   z-index: 1;
 }
-.view-more {
-  font-family: Roboto;
-  font-size: 10px;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: normal;
-}
+
 .dropdown {
   position: relative;
   display: inline-block;
 }
 .dropdown-content {
   position: absolute;
-  background-color: #11131e;
+  background-color: $navbar_bg;
   border-radius: 4px;
   z-index: 1;
   width: 190px;
 }
-.lead-hover-options-text {
-  font-family: Roboto;
-  font-size: 12px;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: normal;
-  color: #8990ad;
-}
+
 .show {
   display: flex;
 }
 
 .lead-options-2 {
   border-radius: 2px;
-  background-color: #303448;
-  color: #a2a7be;
+  background-color: $licorice;
+  color: $light-gray;
   font-size: 10px;
   height: fit-content;
 }
 .oval {
   width: 24px;
   height: 24px;
-  border: solid 1px #838baa;
+  border: solid 1px $light-gray;
   padding: 3px;
 }
 .top-half:hover{
@@ -171,10 +96,3 @@
 .lead-hover-options{
   display: none;
 }
-.edit-side-pane-open {
-	width: 30%;
-	}
-
-.edit-side-pane-close {
-	width: 0;
-	}

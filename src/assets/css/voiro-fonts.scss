@@ -1,119 +1,160 @@
+@import './assets/css/voiro-color.scss';
+
+
+// Color attribute 
+.dark-gary, .d-color {
+    color: $dark-gray;
+}
+
+.mild-gray, .mg-color {
+    color: $mild-gray;
+}
+
+.light-gary, .l-color {
+    color: $light-gray;
+}
+
+.white-color, .w-color {
+    color: $white-color;
+}
+
+.pale-white-color, .pw-color {
+    color: $pale-white-color;
+}
+
+
+// background-color
+.background-dark-gary, .bd-color {
+    background-color: $dark-gray;
+}
+
+.background-mild-gray, .bmg-color {
+    background-color: $mild-gray;
+}
+
+.background-light-gary, .bl-color {
+    background-color: $light-gray;
+}
+
+.background-white-color, .bw-color {
+    background-color: $white-color;
+}
+
+.background-pale-white-color, .bpw-color {
+    background-color: $pale-white-color;
+}
+
+
+
+// header with 500 
 .header-26, .h-26{
-    font-family: Roboto;
     font-size: 26px;
     font-weight: 500;
     font-stretch: normal;
     font-style: normal;
     line-height: 1.3;
     letter-spacing: normal;
-    color: #2f325a;
+}
+
+.header-24, .h-24{
+    font-size: 26px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.3;
+    letter-spacing: normal;
+}
+
+.sub-header-20, .sbh-20 {
+    font-size: 20px;
+	font-weight: 500;
+	font-stretch: normal;
+	font-style: normal;
+	line-height: normal;
+	letter-spacing: normal;
+}
+
+.sub-header-14, .sbh-14 {
+    font-size: 14px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
 }
 
 .sub-header-12, .sbh-12{
-    font-family: Roboto;
     font-size: 12px;
     font-weight: 500;
     font-stretch: normal;
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #838baa;
 }
 .sub-header-10, .sbh-10{
-    font-family: Roboto;
     font-size: 10px;
     font-weight: 500;
     font-stretch: normal;
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #838baa;
 }
-.text-12{
-    font-family: Roboto;
+
+.text-14, .t-14 {
+    font-size: 14px;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+
+.text-13, .t-13 {
     font-size: 12px;
     font-stretch: normal;
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #2f325a;
 }
-.text-10{
-    font-family: Roboto;
+
+.text-12, .t-12{
+    font-size: 12px;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+.text-10, .t-10{
     font-size: 10px;
     font-stretch: normal;
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #2f325a;
 }
-.text{
-    font-family: Roboto;
+
+.text, .text-16, .t-16 {
     font-size: 16px;
     font-weight: normal;
     font-stretch: normal;
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #2f325a;
 }
 
-.sub-text{
-    font-family: Roboto;
+.sub-text {
     font-size: 10px;
     font-weight: 500;
     font-stretch: normal;
     font-style: normal;
     line-height: normal;
     letter-spacing: 0.6px;
-    color: #8990ad;
-}
-.side-pane-closebtn {
-    font-size: 36px;
-    opacity: 0.5;
-    font-weight: 100;
-    // float: right;
-    // top: 1rem;
-}
-.side-pane-header-title {
-    font-family: 'Roboto';
-    font-size: 20px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: 1.3;
-    letter-spacing: normal;
-    color: #2f325a;
-    // margin-left: -2rem;
 }
 
-.side-pane-content {
-    position: relative;
-    min-height: 100%;
-    padding: 0px 0 70px 0; /* Header height and footer height */
-    margin:0 auto 0 auto; /* Center content */
-    height:100%;
-    -moz-box-sizing:border-box;
-    -webkit-box-sizing:border-box;
-    -o-box-sizing:border-box;
-    -ms-box-sizing:border-box;
-    box-sizing:border-box;
-}
 .hover-options-text {
-  font-family: Roboto;
   font-size: 12px;
   font-weight: normal;
   font-stretch: normal;
   font-style: normal;
   line-height: normal;
   letter-spacing: normal;
-  color: #8990ad;
 }
-.top-half:hover{
-  .hover-options{
-    display: block;
-  }
-}
-.hover-options{
-  display: none;
-}
+
