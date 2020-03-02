@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
-// import { ApiService } from './api.service';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../login/login';
@@ -29,7 +28,20 @@ export class AuthenticationService {
                 localStorage.setItem('currentUser', JSON.stringify(user));
                 this.currentUserSubject.next(user);
                 return user;
-            }));
+        }));
+    }
+
+    refreshToken(data) {
+        return this.http.post<any>(this.config.login, data).pipe(tap((user: LoginModel) => {
+            // store user details and jwt token in local storage to keep user logged in between page refreshes
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            this.currentUserSubject.next(user);
+            return user;
+        }));
+    }
+
+    getAuthToken() {
+        return this.currentUserValue.access_token;
     }
 
     logout() {
