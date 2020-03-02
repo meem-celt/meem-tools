@@ -1,10 +1,10 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 @Component({
   selector: 'app-header-cell',
   templateUrl: './header-cell.component.html',
   styleUrls: ['./header-cell.component.scss']
 })
-export class HeaderCellComponent implements OnInit {
+export class HeaderCellComponent implements AfterViewInit {
 
   @Output() public expandable = new EventEmitter<Boolean>();
   @Output() public changeCheckBoxHeader = new EventEmitter<Boolean>();
@@ -12,20 +12,31 @@ export class HeaderCellComponent implements OnInit {
   @Input() headerColumn: any;
   @Input() isExpandable: boolean;
   @Input() checkedHead: Boolean;
+  @Input() endKey: number;
+  @Input() columnKey: any;
+  @Input() draggable: boolean = false;
+
   expand = false;
-  isCheckBox = false;
+  isExpandableCheck = false;
 
   over = false;
 
-  constructor() {
+  constructor(private cdref: ChangeDetectorRef) {
   }
-  ngOnInit() {
-    this.isCheckBox = this.headerColumn.name == 'Checkbox' ? true: false;
+  ngAfterViewInit() {
+    this.reCalculateEndExpand();
   }
 
   toggleTableView() {
     this.expand = !this.expand;
     this.expandable.emit(this.expand);
+  }
+
+  reCalculateEndExpand() {
+    if (this.columnKey === this.endKey) {
+      this.isExpandableCheck = true;
+    }
+    this.cdref.detectChanges();
   }
 
   onOver(event) {

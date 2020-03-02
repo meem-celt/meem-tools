@@ -1,0 +1,27 @@
+$grey: #8990ad;
+$blue: #228cff;
+
+.nav-link {
+    font-size: 14px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: $grey;
+    text-transform: capitalize;
+}
+
+.active {
+    border: none;
+    background: transparent;
+    text-transform: capitalize;
+    margin-right: 10px;
+    position: relative;
+    color: $blue !important;
+    border-bottom: 5px solid $blue;
+}
+
+.nav-link:hover {
+    color: $grey;
+}

@@ -23,6 +23,7 @@ $danger_color:#ff5252;
 $warning_color:#ffba00;
 $info_color:#37defc;
 $progress_bar:#37defc;
+$gray: #838baa;
 
 // material checkbox
 $md-checkbox-checked-color:$nav_menu_item_hover;
@@ -381,10 +382,9 @@ header {
 main {
 	width: calc(100% - 80px);
 	float: right;
-	height: auto;
 	padding: 0 40px;
-	position: relative;
-	overflow: hidden;
+	// position: relative;
+	// overflow: hidden;
 	padding-top: 90px;
 
 	section.quick-header {
@@ -1238,60 +1238,6 @@ i.live_badge {
 	}
 }
 
-.theme-tab-wrapper {
-	.theme-tabs {
-		border-bottom: none;
-		max-width: 60%;
-		// display: inline-block;
-
-		.nav-item {
-			padding-right: 35px;
-			padding-left: 6px;
-
-		}
-
-		.nav-link,
-		.nav-link.active {
-			border: none;
-			background: transparent;
-			font-size: 14px;
-			font-weight: normal;
-			font-stretch: normal;
-			font-style: normal;
-			line-height: normal;
-			letter-spacing: normal;
-			color: #676976;
-			text-transform: capitalize;
-			padding-left: 0;
-			position: relative;
-			transition: all 0.3s ease-in;
-			padding: 0;
-			padding-bottom: 7px;
-
-			&::after {
-				transition: all 0.3s ease-in;
-				width: 0;
-				height: 4px;
-				border-radius: 4px;
-				background-color: $nav_menu_item_hover;
-				content: "";
-				position: absolute;
-				bottom: -3px;
-				left: 0;
-				right: 0;
-				margin: 0 auto;
-			}
-		}
-
-		.nav-link.active {
-			color: $nav_menu_item_hover;
-
-			&::after {
-				width: 100%;
-			}
-		}
-	}
-}
 
 .dataTables_wrapper .dataTables_paginate .paginate_button,
 .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
@@ -2173,6 +2119,11 @@ label {
 	white-space: nowrap;
 	overflow: hidden;
 }
+
+app-tabs {
+	padding-top: 20px;
+}
+
 .material-text-field {
     background: none;
     color: $md-checkbox-border-color;
@@ -2194,3 +2145,63 @@ label {
         width: 100%;
     }
 }
+
+.form-control:focus {
+	border-color: #838baa;
+	box-shadow: none;
+}
+
+
+.material-text-field-group {
+    position: relative;
+    padding: 15px 0 0;
+    .form__field {
+        font-family: inherit;
+        width: 100%;
+        border: 0;
+        border-bottom: 1px solid $gray;
+        outline: 0;
+        color: $gray;
+        padding: 7px 0;
+        background: transparent;
+        transition: border-color 0.2s;
+      
+        &::placeholder {
+          color: transparent;
+        }
+      
+        &:placeholder-shown ~ .form__label {
+          cursor: text;
+          top: 20px;
+        }
+      }
+      
+      .form__label {
+        position: absolute;
+		display: block;
+		top: 0;
+        transition: 0.2s;
+        font-size: 1rem;
+        color: $gray;
+      }
+      
+      .form__field:focus {
+        ~ .form__label {
+          position: absolute;
+          top: 0;
+          display: block;
+          transition: 0.2s;
+		}
+		// padding-bottom: 6px;  
+		// font-weight: 700;
+		// border-width: 3px;
+		// border-image: linear-gradient(to right, yellow, red);
+		// border-image-slice: 1;
+      }
+      /* reset input */
+      .form__field{
+        &:required,&:invalid { box-shadow:none; }
+      }
+  }
+  
+  

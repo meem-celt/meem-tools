@@ -59,6 +59,7 @@ export class LoginComponent implements OnInit {
   login() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
+      data = environment.test_user; // remove this after the login backend if fixed
       this.authService.login(data).subscribe((result) => {
         this.router.navigate([this.returnUrl]);
       }, error => {

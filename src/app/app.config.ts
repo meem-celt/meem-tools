@@ -6,7 +6,7 @@ export class AppConfig {
 
     public readonly todaySection = environment.host + 'core/today-section-data/';
     public readonly summaryInfo = environment.host + 'core/lead-summary-table/';
-    public readonly dataTableConfig = environment.host + 'cosmetix/pageDatatableConfigurations/?depth=2&noPagination=true&page__name=';
+    public readonly dataTableConfig = environment.host + 'cosmetix/datatableConfigurations/';
     public readonly notchData = environment.host + 'core/top-bar-data/';
     public readonly leadMetadata = environment.host + 'core/lead/';
     public readonly goalDeliveryData = environment.host + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
@@ -16,5 +16,6 @@ export class AppConfig {
     public readonly lineItem = environment.host + 'core/lineItem/';
     public readonly salesxLineItemUrl = environment.host + 'salesx/lineItem/';
     public readonly formGroupConfiguration =  environment.host + 'cosmetix/formGroupConfiguration/';
+    public readonly tabConfiguration = environment.host + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
 
 }

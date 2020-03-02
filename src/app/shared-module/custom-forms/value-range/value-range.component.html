@@ -1,0 +1,15 @@
+<div [formGroup]="form" class="form-group">
+    <input class="form-control" type="hidden" [formControlName]="fields.key" />
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
+    <div class="form-row">
+        <div class="col material-text-field-group">
+            <input type="input" class="form__field" (input)="setValue($event.target.value, 0)" [id]="fields.key + '_start'" [placeholder]="getPlaceHolder(0)" #start />
+            <label for="name" class="form__label" (click)="start.focus()">{{ getPlaceHolder(0) }} </label>
+        </div>
+        
+        <div class="col material-text-field-group">
+            <input type="input" class="form__field" (input)="setValue($event.target.value, 1)" [id]="fields.key + '_end'" [placeholder]="getPlaceHolder(1)" #end />
+            <label for="name" class="form__label" (click)="end.focus()">{{ getPlaceHolder(1) }} </label>
+        </div>
+    </div>
+</div>

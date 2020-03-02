@@ -1,71 +1,68 @@
+<div class="d-inline-flex justify-content-end col-6 filters">
+    <span class="dropdown" *ngIf="filterAble">
+        <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
+    </span>
+    <span *ngIf="downloadAble">
+        <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
+    </span>
+    <span class="dropdown" *ngIf="columnSelectionAble">
+        <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable" 
+            [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
+    </span>
+    <span *ngIf="searchShowable">
+        <a href="Javascript:;" (click)="searchInput = !searchInput;"> <span class="icon-search ic-20"
+                [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a>
+    </span>
+    <span>
+        <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search" (keyup)="searchFilter($event)">
+    </span>
+</div>
 <div class="datatable">
-    <div class="tab-header">
-        <ul class="nav nav-tabs theme-tabs" id="myTab" role="tablist">
-            <li class="nav-item">
-                <a class="nav-link" [ngClass]="active == '' ? 'active': ''" id="all-tab" data-toggle="tab" role="tab"
-                    aria-controls="all" aria-selected="true" (click)="loadTab('')">all</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" [ngClass]="active == 'Created' ? 'active': ''" id="created-tab" data-toggle="tab"
-                    role="tab" aria-controls="created" aria-selected="false" (click)="loadTab('Created')">created</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" [ngClass]="active == 'Approved' ? 'active': ''" id="approved-tab" data-toggle="tab"
-                    role="tab" aria-controls="approved" aria-selected="false" (click)="loadTab('Approved')">approved</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" [ngClass]="active == 'Live' ? 'active': ''" id="live-tab" data-toggle="tab"
-                    role="tab" aria-controls="live" aria-selected="false" (click)="loadTab('Live')">live</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" [ngClass]="active == 'Groups' ? 'active': ''" id="groups-tab" data-toggle="tab"
-                    role="tab" aria-controls="groups" aria-selected="false" (click)="loadTab('Groups')">groups</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" [ngClass]="active == 'Archived' ? 'active': ''" id="archived-tab" data-toggle="tab"
-                    role="tab" aria-controls="archived" aria-selected="false" (click)="loadTab('Archived')">archived</a>
-            </li>
-        </ul>
-        <div class="sort-options">
-            <ul class="sort-option">
-                <li class="dropdown">
-                  <app-filter [filters]="filters" (reloadDatatable)="fetch(0)"></app-filter>
-                </li>
-                <li><a href="Javascript:;" (click)="download()"> <span class="icon-download"></span></a></li>
-                <li><a href="Javascript:;"> <span class="icon-modify"></span></a></li>
-                <li><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search"
-                            [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></li>
-                <li><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search"
-                        (keyup)="searchFilter($event)"></li>
-            </ul>
-        </div>
-    </div>
     <div class="row">
         <div class="col" >
-            <ngx-datatable #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
+            <ngx-datatable  #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
-                [selected]="selected" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
+                [selected]="selected" (activate)="onActivate($event)"  (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
                 [limit]="limit" [sortType]="'multi'" (select)="onSelect($event)">
+
+                <!-- Checkbox Start -->
+                <ngx-datatable-column  [maxWidth]="'40'"  *ngIf="isCheckable">
+
+                    <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
+                        ngx-datatable-header-template>
+                        <div class="md-checkbox"> 
+                            <input id="check_box_th" type="checkbox" (change)="selectFn(!allRowsSelected)">
+                            <label for="check_box_th"></label>
+                        </div>
+                    </ng-template>
+
+                    <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
+                        let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
+                        <div class="md-checkbox">
+                            <input id="all_table_new_check_box_td_{{getRowIndex(row)}}" type="checkbox" [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
+                            <label for="all_table_new_check_box_td_{{getRowIndex(row)}}"></label>
+                        </div>
+                    </ng-template>
+                </ngx-datatable-column>
+                <!-- Checkbox End -->
+
                 <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
                     prop="{{column.dataKey}}" [sortable]="column.isSortable"
-                    [width]="column.width == 0 ? '' : column.width" cellClass="myClass">
+                    [width]="getWidth(column)" cellClass="myClass">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
-                        <app-header-cell [checkedHead]="allRowsSelected"
-                            (changeCheckBoxHeader)="selectFn(!allRowsSelected)" [headerColumn]="column"
-                            [isExpandable]="column.isExpandable" (expandable)="toggleTableView($event)"
-                            (sorting)="sortCallback($event)"></app-header-cell>
+                        <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable" (expandable)="toggleTableView($event)"
+                            (sorting)="sortCallback($event)" [draggable]="columnDraggable" [columnKey]="column.dataKey" [endKey]="lastColumnKey"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
 
                     <!-- Start of row cell call back -->
-                    <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
+                    <ng-template let-value="value" let-row="row"  let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell [index]="getRowIndex(row)" [checked]="isSelected"
-                            (changeCheckBox)="onCheckboxChangeFn($event)" [cellValue]='value'
-                            [cellColumn]='column.columnType' [expandable]="column.isExpandable"></app-cell>
+                        <app-cell [rowIndex]="getRowIndex(row)" [cellValue]="value" (endActionEmitter)="endAction($event)"
+                            [columnKey]="column.dataKey" [endKey]="lastColumnKey" [cellColumn]="column.columnType"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
@@ -91,12 +88,12 @@
 
                     </ng-template>
                 </ngx-datatable-footer>
-            </ngx-datatable>
+            </ngx-datatable >
 
         </div>
     </div>
 </div>
-<div class="empty-state row h-100 justify-content-center align-items-center" *ngIf="rows.length  == 0">
+<div class="empty-state row justify-content-center align-items-center" *ngIf="rows.length  == 0">
     <img src="/assets/images/empty-state.svg" class="p-3">
     <div class="text p-3">
         <span class="heading-2">Get Started!</span>
@@ -104,3 +101,6 @@
         <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create Lead</button>
     </div>
 </div>
+
+
+<app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>

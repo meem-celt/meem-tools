@@ -9,6 +9,9 @@ import { DatePickerRangeField } from '../date-range-picker/datepicker-range-fiel
 import { TagField } from '../tags/tags.field';
 import { ProgressChipsField } from '../progress-chips/progess-chips.field';
 import { MultiSelectTypeheadDropdownField } from '../multi-select-typehead-drop-down/multi-select-typehead-dropdown-field';
+import { InputFieldConfig } from '../../_config/input-field.config';
+import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox-field';
+import { ValueRangeField } from '../value-range/value-range-field';
 
 
 
@@ -51,28 +54,33 @@ export class FieldControlService {
   toFormFieldObjectsSingle(field: any) {
     let control;
     switch (field['controlType']) {
-      case ("typeheadDropdown"):
+      case (InputFieldConfig.typeheadDropdown):
         control = new TypeheadDropdownField(field);
         break;
-      case ("multiSelectCheckboxDropdown"):
+      case (InputFieldConfig.multiSelectCheckboxDropdown):
         control = new MultiSelectCheckboxDropdownField(field);
         break;
-      case ("singleDatePicker"):
+      case (InputFieldConfig.singleDatePicker):
         control = new SingleDatePickerField(field);
         break;
-      case ("textbox"):
+      case (InputFieldConfig.textbox):
         control = new TextboxField(field);
         break;
-      case ("datepickerRange"):
+      case (InputFieldConfig.datepickerRange):
         control = new DatePickerRangeField(field);
         break;
-      case ("tag"):
+      case (InputFieldConfig.tag):
         control = new TagField(field);
         break;
-      case ("progressChips"):
+      case (InputFieldConfig.progressChips):
         control = new ProgressChipsField(field);
         break;
-      case ("multiSelectDropDown"):
+      case (InputFieldConfig.multiSelectCheckbox):
+        control = new MultiSelectCheckboxField(field);
+        break;
+      case (InputFieldConfig.valueRange):
+        control = new ValueRangeField(field);
+      case (InputFieldConfig.multiSelectDropDown):
         control = new MultiSelectTypeheadDropdownField(field);
         break;
       default:
@@ -85,36 +93,7 @@ export class FieldControlService {
   toFormFieldObjects(json: any[]) {
     let fields: BaseInputField<any>[] = [];
     json.forEach(field => {
-      let control;
-      switch (field['controlType']) {
-        case ("typeheadDropdown"):
-          control = new TypeheadDropdownField(field);
-          break;
-        case ("multiSelectCheckboxDropdown"):
-          control = new MultiSelectCheckboxDropdownField(field);
-          break;
-        case ("singleDatePicker"):
-          control = new SingleDatePickerField(field);
-          break;
-        case ("textbox"):
-          control = new TextboxField(field);
-          break;
-        case ("datepickerRange"):
-          control = new DatePickerRangeField(field);
-          break;
-        case ("tag"):
-          control = new TagField(field);
-          break;
-        case ("progressChips"):
-          control = new ProgressChipsField(field);
-          break;
-        case ("multiSelectDropDown"):
-          control = new MultiSelectTypeheadDropdownField(field);
-          break;
-        default:
-          control = null;
-          break
-      }
+      let control = this.toFormFieldObjectsSingle(field);
       if (control !== null)
         fields.push(control);
     });

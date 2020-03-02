@@ -1,0 +1,87 @@
+import { Component, TemplateRef, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { ApiService } from 'src/app/_services/api.service';
+import { FormGroup, FormControl, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-download-json',
+  templateUrl: './download-json.component.html',
+  styleUrls: ['./download-json.component.scss']
+})
+export class DownloadJSONComponent implements OnChanges {
+  @Input() tableId: number;
+  @Input() downloadUrl: String;
+  modalRef: BsModalRef;
+  message: string;
+  allowDownload = false;
+
+  downloadForm = new FormGroup({
+    file_name: new FormControl('', [Validators.required]),
+    format: new FormControl('csv', [Validators.required]),
+    preference: new FormControl('', [Validators.required])
+  });
+
+
+  constructor(private modalService: BsModalService,
+    private service: ApiService) {
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.tableId && changes.tableId.currentValue !== undefined) {
+      this.tableId = changes.tableId.currentValue;
+    }
+    if (changes.downloadUrl && changes.downloadUrl.currentValue !== undefined) {
+      this.downloadUrl = changes.downloadUrl.currentValue;
+    }
+    this.allowDownload = true;
+  }
+
+  openModal(template: TemplateRef<any>) {
+    this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
+  }
+
+  cancel() {
+    this.modalRef.hide();
+  }
+
+
+  downloadFile(data: any) {
+    var newBlob = new Blob([data]);
+    if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+      window.navigator.msSaveOrOpenBlob(newBlob);
+      return;
+    }
+
+    // For other browsers: 
+    // Create a link pointing to the ObjectURL containing the blob.
+    const downloadData = window.URL.createObjectURL(newBlob);
+
+    var link = document.createElement('a');
+    link.href = downloadData;
+    const value = this.downloadForm.value;
+    link.download = `${value.file_name}.${value.format}`;
+    // this is necessary as link.click() does not work on the latest firefox
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+
+    setTimeout(function () {
+      // For Firefox it is necessary to delay revoking the ObjectURL
+      window.URL.revokeObjectURL(data);
+      link.remove();
+    }, 100);
+  }
+
+  download() {
+    if (this.downloadForm.valid) {
+      this.downloadUrl = this.downloadUrl.split('?')[0];
+      const value = this.downloadForm.value;
+      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+        value.preference, value.file_name, value.format).subscribe((result) => {
+          this.downloadFile(result);
+        }, error => {
+          console.error(error);
+        });
+      this.modalRef.hide();
+    }
+  }
+
+}

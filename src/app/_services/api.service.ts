@@ -9,8 +9,9 @@ import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../login/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
-import { LineItemTargetingObject } from '../_models/lineItemDetail'
-import { LineItemMetaData } from '../_models/lineItem';
+import { LineItemTargetingObject } from '../_models/lineItemDetail';
+import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
+import { Tabs } from '../shared-module/_model/tab.model';
 
 
 @Injectable({
@@ -40,8 +41,8 @@ export class ApiService {
       return this.http.get<Info>(this.config.summaryInfo, {headers: this.headers});
     }
 
-    getDataTableConfig(page) {
-      return this.http.get(this.config.dataTableConfig + page, {headers: this.headers});
+    getDataTableConfig(id):Observable<DataTableConfirgurations> {
+      return this.http.get<DataTableConfirgurations>(this.config.dataTableConfig + id.toString() + '/getDatatableConfigurations/', {headers: this.headers});
     }
 
     getDataTableRows(endPoint, offset, filters, limit) {
@@ -51,6 +52,27 @@ export class ApiService {
       }
       const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + params.toString();
       return this.http.get(url, {headers: this.headers});
+    }
+
+    getDataTableDownload(endPoint, dataTableID, preference, file_name="export", format="csv") {
+      const url = `${this.config.baseUrl}${endPoint}?dataTable=${dataTableID}&preference=${preference}&file_name=${file_name}&download_format=${format}`;
+      return this.http.get(url, {responseType: 'blob'});
+    }
+
+    putDatatableReorder(id, data) {
+      return this.http.put(this.config.dataTableConfig + id.toString() + '/updateColumnReordering/', data, {headers: this.headers});
+    }
+
+    deleteDatatableEndActionsRow(url, id) {
+      return this.http.delete(this.config.baseUrl + url + id + '/' , {headers: this.headers});
+    }
+
+    archiveDatatableEndActionsRow(url, id) {
+      return this.http.patch(this.config.baseUrl + url + id + '/to_archive/' , {headers: this.headers});
+    }
+
+    getDatatableColumnSelection(id) {
+      return this.http.get(this.config.dataTableConfig + id.toString() + '/columnSelection/', {headers: this.headers});
     }
 
     getFormConfig(formName) {
@@ -84,7 +106,11 @@ export class ApiService {
     }
 
     getDatatableFilters(id): Observable<any> {
-      return this.http.get<any>(this.config.dataTableFiltersData + '?dataTables=' + id, {headers: this.headers});
+      return this.http.get<any>(this.config.dataTableFiltersData + '?fields=id,name,field_config&depth=2&dataTables=' + id, {headers: this.headers});
+    }
+
+    getTabConfiguration(pageName): Observable<Tabs> {
+      return this.http.get<Tabs>(this.config.tabConfiguration + pageName, {headers: this.headers});
     }
 
     getLineItemDetails(id): Observable<LineItemTargetingObject> {

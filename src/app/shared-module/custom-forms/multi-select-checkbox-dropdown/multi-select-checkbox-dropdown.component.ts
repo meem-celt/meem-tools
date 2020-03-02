@@ -10,17 +10,23 @@ import { ApiService } from 'src/app/_services/api.service';
 export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  // @Input() key_mapping;
   @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
-  options: any;
+  @ViewChild('scrollMe', {static: false}) private myScrollContainer: ElementRef;
+
+  options: any[] = [];
+
+  id_list = [];
 
   valueDropDown: {};
   selectedItems: {} = {};
+  
+  searchTerm: string;
+  offset: number = 0;
 
   constructor(private service: ApiService) { }
 
   ngAfterViewInit() {
-    this.search('');
+    this.getData();
     this.fields["queryOperator"] = "__in"
 
     const val = this.form.controls[this.fields.key].value;
@@ -38,10 +44,26 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     });
   }
 
-  search(search) {
-    this.service.getTypeHeadSearch(this.fields.url + 'search=' + search).subscribe((result) => {
-      this.options = result.results;
+  search(search, onScroll = false) {
+    this.searchTerm = search;
+    this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
+      if (onScroll) {
+        this.options.push.apply(this.options, [...result.results]);
+      } else {
+        this.options = [...result.results];
+      }
     });
+  }
+
+  getData() {
+    if (this.searchTerm === undefined || this.searchTerm === '') {
+      this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
+        this.options.push.apply(this.options, [...result.results]);
+      });
+    } else {
+      this.offset = 0;
+      this.search(this.searchTerm, true);
+    }
   }
 
   checkIfAlreadySelected(object_id) {
@@ -52,14 +74,24 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   };
 
   updateSelection(event, object_id) {
-    this.selectedItems[object_id] = event.target.checked;
-    var id_list = []
-    for (var key in this.selectedItems) {
-      if(this.selectedItems[key]){
-        id_list.push(key)
+    if (event.target.checked) {
+      this.id_list.push(object_id);
+    } else {
+      var index = this.id_list.indexOf(object_id);
+      if (index !== -1) {
+        this.id_list.splice(index, 1);
       }
     }
-
-    this.form.controls[this.fields.key].setValue(id_list.toString());
+    this.selectedItems[object_id] = event.target.checked;
+    this.form.controls[this.fields.key].setValue(this.id_list.toString());
   };
+
+  onScroll(event) {
+    let element = this.myScrollContainer.nativeElement;
+    let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
+    if (atBottom) {
+      this.offset += 10;
+      this.getData();
+    }
+  }
 }

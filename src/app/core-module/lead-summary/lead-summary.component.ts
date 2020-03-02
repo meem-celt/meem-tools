@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { DataShareService } from '../../_services/dataShare.service';
 import { Router } from '@angular/router';
-
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 @Component({
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 export class LeadSummaryComponent {
   addButtonToggle: boolean;
   hide = false;
+  page: string;
   constructor(private dataShare: DataShareService,
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
@@ -20,6 +21,7 @@ export class LeadSummaryComponent {
         }
       });
     }
+    this.page = DatatableConfig.LEAD_SUMMARY;
   }
 
   toggleView(event) {

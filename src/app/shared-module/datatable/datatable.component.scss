@@ -23,10 +23,13 @@ $md-checkbox-border-radius: 2px;
 $md-checkmark-width: 0.125em;
 $md-checkmark-color: #fff;
 $md-checkbox-label-padding: .75em;
-
-.datatable {
-    padding-top: 20px;
+:root {
+    --height: calc(40vh);
 }
+
+// .datatable {
+//     padding-top: 20px;
+// }
 
 ::ng-deep ngx-datatable, ::ng-deep ngx-datatable-column {
     // border-radius: 6px;
@@ -35,6 +38,7 @@ $md-checkbox-label-padding: .75em;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body {
+    min-height: var(--height);
     border-bottom-left-radius: 6px;
     border-bottom-right-radius: 6px;
 }
@@ -187,9 +191,9 @@ $md-checkbox-label-padding: .75em;
     border-top: none;
 }
 
-::ng-deep .empty-row {
-    display: none;
-}
+// ::ng-deep .empty-row {
+//     display: none;
+// }
 
 ::ng-deep .datatable-body-cell-label {
     width: calc(100%);
@@ -198,12 +202,13 @@ $md-checkbox-label-padding: .75em;
 
 
 .empty-state {
+    z-index: 10;
     margin: 0;
     .text {
         display: grid;
     }
     background-color: white;
-    min-height: calc(40vh);
+    min-height: var(--height);
     border-radius: 0 0 6px 6px;
     .message {
         opacity: 0.5;
@@ -214,5 +219,12 @@ $md-checkbox-label-padding: .75em;
         line-height: 1.58;
         letter-spacing: normal;
         color: #2f325a;
+    }
+}
+
+
+.filters {
+    span {
+        padding-left: 10px;
     }
 }

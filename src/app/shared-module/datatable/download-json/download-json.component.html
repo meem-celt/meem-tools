@@ -1,0 +1,37 @@
+<a (click)="openModal(template)"> <span class="icon-download ic-20"></span></a>
+<ng-template #template>
+    <div class="container datable-download-modal p-3">
+        <div>
+            Download
+        </div>
+        <div class="dropdown-divider"></div>
+        <form [formGroup]="downloadForm" (ngSubmit)="download()">
+            <div>
+                <label class="input-group-label">Download document as</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="File Name" formControlName="file_name">
+                    <div class="input-group-append">
+                        <select class="btn btn-outline-dark" formControlName="format">
+                            <option value="xls">.xls</option>
+                            <option value="csv">.csv</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex p-3 align-self-center">
+                <div class="radio">
+                    <input id="all" formControlName="preference" type="radio" value="false">
+                    <label for="all" class="radio-label">All Columns</label>
+                </div>
+                <div class="radio">
+                    <input id="seen" formControlName="preference" type="radio" value="true">
+                    <label for="seen" class="radio-label">Only Seen</label>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end">
+                <button type="button" (click)="cancel()" class="btn btn-link btn-lg">Cancel</button>
+                <button type="submit" [disabled]="!downloadForm.valid" class="btn btn-primary btn-lg">Download</button>
+            </div>
+        </form>
+    </div>
+</ng-template>

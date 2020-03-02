@@ -25,6 +25,17 @@ import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-selec
 import { SingleDatePickerComponent } from './custom-forms/single-date-picker/single-date-picker.component';
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
+import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
+import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
+
+import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
+import { FormsModule } from '@angular/forms';
+import { TabsComponent } from './tabs/tabs.component';
+import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
+import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
+import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
+import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
+
 
 @NgModule({
   declarations: [
@@ -45,22 +56,33 @@ import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-selec
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
     FormArrayComponent,
-    MultiSelectTypeheadDropDownComponent
+    MultiSelectTypeheadDropDownComponent,
+    ColumnSelectionComponent,
+    DownloadJSONComponent,
+    TabsComponent,
+    ConfirmDialogComponent,
+    MultiSelectCheckboxComponent,
+    ValueRangeComponent,
+    NonAjaxSearchPipe,
   ],
   imports: [
     CommonModule,
     NgxDatatableModule,
     ReactiveFormsModule,
     BsDatepickerModule.forRoot(),
+    ModalModule.forRoot(),
+    FormsModule,
   ],
   exports: [
-    CommonDatatableComponent,
+    TabsComponent,
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent
   ],
   providers: [
-    FormatNumberPipe
-  ]
+    FormatNumberPipe,
+    NonAjaxSearchPipe,
+    BsModalRef,
+  ],
 })
 export class SharedModuleModule { }

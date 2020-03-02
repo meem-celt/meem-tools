@@ -1,11 +1,16 @@
-import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
 
-import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
 import { Sorting } from './header-cell/header-cell.component';
-import { ActivatedRoute } from '@angular/router';
+// import { ActivatedRoute } from '@angular/router';
+import { ColumnReorder } from './_models/column-reorder.model';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ConfirmDialog } from '../dailog/confirm-dialog/dialog.model';
+import { ConfirmDialogComponent } from '../dailog/confirm-dialog/confirm-dialog.component';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -13,13 +18,15 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './datatable.component.html',
   styleUrls: ['./datatable.component.scss']
 })
-export class CommonDatatableComponent {
+export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
+  @Input() public dataTableId: number;
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
+  @ViewChild('dialog', {static: false}) confirmDialog: ConfirmDialogComponent;
 
-  columns: Array <any> = new Array <any> ();
-  rows: Array <any> = new Array <any> ();
-  temp: Array <any> = new Array <any> ();
+  columns: Array<any> = new Array<any>();
+  rows: Array<any> = new Array<any>();
+  temp: Array<any> = new Array<any>();
 
   selected = [];
   searchInput = false;
@@ -28,7 +35,7 @@ export class CommonDatatableComponent {
   SelectionType = SelectionType;
   limit = 10;
   count: number;
-  offset: number;
+  offset: number = 0;
   end: number;
   page: number = 1;
 
@@ -41,14 +48,44 @@ export class CommonDatatableComponent {
 
   //dynamic fields
   tableApiURL: string;
+  lastColumnKey: string;
+  isCheckable: boolean = true;
+  isExpandable: boolean = false;
+  columnDraggable: boolean = false;
+  minColumnsShowable: number = 0;
+  maxColumnsShowable: number = 0;
+
+  searchShowable: boolean =  false;
+  downloadAble: boolean =  false;
+  filterAble: boolean =  false;
+  columnSelectionAble: boolean =  false;
+  uiElement: string;
+
+  // temp1: any;
+  dialogData = new ConfirmDialog();
 
 
   constructor(private service: ApiService,
-    private route: ActivatedRoute) {
-    this.tableConfig();
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService,
+    private router: Router) {
   }
 
-  onSelect( {selected} ) {
+  ngAfterViewInit() {
+    this.toggleMinHeight();
+  }
+  
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
+      this.tableConfig();
+      this.cdr.detectChanges();
+    }
+    if (changes.filters && changes.filters.currentValue) {
+      this.filters = changes.filters.currentValue;
+    }
+  }
+
+  onSelect({ selected }) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
   }
@@ -62,6 +99,57 @@ export class CommonDatatableComponent {
     this.fetch(0);
   }
 
+  reorderColumn(event) {
+    let newOrderedColumns = [...this.columns];
+    newOrderedColumns.splice(event.newValue - 1, 0, newOrderedColumns.splice(event.prevValue - 1, 1)[0]);
+    let columnReorder = new Array<ColumnReorder>();
+    let i = 0;
+    newOrderedColumns.forEach(function(newColumn) {
+      let col = new ColumnReorder;
+      col.id = newColumn['id'];
+      col.orderingNumber = 0;
+      i++;
+      columnReorder.push(col);
+    });
+    // console.log(columnReorder);
+    this.service.putDatatableReorder(this.dataTableId, {'columns': columnReorder}).subscribe((result) => {
+      this.tableConfig();
+    });
+  }
+
+  columnSelection(event) {
+    let columnSelections = new Array<ColumnReorder>();
+    let newColumnsSelection = [...this.columns];
+    event.forEach(function(newColumn) {
+      const index = newColumnsSelection.findIndex(p => p.id == newColumn.id);
+      if (index !== undefined && index > -1) {
+        if (newColumn.isChecked) {
+          // newColumnsSelection.splice(index, 0);
+          let col = new ColumnReorder;
+          col.id = newColumn.id;
+          col.orderingNumber = newColumnsSelection[index].orderingNumber;
+          columnSelections.push(col);
+        }
+      } else {
+        if (newColumn.isChecked) {
+          let col = new ColumnReorder;
+          col.id = newColumn.id;
+          col.orderingNumber = newColumnsSelection.length + 1;
+          columnSelections.push(col);
+        }
+      }
+    });
+    columnSelections.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+    let i = 0;
+    columnSelections.forEach(function(col) {
+      col['orderingNumber'] = i;
+      i++;
+    });
+    this.service.putDatatableReorder(this.dataTableId, {'columns': columnSelections}).subscribe((result) => {
+      this.tableConfig();
+    });
+  }
+
   fieldFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -71,15 +159,47 @@ export class CommonDatatableComponent {
     this.fetch(0);
   }
 
+  getWidth(column) {
+    if (column.dataKey == this.lastColumnKey && column.width < 150) {
+      return 150;
+    }
+    return column.width;
+  }
+
 
   tableConfig() {
-    let page_name = this.route.url['_value'][0].path;
-    this.service.getDataTableConfig(page_name).subscribe((result) => {
-      this.tableApiURL = result[0]['dataTable']['dataURL'];
-      this.columns = result[0]['dataTable']['columns'];
-      this.columns.sort(function(first, second) {return first.orderingNumber - second.orderingNumber;});
-      this.fetch(0);
+    // let page_name = this.route.url['_value'][0].path;
+    this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
+      if(result && result.dataURL && result.columns) {
+        this.tableApiURL = this.urlReform(result.dataURL);
+        this.columns = result.columns;
+        this.isCheckable = result.isCheckBox;
+        this.isExpandable = result.isExpandable;
+        this.columnDraggable = result.isDraggable;
+        this.minColumnsShowable = result.minColumnsShowable;
+        this.maxColumnsShowable = result.maxColumnsShowable;
+
+        this.searchShowable = result.search;
+        this.downloadAble = result.download;
+        this.filterAble = result.filters;
+        this.columnSelectionAble = result.columnSelection;
+        this.uiElement = result.ui_element.name;
+        this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+        this.fetch(this.offset);
+        this.lastColumn();
+      }
     });
+  }
+
+  urlReform(url) {
+    if (url.includes('created')) {
+      var date = new Date();
+      var dateString = date.getFullYear() + "-"
+        + (date.getMonth() + 1) + "-"
+        + date.getDate();
+      url = url + dateString;
+    } 
+    return url;
   }
 
   fetch(offset) {
@@ -90,15 +210,17 @@ export class CommonDatatableComponent {
     }
     this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
-        this.rows = [...result['results']];
-        // console.log(this.tableApiURL, this.rows);
-        this.loadingIndicator = false;
+      this.rows = [...result['results']];
+      this.loadingIndicator = false;
     });
+    this.table.recalculate();
   }
 
-  searchShowHide(event) {
-    this.searchInput = !this.searchInput;
+  lastColumn() {
+    // this.temp1 = [...this.columns];
+    this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
   }
+
 
   getCellClass({ row, column, value }): any {
     return {
@@ -111,32 +233,29 @@ export class CommonDatatableComponent {
   }
 
   LoadInfo(offset) {
+    // For pagination
     this.page = offset.page;
-    this.fetch(offset.page * this.limit);
+    this.fetch((this.page - 1) * this.limit);
   }
 
-  download() {
-    new AngularCsv(this.rows, 'My Data');
-  }
-
-  loadTab(filter) {
-    this.filters = [];
-    this.rows = [];
-    this.active = filter;
-    if (filter !== '') {
-      if(filter == "Created"){
-        var date = new Date();
-        var dateString = date.getFullYear() + "-"
-                     + (date.getMonth() + 1) + "-"
-                     + date.getDate();
-        this.filters['created_date__date'] = dateString;
-      }
-      else{
-        this.filters['object_state'] = filter;
-      }
-    }
-    this.fetch(0);
-  }
+  // loadTab(filter) {
+  //   this.filters = [];
+  //   this.rows = [];
+  //   this.active = filter;
+  //   if (filter !== '') {
+  //     if (filter == "Created") {
+  //       var date = new Date();
+  //       var dateString = date.getFullYear() + "-"
+  //         + (date.getMonth() + 1) + "-"
+  //         + date.getDate();
+  //       this.filters['created_date__date'] = dateString;
+  //     }
+  //     else {
+  //       this.filters['object_state'] = filter;
+  //     }
+  //   }
+  //   this.fetch(0);
+  // }
 
   sortCallback(event): void {
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);
@@ -154,17 +273,82 @@ export class CommonDatatableComponent {
 
   updateSortingFilter() {
     let data: Array<String> = Array<String>(); // varaible initialized to form the query value for order params
-    this.sortingFilter.forEach(function(key) {
+    this.sortingFilter.forEach(function (key) {
       data.unshift(key.order + '' + key.orderingKey);
     });
     this.filters['ordering'] = data.join(',');
-    this.fetch(0);
+    this.fetch(this.offset);
   }
 
   toggleTableView(event) {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
-    this.fetch(0);
+    this.fetch(this.offset);
     this.expandTable.emit(this.expand);
+    this.toggleMinHeight();
+  }
+
+  toggleMinHeight() {
+    document.documentElement.style.setProperty('--height', this.expand ? '70vh' : '40vh');
+  }
+
+  getEndActionUrl(): string {
+    const url = this.tableApiURL.split('?')[0];
+    return url;
+  }
+
+  getRowId(id): string {
+    return this.rows[id]['id'];
+  }
+
+  endAction(event) {
+    this.dialogData.id = this.getRowId(event.id);
+    this.dialogData.url = this.getEndActionUrl();
+    switch (event.type) {
+        case (DatatableConfig.COMMENT):
+          this.dataShare.toggleCommentPane({'isOpened': true, 'id': this.dataTableId});
+          break;
+        // case (DatatableConfig.DUPLICATE):
+        //   this.getEndActionUrl();
+        //   break;
+        case (DatatableConfig.ARCHIVE):
+          this.dialogData.title = 'Archived';
+          this.dialogData.message = 'Want to archive';
+          this.dialogData.type = DatatableConfig.ARCHIVE;
+          this.confirmDialog.openDialog();
+          break;  
+        case (DatatableConfig.DELETE):
+          this.dialogData.title = 'Delete';
+          this.dialogData.message = 'Are you sure you want to delete ?';
+          this.dialogData.type = DatatableConfig.DELETE;
+          this.confirmDialog.openDialog();
+
+          break;
+
+        // default:
+        //   this.header="Default";
+        //   this.instructions="Default";
+        //   break;
+    }    
+  }
+
+  dialogCallBack(event) {
+    this.fetch(this.offset);
+  }
+
+  onActivate(event) {
+    if (event.type == 'click') {
+      const action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
+      if (action) {
+        switch(action.type) {
+          case (DatatableConfig.LINK):
+            this.router.navigateByUrl(action.url + event.row['id']);
+            break;
+          case (DatatableConfig.LEAD_DETAILS):
+            this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id']});
+            break;
+        }
+      }
+    }
   }
 }
