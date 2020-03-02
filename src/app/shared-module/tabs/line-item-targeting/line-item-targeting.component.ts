@@ -242,6 +242,8 @@ export class LineItemTargetingComponent implements OnChanges {
       return "(" + this.formValues[formName]['included'].length + ")  (" + this.formValues[formName]['excluded'].length + ")";
     } if (formName.includes('demo')) {
       return "(" + this.formValues['age']['included'].length + ")  (" + this.formValues['gender']['included'].length + ")";
+    } if (formName === 'frequencytable') {
+      return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
     } else {
       return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
     }
@@ -251,18 +253,41 @@ export class LineItemTargetingComponent implements OnChanges {
     let submissionData = {};
     let data = {};
     Object.assign(data, this.form.value);
-
-    Object.assign(submissionData, { 'lineItemFrequencyCaps': [] });
-    Object.assign(submissionData['lineItemFrequencyCaps'], data['frequencytable']);
-
-    Object.assign(submissionData, { 'includedTargetingPresets': [] });
-    Object.assign(submissionData['includedTargetingPresets'], data['gender']);
-    Object.assign(submissionData['includedTargetingPresets'], submissionData['includedTargetingPresets'].concat(data['age']));
-    Object.assign(submissionData['includedTargetingPresets'], submissionData['includedTargetingPresets'].concat(data['geoincluded']));
-
-    Object.assign(submissionData, { 'excludedTargetingPresets': [] });
-    Object.assign(submissionData['excludedTargetingPresets'], data['geoexcluded']);
-    console.log(submissionData, this.lineItemDetails.id);
+    
+    // included
+    let t = [];
+    data['gender'].forEach(ele => {
+      t.push(ele['id']);
+    });
+    data['age'].forEach(ele => {
+      t.push(ele['id']);
+    });
+    data['geoincluded'].forEach(ele => {
+      t.push(ele['id']);
+    });
+    submissionData['includedTargetingPresets'] = t;
+    
+    // excluded
+    t = [];
+    data['geoexcluded'].forEach(ele => {
+      t.push(ele['id']);
+    });
+    submissionData['excludedTargetingPresets'] = t;
+    
+    // frequency caps
+    t = [];
+    data['frequencytable'].forEach(ele => {
+      const d = {
+        'timeUnit' : ele['timeUnit']['id'],
+        'impressions': ele.impressions
+      };
+      t.push(d)
+    });
+    submissionData['lineItemFrequencyCaps'] = t;
+    
+    this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
+      this.lineItemDetails = result;
+    });
   }
 
 

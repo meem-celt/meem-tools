@@ -59,7 +59,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value) {
     this.valueDropDown = value;
-    this.form.controls[this.fields.key].setValue(value.id);
+    this.form.controls[this.fields.key].setValue(value);
     this.show = !this.show;
   }
 

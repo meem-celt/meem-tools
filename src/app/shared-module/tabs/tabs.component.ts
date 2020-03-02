@@ -9,6 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class TabsComponent implements OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public pageName;
+  @Input() public displayData;
 
   data: any;
   active: string;

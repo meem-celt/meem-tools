@@ -6,6 +6,7 @@ import { DataShareService } from '../../_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -29,6 +30,7 @@ export class LineItemDetailComponent  {
   header = "Line Item Targeting Summary";
   formData: any;
   lineItemDetails: any;
+  page: string;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -55,6 +57,7 @@ export class LineItemDetailComponent  {
     this.getMetaData();
     this.getLineItemDetails();
     });
+    this.page = DatatableConfig.LINE_ITEM_DETAIL;
   }
 
 

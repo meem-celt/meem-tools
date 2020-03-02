@@ -17,5 +17,6 @@ export class AppConfig {
     public readonly salesxLineItemUrl = environment.host + 'salesx/lineItem/';
     public readonly formGroupConfiguration =  environment.host + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = environment.host + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
+    public readonly lineItemPatch = environment.host + 'salesx/lineItemDetails/';
 
 }

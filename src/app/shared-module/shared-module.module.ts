@@ -35,6 +35,7 @@ import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.c
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
+import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 
 
 @NgModule({
@@ -64,6 +65,7 @@ import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     NonAjaxSearchPipe,
+    LineItemTargetingComponent,
   ],
   imports: [
     CommonModule,

@@ -137,6 +137,10 @@ export class ApiService {
       return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name, {headers: this.headers});
     }
 
+    patchLineItem(id, data) {
+      return this.http.patch(this.config.lineItemPatch + id + '/', data, {headers: this.headers});
+    }
+
     toQueryParams(params) {
       return new URLSearchParams(params).toString();
     }

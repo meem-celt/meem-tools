@@ -19,7 +19,6 @@ import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component'
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
-import { LineItemTargetingComponent } from './line-item-detail/line-item-targeting/line-item-targeting.component';
 import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -43,7 +42,6 @@ import { FilterPipe } from '../_pipes/filter/filter.pipe';
     PaneCloseDirective,
     LeadLIPaneComponent,
     LineItemDetailComponent,
-    LineItemTargetingComponent,
     LineItemTargetingSummaryComponent,
     LeadEditComponent,
     FilterPipe

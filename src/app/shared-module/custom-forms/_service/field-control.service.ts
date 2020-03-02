@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FormControl, FormGroup, FormArray, FormBuilder, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
@@ -80,12 +80,13 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.valueRange):
         control = new ValueRangeField(field);
+        break;
       case (InputFieldConfig.multiSelectDropDown):
         control = new MultiSelectTypeheadDropdownField(field);
         break;
       default:
         control = null;
-        break
+        break;
     }
     return control;
   }
@@ -100,41 +101,40 @@ export class FieldControlService {
     return fields;
   }
 
-  populateFormData(formFields: any[], leadFormData: any = {}){
-    for(let i = 0; i < formFields.length; i++){
-      if(formFields[i]['key'] in leadFormData){
-        if(formFields[i]["controlType"] == "typeheadDropdown"){
-          if(leadFormData[formFields[i]['key']]['value'] && leadFormData[formFields[i]['key']]['id']){
+  populateFormData(formFields: any[], leadFormData: any = {}) {
+    for (let i = 0; i < formFields.length; i++) {
+      if (formFields[i]['key'] in leadFormData) {
+        if (formFields[i]["controlType"] == InputFieldConfig.typeheadDropdown) {
+          if (leadFormData[formFields[i]['key']]['value'] && leadFormData[formFields[i]['key']]['id']) {
             Object.assign(formFields[i],
-                          {'value': {
-                              'name': leadFormData[formFields[i]['key']]['value'],
-                              'id': leadFormData[formFields[i]['key']]['id']
-                            }
-                           }
+              {
+                'value': {
+                  'name': leadFormData[formFields[i]['key']]['value'],
+                  'id': leadFormData[formFields[i]['key']]['id']
+                }
+              }
             );
           }
-          else{
+          else {
             Object.assign(formFields[i],
-                          {'value': {}
-                           }
+              {
+                'value': {}
+              }
             );
           }
-
-        }
-        else if(formFields[i]["controlType"] == "tag"){
-          if(leadFormData[formFields[i]['key']]['value']){
+        } else if (formFields[i]["controlType"] == InputFieldConfig.tag) {
+          if (leadFormData[formFields[i]['key']]['value']) {
             formFields[i]["value"] = JSON.parse(leadFormData[formFields[i]['key']]['value'].replace(/'/g, '"'));
           }
-          else{
+          else {
             formFields[i]["value"] = []
           }
-        }
-        else{
-          if(leadFormData[formFields[i]['key']]['value']){
-            Object.assign(formFields[i], {'value': leadFormData[formFields[i]['key']]['value']});
+        } else {
+          if (leadFormData[formFields[i]['key']]['value']) {
+            Object.assign(formFields[i], { 'value': leadFormData[formFields[i]['key']]['value'] });
           }
-          else{
-            Object.assign(formFields[i], {'value': []});
+          else {
+            Object.assign(formFields[i], { 'value': [] });
           }
         }
       }
@@ -142,7 +142,7 @@ export class FieldControlService {
     return formFields;
   }
 
-  toArrayOfFormFieldObjects(fieldArray: any){
+  toArrayOfFormFieldObjects(fieldArray: any) {
     let processedArray = [];
     for (let index = 0; index < fieldArray.length; index++) {
       const fields = fieldArray[index];
