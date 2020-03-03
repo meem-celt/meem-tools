@@ -1,5 +1,5 @@
 <form [formGroup]="form">
-    <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName).controls; let i = index">
+    <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
         <div [formGroupName]="i">
             <div class="row d-flex">
                 <app-input-fields class="col-4" *ngFor="let field of formFields" [fields]="field" [form]="a"></app-input-fields>

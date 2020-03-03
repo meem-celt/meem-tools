@@ -20,7 +20,7 @@ export class LeadLIPaneComponent implements OnInit {
   lineItemdata: LineItemMetaData;
   lineItemMeta: JSON;
   data_dict: {};
-  count: Number;
+  count: number;
 
   constructor(
     private dataShare: DataShareService,

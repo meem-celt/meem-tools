@@ -23,4 +23,11 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
     });
   }
 
+  checkIfAlreadySelected(id) {
+
+  }
+
+  updateSelection(event, object_id) {
+  };
+
 }

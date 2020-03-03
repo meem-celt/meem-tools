@@ -45,7 +45,7 @@
       </div>
     </div>
     <div class="row">
-      <metadata [data_dict]="data_dict"  *ngIf="!expandDeliveryStatus" [leadUpdated]="leadUpdated" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+      <metadata [data_dict]="data_dict"  *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
         <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>

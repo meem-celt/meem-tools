@@ -8,7 +8,7 @@ import { ApiService } from '../../../_services/api.service'
   styleUrls: ['./campaign-summary-pane.component.scss']
 })
 export class CampaignSummaryPaneComponent implements OnInit {
-  data: JSON;
+  data: any;
   count=0;
   searchText: string="";
   searchInput = false;
