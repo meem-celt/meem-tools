@@ -49,6 +49,41 @@ export class LeadPaneComponent implements OnInit {
   }
 
   onSubmit() {
+    let data = {};
+    const value = this.form.value;
+    if('name' in value) {
+      data['name'] = value['name'];
+    }
+    if ('advertiser' in value && 'id' in value['advertiser']) {
+      data['advertiser'] = parseInt(value['advertiser']['id']);
+    }
+    if ('agency' in value && 'id' in value['agency']) {
+      data['agency'] = parseInt(value['agency']['id']);
+    }
+    if ('brand' in value && 'id' in value['brand']) {
+      data['brand'] = parseInt(value['brand']['id']);
+    }
+    if ('salesPerson' in value && 'id' in value['salesPerson']) {
+      data['salesPerson'] = parseInt(value['salesPerson']['id']);
+    }
+    // if('status' in value && 'id' in value['status']) {
+    //   data['status'] = parseInt(value['status']['id']);
+    // }
+    if ('leadOptions' in value) {
+      let t = [];
+      value['leadOptions'].forEach(option => {
+        t.push(option["id"]);
+      });
+      data["leadOptions"] = t;
+    }
+
+    if(this.form.valid){
+      this.api.postLead(data).subscribe(result => {
+        // add snackbar with success and failure
+        // console.log(result);
+        // this.leadUpdated.emit(true);
+      });
+    }
   }
 
   getForm() {

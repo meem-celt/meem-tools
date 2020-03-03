@@ -34,7 +34,7 @@ export class ProgressChipsComponent implements AfterViewInit {
   }
 
   getOptions() {
-    this.api.getTypeHeadSearch('oms/getSelect2ValuesByAjax/core/objectstate/name/').subscribe((result) => {
+    this.api.getTypeHeadSearch(this.fields.url).subscribe((result) => {
       this.options = result;
     });
   }

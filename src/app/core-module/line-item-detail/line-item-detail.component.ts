@@ -52,10 +52,10 @@ export class LineItemDetailComponent  {
       }
     });
     this.routeSub = this.route.params.subscribe(params => {
-    this.id = params['id'];
-    this.getData();
-    this.getMetaData();
-    this.getLineItemDetails();
+      this.id = params['id'];
+      this.getData();
+      this.getMetaData();
+      this.getLineItemDetails();
     });
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
   }

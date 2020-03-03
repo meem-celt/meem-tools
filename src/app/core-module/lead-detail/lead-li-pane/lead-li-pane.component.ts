@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { LineItemMetaData } from 'src/app/_models/lineItem';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
@@ -21,6 +21,7 @@ export class LeadLIPaneComponent implements OnInit {
   lineItemMeta: JSON;
   data_dict: {};
   count: number;
+  id: number;
 
   constructor(
     private dataShare: DataShareService,
@@ -28,12 +29,16 @@ export class LeadLIPaneComponent implements OnInit {
     private service: ApiService,
     private datePipe: FormatDatePipe,
     private numberPipe: FormatNumberPipe,
-    private truncatePipe: TruncatePipe
+    private truncatePipe: TruncatePipe,
+    private route: ActivatedRoute
   ) {
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
       }
+    });
+    this.route.params.subscribe(params => {
+      this.id = params['id'];
     });
   }
 

@@ -18,7 +18,6 @@ export class LeadEditComponent implements OnChanges {
   optionalFields: any[];
   form: FormGroup;
   editButtonToggle: any;
-  data = {};
 
   constructor(private dataShare: DataShareService,
       private router: Router,
@@ -58,29 +57,37 @@ export class LeadEditComponent implements OnChanges {
   closeNav() {
     this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
   }
+  
   onSubmit() {
-    this.data["name"] = this.form.value["name"];
-    if(typeof this.form.value["advertiser"] == 'number'){
-      this.data["advertiser"] = this.form.value["advertiser"];
+    let data = {};
+    const value = this.form.value;
+    if('name' in value) {
+      data['name'] = value['name'];
     }
-    if(typeof this.form.value["agency"] == 'number'){
-      this.data["agency"] = this.form.value["agency"];
+    if ('advertiser' in value && 'id' in value['advertiser']) {
+      data['advertiser'] = parseInt(value['advertiser']['id']);
     }
-    if(typeof this.form.value["brand"] == 'number'){
-      this.data["brand"] = this.form.value["brand"];
+    if ('agency' in value && 'id' in value['agency']) {
+      data['agency'] = parseInt(value['agency']['id']);
     }
-    if(typeof this.form.value["salesPerson"] == 'number'){
-      this.data["salesPerson"] = this.form.value["salesPerson"];
+    if ('brand' in value && 'id' in value['brand']) {
+      data['brand'] = parseInt(value['brand']['id']);
     }
-    this.data["leadOptions"] = [];
-    for(let option in this.form.value["leadOptions"]){
-      this.data["leadOptions"].push(this.form.value["leadOptions"][option]["id"]);
+    if ('salesPerson' in value && 'id' in value['salesPerson']) {
+      data['salesPerson'] = parseInt(value['salesPerson']['id']);
     }
+    if ('leadOptions' in value) {
+      let t = [];
+      value['leadOptions'].forEach(option => {
+        t.push(option["id"]);
+      });
+      data["leadOptions"] = t;
+    }
+
     if(this.form.valid){
-      this.api.patchLead(this.id, this.data).subscribe(result => {
+      this.api.patchLead(this.id, data).subscribe(result => {
         this.leadUpdated.emit(true);
       });
-
     }
   }
 }
