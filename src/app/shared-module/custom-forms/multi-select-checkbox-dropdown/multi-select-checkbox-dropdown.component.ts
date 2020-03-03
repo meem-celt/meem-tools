@@ -13,6 +13,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   // @Input() key_mapping;
   @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
   options: any;
+  show = false;
 
   valueDropDown: {};
   selectedItems: {} = {};

@@ -1,8 +1,10 @@
+@import 'voiro-color';
+
 .dropdown-menu {
   width: 184px;
   border-radius: 4px;
   box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
-  background-color: #ffffff;
+  background-color: $white-color;
 }
 
 .dropdown-filter-sub-menu {
@@ -10,7 +12,7 @@
   height: 229px;
   border-radius: 4px;
   box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
-  background-color: #ffffff;
+  background-color: $white-color;
 }
 
 .dropdown-item-text {
@@ -23,13 +25,13 @@
 }
 
 .dropdown-item:hover {
-  background-color: #f5f9ff;
-  color: #228cff;
+  background-color: $solitude;
+  color: $primary-blue;
 }
 
 .small-link-button {
   font-size: 10px;
-  color: #54a0ff;
+  color: $light-primary-blue;
 }
 
 .bottom-right-submit-button {
@@ -42,7 +44,7 @@
 .dropdown-heading-text {
   font-size: 14px;
   font-weight: 500;
-  color: #2f325a;
+  color: $dark-gray;
 }
 
 .display-dropdown {
