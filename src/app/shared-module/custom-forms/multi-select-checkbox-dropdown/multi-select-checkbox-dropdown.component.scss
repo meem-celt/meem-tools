@@ -19,13 +19,13 @@
   overflow-y: auto;
 }
 
-.input-group-btn {
-  border-top-right-radius: 6px;
-  border-bottom-right-radius: 6px;
-  border: solid 1px $light-gray;
-  border-left: none;
-  background-color: $patten-blue;
-}
+// .input-group-btn {
+//   border-top-right-radius: 6px;
+//   border-bottom-right-radius: 6px;
+//   border: solid 1px $light-gray;
+//   border-left: none;
+//   background-color: $patten-blue;
+// }
 
 /* remove border between controls */
 .add-on .input-group-btn > .btn {
@@ -55,13 +55,27 @@
 }
 
 .scrollable-menu {
-  max-height: 120px;
+    position: relative;
+    max-height: 100px;
+    min-height: 100%;
+    // padding: 0px 0 70px 0; /* Header height and footer height */
+    margin:0 auto 0 auto; /* Center content */
+    height:100%;
+    -moz-box-sizing:border-box;
+    -webkit-box-sizing:border-box;
+    -o-box-sizing:border-box;
+    -ms-box-sizing:border-box;
+    box-sizing:border-box;
 }
 
-.form-control {
+
+.input-group-prepend {
+  border: 1px solid $light-gray;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
   border-right: none;
 }
 
-.input-group-btn {
-  background-color: transparent;
+.form-control {
+  border-left: none;
 }

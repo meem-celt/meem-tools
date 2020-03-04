@@ -44,7 +44,7 @@
 }
 
 ::ng-deep .theme-default .bs-datepicker-body table td span.selected {
-    background-color: #54a0ff;
+    background-color: $light-primary-blue;
 }
 
 ::ng-deep .bs-datepicker-body {

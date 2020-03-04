@@ -50,11 +50,12 @@
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
     </div>
   </div>
-  <div class="row heightClass">
+
+  <div class="row heightClass mt-3">
     <div class="col-9">
       <app-tabs [pageName]="page" [(displayData)]="lineItemDetails"></app-tabs>
     </div>
-    <div class="col-3 pt-2 mt-5 scrollClass">
+    <div class="col-3 mt-5 scrollClass">
       <app-line-item-targeting-summary [id]="id" [header]="header"></app-line-item-targeting-summary>
       <hr>
     </div>

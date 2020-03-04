@@ -13,9 +13,11 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
   @ViewChild('scrollMe', {static: false}) private myScrollContainer: ElementRef;
 
-  options: any[] = [];
+  // options: any[] = [];
 
   id_list = [];
+  show = false;
+  options: any;
 
   valueDropDown: {};
   selectedItems: {} = {};
