@@ -337,7 +337,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   onActivate(event) {
-    if (event.type == 'click') {
+    if (event.type == 'click' && event.cellIndex != 0) {
       const action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
       if (action) {
         switch(action.type) {
