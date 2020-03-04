@@ -63,7 +63,7 @@ export class LoginComponent implements OnInit {
       this.authService.login(data).subscribe((result) => {
         this.router.navigate([this.returnUrl]);
       }, error => {
-        // console.log('failed to login');
+        console.error(error);
       })
     } else {
       this.router.navigate(['/login']);

@@ -17,7 +17,6 @@ export class InfoComponent implements OnInit {
 
   getData() {
     this.service.getSummaryInfo().subscribe(result => {
-      // console.log(result);
       this.data = result;
     });
   }

@@ -1,20 +1,14 @@
+@import 'voiro-color';
+
 .table {
-    background-color: white;
+    background-color: $white-color;
     border-radius: 4px;
 }
 
-.header {
-    font-size: 14px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: #202127;
-}
 .top-header{
-  border-bottom: solid 1px #dadce6;
+  border-bottom: solid 1px $solitude ;
 }
+
 .scroll{
     max-height: 47vh;
     overflow-y: scroll;
@@ -23,7 +17,7 @@
 
 .card-summary {
     border-radius: 6px;
-    border: solid 1px #e9e9eb;
+    border: solid 1px $white-lilac;
     max-height: 15%;
 }
 
@@ -37,36 +31,10 @@
     width: 80px;
     overflow: hidden;
     border-radius: 8.5px;
-    font-size: 10px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    text-align: center;
-}
-
-
-.name {
-    font-size: 12px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: #2f325a;
 }
 
 .display-id {
     opacity: 0.8;
-    font-family: Roboto;
-    font-size: 10px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: #676976;
     margin-top: -3%;
 }
 .campaign-pane{

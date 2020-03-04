@@ -1,35 +1,4 @@
-$navbar_bg:#11131e;
-$body_bg:radial-gradient(circle at 100% 100%, #2b2e43, #181a27);
-$nav_menu_item_bg:#0c0e16;
-$nav_menu_item_border:#2b2e43;
-$nav_menu_item_hover:#228cff;
-$success_color:#19d27e;
-$danger_color:#ff5252;
-$warning_color:#ffba00;
-$info_color:#37defc;
-$progress_bar:#37defc;
-$footer-text-color: #2f325a;
-// material checkbox
-$md-checkbox-checked-color:$nav_menu_item_hover;
-$md-checkbox-border-color: #C7C7CC;
-$md-checkbox-border-color-disabled: rgba(0, 0, 0, 0.26);
-$md-checkbox-checked-color-disabled: rgba(0, 0, 0, 0.26);
-
-$md-checkbox-margin: 1em 0;
-$md-checkbox-size: 1.25em;
-$md-checkbox-padding: .25em;
-$md-checkbox-border-width: 1px;
-$md-checkbox-border-radius: 2px;
-$md-checkmark-width: 0.125em;
-$md-checkmark-color: #fff;
-$md-checkbox-label-padding: .75em;
-:root {
-    --height: calc(40vh);
-}
-
-// .datatable {
-//     padding-top: 20px;
-// }
+@import 'voiro-color';
 
 ::ng-deep ngx-datatable, ::ng-deep ngx-datatable-column {
     // border-radius: 6px;
@@ -45,21 +14,21 @@ $md-checkbox-label-padding: .75em;
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-header {
     height: 35px !important;
-    background-color: #DFDFE6;
+    background-color: $titan-white;
     font-weight: bold;
     padding: 0px;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.datatable-row-even {
-    background-color: #ffffff !important;
+    background-color: $white-color !important;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.datatable-row-odd {
-    background-color: #f8f9ff !important;
+    background-color: $ghost-white !important;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row :hover {
-    background-color: #E9ECEF !important;
+    background-color: $solitude !important;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active {
@@ -67,7 +36,7 @@ $md-checkbox-label-padding: .75em;
 }
 
 ::ng-deep .datatable-body-row.active .datatable-row-group {
-    background-color: #A6D1FF;
+    background-color: $columbia-blue;
 }
 
 .tab-header ul {
@@ -92,7 +61,7 @@ $md-checkbox-label-padding: .75em;
 
 .nav-item {
     cursor: pointer;
-    color: #676976;
+    color: $mild-gray;
     padding-right: 20px;
     padding-left: 6px;
 }
@@ -107,7 +76,7 @@ $md-checkbox-label-padding: .75em;
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #676976;
+    color: $mild-gray;
     text-transform: capitalize;
     padding-left: 0;
     position: relative;
@@ -119,7 +88,7 @@ $md-checkbox-label-padding: .75em;
         width: 0;
         height: 4px;
         border-radius: 4px;
-        background-color: $nav_menu_item_hover;
+        background-color: $primary-blue;
         content: "";
         position: absolute;
         bottom: -3px;
@@ -130,7 +99,7 @@ $md-checkbox-label-padding: .75em;
 }
 
 .nav-link.active {
-    color: $nav_menu_item_hover;
+    color: $primary-blue;
 
     &::after {
         width: 100%;
@@ -139,28 +108,28 @@ $md-checkbox-label-padding: .75em;
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-footer {
     background: none;
-    color: #2f325a;
+    color: $dark-gray;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-footer .datatable-pager ul li:not(.disabled).active a {
-    background-color: #228cff;
-    color: white;
+    background-color: $primary-blue;
+    color: $white-color;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-footer .datatable-pager ul li:not(.disabled):hover a {
-    background-color: $nav_menu_item_hover;
-    color: white;
+    background-color: $primary-blue;
+    color: $white-color;
 }
 
 ::ng-deep .datatable-body {
-    background-color: white;
+    background-color: $white-color;
 }
 
 ::ng-deep datatable-header {
         font-family: 'Roboto', sans-serif;
-        background-color: #dfdfe6;
+        background-color: $titan-white;
         padding: 10px;
-        color: #8990ad;
+        color: $light-gray;
         font-size: 10px;
         font-weight: bold;
         font-stretch: normal;
@@ -207,18 +176,12 @@ $md-checkbox-label-padding: .75em;
     .text {
         display: grid;
     }
-    background-color: white;
+    background-color: $white-color;
     min-height: var(--height);
     border-radius: 0 0 6px 6px;
     .message {
         opacity: 0.5;
-        font-size: 12px;
-        font-weight: normal;
-        font-stretch: normal;
-        font-style: normal;
         line-height: 1.58;
-        letter-spacing: normal;
-        color: #2f325a;
     }
 }
 

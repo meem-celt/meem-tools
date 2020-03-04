@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 .summary {
     padding: 0 12px;
 
@@ -11,13 +13,13 @@
     &.revenue-summary {
         // max-width: 50%;
         width: 100%;
-        color: white;
+        color: $white-color;
 
         .summary-card {
             width: 100%;
             min-height: 272px;
             border-radius: 6px;
-            background-color: #2e3146;
+            background-color: $valhalla;
             padding: 16px;
         }
 
@@ -34,7 +36,7 @@
                 font-style: normal;
                 line-height: normal;
                 letter-spacing: 0.67px;
-                color: rgba(255, 255, 255, 0.5);
+                color: $mild-gray;
                 margin-bottom: 4px;
                 text-transform: uppercase;
                 margin-top: 14px;
@@ -67,8 +69,7 @@
                 }
 
                 .ct-label {
-                    fill: #d7d9df;
-                    color: #d7d9df;
+                    fill: $link-water;
                     font-size: 10px;
                     font-weight: normal;
                     font-stretch: normal;
@@ -76,14 +77,14 @@
                     line-height: normal;
                     letter-spacing: normal;
                     text-align: right;
-                    color: #d7d9df;
+                    color: $link-water;
                 }
 
                 .ct-series-a .ct-bar,
                 .ct-series-a .ct-line,
                 .ct-series-a .ct-point,
                 .ct-series-a .ct-slice-donut {
-                    stroke: #37defc;
+                    stroke: $info_color;
                     opacity: 0.1;
 
                     &:hover {
@@ -107,14 +108,14 @@
                     opacity: 1;
                 }
 
-                stroke: #41455c;
+                stroke: $blue-zodiac;
             }
 
             .ct-series-c .ct-bar,
             .ct-series-c .ct-line,
             .ct-series-c .ct-point,
             .ct-series-c .ct-slice-donut {
-                stroke: #19d27e;
+                stroke: $live-green;
             }
         }
 
@@ -122,7 +123,7 @@
             max-width: 136px;
             float: left;
             width: 100%;
-            border-right: solid 1px #292b3e;
+            border-right: solid 1px $valhalla;
         }
 
     }

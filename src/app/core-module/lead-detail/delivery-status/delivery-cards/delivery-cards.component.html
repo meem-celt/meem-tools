@@ -4,20 +4,20 @@
       <div class="info-widget" [style.border]="getStateBorder(data)"
         *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)">
         <span>
-          <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
+          <p class="progress-perc sbh-14">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
         <span *ngIf="data.name">
-          <p class="name-perc pl-2">{{ data.name }}</p>
+          <p class="name-perc text-10 pl-2">{{ data.name }}</p>
         </span>
       </div>
     </div>
     <div #widgetsContent2 class="widget">
       <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of deliveryData.slice(deliveryData.length/2, deliveryData.length)">
         <span>
-          <p class="progress-perc">{{ data.progress | number: '1.2-2'}} %</p>
+          <p class="progress-perc sbh-14">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
         <span *ngIf="data.name">
-          <p class="name-perc pl-2">{{ data.name }}</p>
+          <p class="name-perc text-10 pl-2">{{ data.name }}</p>
         </span>
       </div>
     </div>
@@ -26,11 +26,4 @@
     <a (click)="scrollRight()"><i class="icon icon-chevron-right"></i></a>
     <a (click)="scrollLeft()"><i class="icon icon-chevron-left"></i></a>
   </div>
-
-  <!-- <div class="scroll-button">
-    <a role="button" tabindex="0" (click)="scrollLeft()"><i class="icon-chevron-left"></i></a>
-  </div>
-  <div class="scroll-button">
-    <a role="button" tabindex="0" (click)="scrollRight()"><i class="icon-chevron-right"></i></a>
-</div> -->
 </div>

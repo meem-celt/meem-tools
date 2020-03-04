@@ -1,3 +1,4 @@
+  @import 'voiro-color';
   /* The container <div> - needed to position the dropdown content */
   .dropdown {
     position: relative;
@@ -11,7 +12,7 @@
     position: absolute;
     border-radius: 4px;
     box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
-    background-color: #ffffff;
+    background-color: $white-color;
     z-index: 1;
     padding-top: 1rem;
     padding-bottom: 1rem;
@@ -22,9 +23,9 @@
   .input-group-btn {
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
-    border: solid 1px #8990ad;
+    border: solid 1px $logan;
     border-left: none;
-    background-color: #f2f4fa;
+    background-color: $patten-blue;
 }
 
 /* remove border between controls */
@@ -38,7 +39,7 @@
 .add-on .form-control:focus {
     -webkit-box-shadow: none;
             box-shadow: none;
-    border-color:#cccccc;
+    border-color:$very-light-gray;
 }
 
 .dropdown-options-content {
@@ -47,13 +48,6 @@
 
 .dropdown-options {
     padding: 0.3rem;
-    font-size: 12px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: #2f325a;
     line-height: 1.5rem;
 }
 
@@ -66,14 +60,14 @@
 }
 
 #textarea{
-  border:1px solid #eee;
+  border:1px solid $link-water;
   min-height: 60px;
 }
 
 .text {
-  color: #ffffff;
+  color: $white-color;
 }
 
 .tag {
-  background-color: #8990ad;
+  background-color: $logan;
 }

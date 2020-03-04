@@ -1,16 +1,37 @@
 import { Injectable } from '@angular/core';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject, throwError } from 'rxjs';
 
 import { AuthenticationService } from '../_services/authentication.service';
+import { filter, take, switchMap, catchError } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
-    constructor(private authenticationService: AuthenticationService) { }
+    private refreshTokenInProgress = false;
+    private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
+
+
+    constructor(private authenticationService: AuthenticationService,
+        private router: Router) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-        // add authorization header with jwt token if available
-        let currentUser = this.authenticationService.currentUserValue;
+
+        if (this.authenticationService.currentUserValue) {
+            request = this.addAuthenticationToken(request);
+        }
+
+        return next.handle(request).pipe(catchError(error => {
+            if (error === 'Unauthorized') {
+                return this.handle401Error(request, next);
+            }
+            return throwError(error);
+        }));
+    }
+
+    addAuthenticationToken(request) {
+        const currentUser = this.authenticationService.currentUserValue;
         if (currentUser && currentUser.access_token) {
             request = request.clone({
                 setHeaders: {
@@ -18,7 +39,41 @@ export class JwtInterceptor implements HttpInterceptor {
                 }
             });
         }
+        return request;
+    }
 
-        return next.handle(request);
+    getRefreshToken() {
+        let data = {};
+        data['grant_type'] = 'refresh_token';
+        data['refresh_token'] = this.authenticationService.currentUserValue.refresh_token;
+        data['client_id'] = environment.test_user.client_id;
+        return data;
+    }
+
+    private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
+        if (!this.refreshTokenInProgress) {
+            this.refreshTokenInProgress = true;
+            this.refreshTokenSubject.next(null);
+
+            return this.authenticationService.refreshToken(this.getRefreshToken()).pipe(
+                switchMap((token: any) => {
+                    this.refreshTokenInProgress = false;
+                    this.refreshTokenSubject.next(token.access_token);
+                    return next.handle(this.addAuthenticationToken(request));
+                }),
+                catchError((e) => {
+                    this.authenticationService.logout();
+                    this.router.navigateByUrl("/");
+                    return throwError(e);
+                })
+            );
+        } else {
+            return this.refreshTokenSubject.pipe(
+                filter(token => token != null),
+                take(1),
+                switchMap(jwt => {
+                    return next.handle(this.addAuthenticationToken(request));
+                }));
+        }
     }
 }

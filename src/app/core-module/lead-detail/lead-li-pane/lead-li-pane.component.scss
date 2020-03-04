@@ -1,6 +1,4 @@
-$nav_menu_item_bg:#0c0e16;
-$nav_menu_item_border:#2b2e43;
-$nav_menu_item_hover:#228cff;
+@import 'voiro-color';
 
 .closebtn {
     font-size: 36px;
@@ -32,14 +30,14 @@ footer {
     position: fixed;
     bottom: 0;
     width: 28%;
-    background-color: white;
+    background-color: $white-color;
     padding: 1rem 0 1rem 0;
     margin-top: 30px;
 }
 
 .card-rectangle{
     width: 488px;
-    border: solid 1px #d5d6de;
+    border: solid 1px $link-water;
     overflow: hidden;
     border-radius: 6px;
     margin-left: 14px;
@@ -49,7 +47,7 @@ footer {
     height: 78px;
     width: 244px;
     display: inline-block;
-    border: solid 1px #d5d6de;
+    border: solid 1px $link-water;
     text-align: center;
     padding-top: 20px;
     border-radius: 0px;
@@ -57,11 +55,11 @@ footer {
 
 button{
   border-radius: 6px;
-  border: solid 1px var(--clear-blue);
+  border: solid 1px $primary-blue;
 }
 .nav-item {
     cursor: pointer;
-    color: #676976;
+    color: $mild-gray;
     padding-right: 20px;
     padding-left: 6px;
 }
@@ -76,7 +74,7 @@ button{
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: #676976;
+    color: $mild-gray;
     text-transform: capitalize;
     padding-left: 0;
     position: relative;
@@ -88,7 +86,7 @@ button{
         width: 0;
         height: 4px;
         border-radius: 4px;
-        background-color: $nav_menu_item_hover;
+        background-color: $primary-blue;
         content: "";
         position: absolute;
         bottom: -3px;
@@ -99,7 +97,7 @@ button{
 }
 
 .nav-link.active {
-    color: $nav_menu_item_hover;
+    color: $primary-blue;
 
     &::after {
         width: 100%;

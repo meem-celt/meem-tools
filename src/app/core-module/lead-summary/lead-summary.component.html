@@ -1,11 +1,13 @@
-<div class="container-fluid">
-    <div class="caption" *ngIf="!hide">
-        <h1>Lead List & Summary</h1>
-    </div>
-    <div class="row" *ngIf="!hide">
-        <app-info class="col-md-4"></app-info>
-        <app-revenue class="col-md-6"></app-revenue>
-        <app-today class="col-md-2"></app-today>
+<div class="container-fluid p-0">
+    <div class="top-half" *ngIf="!hide">
+        <div class="h-24 pw-color">
+            <h1>Lead List & Summary</h1>
+        </div>
+        <div class="row" >
+            <app-info class="col-md-4"></app-info>
+            <app-revenue class="col-md-6"></app-revenue>
+            <app-today class="col-md-2"></app-today>
+        </div>
     </div>
     <div>
         <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>

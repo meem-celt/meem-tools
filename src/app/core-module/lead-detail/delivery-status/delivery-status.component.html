@@ -1,13 +1,13 @@
 <div class="container outer-rectangle col-12">
   <div class="row d-flex justify-content-between p-2">
     <div class="row ml-1">
-      <div class="delivery-status-header justify-content-start ml-3">
+      <div class="delivery-status-header sbh-14 justify-content-start ml-3">
         Goal Delivery Status
       </div>
     </div>
     <div class="row d-flex justify-content-end mr-3">
       <div class="stateData-class">
-        <span class="p-header mr-3" *ngFor="let data of stateData | keyvalue">
+        <span class="p-header text-10 l-color mr-3" *ngFor="let data of stateData | keyvalue">
           <span class="bullet-icon ml-3" [style.color]="getStateColor(data)">
           </span>
           {{data.key}} ({{data.value}})
@@ -30,7 +30,7 @@
   <div>
     <div class="row d-flex justify-content-between p-2 header  float-right"
       [style.width]='!expandDeliveryStatus ? "100%": "50%"'>
-      <p class="p-delivered col-2">
+      <p class="p-delivered text-10 col-2">
         D: {{ deliveredRevenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
       </p>
       <div class="progress-bar mt-1">
@@ -38,7 +38,7 @@
 
         </div>
       </div>
-      <p class="p-booked col-2">
+      <p class="p-booked text-10 col-2">
         B: {{ bookedRevenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
       </p>
     </div>
