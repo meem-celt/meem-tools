@@ -31,11 +31,11 @@ export class LeadEditComponent implements OnChanges {
       this.id = changes.id.currentValue;
       this.form = this.fieldCS.toFormGroup([]);
       this.getForm();
-      this.dataShare.getToggleEditPaneState().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-          this.editButtonToggle = result['isOpened'];
-        }
-      });
+      // this.dataShare.getToggleEditPaneState().subscribe(result => {
+      //   if (this.router.url === result['activeURL']) {
+      //     this.editButtonToggle = result['isOpened'];
+      //   }
+      // });
     // }
   }
 
