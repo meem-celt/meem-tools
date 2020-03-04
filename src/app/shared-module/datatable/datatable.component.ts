@@ -10,7 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ConfirmDialog } from '../dailog/confirm-dialog/dialog.model';
 import { ConfirmDialogComponent } from '../dailog/confirm-dialog/confirm-dialog.component';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 
 
 @Component({
@@ -64,15 +64,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   // temp1: any;
   dialogData = new ConfirmDialog();
 
+  urlId: string;
+
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
-    private router: Router) {
+    private router: Router,
+    private route: ActivatedRoute) {
   }
 
   ngAfterViewInit() {
     this.toggleMinHeight();
+    this.urlId = this.route.snapshot.paramMap.get("id");
+
   }
   
   ngOnChanges(changes: SimpleChanges) {
@@ -171,7 +176,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     // let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if(result && result.dataURL && result.columns) {
-        this.tableApiURL = this.urlReform(result.dataURL);
+        if (this.urlId) {
+          this.tableApiURL = this.urlReform(result.dataURL + this.urlId);
+        } else {
+          this.tableApiURL = this.urlReform(result.dataURL);
+        }
         this.columns = result.columns;
         this.isCheckable = result.isCheckBox;
         this.isExpandable = result.isExpandable;
