@@ -16,7 +16,8 @@
             </div>
             <footer class="footer">
                 <div class="d-flex justify-content-end">
-                    <button type="button" (click)="onSubmit()" [disabled]="!form.valid" class="btn btn-primary btn-lg">Update</button>
+                    <button type="button" (click)="closeNav()" class="btn btn-link btn-lg">Cancel</button>
+                    <button type="submit" [disabled]="!form.valid" class="btn btn-primary btn-lg">Update</button>
                 </div>
             </footer>
         </form>
