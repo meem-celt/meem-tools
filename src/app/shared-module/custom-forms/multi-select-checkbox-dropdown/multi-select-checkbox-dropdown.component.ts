@@ -17,12 +17,12 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
 
   id_list = [];
   show = false;
-  options: any;
+  options: any = [];
 
   valueDropDown: {};
   selectedItems: {} = {};
   
-  searchTerm: string;
+  searchTerm: string = '';
   offset: number = 0;
 
   constructor(private service: ApiService) { }

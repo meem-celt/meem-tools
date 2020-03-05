@@ -46,7 +46,7 @@ export class JwtInterceptor implements HttpInterceptor {
         let data = {};
         data['grant_type'] = 'refresh_token';
         data['refresh_token'] = this.authenticationService.currentUserValue.refresh_token;
-        data['client_id'] = environment.client_id;
+        data['client_id'] = environment.test_user.client_id;
         return data;
     }
 

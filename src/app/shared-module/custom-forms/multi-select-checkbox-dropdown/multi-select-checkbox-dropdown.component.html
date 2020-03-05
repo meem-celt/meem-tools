@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
-  <div class="input-group" (click)="show = !show">
+  <div class="input-group">
     <div class="input-group-prepend">
       <button class="btn btn-default">
         <i class="icon icon-search"></i>
@@ -9,7 +9,7 @@
     <input class="form-control" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
       (input)="search($event.target.value)" />
   </div>
-  <div class="overflow-auto dropdown-options text-12 d-color scrollable-menu m-2" *ngIf="show">
+  <div class="overflow-auto dropdown-options text-12 d-color scrollable-menu m-2">
     <div class="form-check" *ngFor="let option of options; let i = index;">
       <input class="form-check-input" type="checkbox" id="item{{option.id}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
