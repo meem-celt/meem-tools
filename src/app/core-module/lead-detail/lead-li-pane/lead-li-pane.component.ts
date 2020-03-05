@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -14,14 +14,14 @@ import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
   styleUrls: ['./lead-li-pane.component.scss']
 })
 
-export class LeadLIPaneComponent implements OnInit {
+export class LeadLIPaneComponent implements OnChanges {
+  @Input() id: number;
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
   lineItemMeta: JSON;
   data_dict: {};
   count: number;
-  id: number;
 
   constructor(
     private dataShare: DataShareService,
@@ -37,21 +37,25 @@ export class LeadLIPaneComponent implements OnInit {
         this.addButtonToggle = result['isOpened'];
       }
     });
-    this.route.params.subscribe(params => {
-      this.id = params['id'];
-    });
   }
 
-  ngOnInit() {
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes.id.currentValue) {
+      this.id = changes.id.currentValue;
+      this.loadData();
+    }
+  }
+
+  loadData() {
     this.loadTargeting = true;
-    this.service.getLineItemMetadata(825)
+    this.service.getLineItemMetadata(this.id)
       .subscribe((result: any) => {
         if (result) {
         this.lineItemdata = result;
         }
       })
 
-    this.service.getLeadLineItemPaneMetadataDetail(825)
+    this.service.getLeadLineItemPaneMetadataDetail(this.id)
       .subscribe((meta: any) => {
         if (meta) {
           this.data_dict = meta;
@@ -65,7 +69,7 @@ export class LeadLIPaneComponent implements OnInit {
   }
 
   closeNav() {
-    this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
+    this.dataShare.toggleLineItemPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
   }
 
 

@@ -25,10 +25,11 @@ export class LeadDetailComponent implements OnInit {
     expand = false;
     expandMetaData = false;
     expandDeliveryStatus = false;
-    addButtonToggle: boolean;
+    lineItemPaneToggle: boolean;
     editButtonToggle: boolean;
     expandTableView=false;
     page: string;
+    lineItemClickId: number;
     
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -40,15 +41,16 @@ export class LeadDetailComponent implements OnInit {
         private truncatePipe: TruncatePipe) {
         this.dataShare.toggleEditPencilTopHeaderState(true);
 
-        this.dataShare.getToggleAddState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.addButtonToggle = result['isOpened'];
-            }
-        });
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.editButtonToggle = result['isOpened'];
             }
+        });
+        this.dataShare.getLineItemPane().subscribe(result => {
+          if (this.router.url === result['activeURL']) {
+            this.lineItemPaneToggle = result['isOpened'];
+            this.lineItemClickId = result['id'];
+          }
         });
         this.page = DatatableConfig.LEAD_DETAILS;
     }

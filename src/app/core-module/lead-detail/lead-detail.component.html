@@ -60,8 +60,8 @@
       <app-campaign-summary-pane></app-campaign-summary-pane>
     </div>
   </div>
-  <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-li-pane appPaneClose></app-lead-li-pane>
+  <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
   </div>
   <div *ngIf="editButtonToggle" class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">
     <app-lead-edit [id]="id" (leadUpdated)="getLeadData()"></app-lead-edit>

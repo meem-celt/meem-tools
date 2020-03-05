@@ -354,7 +354,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.router.navigateByUrl(action.url + event.row['id']);
             break;
           case (DatatableConfig.LEAD_DETAILS):
-            this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id']});
+            this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
             break;
         }
       }

@@ -1,5 +1,6 @@
-import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit, HostListener } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-line-item-targeting-summary',
@@ -15,8 +16,8 @@ export class LineItemTargetingSummaryComponent implements AfterViewInit {
   @Input() id: number;
 
   constructor(
-    private service: ApiService
-
+    private service: ApiService,
+    private dataShare: DataShareService
   ) { }
 
   ngAfterViewInit() {
@@ -33,10 +34,20 @@ export class LineItemTargetingSummaryComponent implements AfterViewInit {
       })
   }
 
-  toggleChevron(isOpen: boolean, i: number)
-  {
+  @HostListener('click')
+  clickInside() {
+    this.dataShare.toggleCloseDatePicker(false);
+  }
+  
+  @HostListener('document:click')
+  clickout() {
+    this.dataShare.toggleCloseDatePicker(true);
+  }
+
+  toggleChevron(isOpen: boolean, i: number) {
     this.isOpenStates[i] = isOpen;
   }
+
   getFrequencyTable(frequencytableDetails) {
     //Creates a display format for the frequencytable
     var frequencyTableHTML = "";
