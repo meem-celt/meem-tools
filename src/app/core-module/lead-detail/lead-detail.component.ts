@@ -60,6 +60,7 @@ export class LeadDetailComponent implements OnInit {
             this.id = params['id'];
             this.getLeadData();
         });
+        document.documentElement.style.setProperty('--cards-columns-count', '4');
     }
     getMetaData(){
       this.service.getLeadMetadata(this.id).subscribe(result => {
@@ -117,15 +118,19 @@ export class LeadDetailComponent implements OnInit {
     calculateMetadataTableWidth(){
       let width = '';
       if(this.count >= 12 && this.count <= 14){
-        width = 'col-7';
+        document.documentElement.style.setProperty('--cards-columns-count', '5');
+        width = 'col-8';
       }
       else if(this.count >= 15 && this.count <= 17){
+        document.documentElement.style.setProperty('--cards-columns-count', '6');
         width = 'col-9';
       }
       else if(this.count >= 18 && this.count <= 20){
+        document.documentElement.style.setProperty('--cards-columns-count', '7');
         width = 'col-10';
       }
       else if(this.count >= 21 && this.count <= 23){
+        document.documentElement.style.setProperty('--cards-columns-count', '8');
         width = 'col-12';
       }
 

@@ -34,6 +34,9 @@ export class LeadMetadataComponent implements OnChanges{
 
     expandView(event) {
       this.expandMetaData = !this.expandMetaData;
+      if (!this.expandMetaData) {
+        document.documentElement.style.setProperty('--cards-columns-count', '4');
+      }
       this.expandEvent.emit(this.expandMetaData);
       this.count = Object.keys(this.data_dict).length;
       this.elementCount.emit(this.count);

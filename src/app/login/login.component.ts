@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from './login';
 
@@ -8,6 +8,8 @@ import { TextboxField } from '../shared-module/custom-forms/text-box/textbox-fie
 import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { environment } from '../../environments/environment';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ApiService } from '../_services/api.service';
 
 @Component({
   selector: 'app-login',
@@ -19,14 +21,17 @@ export class LoginComponent implements OnInit {
   data: LoginModel;
   returnUrl: string;
   loginFields: any[];
+  showErrorMessage = false;
+  errorMessage: string;
 
-  constructor(private formBuilder: FormBuilder,
-    private authService: AuthenticationService,
+  forgotPassword: boolean;
+  buttonText: string;
+
+  constructor(private authService: AuthenticationService,
     private router: Router,
     private route: ActivatedRoute,
     private fieldCS: FieldControlService) {
-      this.loginFields = this.createLoginForm();
-      this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
+      this.createLoginForm();
   }
 
   ngOnInit() {
@@ -35,7 +40,11 @@ export class LoginComponent implements OnInit {
   }
 
   createLoginForm() {
-    let questions: BaseInputField<any>[] = [
+    this.showErrorMessage = false;
+    this.errorMessage = '';
+    this.forgotPassword = false;
+    this.buttonText = 'Login';
+    let login: BaseInputField<any>[] = [
 
       new TextboxField({
         key: 'username',
@@ -53,18 +62,47 @@ export class LoginComponent implements OnInit {
       })
     ];
 
-    return questions.sort((a, b) => a.order - b.order);
+    this.loginFields = login.sort((a, b) => a.order - b.order);
+    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
+  }
+
+  createForgotForm() {
+    this.showErrorMessage = false;
+    this.errorMessage = '';
+    this.forgotPassword = true;
+    this.buttonText = 'Send Instruction';
+    let forgot: BaseInputField<any>[] = [
+
+      new TextboxField({
+        key: 'username',
+        label: 'USERNAME',
+        required: true,
+        order: 1,
+      }),
+    ];
+    this.loginFields = forgot;
+    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
   }
 
   login() {
+    this.showErrorMessage = false;
+    this.errorMessage = '';
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
-      data = environment.test_user; // remove this after the login backend if fixed
-      this.authService.login(data).subscribe((result) => {
-        this.router.navigate([this.returnUrl]);
-      }, error => {
-        console.error(error);
-      })
+      if (this.forgotPassword) {
+        this.showErrorMessage = true;
+        this.errorMessage = 'Coming Soon ... !'
+      } else {
+        data = Object.assign({}, data, environment.test_user);
+        this.authService.login(data).subscribe((result) => {
+          this.router.navigate([this.returnUrl]);
+        }, (error) => {
+          if ('error_description' in error.error) {
+            this.showErrorMessage = true;
+            this.errorMessage = error.error['error_description'];
+          }      
+        })
+      }
     } else {
       this.router.navigate(['/login']);
       // console.log('error');

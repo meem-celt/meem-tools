@@ -65,7 +65,7 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
     DataShareService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+    // { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     FieldControlService,
     FormatDatePipe,
     TruncatePipe

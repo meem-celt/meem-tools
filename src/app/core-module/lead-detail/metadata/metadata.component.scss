@@ -10,7 +10,7 @@
   background-image: linear-gradient(to bottom right, $valhalla-dark, $valhalla);
 }
 .rectangle {
-  width: 183px;
+  width: calc((100%/var(--cards-columns-count)) - 2px);
   background-color: $valhalla;
   height: 81px;
   margin: 1px;
