@@ -1,22 +1,34 @@
 import { environment } from '../environments/environment';
 
-export class AppConfig {
-    public readonly baseUrl = environment.host;
-    public readonly login = environment.host + 'o/token/';
 
-    public readonly todaySection = environment.host + 'core/today-section-data/';
-    public readonly summaryInfo = environment.host + 'core/lead-summary-table/';
-    public readonly dataTableConfig = environment.host + 'cosmetix/datatableConfigurations/';
-    public readonly notchData = environment.host + 'core/top-bar-data/';
-    public readonly leadMetadata = environment.host + 'core/lead/';
-    public readonly goalDeliveryData = environment.host + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
-    public readonly formConfiguration = environment.host + `cosmetix/formConfiguration/`;
-    public readonly goalSummaryPane = environment.host + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
-    public readonly dataTableFiltersData = environment.host + 'cosmetix/dataTableFilter/';
-    public readonly lineItem = environment.host + 'core/lineItem/';
-    public readonly salesxLineItemUrl = environment.host + 'salesx/lineItem/';
-    public readonly formGroupConfiguration =  environment.host + 'cosmetix/formGroupConfiguration/';
-    public readonly tabConfiguration = environment.host + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
-    public readonly lineItemPatch = environment.host + 'salesx/lineItemDetails/';
+export class AppConfig {
+
+    gethost() {
+        return environment.host;
+        // let host = '';
+        // if (environment.production) {
+        //     host = window.location.hostname;
+        // } else {
+        //     host = environment.host;
+        // }
+        // return host;
+    }
+    public readonly baseUrl = this.gethost();
+    public readonly login = this.gethost() + 'o/token/';
+
+    public readonly todaySection = this.gethost() + 'core/today-section-data/';
+    public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
+    public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
+    public readonly notchData = this.gethost() + 'core/top-bar-data/';
+    public readonly leadMetadata = this.gethost() + 'core/lead/';
+    public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
+    public readonly formConfiguration = this.gethost() + `cosmetix/formConfiguration/`;
+    public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
+    public readonly dataTableFiltersData = this.gethost() + 'cosmetix/dataTableFilter/';
+    public readonly lineItem = this.gethost() + 'core/lineItem/';
+    public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
+    public readonly formGroupConfiguration =  this.gethost() + 'cosmetix/formGroupConfiguration/';
+    public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
+    public readonly lineItemPatch = this.gethost() + 'salesx/lineItemDetails/';
 
 }
