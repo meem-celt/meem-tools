@@ -244,6 +244,16 @@ export class LineItemTargetingComponent implements OnChanges {
       return "(" + this.formValues['age']['included'].length + ")  (" + this.formValues['gender']['included'].length + ")";
     } if (formName === 'frequencytable') {
       return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
+    } if(formName === 'content_title') {
+      let content_title_include = 0;
+      let content_title_exclude = 0;
+      if (this.form.controls['content_title_include'].value !== '') {
+        content_title_include = this.form.controls['content_title_include'] ? this.form.controls['content_title_include'].value.length : 0;
+      }
+      if (this.form.controls['content_title_exclude'].value !== '') {
+        content_title_exclude = this.form.controls['content_title_exclude'] ? this.form.controls['content_title_exclude'].value.length : 0;
+      }
+      return "(" + content_title_include.toString() + ")  (" + content_title_exclude.toString() + ")";
     } else {
       return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
     }

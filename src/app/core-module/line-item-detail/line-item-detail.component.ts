@@ -40,7 +40,6 @@ export class LineItemDetailComponent  {
     private numberPipe: FormatNumberPipe,
     private truncatePipe: TruncatePipe) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
-
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
@@ -58,25 +57,21 @@ export class LineItemDetailComponent  {
       this.getLineItemDetails();
     });
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
+    document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
-
-
   getLineItemDetails(){
     this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
       if(results && results.lineItemDetails){
         this.lineItemDetails = results.lineItemDetails
       }
     })
-
   }
-
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
     });
   }
-
   getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
@@ -113,21 +108,24 @@ export class LineItemDetailComponent  {
   setElementCount(count) {
     this.count = count;
   }
-  calculateMetadataTableWidth() {
+  calculateMetadataTableWidth(){
     let width = '';
-    if (this.count >= 12 && this.count <= 14) {
-      width = 'col-7';
+    if(this.count >= 12 && this.count <= 14){
+      document.documentElement.style.setProperty('--cards-columns-count', '5');
+      width = 'col-8';
     }
-    else if (this.count >= 15 && this.count <= 17) {
+    else if(this.count >= 15 && this.count <= 17){
+      document.documentElement.style.setProperty('--cards-columns-count', '6');
       width = 'col-9';
     }
-    else if (this.count >= 18 && this.count <= 20) {
+    else if(this.count >= 18 && this.count <= 20){
+      document.documentElement.style.setProperty('--cards-columns-count', '7');
       width = 'col-10';
     }
-    else if (this.count >= 21 && this.count <= 23) {
+    else if(this.count >= 21 && this.count <= 23){
+      document.documentElement.style.setProperty('--cards-columns-count', '8');
       width = 'col-12';
     }
-
     return width;
   }
   toggleView(event) {
