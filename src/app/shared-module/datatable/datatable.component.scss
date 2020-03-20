@@ -31,6 +31,10 @@
     background-color: $solitude !important;
 }
 
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active :hover {
+    background-color: $columbia-blue !important;
+}
+
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active {
     color: black;
 }
@@ -172,7 +176,9 @@
 
 .empty-state {
     z-index: 10;
-    margin: 0;
+    // margin: 0;
+    margin-left: -10px;
+    margin-right: -10px;
     .text {
         display: grid;
     }

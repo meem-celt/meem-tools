@@ -241,7 +241,9 @@ export class LineItemTargetingSummaryComponent implements AfterViewInit {
               "code": element.key,
               "displayName": element.displayName
             });
-            tempActivePresetType.delete(element.key)
+            if (element.key in tempActivePresetType) {
+              tempActivePresetType.delete(element.key);
+            }
           }
         }
         else {

@@ -238,13 +238,13 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   getCount(formName) {
-    if (formName === 'geo') {
+    if (formName === 'geo' && this.formValues.hasOwnProperty('geo')) {
       return "(" + this.formValues[formName]['included'].length + ")  (" + this.formValues[formName]['excluded'].length + ")";
-    } if (formName.includes('demo')) {
-      return "(" + this.formValues['age']['included'].length + ")  (" + this.formValues['gender']['included'].length + ")";
+    } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
+      return "(" + this.form.controls['age'].value.length + ")  (" + this.form.controls['gender'].value.length + ")";
     } if (formName === 'frequencytable') {
       return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
-    } if(formName === 'content_title') {
+    } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
       let content_title_include = 0;
       let content_title_exclude = 0;
       if (this.form.controls['content_title_include'].value !== '') {
@@ -266,33 +266,45 @@ export class LineItemTargetingComponent implements OnChanges {
     
     // included
     let t = [];
-    data['gender'].forEach(ele => {
-      t.push(ele['id']);
-    });
-    data['age'].forEach(ele => {
-      t.push(ele['id']);
-    });
-    data['geoincluded'].forEach(ele => {
-      t.push(ele['id']);
-    });
+    
+    if (data.hasOwnProperty('gender') && data['gender'] !== '') {
+      data['gender'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+    if(data.hasOwnProperty('age') && data['age'] !== '') {
+      data['age'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+
+    if(data.hasOwnProperty('geoincluded') && data['geoincluded'] !== '') {
+      data['geoincluded'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
     submissionData['includedTargetingPresets'] = t;
     
     // excluded
     t = [];
-    data['geoexcluded'].forEach(ele => {
-      t.push(ele['id']);
-    });
+    if(data.hasOwnProperty('geoexcluded') && data['geoexcluded'] !== '') {
+      data['geoexcluded'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
     submissionData['excludedTargetingPresets'] = t;
     
     // frequency caps
     t = [];
-    data['frequencytable'].forEach(ele => {
-      const d = {
-        'timeUnit' : ele['timeUnit']['id'],
-        'impressions': ele.impressions
-      };
-      t.push(d)
-    });
+    if(data.hasOwnProperty('frequencytable') && data['frequencytable'] !== '') {
+      data['frequencytable'].forEach(ele => {
+        const d = {
+          'timeUnit' : ele['timeUnit']['id'],
+          'impressions': ele.impressions
+        };
+        t.push(d)
+      });
+    }
     submissionData['lineItemFrequencyCaps'] = t;
     
     this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {

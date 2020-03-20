@@ -5,6 +5,7 @@
 
 @import './assets/css/icomoon.css';
 @import './assets/css/voiro.scss';
+@import 'bootstrap-overide';
 // Fonts
 @import url('https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap');
 
@@ -52,14 +53,15 @@ html,
 body {
 	// background-image: radial-gradient(circle at 100% 100%, #2b2e43, #181a27);
 	// background: #DFDFE6;
-	background: $body_bg;
+	// background: $body_bg;
 	// background: radial-gradient(circle, rgba(131, 58, 180, 1) 0%, rgba(253, 29, 29, 1) 50%, rgba(252, 176, 69, 1) 100%) !important;
+	background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
-	min-height: 100vh;
+	// min-height: 100vh;
 	&::after {
 		position: absolute;
 		width: 100%;
@@ -2201,5 +2203,19 @@ app-tabs {
         &:required,&:invalid { box-shadow:none; }
       }
   }
+
+  .bottom-half {
+	  position: relative;
+  }
   
   
+.bottom-half::before {
+	position: absolute;
+    min-width: 100000px;
+    height: calc(100% - 90px);
+    bottom: -16px;
+    background-color: #dfdfe6;
+    content: "";
+    left: -5000px;
+    z-index: -1;
+  }
