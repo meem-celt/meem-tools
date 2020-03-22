@@ -111,11 +111,17 @@ export class NotchComponent implements OnInit {
       for(let i = 0; i < result['daily_inventory_and_impressions'].length; i++){
         impList.push(result['daily_inventory_and_impressions'][i]['impressions__sum']);
       }
+      if (impList.length === 0) {
+        impList = [0, 0, 0, 0 , 0];
+      }
       this.impGraph.series = [impList];
 
       var invList = [];
       for(let i = 0; i < result['daily_inventory_and_impressions'].length; i++){
         invList.push(result['daily_inventory_and_impressions'][i]['inventory__sum']);
+      }
+      if (invList.length === 0) {
+        invList = [0, 0, 0, 0, 0];
       }
       this.inventoryGraph.series = [invList];
     });

@@ -3,21 +3,21 @@
         <div class="caption">
             <h5 class="summary-title">Today</h5>
         </div>
-        <ul class="d-flex align-items-start">
+        <ul class="row col align-self-end d-flex align-items-start pt-3 h-100 p-3">
             <li>
-                <p><span> {{ data.new_leads }}</span>New Leads</p>
+                <p class="l-color t-14"><span class="sbh-14 w-color pr-3"> {{ getNumberToMinDigit(data.new_leads) }}</span>New Leads</p>
             </li>
             <li>
-                <p><span> {{ data.new_lineItems }}</span>New Line Items</p>
+                <p class="l-color t-14"><span class="sbh-14 w-color pr-3"> {{ getNumberToMinDigit(data.new_lineItems) }}</span>New Line Items</p>
             </li>
             <li>
-                <p><span>{{ data.new_goals }} </span>New Goals</p>
+                <p class="l-color t-14"><span class="sbh-14 w-color pr-3">{{ getNumberToMinDigit(data.new_goals) }} </span>New Goals</p>
             </li>
             <li>
-                <p><span>{{ data.new_campaigns}}</span>New Campaigns</p>
+                <p class="l-color t-14"><span class="sbh-14 w-color pr-3">{{ getNumberToMinDigit(data.new_campaigns) }}</span>New Campaigns</p>
             </li>
             <li>
-                <p><span>{{data.campaigns_ended}}</span>Campaigns Ended</p>
+                <p class="l-color t-14"><span class="sbh-14 w-color pr-3">{{ getNumberToMinDigit(data.campaigns_ended) }}</span>Campaigns Ended</p>
             </li>
         </ul>
     </div>

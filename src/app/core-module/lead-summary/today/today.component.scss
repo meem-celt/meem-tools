@@ -19,50 +19,25 @@
         .summary-card {
             height: 272px;
             border-radius: 6px;
-            background-color: $licorice;
+            background-color: $valhalla;
         }
 
         ul {
-            padding-left: 0;
+            // padding-left: 0;
             list-style: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: self-end;
-            margin-bottom: 0;
-            height: calc(100% - 30px);
-
-            li {
-                p {
-                    // font-size: 12px;
-                    font-size: 11px;
-                    font-weight: normal;
-                    font-stretch: normal;
-                    font-style: normal;
-                    line-height: 3.17;
-                    letter-spacing: normal;
-                    color: $white-color;
-                    opacity: 0.5;
-                    margin-bottom: 0;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-
-                    span {
-                        display: inline-block;
-                        font-size: 14px;
-                        font-weight: normal;
-                        font-stretch: normal;
-                        font-style: normal;
-                        line-height: 2.71;
-                        letter-spacing: normal;
-                        color: $white-color;
-                        margin-right: 8px;
-
-                    }
-                }
-            }
-
+            // display: flex;
+            // flex-direction: column;
+            // justify-content: space-between;
+            // align-items: self-end;
+            // margin-bottom: 0;
+            // height: calc(100% - 30px);
         }
     }
+}
+
+hr {
+    border:none;
+    margin: 0 -15px 0 -15px;
+    background-color: $midnight-express;
+    height: 1px;
 }

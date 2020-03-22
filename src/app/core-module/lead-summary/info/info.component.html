@@ -9,15 +9,15 @@
         <div class="lead-status">
             <div class="status-grid danger">
                 <p id="at_risk"> {{ data.campaign_summary.at_risk }}</p>
-                <span>At Risk</span>
+                <span class="pt-1">At Risk</span>
             </div>
             <div class="status-grid">
                 <p id="ending_today">{{ data.campaign_summary.ending_today }}</p>
-                <span>Ending Today</span>
+                <span class="t-12 l-color pt-1">Ending Today</span>
             </div>
             <div class="status-grid">
                 <p id="campaign_live"> {{ data.campaign_summary.live }} </p>
-                <span class="live">Live <i class="live_badge"></i></span>
+                <span class="live t-12 l-color pt-1">Live <i class="live_badge"></i></span>
             </div>
         </div>
     </div>
@@ -31,15 +31,15 @@
         <div class="lead-status">
             <div class="status-grid">
                 <p id="approved">{{ data.lead_summary.approved }}</p>
-                <span>Approved</span>
+                <span class="t-12 l-color pt-1">Approved</span>
             </div>
             <div class="status-grid warning">
                 <p id="pending_approval">{{ data.lead_summary.pending_approval }}</p>
-                <span>Pending approval</span>
+                <span class="pt-1 t-12">Pending approval</span>
             </div>
             <div class="status-grid">
                 <p id="lead_live">{{ data.lead_summary.live }}</p>
-                <span class="live">Live <i class="live_badge"></i></span>
+                <span class="live t-12 l-color pt-1">Live <i class="live_badge"></i></span>
             </div>
         </div>
     </div>
@@ -53,15 +53,15 @@
         <div class="lead-status">
             <div class="status-grid">
                 <p id="advertisers">{{ data.custom_summary.advertisers }}</p>
-                <span>Advertiser</span>
+                <span class="t-12 l-color pt-1">Advertiser</span>
             </div>
             <div class="status-grid">
                 <p id="campaigns">{{ data.custom_summary.campaigns}}</p>
-                <span>Campaigns</span>
+                <span  class="pt-1 l-color t-12">Campaigns</span>
             </div>
             <div class="status-grid info">
                 <p id="leads">{{ data.custom_summary.leads }}</p>
-                <span class="live">Total leads</span>
+                <span class="live pt-1 t-12">Total leads</span>
             </div>
         </div>
     </div>

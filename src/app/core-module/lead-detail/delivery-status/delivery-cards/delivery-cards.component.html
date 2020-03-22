@@ -1,5 +1,5 @@
-<div style="padding: 5px;">
-  <div class="flex-nowrap" *ngIf="deliveryData">
+<div class="row">
+  <div class="col flex-nowrap" style="max-width: 95%;" *ngIf="deliveryData">
     <div #widgetsContent1 class="widget">
       <div class="info-widget" [style.border]="getStateBorder(data)"
         *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)">
@@ -22,7 +22,7 @@
       </div>
     </div>
   </div>
-  <div class="scroller mt-1">
+  <div class="row scroller mt-1">
     <a (click)="scrollRight()"><i class="icon icon-chevron-right"></i></a>
     <a (click)="scrollLeft()"><i class="icon icon-chevron-left"></i></a>
   </div>

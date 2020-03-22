@@ -16,6 +16,7 @@ export class TabsComponent implements OnChanges {
   activeControlType: string;
   activeConfig: string;
   isShowAble = false;
+  rowCount = {};
 
 
   constructor(private service: ApiService) {
@@ -48,6 +49,26 @@ export class TabsComponent implements OnChanges {
 
   toggleView(event) {
     this.expandTable.emit(event);
+  }
+
+  updateCount(event) {
+    this.rowCount[this.active] = event;
+  }
+
+  getRowCount(name, url) {
+    if (name && name !== null && url && url !== null) {
+      if (name in this.rowCount) {
+        if (this.rowCount[name] !== "") {
+          return "(" + this.rowCount[name].toString() + ")";
+        }
+      } else {
+        this.rowCount[name] = "";
+        this.service.getTabCount(url).subscribe(result => {
+          this.rowCount[name] = result;
+          console.log(result);
+        });
+      }
+    }
   }
 
 }

@@ -20,6 +20,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 })
 export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
+  @Output() public rowCount = new EventEmitter<number>();
   @Input() public dataTableId: number;
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
   @ViewChild('dialog', {static: false}) confirmDialog: ConfirmDialogComponent;
@@ -221,8 +222,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.count = result['recordsTotal'];
       this.rows = [...result['results']];
       this.loadingIndicator = false;
+      this.outputRowCount();
     });
     this.table.recalculate();
+  }
+
+  outputRowCount() {
+    this.rowCount.emit(this.count);
   }
 
   lastColumn() {

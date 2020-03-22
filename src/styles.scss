@@ -558,10 +558,11 @@ main {
 			}
 
 			.graph {
-				max-width: 240px;
-				width: 100%;
-				display: block;
-				min-width: 240px;
+				padding-right: 15px;
+				// max-width: 240px;
+				// width: 100%;
+				// display: block;
+				// min-width: 240px;
 				// opacity: 0;
 				// visibility: hidden;
 			}
@@ -571,7 +572,7 @@ main {
 				width: 100%;
 				display: block;
 				padding-right: 15px;
-				padding-top: 6px;
+				// padding-top: 6px;
 				// opacity: 0;
 				// visibility: hidden;
 
@@ -2209,13 +2210,13 @@ app-tabs {
   }
   
   
-.bottom-half::before {
+.bottom-half::after {
 	position: absolute;
-    min-width: 100000px;
-    height: calc(100% - 90px);
+    min-width: 130%;
+    height: calc(100% - 85px);
     bottom: -16px;
     background-color: #dfdfe6;
     content: "";
-    left: -5000px;
+    left: -15%;
     z-index: -1;
-  }
+}

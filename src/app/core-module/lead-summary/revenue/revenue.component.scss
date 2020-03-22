@@ -128,3 +128,19 @@
 
     }
 }
+
+.bg-color {
+    background-color: $valhalla;
+}
+
+hr {
+    border:none;
+    margin: 0 -15px 0 -15px;
+    background-color: $midnight-express;
+    height: 1px;
+}
+
+.vl {
+    margin-bottom: -15px;
+    border-left: 1px solid $midnight-express;
+}

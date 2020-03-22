@@ -56,15 +56,17 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   getFormConfiguration(form_name, isLastForm) {
-    this.service.getFormGroupConfiguration(form_name).subscribe(result => {
-      if (result && result.results) {
-        this.allFormConfigurations[form_name] = result.results;
-        this.loadForm(form_name);
-      }
-      if (isLastForm) {
-        this.onTabSelect(this.activePresetType[0].form__name);
-      }
-    });
+    if (form_name && form_name != '') {
+      this.service.getFormGroupConfiguration(form_name).subscribe(result => {
+        if (result && result.results) {
+          this.allFormConfigurations[form_name] = result.results;
+          this.loadForm(form_name);
+        }
+        if (isLastForm) {
+          this.onTabSelect(this.activePresetType[0].form__name);
+        }
+      });
+    }
   }
 
   appendForm(formFields: any, form: FormGroup, formArrayName: string) {

@@ -45,6 +45,10 @@ export class ApiService {
     getSummaryInfo(): Observable<Info> {
       return this.http.get<Info>(this.config.summaryInfo, {headers: this.headers});
     }
+    
+    getTabCount(endPoint): Observable<any> {
+      return this.http.get<any>(this.config.baseUrl + endPoint, {headers: this.headers});
+    }
 
     getDataTableConfig(id):Observable<DataTableConfirgurations> {
       return this.http.get<DataTableConfirgurations>(this.config.dataTableConfig + id.toString() + '/getDatatableConfigurations/', {headers: this.headers});

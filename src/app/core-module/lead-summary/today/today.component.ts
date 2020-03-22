@@ -8,7 +8,7 @@ import { TodaySummary } from './todaySummary';
   styleUrls: ['./today.component.scss']
 })
 export class TodayComponent implements OnInit {
-
+  minDigit = 2;
   data: TodaySummary;
   
   constructor(private service: ApiService) { }
@@ -20,7 +20,16 @@ export class TodayComponent implements OnInit {
   getTodayData() {
     this.service.getTodaySection().subscribe(result => {
       this.data = result;
+      Object.keys(this.data).forEach(function(key) {
+        if (this.minDigit < this.data[key].toString().length) {
+          this.minDigit = this.data[key].toString().length;
+        }
+      });
     });
+  }
+
+  getNumberToMinDigit(number) {
+    return (number).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
   }
 
 }

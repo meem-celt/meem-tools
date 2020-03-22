@@ -11,7 +11,10 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 @Component({
     selector: 'app-lead-detail',
     templateUrl: './lead-detail.component.html',
-    styleUrls: ['./lead-detail.component.scss']
+    styleUrls: ['./lead-detail.component.scss'],
+    host: {
+      class:'row mx-0 col flex-column align-content-center'
+  }
 })
 
 export class LeadDetailComponent implements OnInit {
