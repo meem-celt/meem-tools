@@ -1,4 +1,4 @@
-<div class="d-inline-flex justify-content-end col-6 filters">
+<div class="d-inline-flex justify-content-end col-6 p-0 filters">
     <span class="dropdown" *ngIf="filterAble">
         <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
     </span>

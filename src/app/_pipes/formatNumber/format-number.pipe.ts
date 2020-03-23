@@ -65,6 +65,8 @@ export class FormatNumberPipe implements PipeTransform {
     }
     if('style' in options && options['style'] == 'currency' && !('currency' in options)){
       options['currency'] = this.currency;
+    } else {
+      options['currency'] = 'INR';
     }
     if ('suffix' in options && options['suffix']) {
         var absNumber = Math.abs(number)
@@ -92,6 +94,7 @@ export class FormatNumberPipe implements PipeTransform {
           number = (number/Math.abs(number))*absNumber;
         }
     }
+    options['currencyDisplay'] = 'code';
     return new Intl.NumberFormat(locale, options).format(number) + " " + suffix;
   }
 
