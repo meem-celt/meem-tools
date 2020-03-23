@@ -67,10 +67,10 @@ export class NotchComponent implements OnInit {
   };
 
   constructor(private service: ApiService) {
-    this.getData();
   }
-
+  
   ngOnInit() {
+    this.getData();
   }
 
   events: ChartEvent = {

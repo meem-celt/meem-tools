@@ -1,5 +1,5 @@
-<div class="container-fluid row col mx-0 flex-column">
-  <div class="top-half" *ngIf="!expandTableView">
+<div class="container-fluid row col mx-0 flex-column p-0">
+  <div class="top-half col p-0" *ngIf="!expandTableView">
     <div class="caption row" *ngIf="data">
       <div class="col-6" >
         <div class="d-flex flex-row">
@@ -44,7 +44,7 @@
         </div>
       </div>
     </div>
-    <div class="row">
+    <div class="row col p-0">
       <metadata [data_dict]="data_dict" class="row col mx-0"  *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
         <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
@@ -52,7 +52,7 @@
     </div>
   </div>
 
-  <div class="row bottom-half">
+  <div class="row col p-0 bottom-half">
     <div class="mt-2" [ngClass]="expandTableView? 'col-12': 'col-9'">
       <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>

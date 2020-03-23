@@ -6,6 +6,10 @@ $font-size: 10px;
   letter-spacing: 0.8px;
 }
 
+.page-item {
+  cursor: pointer;
+}
+
 .page-item.disabled .page-link, .page-link {
   border: none;
   background-color: transparent;
