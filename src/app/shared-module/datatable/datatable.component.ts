@@ -366,4 +366,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     }
   }
+
+  getDictCount(dict) {
+    return Object.keys(dict).length;
+  }
 }

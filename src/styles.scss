@@ -444,7 +444,7 @@ main {
 	}
 
 	.quick-graph-details {
-		max-width: 652px;
+		// max-width: 652px;
 		width: 100%;
 		min-height: 64px;
 		border-radius: 0 0 8px 8px;
@@ -1800,47 +1800,53 @@ i.icon.negotiation {
 	}
 }
 
-.bs-tooltip-top {
-	top: -10px !important;
-}
+// .bs-tooltip-top {
+// 	top: -10px !important;
+// }
 
-.bs-tooltip-right {
-	left: 10px !important;
-}
+// .bs-tooltip-right {
+// 	left: 10px !important;
+// }
 
-.bs-tooltip-bottom {
-	top: 10px !important;
-}
+// .bs-tooltip-bottom {
+// 	top: 10px !important;
+// }
 
-.bs-tooltip-left {
-	left: -10px !important;
-}
+// .bs-tooltip-left {
+// 	left: -10px !important;
+// }
 
-.tooltip {
-	transition-delay: 0s;
-	opacity: 1 !important;
-	transition: none !important;
+// .tooltip {
+// 	transition-delay: 0s;
+// 	opacity: 1 !important;
+// 	transition: none !important;
 
-	&.show {
-		transition: none !important;
-	}
-}
+// 	&.show {
+// 		transition: none !important;
+// 	}
+// }
 
-.tooltip>.tooltip-inner {
-	background-color: $nav_menu_item_hover;
-	opacity: 1;
-	padding: 7px;
+// .tooltip>.tooltip-inner {
+// 	background-color: $nav_menu_item_hover;
+// 	opacity: 1;
+// 	padding: 7px;
 
-}
+// }
 
-.bs-tooltip-auto[x-placement^=bottom] .arrow::before,
-.bs-tooltip-bottom .arrow::before {
-	border-bottom-color: $nav_menu_item_hover;
-}
+// .bs-tooltip-auto[x-placement^=bottom] .arrow::before,
+// .bs-tooltip-bottom .arrow::before {
+// 	border-bottom-color: $nav_menu_item_hover;
+// }
 
-.bs-tooltip-auto[x-placement^=right] .arrow::before,
-.bs-tooltip-right .arrow::before {
-	border-right-color: $nav_menu_item_hover;
+// .bs-tooltip-auto[x-placement^=right] .arrow::before,
+// .bs-tooltip-right .arrow::before {
+// 	border-right-color: $nav_menu_item_hover;
+// }
+
+.tooltip-inner {
+	min-width: none;
+	max-width: none;
+	width: 100px;
 }
 
 .summary-title {
@@ -2218,4 +2224,19 @@ app-tabs {
     content: "";
     left: -25%;
     z-index: -1;
+}
+
+main::after {
+	content: "Powered by Voiro";
+	position: relative;
+	bottom: 0;
+	text-align: center;
+	font-family: 'Roboto';
+	font-size: 12px;
+	font-weight: normal;
+	font-stretch: normal;
+	font-style: normal;
+	line-height: normal;
+	letter-spacing: normal;
+	color: #414869;
 }

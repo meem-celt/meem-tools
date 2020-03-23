@@ -94,12 +94,23 @@
     </div>
 </div>
 <div class="empty-state row mx-0 justify-content-center align-items-center" *ngIf="rows.length  == 0">
-    <img src="/assets/images/empty-state.svg" class="p-3">
-    <div class="text p-3">
-        <span class="sbh-20 d-color">Get Started!</span>
-        <span class="message t-12 d-color mt-2">Set the ball rolling by creating new leads</span>
-        <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create Lead</button>
-    </div>
+    <div *ngIf="getDictCount(this.filters) === 0;then emptyState else emptySearch"></div>
+
+    <ng-template #emptyState>
+        <img src="/assets/images/empty-state.svg" class="p-3">
+        <div class="text p-3 w-25">
+            <span class="sbh-20 d-color">Get Started!</span>
+            <span class="message t-12 d-color mt-2">Set the ball rolling by creating new leads</span>
+            <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create Lead</button>
+        </div>
+    </ng-template>
+    <ng-template #emptySearch>
+        <img src="/assets/images/search-empty-state.svg" class="p-3">
+        <div class="text p-3 w-25">
+            <span class="sbh-20 d-color">No results found!</span>
+            <span class="message t-12 d-color mt-2">Looks like there are no entries matching your keyword, Retry using another keyword</span>
+        </div>
+    </ng-template>
 </div>
 
 

@@ -33,6 +33,8 @@ import { FieldControlService } from './shared-module/custom-forms/_service/field
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @NgModule({
@@ -56,6 +58,7 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
     BsDatepickerModule.forRoot(),
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
+    TooltipModule.forRoot(),
   ],
   providers: [
     ApiService,
