@@ -1,67 +1,62 @@
-<div class="summary summary-list" *ngIf="data">
-    <div class="summary-card">
-        <div class="summary-lead-title">
-            <span class="icon icon-campaigns"></span>
-            <p>
-                Campaigns
-            </p>
+<div class="row flex-column col h-100 pr-0"  *ngIf="data">
+    <div class="col card rounded mb-3">
+        <div class="row mx-0 p-0 mt-2 mb-2">
+            <span class="icon icon-campaigns"></span><span class="t-12 pw-color ml-1">Campaigns</span>
         </div>
-        <div class="lead-status">
-            <div class="status-grid danger">
-                <p id="at_risk"> {{ data.campaign_summary.at_risk }}</p>
-                <span class="pt-1">At Risk</span>
+        <div class="row ">
+            <div class="col-4 vertical-line-end danger">
+                <span class="t-18"> {{ data.campaign_summary.at_risk }}</span>
+                <span class="t-10">AT RISK</span>
             </div>
-            <div class="status-grid">
-                <p id="ending_today">{{ data.campaign_summary.ending_today }}</p>
-                <span class="t-12 l-color pt-1">Ending Today</span>
+            <div class="col-4 vertical-line-end">
+                <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today }}</span>
+                <span class="t-10 mg-color">ENDING TODAY</span>
             </div>
-            <div class="status-grid">
-                <p id="campaign_live"> {{ data.campaign_summary.live }} </p>
-                <span class="live t-12 l-color pt-1">Live <i class="live_badge"></i></span>
+            <div class="col-4">
+                <span class="t-18 pw-color"> {{ data.campaign_summary.live }}</span>
+                <span class="t-10 mg-color">LIVE</span>
             </div>
         </div>
     </div>
-    <div class="summary-card leads">
-        <div class="summary-lead-title">
+
+    <div class="col card rounded mb-3">
+        <div class="row mx-0 p-0 mt-2 mb-2">
             <span class="icon icon-Leads3x"></span>
-            <p>
-                Leads
-            </p>
+            <span class="t-12 pw-color ml-1">LEAD</span>
         </div>
-        <div class="lead-status">
-            <div class="status-grid">
-                <p id="approved">{{ data.lead_summary.approved }}</p>
-                <span class="t-12 l-color pt-1">Approved</span>
+        <div class="row ">
+            <div class="col-4 vertical-line-end">
+                <span class="t-18 pw-color"> {{ data.lead_summary.approved }}</span>
+                <span class="t-10 mg-color">APPROVED</span>
             </div>
-            <div class="status-grid warning">
-                <p id="pending_approval">{{ data.lead_summary.pending_approval }}</p>
-                <span class="pt-1 t-12">Pending approval</span>
+            <div class="col-4 warning vertical-line-end">
+                <span class="t-18"> {{ data.lead_summary.pending_approval }}</span>
+                <span class="t-10">PENDING APPROVAL</span>
             </div>
-            <div class="status-grid">
-                <p id="lead_live">{{ data.lead_summary.live }}</p>
-                <span class="live t-12 l-color pt-1">Live <i class="live_badge"></i></span>
+            <div class="col-4">
+                <span class="t-18 pw-color"> {{ data.lead_summary.live }}</span>
+                <span class="t-10 mg-color">LIVE</span>
             </div>
         </div>
     </div>
-    <div class="summary-card">
-        <div class="summary-lead-title">
+
+    <div class="col card rounded">
+        <div class="row mx-0 p-0 mt-2 mb-2">
             <span class="icon icon-custom"></span>
-            <p>
-                Custom
-            </p>
+            <span class="t-12 pw-color ml-1">CUSTOM</span>
         </div>
-        <div class="lead-status">
-            <div class="status-grid">
-                <p id="advertisers">{{ data.custom_summary.advertisers }}</p>
-                <span class="t-12 l-color pt-1">Advertiser</span>
+        <div class="row ">
+            <div class="col-4 vertical-line-end">
+                <span class="t-18 pw-color"> {{ data.custom_summary.advertisers }}</span>
+                <span class="t-10 mg-color">AT RISK</span>
             </div>
-            <div class="status-grid">
-                <p id="campaigns">{{ data.custom_summary.campaigns}}</p>
-                <span  class="pt-1 l-color t-12">Campaigns</span>
+            <div class="col-4 vertical-line-end">
+                <span class="t-18 pw-color"> {{ data.custom_summary.campaigns }}</span>
+                <span class="t-10 mg-color">ENDING TODAY</span>
             </div>
-            <div class="status-grid info">
-                <p id="leads">{{ data.custom_summary.leads }}</p>
-                <span class="live pt-1 t-12">Total leads</span>
+            <div class="col-4 info">
+                <span class="t-18"> {{ data.custom_summary.leads }}</span>
+                <span class="t-10">LIVE</span>
             </div>
         </div>
     </div>

@@ -1,25 +1,11 @@
-<div class="summary today-summary" *ngIf="data">
-    <div class="summary-card">
-        <div class="caption">
-            <h5 class="summary-title">Today</h5>
-        </div>
-        <hr>
-        <ul class="row col align-self-end d-flex align-items-start pt-3 h-100 p-3">
-            <li>
-                <p class="l-color t-14"><span class="sbh-14 w-color pr-3"> {{ getNumberToMinDigit(data.new_leads) }}</span>New Leads</p>
-            </li>
-            <li>
-                <p class="l-color t-14"><span class="sbh-14 w-color pr-3"> {{ getNumberToMinDigit(data.new_lineItems) }}</span>New Line Items</p>
-            </li>
-            <li>
-                <p class="l-color t-14"><span class="sbh-14 w-color pr-3">{{ getNumberToMinDigit(data.new_goals) }} </span>New Goals</p>
-            </li>
-            <li>
-                <p class="l-color t-14"><span class="sbh-14 w-color pr-3">{{ getNumberToMinDigit(data.new_campaigns) }}</span>New Campaigns</p>
-            </li>
-            <li>
-                <p class="l-color t-14"><span class="sbh-14 w-color pr-3">{{ getNumberToMinDigit(data.campaigns_ended) }}</span>Campaigns Ended</p>
-            </li>
-        </ul>
+<div class="card rounded col flex-column h-100" *ngIf="data">
+    <div class="t-14 pw-color pt-3 pb-3"> Today </div>
+    <hr>
+    <div class="col flex-column d-flex justify-content-between pt-3 pb-3">
+        <div class="row d-flex justify-content-start l-color t-14"><span class="sbh-14 w-color mr-3">{{ getNumberToMinDigit(data.new_leads) }}</span>New Leads</div>
+        <div class="row d-flex justify-content-start l-color t-14"><span class="sbh-14 w-color mr-3">{{ getNumberToMinDigit(data.new_lineItems) }}</span>New Line Items</div>
+        <div class="row d-flex justify-content-start l-color t-14"><span class="sbh-14 w-color mr-3">{{ getNumberToMinDigit(data.new_goals) }}</span>New Goals</div>
+        <div class="row d-flex justify-content-start l-color t-14"><span class="sbh-14 w-color mr-3">{{ getNumberToMinDigit(data.new_campaigns) }}</span>New Campaigns</div>
+        <div class="row d-flex justify-content-start l-color t-14"><span class="sbh-14 w-color mr-3">{{ getNumberToMinDigit(data.campaigns_ended) }}</span>Campaigns Ended</div>
     </div>
 </div>

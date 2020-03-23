@@ -1,39 +1,12 @@
 @import 'voiro-color';
 
-.summary {
-    padding: 0 12px;
+.card {
+    background-color: $valhalla;
 
-    &:first-of-type {
-        padding-left: 0;
+    .rounded {
+        border-radius: 6px;
     }
-
-    .summary-card {
-        padding: 12px 16px;
-    }
-
-    &.today-summary {
-        // max-width: 15%;
-        width: 100%;
-        padding-right: 0;
-
-        .summary-card {
-            height: 272px;
-            border-radius: 6px;
-            background-color: $valhalla;
-        }
-
-        ul {
-            // padding-left: 0;
-            list-style: none;
-            // display: flex;
-            // flex-direction: column;
-            // justify-content: space-between;
-            // align-items: self-end;
-            // margin-bottom: 0;
-            // height: calc(100% - 30px);
-        }
-    }
-}
+ }
 
 hr {
     border:none;
