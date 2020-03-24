@@ -261,7 +261,7 @@ header {
 					justify-content: center;
 					font-size: 1.5em;
 					position: relative;
-					border: 1px solid transparent;
+					border: 2px solid transparent;
 					border-radius: 50%;
 
 					&.active {
@@ -281,7 +281,7 @@ header {
 					}
 
 					&:hover {
-						background-color: $nav_menu_item_hover !important;
+						// background-color: $nav_menu_item_hover !important;
 						border-color: $nav_menu_item_hover !important;
 						// border-color: $nav_menu_item_hover !important;
 						// background-color: transparent !important;
