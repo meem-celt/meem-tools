@@ -198,8 +198,8 @@ header {
 
 			li {
 				display: block;
-				width: 40px;
-				height: 40px;
+				// width: 40px;
+				// height: 40px;
 				margin-bottom: 16px;
 				position: relative;
 
@@ -263,6 +263,10 @@ header {
 					position: relative;
 					border: 2px solid transparent;
 					border-radius: 50%;
+
+					span {
+						padding: 0.7vw;
+					}
 
 					&.active {
 						border-color: $nav_menu_item_hover !important;
@@ -1689,20 +1693,21 @@ i.icon.negotiation {
 		position: relative;
 		position: relative;
 		box-shadow: none !important;
-
+		
 		&::after {
 			position: absolute;
 			bottom: 8px;
 			opacity: 0;
 			width: calc(100% - 24px);
 			height: 1px;
-			border: 1px dashed $success_color;
+			border: 1px dotted $success_color;
 			content: "";
 			left: 0;
 			right: 0;
 			margin: 0 auto;
 		}
-
+		
+		
 		&::before {
 			width: 4px;
 			height: 4px;
@@ -1713,8 +1718,9 @@ i.icon.negotiation {
 			border-radius: 50%;
 			background-color: $success_color;
 		}
-
+		
 		&:hover {
+			color: $success_color;
 			&:after {
 				opacity: 1;
 			}
@@ -2231,7 +2237,6 @@ main::after {
 	position: relative;
 	bottom: 0;
 	text-align: center;
-	font-family: 'Roboto';
 	font-size: 12px;
 	font-weight: normal;
 	font-stretch: normal;

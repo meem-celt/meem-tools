@@ -2,32 +2,29 @@
     <div class="container-fluid p-0">
         <div class="top-quick-details">
             <div class="today-date">
-                <p id="date" class="date pw-color">{{ dateString | formatDate}}</p>
-                <span class="day">Today</span>
+                <p id="date" class="date pw-color">{{ dateString | date: "dd MMM '''yy" }}</p>
+                <span class="day sbh-10 cg-color text-uppercase">Today</span>
             </div>
             <app-notch></app-notch>
             <div class="top-quick-links">
                 <ul>
-                    <li><a href="Javascript:;" class="btn --live_now">Live view</a></li>
+                    <li><a class="btn --live_now">Live view</a></li>
                     <li *ngIf="editPencil">
-                      <a  href="Javascript:;" data-toggle="tooltip" data-placement="bottom" title="Edit">
+                      <a  tooltip="Edit" placement="bottom"tooltip="Edit" placement="bottom">
                           <span class="pencil-icon" (click)="toggleEdit()"></span>
                       </a>
                     </li>
                     <li>
-                        <a href="Javascript:;" class="btn round-btn-with-icon --chat-btn" data-toggle="tooltip"
-                            data-placement="bottom" title="Comments">
+                        <a tooltip="Comments" placement="bottom" class="btn round-btn-with-icon --chat-btn">
                             <span class="badge-round"></span>
                         </a>
                     </li>
                     <li>
-                        <a href="Javascript:;" class="btn round-btn-with-icon --history-btn" data-toggle="tooltip"
-                            data-placement="bottom" title="Change History">
+                        <a tooltip="Change History" placement="bottom"  class="btn round-btn-with-icon --history-btn">
                         </a>
                     </li>
                     <li>
-                        <a href="Javascript:;" data-toggle="tooltip" data-placement="bottom" title="Create Lead"
-                            class="btn  round-btn-with-icon --add-btn" (click)="toggle()">
+                        <a tooltip="Create Lead" placement="bottom" class="btn  round-btn-with-icon --add-btn" (click)="toggle()">
                         </a>
                     </li>
                 </ul>

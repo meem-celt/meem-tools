@@ -190,13 +190,25 @@
   content: "\e951";
   color: #2f325a;
 }
+.icon-table-archive:hover::before {
+  content: "\e951";
+  color: #228cff;
+}
 .icon-table-comment:before {
   content: "\e952";
   color: #2f325a;
 }
+.icon-table-comment:hover::before {
+  content: "\e952";
+  color: #228cff;
+}
 .icon-table-delete:before {
   content: "\e953";
   color: #2f325a;
+}
+.icon-table-delete:hover::before {
+  content: "\e953";
+  color: #228cff;
 }
 .icon-table-delete-white:before {
   content: "\e953";

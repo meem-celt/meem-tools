@@ -73,9 +73,9 @@
                     <ng-template ngx-datatable-footer-template let-rowCount="rowCount" let-pageSize="pageSize"
                         let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                         <div class="datatable-footer-inner selected-count">
-                            <div class="page-count" *ngIf="count">
-                                <span> showing {{ ((page * limit) - limit) + 1 }} to {{ rowCount * page }} of enteries
-                                </span> {{ count }} total &nbsp;&nbsp; {{ selected.length }} selected
+                            <div class="page-count p-0 cg-color" *ngIf="count">
+                                <span> Displaying {{ ((page * limit) - limit) + 1 }} out {{ rowCount * page }} of enteries
+                                </span> {{ count }} total &nbsp;&nbsp; <span *ngIf="selected.length > 0">| &nbsp;&nbsp; {{ selected.length }} selected</span>
                             </div>
                             <app-pager
                                 [page]="page"

@@ -13,7 +13,7 @@
   width: calc((100%/var(--cards-columns-count)) - 2px);
   height: calc((100%/3) - 2px);
   background-color: $valhalla;
-  // height: 81px;
+  min-height: 80px;
   margin: 1px;
 }
 

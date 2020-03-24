@@ -26,8 +26,8 @@ export class StatusHTMLPipe implements PipeTransform {
     //         </span>
     //       </i>
     //       <div class="col">
-    //           <p class="icon-title"> Pending Approval</p>
-    //           <span class="small-text">3/5 Approved</span>
+    //           <p class="t-12 d-color"> Pending Approval</p>
+    //           <span class="t-10 l-color">3/5 Approved</span>
     //       </div>
     //   </div>
     // `;
@@ -37,9 +37,9 @@ export class StatusHTMLPipe implements PipeTransform {
           <div class="progress-bar" style="width:70%;"></div>
       </div>
       <div class="progress-labels">
-          <div class="label">2.7CR</div>
-          <span class="small-text">3/5 goals</span>
-          <div class="label">3CR</div>
+          <div class="t-10 d-color">2.7CR</div>
+          <span class="t-10 l-color">3/5 goals</span>
+          <div class="t-10 d-color">3CR</div>
       </div>
       `;
 
