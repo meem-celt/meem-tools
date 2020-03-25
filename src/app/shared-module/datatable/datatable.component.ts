@@ -27,6 +27,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   columns: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
+  swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
 
   selected = [];
@@ -223,8 +224,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.rows = [...result['results']];
       this.loadingIndicator = false;
       this.outputRowCount();
+      this.getExpandSwapData();
     });
     this.table.recalculate();
+  }
+
+  getExpandSwapData() {
+    let swapLimit = 20;
+    if (this.limit === 20) {
+      swapLimit = 10;
+    }
+    this.service.getDataTableRows(this.tableApiURL, this.offset, this.filters, swapLimit).subscribe((result) => {
+      this.swapRows = [...result['results']];
+    });
   }
 
   outputRowCount() {
@@ -298,9 +310,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   toggleTableView(event) {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
-    this.fetch(this.offset);
+    // this.fetch(this.offset);
+    this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
+  }
+
+  swapData() {
+    this.temp = this.rows;
+    this.rows = this.swapRows;
+    this.swapRows = this.temp;
   }
 
   toggleMinHeight() {

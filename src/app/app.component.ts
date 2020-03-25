@@ -8,7 +8,7 @@ import { Router, NavigationEnd } from '@angular/router';
 })
 export class AppComponent {
   title = 'voiro-frontend';
-  loaded: boolean;
+  loaded: boolean = false;
   isLoginPage: boolean;
   constructor(private router: Router) {
     this.router.events.forEach((event:any) => {
@@ -21,7 +21,9 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
         }
-        this.loaded = true;
+        setTimeout(() => {
+          this.loaded = true;
+        }, 50);
       }
     });
   }

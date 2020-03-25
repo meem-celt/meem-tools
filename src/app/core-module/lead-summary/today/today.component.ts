@@ -18,13 +18,14 @@ export class TodayComponent implements OnInit {
   }
 
   getTodayData() {
+    const minDigitLocal = this.minDigit;
     this.service.getTodaySection().subscribe(result => {
       this.data = result;
-      Object.keys(this.data).forEach(function(key) {
-        if (this.minDigit < this.data[key].toString().length) {
+      for (const key in this.data) {
+        if (minDigitLocal < this.data[key].toString().length) {
           this.minDigit = this.data[key].toString().length;
         }
-      });
+      }
     });
   }
 

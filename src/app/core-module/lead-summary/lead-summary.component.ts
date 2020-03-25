@@ -14,14 +14,20 @@ export class LeadSummaryComponent {
   addButtonToggle: boolean;
   hide = false;
   page: string;
+  sticky = false;
+  title = "Lead List & Summary";
   constructor(private dataShare: DataShareService,
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
+    this.dataShare.setStickyHeaderTitle(this.title);
     if (this.router.url === '/core/leadSummary') {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           this.addButtonToggle = result['isOpened'];
         }
+      });
+      this.dataShare.getToggleSticky().subscribe(result => {
+        this.sticky = result;
       });
     }
     this.page = DatatableConfig.LEAD_SUMMARY;

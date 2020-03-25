@@ -17,6 +17,7 @@ export class TabsComponent implements OnChanges {
   activeConfig: string;
   isShowAble = false;
   rowCount = {};
+  minDigit: number = 2;
 
 
   constructor(private service: ApiService) {
@@ -39,6 +40,7 @@ export class TabsComponent implements OnChanges {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
         this.data = result[0].tab;
+        this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);
         }
@@ -52,7 +54,23 @@ export class TabsComponent implements OnChanges {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = event;
+    this.rowCount[this.active] = (event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});;
+  }
+
+  getTabCount() {
+    this.data.forEach(element => {
+      this.service.getTabCount(element.countEndPoint).subscribe(result => {
+        this.rowCount[element.name] = (result).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+        if (this.minDigit < result.toString().length) {
+          this.minDigit = result.toString().length;
+          for(const key in this.rowCount) {
+            if (this.rowCount.hasOwnProperty(key)) {
+              this.rowCount[key] = (this.rowCount[key]).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+            }
+          }
+        }
+      });
+    });
   }
 
   getRowCount(name, url) {
@@ -61,12 +79,6 @@ export class TabsComponent implements OnChanges {
         if (this.rowCount[name] !== "") {
           return "(" + this.rowCount[name].toString() + ")";
         }
-      } else {
-        this.rowCount[name] = "";
-        this.service.getTabCount(url).subscribe(result => {
-          this.rowCount[name] = result;
-          console.log(result);
-        });
       }
     }
   }

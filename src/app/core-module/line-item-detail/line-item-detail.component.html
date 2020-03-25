@@ -4,7 +4,7 @@
       <div class="col-6">
         <div class="d-flex flex-row pl-4">
           <div class="lineItem-icon"><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
-          <div class="p-1 sbh-24 w-color" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
+          <div class="p-1 h-24 pg-color" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
             title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-2 live-dot" *ngIf="data.state&&data.state.value.includes('Live')">.</div>
@@ -39,7 +39,7 @@
           </div>
           <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
           <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
-          <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+          <div class=""><a href="Javascript:;" class="text-12 pw-color"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
         </div>
       </div>
     </div>

@@ -19,6 +19,10 @@
     padding: 0px;
 }
 
+::ng-deep .ngx-datatable.bootstrap .datatable-header .datatable-header-cell .datatable-header-cell-label {
+ line-height: unset;
+}
+
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.datatable-row-even {
     background-color: $white-color !important;
 }

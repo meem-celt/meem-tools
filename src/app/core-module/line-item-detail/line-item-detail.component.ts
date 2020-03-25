@@ -13,10 +13,10 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
   templateUrl: './line-item-detail.component.html',
   styleUrls: ['./line-item-detail.component.scss'],
   host: {
-      class:'row mx-0 col flex-column align-content-center'
+    class: 'row mx-0 col flex-column align-content-center'
   }
 })
-export class LineItemDetailComponent  {
+export class LineItemDetailComponent {
   private routeSub: Subscription;
   id: number;
   data: any;
@@ -62,9 +62,9 @@ export class LineItemDetailComponent  {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
-  getLineItemDetails(){
+  getLineItemDetails() {
     this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
-      if(results && results.lineItemDetails){
+      if (results && results.lineItemDetails) {
         this.lineItemDetails = results.lineItemDetails
       }
     })
@@ -72,6 +72,7 @@ export class LineItemDetailComponent  {
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
+      this.dataShare.setStickyHeaderTitle(this.data.name.value);
       this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
     });
   }
@@ -82,23 +83,24 @@ export class LineItemDetailComponent  {
     });
   }
   getValue(dict) {
-      let value = ''
-      switch (dict["pipe"]) {
-        case('formatDate'):
-          let pipe = new FormatDatePipe();
-          value = this.datePipe.transform(dict["value"]);
-          break;
-        case('formatNumber'):
-          value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency'});
-          break;
-        case('truncate'):
-          value = this.truncatePipe.transform(dict["value"], 30, '...');
-          break;
+    let value = ''
+    switch (dict["pipe"]) {
+      case ('formatDate'):
+        let pipe = new FormatDatePipe();
+        value = this.datePipe.transform(dict["value"]);
+        break;
+      case ('formatNumber'):
+        value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency' });
+        break;
+      case ('truncate'):
+        value = this.truncatePipe.transform(dict["value"], 30, '...');
+        break;
 
-        default:
-          value = dict["value"]
-          break;
-      }
+      default:
+        value = dict["value"]
+        break;
+    }
+    return value;
   }
 
   onExpandMetadata(event) {
@@ -111,21 +113,21 @@ export class LineItemDetailComponent  {
   setElementCount(count) {
     this.count = count;
   }
-  calculateMetadataTableWidth(){
+  calculateMetadataTableWidth() {
     let width = '';
-    if(this.count >= 12 && this.count <= 14){
+    if (this.count >= 12 && this.count <= 14) {
       document.documentElement.style.setProperty('--cards-columns-count', '5');
       width = 'col-8';
     }
-    else if(this.count >= 15 && this.count <= 17){
+    else if (this.count >= 15 && this.count <= 17) {
       document.documentElement.style.setProperty('--cards-columns-count', '6');
       width = 'col-9';
     }
-    else if(this.count >= 18 && this.count <= 20){
+    else if (this.count >= 18 && this.count <= 20) {
       document.documentElement.style.setProperty('--cards-columns-count', '7');
       width = 'col-10';
     }
-    else if(this.count >= 21 && this.count <= 23){
+    else if (this.count >= 21 && this.count <= 23) {
       document.documentElement.style.setProperty('--cards-columns-count', '8');
       width = 'col-12';
     }

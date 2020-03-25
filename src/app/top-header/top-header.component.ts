@@ -13,12 +13,16 @@ export class TopHeaderComponent implements OnInit {
   dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
   addToggle = false;
   editPencil = false;
+  title: string;
 
   constructor(private dataShare: DataShareService, private router: Router) { }
 
   ngOnInit() {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
       this.editPencil = result;
+    });
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.title = result;
     });
   }
 
@@ -31,6 +35,7 @@ export class TopHeaderComponent implements OnInit {
     } else {
       this.sticky = false;
     }
+    this.dataShare.toggleSticky(this.sticky);
 
   }
 

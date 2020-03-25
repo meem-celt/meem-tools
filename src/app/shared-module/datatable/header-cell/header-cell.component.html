@@ -1,5 +1,5 @@
 <span class="datatable-header-cell-wrapper">
-    <div class="table-head datatable-header-cell-label" [ngClass]="draggable? 'draggable': ''" scope="col" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
+    <div class="datatable-header-cell-label" [ngClass]="draggable? 'draggable': ''" scope="col" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
         {{ headerColumn.name }}
         <div class="sorting-controls" style="display: block;" [style.width]="isExpandableCheck ? '40px' : '15px'">
             <span *ngIf="headerColumn.isSortable">

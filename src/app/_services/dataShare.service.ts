@@ -5,6 +5,8 @@ export class DataShareService {
     private toggleEditPane = new BehaviorSubject<{}>({'isOpened': false, 'activeURL': ''});
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
+    private stickyHeaderState = new BehaviorSubject<boolean>(false);
+    private stickyHeaderTitle = new BehaviorSubject<string>('');
     private toggleCommentSidePane = new BehaviorSubject<{}>({'isOpened': false, 'id': null});
     private lineItemPane = new BehaviorSubject<{}>({'isOpened': false, 'id': null});
     private datepickerClose = new BehaviorSubject<boolean>(true);
@@ -60,5 +62,21 @@ export class DataShareService {
 
     getToggleCloseDatePicker() {
         return this.datepickerClose.asObservable();
+    }
+
+    toggleSticky(state) {
+        this.stickyHeaderState.next(state);
+    }
+
+    getToggleSticky() {
+        return this.stickyHeaderState.asObservable();
+    }
+
+    setStickyHeaderTitle(title) {
+        this.stickyHeaderTitle.next(title);
+    }
+
+    getStickyHeaderTitle() {
+        return this.stickyHeaderTitle.asObservable();
     }
 }

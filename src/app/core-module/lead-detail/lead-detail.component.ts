@@ -74,6 +74,7 @@ export class LeadDetailComponent implements OnInit {
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
             this.data = result;
+            this.dataShare.setStickyHeaderTitle(this.data.name.value);
             if(!result.leadOptions.value){
               this.data.leadOptions.value = "";
             }
