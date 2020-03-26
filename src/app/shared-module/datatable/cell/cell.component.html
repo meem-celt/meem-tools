@@ -1,4 +1,4 @@
-<div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text">
+<div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text" #cell>
     <span *ngIf="cellColumn==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <span *ngIf="cellColumn==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM '''yy"}}</span>
     <span *ngIf="cellColumn==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>

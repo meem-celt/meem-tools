@@ -23,7 +23,7 @@ export class AppComponent {
         }
         setTimeout(() => {
           this.loaded = true;
-        }, 50);
+        }, 200);
       }
     });
   }
