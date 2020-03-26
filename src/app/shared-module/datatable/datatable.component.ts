@@ -86,11 +86,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
+      this.resetTable();
       this.cdr.detectChanges();
     }
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
+  }
+
+  resetTable() {
+    this.table.selected.splice(0, this.table.selected.length);
+    this.selectAllOnPage = {};
+    this.selected.splice(0, this.selected.length);
   }
 
   getIds(array) {
@@ -263,25 +270,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.page = offset.page;
     this.fetch((this.page - 1) * this.limit);
   }
-
-  // loadTab(filter) {
-  //   this.filters = [];
-  //   this.rows = [];
-  //   this.active = filter;
-  //   if (filter !== '') {
-  //     if (filter == "Created") {
-  //       var date = new Date();
-  //       var dateString = date.getFullYear() + "-"
-  //         + (date.getMonth() + 1) + "-"
-  //         + date.getDate();
-  //       this.filters['created_date__date'] = dateString;
-  //     }
-  //     else {
-  //       this.filters['object_state'] = filter;
-  //     }
-  //   }
-  //   this.fetch(0);
-  // }
 
   sortCallback(event): void {
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);

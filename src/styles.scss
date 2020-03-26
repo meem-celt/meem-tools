@@ -399,7 +399,7 @@ main {
 		margin: 0 -40px;
 		padding: 0 60px;
 		position: fixed;
-		width: calc(100% - 80px);
+		width: calc(100% - 70px);
 		top: 0;
 		z-index: 44;
 		padding-bottom: 10px;
@@ -1693,6 +1693,7 @@ i.icon.negotiation {
 		position: relative;
 		position: relative;
 		box-shadow: none !important;
+		text-decoration: none;
 		
 		&::after {
 			position: absolute;

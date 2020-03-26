@@ -1,10 +1,10 @@
 <div class="quick-graph-details" *ngIf="resultData">
     <div class="details-wrapper">
       <div class="new_campaign">
-        <span id="campaign_count" class="campaign_count pw-color">{{ resultData.new_campaigns }}</span>
+        <span class="t-14 w-color pb-3">{{ resultData.new_campaigns }}</span>
         <span class="cg-color sbh-10">new campaign</span>
       </div>
-      <div class="graph">
+      <div class="col">
         <!-- <div class="ct-chart progress_chart"></div> -->
         <x-chartist
             class="ct-chart progress_chart"
@@ -44,12 +44,12 @@
         </div>
       </div>
       <div class="fill-rate">
-        <span id="fill_rate" class="fill_percentage pw-color">{{ resultData.fill_rate }} %</span>
-        <span class="cg-color sbh-10">Fill Rate</span>
+        <div id="fill_rate" class="t-14 w-color pb-3">{{ resultData.fill_rate }} %</div>
+        <div class="cg-color sbh-10">Fill Rate</div>
       </div>
       <div class="revenue">
-        <span id="revenue" class="revennue_amount pw-colo">{{ resultData.booked_revenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</span>
-        <span class="cg-color sbh-10">Revenue</span>
+        <div id="revenue" class="t-14 w-color pb-3">{{ resultData.booked_revenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</div>
+        <div class="cg-color sbh-10">Revenue</div>
       </div>
 
     </div>
