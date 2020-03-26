@@ -23,7 +23,7 @@
             <ngx-datatable  #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
                 [selected]="selected" (activate)="onActivate($event)"  (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
-                [limit]="limit" [sortType]="'multi'" (select)="onSelect($event)">
+                [limit]="limit" [sortType]="'multi'" [rowIdentity]="getId" (select)="onSelect($event)">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column  [maxWidth]="'40'"  *ngIf="isCheckable">
@@ -31,7 +31,7 @@
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
                         <div class="md-checkbox"> 
-                            <input id="check_box_th" type="checkbox" (change)="selectFn(!allRowsSelected)">
+                            <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked()" (change)="selectAll($event)">
                             <label for="check_box_th"></label>
                         </div>
                     </ng-template>
@@ -48,7 +48,7 @@
 
                 <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
                     prop="{{column.dataKey}}" [sortable]="column.isSortable"
-                    [width]="getWidth(column)" cellClass="myClass">
+                    [width]="getWidth(column)" [minWidth]="getWidth(column)" cellClass="myClass">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"

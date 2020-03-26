@@ -29,6 +29,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
+  selectAllOnPage: any = {};
 
   selected = [];
   searchInput = false;
@@ -92,9 +93,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
   }
 
-  onSelect({ selected }) {
-    this.selected.splice(0, this.selected.length);
-    this.selected.push(...selected);
+  getIds(array) {
+    return array.map(function(e) { return e.id; });
   }
 
   searchFilter(event) {
@@ -118,7 +118,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       i++;
       columnReorder.push(col);
     });
-    // console.log(columnReorder);
     this.service.putDatatableReorder(this.dataTableId, {'columns': columnReorder}).subscribe((result) => {
       this.tableConfig();
     });
@@ -388,5 +387,49 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   getDictCount(dict) {
     return Object.keys(dict).length;
+  }
+
+  selectAll(event) {
+    if (!this.selectAllOnPage[this.page]) {
+      // Unselect all so we don't get duplicates.
+
+      if (this.selected.length > 0) {
+        this.rows.map(user => {
+          this.selected = this.selected.filter((selected) => selected.id !== user.id);
+        });
+      }
+
+      // Select all again
+      this.selected.push(...this.rows);
+      this.selectAllOnPage[this.page] = true;
+
+    } else {
+      // Unselect all
+      this.rows.map(user => {
+        this.selected = this.selected.filter((selected) => selected.id !== user.id);
+      });
+
+      this.selectAllOnPage[this.page] = false;
+    }
+    this.rows = [...this.rows];
+  }
+
+  getId(row) {    
+    return row.id;
+  }
+
+  isHeaderChecked() {
+    if (this.selectAllOnPage && this.page in this.selectAllOnPage) {
+      return this.selectAllOnPage[this.page];
+    }
+    return false;
+  }
+
+  onSelect({ selected }) {    
+    this.selected.splice(0, this.selected.length);
+    this.selected.push(...selected);
+
+    const diff = this.getIds(this.rows).filter(e => this.getIds(this.selected).indexOf(e) !== -1);
+    this.selectAllOnPage[this.page] = diff.length === this.rows.length ? true : false;
   }
 }
