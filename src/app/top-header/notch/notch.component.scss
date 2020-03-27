@@ -1,0 +1,58 @@
+.delivered {    
+    color: #37defc;
+}
+
+.booked {
+    color: #19d27e;
+}
+
+.target {
+    color: #d8d8d8;
+}
+
+.progress_chart_wrapper {
+    min-width: 250px;
+    height: 12px;
+    display: block;
+    background: 0 0;
+    position: relative;
+    cursor: pointer;
+    .delivered {
+        position: absolute;
+        height: 100%;
+        left: 0;
+        border-radius: 1px;
+        background-color: #37defc;
+    }
+    
+    .booked {
+        position: absolute;
+        height: 100%;
+        background-color: #2E3146;
+        &::after {
+            content: '';
+            position: absolute;
+            height: 100%;
+            right: 0;
+            border-radius: 1px;
+            width: 2px;
+            background-color: #19d27e;
+
+        }
+    }
+    
+    .target {
+        position: absolute;
+        height: 100%;
+        background-color: #2E3146;
+        &::after {
+            content: '';
+            position: absolute;
+            height: 100%;
+            right: 0;
+            border-radius: 1px;
+            width: 2px;
+            background-color: #d8d8d8;
+        }
+    }
+}
