@@ -43,3 +43,26 @@
   height: 24px;
   object-fit: contain;
 }
+
+.title {
+    transition-timing-function: linear;
+}
+
+.live-now {
+    color: #19d27e;
+    text-decoration: none;
+    &:hover {
+        color: #19d27e;
+        &::after {
+            position: absolute;
+            bottom: 8px;
+            width: calc(100% - 24px);
+            height: 1px;
+            border: 1px dotted #19d27e;
+            content: "";
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+        }
+    }
+}

@@ -23,10 +23,10 @@
             <ngx-datatable  #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
                 [selected]="selected" (activate)="onActivate($event)"  (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
-                [limit]="limit" [sortType]="'multi'" [rowIdentity]="getId" (select)="onSelect($event)">
+                [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId" (select)="onSelect($event)">
 
                 <!-- Checkbox Start -->
-                <ngx-datatable-column  [maxWidth]="'40'"  *ngIf="isCheckable">
+                <ngx-datatable-column  [minWidth]="'40'" [maxWidth]="'40'"  *ngIf="isCheckable">
 
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
@@ -74,8 +74,13 @@
                         let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                         <div class="datatable-footer-inner selected-count">
                             <div class="page-count p-0 cg-color" *ngIf="count">
-                                <span> Displaying {{ ((page * limit) - limit) + 1 }} out {{ rowCount * page }} of enteries
-                                </span> {{ count }} total &nbsp;&nbsp; <span *ngIf="selected.length > 0">| &nbsp;&nbsp; {{ selected.length }} selected</span>
+                                <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ rowCount * page }} out of {{ count }} {{ footerTitle }}</span>  
+                                &nbsp;&nbsp; 
+                                <span *ngIf="selected.length > 0">| 
+                                    &nbsp;&nbsp; {{ selected.length }} 
+                                    <span *ngIf="selected.length === 1">row</span>
+                                    <span *ngIf="selected.length !== 1">rows</span> 
+                                selected</span>
                             </div>
                             <app-pager
                                 [page]="page"

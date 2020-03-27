@@ -2,7 +2,7 @@
     <div class="details-wrapper">
       <div class="new_campaign">
         <span class="t-14 w-color pb-3">{{ resultData.new_campaigns }}</span>
-        <span class="cg-color sbh-10">new campaign</span>
+        <span class="cg-color sbh-10 text-uppercase">new campaign</span>
       </div>
       <div class="col">
         <!-- <div class="ct-chart progress_chart"></div> -->
@@ -15,13 +15,13 @@
         ></x-chartist>
         <div class="progress_chart_labels d-flex justify-content-between">
           <div class="info_label ">
-            <label for="" id="delivered_revenue" class="info">D: {{ resultData.delivered_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
+            <label for="" id="delivered_revenue" class="cg-color sbh-10 text-uppercase">D: {{ resultData.delivered_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
           </div>
           <div class="booked_label">
-            <label for="" id="booked_revenue" class="booked">B: {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
+            <label for="" id="booked_revenue" class="cg-color sbh-10 text-uppercase">B: {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
           </div>
           <div class="target_label ">
-            <label for="" id="target" class="target">T: {{ resultData.target  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
+            <label for="" id="target" class="cg-color sbh-10 text-uppercase">T: {{ resultData.target  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</label>
           </div>
         </div>
       </div>
@@ -45,11 +45,11 @@
       </div>
       <div class="fill-rate">
         <div id="fill_rate" class="t-14 w-color pb-3">{{ resultData.fill_rate }} %</div>
-        <div class="cg-color sbh-10">Fill Rate</div>
+        <div class="cg-color sbh-10 text-uppercase">Fill Rate</div>
       </div>
       <div class="revenue">
         <div id="revenue" class="t-14 w-color pb-3">{{ resultData.booked_revenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</div>
-        <div class="cg-color sbh-10">Revenue</div>
+        <div class="cg-color sbh-10 text-uppercase">Revenue</div>
       </div>
 
     </div>

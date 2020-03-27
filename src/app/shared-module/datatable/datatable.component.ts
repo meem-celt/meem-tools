@@ -36,6 +36,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   expand = false;
   ColumnMode = ColumnMode;
   SelectionType = SelectionType;
+  scrollBarHorizontal = false; //(window.innerWidth < 1200);
   limit = 10;
   count: number;
   offset: number = 0;
@@ -57,6 +58,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
+  footerTitle: string = 'Total';
 
   searchShowable: boolean =  false;
   downloadAble: boolean =  false;
@@ -75,6 +77,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute) {
+      // window.onresize = () => {
+      //   this.scrollBarHorizontal = (window.innerWidth < 1200);
+      // };
   }
 
   ngAfterViewInit() {
@@ -195,6 +200,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columnDraggable = result.isDraggable;
         this.minColumnsShowable = result.minColumnsShowable;
         this.maxColumnsShowable = result.maxColumnsShowable;
+        this.footerTitle = result.footerTitle;
 
         this.searchShowable = result.search;
         this.downloadAble = result.download;

@@ -8,7 +8,10 @@
             <app-notch></app-notch>
             <div class="top-quick-links">
                 <ul>
-                    <li><a class="btn --live_now">Live view</a></li>
+                    <li>
+                        <i class="live_badge"></i>
+                        <a class="live-now sbh-12">Live view</a>
+                    </li>
                     <li *ngIf="editPencil">
                       <a  tooltip="Edit" placement="bottom"tooltip="Edit" placement="bottom">
                           <span class="pencil-icon" (click)="toggleEdit()"></span>

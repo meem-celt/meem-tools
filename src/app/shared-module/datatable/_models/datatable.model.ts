@@ -42,6 +42,7 @@ export class DataTableConfirgurations {
     filters: boolean;
     download: boolean;
     ui_element: UiElement;
+    footerTitle: string;
 }
 
 // export class DataTableConfirgurations {
