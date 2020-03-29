@@ -100,9 +100,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   resetTable() {
-    this.table.selected.splice(0, this.table.selected.length);
-    this.selectAllOnPage = {};
-    this.selected.splice(0, this.selected.length);
+    if (this.table && this.table.selected) {
+      this.table.selected.splice(0, this.table.selected.length);
+      this.selectAllOnPage = {};
+      this.selected.splice(0, this.selected.length);
+    }
   }
 
   getIds(array) {

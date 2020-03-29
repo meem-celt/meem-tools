@@ -2247,3 +2247,34 @@ main::after {
 	letter-spacing: normal;
 	color: #414869;
 }
+
+.d3-tip {
+	font-size: 10px;
+	line-height: 1.5;
+	padding: 12px;
+	background-color: #171A26;
+	opacity: 0.2;
+	color: #A3A4A9;
+	border-radius: 6px;
+	min-width: 6vw;
+	min-height: 3vw;
+	.target::before {
+		content: ' \002D';
+		font-size: 15px;
+		font-weight: bolder;
+		color: #e9e9eb;
+	}
+	.booked::before {
+		content: ' \002D';
+		font-size: 15px;
+		font-weight: bolder;
+		color: #37defc;
+	}
+	.delivered::before {
+		content: ' \002D';
+		font-size: 15px;
+		font-weight: bolder;
+		color: #19d27e;
+	}
+  }
+  
