@@ -11,6 +11,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
   }
 })
 export class LeadSummaryComponent {
+  expandRevenue: boolean = false;
   addButtonToggle: boolean;
   hide = false;
   page: string;

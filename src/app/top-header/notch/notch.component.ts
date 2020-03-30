@@ -46,26 +46,6 @@ export class NotchComponent implements OnInit {
     }
   };
 
-  typeBar: ChartType = 'Bar';
-
-  dataBar: IChartistData = {
-    labels: ["Monday"],
-    series: [
-      [80], [15], [1]
-    ]
-  };
-
-  optionsBar: IBarChartOptions = {
-    width: '100%',
-    seriesBarDistance: 10,
-    horizontalBars: true,
-    stackBars: true,
-    reverseData: false,
-    axisY: {
-      offset: 0
-    },
-  };
-
   constructor(private service: ApiService) {
   }
   
@@ -89,21 +69,6 @@ export class NotchComponent implements OnInit {
     }
   };
 
-  eventsBar: ChartEvent = {
-    draw: (data) => {
-      // console.log(data);
-      if (data.type === this.typeBar.toLowerCase()) {
-        data.element.animate({
-          y2: <IChartistAnimationOptions>{
-            dur: '0.5s',
-            from: data.y1,
-            to: data.y2,
-            easing: 'easeOutQuad'
-          }
-        });
-      }
-    }
-  }
   getData(){
     this.service.getNotchData().subscribe((result) => {
       this.resultData = result;
@@ -124,6 +89,8 @@ export class NotchComponent implements OnInit {
         invList = [0, 0, 0, 0, 0];
       }
       this.inventoryGraph.series = [invList];
+    }, error => {
+      console.log(error);
     });
   }
 }

@@ -29,93 +29,12 @@
             height: 100%;
             position: relative;
 
-            h5 {
-                font-size: 11px;
-                font-weight: normal;
-                font-stretch: normal;
-                font-style: normal;
-                line-height: normal;
-                letter-spacing: 0.67px;
-                color: $mild-gray;
-                margin-bottom: 4px;
-                text-transform: uppercase;
-                margin-top: 14px;
-            }
-
-            .overoll_revenue_graph {
-                width: calc(100% - 136px);
+            .overall_revenue_graph {
+                width: calc(100% - 120px);
                 float: left;
                 height: 100%;
                 position: relative;
                 padding-left: 16px;
-
-                h5 {
-                    margin-bottom: 20px;
-                }
-
-                .ct-chart {
-                    display: flex;
-                    // overflow-x: scroll;
-                    width: 100%;
-                }
-
-                .ct-grid {
-                    stroke: rgba(65, 69, 92, 0.5);
-                    stroke-dasharray: none;
-                }
-
-                .ct-grid.ct-vertical {
-                    stroke: rgba(65, 69, 92, 0.5);
-                }
-
-                .ct-label {
-                    fill: $link-water;
-                    font-size: 10px;
-                    font-weight: normal;
-                    font-stretch: normal;
-                    font-style: normal;
-                    line-height: normal;
-                    letter-spacing: normal;
-                    text-align: right;
-                    color: $link-water;
-                }
-
-                .ct-series-a .ct-bar,
-                .ct-series-a .ct-line,
-                .ct-series-a .ct-point,
-                .ct-series-a .ct-slice-donut {
-                    stroke: $info_color;
-                    opacity: 0.1;
-
-                    &:hover {
-                        opacity: 1;
-                    }
-                }
-
-                .ct-bar {
-                    fill: none;
-                    stroke-width: 7%;
-                }
-            }
-
-            .ct-series-b .ct-bar,
-            .ct-series-b .ct-line,
-            .ct-series-b .ct-point,
-            .ct-series-b .ct-slice-donut {
-
-                // opacity: 0.1;
-                &:hover {
-                    opacity: 1;
-                }
-
-                stroke: $blue-zodiac;
-            }
-
-            .ct-series-c .ct-bar,
-            .ct-series-c .ct-line,
-            .ct-series-c .ct-point,
-            .ct-series-c .ct-slice-donut {
-                stroke: $live-green;
             }
         }
 
@@ -124,6 +43,15 @@
             float: left;
             width: 100%;
             border-right: solid 1px $valhalla;
+
+            h5 {
+                letter-spacing: 0.6px;
+            }
+
+            label {
+                font-size: 12px;
+                font-weight: normal;
+            }
         }
 
     }
@@ -143,4 +71,50 @@ hr {
 .vl {
     margin-bottom: -15px;
     border-left: 1px solid $midnight-express;
+}
+
+.expand-button {
+    &::before{
+        color: $cove-gray;
+    }
+}
+
+a {
+    cursor: pointer;
+}
+
+.legends {
+    background-color: $valhalla-dark;
+    border-radius: 25px;
+    .legend {
+        position: relative;
+        &::before {
+            position: absolute;
+            width: 8px;
+            height: 4px;
+            border-radius: 2px;
+            content: "";
+            left: 0;
+            margin-right: 6px;
+            top: 3px;
+        }
+    
+        &.delivered {
+            &::before {
+                background: $info_color;
+            }
+        }
+
+        &.target {
+            &::before {
+                background: $white-lilac;
+            }
+        }
+
+        &.booked {
+            &::before {
+                background: $live-green;
+            }
+        }
+    }
 }

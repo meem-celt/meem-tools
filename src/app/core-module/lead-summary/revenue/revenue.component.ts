@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-revenue',
@@ -6,6 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./revenue.component.scss']
 })
 export class RevenueComponent implements OnInit {
+  @Output() public expandGraph = new EventEmitter<boolean>();
+
   data: any = [{
     month: 'October',
     label: 'Oct',
@@ -64,11 +66,22 @@ export class RevenueComponent implements OnInit {
     booked: 60,
     delivered: 0
   }
-  ];
+  ].reverse();
 
+  expand: boolean = false;
   constructor() { }
 
   ngOnInit() {
   }
 
+
+  loadData(event) {
+    console.log(event);
+  }
+
+  toggleExpand() {
+    this.expand = !this.expand;
+    this.expandGraph.emit(this.expand);
+    // this.data = [... this.data];
+  }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input } from '@angular/core';
+import { Component, OnInit, AfterViewInit, Input, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
 
 declare let d3: any;
 
@@ -7,23 +7,29 @@ declare let d3: any;
   templateUrl: './revenue-graph.component.html',
   styleUrls: ['./revenue-graph.component.scss']
 })
-export class RevenueGraphComponent implements AfterViewInit {
+export class RevenueGraphComponent implements OnChanges {
   @Input() data: any;
-  current_month = 'March';
+  @Output() public action = new EventEmitter<string>();
 
   constructor() { }
-
-  ngAfterViewInit() {
-    this.drawChart(this.data, 'CR');
-  }
   
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.data && changes.data.currentValue !== undefined) {
+      this.drawChart(changes.data.currentValue, 'CR');
+    }
+  }
+
   drawChart(data, currenyFormat) {
-    data = data.reverse();
+
+
+    d3.select('#revenue_chart').selectAll("svg").remove();
+
+
+    // data = data.reverse();
     const height = parseInt(d3.select("#revenue_chart").style("height"));
     const width = parseInt(d3.select("#revenue_chart").style("width"));
-    console.log(height, width);
     // padding inside graph
-    let paddingTop = 24, paddingRight = 30, paddingBottom = 24, paddingLeft = 30;
+    let paddingTop = 24, paddingRight = 0, paddingBottom = 24, paddingLeft = 40;
     // calc inner width and height
     const innerHeight = height - (paddingTop + paddingBottom);
     const innerWidth = width - (paddingLeft + paddingRight);
@@ -32,10 +38,10 @@ export class RevenueGraphComponent implements AfterViewInit {
     .attr('class', 'd3-tip')
     .offset([0, 40])
     .html(function(d) {
-      let html = '<div class="month">' + d.month.toString() + '</div>';
-      html += '<div class="target"> T: ' + d.target + currenyFormat + '</div>';
-      html += '<div class="booked"> B: ' + d.booked + currenyFormat + '</div>';
-      html += '<div class="delivered"> D: ' + d.delivered + currenyFormat + '</div>';
+      let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.month.toString() + '</div>';
+      html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
+      html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
+      html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
       return html;
     });
 
@@ -49,16 +55,18 @@ export class RevenueGraphComponent implements AfterViewInit {
       return d.delivered;
     });
     let maxForY = d3.max([maxTarget, maxBooked, maxDelivered]);
+    if (maxForY > 90) {
+      maxForY = Math.ceil(maxForY / 100) * 100;
+    }
     // maxForY += maxForY * 0.10;
-    console.log(maxTarget, maxBooked, maxDelivered, maxForY);
+    // console.log(maxTarget, maxBooked, maxDelivered, maxForY);
 
     const viewBox = "0 0 ".concat(width.toString(), " ").concat(height.toString(), " "); // view box rec size
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
-    let tooltip = d3.select('.revenue-chart').append('div').attr('class', 'chart_tooltip');
 
     let xScale = d3.scaleBand().domain(data, function (d) {
         return d.month;
-      }).range([innerWidth, 0]).padding(0.5);
+      }).range([innerWidth, 0]).padding(0.6);
     let yScale = d3.scaleLinear().domain([maxForY, 0]).range([0, innerHeight]);
     
     xScale.domain(data.map(function (d) {
@@ -69,7 +77,7 @@ export class RevenueGraphComponent implements AfterViewInit {
 
     // create bottom axis
     const bottomAxis = "".concat(paddingLeft.toString(), ",").concat((innerHeight + paddingTop + 10).toString());
-    g.append('g').attr('transform', "translate(".concat(bottomAxis).concat(")")).attr('class', 'x-axis').call(d3.axisBottom(xScale).tickSize(0));
+    g.append('g').attr('transform', "translate(".concat(bottomAxis).concat(")")).attr('class', 'x-axis t-10 cg-color').call(d3.axisBottom(xScale).tickSize(0));
 
     // // create top border
     // const topAxis = "".concat(paddingLeft.toString(), ",", (paddingTop-10).toString());
@@ -77,14 +85,14 @@ export class RevenueGraphComponent implements AfterViewInit {
     
     // create left y-axis
     const leftAxis = "".concat(paddingLeft.toString(), ",", paddingTop.toString());
-    g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis').call(d3.axisLeft(yScale).ticks(4, ",.0f").tickSize(0)).append("text").text("value");
+    g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(5));//.append("text").text("value");
 
     // // create right y-axis
     // const rightAxis = "".concat((paddingLeft + innerWidth).toString(), ",", paddingTop.toString());
     // g.append("g").attr('transform', "translate(".concat(rightAxis, ")")).attr('class', 'y-axis y-axis--right').call(d3.axisRight(yScale).ticks(4, ",.0f").tickSize(0)).append("text");
 
 
-    // add postfix CR and scale line in each y - axis
+    // add postfix currency format and scale line in each y - axis
     d3.select('.y-axis').selectAll('.tick').nodes().forEach(function (el, index) {
       var str = el.getAttribute('transform');
       const strLength = str.length;
@@ -153,6 +161,10 @@ export class RevenueGraphComponent implements AfterViewInit {
     d3.selectAll('.domain').nodes().forEach(element => {      
         element.style.display = 'none';
     });
+  }
+
+  actionPerformed(string) {
+    this.action.emit(string);
   }
 
 }

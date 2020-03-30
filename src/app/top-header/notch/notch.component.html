@@ -30,7 +30,7 @@
           </div>
         </div>
       </div>
-      <div class="point-graphs mr-3">
+      <div class="point-graphs mr-3" >
         <div class="inv_graph">
           <x-chartist
               [type]="type"
@@ -50,7 +50,7 @@
       </div>
       <div class="col row flex-column justify-content-between mr-3">
         <div  class="t-14 w-color">{{ resultData.fill_rate }} %</div>
-        <div class="cg-color sbh-10 text-uppercase">Fill Rate</div>
+        <div class="cg-color sbh-10 text-uppercase text-nowrap">Fill Rate</div>
       </div>
       <div class="col row flex-column justify-content-between">
         <div class="t-14 w-color">{{ resultData.booked_revenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}</div>

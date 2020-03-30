@@ -1567,6 +1567,7 @@ a#all_table_next {
 	display: block;
 	float: left;
 	width: 100%;
+	font-size: 12px;
 
 	label {
 		margin: 0;
@@ -2249,32 +2250,35 @@ main::after {
 }
 
 .d3-tip {
-	font-size: 10px;
-	line-height: 1.5;
-	padding: 12px;
-	background-color: #171A26;
+	padding: 0.5em;
+	background-color: #171a26;
 	opacity: 0.2;
-	color: #A3A4A9;
-	border-radius: 6px;
-	min-width: 6vw;
-	min-height: 3vw;
-	.target::before {
-		content: ' \002D';
-		font-size: 15px;
-		font-weight: bolder;
-		color: #e9e9eb;
+	border-radius: 4px;
+	min-width: 90px;
+
+	.target {
+		&::before {
+			content: ' \002D';
+			font-size: 15px;
+			font-weight: bolder;
+			color: $white-lilac;
+		}
 	}
-	.booked::before {
-		content: ' \002D';
-		font-size: 15px;
-		font-weight: bolder;
-		color: #37defc;
+	.booked {
+		&::before {
+			content: ' \002D';
+			font-size: 15px;
+			font-weight: bolder;
+			color: $info_color;
+		}
 	}
-	.delivered::before {
-		content: ' \002D';
-		font-size: 15px;
-		font-weight: bolder;
-		color: #19d27e;
+	.delivered {
+		&::before {
+			content: ' \002D';
+			font-size: 15px;
+			font-weight: bolder;
+			color: $live-green;
+		}
 	}
   }
   

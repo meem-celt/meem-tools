@@ -1,12 +1,31 @@
 <div class="summary revenue-summary">
     <div class="summary-card">
-        <div class="t-14 pw-color pb-3 text-capitalize">
-            Revenue Summary
+        <div class="row col d-flex justify-content-between pb-3 pr-0">
+            <div class="t-14 pw-color text-capitalize">
+                Revenue Summary
+            </div>
+            <div class="row">
+                <div class="legends bd-color t-10 cg-color mr-3 p-1 pl-3 pr-3 ">
+                    <span class="mr-3">*Units In INR</span>
+                    
+                    <span class="legend delivered mr-3"></span>
+                    <span class="mr-3 text-capitalize">Delivered</span>
+                    
+                    <span class="legend booked mr-3"></span>
+                    <span class="mr-3 text-capitalize">booked</span>
+                    
+                    <span class="legend target mr-3"></span>
+                    <span class="text-capitalize">target</span>
+                </div>
+                <a (click)="toggleExpand()">
+                    <span class="expand-button" [ngClass]="expand ? 'icon-collapse' : 'icon-expand'" style="font-size: 16px;"></span>
+                </a>
+            </div>
         </div>
         <hr>
         <div class="graph_details">
-            <div class="targeted_by">
-                <h5 class="sbh-10">Target by</h5>
+            <div class="targeted_by row col flex-column d-flex justify-content-between pt-3">
+                <h5 class="sbh-10 text-uppercase">Target by</h5>
                 <div class="radio">
                     <input id="radio-1" name="radio" type="radio">
                     <label for="radio-1" class="radio-label">Overall</label>
@@ -25,10 +44,10 @@
                 </div>
             </div>
             <div class="vl"></div>
-            <div class="overoll_revenue_graph">
-                <h5 class="t-12">Overall revenue</h5>
+            <div class="overall_revenue_graph">
+                <h5 class="t-12 pw-color pt-3 text-capitalize">Overall revenue</h5>
                 <div class="">
-                    <app-revenue-graph [data]="data"></app-revenue-graph>
+                    <app-revenue-graph [data]="data" (action)="loadData($event)"></app-revenue-graph>
                 </div>
             </div>
         </div>
