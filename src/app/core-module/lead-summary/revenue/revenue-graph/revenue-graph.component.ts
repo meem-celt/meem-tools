@@ -111,7 +111,7 @@ export class RevenueGraphComponent implements OnChanges {
         let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
         translateX += (width / data.length) / 1.75;
         const trans = (translateX + 30).toString() + "," + paddingBottom.toString();
-        g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 2).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
+        g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
       }
     });
 
@@ -122,10 +122,10 @@ export class RevenueGraphComponent implements OnChanges {
     g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
 
     const transleft = paddingLeft.toString() + "," + paddingBottom.toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 2).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
+    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
 
     const transRight = (innerWidth + paddingLeft - 1).toString() + "," + paddingBottom.toString();
-    g.append('rect').attr('class', 'scale-lines-right').attr('fill', '#383b52').attr('width', 2).attr('height', innerHeight).attr('transform', "translate(".concat(transRight, ")"));
+    g.append('rect').attr('class', 'scale-lines-right').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transRight, ")"));
 
     // d3.select('.y-axis--right').selectAll('.tick').nodes().forEach(element => {
     //   element.querySelector('text').innerHTML += currenyFormat;
