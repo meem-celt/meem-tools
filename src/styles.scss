@@ -1854,7 +1854,7 @@ i.icon.negotiation {
 .tooltip-inner {
 	min-width: none;
 	max-width: none;
-	width: 100px;
+	width: none;
 }
 
 .summary-title {
@@ -2281,4 +2281,56 @@ main::after {
 		}
 	}
   }
-  
+
+
+.header-tooltip {
+	.tooltip-inner {
+		box-shadow: 0 2px 20px 6px rgba(0, 0, 0, 0.08);
+		background-color: #1f2131;
+	}
+	.tooltip-arrow::before {
+		border-bottom-color: #1f2131;
+	}
+}
+
+.header-notch-hover-graph {
+	min-width:  400px;
+    .ct-grid {
+		opacity: 0.1;
+		stroke-width: 1px;
+		stroke: #efeff4;
+		stroke-dasharray: 3px;
+    }
+
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+        color: #6c7499;
+	}
+	
+	.ct-series-a {
+		.ct-line {
+			stroke: $info_color;
+			stroke-width: 1px;
+		}
+		.ct-point {
+			stroke: $info_color;
+			stroke-width: 4px;
+		}
+	}
+
+	.ct-series-b {
+		.ct-line {
+			stroke: $orange;
+			stroke-width: 1px;
+		}
+		.ct-point {
+			stroke: $orange;
+			stroke-width: 4px;
+		}
+	}
+}

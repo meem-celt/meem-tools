@@ -1,13 +1,15 @@
+@import 'voiro-color';
+
 .delivered {    
-    color: #37defc;
+    color: $info_color;
 }
 
 .booked {
-    color: #19d27e;
+    color: $live-green;
 }
 
 .target {
-    color: #d8d8d8;
+    color: $gainsboro;
 }
 
 .progress_chart_wrapper {
@@ -16,14 +18,14 @@
     display: block;
     // background: 0 0;
     position: relative;
-    background-color: #2E3146;
+    background-color: $valhalla;
     cursor: pointer;
     .delivered {
         position: absolute;
         height: 100%;
         left: 0;
         border-radius: 1px;
-        background-color: #37defc;
+        background-color: $info_color;
     }
     
     .booked {
@@ -36,7 +38,7 @@
             right: 0;
             border-radius: 1px;
             width: 2px;
-            background-color: #19d27e;
+            background-color: $live-green;
 
         }
     }
@@ -44,7 +46,7 @@
     .target {
         position: absolute;
         height: 100%;
-        // background-color: #2E3146;
+        // background-color: $valhalla;
         &::after {
             content: '';
             position: absolute;
@@ -52,7 +54,7 @@
             right: 0;
             border-radius: 1px;
             width: 2px;
-            background-color: #d8d8d8;
+            background-color: $gainsboro;
         }
     }
 
@@ -66,8 +68,31 @@
             right: 0;
             border-radius: 1px;
             width: 20px;
-            background-color: #37defc;
+            background-color: $info_color;
         }
 
+    }
+}
+
+.inventory {
+    .sbh-14 {
+        opacity: 0.8;
+    }
+    .t-10 {
+        color: $info_color;
+        font-weight: bold;
+        letter-spacing: 0.67px;
+    }
+}
+
+.impression {
+    .sbh-14 {
+        opacity: 0.8;
+    }
+
+    .t-10 {
+        color: $orange;
+        font-weight: bold;
+        letter-spacing: 0.67px;
     }
 }

@@ -57,6 +57,8 @@ export class RevenueGraphComponent implements OnChanges {
     let maxForY = d3.max([maxTarget, maxBooked, maxDelivered]);
     if (maxForY > 90) {
       maxForY = Math.ceil(maxForY / 100) * 100;
+    } else {
+      maxForY =  Math.ceil((maxForY - 20) / 20) * 20 + 20;
     }
     // maxForY += maxForY * 0.10;
     // console.log(maxTarget, maxBooked, maxDelivered, maxForY);

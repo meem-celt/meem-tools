@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import {
-  IBarChartOptions,
   IChartistAnimationOptions,
   IChartistData,
   ILineChartOptions
@@ -20,8 +19,8 @@ export class NotchComponent implements OnInit {
   resultData: Notch;
   type: ChartType = 'Line';
 
-  inventoryGraph: IChartistData = {series: []};
-  impGraph: IChartistData = {series: []};
+  inventoryGraph: IChartistData = { series: [] };
+  impGraph: IChartistData = { series: [] };
 
   options: ILineChartOptions = {
     height: '11px',
@@ -46,16 +45,54 @@ export class NotchComponent implements OnInit {
     }
   };
 
+  hoverGraphData: IChartistData = {
+    labels: ['25', '26', '27', '28', '29', '30', '01'],
+    series: [{
+      name: 'impression',
+      data: [12, 9, 7, 8, 5, 15, 3]
+    }, {
+      name: 'inventory',
+      data: [2, 1, 3.5, 7, 3, 6, 18]
+    }]
+  };
+
+  hoverGraphOptions: ILineChartOptions = {
+    fullWidth: true,
+    chartPadding: {
+      right: 20,
+      left: 5
+    },
+    series: {
+      'impression': {
+        lineSmooth: false
+      }, 'inventory': {
+        lineSmooth: false
+      }
+    },
+    axisY: {
+      labelInterpolationFnc: function(value) {
+        return (value).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false}).toString() + "M";
+      }
+    },
+    axisX: {
+      labelInterpolationFnc: function(value, index) {
+        if (index === 0 || index === 6) {
+          return value.toString() + '\n' + 'Oct';
+        }
+        return value;
+      }
+    }
+  };
+
   constructor(private service: ApiService) {
   }
-  
+
   ngOnInit() {
     this.getData();
   }
 
   events: ChartEvent = {
     draw: (data) => {
-      // console.log(data);
       if (data.type === this.type.toLowerCase()) {
         data.element.animate({
           y2: <IChartistAnimationOptions>{
@@ -69,20 +106,20 @@ export class NotchComponent implements OnInit {
     }
   };
 
-  getData(){
+  getData() {
     this.service.getNotchData().subscribe((result) => {
       this.resultData = result;
       var impList = [];
-      for(let i = 0; i < result['daily_inventory_and_impressions'].length; i++){
+      for (let i = 0; i < result['daily_inventory_and_impressions'].length; i++) {
         impList.push(result['daily_inventory_and_impressions'][i]['impressions__sum']);
       }
       if (impList.length === 0) {
-        impList = [0, 0, 0, 0 , 0];
+        impList = [0, 0, 0, 0, 0];
       }
       this.impGraph.series = [impList];
 
       var invList = [];
-      for(let i = 0; i < result['daily_inventory_and_impressions'].length; i++){
+      for (let i = 0; i < result['daily_inventory_and_impressions'].length; i++) {
         invList.push(result['daily_inventory_and_impressions'][i]['inventory__sum']);
       }
       if (invList.length === 0) {
