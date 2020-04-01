@@ -269,6 +269,10 @@
   content: "\e931";
   color: #2f325a;
 }
+.icon-collapse-white:before {
+  content: "\e931";
+  color: #fff;
+}
 .icon-Leads3x:before {
   content: "\e930";
   color: #676976;
@@ -330,6 +334,10 @@
 .icon-expand:before {
   content: "\e910";
   color: #2f325a;
+}
+.icon-expand-white:before {
+  content: "\e910";
+  color: #fff;
 }
 .icon-filter:before {
   content: "\e911";

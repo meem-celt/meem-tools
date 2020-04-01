@@ -62,7 +62,7 @@ export class DeliveryStatusComponent implements OnInit {
 		}
 	}
 
-	expandView(event) {
+	expandView() {
 		this.expandDeliveryStatus = !this.expandDeliveryStatus;
 		this.expandEvent.emit(this.expandDeliveryStatus);
 	}

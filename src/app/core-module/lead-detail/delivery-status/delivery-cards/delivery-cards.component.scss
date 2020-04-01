@@ -2,72 +2,36 @@
 @import 'voiro-color';
 
 .progress-perc {
-    color: $pale-white-color;
-    padding-top: 0.3em;
-    padding-left: 0.2em;
-    margin: 5px;
+  color: $pale-white-color;
+  padding-top: 0.3em;
+  padding-left: 0.2em;
+  margin: 5px;
 }
 
 .name-perc{
-  width: 100%;
-  height: 24px;
   color: $light-gray;
-  text-overflow: ellipsis;
   padding-left: 0.3em;
   overflow: hidden;
 }
 
-.scroll-rectangle {
-    float: left;
-    width: 90%;
-    overflow: auto;
-    /*will change this to hidden later to deny scolling to user*/
-    white-space: nowrap;
-
-  }
-.a{
-  width: 100%;
-  height: 100%;
-}
-
-  .info-widget {
-    width:150px;
-    height: 4em;
-    display: inline-block;
-    border-radius: 6px;
-    background-color: $midnight-express;
-    margin: 0.3em;
-    // padding: 1em 1em 1em 0em;
-  }
-
-  .widget {
-    float: left;
-    width: 96%;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .scroll-button{
-    width: 30px;
-    height: 60px;
-    border-radius: 4px;
-    border: solid 1px $gun-powder;
-    display: grid;
-    margin: 2px;
-    padding: 10px;
-  }
-.icon {
-  font-size: 16px;
+.info-widget {
+  width:150px;
+  height: 4em;
+  display: inline-block;
+  border-radius: 6px;
+  background-color: $midnight-express;
+  margin: 0.3em;
 }
 
 .scroller {
-  width: 30px;
-  height: 138px;
+  position: relative;
+  right: 30px;
+  min-width: 30px;
   display: grid;
   justify-content: center;
   align-items: center;
+  border-radius: 6px;
+  z-index: 1;
+  background-color: $valhalla;
   border: solid 1px $gun-powder;
-  .nav-item {
-    border-bottom: solid 1px $gun-powder;
-  }
 }

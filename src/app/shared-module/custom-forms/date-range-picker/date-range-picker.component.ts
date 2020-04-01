@@ -21,7 +21,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default',
-        rangeInputFormat: 'YYYY-MM-DD',
+        rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
         adaptivePosition: true

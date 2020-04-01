@@ -1,26 +1,8 @@
 @import 'voiro-color';
 
 .outer-rectangle {
-    border-radius: 10px;
-    width: 100%;
-    margin: 0;
     background-color: $valhalla;
-    padding-left: 20px;
-    display: inline-block;
-    // height: 18em;
-}
-
-.empty-space{
-    border-radius: 20px;
-    border-color: $valhalla;
-}
-
-.header{
-    width: 100%;
-    line-height: normal;
-    letter-spacing: normal;
-    padding-top: 0.5em;
-    padding-bottom: 0.3em;
+    border-radius: 6px;
 }
 
 .bullet-icon::before {
@@ -28,47 +10,19 @@
     font-size: 14px;
 }
 
-.stateData-class {
-    // width: 60%;
-    height: 24px;
-    border-radius: 14px;
-    background-color: $midnight-express;
-    position: sticky;
-    margin: 6px;
-    width: 324px;
-}
-
-.state-header-rectangle{
-    width: 60%;
-    height: 24px;
-    border-radius: 40px;
-    background-color: $midnight-express;
-    padding-left: 4em;
-    margin-top: 0em;
-    margin-bottom: 0em;
-}
-
-.p-header:hover{
-    overflow: visible;
-
-}
-
 .p-booked{
     color: $ghost;
-    margin-right: -4%;
 }
 
 .p-delivered{
     color: $info_color;;
-    margin-left: -4%;
 }
 
 .progress-bar{
-    width: 78%;
+    width: 80%;
     height: 4px;
     border-radius: 2px;
     background-color: $bright-gray;
-    margin-left: -4%;
 }
 
 .progress{
@@ -80,11 +34,11 @@
 .divider-line {
   height: 1px;
   background-color: $midnight-express;
-  width: 105%;
-  margin-left: -3%;
+  margin: 0 -15px 0 -15px;
 }
 
-.delivery-status-header {
-  color: $white-color;
-  margin-top: 7%;
+
+.states-header {
+    border-radius: 14px;
+    background-color: $midnight-express;
 }
