@@ -29,10 +29,10 @@
       </div>
     </div>
     <div class="point-graphs mr-3" [tooltip]="hoverGraph" placement='bottom' container="body" containerClass="header-tooltip header-notch-hover-graph">
-      <div class="inv_graph">
+      <div class="inv_graph" style="pointer-events: none;">
         <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
       </div>
-      <div class="imp_graph">
+      <div class="imp_graph" style="pointer-events: none;">
         <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
       </div>
     </div>

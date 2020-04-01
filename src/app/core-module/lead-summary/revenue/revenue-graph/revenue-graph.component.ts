@@ -12,7 +12,6 @@ export class RevenueGraphComponent implements OnChanges {
   @Output() public action = new EventEmitter<string>();
 
   constructor() { }
-  
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue !== undefined) {
       this.drawChart(changes.data.currentValue, 'CR');
@@ -20,11 +19,12 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   drawChart(data, currenyFormat) {
+    var monthNames = ["January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
 
-
+    const currentMonth = data.findIndex(function(d) { return d.month === monthNames[new Date().getMonth()]; });
     d3.select('#revenue_chart').selectAll("svg").remove();
-
-
     // data = data.reverse();
     const height = parseInt(d3.select("#revenue_chart").style("height"));
     const width = parseInt(d3.select("#revenue_chart").style("width"));
@@ -35,15 +35,15 @@ export class RevenueGraphComponent implements OnChanges {
     const innerWidth = width - (paddingLeft + paddingRight);
 
     let tip = d3.tip()
-    .attr('class', 'd3-tip')
-    .offset([0, 40])
-    .html(function(d) {
-      let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.month.toString() + '</div>';
-      html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
-      html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
-      html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
-      return html;
-    });
+      .attr('class', 'd3-tip')
+      .offset([0, 40])
+      .html(function (d) {
+        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.month.toString() + '</div>';
+        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
+        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
+        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
+        return html;
+      });
 
     const maxTarget = d3.max(data, function (d) {
       return d.target;
@@ -58,7 +58,7 @@ export class RevenueGraphComponent implements OnChanges {
     if (maxForY > 90) {
       maxForY = Math.ceil(maxForY / 100) * 100;
     } else {
-      maxForY =  Math.ceil((maxForY - 20) / 20) * 20 + 20;
+      maxForY = Math.ceil((maxForY - 20) / 20) * 20 + 20;
     }
     // maxForY += maxForY * 0.10;
     // console.log(maxTarget, maxBooked, maxDelivered, maxForY);
@@ -67,10 +67,10 @@ export class RevenueGraphComponent implements OnChanges {
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
 
     let xScale = d3.scaleBand().domain(data, function (d) {
-        return d.month;
-      }).range([innerWidth, 0]).padding(0.6);
+      return d.month;
+    }).range([innerWidth, 0]).padding(0.6);
     let yScale = d3.scaleLinear().domain([maxForY, 0]).range([0, innerHeight]);
-    
+
     xScale.domain(data.map(function (d) {
       return d.label;
     }));
@@ -84,7 +84,7 @@ export class RevenueGraphComponent implements OnChanges {
     // // create top border
     // const topAxis = "".concat(paddingLeft.toString(), ",", (paddingTop-10).toString());
     // g.append('g').attr('transform', "translate(".concat(topAxis, ")")).attr('class', 'x-axis x-axis--top').call(d3.axisTop(xScale).tickSize(0)); 
-    
+
     // create left y-axis
     const leftAxis = "".concat(paddingLeft.toString(), ",", paddingTop.toString());
     g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(5));//.append("text").text("value");
@@ -105,7 +105,7 @@ export class RevenueGraphComponent implements OnChanges {
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2,5").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat(paddingLeft.toString(), ", ").concat(translateY.toString(), ")"));
     });
 
-    d3.select('.x-axis').selectAll('.tick').nodes().forEach(function(el, index) {
+    d3.select('.x-axis').selectAll('.tick').nodes().forEach(function (el, index) {
       if (index !== 0) {
         var str = el.getAttribute('transform');
         let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
@@ -184,39 +184,44 @@ export class RevenueGraphComponent implements OnChanges {
       .on('mouseover', tip.show)
       .on('mouseout', tip.hide);
 
-    d3.selectAll('.domain, .tick line').nodes().forEach(element => {      
-        element.style.display = 'none';
+    d3.selectAll('.domain, .tick line').nodes().forEach(element => {
+      element.style.display = 'none';
     });
 
-    D3Common.onEnter(-1);
-    d3.selectAll('.booked-marker').on('mouseenter', function(d, index) {
+    D3Common.onEnter(currentMonth);
+    d3.selectAll('.booked-marker').on('mouseenter', function (d, index) {
       D3Common.onEnter(index);
-    }).on('mouseleave', function(d, index) {
+    }).on('mouseleave', function (d, index) {
       D3Common.mouseLeave(index);
+      D3Common.onEnter(currentMonth);
     });
 
-    d3.selectAll('.bar').on('mouseenter', function(d, index) {
+    d3.selectAll('.bar').on('mouseenter', function (d, index) {
       D3Common.onEnter(index);
-    }).on('mouseleave', function(d, index) {
+    }).on('mouseleave', function (d, index) {
       D3Common.mouseLeave(index);
+      D3Common.onEnter(currentMonth);
     });
 
-    d3.selectAll('.bar-bg').on('mouseenter', function(d, index) {
+    d3.selectAll('.bar-bg').on('mouseenter', function (d, index) {
       D3Common.onEnter(index);
-    }).on('mouseleave', function(d, index) {
+    }).on('mouseleave', function (d, index) {
       D3Common.mouseLeave(index);
+      D3Common.onEnter(currentMonth);
     });
 
-    d3.selectAll('.target-marker').on('mouseenter', function(d, index) {
+    d3.selectAll('.target-marker').on('mouseenter', function (d, index) {
       D3Common.onEnter(index);
-    }).on('mouseleave', function(d, index) {
+    }).on('mouseleave', function (d, index) {
       D3Common.mouseLeave(index);
+      D3Common.onEnter(currentMonth);
     });
 
-    d3.selectAll('.bar-graph').on('mouseenter', function(d, index) {
+    d3.selectAll('.bar-graph').on('mouseenter', function (d, index) {
       D3Common.onEnter(index);
-    }).on('mouseleave', function(d, index) {
+    }).on('mouseleave', function (d, index) {
       D3Common.mouseLeave(index);
+      D3Common.onEnter(currentMonth);
     });
   }
 
@@ -228,79 +233,79 @@ export class RevenueGraphComponent implements OnChanges {
 export class D3Common {
   static onEnter(index) {
     d3.selectAll('.tick').nodes().forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 1;
-            el.style.fontWeight = 'normal';
-            el.style.color = 'white';
-          } else {
-            el.style.opacity = 1;
-            el.style.fontWeight = 'normal';
-            el.style.color = '#6c7499';
-          }
-        });
-  
-        d3.selectAll('.bar-graph').nodes().forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 1;
-          } else {
-            el.style.opacity = 0.1;
-          }
-        });
-  
-        d3.selectAll('.bar')._groups[0].forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 1;
-          } else {
-            el.style.opacity = 0.1;
-          }
-        });
-  
-        d3.selectAll('.booked-marker')._groups[0].forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 1;
-          } else {
-            el.style.opacity = 0.1;
-          }
-        });
-  
-        d3.selectAll('.target-marker')._groups[0].forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 1;
-          } else {
-            el.style.opacity = 0.1;
-          }
-        });
+      if (i === index) {
+        el.style.opacity = 1;
+        el.style.fontWeight = 'normal';
+        el.style.color = 'white';
+      } else {
+        el.style.opacity = 1;
+        el.style.fontWeight = 'normal';
+        el.style.color = '#6c7499';
+      }
+    });
+
+    d3.selectAll('.bar-graph').nodes().forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 1;
+      } else {
+        el.style.opacity = 0.1;
+      }
+    });
+
+    d3.selectAll('.bar')._groups[0].forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 1;
+      } else {
+        el.style.opacity = 0.1;
+      }
+    });
+
+    d3.selectAll('.booked-marker')._groups[0].forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 1;
+      } else {
+        el.style.opacity = 0.1;
+      }
+    });
+
+    d3.selectAll('.target-marker')._groups[0].forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 1;
+      } else {
+        el.style.opacity = 0.1;
+      }
+    });
   }
 
   static mouseLeave(index) {
     d3.selectAll('.x-axis .tick')._groups[0].forEach(function (el, i) {
-          el.style.opacity = 1;
-          el.style.fontWeight = 'normal';
-          el.style.color = '#6c7499';
-        });
-  
-        d3.selectAll('.bar-graph')._groups[0].forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 0.1;
-          }
-        });
-  
-        d3.selectAll('.bar')._groups[0].forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 0.1;
-          }
-        });
-  
-        d3.selectAll('.booked-marker')._groups[0].forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 0.1;
-          }
-        });
-  
-        d3.selectAll('.target-marker')._groups[0].forEach(function (el, i) {
-          if (i === index) {
-            el.style.opacity = 0.1;
-          }
-        });
+      el.style.opacity = 1;
+      el.style.fontWeight = 'normal';
+      el.style.color = '#6c7499';
+    });
+
+    d3.selectAll('.bar-graph')._groups[0].forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 0.1;
+      }
+    });
+
+    d3.selectAll('.bar')._groups[0].forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 0.1;
+      }
+    });
+
+    d3.selectAll('.booked-marker')._groups[0].forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 0.1;
+      }
+    });
+
+    d3.selectAll('.target-marker')._groups[0].forEach(function (el, i) {
+      if (i === index) {
+        el.style.opacity = 0.1;
+      }
+    });
   }
 }
