@@ -55,11 +55,7 @@ export class ApiService {
     }
 
     getDataTableRows(endPoint, offset, filters, limit) {
-      let params = new URLSearchParams();
-      for (let key in filters) {
-        params.set(key, filters[key]);
-      }
-      const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + params.toString();
+      const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
       return this.http.get(url, {headers: this.headers});
     }
 
@@ -150,8 +146,12 @@ export class ApiService {
       return this.http.patch(this.config.lineItemPatch + id + '/', data, {headers: this.headers});
     }
 
-    toQueryParams(params) {
-      return new URLSearchParams(params).toString();
+    toQueryParams(options) {
+      let params = new URLSearchParams();
+      for(let key in options){
+          params.set(key, options[key]) 
+      }
+      return params.toString();
     }
 
 }

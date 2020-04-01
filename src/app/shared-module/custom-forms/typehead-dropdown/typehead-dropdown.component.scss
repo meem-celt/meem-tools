@@ -67,11 +67,20 @@
 }
 
 
-.input-group .form-control {
+.inside .form-control {
   border-left: none;
 }
 
 .input-group-text {
   background-color: transparent;
   border: solid 1px #8990ad;
+}
+
+.add-on {
+  .form-control {
+    border-right: none;
+  }
+  .input-group-btn {
+    background-color: transparent;
+  }
 }

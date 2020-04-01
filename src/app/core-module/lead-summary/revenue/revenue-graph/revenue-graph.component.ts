@@ -166,7 +166,9 @@ export class RevenueGraphComponent implements OnChanges {
         return xScale(d.label);
       }).attr("y", function (d) {
         return paddingTop + yScale(d.target);
-      }).attr("width", xScale.bandwidth()).attr("height", 2)
+      }).attr("width", xScale.bandwidth()).attr("height", function(d) {
+        return d.target ? 2 : 0;
+      })
       .on('mouseover', tip.show)
       .on('mouseout', tip.hide);
 
@@ -180,7 +182,9 @@ export class RevenueGraphComponent implements OnChanges {
         return xScale(d.label);
       }).attr("y", function (d) {
         return paddingTop + yScale(d.booked);
-      }).attr("width", xScale.bandwidth()).attr("height", 2)
+      }).attr("width", xScale.bandwidth()).attr("height", function(d) {
+        return d.booked ? 2 : 0;
+      })
       .on('mouseover', tip.show)
       .on('mouseout', tip.hide);
 
