@@ -3,11 +3,11 @@
 @import '~@swimlane/ngx-datatable/themes/bootstrap.scss';
 @import '~@swimlane/ngx-datatable/assets/icons.css';
 
-@import './assets/css/icomoon.css';
-@import './assets/css/voiro.scss';
+@import 'icomoon';
+@import 'voiro';
 @import 'bootstrap-overide';
 // Fonts
-@import url('https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap');
+// @import url('https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap');
 
 
 // Variables
@@ -38,7 +38,6 @@ $md-checkbox-border-radius: 2px;
 $md-checkmark-width: 2px;
 $md-checkmark-color: #fff;
 $md-checkbox-label-padding: 9px;
-
 
 main {
 	display: block;
@@ -84,16 +83,16 @@ body {
 	// 	z-index: -1;
 	// }
 
-	&.fixed {
-		height: 100%;
-		overflow: hidden;
-	}
+	// &.fixed {
+	// 	height: 100%;
+	// 	overflow: hidden;
+	// }
 
-	&.table-expanded {
-		main .lead-list-and-summary {
-			opacity: 0;
-		}
-	}
+	// &.table-expanded {
+	// 	main .lead-list-and-summary {
+	// 		opacity: 0;
+	// 	}
+	// }
 }
 
 
@@ -107,16 +106,16 @@ a {
 	}
 }
 
-h1 {
-	font-size: 24px;
-	font-weight: 500;
-	font-stretch: normal;
-	font-style: normal;
-	line-height: normal;
-	letter-spacing: normal;
-	color: #ffffff;
-	margin-bottom: 26px;
-}
+// h1 {
+// 	font-size: 24px;
+// 	font-weight: 500;
+// 	font-stretch: normal;
+// 	font-style: normal;
+// 	line-height: normal;
+// 	letter-spacing: normal;
+// 	color: #ffffff;
+// 	margin-bottom: 26px;
+// }
 
 body.fade-out {
 	opacity: 0;
@@ -2333,4 +2332,8 @@ main::after {
 			stroke-width: 4px;
 		}
 	}
+}
+
+.rounded {
+	border-radius: 6px !important;
 }

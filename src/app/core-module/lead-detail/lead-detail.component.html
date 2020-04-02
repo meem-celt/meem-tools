@@ -6,7 +6,7 @@
           <div ><img src="/assets/images/icons/leads.png"></div>
           <div class="p-1 h-24 w-color text-nowrap" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
             title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
-          <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
+          <div class="ml-2 p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-1 delivered-box" *ngIf="data.delivered.value>0">D</div>
           <div class="p-2 live-dot" *ngIf="data.state.value.includes('Live')">.</div>
           <div class="p-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
@@ -17,7 +17,7 @@
           <div class="sbh-12 l-color" *ngIf="data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
             data-placement="bottom" title="{{data.brand.value}}"> - {{ getValue(data.brand) }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
-            <div class="p-2 ml-2 lead-options m-1 align-items-center"
+            <div class="p-1 ml-2 lead-options m-1 align-items-center"
               *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
           </div>
           <div class="dropdown" *ngIf="data.leadOptions.value&&leadOptionsCount - end > 0">

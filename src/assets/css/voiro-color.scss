@@ -39,6 +39,10 @@ $logan: #A2A7BE;
 $patten-blue: #f2f4fa;
 $columbia-blue: #A6D1FF;
 
+:root {
+    --blue: $primary-blue;
+}
+
 // material checkbox
 $md-checkbox-checked-color: $primary-blue;
 $md-checkbox-border-color: $ghost;
