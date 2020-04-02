@@ -1,17 +1,17 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half col p-0" *ngIf="!expandTableView">
     <div class="caption row" *ngIf="data">
-      <div class="col-6" >
-        <div class="d-flex flex-row">
-          <div class="pl-3 lead-icon"><img src="/assets/images/icons/leads.png"></div>
-          <div class="p-1 h-24 w-color" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
+      <div class="col" >
+        <div class="d-flex align-items-center">
+          <div ><img src="/assets/images/icons/leads.png"></div>
+          <div class="p-1 h-24 w-color text-nowrap" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
             title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-1 delivered-box" *ngIf="data.delivered.value>0">D</div>
           <div class="p-2 live-dot" *ngIf="data.state.value.includes('Live')">.</div>
           <div class="p-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
         </div>
-        <div class="d-flex align-items-center pb-3">
+        <div class="d-flex align-items-center text-nowrap pb-3">
           <div class="sbh-12 l-color" *ngIf="data.advertiser.pipe=='truncate'" data-toggle="tooltip"
             data-placement="bottom" title="{{data.advertiser.value}}"> {{ getValue(data.advertiser) }}</div>
           <div class="sbh-12 l-color" *ngIf="data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
@@ -32,7 +32,7 @@
           </div>
         </div>
       </div>
-      <div class="col-6 hover-options">
+      <div class="col hover-options pr-0">
         <div class="d-flex flex-row justify-content-end align-items-center pb-3">
           <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
           <div class="mr-4">
@@ -44,19 +44,19 @@
         </div>
       </div>
     </div>
-    <div class="row col p-0">
+    <div class="row col p-0 mr-0">
       <metadata [data_dict]="data_dict" class="row col mx-0"  *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
-        <delivery-status *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+        <delivery-status class="pr-0" *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
     </div>
   </div>
 
-  <div class="row col p-0 bottom-half mt-3">
+  <div class="row col p-0 bottom-half">
     <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
       <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>
-    <div class="col-3 mt-5" *ngIf="!expandTableView">
+    <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
       <app-campaign-summary-pane></app-campaign-summary-pane>
     </div>
   </div>

@@ -11,7 +11,7 @@
 }
 .rectangle {
   width: calc((100%/var(--cards-columns-count)) - 2px);
-  height: calc((100%/3) - 2px);
+  height: calc((100%/3));
   background-color: $valhalla;
   min-height: 80px;
   margin: 1px;

@@ -1,4 +1,4 @@
-<div class="table panel panel-primary h-75 mt-1" id="result_panel">
+<div class="table panel panel-primary" style="height: calc(40vh + 38px);" id="result_panel">
   <div class="row d-flex justify-content-between top-header m-0">
     <div class="sbh-14 d-color p-3 pb-3 ml-1">Campaigns({{ count }})</div>
     <div class="pt-2 "><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search"
@@ -6,7 +6,7 @@
     <div class="pt-3 mr-3"><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search-16"
                 [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></div>
   </div>
-  <div class="scroll h-75 mt-1">
+  <div class="scroll mt-1" style="height: 38vh;">
       <div class="row card-summary p-1 m-3 d-flex justify-content-between align-items-center" *ngFor="let item of data | filter:searchText">
         <div class="col-8">
           <p class="sbh-12 d-color ellipsis-wrap pt-2">{{ item.name }}</p>

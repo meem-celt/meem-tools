@@ -1,16 +1,16 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half row col p-0" *ngIf="!expandTableView">
-    <div class="sbh-24 w-color row col" *ngIf="data">
-      <div class="col-6">
-        <div class="d-flex flex-row pl-4">
-          <div class="lineItem-icon"><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
-          <div class="p-1 h-24 pg-color" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
+    <div class="sbh-24 w-color d-flex justify-content-between w-100" *ngIf="data">
+      <div class="col ">
+        <div class="d-flex align-items-center">
+          <div class=""><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
+          <div class="p-1 h-24 pg-color text-nowrap" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
             title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-2 live-dot" *ngIf="data.state&&data.state.value.includes('Live')">.</div>
           <div class="p-1 t-13 live" *ngIf="data.state&&data.state.value.includes('Live')">LIVE</div>
         </div>
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center text-nowrap">
           <div class="text-14 l-color pl-1" *ngIf="data.advertiser&&data.advertiser.pipe=='truncate'" data-toggle="tooltip"
             data-placement="bottom" title="{{data.advertiser.value}}"> {{ getValue(data.advertiser) }}</div>
           <div class="text-14 l-color" *ngIf="data.brand&&data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
@@ -31,7 +31,7 @@
           </div>
         </div>
       </div>
-      <div class="col-6 hover-options">
+      <div class="col hover-options pr-0">
         <div class="d-flex flex-row justify-content-end align-items-center">
           <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
           <div class="mr-4">
@@ -48,17 +48,17 @@
     <div class="row col p-0 mx-0 h-100">
       <metadata [data_dict]="data_dict" class="row col mx-0 " *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
-        <delivery-status class="row col  mx-0" *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+        <delivery-status class="row col mx-0 pr-0" *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
     </div>
   </div>
 
-  <div class="bottom-half col row p-0">
-    <div class="col-9 mx-0 mt-2 ">
+  <div class="bottom-half col row p-0 pb-5">
+    <div class="col-9 mx-0 mt-3">
       <app-tabs class="" [pageName]="page" [(displayData)]="lineItemDetails"></app-tabs>
     </div>
-    <div class="col-3 mx-0  mt-5 scrollClass">
-      <app-line-item-targeting-summary [id]="id" [header]="header"></app-line-item-targeting-summary>
+    <div class="col-3 mx-0 mt-5 p-0 scrollClass">
+      <app-line-item-targeting-summary [id]="id" [header]="header" class="d-flex" style="height: calc(40vh + 50px);"></app-line-item-targeting-summary>
     </div>
   </div>
 </div>
