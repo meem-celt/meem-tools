@@ -1,20 +1,17 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half row col p-0" *ngIf="!expandTableView">
     <div class="sbh-24 w-color d-flex justify-content-between w-100" *ngIf="data">
-      <div class="col ">
+      <div class="col-6">
         <div class="d-flex align-items-center">
           <div class=""><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
-          <div class="p-1 h-24 pg-color text-nowrap" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
-            title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
+          <div class="p-1 h-24 pg-color text-nowrap overflow-hidden" appEllipses> {{ data.name.value }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
-          <div class="p-2 live-dot" *ngIf="data.state&&data.state.value.includes('Live')">.</div>
-          <div class="p-1 t-13 live" *ngIf="data.state&&data.state.value.includes('Live')">LIVE</div>
+          <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
+          <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
         </div>
         <div class="d-flex align-items-center text-nowrap">
-          <div class="text-14 l-color pl-1 w-75" *ngIf="data.advertiser&&data.advertiser.pipe=='truncate'" data-toggle="tooltip"
-            data-placement="bottom" title="{{data.advertiser.value}}" appEllipses> {{ getValue(data.advertiser) }}</div>
-          <div class="text-14 l-color w-75" *ngIf="data.brand&&data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
-            data-placement="bottom" title="{{data.brand.value}}" appEllipses> - {{ getValue(data.brand) }}</div>
+          <div class="text-14 l-color pl-1 w-75" *ngIf="data.advertiser"> {{ data.advertiser.value }}</div>
+          <div class="text-14 l-color w-75" *ngIf="data.brand&&data.brand.value"> - {{ data.brand.value }}</div>
           <div class="d-flex align-items-center" *ngIf="data.lineItemOptions&&data.lineItemOptions.value">
             <div class="p-2 ml-2 lineItem-options m-1 align-items-center"
               *ngFor="let option of data.lineItemOptions.value | dictToArray: end">{{ option.value }}</div>
@@ -31,7 +28,7 @@
           </div>
         </div>
       </div>
-      <div class="col hover-options ">
+      <div class="col-6 hover-options ">
         <div class="d-flex flex-row justify-content-end align-items-center">
           <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
           <div class="mr-4">

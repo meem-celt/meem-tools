@@ -1,8 +1,5 @@
 @import 'voiro-color';
 
-.lead-icon{
-  margin-left: -18px;
-}
 .id-box {
   width: 50px;
   font-size: 10px;
@@ -19,8 +16,6 @@
   text-align: center;
   border-radius: 8px;
   background-color: $valhalla;
-  margin-left: 16px;
-  margin-top: 11px;
   color: $light-gray;
 }
 .lead-options {
@@ -31,8 +26,6 @@
 }
 .live-dot {
   color: $live-green;
-  margin-top: -21px;
-  margin-left: 10px;
   font-size: 40px;
 }
 .live {
@@ -40,21 +33,19 @@
   height: 14px;
   letter-spacing: 0.8px;
   color: $live-green;
-  margin-top: 9px;
-  margin-left: -10px;
 }
-.lead-option-more-box {
-  width: 190px;
-  height: 78px;
-  border-radius: 4px;
-  background-color: $navbar_bg;
-  margin-left: 560px;
-  margin-top: -40px;
-  text-align: center;
-  position: fixed;
-  display: none;
-  z-index: 1;
-}
+// .lead-option-more-box {
+//   width: 190px;
+//   height: 78px;
+//   border-radius: 4px;
+//   background-color: $navbar_bg;
+//   margin-left: 560px;
+//   margin-top: -40px;
+//   text-align: center;
+//   position: fixed;
+//   display: none;
+//   z-index: 1;
+// }
 
 .dropdown {
   position: relative;

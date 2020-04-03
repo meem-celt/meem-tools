@@ -1,21 +1,18 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half col p-0" *ngIf="!expandTableView">
     <div class="caption row" *ngIf="data">
-      <div class="col" >
+      <div class="col-6" >
         <div class="d-flex align-items-center">
           <div ><img src="/assets/images/icons/leads.png"></div>
-          <div class="p-1 h-24 w-color text-nowrap" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
-            title="{{data.name.value}}" appEllipses> {{ getValue(data.name) }}</div>
+          <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-75" appEllipses> {{ data.name.value }}</div>
           <div class="ml-2 p-1 id-box" *ngIf="id">{{ id }}</div>
-          <div class="p-1 delivered-box" *ngIf="data.delivered.value>0">D</div>
-          <div class="p-2 live-dot" *ngIf="data.state.value.includes('Live')">.</div>
-          <div class="p-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
+          <div class="p-1 ml-3 delivered-box" *ngIf="data.delivered.value > 0">D</div>
+          <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
+          <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
         </div>
         <div class="d-flex align-items-center text-nowrap pb-3">
-          <div class="sbh-12 l-color" *ngIf="data.advertiser.pipe=='truncate'" data-toggle="tooltip"
-            data-placement="bottom" title="{{data.advertiser.value}}" appEllipses> {{ getValue(data.advertiser) }}</div>
-          <div class="sbh-12 l-color" *ngIf="data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
-            data-placement="bottom" title="{{data.brand.value}}" appEllipses> - {{ getValue(data.brand) }}</div>
+          <div class="sbh-12 l-color"> {{ data.advertiser.value }}</div>
+          <div class="sbh-12 l-color" *ngIf="data.brand.value"> - {{ data.brand.value }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
             <div class="p-1 ml-2 lead-options m-1 align-items-center"
               *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
@@ -32,7 +29,7 @@
           </div>
         </div>
       </div>
-      <div class="col hover-options">
+      <div class="col-6 hover-options">
         <div class="d-flex flex-row justify-content-end align-items-center pb-3">
           <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
           <div class="mr-4">
