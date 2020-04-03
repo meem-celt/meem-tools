@@ -5,7 +5,7 @@
         <div class="d-flex align-items-center">
           <div ><img src="/assets/images/icons/leads.png"></div>
           <div class="p-1 h-24 w-color text-nowrap" *ngIf="data.name.pipe=='truncate'" data-toggle="tooltip" data-placement="bottom"
-            title="{{data.name.value}}"> {{ getValue(data.name) }}</div>
+            title="{{data.name.value}}" appEllipses> {{ getValue(data.name) }}</div>
           <div class="ml-2 p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-1 delivered-box" *ngIf="data.delivered.value>0">D</div>
           <div class="p-2 live-dot" *ngIf="data.state.value.includes('Live')">.</div>
@@ -13,9 +13,9 @@
         </div>
         <div class="d-flex align-items-center text-nowrap pb-3">
           <div class="sbh-12 l-color" *ngIf="data.advertiser.pipe=='truncate'" data-toggle="tooltip"
-            data-placement="bottom" title="{{data.advertiser.value}}"> {{ getValue(data.advertiser) }}</div>
+            data-placement="bottom" title="{{data.advertiser.value}}" appEllipses> {{ getValue(data.advertiser) }}</div>
           <div class="sbh-12 l-color" *ngIf="data.brand.value&&data.brand.pipe=='truncate'" data-toggle="tooltip"
-            data-placement="bottom" title="{{data.brand.value}}"> - {{ getValue(data.brand) }}</div>
+            data-placement="bottom" title="{{data.brand.value}}" appEllipses> - {{ getValue(data.brand) }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
             <div class="p-1 ml-2 lead-options m-1 align-items-center"
               *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>

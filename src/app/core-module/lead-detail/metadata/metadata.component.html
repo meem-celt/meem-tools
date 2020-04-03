@@ -1,6 +1,7 @@
 <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap">
     <span class="rectangle" *ngFor="let data of data_dict | dictToArray: end">
-      <div class="d-flex justify-content-start text-12 card-text pb-2" *ngIf="data.value.value&&data.value.value!='0'">{{ getValue(data.value) }}</div>
+      <div class="d-flex justify-content-start text-12 card-text pb-2 w-75" *ngIf="data.value.value&&data.value.value!='0'" 
+      appEllipses>{{ getValue(data.value) }}</div>
       <div class="d-flex justify-content-start text-12 card-text pb-2" *ngIf="!data.value.value||data.value.value=='0'||data.value.value==' '">-</div>
       <div class="d-flex justify-content-start text-10 l-color pl-3">{{ data.key }}</div>
     </span>

@@ -36,6 +36,7 @@ import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkb
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
+import { EllipsesDirective } from './_directive/ellipses.directive';
 
 
 @NgModule({
@@ -66,6 +67,7 @@ import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item
     ValueRangeComponent,
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
+    EllipsesDirective
   ],
   imports: [
     CommonModule,
@@ -79,7 +81,8 @@ import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item
     TabsComponent,
     InputFieldsComponent,
     FormatNumberPipe,
-    FormArrayComponent
+    FormArrayComponent,
+    EllipsesDirective
   ],
   providers: [
     FormatNumberPipe,
