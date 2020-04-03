@@ -46,10 +46,11 @@ export class LineItemTargetingComponent implements OnChanges {
       this.activePresetType = result;
       this.getFormValues();
       const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
+      let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
         if (preset) {
-          this.getFormConfiguration(preset, i === presets.length - 1);
+          this.getFormConfiguration(preset, !--lastItem ? true : false);
         }
       }
     });
@@ -63,7 +64,7 @@ export class LineItemTargetingComponent implements OnChanges {
           this.loadForm(form_name);
         }
         if (isLastForm) {
-          this.onTabSelect(this.activePresetType[0].form__name);
+          this.onTabSelect('frequencytable');
         }
       });
     }

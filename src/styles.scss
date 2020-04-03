@@ -2086,9 +2086,16 @@ label {
 }
 
 .form-control {
+	color: #2f325a !important;
+	background-color: transparent;
     border-radius: 6px;
     border: solid 1px #838baa;
 	height: unset;
+}
+
+
+.form-control::placeholder {
+	color: #2f325a !important;
 }
 
 .form-control, .form-control option {

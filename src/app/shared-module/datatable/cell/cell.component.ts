@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2 } from '@angular/core';
+import { Component, Input, Output, EventEmitter, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -7,7 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements AfterViewChecked {
+export class CellComponent implements AfterViewChecked, AfterViewInit {
   @ViewChild('cell', { static: false }) cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
@@ -18,11 +18,20 @@ export class CellComponent implements AfterViewChecked {
   @Input() columnKey: any;  
 
   endAction: boolean;
+  tooltip: HTMLElement;
+  offset = 10;
+  text: string;
+  truncatedText: string;
 
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2,
     private dataShare: DataShareService,
     private service: ApiService) { }
+  
+  
+  ngAfterViewInit() {
+    this.text = this.cell.nativeElement.innerText;
+  }
 
   ngAfterViewChecked() {
     this.reCalculateEndAction();
@@ -47,15 +56,67 @@ export class CellComponent implements AfterViewChecked {
   }
 
   updateText() {
-    if (this.cellColumn === 'rawText') {
+    const textLength = this.text.toString().length;
+    if (this.cellColumn === 'rawText' && textLength > 10) {
       const parentWidth = this.cell.nativeElement.offsetWidth;
       if (parentWidth < this.cell.nativeElement.firstElementChild.offsetWidth) {
-        const text = this.cell.nativeElement.innerText;
-        const textLength = text.toString().length;
         let length = Math.round((parentWidth)/6 - 10) - 1;
-        let newText = text.toString().substring(0, length) + '...' + text.toString().substring(textLength -3, textLength);
-        this.renderer.setProperty(this.cell.nativeElement.firstElementChild, 'innerHTML', '<span>' + newText + '</span>');
+        this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+        this.renderer.setProperty(this.cell.nativeElement.firstElementChild, 'innerText', this.truncatedText);
       }
     }
+  }
+
+  @HostListener('mouseenter') onMouseEnter() {
+    if (!this.tooltip && this.truncatedText) { this.show(); }
+  }
+​
+  @HostListener('mouseleave') onMouseLeave() {
+    if (this.tooltip) { this.hide(); }
+  }
+​
+  show() {
+    console.log('hoverd');
+    this.create();
+    this.setPosition();
+    this.renderer.addClass(this.tooltip, 'tooltip');
+    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
+  }
+​
+  hide() {
+    this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
+    window.setTimeout(() => {
+      this.renderer.removeChild(document.body, this.tooltip);
+      this.tooltip = null;
+    }, 500);
+  }
+​
+  create() {
+    this.tooltip = this.renderer.createElement('span');
+​
+    this.renderer.appendChild(
+      this.tooltip,
+      this.renderer.createText(this.text) // textNode
+    );
+    this.renderer.appendChild(document.body, this.tooltip);
+    this.renderer.addClass(this.tooltip, 'ng-tooltip');
+    this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
+​
+  }
+​
+  setPosition() {
+    let paddingTop = 0;
+    const hostPos = this.cell.nativeElement.getBoundingClientRect();
+    const tooltipPos = this.tooltip.getBoundingClientRect();
+    const scrollPos = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    let style = getComputedStyle(this.cell.nativeElement);
+    if (style.paddingTop) {
+      paddingTop = parseInt(style.paddingTop.split('p')[0]);
+    }
+    let top = hostPos.top - tooltipPos.height - this.offset;
+    let left = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
+    // console.log(paddingTop, top , left);
+    this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop }px`);
+    this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
   }
 }
