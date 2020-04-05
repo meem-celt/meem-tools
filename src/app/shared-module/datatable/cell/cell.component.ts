@@ -72,7 +72,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   }
 ​
   @HostListener('mouseleave') onMouseLeave() {
-    if (this.tooltip) { this.hide(); }
+    if (this.tooltip && this.truncatedText) { this.hide(); }
   }
 ​
   show() {

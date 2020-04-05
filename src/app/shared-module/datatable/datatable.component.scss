@@ -47,73 +47,6 @@
     background-color: $alice-blue;
 }
 
-.tab-header ul {
-    display: flex;
-    list-style: none;
-    flex-direction: row;
-    padding-left: 0px;
-    margin-bottom: 8px
-}
-
-.tab-header ul li a {
-    text-decoration: none;
-}
-
-.tab-header ul::-moz-focus-inner {
-    border: 0;
-}
-
-.theme-tabs {
-    border-bottom: none;
-}
-
-.nav-item {
-    cursor: pointer;
-    color: $mild-gray;
-    padding-right: 20px;
-    padding-left: 6px;
-}
-
-.nav-link,
-.nav-link.active {
-    border: none;
-    background: transparent;
-    font-size: 14px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: $mild-gray;
-    text-transform: capitalize;
-    padding-left: 0;
-    position: relative;
-    transition: all 0.3s ease-in;
-    padding: 0;
-    padding-bottom: 7px;
-    &::after {
-        transition: all 0.3s ease-in;
-        width: 0;
-        height: 4px;
-        border-radius: 4px;
-        background-color: $primary-blue;
-        content: "";
-        position: absolute;
-        bottom: -3px;
-        left: 0;
-        right: 0;
-        margin: 0 auto;
-    }
-}
-
-.nav-link.active {
-    color: $primary-blue;
-
-    &::after {
-        width: 100%;
-    }
-}
-
 ::ng-deep .ngx-datatable.bootstrap .datatable-footer {
     background: none;
     color: $dark-gray;
@@ -151,14 +84,6 @@
         vertical-align: middle;
 }
 
-.type-icon, .icon, .end-action-buttons  {
-    font-size: 16px;
-}
-
-// ::ng-deep .ngx-datatable .datatable-body {
-//     display: contents !important;
-// }
-
 ::ng-deep .datatable-body-cell {
    display: flex !important;
    align-items: center !important;
@@ -168,10 +93,6 @@
     border-top: none;
 }
 
-// ::ng-deep .empty-row {
-//     display: none;
-// }
-
 ::ng-deep .datatable-body-cell-label {
     width: calc(100%);
  }
@@ -180,9 +101,6 @@
 
 .empty-state {
     z-index: 10;
-    // margin: 0;
-    // margin-left: -10px;
-    // margin-right: -10px;
     .text {
         display: grid;
     }
