@@ -4,8 +4,8 @@
       <div class="col-6" >
         <div class="d-flex align-items-center">
           <div ><img src="/assets/images/icons/leads.png"></div>
-          <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-75" appEllipses> {{ data.name.value }}</div>
-          <div class="ml-2 p-1 id-box" *ngIf="id">{{ id }}</div>
+          <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-50" appEllipses> {{ data.name.value }}</div>
+          <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-1 ml-3 delivered-box" *ngIf="data.delivered.value > 0">D</div>
           <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
           <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
