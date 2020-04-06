@@ -199,6 +199,9 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   loadForm(formName) {
+    if (formName !== this.activeTabName) {
+      return;
+    }
     const formConfig = this.allFormConfigurations[formName];
     if (formConfig) {
       for (let index = 0; index < formConfig.length; index++) {
@@ -231,8 +234,8 @@ export class LineItemTargetingComponent implements OnChanges {
   onTabSelect(form_name) {
     if (form_name) {
       this.formFields = null;
-      this.loadForm(form_name);
       this.activeTabName = form_name;
+      this.loadForm(form_name);
     }
   }
 
@@ -246,7 +249,7 @@ export class LineItemTargetingComponent implements OnChanges {
     } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
       return "(" + this.form.controls['age'].value.length + ")  (" + this.form.controls['gender'].value.length + ")";
     } if (formName === 'frequencytable') {
-      return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
+      return "(".concat(this.formValues['frequencytable'] ? this.formValues['frequencytable'].length : 0, ")");
     } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
       let content_title_include = 0;
       let content_title_exclude = 0;
