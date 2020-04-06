@@ -73,7 +73,7 @@
                         let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                         <div class="datatable-footer-inner selected-count">
                             <div class="page-count p-0 cg-color" *ngIf="count">
-                                <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ rowCount * page }} out of {{ count }} {{ footerTitle }}</span>  
+                                <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ rowCount * page }} out of {{ count }} {{ count === 1 ? footerTitle : footerTitle + 's'  }}</span>  
                                 &nbsp;&nbsp; 
                                 <span *ngIf="selected.length > 0">| 
                                     &nbsp;&nbsp; {{ selected.length }} 
