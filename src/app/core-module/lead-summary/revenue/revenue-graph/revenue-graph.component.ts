@@ -109,7 +109,7 @@ export class RevenueGraphComponent implements OnChanges {
       if (index !== 0) {
         var str = el.getAttribute('transform');
         let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
-        translateX += (width / data.length) / 1.75;
+        translateX += (innerWidth / data.length) / 1.6;
         const trans = (translateX + 30).toString() + "," + paddingBottom.toString();
         g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
       }

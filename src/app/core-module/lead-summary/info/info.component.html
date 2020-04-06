@@ -6,11 +6,11 @@
         <div class="row ">
             <div class="col-4 vertical-line-end danger">
                 <span class="t-18"> {{ data.campaign_summary.at_risk }}</span>
-                <span class="sbh-10 mt-2">AT RISK</span>
+                <span class="sbh-10 mt-2" appEllipses>AT RISK</span>
             </div>
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today }}</span>
-                <span class="sbh-10 mt-2 cg-color">ENDING TODAY</span>
+                <span class="sbh-10 mt-2 cg-color" appEllipses>ENDING TODAY</span>
             </div>
             <div class="col-4">
                 <span class="t-18 pw-color"> {{ data.campaign_summary.live }}</span>
@@ -27,11 +27,11 @@
         <div class="row ">
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.lead_summary.approved }}</span>
-                <span class="sbh-10 mt-2 cg-color">APPROVED</span>
+                <span class="sbh-10 mt-2 cg-color" appEllipses>APPROVED</span>
             </div>
             <div class="col-4 warning vertical-line-end">
                 <span class="t-18"> {{ data.lead_summary.pending_approval }}</span>
-                <span class="sbh-10 mt-2">PENDING APPROVAL</span>
+                <span class="sbh-10 mt-2" appEllipses>PENDING APPROVAL</span>
             </div>
             <div class="col-4">
                 <span class="t-18 pw-color"> {{ data.lead_summary.live }}</span>
@@ -48,15 +48,15 @@
         <div class="row ">
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.custom_summary.advertisers }}</span>
-                <span class="sbh-10 mt-2 cg-color">AT RISK</span>
+                <span class="sbh-10 mt-2 cg-color" appEllipses>AT RISK</span>
         </div>
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.custom_summary.campaigns }}</span>
-                <span class="sbh-10 mt-2 cg-color">ENDING TODAY</span>
+                <span class="sbh-10 mt-2 cg-color" appEllipses>ENDING TODAY</span>
             </div>
             <div class="col-4 info">
                 <span class="t-18"> {{ data.custom_summary.leads }}</span>
-                <span class="sbh-10 mt-2">TOTAL LEADS</span>
+                <span class="sbh-10 mt-2" appEllipses>TOTAL LEADS</span>
             </div>
         </div>
     </div>
