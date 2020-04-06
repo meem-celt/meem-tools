@@ -21,6 +21,7 @@ export class NotchComponent implements OnInit {
 
   inventoryGraph: IChartistData = { series: [] };
   impGraph: IChartistData = { series: [] };
+  ran = false;
 
   options: ILineChartOptions = {
     height: '11px',
@@ -128,6 +129,11 @@ export class NotchComponent implements OnInit {
       this.inventoryGraph.series = [invList];
     }, error => {
       console.log(error);
+      if (!this.ran) {
+        this.ran = true;
+        this.getData();
+      }
     });
   }
 }
+

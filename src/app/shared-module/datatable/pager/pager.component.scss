@@ -8,6 +8,9 @@ $font-size: 10px;
 
 .page-item {
   cursor: pointer;
+  min-width: 34px;
+  justify-content: center;
+  display: flex;
 }
 
 .page-item.disabled .page-link, .page-link {
