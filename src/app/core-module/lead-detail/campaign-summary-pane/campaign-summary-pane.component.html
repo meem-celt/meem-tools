@@ -9,11 +9,11 @@
   <div class="scroll mt-1" style="height: 38vh;">
       <div class="row card-summary p-1 m-3 d-flex justify-content-between align-items-center" *ngFor="let item of data | filter:searchText">
         <div class="col-8">
-          <p class="sbh-12 d-color ellipsis-wrap pt-2 w-75" appEllipses>{{ item.name }}</p>
+          <p class="t-12 d-color ellipsis-wrap pt-2 w-75" appEllipses>{{ item.name }}</p>
           <p class="display-id text-10 mg-color ellipsis-wrap">{{item.id}}</p>
         </div>
         <div class="col-4">
-          <p class="p-1 sbh-10 d-color d-flex flex-wrap justify-content-center align-items-center" [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">{{ item.state }}</p>
+          <p class="p-1 sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center" [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">{{ item.state }}</p>
         </div>
       </div>
   </div>

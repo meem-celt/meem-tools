@@ -11,8 +11,8 @@
           <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
         </div>
         <div class="d-flex align-items-center text-nowrap pb-3">
-          <div class="sbh-12 l-color"> {{ data.advertiser.value }}</div>
-          <div class="sbh-12 l-color" *ngIf="data.brand.value"> - {{ data.brand.value }}</div>
+          <div class="t-14 l-color"> {{ data.advertiser.value }}</div>
+          <div class="t-14 l-color" *ngIf="data.brand.value"> - {{ data.brand.value }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
             <div class="p-1 ml-2 lead-options m-1 align-items-center"
               *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
