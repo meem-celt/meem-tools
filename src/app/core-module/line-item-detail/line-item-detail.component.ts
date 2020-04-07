@@ -34,6 +34,7 @@ export class LineItemDetailComponent {
   formData: any;
   lineItemDetails: any;
   page: string;
+  counter = 1;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -62,10 +63,11 @@ export class LineItemDetailComponent {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
+  
   getLineItemDetails() {
     this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
       if (results && results.lineItemDetails) {
-        this.lineItemDetails = results.lineItemDetails
+        this.lineItemDetails = results.lineItemDetails;
       }
     })
   }
@@ -138,5 +140,12 @@ export class LineItemDetailComponent {
   }
   expandView() {
     this.expand = !this.expand;
+  }
+
+  valueChangeDetect(event) {
+    if (event) {
+      // this.getLineItemDetails();
+      this.counter++;
+    } 
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewInit, HostListener } from '@angular/core';
+import { Component, Input, HostListener, SimpleChanges, OnChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -7,20 +7,31 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './line-item-targeting-summary.component.html',
   styleUrls: ['./line-item-targeting-summary.component.scss']
 })
-export class LineItemTargetingSummaryComponent implements AfterViewInit {
+export class LineItemTargetingSummaryComponent implements OnChanges {
   lineItemDetails: any;
   activePresets: JSON;
   table: Array<{}>;
   isOpenStates= {};
   @Input() header="";
   @Input() id: number;
+  @Input() change: number;
 
   constructor(
     private service: ApiService,
     private dataShare: DataShareService
   ) { }
 
-  ngAfterViewInit() {
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.id && changes.id.currentValue !== undefined) {
+      this.id = changes.id.currentValue;
+      this.getData();
+    }
+    if (changes.change && changes.change.currentValue !== undefined) {
+      this.getData();
+    }
+  }
+
+  getData() {
     this.service.getLineItemDetails(this.id)
       .subscribe((result: any) => {
         if (result) {

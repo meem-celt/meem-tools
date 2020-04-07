@@ -1,4 +1,4 @@
-import { Component, SimpleChanges, OnChanges, AfterViewInit, Input } from '@angular/core';
+import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
@@ -9,6 +9,7 @@ import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
   styleUrls: ['./line-item-targeting.component.scss']
 })
 export class LineItemTargetingComponent implements OnChanges {
+  @Output() public lineItemDetailsChange = new EventEmitter<boolean>();
   activePresetType: any;
   // formConfigurations: any;
   allFormConfigurations: any = {};
@@ -33,7 +34,6 @@ export class LineItemTargetingComponent implements OnChanges {
 
 
   ngOnChanges(changes: SimpleChanges) {
-
     if (this.lineItemDetails && !this.formLoaded) {
       this.getActivePreset();
       this.formLoaded = true;
@@ -167,9 +167,9 @@ export class LineItemTargetingComponent implements OnChanges {
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;
-        if (key.toLowerCase().includes(preset_code + 'excluded')) {
+        if (key.toString().toLowerCase().includes('exclude')) {
           field.value = this.formValues[preset_code]['excluded'];
-        } else if (key.toLowerCase().includes(preset_code + 'included')) {
+        } else if (key.toString().toLowerCase().includes('include')) {
           field.value = this.formValues[preset_code]['included'];
         }
       }
@@ -193,15 +193,12 @@ export class LineItemTargetingComponent implements OnChanges {
     processedFields.forEach(element => {
       (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
     });
-    if (processedFields.length === 0) {
-      (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
-    }
+    // if (processedFields.length === 0) {
+    //   (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
+    // }
   }
 
   loadForm(formName) {
-    if (formName !== this.activeTabName) {
-      return;
-    }
     const formConfig = this.allFormConfigurations[formName];
     if (formConfig) {
       for (let index = 0; index < formConfig.length; index++) {
@@ -235,7 +232,9 @@ export class LineItemTargetingComponent implements OnChanges {
     if (form_name) {
       this.formFields = null;
       this.activeTabName = form_name;
-      this.loadForm(form_name);
+      if (form_name === this.activeTabName) {
+        this.loadForm(form_name);
+      }
     }
   }
 
@@ -244,12 +243,19 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   getCount(formName) {
-    if (formName === 'geo' && this.formValues.hasOwnProperty('geo')) {
-      return "(" + this.formValues[formName]['included'].length + ")  (" + this.formValues[formName]['excluded'].length + ")";
+    if (formName === 'geo') {
+      let included = 0, excluded = 0;
+      if (this.form.controls.hasOwnProperty('geoincluded')) {
+        included = this.form.controls['geoincluded'] ? this.form.controls['geoincluded'].value.length : 0;
+      }
+      if (this.form.controls.hasOwnProperty('geoexcluded')) {
+        excluded = this.form.controls['geoexcluded'] ? this.form.controls['geoexcluded'].value.length : 0;
+      }
+      return "(".concat(included.toString(), ") (", excluded.toString(), ")");
     } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
       return "(" + this.form.controls['age'].value.length + ")  (" + this.form.controls['gender'].value.length + ")";
     } if (formName === 'frequencytable') {
-      return "(".concat(this.formValues['frequencytable'] ? this.formValues['frequencytable'].length : 0, ")");
+      return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
     } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
       let content_title_include = 0;
       let content_title_exclude = 0;
@@ -289,12 +295,24 @@ export class LineItemTargetingComponent implements OnChanges {
         t.push(ele['id']);
       });
     }
+
+    if(data.hasOwnProperty('content_title_include') && data['content_title_include'] !== '') {
+      data['content_title_include'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+
     submissionData['includedTargetingPresets'] = t;
     
     // excluded
     t = [];
     if(data.hasOwnProperty('geoexcluded') && data['geoexcluded'] !== '') {
       data['geoexcluded'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+    if(data.hasOwnProperty('content_title_exclude') && data['content_title_exclude'] !== '') {
+      data['content_title_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
@@ -315,6 +333,7 @@ export class LineItemTargetingComponent implements OnChanges {
     
     this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
+      this.lineItemDetailsChange.emit(true);
     });
   }
 

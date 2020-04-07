@@ -5,5 +5,5 @@
 
 <span [ngSwitch]="activeControlType">
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" (rowCount)="updateCount($event)" (expandTable)="toggleView($event)"></app-datatable>
-    <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [lineItemDetails]="displayData"></app-line-item-targeting>
+    <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [lineItemDetails]="displayData" (lineItemDetailsChange)="displayDataChangeDetech($event)"></app-line-item-targeting>
 </span>
