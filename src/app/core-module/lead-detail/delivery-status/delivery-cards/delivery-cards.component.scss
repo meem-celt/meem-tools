@@ -25,13 +25,13 @@
 }
 
 .scroller {
-  position: relative;
-  min-width: 30px;
-  display: grid;
-  justify-content: center;
-  align-items: center;
-  border-radius: 6px;
+  min-width: 24px;
+  border-radius: 4px;
   z-index: 1;
   background-color: $valhalla;
   border: solid 1px $gun-powder;
+}
+
+.divider-line {
+  border-top: solid 1px $gun-powder;
 }
