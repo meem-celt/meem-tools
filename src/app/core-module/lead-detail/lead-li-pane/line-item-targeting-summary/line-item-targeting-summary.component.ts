@@ -62,7 +62,7 @@ export class LineItemTargetingSummaryComponent implements AfterViewInit {
     frequencyTableHTML += `<table class="table table-borderless">`;
     frequencyTableHTML += `<tbody>`;
     frequencyTableHTML += `<tr>`;
-    frequencyTableHTML += `<td class="sbh-12 tr-title">CAP</td>`;
+    frequencyTableHTML += `<td class="sbh-10 tr-title">CAP</td>`;
     frequencyTableHTML += `<td class="text-12">${frequencySelected.join(", ")}</td>`;
     frequencyTableHTML += `</tr>`;
     frequencyTableHTML += `</tbody>`;

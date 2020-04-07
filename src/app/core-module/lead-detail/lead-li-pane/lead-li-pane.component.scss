@@ -36,21 +36,13 @@ footer {
 }
 
 .card-rectangle{
-    width: 488px;
     border: solid 1px $link-water;
     overflow: hidden;
     border-radius: 6px;
-    margin-left: 14px;
 }
 
 .card {
-    height: 78px;
-    width: 244px;
-    display: inline-block;
-    border: solid 1px $link-water;
-    text-align: center;
-    padding-top: 20px;
-    border-radius: 0px;
+    height: 80px;
   }
 
 button{

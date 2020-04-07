@@ -7,12 +7,14 @@
   </div>
   <hr>
 
-  <div class="card-rectangle">
-    <div class="col-6 mr-0 card" *ngFor="let data of data_dict | dictToArray: count">
-      <div class="text-12" style="color: #2f325a" *ngIf="data.value.value&&data.value.value!='0'">
-        {{ getValue(data.value) }}</div>
-      <div class="text-12" *ngIf="!data.value.value||data.value.value=='0'||data.value.value==' '">-</div>
-      <div class="sub-text pt-1">{{ data.key }}</div>
+  <div class="container" >
+    <div class="row mx-0 border rounded card-rectangle">
+      <div class="col-6 card border rounded-0 pt-3"*ngFor="let data of data_dict | dictToArray: count">
+        <div class="text-12" style="color: #2f325a;" *ngIf="data.value.value&&data.value.value!='0'">
+          {{ getValue(data.value) }}</div>
+        <div class="text-12" *ngIf="!data.value.value||data.value.value=='0'||data.value.value==' '">-</div>
+        <div class="sub-text sbh-10 pt-1" style="color: #8990ad;;">{{ data.key }}</div>
+      </div>
     </div>
   </div>
   <div class="pl-2 pt-4">

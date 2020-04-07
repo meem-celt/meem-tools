@@ -8,6 +8,28 @@
   color: black;
 }
 
+::ng-deep div.panel {
+  margin-bottom: 0.35rem;
+}
+
+::ng-deep div.panel-heading {
+  padding: 1.75rem 0 0 0;
+}
+
+::ng-deep div.panel-body {
+  padding: 0;
+  .tr-title {
+    padding-left: .25rem;
+    color: #838baa;
+  }
+  td {
+    padding-top: 0;
+    padding-bottom: 1.35rem;
+  }
+  table {
+    margin-bottom: 0;
+  }
+}
 
 :host ::ng-deep button.btn{
   color: black;
