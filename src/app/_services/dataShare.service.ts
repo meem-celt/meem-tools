@@ -10,6 +10,7 @@ export class DataShareService {
     private toggleCommentSidePane = new BehaviorSubject<{}>({'isOpened': false, 'id': null});
     private lineItemPane = new BehaviorSubject<{}>({'isOpened': false, 'id': null});
     private datepickerClose = new BehaviorSubject<boolean>(true);
+    private reloadDatatable = new BehaviorSubject<boolean>(false);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -78,5 +79,13 @@ export class DataShareService {
 
     getStickyHeaderTitle() {
         return this.stickyHeaderTitle.asObservable();
+    }
+
+    toggleReloadDatatable(state) {
+        this.reloadDatatable.next(state);
+    }
+
+    getToggleReloadDatatable() {
+        return this.reloadDatatable.asObservable();
     }
 }

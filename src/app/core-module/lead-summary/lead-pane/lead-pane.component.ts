@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -21,7 +21,8 @@ export class LeadPaneComponent implements OnInit {
   constructor(private dataShare: DataShareService,
     private router: Router,
       private fieldCS: FieldControlService,
-      private api: ApiService) { }
+      private api: ApiService,
+      private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
@@ -82,6 +83,10 @@ export class LeadPaneComponent implements OnInit {
         // add snackbar with success and failure
         // console.log(result);
         // this.leadUpdated.emit(true);
+        this.form.reset();
+        this.dataShare.toggleReloadDatatable(true);
+        this.closeNav();
+        this.cdr.detectChanges();
       });
     }
   }

@@ -76,7 +76,6 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   }
 ​
   show() {
-    console.log('hoverd');
     this.create();
     this.setPosition();
     this.renderer.addClass(this.tooltip, 'tooltip');
