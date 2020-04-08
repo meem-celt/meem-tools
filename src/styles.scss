@@ -2275,7 +2275,7 @@ main::after {
 			content: ' \002D';
 			font-size: 15px;
 			font-weight: bolder;
-			color: $info_color;
+			color: $live-green;
 		}
 	}
 	.delivered {
@@ -2283,7 +2283,7 @@ main::after {
 			content: ' \002D';
 			font-size: 15px;
 			font-weight: bolder;
-			color: $live-green;
+			color: $info_color;
 		}
 	}
   }
