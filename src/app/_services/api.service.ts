@@ -99,11 +99,11 @@ export class ApiService {
       return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-edit-form&depth=2', {headers: this.headers});
     }
 
-    getGoalDeliveryData(): Observable<GoalStateObject> {
-      return this.http.get<GoalStateObject>(this.config.goalDeliveryData, {headers: this.headers});
+    getGoalDeliveryData(queryString): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalDeliveryData + queryString, {headers: this.headers});
     }
-    getGoalSummaryPane(): Observable<GoalStateObject> {
-      return this.http.get<GoalStateObject>(this.config.goalSummaryPane, {headers: this.headers});
+    getGoalSummaryPane(queryString): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalSummaryPane + queryString, {headers: this.headers});
     }
 
     getTypeHeadSearch(searchUrl): Observable<any> {

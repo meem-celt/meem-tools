@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core'
+import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -8,7 +8,9 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 	styleUrls: ['./delivery-status.component.scss']
 })
 
-export class DeliveryStatusComponent implements OnInit {
+export class DeliveryStatusComponent implements OnChanges {
+	@Input() id: number;
+	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	deliveryData: JSON;
 	stateData = {"At Risk": 0, "Over Performing": 0, "On Track": 0}
@@ -19,9 +21,15 @@ export class DeliveryStatusComponent implements OnInit {
 	constructor(private service: ApiService) {
 	}
 
+	ngOnChanges(changes: SimpleChanges) {
+		if (changes.id && changes.id.currentValue !== undefined) {
+			this.getData(changes.id.currentValue)
+		}
+	}
 
-	ngOnInit() {
-		this.service.getGoalDeliveryData()
+	getData(id) {
+		const queryString = '&'.concat(this.param, '=', id.toString());
+		this.service.getGoalDeliveryData(queryString)
 			.subscribe((result: any) => {
 				for (let i=0; i<result.length; i++) {
 					// if (result[i].state in this.stateData) {
@@ -47,7 +55,7 @@ export class DeliveryStatusComponent implements OnInit {
 
 				}
 				this.deliveryData = result;
-			});
+		});
 	}
 
 	getStateColor(object: any) {
