@@ -35,13 +35,25 @@ export class ConfirmDialogComponent {
   }
 
   archive() {
-    this.service.archiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
-      this.actionPerformed.emit(true);
-      this.modalRef.hide();
-    }, error => {
-      this.modalRef.hide();
-      alert("Either Configurations missing or check for error");
-    });
+    if (this.data.id instanceof Array) {
+      this.data.url += 'to_bulk_archive/';
+      this.data.id = this.data.id.join(',');
+      this.service.bulkArchiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
+        this.actionPerformed.emit(true);
+        this.modalRef.hide();
+      }, error => {
+        this.modalRef.hide();
+        alert("Either Configurations missing or check for error");
+      });
+    } else {
+      this.service.archiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
+        this.actionPerformed.emit(true);
+        this.modalRef.hide();
+      }, error => {
+        this.modalRef.hide();
+        alert("Either Configurations missing or check for error");
+      });
+    }
   }
 
   delete() {

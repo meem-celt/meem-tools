@@ -337,6 +337,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return this.rows[id]['id'];
   }
 
+  getBulkSelectedIds() {
+    return this.selected.map(value => value.id);
+  }
+
+  bulkAction(event) {
+    this.dialogData.id = this.getBulkSelectedIds();
+    this.dialogData.url = this.getEndActionUrl();
+    switch (event) {
+      case (DatatableConfig.ARCHIVE):
+          this.dialogData.title = 'Archived';
+          this.dialogData.message = 'Want to archive';
+          this.dialogData.type = DatatableConfig.ARCHIVE;
+          this.confirmDialog.openDialog();
+          break;
+    }
+  }
+
   endAction(event) {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
