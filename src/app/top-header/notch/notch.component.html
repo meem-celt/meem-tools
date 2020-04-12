@@ -1,57 +1,64 @@
 <div class="quick-graph-details" *ngIf="resultData">
   <div class="details-wrapper">
     <div class="col row flex-column justify-content-between mr-3">
-      <span class="t-14 w-color">{{ resultData.new_campaigns }}</span>
-      <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap">new campaign</div>
+      <div class="t-12 w-color">{{ resultData.new_campaigns }}</div>
+      <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap mt-2">new campaign</div>
     </div>
     <div class="col row flex-column justify-content-between mr-3">
       <div class="progress_chart_wrapper">
-        <div class="target" style="	width: 100%; z-index: 11;"></div>
-        <div class="booked" style="	width: 50%; z-index: 10;"></div>
-        <div class="delivered" style="width: 80%;"></div>
+        <div class="target" style="width: 100%; z-index: 11;"></div>
+        <div class="booked" style="width: 95%; z-index: 10;"></div>
+        <div class="delivered" style="width: 50%;"></div>
       </div>
-      <div class="d-flex justify-content-between">
-        <div class="info_label ">
-          <div class="delivered sbh-10 text-uppercase">D:
+      <div class="d-flex justify-content-between mt-2">
+        <div class="info_label">
+          <div class="delivered t-10 text-uppercase">D:
             {{ resultData.delivered_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
           </div>
         </div>
         <div class="booked_label">
-          <div class="booked sbh-10 text-uppercase">B:
+          <div class="booked t-10 text-uppercase">B:
             {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
           </div>
         </div>
         <div class="target_label ">
-          <div class="target sbh-10 text-uppercase">T:
-            {{ resultData.target  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+          <div class="target t-10 text-uppercase">T:
+            {{ resultData.target | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
           </div>
         </div>
       </div>
     </div>
-    <div class="point-graphs mr-3" [tooltip]="hoverGraph" placement='bottom' container="body" containerClass="header-tooltip header-notch-hover-graph">
-      <div class="inv_graph" style="pointer-events: none;">
-        <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
+    <div class="point-graphs flex-column align-content-around mr-3" [tooltip]="hoverGraph" placement='bottom'
+      container="body" containerClass="header-tooltip header-notch-hover-graph">
+      <div class="inv_graph d-flex justify-content-between" style="pointer-events: none;">
+        <span class="sbh-10 mr-3" style="align-self:flex-end;">INV</span>
+        <div class="sbh-10 inv_graph">
+          <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
+        </div>
       </div>
-      <div class="imp_graph" style="pointer-events: none;">
-        <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
+      <div class="imp_graph d-flex justify-content-between mt-2" >
+        <span class="sbh-10 mr-3" style="align-self:flex-end;">IMP</span>
+        <div class="sbh-10 imp_graph">
+          <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
+        </div>
       </div>
     </div>
     <div class="col row flex-column justify-content-between mr-3">
-      <div class="t-14 w-color">{{ resultData.fill_rate }} %</div>
-      <div class="cg-color sbh-10 text-uppercase text-nowrap">Fill Rate</div>
+      <div class="t-12 w-color">{{ resultData.fill_rate }} %</div>
+      <div class="cg-color sbh-10 text-uppercase text-nowrap mt-2">Fill Rate</div>
     </div>
     <div class="col row flex-column justify-content-between">
-      <div class="t-14 w-color">
-        {{ resultData.booked_revenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+      <div class="t-12 w-color">
+        {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
       </div>
-      <div class="cg-color sbh-10 text-uppercase">Revenue</div>
+      <div class="cg-color sbh-10 text-uppercase mt-2">Revenue</div>
     </div>
 
   </div>
 </div>
 
 <ng-template #hoverGraph>
-  <div class="row col mx-0 pt-2 pb-2  d-flex justify-content-between">
+  <div class="row col mx-0 pt-2 pb-2 d-flex justify-content-between">
     <div class="d-flex flex-column inventory align-items-start">
       <span class="sbh-14 w-color">297M</span>
       <span class="t-10 text-uppercase">Inventory</span>
