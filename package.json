@@ -24,6 +24,7 @@
     "@swimlane/ngx-datatable": "^16.0.2",
     "bootstrap": "^4.4.1",
     "chartist": "^0.11.4",
+    "date-fns": "^2.12.0",
     "enhanced-resolve": "^3.3.0",
     "firebase": ">= 5.5.7 <8",
     "ng-bootstrap": "^1.6.3",

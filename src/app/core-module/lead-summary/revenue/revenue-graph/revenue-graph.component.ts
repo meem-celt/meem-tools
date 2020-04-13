@@ -9,7 +9,9 @@ declare let d3: any;
 })
 export class RevenueGraphComponent implements OnChanges {
   @Input() data: any;
-  @Output() public action = new EventEmitter<string>();
+  @Input() nextDate: Date | number;
+  @Input() prevDate: Date | number;
+  @Output() public action = new EventEmitter<{'action': string, 'date': Date | number} >();
 
   constructor() { }
   ngOnChanges(changes: SimpleChanges) {
@@ -38,7 +40,7 @@ export class RevenueGraphComponent implements OnChanges {
       .attr('class', 'd3-tip')
       .offset([0, 40])
       .html(function (d) {
-        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.month.toString() + '</div>';
+        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
         html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
         html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
         html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
@@ -106,10 +108,14 @@ export class RevenueGraphComponent implements OnChanges {
     });
 
     d3.select('.x-axis').selectAll('.tick').nodes().forEach(function (el, index) {
+      var innerHTML = el.querySelector('text').innerHTML;
+      if (innerHTML.includes('empty')) {
+        el.querySelector('text').innerHTML = '';
+      }
       if (index !== 0) {
         var str = el.getAttribute('transform');
         let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
-        translateX += (innerWidth / data.length) / 1.6;
+        translateX += (innerWidth / data.length) / 1.6; 
         const trans = (translateX + 30).toString() + "," + paddingBottom.toString();
         g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
       }
@@ -229,8 +235,8 @@ export class RevenueGraphComponent implements OnChanges {
     });
   }
 
-  actionPerformed(string) {
-    this.action.emit(string);
+  actionPerformed(string, date) {
+    this.action.emit({action: string, date: date});
   }
 }
 

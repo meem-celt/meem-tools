@@ -1,0 +1,17 @@
+.input-group-prepend {
+    .input-group-text {
+        background-color: transparent;
+        border: solid 1px #6c7499;
+        border-right: unset;
+    }
+}
+
+.form-control {
+    border: solid 1px #6c7499;
+    border-left: unset;
+}
+
+.custom-control-label {
+    display: flex;
+    align-items: center;
+}

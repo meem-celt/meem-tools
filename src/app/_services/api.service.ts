@@ -150,6 +150,10 @@ export class ApiService {
       return this.http.patch(this.config.lineItemPatch + id + '/', data, {headers: this.headers});
     }
 
+    postBaseURL(url, data) {
+      return this.http.post<any>(this.config.baseUrl + url, data, {headers: this.headers});
+    }
+
     toQueryParams(options) {
       let params = new URLSearchParams();
       for(let key in options){
