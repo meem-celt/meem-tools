@@ -59,6 +59,8 @@ export class RevenueGraphComponent implements OnChanges {
     let maxForY = d3.max([maxTarget, maxBooked, maxDelivered]);
     if (maxForY > 90) {
       maxForY = Math.ceil(maxForY / 100) * 100;
+    } else if (maxForY === 0) {
+      maxForY = 1;
     } else {
       maxForY = Math.ceil((maxForY - 20) / 20) * 20 + 20;
     }
@@ -111,6 +113,10 @@ export class RevenueGraphComponent implements OnChanges {
       var innerHTML = el.querySelector('text').innerHTML;
       if (innerHTML.includes('empty')) {
         el.querySelector('text').innerHTML = '';
+      } else {
+        if (innerHTML.length > 10) {
+          el.querySelector('text').innerHTML = innerHTML.split(/[\s.]+/)[0];
+        }
       }
       if (index !== 0) {
         var str = el.getAttribute('transform');

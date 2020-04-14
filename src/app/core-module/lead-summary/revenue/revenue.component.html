@@ -48,29 +48,9 @@
                 <div [ngSwitch]="activeTarget">
                     <app-overall *ngSwitchCase="'overall'" [expand]="expand"></app-overall>
                     <app-sales-person *ngSwitchCase="'salesPerson'" [expand]="expand"></app-sales-person>
+                    <app-advertiser *ngSwitchCase="'advertiser'" [expand]="expand"></app-advertiser>
+                    <app-agency *ngSwitchCase="'agency'" [expand]="expand"></app-agency>
                 </div>
-                <!-- <h5 class="t-12 pw-color pt-3 text-capitalize" *ngIf="targetBy.value === 'overall'">Overall revenue</h5>
-                <div *ngIf="targetBy.value !== 'overall'" class="mt-3 d-flex justify-content-between">
-                    <div class="toggleState t-10 w-color d-inline-flex">
-                        <div [ngClass]="!currentMonth ? 'pl-3 pr-3 active-state p-1' : 'ml-3 mr-3 p-1'" (click)="currentMonth = false;loadGraph()">Month-wise</div> 
-                        <div [ngClass]="currentMonth ? 'pl-3 pr-3 active-state p-1' : 'ml-3 mr-3 p-1'" (click)="currentMonth = true;loadGraph();">This month</div>
-                    </div>
-                    <div class="dropdown" >
-                        <img _ngcontent-bve-c1="" alt="avatar" src="/assets/images/avatar.svg">
-                        <span class="t-12 w-color ml-1 mr-2 text-nowrap w-50">{{ username }}</span>
-                        <span class="cursor" [ngClass]="dropDownOpen ? 'chevron-up' : 'chevron-down'" (click)="dropDownOpen = !dropDownOpen"></span>
-                        <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="dropDownOpen?'display-dropdown':''">
-                            <form [formGroup]="dropDownForm" (ngSubmit)="loadGraph()">
-                                <app-input-fields *ngFor="let field of dropdownField" [fields]="field" [form]="dropDownForm"></app-input-fields>
-                                <button type="submit" class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
-                            </form>
-                        </div>
-                    </div>
-                    
-                </div>
-                <div class="">
-                    <app-revenue-graph [data]="data" [nextDate]="nextMidDate" [prevDate]="previousMidDate" (action)="loadData($event)"></app-revenue-graph>
-                </div> -->
             </div>
         </div>
     </div>

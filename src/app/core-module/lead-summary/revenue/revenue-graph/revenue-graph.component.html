@@ -1,8 +1,8 @@
-<a *ngIf="prevDate" class="graph-prev" (click)="actionPerformed('left', prevDate)">
+<a *ngIf="prevDate !== null" class="graph-prev" (click)="actionPerformed('left', prevDate)">
     <span class="icon-chevron-left"></span>
 </a>
 
-<a *ngIf="nextDate" class="graph-next" (click)="actionPerformed('right', nextDate)">
+<a *ngIf="nextDate  !== null" class="graph-next" (click)="actionPerformed('right', nextDate)">
     <span class="icon-chevron-right"></span>
 </a>
 <div class="revenue-chart w-100"  id="revenue_chart">

@@ -1,9 +1,9 @@
 <div class="mt-3 d-flex justify-content-between">
     <div class="toggleState t-10 w-color d-inline-flex">
         <div [ngClass]="!currentMonth ? 'pl-3 pr-3 active-state p-1' : 'ml-3 mr-3 p-1'"
-            (click)="currentMonth = false;loadSalesPerson()">Month-wise</div>
+            (click)="currentMonth = false;setCurrentDate();toggleORload();">Month-wise</div>
         <div [ngClass]="currentMonth ? 'pl-3 pr-3 active-state p-1' : 'ml-3 mr-3 p-1'"
-            (click)="currentMonth = true;loadSalesPerson();">This month</div>
+            (click)="currentMonth = true;offset=0;toggleORload();">This month</div>
     </div>
     <div class="dropdown">
         <img _ngcontent-bve-c1="" alt="avatar" src="/assets/images/avatar.svg">
@@ -11,7 +11,7 @@
         <span class="cursor" [ngClass]="dropDownOpen ? 'chevron-up' : 'chevron-down'"
             (click)="dropDownOpen = !dropDownOpen"></span>
         <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="dropDownOpen?'display-dropdown':''">
-            <form [formGroup]="dropDownForm" (ngSubmit)="loadSalesPerson()">
+            <form [formGroup]="dropDownForm" (ngSubmit)="offset=0;updateName();toggleORload();dropDownOpen = !dropDownOpen;">
                 <app-input-fields *ngFor="let field of dropdownField" [fields]="field" [form]="dropDownForm">
                 </app-input-fields>
                 <button type="submit" class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
