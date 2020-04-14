@@ -69,6 +69,9 @@ export class SalesPersonComponent implements OnChanges {
   }
 
   monthWise() {
+    if(Number(this.currentMidDate) >= 0 && Number(this.currentMidDate) <= 100) {
+      this.currentMidDate = new Date();
+    }
     if (addMonths(this.currentMidDate, this.expand ? 14 : 7) > new Date()) {
       this.nextMidDate = null;
     } else {

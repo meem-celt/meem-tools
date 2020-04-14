@@ -1,8 +1,6 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { ApiService } from 'src/app/_services/api.service';
 import { subMonths } from 'date-fns';
 
 @Component({
@@ -26,8 +24,7 @@ export class RevenueComponent {
   dropdownField: BaseInputField<any>[];
   activeTarget: string;
 
-  constructor(private fieldCS: FieldControlService,
-    private api: ApiService) {
+  constructor() {
     this.targetBy.valueChanges.subscribe(result => {
       this.target(result);
     });
