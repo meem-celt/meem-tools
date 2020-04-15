@@ -288,16 +288,15 @@ export class RevenueGraphComponent implements OnChanges {
     }
   }
 
-  formatNumber(maxVal, data) {
-    let baseFormat = this.nFormatter(maxVal, 0);
-    // console.log(baseFormat);
+  formatNumber(maxVal, data, digits = 2) {
+    let baseFormat = this.nFormatter(maxVal, digits);
     let temp = [];
     data.forEach(d => {
       let t = {};
       t['label'] = d['label'];
-      t['target'] = this.nFormatter(d['target'], 0, baseFormat['si']);
-      t['booked'] = this.nFormatter(d['booked'], 0, baseFormat['si']);
-      t['delivered'] = this.nFormatter(d['delivered'], 0, baseFormat['si']);
+      t['target'] = this.nFormatter(d['target'], digits, baseFormat['si']);
+      t['booked'] = this.nFormatter(d['booked'], digits, baseFormat['si']);
+      t['delivered'] = this.nFormatter(d['delivered'], digits, baseFormat['si']);
       temp.push(t)
     });
     
