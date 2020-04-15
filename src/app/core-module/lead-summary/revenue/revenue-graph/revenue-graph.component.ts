@@ -1,4 +1,5 @@
 import { Component, OnInit, AfterViewInit, Input, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
+import { isSameMonth, isSameYear } from 'date-fns';
 
 declare let d3: any;
 
@@ -25,7 +26,7 @@ export class RevenueGraphComponent implements OnChanges {
       "July", "August", "September", "October", "November", "December"
     ];
 
-    const currentMonth = data.findIndex(function(d) { return d.month === monthNames[new Date().getMonth()]; });
+    const currentMonth = data.findIndex(function(d) { return isSameMonth(new Date(d.month), new Date()) && isSameMonth(new Date(d.month), new Date()) });
     d3.select('#revenue_chart').selectAll("svg").remove();
     // data = data.reverse();
     const height = parseInt(d3.select("#revenue_chart").style("height"));
@@ -53,27 +54,25 @@ export class RevenueGraphComponent implements OnChanges {
     data = formattedData['data'];
     maxForY = formattedData['maxValue'];
 
-
-    if (maxForY > 90) {
-      maxForY = Math.ceil(maxForY / 100) * 100;
-    } else if (maxForY === 0) {
-      maxForY = 1;
-    } else {
-      maxForY = Math.ceil((maxForY - 5) / 5) * 5 + 5;
+    maxForY = Math.ceil((maxForY - 5) / 5) * 5 + 5;
+    if (maxForY === 0) {
+      maxForY = 5;
     }
+    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length: 2;
 
-    const minYDigitLength = maxForY.toString().length;
 
 
     let tip = d3.tip()
       .attr('class', 'd3-tip')
       .offset([0, 40])
       .html(function (d) {
-        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
-        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
-        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
-        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
-        return html;
+        if (!d.label.includes('empty')) {
+          let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
+          html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
+          html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
+          html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
+          return html;
+        }
       });
 
     // maxForY += maxForY * 0.10;

@@ -1,8 +1,8 @@
-import { Component, OnInit, OnChanges, Input, SimpleChanges } from '@angular/core';
+import { Component, OnChanges, Input, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { RevenueGraphData } from '../revenue.component';
-import { subMonths, addMonths, format, startOfMonth, endOfMonth } from 'date-fns';
+import { subMonths, addMonths, format, startOfMonth, endOfMonth, eachMonthOfInterval, isSameMonth, isSameYear } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckBoxOptionField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-options/multi-select-checkbox-option';
@@ -57,27 +57,21 @@ export class AgencyComponent implements OnChanges {
   }
 
   loadData(event) {
-    // console.log(event);
     this.currentMidDate = event.date;
     this.previousAction = event.action;
     this.toggleORload();
   }
 
   toggleORload() {
-    // this.offset = 0;
     this.loadPageNation();
     this.loadSalesPerson();
   }
 
   monthWise() {
     if(Number(this.currentMidDate) >= 0 && Number(this.currentMidDate) <= 100) {
-      this.currentMidDate = new Date();
+      this.currentMidDate = startOfMonth(new Date());
     }
-    if (addMonths(this.currentMidDate, this.expand ? 14 : 7) > new Date()) {
-      this.nextMidDate = null;
-    } else {
-      this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
-    }
+    this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
     this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
   }
   
@@ -132,21 +126,9 @@ export class AgencyComponent implements OnChanges {
   }
 
   finalDataToGraph(data) {
-    const remaning = (this.expand ? 15 : 7) - data.length;
-    if (remaning !== 0) {
-      if(this.previousAction === 'left') {
-        this.previousMidDate = null;
-        for (let i=0; i < remaning; i++ ) {
-          const t = {
-            month: i,
-            label: i.toString() + "empty",
-            target: 0,
-            booked: 0,
-            delivered: 0
-          };
-          data.splice(0, 0, t);
-        }
-      } else {
+    if (this.currentMonth) {
+      const remaning = (this.expand ? 15 : 7) - data.length;
+      if (remaning !== 0) {
         for (let i=0; i < remaning; i++ ) {
           const t = {
             month: i,
@@ -162,8 +144,25 @@ export class AgencyComponent implements OnChanges {
           this.previousMidDate = null;
         }
       }
+    } else {
+        let temp = []
+        const btwDate = this.getOverallDates(this.currentMidDate);
+        const monthsBtw = eachMonthOfInterval({'start': new Date(btwDate['start_date']), 'end': new Date(btwDate['end_date'])});
+        for(let index in monthsBtw) {
+          const val = data.findIndex(el => isSameMonth(new Date(monthsBtw[index]), new Date(el.month)) && isSameYear(new Date(monthsBtw[index]), new Date(el.month)));
+          const element = val !== -1 ? data[val] : null;
+          const date = new Date(monthsBtw[index]);
+          const t = {
+            month: date,
+            label: format(date, "MMM '''").concat(format(date, 'yy')),
+            target: element ? element.target : 0,
+            booked: element ? element.booked : 0,
+            delivered: element ? element.delivered : 0
+          }
+          temp.push(t);
+        }
+      data = temp;
     }
-    
     this.data = data.reverse();
   }
 
@@ -171,9 +170,24 @@ export class AgencyComponent implements OnChanges {
     const start_date = subMonths(new Date(month), this.expand ? 12 : 4);
     const end_date = addMonths(new Date(month), this.expand ? 3 : 3);
     return {
-      "start_date": format(start_date, 'yyyy-MM-dd'),
-      "end_date": format(end_date, 'yyyy-MM-dd')
+      "start_date": format(startOfMonth(start_date), 'yyyy-MM-dd'),
+      "end_date": format(endOfMonth(end_date), 'yyyy-MM-dd')
     }
+  }
+
+  getNullCheckParams() {
+    return  {
+      "dimension_filters": [
+          {
+            "filters": [{
+              "field": "agency",
+              "value": null,
+              "operator_string": "=",
+              "include": false
+            }]
+        }],
+          "operator_string": "or"
+        }
   }
 
   getSalePersonDimensionFilter(params) {
@@ -190,8 +204,14 @@ export class AgencyComponent implements OnChanges {
                   "value": temp,
                   "operator_string": "=",
                   "include": true
-                }],
-                "operator_string": "or"
+                },
+                {
+                  "field": "agency",
+                  "value": null,
+                  "operator_string": "=",
+                  "include": false
+              }],
+                "operator_string": "and"
               }
             ]
           }
@@ -200,9 +220,11 @@ export class AgencyComponent implements OnChanges {
         return params;
         // return Object.assign(params['report_parameters'], t);
       } else {
+        params['report_parameters'] = Object.assign(params['report_parameters'], this.getNullCheckParams());
         return params;
       }
     } else {
+      params['report_parameters'] = Object.assign(params['report_parameters'], this.getNullCheckParams());
       return params;
     }
   }
@@ -230,39 +252,34 @@ export class AgencyComponent implements OnChanges {
     };
     params = this.getSalePersonDimensionFilter(params);
     
-    
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
       let temp = [];
       result.forEach(element => {
         const t = {
           month: '',
-          label: element.advertiser__name.split(' ')[0],
+          label: element.agency__name,
           target: element.target__sum,
           booked: element.bookedRevenue__sum,
           delivered: element.deliveredRevenue__sum
         }
-        console.log(element.advertiser__name.split(' ')[0]);
         temp.push(t);
       });
-      // console.log(temp, this.offset);
       if (!(temp.length === 0 && this.offset > 0)) {
         this.finalDataToGraph(temp);
       } else {
         if (this.previousAction === 'left') {
-          this.previousMidDate = null;
+            this.previousMidDate = null;
           this.nextMidDate =- this.offset;
         } else {
-          this.nextMidDate = null;
+            this.nextMidDate = null;
           this.previousMidDate =+ this.offset;
-
         }
       }
     });
   }
 
   callSalesPersonAPI(date) {
-    // console.log(date);
     let params = {
       "report_parameters": {
         'time_dimension': "monthly",
@@ -287,7 +304,7 @@ export class AgencyComponent implements OnChanges {
       result.forEach(element => {
         const date = new Date(element.monthly);
         const t = {
-          month: format(date, 'MMMM'),
+          month: date,
           label: format(date, "MMM '''").concat(format(date, 'yy')),
           target: element.target__sum,
           booked: element.bookedRevenue__sum,
