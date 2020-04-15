@@ -36,16 +36,6 @@ export class RevenueGraphComponent implements OnChanges {
     const innerHeight = height - (paddingTop + paddingBottom);
     const innerWidth = width - (paddingLeft + paddingRight);
 
-    let tip = d3.tip()
-      .attr('class', 'd3-tip')
-      .offset([0, 40])
-      .html(function (d) {
-        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
-        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
-        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
-        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
-        return html;
-      });
 
     const maxTarget = d3.max(data, function (d) {
       return d.target;
@@ -57,13 +47,35 @@ export class RevenueGraphComponent implements OnChanges {
       return d.delivered;
     });
     let maxForY = d3.max([maxTarget, maxBooked, maxDelivered]);
+
+    const formattedData = this.formatNumber(maxForY, data);
+    currenyFormat = formattedData['currenyFormat'];
+    data = formattedData['data'];
+    maxForY = formattedData['maxValue'];
+
+
     if (maxForY > 90) {
       maxForY = Math.ceil(maxForY / 100) * 100;
     } else if (maxForY === 0) {
       maxForY = 1;
     } else {
-      maxForY = Math.ceil((maxForY - 20) / 20) * 20 + 20;
+      maxForY = Math.ceil((maxForY - 5) / 5) * 5 + 5;
     }
+
+    const minYDigitLength = maxForY.toString().length;
+
+
+    let tip = d3.tip()
+      .attr('class', 'd3-tip')
+      .offset([0, 40])
+      .html(function (d) {
+        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
+        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
+        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
+        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
+        return html;
+      });
+
     // maxForY += maxForY * 0.10;
     // console.log(maxTarget, maxBooked, maxDelivered, maxForY);
 
@@ -103,7 +115,8 @@ export class RevenueGraphComponent implements OnChanges {
       var str = el.getAttribute('transform');
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
-      el.querySelector('text').innerHTML += currenyFormat;
+      const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', {minimumIntegerDigits: minYDigitLength, useGrouping:false}); 
+      el.querySelector('text').innerHTML = valYPoint + currenyFormat;
       el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", innerWidth.toString(), " 0");
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2,5").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat(paddingLeft.toString(), ", ").concat(translateY.toString(), ")"));
@@ -243,6 +256,52 @@ export class RevenueGraphComponent implements OnChanges {
 
   actionPerformed(string, date) {
     this.action.emit({action: string, date: date});
+  }
+  
+
+  nFormatter(num, digits, si=null) {
+    let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
+    if (si === null) {
+      si = [
+        { value: 1, symbol: "" },
+        { value: 1E3, symbol: "k" },
+        { value: 1E6, symbol: "M" },
+        { value: 1E9, symbol: "G" },
+        { value: 1E12, symbol: "T" },
+        { value: 1E15, symbol: "P" },
+        { value: 1E18, symbol: "E" }
+      ];
+      let i;
+      for (i = si.length - 1; i > 0; i--) {
+        if (num >= si[i].value) {
+          break;
+        }
+      }
+      return {
+        'si': si[i],
+        'value': (num / si[i].value).toFixed(digits).replace(rx, "$1"),
+        'symbol': si[i].symbol
+      }
+      // return (num / si[i].value).toFixed(digits).replace(rx, "$1") + si[i].symbol;
+    } else {
+      return (num / si.value).toFixed(digits).replace(rx, "$1");
+    }
+  }
+
+  formatNumber(maxVal, data) {
+    let baseFormat = this.nFormatter(maxVal, 0);
+    // console.log(baseFormat);
+    let temp = [];
+    data.forEach(d => {
+      let t = {};
+      t['label'] = d['label'];
+      t['target'] = this.nFormatter(d['target'], 0, baseFormat['si']);
+      t['booked'] = this.nFormatter(d['booked'], 0, baseFormat['si']);
+      t['delivered'] = this.nFormatter(d['delivered'], 0, baseFormat['si']);
+      temp.push(t)
+    });
+    
+    return {'data': temp, 'currenyFormat': baseFormat['si'].symbol, 'maxValue': baseFormat['value']};
   }
 }
 

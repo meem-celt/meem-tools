@@ -180,20 +180,17 @@ export class AgencyComponent implements OnChanges {
     if (this.dropDownForm.controls['username'] && this.dropDownForm.controls['username'].value) {
       let val = this.dropDownForm.controls['username'].value;
       if (val.findIndex(x => x.id===0) === -1) {
-        let temp = [];
-        val.forEach(ele => {
-          temp.push({
-            "field": "advertiser__id",
-            "value": ele.id,
-            "operator_string": "=",
-            "include": true
-          });
-        });
+        let temp = val.map(el => el.id);
         if (temp.length > 0) {
           const t = {
             "dimension_filters": [
               {
-                "filters": temp,
+                "filters": [{
+                  "field": "agency__in",
+                  "value": temp,
+                  "operator_string": "=",
+                  "include": true
+                }],
                 "operator_string": "or"
               }
             ]
@@ -223,7 +220,7 @@ export class AgencyComponent implements OnChanges {
           "target"
         ],
         "dimensions": [
-          "advertiser__name"
+          "agency__name"
         ],
         "pagination": {
         	"limit": this.expand ? 15: 7,
@@ -239,7 +236,7 @@ export class AgencyComponent implements OnChanges {
       let temp = [];
       result.forEach(element => {
         const t = {
-          month: 'May',
+          month: '',
           label: element.advertiser__name.split(' ')[0],
           target: element.target__sum,
           booked: element.bookedRevenue__sum,
@@ -290,7 +287,7 @@ export class AgencyComponent implements OnChanges {
       result.forEach(element => {
         const date = new Date(element.monthly);
         const t = {
-          month: 'May',
+          month: format(date, 'MMMM'),
           label: format(date, "MMM '''").concat(format(date, 'yy')),
           target: element.target__sum,
           booked: element.bookedRevenue__sum,

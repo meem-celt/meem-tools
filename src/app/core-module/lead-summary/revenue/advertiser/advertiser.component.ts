@@ -180,20 +180,17 @@ export class AdvertiserComponent implements OnChanges {
     if (this.dropDownForm.controls['username'] && this.dropDownForm.controls['username'].value) {
       let val = this.dropDownForm.controls['username'].value;
       if (val.findIndex(x => x.id===0) === -1) {
-        let temp = [];
-        val.forEach(ele => {
-          temp.push({
-            "field": "advertiser",
-            "value": ele.id,
-            "operator_string": "=",
-            "include": true
-          });
-        });
+        let temp = val.map(el => el.id);
         if (temp.length > 0) {
           const t = {
             "dimension_filters": [
               {
-                "filters": temp,
+                "filters": [{
+                  "field": "advertiser__in",
+                  "value": temp,
+                  "operator_string": "=",
+                  "include": true
+                }],
                 "operator_string": "or"
               }
             ]
@@ -239,7 +236,7 @@ export class AdvertiserComponent implements OnChanges {
       let temp = [];
       result.forEach(element => {
         const t = {
-          month: 'May',
+          month: '',
           label: element.advertiser__name,
           target: element.target__sum,
           booked: element.bookedRevenue__sum,
@@ -289,7 +286,7 @@ export class AdvertiserComponent implements OnChanges {
       result.forEach(element => {
         const date = new Date(element.monthly);
         const t = {
-          month: 'May',
+          month: format(date, 'MMMM'),
           label: format(date, "MMM '''").concat(format(date, 'yy')),
           target: element.target__sum,
           booked: element.bookedRevenue__sum,

@@ -75,7 +75,7 @@ export class OverallComponent implements OnChanges{
       result.forEach(element => {
         const date = new Date(element.monthly);
         const t = {
-          month: 'May',
+          month: format(date, 'MMMM'),
           label: format(date, "MMM '''").concat(format(date, 'yy')),
           target: element.target__sum,
           booked: element.bookedRevenue__sum,
