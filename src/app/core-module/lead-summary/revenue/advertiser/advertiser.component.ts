@@ -25,7 +25,7 @@ export class AdvertiserComponent implements OnChanges {
   currentMonth = false;
   currentMidDate: Date | number = new Date();
   previousMidDate: Date | number = subMonths(new Date(), 7);
-  nextMidDate: Date | number = null;
+  nextMidDate: Date | number = addMonths(this.currentMidDate, this.expand ? 14 : 7);;
   previousAction: String;
   offset = 0;
 
