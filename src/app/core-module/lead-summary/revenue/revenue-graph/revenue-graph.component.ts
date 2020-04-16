@@ -54,9 +54,9 @@ export class RevenueGraphComponent implements OnChanges {
     data = formattedData['data'];
     maxForY = formattedData['maxValue'];
 
-    maxForY = Math.ceil((maxForY - 5) / 5) * 5 + 5;
+    maxForY = Math.ceil((maxForY - 2) / 2) * 2 + 2;
     if (maxForY === 0) {
-      maxForY = 5;
+      maxForY = 2;
     }
     const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length: 2;
 
@@ -168,7 +168,11 @@ export class RevenueGraphComponent implements OnChanges {
         var max = d3.max([d.booked, d.target]);
         return innerHeight - yScale(max);
       })
-      .on('mouseover', tip.show)
+      .on('mouseover', function(d, i) {
+        if (!d.label.includes('empty')) {
+          tip.show(d, i)
+        }
+      })
       .on('mouseout', tip.hide);
 
     //booked bar
@@ -180,7 +184,11 @@ export class RevenueGraphComponent implements OnChanges {
         return paddingTop + yScale(d.delivered);
       }).attr("width", xScale.bandwidth()).attr("height", function (d) {
         return innerHeight - yScale(d.delivered);
-      }).on('mouseover', tip.show)
+      }).on('mouseover', function(d, i) {
+        if (!d.label.includes('empty')) {
+          tip.show(d, i)
+        }
+      })
       .on('mouseout', tip.hide);;
 
     // target marker
@@ -193,7 +201,11 @@ export class RevenueGraphComponent implements OnChanges {
       }).attr("width", xScale.bandwidth()).attr("height", function(d) {
         return d.target ? 2 : 0;
       })
-      .on('mouseover', tip.show)
+      .on('mouseover', function(d, i) {
+        if (!d.label.includes('empty')) {
+          tip.show(d, i)
+        }
+      })
       .on('mouseout', tip.hide);
 
     // delivered marker
@@ -209,7 +221,11 @@ export class RevenueGraphComponent implements OnChanges {
       }).attr("width", xScale.bandwidth()).attr("height", function(d) {
         return d.booked ? 2 : 0;
       })
-      .on('mouseover', tip.show)
+      .on('mouseover', function(d, i) {
+        if (!d.label.includes('empty')) {
+          tip.show(d, i)
+        }
+      })
       .on('mouseout', tip.hide);
 
     d3.selectAll('.domain, .tick line').nodes().forEach(element => {
