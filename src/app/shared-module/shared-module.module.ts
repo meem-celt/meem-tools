@@ -38,6 +38,7 @@ import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
+import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
 
 @NgModule({
@@ -69,7 +70,8 @@ import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
     EllipsesDirective,
-    MultiSelectCheckboxOptionsComponent
+    MultiSelectCheckboxOptionsComponent,
+    D3RevenueGraphComponent
   ],
   imports: [
     CommonModule,
@@ -84,7 +86,8 @@ import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
-    EllipsesDirective
+    EllipsesDirective,
+    D3RevenueGraphComponent
   ],
   providers: [
     FormatNumberPipe,

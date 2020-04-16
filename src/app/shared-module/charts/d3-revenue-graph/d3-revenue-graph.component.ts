@@ -1,18 +1,19 @@
-import { Component, OnInit, AfterViewInit, Input, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
-import { isSameMonth, isSameYear } from 'date-fns';
+import { Component, OnInit, OnChanges, Input, Output, SimpleChanges, EventEmitter } from '@angular/core';
+import { isSameMonth } from 'date-fns';
 
 declare let d3: any;
 
 @Component({
-  selector: 'app-revenue-graph',
-  templateUrl: './revenue-graph.component.html',
-  styleUrls: ['./revenue-graph.component.scss']
+  selector: 'd3-revenue-graph',
+  templateUrl: './d3-revenue-graph.component.html',
+  styleUrls: ['./d3-revenue-graph.component.scss']
 })
-export class RevenueGraphComponent implements OnChanges {
+export class D3RevenueGraphComponent implements OnChanges {
+
   @Input() data: any;
   @Input() nextDate: Date | number;
   @Input() prevDate: Date | number;
-  @Output() public action = new EventEmitter<{'action': string, 'date': Date | number} >();
+  @Output() public action = new EventEmitter<{ 'action': string, 'date': Date | number }>();
 
   constructor() { }
   ngOnChanges(changes: SimpleChanges) {
@@ -26,7 +27,7 @@ export class RevenueGraphComponent implements OnChanges {
       "July", "August", "September", "October", "November", "December"
     ];
 
-    const currentMonth = data.findIndex(function(d) { return isSameMonth(new Date(d.month), new Date()) && isSameMonth(new Date(d.month), new Date()) });
+    const currentMonth = data.findIndex(function (d) { return isSameMonth(new Date(d.month), new Date()) && isSameMonth(new Date(d.month), new Date()) });
     d3.select('#revenue_chart').selectAll("svg").remove();
     // data = data.reverse();
     const height = parseInt(d3.select("#revenue_chart").style("height"));
@@ -58,7 +59,7 @@ export class RevenueGraphComponent implements OnChanges {
     if (maxForY === 0) {
       maxForY = 2;
     }
-    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length: 2;
+    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length : 2;
 
 
 
@@ -74,9 +75,6 @@ export class RevenueGraphComponent implements OnChanges {
           return html;
         }
       });
-
-    // maxForY += maxForY * 0.10;
-    // console.log(maxTarget, maxBooked, maxDelivered, maxForY);
 
     const viewBox = "0 0 ".concat(width.toString(), " ").concat(height.toString(), " "); // view box rec size
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
@@ -114,7 +112,7 @@ export class RevenueGraphComponent implements OnChanges {
       var str = el.getAttribute('transform');
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
-      const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', {minimumIntegerDigits: minYDigitLength, useGrouping:false}); 
+      const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
       el.querySelector('text').innerHTML = valYPoint + currenyFormat;
       el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", innerWidth.toString(), " 0");
@@ -133,7 +131,7 @@ export class RevenueGraphComponent implements OnChanges {
       if (index !== 0) {
         var str = el.getAttribute('transform');
         let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
-        translateX += (innerWidth / data.length) / 1.6; 
+        translateX += (innerWidth / data.length) / 1.6;
         const trans = (translateX + 30).toString() + "," + paddingBottom.toString();
         g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
       }
@@ -168,7 +166,7 @@ export class RevenueGraphComponent implements OnChanges {
         var max = d3.max([d.booked, d.target]);
         return innerHeight - yScale(max);
       })
-      .on('mouseover', function(d, i) {
+      .on('mouseover', function (d, i) {
         if (!d.label.includes('empty')) {
           tip.show(d, i)
         }
@@ -184,7 +182,7 @@ export class RevenueGraphComponent implements OnChanges {
         return paddingTop + yScale(d.delivered);
       }).attr("width", xScale.bandwidth()).attr("height", function (d) {
         return innerHeight - yScale(d.delivered);
-      }).on('mouseover', function(d, i) {
+      }).on('mouseover', function (d, i) {
         if (!d.label.includes('empty')) {
           tip.show(d, i)
         }
@@ -198,10 +196,10 @@ export class RevenueGraphComponent implements OnChanges {
         return xScale(d.label);
       }).attr("y", function (d) {
         return paddingTop + yScale(d.target);
-      }).attr("width", xScale.bandwidth()).attr("height", function(d) {
+      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
         return d.target ? 2 : 0;
       })
-      .on('mouseover', function(d, i) {
+      .on('mouseover', function (d, i) {
         if (!d.label.includes('empty')) {
           tip.show(d, i)
         }
@@ -218,10 +216,10 @@ export class RevenueGraphComponent implements OnChanges {
         return xScale(d.label);
       }).attr("y", function (d) {
         return paddingTop + yScale(d.booked);
-      }).attr("width", xScale.bandwidth()).attr("height", function(d) {
+      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
         return d.booked ? 2 : 0;
       })
-      .on('mouseover', function(d, i) {
+      .on('mouseover', function (d, i) {
         if (!d.label.includes('empty')) {
           tip.show(d, i)
         }
@@ -270,11 +268,11 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   actionPerformed(string, date) {
-    this.action.emit({action: string, date: date});
+    this.action.emit({ action: string, date: date });
   }
-  
 
-  nFormatter(num, digits, si=null) {
+
+  nFormatter(num, digits, si = null) {
     let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
     if (si === null) {
       si = [
@@ -314,9 +312,10 @@ export class RevenueGraphComponent implements OnChanges {
       t['delivered'] = this.nFormatter(d['delivered'], digits, baseFormat['si']);
       temp.push(t)
     });
-    
-    return {'data': temp, 'currenyFormat': baseFormat['si'].symbol, 'maxValue': baseFormat['value']};
+
+    return { 'data': temp, 'currenyFormat': baseFormat['si'].symbol, 'maxValue': baseFormat['value'] };
   }
+
 }
 
 export class D3Common {

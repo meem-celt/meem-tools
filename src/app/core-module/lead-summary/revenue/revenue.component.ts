@@ -28,7 +28,7 @@ export class RevenueComponent {
     this.targetBy.valueChanges.subscribe(result => {
       this.target(result);
     });
-    this.targetBy.setValue('salesPerson');
+    this.targetBy.setValue('overall');
   }
 
   toggleExpand() {
