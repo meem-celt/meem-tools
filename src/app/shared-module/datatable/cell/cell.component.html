@@ -2,8 +2,8 @@
     <span *ngIf="cellColumn==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <span *ngIf="cellColumn==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM '''yy"}}</span>
     <span *ngIf="cellColumn==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>
-    <span *ngIf="cellColumn==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML">
-    </span>
+    <span *ngIf="cellColumn==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML"></span>
+    <span *ngIf="cellColumn==='activeStatus'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ cellValue > 0 ? 'ACTIVE' : 'INACTIVE' }}</span>
     <div class="end-action-buttons" *ngIf="endAction">
         <a class="table-comment-btn" (click)="actionEmitter($event, 'comment')"><span class="icon-table-comment"></span></a>
         <!-- <a class="table-duplicate-btn" (click)="actionEmitter('duplicate')"><span class="icon-table-duplicate"></span></a> -->

@@ -53,6 +53,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   //dynamic fields
   tableApiURL: string;
   lastColumnKey: string;
+  lastColumnFieldType: string;
   isCheckable: boolean = true;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
@@ -267,6 +268,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   lastColumn() {
     // this.temp1 = [...this.columns];
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
+    this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
 
 

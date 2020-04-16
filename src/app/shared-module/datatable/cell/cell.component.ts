@@ -15,6 +15,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   @Input() cellColumn: string;
   @Input() rowIndex: number;
   @Input() endKey: number;
+  @Input() endCellColumn: string;
   @Input() columnKey: any;  
 
   endAction: boolean;
@@ -40,7 +41,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.columnKey === this.endKey) {
+    if (this.columnKey === this.endKey && this.endCellColumn === this.cellColumn) {
       this.endAction = true;
     }
     this.cdref.detectChanges();
