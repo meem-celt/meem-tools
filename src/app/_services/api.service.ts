@@ -154,4 +154,16 @@ export class ApiService {
       return params.toString();
     }
 
+    getChannelsAdvertiser(): Observable<any> {
+      return this.http.get<any>(this.config.channelsAdvertiser, {headers: this.headers});
+    }
+
+    getChannelsAgency(): Observable<any> {
+      return this.http.get<any>(this.config.channelsAgency, {headers: this.headers});
+    }
+
+    getChannelsBrand(): Observable<any> {
+      return this.http.get<any>(this.config.channelsBrands, {headers: this.headers});
+    }
+
 }

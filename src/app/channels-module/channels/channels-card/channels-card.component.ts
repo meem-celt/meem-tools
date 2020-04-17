@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewInit, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-channels-card',
@@ -14,10 +14,13 @@ export class ChannelsCardComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue) {
-      this.data.top.forEach(element => {
-        element['background_color'] = this.getRandomColor();
-      });
-      this.cdr.detectChanges();
+      this.data = changes.data.currentValue;
+      if (this.data) {
+        this.data.result.forEach(element => {
+          element['background_color'] = this.getRandomColor();
+        });
+        this.cdr.detectChanges();
+      }
     }
   }
 
