@@ -1,0 +1,47 @@
+@import 'voiro-color';
+@import 'icomoon';
+
+.outer-rectangle {
+  border-radius: 10px;
+  padding-left: -25px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.view-more {
+  background-image: linear-gradient(to bottom right, $valhalla-dark, $valhalla);
+}
+
+.rectangle {
+  width: calc((100%/var(--cards-columns-count)) - 2px);
+  height: calc((100%/3));
+  background-color: $valhalla;
+  min-height: 80px;
+  margin: 1px;
+}
+
+.card-text {
+  color: $white-color;
+  padding-top: 16px;
+  padding-left: 16px;
+}
+
+.dummy-box{
+  color:$white-color;
+  background: repeating-radial-gradient(
+    circle at 0 0,
+    $valhalla-dark,
+    $valhalla 220px
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+.test-box{
+  color: $white-color;
+  background: repeating-linear-gradient(
+    45deg,
+    $valhalla-dark,
+    $valhalla 2px
+  );
+  -webkit-font-smoothing: antialiased;
+}

@@ -102,6 +102,19 @@ export class ApiService {
     getGoalDeliveryData(): Observable<GoalStateObject> {
       return this.http.get<GoalStateObject>(this.config.goalDeliveryData, {headers: this.headers});
     }
+    
+    getGoalDeliveryDataById(id): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalDetail + id + '.json?depth=2', {headers: this.headers});
+    }
+
+    getGoalStateDataById(id): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalDetail + id + '/getGoalStateData.json', {headers: this.headers});
+    }
+
+    getGoalSummaryData(id): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalSummary + id + '/', {headers: this.headers});
+    }
+
     getGoalSummaryPane(): Observable<GoalStateObject> {
       return this.http.get<GoalStateObject>(this.config.goalSummaryPane, {headers: this.headers});
     }

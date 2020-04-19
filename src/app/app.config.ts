@@ -24,6 +24,8 @@ export class AppConfig {
     public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
     public readonly formConfiguration = this.gethost() + `cosmetix/formConfiguration/`;
     public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
+    public readonly goalDetail = this.gethost() + 'core/goal/';
+    public readonly goalSummary = this.gethost() + 'oms/campaignAdTargetSummary/';
     public readonly dataTableFiltersData = this.gethost() + 'cosmetix/dataTableFilter/';
     public readonly lineItem = this.gethost() + 'core/lineItem/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';

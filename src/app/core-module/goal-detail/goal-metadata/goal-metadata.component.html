@@ -1,0 +1,19 @@
+<div class="col row p-0 mx-0 outer-rectangle d-flex flex-wrap">
+  <span class="rectangle d-flex flex-column justify-content-start p-3" *ngFor="let data of metaData | dictToArray: end">
+    <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
+      *ngIf="data.value.value&&data.value.value!='0'&& data.value.value!='icon'" appEllipses>{{ data.value.value }}
+    </div>
+    <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
+      *ngIf="!data.value.value||data.value.value=='0'||data.value.value==' '">-</div>
+    <div *ngIf="data.key == 'associations'">
+      <div class="d-flex flex-row mb-2">
+        <i class="icon icon-leads mr-3 mt-n2 " id="icon" [style.fill]="black" [routerLink]="['/core/leadSummary']"></i>
+        <i class="icon icon-campaigns mr-3 mt-n2" style="font-size: 20px;"></i>
+        <i class="icon icon-lineItem mr-3 mt-n2" [routerLink]="['/core/lineItemDetail/',lineItemId]"></i>
+      </div>
+    </div>
+    <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">{{ data.key }}</div>
+  </span>
+  <span class="rectangle test-box d-flex flex-column justify-content-start p-3" *ngFor="let item of [].constructor(count < 11? end-count + 1:0); let i = index">
+  </span>
+</div>
