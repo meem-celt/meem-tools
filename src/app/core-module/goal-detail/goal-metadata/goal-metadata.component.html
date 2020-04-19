@@ -7,8 +7,8 @@
       *ngIf="!data.value.value||data.value.value=='0'||data.value.value==' '">-</div>
     <div *ngIf="data.key == 'associations'">
       <div class="d-flex flex-row mb-2">
-        <i class="icon icon-leads mr-3 mt-n2 " id="icon" [style.fill]="black" [routerLink]="['/core/leadSummary']"></i>
-        <i class="icon icon-campaigns mr-3 mt-n2" style="font-size: 20px;"></i>
+        <i class="icon icon-leads mr-3 mt-n2"[routerLink]="['/core/leadSummary']"></i>
+        <i class="icon icon-campaigns mr-3 mt-n2"></i>
         <i class="icon icon-lineItem mr-3 mt-n2" [routerLink]="['/core/lineItemDetail/',lineItemId]"></i>
       </div>
     </div>
