@@ -25,12 +25,10 @@ export class ChannelsCardComponent implements OnChanges {
   }
 
   getRandomColor() {
-    var letters = '0123456789ABCDEF';
-    var color = '#';
-    for (var i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 16)];
-    }
-    return color;
+    let colors = ['#FF5252', '#FF9800', '#FF5252',
+                  '#19D27E', '#37DEFC', '#7B40FF',
+                  '#FC4DC5', '#6C7499'];
+    return colors[Math.floor(Math.random() * colors.length)];
   }
 
 }
