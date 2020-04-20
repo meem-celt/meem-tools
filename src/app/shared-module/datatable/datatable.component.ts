@@ -60,6 +60,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
+  dataTableTitle: string;
 
   searchShowable: boolean =  false;
   downloadAble: boolean =  false;
@@ -204,6 +205,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
+        this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.isCheckable = result.isCheckBox;
         this.isExpandable = result.isExpandable;
@@ -380,7 +382,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (action) {
         switch(action.type) {
           case (DatatableConfig.LINK):
-            this.router.navigateByUrl(action.url + event.row['id']);
+            if (typeof action.url  === 'string' || action.url  instanceof String) {
+              this.router.navigateByUrl(action.url + event.row['id']);
+            } else {
+              if (action.url.hasOwnProperty(this.dataTableTitle.toLowerCase())) {
+                this.router.navigateByUrl(action.url[this.dataTableTitle.toLowerCase()] + event.row['id']);
+              }
+            }
             break;
           case (DatatableConfig.LEAD_DETAILS):
             this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});

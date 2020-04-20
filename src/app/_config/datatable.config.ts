@@ -9,8 +9,8 @@ export namespace DatatableConfig {
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';
     export const DATATABLE_LINK_ACTION: {} = {
-        'leadSummary' : {'type': 'link', 'url':'core/leadDetail/'},
-        'leadDetail' : {'type': LEAD_DETAILS, 'url':''},
-        'channels' : {'type': 'link', 'url':'core/leadDetail/'},
+        'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
+        'leadDetail': { 'type': LEAD_DETAILS, 'url': '' },
+        'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } }
     };
 }
