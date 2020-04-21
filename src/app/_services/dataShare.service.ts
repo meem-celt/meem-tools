@@ -88,4 +88,13 @@ export class DataShareService {
     getToggleReloadDatatable() {
         return this.reloadDatatable.asObservable();
     }
+
+    getCurrentMonthAndYear() {
+        const date = new Date();
+        const currentYear = date.getFullYear();
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+        const currentMonth =  monthNames[date.getMonth()];
+        return {'currentYear':currentYear,'currentMonth': currentMonth };
+    }
 }

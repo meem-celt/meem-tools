@@ -166,4 +166,7 @@ export class ApiService {
       return this.http.get<any>(this.config.channelsBrands, {headers: this.headers});
     }
 
+    getChannelsAdvertiserDetailById(id): Observable<any> {
+      return this.http.get<any>(this.config.advertiser + id + '/get_oym_revenue/', {headers: this.headers});
+    }
 }

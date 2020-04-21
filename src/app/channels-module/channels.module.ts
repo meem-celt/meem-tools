@@ -4,11 +4,15 @@ import { ChannelsComponent } from './channels/channels.component';
 import { ChannelsRouting } from './channels.routing';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { ChannelsCardComponent } from './channels/channels-card/channels-card.component';
+import { AdvertiserDetailComponent } from './channels/advertiser-detail/advertiser-detail.component';
+import { RevenueComponent } from '../core-module/lead-summary/revenue/revenue.component';
+import { RevenueGraphComponent } from '../core-module/lead-summary/revenue/revenue-graph/revenue-graph.component';
+import { CoreModule } from '../core-module/core.module';
 
 
 
 @NgModule({
-  declarations: [ChannelsComponent, ChannelsCardComponent],
+  declarations: [ChannelsComponent, ChannelsCardComponent, AdvertiserDetailComponent,RevenueComponent,RevenueGraphComponent],
   imports: [
     CommonModule,
     ChannelsRouting,
