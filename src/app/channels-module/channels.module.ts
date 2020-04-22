@@ -8,11 +8,13 @@ import { AdvertiserDetailComponent } from './channels/advertiser-detail/advertis
 import { RevenueComponent } from '../core-module/lead-summary/revenue/revenue.component';
 import { RevenueGraphComponent } from '../core-module/lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { CoreModule } from '../core-module/core.module';
+import { AdvertiserRevenueComponent } from './channels/advertiser-detail/advertiser-revenue/advertiser-revenue.component';
+import { AdvertiserRevenueGraphComponent } from './channels/advertiser-detail/advertiser-revenue/advertiser-revenue-graph/advertiser-revenue-graph.component';
 
 
 
 @NgModule({
-  declarations: [ChannelsComponent, ChannelsCardComponent, AdvertiserDetailComponent,RevenueComponent,RevenueGraphComponent],
+  declarations: [ChannelsComponent, ChannelsCardComponent, AdvertiserDetailComponent,RevenueComponent,RevenueGraphComponent, AdvertiserRevenueComponent, AdvertiserRevenueGraphComponent],
   imports: [
     CommonModule,
     ChannelsRouting,

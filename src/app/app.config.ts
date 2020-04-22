@@ -34,5 +34,6 @@ export class AppConfig {
     public readonly channelsAgency = this.gethost() + 'core/channels-agency/';
     public readonly channelsBrands = this.gethost() + 'core/channels-brand/';
     public readonly advertiser = this.gethost() + 'core/advertiser/';
-
+    public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    
 }

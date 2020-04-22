@@ -94,8 +94,11 @@
 }
 
 .outer-rectangle {
-    border-radius: 10px;
+   // border-radius: 10px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px ;
     padding-left: -25px;
+    border-right: none;
     margin: 0;
     overflow: hidden;
   }
@@ -107,3 +110,36 @@
     min-height: 80px;
     margin: 1px;
   }
+
+  .summary-card {
+   height: 100%;
+   // border-radius: 6px;
+    background-color: $valhalla;
+   // padding: 16px;
+}
+hr {
+  border:none;
+  //margin: 0 -15px 0 -15px;
+ // margin-top: 5px;
+ margin-bottom: 0px;
+  background-color: $midnight-express;
+  height: 2px;
+}
+
+.performance {
+  width: 100%;
+  height: 150px;
+  border-radius: 10px;
+  padding-left: -25px;
+  border-right: none;
+  margin: 0;
+  overflow: hidden;
+  background-color: $valhalla;
+
+  .performance-button{
+    left: 9vw;
+    top: 5vh;
+    border: 1px solid #228cff;
+  }
+
+}

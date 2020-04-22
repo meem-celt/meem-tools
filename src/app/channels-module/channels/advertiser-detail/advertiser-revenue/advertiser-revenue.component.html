@@ -1,0 +1,59 @@
+
+<div class="d-flex flex-row">
+    <div class="d-flex flex-column p-0 mx-0 outer-rectangle" *ngIf = revenueData>
+        <span class="rectangle d-flex flex-column justify-content-start p-3">
+          <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">{{revenueData.overall}}
+          </div>
+          <div class="d-flex w-color text-nowrap justify-content-start mb-2 sbh-10" style="color: #838baa;">TOTAL
+            REVENUE (ALL TIME)</div>
+        </span>
+        <span class="rectangle d-flex flex-column justify-content-start p-3">
+          <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
+            {{revenueData.current_year}}</div>
+          <div class="d-flex w-color text-nowrap justify-content-start mb-2 sbh-10" style="color: #838baa;">REVENUE
+            - {{currentYear }} (YTD)</div>
+        </span>
+        <span class="rectangle d-flex flex-column justify-content-start p-3">
+          <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
+            {{revenueData.current_month}}</div>
+          <div class="d-flex w-color text-nowrap justify-content-start mb-2 text-uppercase sbh-10"
+            style="color: #838baa;">REVENUE - {{currentMonth | slice: 0:3 }} (MTD)</div>
+        </span>
+      </div>
+      <div class="summary revenue-summary " style="width: 576px;">
+        <div class="summary-card">
+          <div class="d-flex flex-row justify-content-between"style="padding-left: 16px;padding-top:10px">
+            <div class="t-14 pw-color text-capitalize">
+              Revenue Summary
+            </div>
+            <div class="row">
+              <div class="legends bd-color t-10 cg-color mr-5 p-1 pl-1 pr-5 ">
+                <span class="mr-3">*Units In INR</span>
+    
+                <span class="legend delivered mr-3"></span>
+                <span class="mr-3 text-capitalize">Delivered</span>
+    
+                <span class="legend booked mr-3"></span>
+                <span class="mr-3 text-capitalize">booked</span>
+    
+                <span class="legend target mr-3"></span>
+                <span class="text-capitalize">target</span>
+              </div>
+              <a (click)="toggleExpand()">
+                <span class="expand-button" [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"
+                  style="font-size: 16px;"></span>
+              </a>
+            </div>
+          </div>
+          <hr>
+        
+          <div class="overall_revenue_graph position-relative" style="padding-left: 16px; margin-top: -12px;width: calc(100% - 120px);">
+              <div class="" *ngIf="data.length > 0">
+                <app-advertiser-revenue-graph [data]="data" (action)="loadData($event)"></app-advertiser-revenue-graph>
+              </div>
+          </div>
+       
+        </div>
+      </div>
+
+</div>
