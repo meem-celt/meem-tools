@@ -25,9 +25,9 @@ export class ChannelsCardComponent implements OnChanges {
   }
 
   getRandomColor() {
-    let colors = ['#FF5252', '#FF9800', '#FF5252',
+    let colors = ['#FF5252', '#FF9800', '#FCD740',
                   '#19D27E', '#37DEFC', '#7B40FF',
-                  '#FC4DC5', '#6C7499'];
+                  '#FC4DC5'];
     return colors[Math.floor(Math.random() * colors.length)];
   }
 
