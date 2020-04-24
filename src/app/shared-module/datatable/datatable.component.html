@@ -1,6 +1,6 @@
 <div class="d-inline-flex justify-content-end col-4 p-0 filters">
     <span class="dropdown" *ngIf="filterAble">
-        <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
+        <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
     </span>
     <span *ngIf="downloadAble">
         <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
@@ -61,7 +61,7 @@
                     <ng-template let-value="value" let-row="row"  let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <app-cell [rowIndex]="getRowIndex(row)" [cellValue]="value" (endActionEmitter)="endAction($event)"
-                            [columnKey]="column.dataKey" [endKey]="lastColumnKey" [endCellColumn]="lastColumnFieldType" [cellColumn]="column.columnType"></app-cell>
+                            [endKey]="lastColumnKey" [endCellColumn]="lastColumnFieldType" [cellColumn]="column"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
