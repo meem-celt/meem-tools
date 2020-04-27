@@ -1,100 +1,5 @@
 @import 'voiro-color';
-
-.id-box {
-  width: 50px;
-  font-size: 10px;
-  border-radius: 4px;
-  border: solid 1px $gulf-blue;
-  background-color: $valhalla;
-  text-align: center;
-  color: $light-gray;
-}
-.delivered-box {
-  width: 29px;
-  height: 18px;
-  font-size: 11px;
-  text-align: center;
-  border-radius: 8px;
-  background-color: $valhalla;
-  color: $light-gray;
-}
-.lead-options {
-  border-radius: 2px;
-  background-color: $licorice;
-  color: $light-gray;
-  font-size: 10px;
-}
-.live-dot {
-  color: $live-green;
-  font-size: 40px;
-}
-.live {
-  width: 28px;
-  height: 14px;
-  letter-spacing: 0.8px;
-  color: $live-green;
-}
-// .lead-option-more-box {
-//   width: 190px;
-//   height: 78px;
-//   border-radius: 4px;
-//   background-color: $navbar_bg;
-//   margin-left: 560px;
-//   margin-top: -40px;
-//   text-align: center;
-//   position: fixed;
-//   display: none;
-//   z-index: 1;
-// }
-
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-.dropdown-content {
-  position: absolute;
-  background-color: $navbar_bg;
-  border-radius: 4px;
-  z-index: 1;
-  width: 190px;
-}
-
-.show {
-  display: flex;
-}
-
-.lead-options-2 {
-  border-radius: 2px;
-  background-color: $licorice;
-  color: $light-gray;
-  font-size: 10px;
-  height: fit-content;
-}
-.oval {
-  width: 24px;
-  height: 24px;
-  border: solid 1px $light-gray;
-  padding: 3px;
-}
-.top-half:hover{
-  .lead-hover-options{
-    display: block;
-  }
-}
-.lead-hover-options{
-  display: none;
-}
-
-.edit-side-pane-open {
-  width: 30%;
-}
-
-.edit-side-pane-close {
-  width: 0;
-}
-
 .outer-rectangle {
-   // border-radius: 10px;
     border-top-left-radius: 10px;
     border-bottom-left-radius: 10px ;
     padding-left: -25px;
@@ -104,8 +9,7 @@
   }
 
   .rectangle {
-    width: 183px;
-    height: calc((100%/3));
+   
     background-color: $valhalla;
     min-height: 80px;
     margin: 1px;
@@ -113,15 +17,60 @@
 
   .summary-card {
    height: 100%;
-   // border-radius: 6px;
-    background-color: $valhalla;
-   // padding: 16px;
+  background-color: $valhalla;
 }
 hr {
   border:none;
-  //margin: 0 -15px 0 -15px;
- // margin-top: 5px;
  margin-bottom: 0px;
   background-color: $midnight-express;
   height: 2px;
+}
+.bg-color {
+  background-color: $valhalla;
+}
+
+.expand-button {
+  &::before{
+      color: $cove-gray;
+  }
+}
+
+a {
+  cursor: pointer;
+}
+
+.legends {
+  background-color: $valhalla-dark;
+  border-radius: 25px;
+  .legend {
+      position: relative;
+      &::before {
+          position: absolute;
+          width: 8px;
+          height: 4px;
+          border-radius: 2px;
+          content: "";
+          left: 0;
+          margin-right: 6px;
+          top: 3px;
+      }
+  
+      &.delivered {
+          &::before {
+              background: $info_color;
+          }
+      }
+
+      &.target {
+          &::before {
+              background: $white-lilac;
+          }
+      }
+
+      &.booked {
+          &::before {
+              background: $live-green;
+          }
+      }
+  }
 }

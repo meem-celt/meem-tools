@@ -1,109 +1,60 @@
-<div class="container-fluid">
-  <div class="row col flex-column p-0">
+<div class="container-fluid pr-0">
+  <div class="row col flex-column p-0 mr-0">
     <div class="top-half w-100 p-0 ">
       <div class="caption row">
         <div class="col-6">
           <div class="t-10" style="color: #8990ad">Advertiser</div>
           <div class="d-flex align-items-center mt-2" *ngIf=advertiser>
-            <img class="oval rounded-circle" [src]="advertisers.logo" *ngIf="advertiser.logo !== ''">
+            <img class="oval rounded-circle" [src]="advertiser.logoImage" *ngIf="advertiser.logoImage">
             <span class="oval rounded-circle sbh-10 text-uppercase text-center w-color p-2"
-              *ngIf="advertiser.logo === ''" style="background-color: red;">{{ advertiser.name | slice: 0:1 }}</span>
+              *ngIf="!advertiser.logoImage" [style.background-color]= "advertiser.background_color">{{ advertiser.name | slice: 0:1 }}</span>
             <span class="p-1 h-24 w-color text-nowrap overflow-hidden w-50 pl-3"
               appEllipses>{{ advertiser.name }}</span>
-            <!--          
-              <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
-              <div class="p-1 ml-3 delivered-box" *ngIf="data.delivered.value > 0">D</div>
-              <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
-              <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div> -->
           </div>
-          <!-- <div class="d-flex align-items-center text-nowrap pb-3">
-              <div class="t-14 l-color"> {{ data.advertiser.value }}</div>
-              <div class="t-14 l-color" *ngIf="data.brand.value"> - {{ data.brand.value }}</div>
-              <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
-                <div class="p-1 ml-2 lead-options m-1 align-items-center"
-                  *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
-              </div>
-              <div class="dropdown" *ngIf="data.leadOptions.value&&leadOptionsCount - end > 0">
-                <div class="btn btn-link text-10" (click)="expandView()" #leadOptions>
-                  + {{leadOptionsCount - end }} More
-                </div> 
-                <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
-                  <div class="m-1 lead-options-2 p-1"
-                    *ngFor="let option of data.leadOptions.value | slice: end:count">
-                    {{ option.name }}</div>
-                </div>
-              </div>
-            </div> -->
         </div>
-        <!-- <div class="col-6 hover-options">
-            <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-              <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
-              <div class="mr-4">
-                <a href="Javascript:;" class="text-12 pw-color"><span class="download-icon icon-size-16 mr-2"></span>Download</a>
-              </div>
-              <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
-              <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
-              <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
-            </div>
-          </div> -->
+        <div class="col-6 hover-options">
+          <div class="d-flex flex-row justify-content-end align-items-center pb-3">
+            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                  class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                  class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+          </div>
+        </div>
       </div>
-      <div class="row col p-0 mr-0">
-        <div class="col-5" *ngIf="advertiserMetaData">
+      <div class="row mx-0" >
+        <div class="col-5 p-0" *ngIf="advertiserMetaData && !expandRevenue">
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap">
-            <span class="rectangle d-flex flex-column justify-content-start p-3">
+            <span class="rectangle d-flex flex-column justify-content-start p-3" *ngFor="let data of advertiserMetaData">
               <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-                *ngIf="advertiserMetaData.advertiserType && advertiserMetaData.advertiserType!='0'">
-                {{advertiserMetaData.advertiserType}}</div>
+                *ngIf="data.value && data.value!='0'" style="color: #e5e7ef;">
+                {{data.value}}</div>
               <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-                *ngIf="!advertiserMetaData.advertiserType||advertiserMetaData.advertiserType=='0'||advertiserMetaData.advertiserType==' '">
+                *ngIf="!data.value||data.value=='0'||data.value==' '" style="color: #e5e7ef;">
                 -</div>
-              <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">advertiser type</div>
-            </span>
-            <span class="rectangle d-flex flex-column justify-content-start p-3">
-              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-                *ngIf="advertiserMetaData.vertical && advertiserMetaData.vertical!='0'">{{advertiserMetaData.vertical}}
-              </div>
-              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-                *ngIf="!advertiserMetaData.vertical||advertiserMetaData.vertical=='0'||advertiserMetaData.vertical==' '">
-                -</div>
-              <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">vertical</div>
-            </span>
-            <span class="rectangle d-flex flex-column justify-content-start p-3">
-              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-                *ngIf="advertiserMetaData.salesPerson && advertiserMetaData.salesPerson!='0'">
-                {{advertiserMetaData.salesPerson}}</div>
-              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-                *ngIf="!advertiserMetaData.salesPerson||advertiserMetaData.salesPerson=='0'||advertiserMetaData.salesPerson==' '">
-                -</div>
-              <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">SALES PERSON</div>
+              <div class="d-flex justify-content-start sbh-10 cg-color text-uppercase" style="color: #838baa;">{{data.name}}</div>
             </span>
           </div>
           <div class="row mx-0">
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap position-relative">
               <div class="text-uppercase text-center px-3 h-25  position-absolute rounded performance-button">
-                <span class="performace-icon mt-2 pt-1"></span>
+                <span class="performace-icon mt-1 pt-1"></span>
                 <span class="sbh-14 pl-2 text-white"> performance record</span>
               </div>
             </div>
           </div>
-
         </div>
-        <div class="col-7">
-          <app-advertiser-revenue [id]='id'></app-advertiser-revenue>
+        <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'" > 
+          <app-advertiser-revenue [id]='id' (expandGraph)="expandRevenue = $event"></app-advertiser-revenue>
         </div>
-        <!-- <metadata [data_dict]="data_dict" class="row col mx-0"  *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
-              [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
-            <delivery-status class="pr-0" *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
-              [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status> -->
-      </div>
     </div>
-    <div class="row col p-0 bottom-half">
-      <!-- <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
-          <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
-        </div>
-        <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
-          <app-campaign-summary-pane></app-campaign-summary-pane>
-        </div> -->
+    </div>
+    <div class="row mr-0 bottom-half">
+      <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
+        <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+      </div>
+      <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
+        <app-advertiser-campaign-pane [id] = "id"></app-advertiser-campaign-pane>
+      </div>
     </div>
   </div>
 </div>

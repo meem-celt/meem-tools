@@ -1,0 +1,38 @@
+@import 'voiro-color';
+
+.top-header{
+  border-bottom: solid 1px $solitude ;
+}
+
+.scroll{
+    max-height: 47vh;
+    overflow-y: scroll;
+    -webkit-overflow-scrolling: touch;
+}
+
+.card-summary {
+    border-radius: 6px;
+    border: solid 1px $white-lilac;
+    max-height: 15%;
+}
+
+.ellipsis-wrap {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.state {
+    width: 80px;
+    overflow: hidden;
+    border-radius: 8.5px;
+}
+
+.display-id {
+    opacity: 0.8;
+    margin-top: -3%;
+}
+.campaign-pane{
+  height: 85.5%;
+  margin-top: 1%
+}

@@ -1,14 +1,14 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
+import { report_parameters, filters } from '../../sales-metric.model';
 
 @Component({
   selector: 'app-advertiser-revenue',
   templateUrl: './advertiser-revenue.component.html',
   styleUrls: ['./advertiser-revenue.component.scss']
 })
-export class AdvertiserRevenueComponent implements OnInit {
+export class AdvertiserRevenueComponent {
   @Input() id;
   @Output() public expandGraph = new EventEmitter<boolean>();
   revenueData;
@@ -16,38 +16,46 @@ export class AdvertiserRevenueComponent implements OnInit {
   currentYear;
   expand: boolean = false;
   data = [];
-  dataExpand:any;
-  constructor(private service: ApiService, private dataShareService:DataShareService, private numberPipe: FormatNumberPipe ) { }
+  dataExpand: any;
+  salesPersonMetric: report_parameters;
+  filters: filters;
+  currentMidDate = new Date();
 
-  ngOnInit() {
-    this.service.getChannelsAdvertiserDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-    });
-    this.currentYear = this.dataShareService.getCurrentMonthAndYear().currentYear;
-    this.currentMonth = (this.dataShareService.getCurrentMonthAndYear().currentMonth);
-    this.service.getMonthlyRevenue(this.id).subscribe(res =>{
-      res.forEach((result,index) => {
-         if( index >= 0 && index <= 7) {
-            result.bookedRevenue__sum = 10;
-            result.deliveredRevenue__sum = 9;
-            result.target__sum = 8;
-            this.data.push(result)
-         }
+  constructor(private service: ApiService, private dataShare: DataShareService) { }
+
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.id && changes.id.currentValue !== undefined) {
+      this.filters = new filters();
+      this.filters.field = 'advertiser__id';
+      this.filters.value = this.id;
+      this.salesPersonMetric = new report_parameters();
+      this.salesPersonMetric.dimension_filters[0].filters[0] = this.filters;
+      this.service.getChannelsAdvertiserDetailById(changes.id.currentValue).subscribe(result => {
+        this.revenueData = result;
       });
-     this.dataExpand = res;
-    });
-  }
+      this.currentYear = this.dataShare.getCurrentMonthAndYear().currentYear;
+      this.currentMonth = (this.dataShare.getCurrentMonthAndYear().currentMonth);
+      this.getMonthlyRevenue();
 
-  loadData(event) {
-    console.log(event);
+    }
   }
 
   toggleExpand() {
     this.expand = !this.expand;
     this.expandGraph.emit(this.expand);
-    let temp = [... this.data];
-    this.data = [...this.dataExpand];
-    this.dataExpand = [...temp];
-    this.data = [... this.data];
+    this.getMonthlyRevenue();
+  }
+
+  getMonthlyRevenue() {
+    const btwDate = this.dataShare.getOverallDates(this.currentMidDate, this.expand);
+    this.salesPersonMetric.date_range.start_date = btwDate['start_date'];
+    this.salesPersonMetric.date_range.end_date = btwDate['end_date'];
+    const jsonRequest = { "report_parameters": this.salesPersonMetric };
+    this.service.getAdvertiserMonthlyRevenue(jsonRequest).subscribe(res => {
+      if (res.length > 0) {
+        this.data = this.dataShare.getRevenueData(res, btwDate);
+      }
+    });
   }
 }

@@ -170,37 +170,47 @@ export class ApiService {
       return this.http.get<any>(this.config.advertiser + id + '/get_oym_revenue/', {headers: this.headers});
     }
 
+    getChannelsAgencyDetailById(id): Observable<any> {
+      return this.http.get<any>(this.config.agency + id + '/get_oym_revenue/', {headers: this.headers});
+    }
+
+    getChannelsBrandDetailById(id): Observable<any> {
+      return this.http.get<any>(this.config.brand + id + '/get_oym_revenue/', {headers: this.headers});
+    }
+
     getChannelsAdverstiserMetaDataById(id):Observable<any> {
       return this.http.get<any>(this.config.advertiser + id + '/', {headers: this.headers});
     }
 
-    getMonthlyRevenue(id): Observable<any> {
-      const jsonRequest = {
-        "report_parameters": {
-            "time_dimension": "monthly",
-            "dimension_filters": [
-                {
-                    "filters": [
-                        {
-                            "field": "advertiser__id",
-                            "value": 4,
-                            "operator_string": "=",
-                            "include": true
-                        }
-                    ]
-                }
-            ],
-            "date_range":{
-               "start_date":"2019-01-01",
-               "end_date":"2020-12-31"
-            },
-            "metrics": [
-                "bookedRevenue",
-                "deliveredRevenue",
-                "target"
-            ]
-        }
+    getChannelsAgencyMetaDataById(id):Observable<any> {
+      return this.http.get<any>(this.config.agency + id + '/', {headers: this.headers});
     }
-    return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, {headers: this.headers});
+
+    getChannelsBrandMetaDataById(id):Observable<any> {
+      return this.http.get<any>(this.config.brand + id + '/', {headers: this.headers});
+    }
+
+    getAdvertiserMonthlyRevenue(jsonRequest): Observable<any> {
+      return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, {headers: this.headers});
     } 
+
+    getAgencyMonthlyRevenue(jsonRequest): Observable<any> {
+     return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, {headers: this.headers});
+    }
+
+    getBrandMonthlyRevenue(jsonRequest): Observable<any> {
+    return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, {headers: this.headers});
+    }
+
+    getAdvertiserSummary(id): Observable<any> {
+      return this.http.get<any>(this.config.channelsSummaryPane + '?lead__advertiser=' + id, {headers: this.headers});
+    }
+
+    getAgencySummary(id): Observable<any> {
+      return this.http.get<any>(this.config.channelsSummaryPane + '?lead__agency=' + id, {headers: this.headers});
+    }
+
+    getBrandSummary(id): Observable<any> {
+      return this.http.get<any>(this.config.channelsSummaryPane + '?lead__brand=' + id, {headers: this.headers});
+    }
 }

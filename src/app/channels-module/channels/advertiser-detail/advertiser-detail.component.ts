@@ -1,9 +1,8 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { Router, Route, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
-import { TabHeadingDirective } from 'ngx-bootstrap/tabs/public_api';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @Component({
   selector: 'app-advertiser-detail',
@@ -13,30 +12,40 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 export class AdvertiserDetailComponent implements OnInit {
   id: string;
   advertiser;
-  advertiserMetaData = {};
+  advertiserMetaData = [];
+  page = DatatableConfig.ADVERTISER;
+  hide = false;
+  expandTableView = false;
 
-  constructor(private route: ActivatedRoute, private service: ApiService) { }
-    ngOnInit() {
-      this.route.params.subscribe(params => {
-        this.id = params['id'];
+  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
+  ngOnInit() {
+    this.dataShare.setStickyHeaderTitle("ADVERTISER");
+    this.route.params.subscribe(params => {
+      this.id = params['id'];
+    });
+    this.getAdvertiser();
+    document.documentElement.style.setProperty('--cards-columns-count', '3');
+    this.dataShare.toggleEditPencilTopHeaderState(true);
+  }
+
+  getAdvertiser() {
+    this.service.getChannelsAdverstiserMetaDataById(this.id).subscribe(data => {
+      this.advertiser = data;
+      if (!this.advertiser.logoImage) {
+        this.advertiser['background_color'] = this.dataShare.getRandomColor();
+      }
+      Object.entries(data).map(entry => {
+        let key = entry[0];
+        const value = entry[1];
+        if (key === 'advertiserType' || key === 'vertical' || key === 'salesPerson') {
+          this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
+        }
       });
-      this.getAdvertiser();
-    }
-  
-    getAdvertiser() {
-      this.service.getChannelsAdvertiser().subscribe(data => {
-        data.result.forEach(result => {
-          if (result.id === parseInt(this.id)) {
-            this.advertiser = result;
-          }
-        });
-      });
-      this.service.getChannelsAdverstiserMetaDataById(this.id).subscribe(data =>{
-        console.log(data)
-           this.advertiserMetaData['advertiserType'] = data.advertiserType;
-           this.advertiserMetaData['vertical'] = data.vertical;
-           this.advertiserMetaData['salesPerson'] = data.salesPerson;
-      }); 
-    }
+    });
+  }
+
+  toggleView(event) {
+    this.expandTableView = event;
+  }
 }
 
