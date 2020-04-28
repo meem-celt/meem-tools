@@ -1,20 +1,20 @@
 <div class="d-flex flex-row">
   <div class="row col d-flex flex-column outer-rectangle ml-2 w-25 mr-0 pr-0" *ngIf=revenueData>
     <span class="rectangle d-flex flex-column justify-content-start p-3">
-      <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">{{revenueData.overall}}
+      <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">{{revenueData.overall}}{{currenyFormat}}
       </div>
       <div class="d-flex l-color text-nowrap justify-content-start mb-2 sbh-10">TOTAL
         REVENUE (ALL TIME)</div>
     </span>
     <span class="rectangle d-flex flex-column justify-content-start p-3">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
-        {{revenueData.current_year}}</div>
+        {{revenueData.current_year}}{{currenyFormat}}</div>
       <div class="d-flex l-color text-nowrap justify-content-start mb-2 sbh-10">REVENUE
         - {{currentYear }} (YTD)</div>
     </span>
     <span class="rectangle d-flex flex-column justify-content-start p-3">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
-        {{revenueData.current_month}}</div>
+        {{revenueData.current_month}}{{currenyFormat}}</div>
       <div class="d-flex l-color text-nowrap justify-content-start mb-2 text-uppercase sbh-10">
         REVENUE - {{currentMonth | slice: 0:3 }} (MTD)</div>
     </span>
@@ -48,7 +48,7 @@
 
       <div class="overall_revenue_graph position-relative pl-3 mt-n3 w-75">
         <div class="" *ngIf="data.length > 0">
-          <app-advertiser-revenue-graph [data]="data" (action)="loadData($event)"></app-advertiser-revenue-graph>
+          <app-channels-revenue-graph [data]="data" (action)="loadData($event)"></app-channels-revenue-graph>
         </div>
       </div>
 

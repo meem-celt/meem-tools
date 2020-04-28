@@ -46,7 +46,8 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-          <app-brand-revenue [id]='id' (expandGraph)="expandRevenue = $event"></app-brand-revenue>
+          <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
+            (expandGraph)="expandRevenue = $event"></app-channels-revenue>
         </div>
       </div>
     </div>
@@ -55,7 +56,7 @@
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
-        <app-brand-campaign-pane [id]="id"></app-brand-campaign-pane>
+        <app-channels-campaign-summary-pane [data]="brandSummaryData"></app-channels-campaign-summary-pane>
       </div>
     </div>
   </div>

@@ -105,7 +105,6 @@ export class RevenueGraphService {
       var str = el.getAttribute('transform');
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
-      console.log(el.querySelector('text').innerHTML)
       el.querySelector('text').innerHTML += currenyFormat;
       el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", innerWidth.toString(), " 0");

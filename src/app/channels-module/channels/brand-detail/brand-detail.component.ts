@@ -13,19 +13,23 @@ export class BrandDetailComponent implements OnInit {
   id: string;
   brand;
   brandMetaData = [];
+  brandSummaryData;
   page = DatatableConfig.BRAND;
   hide = false;
   expandTableView = false;
   end = 5;
   count = 0;
+  feild = 'brand__id';
+  revenueData;
 
   constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
   ngOnInit() {
-    this.dataShare.setStickyHeaderTitle("BRAND");
     this.route.params.subscribe(params => {
       this.id = params['id'];
     });
     this.getBrand();
+    this.getBrandRevenueData();
+    this.getBrandSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }
@@ -33,6 +37,7 @@ export class BrandDetailComponent implements OnInit {
   getBrand() {
     this.service.getChannelsBrandMetaDataById(this.id).subscribe(data => {
       this.brand = data;
+      this.dataShare.setStickyHeaderTitle(this.brand.name);
       if (!this.brand.logoImage) {
         this.brand['background_color'] = this.dataShare.getRandomColor();
       }
@@ -44,6 +49,20 @@ export class BrandDetailComponent implements OnInit {
           this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
         }
       });
+    });
+  }
+
+  getBrandRevenueData() {
+    this.service.getChannelsBrandDetailById(this.id).subscribe(result => {
+      this.revenueData = result;
+    });
+  }
+
+  getBrandSummary() {
+    this.service.getBrandSummary(this.id).subscribe((res: any) => {
+      if (res) {
+        this.brandSummaryData = res.results;
+      }
     });
   }
 

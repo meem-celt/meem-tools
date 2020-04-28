@@ -190,17 +190,9 @@ export class ApiService {
       return this.http.get<any>(this.config.brand + id + '/', {headers: this.headers});
     }
 
-    getAdvertiserMonthlyRevenue(jsonRequest): Observable<any> {
+    getChannelsMonthlyRevenue(jsonRequest): Observable<any> {
       return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, {headers: this.headers});
     } 
-
-    getAgencyMonthlyRevenue(jsonRequest): Observable<any> {
-     return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, {headers: this.headers});
-    }
-
-    getBrandMonthlyRevenue(jsonRequest): Observable<any> {
-    return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, {headers: this.headers});
-    }
 
     getAdvertiserSummary(id): Observable<any> {
       return this.http.get<any>(this.config.channelsSummaryPane + '?lead__advertiser=' + id, {headers: this.headers});

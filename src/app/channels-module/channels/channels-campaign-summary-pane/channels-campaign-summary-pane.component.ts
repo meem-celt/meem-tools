@@ -3,25 +3,22 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
-  selector: 'app-brand-campaign-pane',
-  templateUrl: './brand-campaign-pane.component.html',
-  styleUrls: ['./brand-campaign-pane.component.scss']
+  selector: 'app-channels-campaign-summary-pane',
+  templateUrl: './channels-campaign-summary-pane.component.html',
+  styleUrls: ['./channels-campaign-summary-pane.component.scss']
 })
-export class BrandCampaignPaneComponent {
-  @Input() id;
-  data: any;
+export class ChannelsCampaignSummaryPaneComponent{
+  @Input() data;
   count = 0;
   searchText: string = "";
   searchInput = false;
   constructor(private service: ApiService, private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.id && changes.id.currentValue !== undefined) {
-      this.service.getBrandSummary(changes.id.currentValue).subscribe((res: any) => {
-        const campainData = res.results;
-        this.data = this.dataShare.setCampaignDataState(campainData).data;
-        this.count = this.dataShare.setCampaignDataState(campainData).totalCount;
-      });
+    if (changes.data && changes.data.currentValue !== undefined) {
+      const campaignData = this.dataShare.setCampaignDataState(changes.data.currentValue);
+      this.data = campaignData.data;
+      this.count = campaignData.totalCount;
     }
   }
 
@@ -32,6 +29,7 @@ export class BrandCampaignPaneComponent {
   getTextColor(data: any) {
     return this.dataShare.getTextColor(data.state);
   }
+  
   searchShowHide(event) {
     this.searchInput = !this.searchInput;
   }

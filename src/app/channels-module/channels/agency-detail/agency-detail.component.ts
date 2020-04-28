@@ -13,12 +13,15 @@ export class AgencyDetailComponent implements OnInit {
   id: string;
   agency;
   agencyMetaData = [];
+  agencySummaryData;
   page = DatatableConfig.AGENCY;
   hide = false;
   expandTableView = false;
   end = 5;
   count = 0;
-
+  feild = 'agency__id';
+  revenueData;
+ 
   constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
@@ -26,6 +29,8 @@ export class AgencyDetailComponent implements OnInit {
       this.id = params['id'];
     });
     this.getAgency();
+    this.getAgencyRevenueData();
+    this.getAgencySummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }
@@ -33,6 +38,7 @@ export class AgencyDetailComponent implements OnInit {
   getAgency() {
     this.service.getChannelsAgencyMetaDataById(this.id).subscribe(data => {
       this.agency = data;
+      this.dataShare.setStickyHeaderTitle(this.agency.name);
       if (!this.agency.logoImage) {
         this.agency['background_color'] = this.dataShare.getRandomColor();
       }
@@ -44,6 +50,20 @@ export class AgencyDetailComponent implements OnInit {
           this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
         }
       });
+    });
+  }
+
+  getAgencyRevenueData() {
+    this.service.getChannelsAgencyDetailById(this.id).subscribe(result => {
+      this.revenueData = result;
+    });
+  }
+
+  getAgencySummary() {
+    this.service.getAgencySummary(this.id).subscribe((res: any) => {
+      if (res) {
+        this.agencySummaryData = res.results;
+      }
     });
   }
 

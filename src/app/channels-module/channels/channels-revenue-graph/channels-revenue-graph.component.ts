@@ -1,12 +1,11 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { RevenueGraphService } from 'src/app/_services/revenue-graph.service';
-
 @Component({
-  selector: 'app-agency-revenue-graph',
-  templateUrl: './agency-revenue-graph.component.html',
-  styleUrls: ['./agency-revenue-graph.component.scss']
+  selector: 'app-channels-revenue-graph',
+  templateUrl: './channels-revenue-graph.component.html',
+  styleUrls: ['./channels-revenue-graph.component.scss']
 })
-export class AgencyRevenueGraphComponent {
+export class ChannelsRevenueGraphComponent {
   @Input() data: any;
   @Output() public action = new EventEmitter<string>();
   constructor(private revenueGraphService: RevenueGraphService) { }
@@ -20,5 +19,4 @@ export class AgencyRevenueGraphComponent {
   actionPerformed(string) {
     this.action.emit(string);
   }
-
 }

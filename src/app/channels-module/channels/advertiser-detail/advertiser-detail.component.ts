@@ -13,17 +13,21 @@ export class AdvertiserDetailComponent implements OnInit {
   id: string;
   advertiser;
   advertiserMetaData = [];
+  advertiserSummaryData;
   page = DatatableConfig.ADVERTISER;
   hide = false;
   expandTableView = false;
+  feild = 'advertiser__id';
+  revenueData;
 
   constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
   ngOnInit() {
-    this.dataShare.setStickyHeaderTitle("ADVERTISER");
     this.route.params.subscribe(params => {
       this.id = params['id'];
     });
     this.getAdvertiser();
+    this.getAdvertiserRevenueData();
+    this.getAdvertiserSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }
@@ -31,6 +35,7 @@ export class AdvertiserDetailComponent implements OnInit {
   getAdvertiser() {
     this.service.getChannelsAdverstiserMetaDataById(this.id).subscribe(data => {
       this.advertiser = data;
+      this.dataShare.setStickyHeaderTitle(this.advertiser.name);
       if (!this.advertiser.logoImage) {
         this.advertiser['background_color'] = this.dataShare.getRandomColor();
       }
@@ -41,6 +46,20 @@ export class AdvertiserDetailComponent implements OnInit {
           this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
         }
       });
+    });
+  }
+
+  getAdvertiserRevenueData() {
+    this.service.getChannelsAdvertiserDetailById(this.id).subscribe(result => {
+      this.revenueData = result;
+    });
+  }
+  
+  getAdvertiserSummary() {
+    this.service.getAdvertiserSummary(this.id).subscribe((res: any) => {
+      if (res) {
+        this.advertiserSummaryData = res.results;
+      }
     });
   }
 
