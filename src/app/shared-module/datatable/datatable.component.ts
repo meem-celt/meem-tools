@@ -202,6 +202,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if(result && result.dataURL && result.columns) {
         if (this.urlId) {
           this.tableApiURL = this.urlReform(result.dataURL + this.urlId);
+          if (result.name === 'Advertiser Active Leads' || result.name === 'Agency Active Leads' || result.name ==='Brand Active Leads'){
+            const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(','+this.dataShare.getDateRange(new Date()).end_date);
+            this.tableApiURL = this.tableApiURL.concat("&dateRange="+ dateRange +"&status__name!=Lost");
+          }
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }

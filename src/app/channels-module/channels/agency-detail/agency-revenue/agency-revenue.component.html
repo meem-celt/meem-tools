@@ -3,26 +3,26 @@
     <span class="rectangle d-flex flex-column justify-content-start p-3">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">{{revenueData.overall}}
       </div>
-      <div class="d-flex w-color text-nowrap justify-content-start mb-2 sbh-10" style="color: #838baa;">TOTAL
+      <div class="d-flex l-color text-nowrap justify-content-start mb-2 sbh-10">TOTAL
         REVENUE (ALL TIME)</div>
     </span>
     <span class="rectangle d-flex flex-column justify-content-start p-3">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
         {{revenueData.current_year}}</div>
-      <div class="d-flex w-color text-nowrap justify-content-start mb-2 sbh-10" style="color: #838baa;">REVENUE
+      <div class="d-flex l-color text-nowrap justify-content-start mb-2 sbh-10">REVENUE
         - {{currentYear }} (YTD)</div>
     </span>
     <span class="rectangle d-flex flex-column justify-content-start p-3">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
         {{revenueData.current_month}}</div>
-      <div class="d-flex w-color text-nowrap justify-content-start mb-2 text-uppercase sbh-10" style="color: #838baa;">
+      <div class="d-flex l-color text-nowrap justify-content-start mb-2 text-uppercase sbh-10">
         REVENUE - {{currentMonth | slice: 0:3 }} (MTD)</div>
     </span>
   </div>
   <div class="w-75">
     <div class="summary-card rounded-right">
       <div class="d-flex flex-row justify-content-between pl-3 pt-3">
-        <div class="t-14 pw-color text-capitalize">
+        <div class="t-14 w-color text-capitalize">
           Revenue Summary
         </div>
         <div class="row mr-3 ">
@@ -54,5 +54,4 @@
 
     </div>
   </div>
-
 </div>

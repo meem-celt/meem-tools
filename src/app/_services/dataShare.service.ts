@@ -108,7 +108,7 @@ export class DataShareService {
         let count = 0
         if (campainData && campainData.length > 0) {
             for (let i = 0; i < campainData.length; i++) {
-                if (campainData[i].object_state) {
+                if (campainData[i].object_state && campainData[i].object_state.length > 0) {
                     if (campainData[i].object_state.includes("Paused")) {
                         count += 1;
                         campainData[i].state = "Paused";
@@ -121,6 +121,8 @@ export class DataShareService {
                         count += 1;
                         campainData[i].state = "Live";
                     }
+                } else {
+                    count += 1;
                 }
             }
         }
@@ -151,12 +153,21 @@ export class DataShareService {
         }
     }
 
-    getOverallDates(month, expand) {
+    getDateRangeForSalesMetric(month, expand) {
         const start_date = subMonths(new Date(month), expand ? 12 : 4);
         const end_date = addMonths(new Date(month), expand ? 3 : 3);
         return {
             "start_date": format(startOfMonth(start_date), 'yyyy-MM-dd'),
             "end_date": format(endOfMonth(end_date), 'yyyy-MM-dd')
+        }
+    }
+
+    getDateRangeForActiveLeads(month) {
+        const start_date = subMonths(new Date(month), 7);
+        const end_date = month;
+        return {
+            "start_date": format(endOfMonth(start_date), 'yyyy-MM-dd'),
+            "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
     }
 

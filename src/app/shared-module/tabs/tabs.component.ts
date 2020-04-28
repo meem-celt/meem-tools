@@ -1,5 +1,6 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-tabs',
@@ -7,6 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./tabs.component.scss']
 })
 export class TabsComponent implements OnChanges {
+  @Input() id;
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public pageName;
   @Input() public displayData: any;
@@ -21,7 +23,7 @@ export class TabsComponent implements OnChanges {
   minDigit: number = 2;
 
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService, private dataShare: DataShareService) {
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -60,6 +62,13 @@ export class TabsComponent implements OnChanges {
 
   getTabCount() {
     this.data.forEach(element => {
+      if (this.id) {
+        element.id = this.id;
+        if (element.name === 'Active Leads') {
+          const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(',' + this.dataShare.getDateRangeForActiveLeads(new Date()).end_date);
+          element.countEndPoint = element.countEndPoint.concat(element.id + "&dateRange=" + dateRange + "&status__name!=Lost");
+        }
+      }
       this.service.getTabCount(element.countEndPoint).subscribe(result => {
         if (result.toString().length > this.minDigit) {
           this.minDigit = result.toString().length;

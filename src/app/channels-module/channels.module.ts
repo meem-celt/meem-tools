@@ -7,7 +7,6 @@ import { ChannelsCardComponent } from './channels/channels-card/channels-card.co
 import { AdvertiserDetailComponent } from './channels/advertiser-detail/advertiser-detail.component';
 import { RevenueGraphComponent } from '../core-module/lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { AdvertiserRevenueComponent } from './channels/advertiser-detail/advertiser-revenue/advertiser-revenue.component';
-import { CampaignSummaryPaneComponent } from '../core-module/lead-detail/campaign-summary-pane/campaign-summary-pane.component';
 import { AgencyDetailComponent } from './channels/agency-detail/agency-detail.component';
 import { BrandDetailComponent } from './channels/brand-detail/brand-detail.component';
 import { AgencyRevenueComponent } from './channels/agency-detail/agency-revenue/agency-revenue.component';
@@ -28,7 +27,6 @@ import { BrandCampaignPaneComponent } from './channels/brand-detail/brand-campai
     AdvertiserDetailComponent,
     RevenueGraphComponent,
     AdvertiserRevenueComponent,
-    CampaignSummaryPaneComponent,
     AgencyDetailComponent,
     BrandDetailComponent,
     AgencyRevenueComponent,

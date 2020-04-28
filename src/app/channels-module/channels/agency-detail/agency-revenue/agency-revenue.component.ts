@@ -46,7 +46,7 @@ export class AgencyRevenueComponent {
   }
 
   getMonthlyRevenue() {
-    const btwDate = this.dataShare.getOverallDates(this.currentMidDate, this.expand);
+    const btwDate = this.dataShare.getDateRangeForSalesMetric(this.currentMidDate, this.expand);
     this.salesPersonMetric.date_range.start_date = btwDate['start_date'];
     this.salesPersonMetric.date_range.end_date = btwDate['end_date'];
     const jsonRequest = { "report_parameters": this.salesPersonMetric };
