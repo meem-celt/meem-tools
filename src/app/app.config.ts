@@ -40,4 +40,6 @@ export class AppConfig {
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
+    public readonly advanceSearchFilters = this.gethost() + 'cosmetix/advanceFilters/?fields=fields,url&noPagination=true&content_type__model=';
+    public readonly searchHistory = this.gethost() + 'cosmetix/searchHistory/';
 }

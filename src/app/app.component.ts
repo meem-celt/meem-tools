@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { BasicComponent } from './search-module/basic/basic.component';
 
 @Component({
   selector: 'app-root',
@@ -10,7 +12,10 @@ export class AppComponent {
   title = 'voiro-frontend';
   loaded: boolean = false;
   isLoginPage: boolean;
-  constructor(private router: Router) {
+
+
+  constructor(private router: Router,
+    private modalService: BsModalService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
         if(event['url'] === '/') {
@@ -27,4 +32,13 @@ export class AppComponent {
       }
     });
   }
+
+
+  @HostListener('window:keydown',['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if((event.ctrlKey || event.metaKey) && event.keyCode == 83 && (event.shiftKey)) {
+      this.modalService.show(BasicComponent, { class: 'modal-lg modal-dialog-centered rounded'});
+    }
+  }
+
 }
