@@ -166,4 +166,20 @@ export class ApiService {
       return this.http.get<any>(this.config.channelsBrands, {headers: this.headers});
     }
 
+    getSearchHistory(length): Observable<any> {
+      return this.http.get<any>(this.config.searchHistory + '?fields=value,content_type&start=' + length, {headers: this.headers});
+    }
+
+    getAdvanceSearchFilter(contentType): Observable<any> {
+      return this.http.get<any>(this.config.advanceSearchFilters + contentType, {headers: this.headers});
+    }
+    
+    getBaseURL(url): Observable<any> {
+      return this.http.get<any>(this.config.baseUrl + url, {headers: this.headers});
+    }
+
+    postSearchHistory(data): Observable<any> {
+      return this.http.post<any>(this.config.searchHistory, data, {headers: this.headers});
+    }
+
 }

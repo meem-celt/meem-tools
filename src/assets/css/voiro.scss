@@ -84,3 +84,26 @@
 .ng-tooltip-show {
   opacity: 1;
 }
+
+
+.rounded, .modal-content {
+	border-radius: 6px !important;
+}
+
+.rounded-right {
+  border-bottom-right-radius: 6px !important;
+}
+
+.rounded-left {
+  border-bottom-left-radius: 6px !important;
+}
+
+.rounded-top-left {
+  border-top-left-radius: 6px !important;
+}
+
+.rounded-top-right {
+  border-top-right-radius: 6px !important;
+}
+
+

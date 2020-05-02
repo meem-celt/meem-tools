@@ -34,6 +34,8 @@ import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { SearchModule } from './search-module/search-module.module';
+import { ModalModule } from 'ngx-bootstrap/modal';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -55,10 +57,12 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
+    SearchModule,
     BsDatepickerModule.forRoot(),
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
+    ModalModule.forRoot(),
   ],
   providers: [
     ApiService,

@@ -33,5 +33,6 @@ export class AppConfig {
     public readonly channelsAdvertiser = this.gethost() + 'core/channels-advertiser/';
     public readonly channelsAgency = this.gethost() + 'core/channels-agency/';
     public readonly channelsBrands = this.gethost() + 'core/channels-brand/';
-
+    public readonly advanceSearchFilters = this.gethost() + 'cosmetix/advanceFilters/?fields=fields,url&noPagination=true&content_type__model=';
+    public readonly searchHistory = this.gethost() + 'cosmetix/searchHistory/';
 }
