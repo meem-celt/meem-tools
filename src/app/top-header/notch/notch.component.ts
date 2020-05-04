@@ -23,6 +23,13 @@ export class NotchComponent implements OnInit {
   impGraph: IChartistData = { series: [] };
   ran = false;
 
+  rangeDates = [];
+  barData = {
+    'target': 0,
+    'booked': 0,
+    'delivered': 0
+  }
+
   options: ILineChartOptions = {
     height: '11px',
     width: '37px',
@@ -47,14 +54,16 @@ export class NotchComponent implements OnInit {
   };
 
   hoverGraphData: IChartistData = {
-    labels: ['25', '26', '27', '28', '29', '30', '01'],
-    series: [{
-      name: 'impression',
-      data: [12, 9, 7, 8, 5, 15, 3]
-    }, {
-      name: 'inventory',
-      data: [2, 1, 3.5, 7, 3, 6, 18]
-    }]
+    series: [],
+    labels: []
+    // labels: ['25', '26', '27', '28', '29', '30', '01'],
+    // series: [{
+    //   name: 'impression',
+    //   data: [12, 9, 7, 8, 5, 15, 3]
+    // }, {
+    //   name: 'inventory',
+    //   data: [2, 1, 3.5, 7, 3, 6, 18]
+    // }]
   };
 
   hoverGraphOptions: ILineChartOptions = {
@@ -78,18 +87,27 @@ export class NotchComponent implements OnInit {
     axisX: {
       labelInterpolationFnc: function(value, index) {
         if (index === 0 || index === 6) {
-          return value.toString() + '\n' + 'Oct';
+          return new Date(value).getDate() + '\n' + new Intl.DateTimeFormat('en', { month: 'short' }).format(value);
         }
-        return value;
+        return new Date(value).getDate();
       }
     }
   };
 
   constructor(private service: ApiService) {
+    this.getDateBetween();
   }
 
   ngOnInit() {
     this.getData();
+  }
+
+  getDateBetween() {
+    for(let i=0; i<7; i++) {
+      let today = new Date();
+      this.rangeDates.push(new Date(today.setDate(today.getDate() - i)));
+    }
+    this.hoverGraphData.labels = this.rangeDates;
   }
 
   events: ChartEvent = {
@@ -107,26 +125,49 @@ export class NotchComponent implements OnInit {
     }
   };
 
+  getWidth() {
+    const data = {
+      'target': this.resultData.target,
+      'booked': this.resultData.booked_revenue,
+      'delivered': this.resultData.delivered_revenue
+    }
+    let max = 0;
+    for (let d in data) {
+      if (data[d] > max) {
+        max = data[d];
+      }
+    }
+    if (max > 0) {
+      this.barData.target = (data.target / max) * 100;
+      this.barData.delivered = (data.delivered / max) * 100;
+      this.barData.booked = (data.booked / max) * 100;
+    }
+  }
+
   getData() {
     this.service.getNotchData().subscribe((result) => {
       this.resultData = result;
+      this.getWidth();
       var impList = [];
       for (let i = 0; i < result['daily_inventory_and_impressions'].length; i++) {
         impList.push(result['daily_inventory_and_impressions'][i]['impressions__sum']);
       }
       if (impList.length === 0) {
-        impList = [0, 0, 0, 0, 0];
+        impList = [0, 0, 0, 0, 0, 0, 0];
       }
       this.impGraph.series = [impList];
-
+      const impData = {'name': 'impression', 'data': impList};
+      
       var invList = [];
       for (let i = 0; i < result['daily_inventory_and_impressions'].length; i++) {
         invList.push(result['daily_inventory_and_impressions'][i]['inventory__sum']);
       }
       if (invList.length === 0) {
-        invList = [0, 0, 0, 0, 0];
+        invList = [0, 0, 0, 0, 0, 0, 0];
       }
       this.inventoryGraph.series = [invList];
+      const invData = {'name': 'inventory', 'data': invList};
+      this.hoverGraphData.series = [impData, invData];
     }, error => {
       console.log(error);
       if (!this.ran) {

@@ -1,5 +1,6 @@
 export namespace InputFieldConfig {
     export const multiSelectCheckbox: string = 'multiSelectCheckbox';
+    export const multiSelectCheckboxOption: string = 'multiSelectCheckboxOption';
     export const progressChips: string = 'progressChips';
     export const tag: string = 'tag';
     export const datepickerRange: string = 'datepickerRange';

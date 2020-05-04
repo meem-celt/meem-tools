@@ -5,6 +5,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { formConfigName } from 'src/app/_config/formConfig.config';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-lead-pane',
@@ -22,7 +23,8 @@ export class LeadPaneComponent implements OnInit {
     private router: Router,
       private fieldCS: FieldControlService,
       private api: ApiService,
-      private cdr: ChangeDetectorRef) { }
+      private cdr: ChangeDetectorRef,
+      private snackbarService: SnackbarService) { }
 
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
@@ -83,6 +85,14 @@ export class LeadPaneComponent implements OnInit {
         // add snackbar with success and failure
         // console.log(result);
         // this.leadUpdated.emit(true);
+        this.snackbarService.add({
+          iconClass: 'icon-approved',
+          msg: 'Lead created successfully',
+          action: {
+            text: 'close'
+          },
+          timeout: 5000
+        });
         this.form.reset();
         this.dataShare.toggleReloadDatatable(true);
         this.closeNav();
@@ -109,5 +119,4 @@ export class LeadPaneComponent implements OnInit {
       });
     });
   }
-
 }
