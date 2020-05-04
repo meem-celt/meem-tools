@@ -5,7 +5,6 @@ import { ChannelsRouting } from './channels.routing';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { ChannelsCardComponent } from './channels/channels-card/channels-card.component';
 import { AdvertiserDetailComponent } from './channels/advertiser-detail/advertiser-detail.component';
-import { RevenueGraphComponent } from '../core-module/lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { AgencyDetailComponent } from './channels/agency-detail/agency-detail.component';
 import { BrandDetailComponent } from './channels/brand-detail/brand-detail.component';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
@@ -19,7 +18,6 @@ import { ChannelsRevenueComponent } from './channels/channels-revenue/channels-r
     ChannelsComponent,
     ChannelsCardComponent,
     AdvertiserDetailComponent,
-    RevenueGraphComponent,
     AgencyDetailComponent,
     BrandDetailComponent,
     FilterPipe,
