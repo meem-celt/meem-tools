@@ -1,5 +1,5 @@
 <div class="d-flex justify-content-between">
-  <div class="overflow-hidden" *ngIf="deliveryData">
+  <div class="overflow-hidden goal-delivery-cards" *ngIf="deliveryData">
     <div #widgetsContent1 class="overflow-hidden text-nowrap d-flex align-items-center">
       <div class="info-widget" [style.border]="getStateBorder(data)"
         *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)">

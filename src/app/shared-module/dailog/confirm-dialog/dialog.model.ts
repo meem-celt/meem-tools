@@ -1,5 +1,5 @@
 export class ConfirmDialog {
-    id: any; 
+    id: string | Array<string>; 
     title: string;
     message: string;
     url: string;

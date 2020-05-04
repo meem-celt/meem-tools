@@ -76,6 +76,10 @@ export class ApiService {
       return this.http.patch(this.config.baseUrl + url + id + '/to_archive/' , {headers: this.headers});
     }
 
+    bulkArchiveDatatableEndActionsRow(url, ids) {
+      return this.http.put(this.config.baseUrl + url, {'ids' : ids } , {headers: this.headers});
+    }
+
     getDatatableColumnSelection(id) {
       return this.http.get(this.config.dataTableConfig + id.toString() + '/columnSelection/', {headers: this.headers});
     }
@@ -99,11 +103,11 @@ export class ApiService {
       return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-edit-form&depth=2', {headers: this.headers});
     }
 
-    getGoalDeliveryData(): Observable<GoalStateObject> {
-      return this.http.get<GoalStateObject>(this.config.goalDeliveryData, {headers: this.headers});
+    getGoalDeliveryData(queryString): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalDeliveryData + queryString, {headers: this.headers});
     }
-    getGoalSummaryPane(): Observable<GoalStateObject> {
-      return this.http.get<GoalStateObject>(this.config.goalSummaryPane, {headers: this.headers});
+    getGoalSummaryPane(queryString): Observable<GoalStateObject> {
+      return this.http.get<GoalStateObject>(this.config.goalSummaryPane + queryString, {headers: this.headers});
     }
 
     getTypeHeadSearch(searchUrl): Observable<any> {
@@ -146,12 +150,28 @@ export class ApiService {
       return this.http.patch(this.config.lineItemPatch + id + '/', data, {headers: this.headers});
     }
 
+    postBaseURL(url, data) {
+      return this.http.post<any>(this.config.baseUrl + url, data, {headers: this.headers});
+    }
+
     toQueryParams(options) {
       let params = new URLSearchParams();
       for(let key in options){
           params.set(key, options[key]) 
       }
       return params.toString();
+    }
+
+    getChannelsAdvertiser(): Observable<any> {
+      return this.http.get<any>(this.config.channelsAdvertiser, {headers: this.headers});
+    }
+
+    getChannelsAgency(): Observable<any> {
+      return this.http.get<any>(this.config.channelsAgency, {headers: this.headers});
+    }
+
+    getChannelsBrand(): Observable<any> {
+      return this.http.get<any>(this.config.channelsBrands, {headers: this.headers});
     }
 
 }

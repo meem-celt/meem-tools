@@ -17,10 +17,10 @@
 
         .summary-card {
             width: 100%;
-            min-height: 272px;
+            // min-height: 272px;
             border-radius: 6px;
             background-color: $valhalla;
-            padding: 16px;
+            // padding: 16px;
         }
 
         .graph_details {
@@ -84,7 +84,7 @@ a {
 }
 
 .legends {
-    background-color: $valhalla-dark;
+    background-color: $midnight-express;
     border-radius: 25px;
     .legend {
         position: relative;

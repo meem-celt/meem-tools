@@ -1,0 +1,25 @@
+@import 'voiro-color';
+
+.card {
+    background-color: $valhalla;
+    .left {
+        border-right: 1px solid $midnight-express;
+        div {
+            height: calc(100%/3);
+        }
+    }
+}
+
+hr {
+    border:none;
+    margin: 0 -15px 0 -15px;
+    background-color: $midnight-express;
+    height: 1px;
+}
+
+.oval {
+    min-width: 40px;
+    max-width: 40px;
+    min-height: 40px;
+    max-height: 40px;
+}

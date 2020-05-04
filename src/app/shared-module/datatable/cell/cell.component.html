@@ -1,9 +1,10 @@
 <div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text" #cell>
-    <span *ngIf="cellColumn==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
-    <span *ngIf="cellColumn==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM '''yy"}}</span>
-    <span *ngIf="cellColumn==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>
-    <span *ngIf="cellColumn==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML">
-    </span>
+    <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM '''yy"}}</span>
+    <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>
+    <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML"></span>
+    <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure }}</span>
+    <span *ngIf="cellColumn.columnType==='length'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ cellValue.length }}</span>
     <div class="end-action-buttons" *ngIf="endAction">
         <a class="table-comment-btn" (click)="actionEmitter($event, 'comment')"><span class="icon-table-comment"></span></a>
         <!-- <a class="table-duplicate-btn" (click)="actionEmitter('duplicate')"><span class="icon-table-duplicate"></span></a> -->

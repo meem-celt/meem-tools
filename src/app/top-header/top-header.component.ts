@@ -28,15 +28,12 @@ export class TopHeaderComponent implements OnInit {
 
   @HostListener("window:scroll", [])
   onWindowScroll() {
-
-    const number = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    if (number > 50) {
-      this.sticky = true;
+    if (this.sticky) {
+      this.sticky = window.pageYOffset >= 10;
     } else {
-      this.sticky = false;
+      this.sticky = window.pageYOffset >= 40;
     }
     this.dataShare.toggleSticky(this.sticky);
-
   }
 
   toggle() {
