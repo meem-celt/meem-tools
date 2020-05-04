@@ -18,8 +18,4 @@ export class GoalMetadataComponent implements OnInit {
   ngOnInit() {
    document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
-  
-  ngAfterViewInit() {
-    document.getElementById("icon").setAttribute("fill", "red");;
-  }
 }
