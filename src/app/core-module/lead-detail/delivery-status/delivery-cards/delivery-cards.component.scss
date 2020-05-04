@@ -1,6 +1,11 @@
 
 @import 'voiro-color';
 
+.goal-delivery-cards {
+  min-height: 130px;
+  max-height: 130px;
+}
+
 .progress-perc {
   color: $pale-white-color;
   padding-top: 0.3em;
@@ -26,6 +31,7 @@
 
 .scroller {
   min-width: 24px;
+  max-width: 24px;
   border-radius: 4px;
   z-index: 1;
   background-color: $valhalla;

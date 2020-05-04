@@ -1,20 +1,29 @@
 <div class="d-inline-flex justify-content-end col-4 p-0 filters">
-    <span class="dropdown" *ngIf="filterAble">
-        <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
+    <span *ngIf="selected.length==0">
+        <span class="dropdown" *ngIf="filterAble">
+            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
+        </span>
+        <span *ngIf="downloadAble">
+            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
+        </span>
+        <span class="dropdown" *ngIf="columnSelectionAble">
+            <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable" 
+                [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
+        </span>
+        <span *ngIf="searchShowable">
+            <a href="Javascript:;" (click)="searchInput = !searchInput;"> <span class="icon-search ic-20"
+                    [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a>
+        </span>
+        <span>
+            <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search" (keyup)="searchFilter($event)">
+        </span>
     </span>
-    <span *ngIf="downloadAble">
-        <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
-    </span>
-    <span class="dropdown" *ngIf="columnSelectionAble">
-        <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable" 
-            [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
-    </span>
-    <span *ngIf="searchShowable">
-        <a href="Javascript:;" (click)="searchInput = !searchInput;"> <span class="icon-search ic-20"
-                [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a>
-    </span>
-    <span>
-        <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search" (keyup)="searchFilter($event)">
+
+    <span *ngIf="selected.length > 0" class="mr-2">
+        <a class="table-archive-btn" (click)="bulkAction('archive')">
+            <span class="archive-icon "></span>
+        </a>
+        <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 </div>
 <div class="datatable">
