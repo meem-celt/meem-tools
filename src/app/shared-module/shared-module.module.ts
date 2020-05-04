@@ -37,6 +37,7 @@ import { ValueRangeComponent } from './custom-forms/value-range/value-range.comp
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
+import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
 
 
 @NgModule({
@@ -67,7 +68,8 @@ import { EllipsesDirective } from './_directive/ellipses.directive';
     ValueRangeComponent,
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
-    EllipsesDirective
+    EllipsesDirective,
+    GoalTargetingComponent
   ],
   imports: [
     CommonModule,

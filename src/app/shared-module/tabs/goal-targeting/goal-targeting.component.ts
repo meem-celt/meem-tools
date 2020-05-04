@@ -1,0 +1,338 @@
+import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
+@Component({
+  selector: 'app-goal-targeting',
+  templateUrl: './goal-targeting.component.html',
+  styleUrls: ['./goal-targeting.component.scss']
+})
+export class GoalTargetingComponent {
+  @Output() public goalDetailsChange = new EventEmitter<boolean>();
+  @Input() goalDetails: any;
+  activePresetType: any;
+  // formConfigurations: any;
+  allFormConfigurations: any = {};
+  form: FormGroup;
+  formFields: any[];
+  isFormArray: boolean;
+  formArrayName: string;
+  arrayGroup: FormGroup;
+  activeTabName: string;
+  formLoaded = false;
+  // arrayGroup: [];
+  formValues: {} = {};
+  tempCount = 0;
+  constructor(private service: ApiService,
+    private fieldCS: FieldControlService,
+    private fb: FormBuilder) {
+    this.form = this.fieldCS.toFormGroup([]);
+    this.formValues = new Object();
+  }
+
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (this.goalDetails && !this.formLoaded) {
+      this.getActivePreset();
+      this.formLoaded = true;
+    }
+  }
+
+
+  getActivePreset() {
+    this.service.getLineItemActivePresetType().subscribe(result => {
+      this.activePresetType = result;
+      this.getFormValues();
+      const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
+      let lastItem = presets.length;
+      for (let i = 0; i < presets.length; i++) {
+        const preset = presets[i];
+        if (preset) {
+          this.getFormConfiguration(preset, !--lastItem ? true : false);
+        }
+      }
+    });
+  }
+
+  getFormConfiguration(form_name, isLastForm) {
+    if (form_name && form_name != '') {
+      this.service.getFormGroupConfiguration(form_name).subscribe(result => {
+        if (result && result.results) {
+          this.allFormConfigurations[form_name] = result.results;
+          this.loadForm(form_name);
+        }
+        if (isLastForm) {
+          this.onTabSelect('frequencytable');
+        }
+      });
+    }
+  }
+
+  appendForm(formFields: any, form: FormGroup, formArrayName: string) {
+    var addForm = false;
+    if (formArrayName && (formArrayName != "") && form) {
+      if (form.get(formArrayName)) {
+        addForm = true;
+      }
+    }
+    if (form && formFields && (formArrayName == "")) {
+      for (let index = 0; index < formFields.length; index++) {
+        const element = formFields[index];
+        if (form.get(element.key)) {
+          addForm = true;
+        }
+        else {
+          addForm = false;
+          break;
+        }
+      }
+    }
+    return addForm;
+  }
+
+  isTabActive(formName) {
+    return formName.includes(this.activeTabName);
+  }
+
+  addIncludedPresetToFormValues(included: any) {
+    included.forEach(preset => {
+      const preset_code = preset.type.code;
+      if (!this.formValues[preset_code]) {
+        this.formValues[preset_code] = new Object();
+      }
+      if (!this.formValues[preset_code]['included']) {
+        Object.assign(this.formValues[preset_code], { "included": [] });
+      }
+      this.formValues[preset_code]["included"].push({ "id": preset.id, "name": preset.name })
+    });
+  }
+
+
+  addExcludedPresetToFormValues(excluded: any) {
+    excluded.forEach(preset => {
+      const preset_code = preset.type.code;
+      if (!this.formValues[preset_code]) {
+        this.formValues[preset_code] = new Object();
+      }
+      if (!this.formValues[preset_code]['excluded']) {
+        Object.assign(this.formValues[preset_code], { "excluded": [] });
+      }
+      this.formValues[preset_code]["excluded"].push({ "id": preset.id, "name": preset.name })
+    });
+  }
+
+
+  getFormValues() {
+    if (this.goalDetails) {
+      if ("lineItemFrequencyCaps" in this.goalDetails) {
+        this.formValues["frequencytable"] = this.goalDetails.lineItemFrequencyCaps;
+      }
+      if ("includedTargetingPresets" in this.goalDetails) {
+        var included = this.goalDetails.includedTargetingPresets;
+        this.addIncludedPresetToFormValues(included);
+      }
+      if ("excludedTargetingPresets" in this.goalDetails) {
+        var excluded = this.goalDetails.excludedTargetingPresets;
+        this.addExcludedPresetToFormValues(excluded);
+      }
+    }
+  }
+
+
+  processFrequencyData(fields) {
+    let processedFields = [];
+    let values = this.formValues[this.formArrayName];
+    if (this.formArrayName == "frequencytable" && values) {
+      for (let i = 0; i < Object.keys(values).length; i++) {
+        const val = values[i];
+        const tempArr = [];
+        for (let j = 0; j < fields.length; j++) {
+          const field = fields[j];
+          if (field.key in val) {
+            let a = Object.assign({}, field);
+            a.value = val[field.key];
+            tempArr.push(a);
+          }
+        }
+        processedFields.push(tempArr);
+      }
+    }
+    return processedFields;
+
+  }
+
+  processIncludedDataForDropdown(fields, preset_code: string) {
+    fields.forEach(field => {
+      if (this.formValues && this.formValues[preset_code]) {
+        const key = field.key;
+        if (key.toString().toLowerCase().includes('exclude')) {
+          field.value = this.formValues[preset_code]['excluded'];
+        } else if (key.toString().toLowerCase().includes('include')) {
+          field.value = this.formValues[preset_code]['included'];
+        }
+      }
+    });
+    return fields;
+  }
+
+  processDemographicsForDropdown(fields) {
+    fields.forEach(field => {
+      const key = field.key;
+      if (this.formValues && this.formValues[key]) {
+        field.value = this.formValues[key]['included'];
+      }
+    });
+    return fields;
+  }
+
+
+  loadToFormControllerArray(processedFields) {
+    this.form.addControl(this.formArrayName, this.fb.array([]));
+    processedFields.forEach(element => {
+      (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
+    });
+    // if (processedFields.length === 0) {
+    //   (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
+    // }
+  }
+
+  loadForm(formName) {
+    const formConfig = this.allFormConfigurations[formName];
+    if (formConfig) {
+      for (let index = 0; index < formConfig.length; index++) {
+        const config = formConfig[index];
+        if (config && config.isArray) {
+          this.isFormArray = true;
+          this.formArrayName = config.array_name;
+          this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          if (this.formFields) {
+            this.arrayGroup = this.fieldCS.toFormGroup(config.fields);
+          }
+          if (!this.form.controls[this.formArrayName]) {
+            this.loadToFormControllerArray(this.processFrequencyData(config.fields));
+          }
+        }
+        else if (config) {
+          this.isFormArray = false;
+          if (formName.toLowerCase().includes('demo')) {
+            config.field = this.processDemographicsForDropdown(config.fields);
+          } else {
+            config.field = this.processIncludedDataForDropdown(config.fields, formName);
+          }
+          this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
+        }
+      };
+    }
+  }
+
+  onTabSelect(form_name) {
+    if (form_name) {
+      this.formFields = null;
+      this.activeTabName = form_name;
+      if (form_name === this.activeTabName) {
+        this.loadForm(form_name);
+      }
+    }
+  }
+
+  isFormLoaded(formName) {
+    return this.form.controls[formName];
+  }
+
+  getCount(formName) {
+    if (formName === 'geo') {
+      let included = 0, excluded = 0;
+      if (this.form.controls.hasOwnProperty('geoincluded')) {
+        included = this.form.controls['geoincluded'] ? this.form.controls['geoincluded'].value.length : 0;
+      }
+      if (this.form.controls.hasOwnProperty('geoexcluded')) {
+        excluded = this.form.controls['geoexcluded'] ? this.form.controls['geoexcluded'].value.length : 0;
+      }
+      return "(".concat(included.toString(), ") (", excluded.toString(), ")");
+    } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
+      return "(" + this.form.controls['age'].value.length + ")  (" + this.form.controls['gender'].value.length + ")";
+    } if (formName === 'frequencytable') {
+      return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
+    } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
+      let content_title_include = 0;
+      let content_title_exclude = 0;
+      if (this.form.controls['content_title_include'].value !== '') {
+        content_title_include = this.form.controls['content_title_include'] ? this.form.controls['content_title_include'].value.length : 0;
+      }
+      if (this.form.controls['content_title_exclude'].value !== '') {
+        content_title_exclude = this.form.controls['content_title_exclude'] ? this.form.controls['content_title_exclude'].value.length : 0;
+      }
+      return "(" + content_title_include.toString() + ")  (" + content_title_exclude.toString() + ")";
+    } else {
+      return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
+    }
+  }
+
+  onSubmit() {
+    let submissionData = {};
+    let data = {};
+    Object.assign(data, this.form.value);
+    
+    // included
+    let t = [];
+    
+    if (data.hasOwnProperty('gender') && data['gender'] !== '') {
+      data['gender'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+    if(data.hasOwnProperty('age') && data['age'] !== '') {
+      data['age'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+
+    if(data.hasOwnProperty('geoincluded') && data['geoincluded'] !== '') {
+      data['geoincluded'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+
+    if(data.hasOwnProperty('content_title_include') && data['content_title_include'] !== '') {
+      data['content_title_include'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+
+    submissionData['includedTargetingPresets'] = t;
+    
+    // excluded
+    t = [];
+    if(data.hasOwnProperty('geoexcluded') && data['geoexcluded'] !== '') {
+      data['geoexcluded'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+    if(data.hasOwnProperty('content_title_exclude') && data['content_title_exclude'] !== '') {
+      data['content_title_exclude'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+    submissionData['excludedTargetingPresets'] = t;
+    
+    // frequency caps
+    t = [];
+    if(data.hasOwnProperty('frequencytable') && data['frequencytable'] !== '') {
+      data['frequencytable'].forEach(ele => {
+        const d = {
+          'timeUnit' : ele['timeUnit']['id'],
+          'impressions': ele.impressions
+        };
+        t.push(d)
+      });
+    }
+    submissionData['lineItemFrequencyCaps'] = t;
+    
+    this.service.patchLineItem(this.goalDetails.id, submissionData).subscribe(result => {
+      this.goalDetails = result;
+      this.goalDetailsChange.emit(true);
+    });
+  }
+
+}

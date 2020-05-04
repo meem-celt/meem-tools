@@ -1,0 +1,25 @@
+@import 'voiro-color';
+
+.tabs {
+    border-right: 1px solid $dark-gray;
+  }
+
+.white-background{
+    background-color: $white-color;
+    min-height: 40vh;
+}
+
+ul {
+    list-style-type:none;
+}
+
+.active {
+    background-color: $white-lilac;
+    color: $dark-gray;
+}
+
+.form-elements {
+  overflow: auto;
+  overflow-x: hidden;
+  height: 30vh;
+}
