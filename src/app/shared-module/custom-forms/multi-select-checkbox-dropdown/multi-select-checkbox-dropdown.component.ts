@@ -39,9 +39,8 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
-        for (var key in this.selectedItems) {
-          delete this.selectedItems[key];
-        }
+        this.selectedItems = {};
+        this.id_list = [];
       }
     });
   }

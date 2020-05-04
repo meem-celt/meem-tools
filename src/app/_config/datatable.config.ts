@@ -1,5 +1,6 @@
 export namespace DatatableConfig {
     export const LEAD_SUMMARY: string = 'leadSummary';
+    export const CHANNELS: string = 'channels';
     export const LEAD_DETAILS: string = 'leadDetail';
     export const LINE_ITEM_DETAIL: string = 'lineItemDetail';
     export const ARCHIVE: string = 'archive';
@@ -8,7 +9,8 @@ export namespace DatatableConfig {
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';
     export const DATATABLE_LINK_ACTION: {} = {
-        'leadSummary' : {'type': 'link', 'url':'core/leadDetail/'},
-        'leadDetail' : {'type': LEAD_DETAILS, 'url':''},
+        'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
+        'leadDetail': { 'type': LEAD_DETAILS, 'url': '' },
+        'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } }
     };
 }

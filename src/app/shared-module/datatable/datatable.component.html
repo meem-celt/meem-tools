@@ -62,7 +62,7 @@
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable" (expandable)="toggleTableView($event)"
-                            (sorting)="sortCallback($event)" [draggable]="columnDraggable" [columnKey]="column.dataKey" [endKey]="lastColumnKey"></app-header-cell>
+                            (sorting)="sortCallback($event)" [draggable]="columnDraggable" [columnKey]="column.dataKey" [endColumnType]="lastColumnFieldType" [endKey]="lastColumnKey"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
 
@@ -70,7 +70,7 @@
                     <ng-template let-value="value" let-row="row"  let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <app-cell [rowIndex]="getRowIndex(row)" [cellValue]="value" (endActionEmitter)="endAction($event)"
-                            [columnKey]="column.dataKey" [endKey]="lastColumnKey" [cellColumn]="column.columnType"></app-cell>
+                            [endKey]="lastColumnKey" [endCellColumn]="lastColumnFieldType" [cellColumn]="column"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
