@@ -1,0 +1,15 @@
+<div class="container-fluid p-0">
+    <div class="top-half" *ngIf="!expandDatatable">
+        <div class="h-24 pw-color" *ngIf="!sticky">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="row mx-0 mt-3">
+            <app-channels-card *ngIf="advertisers" class="col-4 pl-0" [data]="advertisers" [name]="'advertisers'"></app-channels-card>
+            <app-channels-card *ngIf="brands" class="col-4 pl-0" [data]="brands" [name]="'brands'"></app-channels-card>
+            <app-channels-card *ngIf="agency" class="col-4 px-0" [data]="agency" [name]="'Agencies'"></app-channels-card>
+        </div>
+    </div>
+    <div class="bottom-half mx-0 col p-0 mt-3">
+        <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+    </div>
+</div>
