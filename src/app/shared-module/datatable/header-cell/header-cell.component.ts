@@ -13,6 +13,7 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() isExpandable: boolean;
   @Input() checkedHead: Boolean;
   @Input() endKey: number;
+  @Input() endColumnType: any;
   @Input() columnKey: any;
   @Input() draggable: boolean = false;
 
@@ -33,7 +34,7 @@ export class HeaderCellComponent implements AfterViewInit {
   }
 
   reCalculateEndExpand() {
-    if (this.columnKey === this.endKey) {
+    if (this.columnKey === this.endKey && this.headerColumn.columnType === this.endColumnType) {
       this.isExpandableCheck = true;
     }
     this.cdref.detectChanges();

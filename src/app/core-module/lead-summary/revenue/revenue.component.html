@@ -27,27 +27,29 @@
             <div class="targeted_by row col flex-column d-flex justify-content-between pt-3">
                 <h5 class="sbh-10 text-uppercase">Target by</h5>
                 <div class="radio">
-                    <input id="radio-1" name="radio" type="radio">
+                    <input id="radio-1" name="targetBy" [formControl]="targetBy" value="overall" type="radio">
                     <label for="radio-1" class="radio-label">Overall</label>
                 </div>
                 <div class="radio">
-                    <input id="radio-2" name="radio" type="radio">
+                    <input id="radio-2" name="targetBy" [formControl]="targetBy" value="salesPerson" type="radio">
                     <label for="radio-2" class="radio-label">Sales person</label>
                 </div>
                 <div class="radio">
-                    <input id="radio-3" name="radio" type="radio">
+                    <input id="radio-3" name="targetBy" [formControl]="targetBy" value="advertiser" type="radio">
                     <label for="radio-3" class="radio-label">Advertiser</label>
                 </div>
                 <div class="radio">
-                    <input id="radio-4" name="radio" type="radio">
+                    <input id="radio-4" name="targetBy" [formControl]="targetBy" value="agency" type="radio">
                     <label for="radio-4" class="radio-label">Agency</label>
                 </div>
             </div>
             <div class="vl"></div>
             <div class="overall_revenue_graph">
-                <h5 class="t-12 pw-color pt-3 text-capitalize">Overall revenue</h5>
-                <div class="">
-                    <app-revenue-graph [data]="data" (action)="loadData($event)"></app-revenue-graph>
+                <div [ngSwitch]="activeTarget">
+                    <app-overall *ngSwitchCase="'overall'" [expand]="expand"></app-overall>
+                    <app-sales-person *ngSwitchCase="'salesPerson'" [expand]="expand"></app-sales-person>
+                    <app-advertiser *ngSwitchCase="'advertiser'" [expand]="expand"></app-advertiser>
+                    <app-agency *ngSwitchCase="'agency'" [expand]="expand"></app-agency>
                 </div>
             </div>
         </div>

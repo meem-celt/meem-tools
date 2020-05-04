@@ -74,8 +74,16 @@ hr {
     border-bottom: 2px solid #1a1c2c;
 }
 
-img {
-    max-width: 100%;
+.site-logo-wrapper {
+    img {
+        max-width: 40px;
+        min-width: 40px;
+    }
 }
 
+.bootom-logo-wrapper {
+    img {
+        width: 40px;
+    }
+}
 

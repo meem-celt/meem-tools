@@ -12,10 +12,10 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
-  @Input() cellColumn: string;
   @Input() rowIndex: number;
   @Input() endKey: number;
-  @Input() columnKey: any;  
+  @Input() endCellColumn: string;
+  @Input() cellColumn: any;
 
   endAction: boolean;
   tooltip: HTMLElement;
@@ -24,13 +24,15 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   truncatedText: string;
 
   constructor(private cdref: ChangeDetectorRef,
-    private renderer: Renderer2,
-    private dataShare: DataShareService,
-    private service: ApiService) { }
+    private renderer: Renderer2) { }
   
   
   ngAfterViewInit() {
     this.text = this.cell.nativeElement.innerText;
+    if (this.cellColumn.value!== null && this.cellColumn.value 
+                  && typeof(this.cellColumn.value) === 'string') {
+      this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
   }
 
   ngAfterViewChecked() {
@@ -40,7 +42,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.columnKey === this.endKey) {
+    if (this.cellValue.dataKey === this.endKey && this.endCellColumn === this.cellColumn) {
       this.endAction = true;
     }
     this.cdref.detectChanges();
@@ -117,5 +119,13 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
     // console.log(paddingTop, top , left);
     this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop }px`);
     this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
+  }
+
+  checkIsBoolean(value) {
+    if (value instanceof Array) {
+      return Boolean(value.length)
+    } else {
+      return Boolean(value);
+    }
   }
 }

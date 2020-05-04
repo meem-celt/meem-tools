@@ -32,5 +32,8 @@ export class AppConfig {
     public readonly formGroupConfiguration =  this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
     public readonly lineItemPatch = this.gethost() + 'salesx/lineItemDetails/';
+    public readonly channelsAdvertiser = this.gethost() + 'core/channels-advertiser/';
+    public readonly channelsAgency = this.gethost() + 'core/channels-agency/';
+    public readonly channelsBrands = this.gethost() + 'core/channels-brand/';
 
 }

@@ -1,0 +1,30 @@
+<div class="card rounded p-0 h-100" *ngIf="data">
+    <div class="text-capitalize t-14 pw-color p-3">{{ name }}</div>
+    <hr>
+    <div class="d-flex flex-grow-1">
+        <div class="col-4 left">
+            <div class="d-flex flex-column  justify-content-center">
+                <span class="t-12 pw-color">{{ data.total_count }}</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap mt-2 ts6">Total {{ name }}</span>
+            </div>
+            <hr>
+            <div class="d-flex flex-column justify-content-center">
+                <span class="t-12 pw-color">{{ data.active }}</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap mt-2 ts6">Active {{ name }}</span>
+            </div>
+            <hr>
+            <div class="d-flex flex-column justify-content-center">
+                <span class="t-12 pw-color">{{ data.new_added }}</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap mt-2 ts6">Newly Added</span>
+            </div>
+        </div>
+        <div class="col-8 mb-2">
+            <div class="sbh-10 cg-color text-uppercase mt-3 ts6">Top {{ name }} - {{ currentDate | date: "MMM" }}</div>
+            <div *ngFor="let d of data.result" class="my-4 d-flex align-items-center" style="cursor: pointer;" [routerLink]="['channels', name, d.id]">
+                <img class="oval rounded-circle" [src]="d.logo" *ngIf="d.logo !== ''">
+                <span class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" [style.background-color]="d.background_color" *ngIf="d.logo === ''">{{ d.name | slice: 0:1 }}</span>
+                <span class="t-12 pw-color ml-2">{{ d.name }}</span>
+            </div>
+        </div>
+    </div>
+</div>
