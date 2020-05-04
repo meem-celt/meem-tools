@@ -447,12 +447,12 @@ main {
 	}
 
 	.quick-graph-details {
-		// max-width: 652px;
+		max-width: 652px;
 		width: 100%;
 		min-height: 64px;
 		border-radius: 0 0 8px 8px;
 		background-color: #11131e;
-		padding: 12px 15px;
+		padding: 16px 16px 15px;
 		// padding: 16px;
 		transition: all 0.2s ease-in-out;
 		margin-left: auto;
@@ -572,7 +572,6 @@ main {
 			.point-graphs {
 				max-width: 80px;
 				width: 100%;
-				display: block;
 				padding-right: 15px;
 				// padding-top: 6px;
 				// opacity: 0;
@@ -580,22 +579,8 @@ main {
 
 				.inv_graph {
 					// margin-bottom: 7px;
-
-					&::before {
-						content: "inv";
-						text-transform: uppercase;
-						color: $info_color;
-						font-size: 10px;
-						font-weight: 500;
-						font-stretch: normal;
-						font-style: normal;
-						line-height: normal;
-						letter-spacing: 0.84px;
-						position: absolute;
-						top: 6px;
-						left: 0;
-					}
-
+					color: $info_color;
+					
 					.ct-series-a .ct-bar,
 					.ct-series-a .ct-line,
 					.ct-series-a .ct-point,
@@ -611,21 +596,8 @@ main {
 				}
 
 				.imp_graph {
-					&::before {
-						content: "imp";
-						text-transform: uppercase;
-						color: $warning_color;
-						font-size: 10px;
-						font-weight: 500;
-						font-stretch: normal;
-						font-style: normal;
-						line-height: normal;
-						letter-spacing: 0.84px;
-						position: absolute;
-						top: 6px;
-						left: 0;
-					}
 
+					color: $warning_color;
 					.ct-series-a .ct-bar,
 					.ct-series-a .ct-line,
 					.ct-series-a .ct-point,
@@ -638,13 +610,6 @@ main {
 					.ct-series-a .ct-slice-pie {
 						fill: #ffba00 !important;
 					}
-				}
-
-				.inv_graph,
-				.imp_graph {
-					padding-left: 28px;
-					position: relative;
-
 				}
 
 				.inv_graph,
@@ -688,6 +653,10 @@ main {
 
 	}
 
+	svg {
+		vertical-align: baseline;
+	}
+
 	.top-quick-links {
 		span.badge-round {
 			top: 3px;
@@ -697,10 +666,7 @@ main {
 		}
 
 		ul {
-			padding: 0;
 			list-style: none;
-			display: flex;
-			margin-bottom: 0;
 
 			li {
 				.btn {

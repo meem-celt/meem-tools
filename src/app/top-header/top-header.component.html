@@ -1,21 +1,21 @@
 <section class="quick-header" [ngClass]="sticky?'sticky':''">
     <div class="container-fluid p-0">
-        <div class="top-quick-details">
-            <div class="today-date">
+        <div class="row top-quick-details">
+            <div class="col-3 today-date">
                 <p id="date" class="date pw-color">{{ dateString | date: "dd MMM '''yy" }}</p>
                 <span class="day sbh-10 cg-color text-uppercase">Today</span>
             </div>
-            <app-notch></app-notch>
-            <div class="top-quick-links">
-                <ul>
+            <app-notch class="col-6"></app-notch>
+            <div class="col-3 top-quick-links">
+                <ul class="d-flex flex-row mb-0 p-0 justify-content-end">
                     <li>
                         <i class="live_badge"></i>
                         <a class="live-now sbh-12 text-nowrap">Live view</a>
                     </li>
                     <li *ngIf="editPencil">
-                      <a>
-                          <span tooltip="Edit" placement="bottom" class="pencil-icon" (click)="toggleEdit()"></span>
-                      </a>
+                        <a>
+                            <span tooltip="Edit" placement="bottom" class="pencil-icon" (click)="toggleEdit()"></span>
+                        </a>
                     </li>
                     <li>
                         <a tooltip="Comments" placement="bottom" class="btn round-btn-with-icon --chat-btn">
