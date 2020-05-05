@@ -19,6 +19,7 @@ export class AdvertiserDetailComponent implements OnInit {
   expandTableView = false;
   feild = 'advertiser__id';
   revenueData;
+  expandRevenue: boolean = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
   ngOnInit() {

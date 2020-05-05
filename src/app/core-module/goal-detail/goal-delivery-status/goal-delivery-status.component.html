@@ -14,23 +14,23 @@
   </div>
   <div class="divider-line"></div>
   <div class="info-widget mx-4 mt-2 mb-2" style="border:1px solid" [style.border]="getStateBorder()">
-    <div class="text-center sbh-40 text-white pt-4">{{deliveryData.progress}}%</div>
-    <div class="text-center sbh-10" style="color: #8990ad;" appEllipses>{{deliveryData.name}}</div>
+    <div class="text-center sbh-40 text-white pt-4">{{deliveryData['progress']}}%</div>
+    <div class="text-center sbh-10" style="color: #8990ad;" appEllipses>{{deliveryData['name']}}</div>
   </div>
   <div class="divider-line"></div>
   <div class="d-flex justify-content-between align-items-center p-3 float-right"
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
     <div class="p-delivered text-nowrap sbh-10">
       D:
-      {{ deliveryData.deliveredRevenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+      {{ deliveryData['deliveredRevenue'] | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
     </div>
     <div class="progress-bar">
-      <div class="progress" [style.width]="getPercentage(deliveryData.deliveredRevenue, deliveryData.bookedRevenue)">
+      <div class="progress" [style.width]="getPercentage(deliveryData['deliveredRevenue'], deliveryData['bookedRevenue'])">
       </div>
     </div>
     <div class="p-booked text-nowrap sbh-10">
       B:
-      {{ deliveryData.bookedRevenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+      {{ deliveryData['bookedRevenue']  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
     </div>
   </div>
 </div>

@@ -1,5 +1,5 @@
 <div class="d-flex flex-row">
-  <div class="row col d-flex flex-column outer-rectangle ml-2 w-25 mr-0 pr-0" *ngIf=revenueData>
+  <div class="row col d-flex flex-column outer-rectangle ml-2 w-25 mr-0 pr-0">
     <span class="rectangle d-flex flex-column justify-content-start p-3">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
         {{revenueData.overall}}{{currenyFormat}}
@@ -20,7 +20,7 @@
         REVENUE - {{currentMonth | slice: 0:3 }} (MTD)</div>
     </span>
   </div>
-  <div class="w-75" *ngIf="data.length > 0">
+  <div class="w-75">
     <div class="summary-card rounded-right">
       <div class="d-flex flex-row justify-content-between pl-3 pt-3">
         <div class="t-14 w-color text-capitalize">
@@ -47,7 +47,7 @@
       </div>
       <hr>
       <div class="overall_revenue_graph position-relative pl-3 mt-n3 w-75">
-        <app-channels-revenue-graph [data]="data" (action)="loadData($event)"></app-channels-revenue-graph>
+        <app-channels-revenue-graph [data]="data"></app-channels-revenue-graph>
       </div>
     </div>
   </div>

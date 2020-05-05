@@ -24,6 +24,7 @@ export class GoalDetailComponent implements OnInit {
   end = 3;
   leadOptionsCount: number;
   expand = false;
+  expandTableView = false;
   constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService) { }
 
   ngOnInit() {
