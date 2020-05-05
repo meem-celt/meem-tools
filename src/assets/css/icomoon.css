@@ -346,6 +346,11 @@
     content: "\e911";
     color: #676976;
   }
+  .icon-filter-16:before {
+    content: "\e911";
+    color: #676976;
+    font-size: 16px;;
+  }
   .icon-mention:before {
     content: "\e915";
     color: #676976;
