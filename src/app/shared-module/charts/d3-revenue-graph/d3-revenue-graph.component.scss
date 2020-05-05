@@ -6,7 +6,11 @@
 .graph-prev {
     cursor: pointer;
     position: absolute;
+<<<<<<< HEAD
     bottom: -8px;
+=======
+    bottom: -1px;
+>>>>>>> [VE-4011]-used d3-revenue-graph component to display graphs
     left: 45px;
     font-size: 18px;
 }
@@ -14,7 +18,7 @@
 .graph-next {
     cursor: pointer;
     position: absolute;
-    bottom: -8px;
-    right: 0;
+    bottom: -1px;
+    right: -8px;
     font-size: 18px;
 }

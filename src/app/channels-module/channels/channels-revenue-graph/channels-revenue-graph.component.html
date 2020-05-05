@@ -1,9 +1,4 @@
-<a class="graph-prev position-absolute" (click)="actionPerformed('left')">
-    <span class="icon-chevron-left"></span>
-</a>
 
-<a class="graph-next position-absolute" (click)="actionPerformed('right')">
-    <span class="icon-chevron-right"></span>
-</a>
-<div class="revenue-chart w-100"  id="revenue_chart">
+<div class="w-100" #myDiv *ngIf= "data">
+    <d3-revenue-graph [data]="data" [nextDate]="nextMidDate" [prevDate]="previousMidDate" (action)="loadData($event)"></d3-revenue-graph>
 </div>
