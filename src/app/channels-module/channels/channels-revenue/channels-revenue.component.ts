@@ -22,6 +22,7 @@ export class ChannelsRevenueComponent{
   filters: filters;
   currentMidDate = new Date();
   currenyFormat = 'CR';
+  params;
 
   constructor(private service: ApiService, private dataShare: DataShareService) { }
 
@@ -48,9 +49,6 @@ export class ChannelsRevenueComponent{
     const btwDate = this.dataShare.getDateRangeForSalesMetric(this.currentMidDate, this.expand);
     this.salesPersonMetric.date_range.start_date = btwDate['start_date'];
     this.salesPersonMetric.date_range.end_date = btwDate['end_date'];
-    const jsonRequest = { "report_parameters": this.salesPersonMetric };
-    this.service.getChannelsMonthlyRevenue(jsonRequest).subscribe(res => {
-      this.data = this.dataShare.getRevenueData(res, btwDate);
-    });
+    this.params = { "report_parameters": this.salesPersonMetric };
   }
 }

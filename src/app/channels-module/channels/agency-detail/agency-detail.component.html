@@ -6,7 +6,9 @@
           <div class="t-10" style="color: #8990ad">Agency</div>
           <div class="d-flex align-items-center mt-2" *ngIf=agency>
             <img class="oval rounded-circle" [src]="agency.logoImage" *ngIf="agency.logoImage">
-            <span class="oval rounded-circle sbh-10 text-uppercase text-center w-color p-2" *ngIf="!agency.logoImage"
+            <span
+              class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
+              *ngIf="!agency.logoImage"
               [style.background-color]="agency.background_color">{{ agency.name | slice: 0:1 }}</span>
             <span class="p-1 h-24 w-color text-nowrap overflow-hidden w-50 pl-3" appEllipses>{{ agency.name }}</span>
           </div>
