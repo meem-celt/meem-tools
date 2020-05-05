@@ -109,7 +109,7 @@
         </div>
     </div>
 </div>
-<div class="empty-state row mx-0 justify-content-center align-items-center" *ngIf="rows.length  == 0">
+<div class="empty-state row mx-0 justify-content-center align-items-center mb-5" *ngIf="rows.length  == 0">
     <div *ngIf="getDictCount(this.filters) === 0;then emptyState else emptySearch"></div>
 
     <ng-template #emptyState>

@@ -1,6 +1,6 @@
 <div class="container-fluid pr-0">
   <div class="row col flex-column p-0 mr-0">
-    <div class="top-half w-100 p-0 ">
+    <div class="top-half w-100 p-0" *ngIf="!expandTableView">
       <div class="caption row">
         <div class="col-6">
           <div class="t-10" style="color: #8990ad">Agency</div>
@@ -39,7 +39,7 @@
             </span>
           </div>
           <div class="row mx-0">
-            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap">
+            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded">
               <button class="text-uppercase px-3 h-50 text-center rounded performance-button m-auto">
                 <span class="performace-icon m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto"> performance record</span>
@@ -52,8 +52,8 @@
             (expandGraph)="expandRevenue = $event"></app-channels-revenue>
         </div>
       </div>
-      <div class="row mr-0 bottom-half">
-        <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
+      <div class="row mx-0 bottom-half">
+        <div class="mt-3 pl-0" [ngClass]="expandTableView? 'col-12': 'col-9'">
           <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
         </div>
         <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">

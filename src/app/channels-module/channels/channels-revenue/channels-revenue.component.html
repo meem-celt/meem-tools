@@ -1,6 +1,7 @@
 <div class="d-flex flex-row">
-  <div class="row col d-flex flex-column outer-rectangle ml-2 w-25 mr-0 pr-0" *ngIf="revenueData">
-    <span class="rectangle d-flex flex-column justify-content-start p-3">
+  <div class="row d-flex flex-column outer-rectangle mr-0 pr-0 py-0" *ngIf="revenueData"
+    [ngClass]="expand ? 'col-2' : 'col-3'" [ngStyle]="{'padding-left': expand ? '0px' : '15px'}">
+    <span class="rectangle d-flex flex-column justify-content-start p-3 overall">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
         {{revenueData.overall}}{{currenyFormat}}
       </div>
@@ -13,15 +14,15 @@
       <div class="d-flex l-color text-nowrap justify-content-start mb-2 sbh-10">REVENUE
         - {{currentYear }} (YTD)</div>
     </span>
-    <span class="rectangle d-flex flex-column justify-content-start p-3">
+    <span class="rectangle d-flex flex-column justify-content-start p-3 revenue">
       <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 t-12">
         {{revenueData.current_month}}{{currenyFormat}}</div>
       <div class="d-flex l-color text-nowrap justify-content-start mb-2 text-uppercase sbh-10">
         REVENUE - {{currentMonth | slice: 0:3 }} (MTD)</div>
     </span>
   </div>
-  <div class="w-75">
-    <div class="summary-card rounded-right">
+  <div class="px-0" [ngClass]="expand ? 'col-10' : 'col-9'">
+    <div class="summary-card">
       <div class="d-flex flex-row justify-content-between pl-3 pt-3">
         <div class="t-14 w-color text-capitalize">
           Revenue Summary
