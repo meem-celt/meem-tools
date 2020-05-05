@@ -2199,8 +2199,8 @@ app-tabs {
 .bottom-half::after {
 	position: absolute;
     min-width: 150%;
-    height: calc(100% - 85px);
-    bottom: -16px;
+    height: calc(100%);
+    bottom: -100px;
     background-color: #dfdfe6;
     content: "";
     left: -25%;
@@ -2219,6 +2219,7 @@ main::after {
 	line-height: normal;
 	letter-spacing: normal;
 	color: #414869;
+	margin-top: 10px;
 }
 
 .d3-tip {
