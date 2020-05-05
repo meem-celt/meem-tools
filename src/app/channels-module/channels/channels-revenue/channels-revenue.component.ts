@@ -50,9 +50,7 @@ export class ChannelsRevenueComponent{
     this.salesPersonMetric.date_range.end_date = btwDate['end_date'];
     const jsonRequest = { "report_parameters": this.salesPersonMetric };
     this.service.getChannelsMonthlyRevenue(jsonRequest).subscribe(res => {
-      if (res.length > 0) {
-        this.data = this.dataShare.getRevenueData(res, btwDate);
-      }
+      this.data = this.dataShare.getRevenueData(res, btwDate);
     });
   }
 }

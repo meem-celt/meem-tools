@@ -8,11 +8,12 @@ import { RevenueGraphService } from 'src/app/_services/revenue-graph.service';
 export class ChannelsRevenueGraphComponent {
   @Input() data: any;
   @Output() public action = new EventEmitter<string>();
+  @Input() expand;
   constructor(private revenueGraphService: RevenueGraphService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue !== undefined) {
-       this.revenueGraphService.drawChart(changes.data.currentValue, 'CR');
+       this.revenueGraphService.drawChart(changes.data.currentValue, 'CR', this.expand);
     }
   }
 
