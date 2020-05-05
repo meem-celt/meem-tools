@@ -41,6 +41,9 @@ import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
 
+import { FilterPipe } from '../_pipes/filter/filter.pipe';
+
+
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -71,7 +74,8 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
     LineItemTargetingComponent,
     EllipsesDirective,
     MultiSelectCheckboxOptionsComponent,
-    D3RevenueGraphComponent
+    D3RevenueGraphComponent,
+    FilterPipe
   ],
   imports: [
     CommonModule,
@@ -87,7 +91,8 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
     FormatNumberPipe,
     FormArrayComponent,
     EllipsesDirective,
-    D3RevenueGraphComponent
+    D3RevenueGraphComponent,
+    FilterPipe
   ],
   providers: [
     FormatNumberPipe,

@@ -21,6 +21,8 @@ export class AgencyDetailComponent implements OnInit {
   count = 0;
   feild = 'agency__id';
   revenueData;
+  expandRevenue: boolean = false;
+
  
   constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
   ngOnInit() {

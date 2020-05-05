@@ -180,9 +180,9 @@ export class DataShareService {
             });
             const element = val !== -1 ? data[val] : null;
             const date = new Date(monthsBtw[index]);
-            if(element){
-              element.label = format(date, "MMM '''").concat(format(date, 'yy'));
-              temp.push(element);
+            if(element) {
+                element.label = format(date, "MMM '''").concat(format(date, 'yy'));
+                temp.push(element);
             }
         }
         return temp.reverse();

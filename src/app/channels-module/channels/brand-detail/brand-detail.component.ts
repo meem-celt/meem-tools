@@ -21,6 +21,8 @@ export class BrandDetailComponent implements OnInit {
   count = 0;
   feild = 'brand__id';
   revenueData;
+  expandRevenue: boolean = false;
+
 
   constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
   ngOnInit() {
