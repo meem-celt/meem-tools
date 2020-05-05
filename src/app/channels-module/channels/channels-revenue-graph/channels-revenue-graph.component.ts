@@ -45,6 +45,7 @@ export class ChannelsRevenueGraphComponent {
 
   overallGraph(date) {
     this.currentMidDate = date;
+    this.params.report_parameters.date_range = this.getOverallDates(date);
     this.service.getChannelsMonthlyRevenue(this.params).subscribe(result => {
       let temp = [];
       result.forEach(element => {
