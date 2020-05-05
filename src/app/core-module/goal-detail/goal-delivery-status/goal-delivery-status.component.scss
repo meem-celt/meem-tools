@@ -1,0 +1,47 @@
+@import 'voiro-color';
+
+.outer-rectangle {
+    background-color: $valhalla;
+}
+
+.bullet-icon::before {
+    content: "• ";
+    font-size: 14px;
+}
+
+.p-booked{
+    color: $ghost;
+}
+
+.p-delivered{
+    color: $info_color;;
+}
+
+.progress-bar{
+    width: 80%;
+    height: 4px;
+    border-radius: 2px;
+    background-color: $bright-gray;
+}
+
+.progress{
+    border-radius: 2px;
+    background-color: $info_color;
+    z-index: 1;
+}
+
+.divider-line {
+  height: 1px;
+  background-color: $midnight-express;
+}
+
+.states-header {
+    border-radius: 14px;
+    background-color: $midnight-express;
+}
+
+.info-widget {
+    background-color: #1f2232;
+    border-radius: 4px;
+    height: 140px;
+}

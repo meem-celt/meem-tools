@@ -1,0 +1,75 @@
+<div class="container-fluid pr-0" *ngIf="lineItemData">
+  <div class="row col flex-column p-0 mr-0" *ngIf="goalDetails">
+    <div class="top-half w-100 p-0">
+      <div class="caption row">
+        <div class="col-6">
+          <div class="d-flex align-items-center">
+            <div><span class="icon-goals pr-2"></span></div>
+            <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-50" appEllipses> {{ goalDetails.name }}</div>
+            <div class="p-1 id-box">{{ goalDetails.id }}</div>
+            <div class="p-1 ml-3 delivered-box"
+              *ngIf="lineItemData && lineItemData.delivered && lineItemData.delivered.value > 0">D</div>
+            <i class="live_badge ml-3"
+              *ngIf="lineItemData && lineItemData.state && lineItemData.state.value.includes('Live')"></i>
+            <div class="px-1 t-13 live"
+              *ngIf="lineItemData && lineItemData.state && lineItemData.state.value.includes('Live')">LIVE</div>
+          </div>
+          <div class="d-flex align-items-center text-nowrap pb-3" *ngIf="lineItemData">
+            <div class="t-14 l-color" *ngIf="lineItemData.advertiser">{{lineItemData.advertiser.value }}</div>
+            <div class="t-14 l-color" *ngIf="lineItemData.brand && lineItemData.brand.value"> -
+              {{ lineItemData.brand.value }}</div>
+            <div class="d-flex align-items-center" *ngIf="lineItemData.leadOptions && lineItemData.leadOptions.value">
+              <div class="p-1 ml-2 lead-options m-1 align-items-center"
+                *ngFor="let option of lineItemData.leadOptions.value | slice:0:end">{{ option.name }}</div>
+            </div>
+            <div class="dropdown"
+              *ngIf="lineItemData && lineItemData.leadOptions && lineItemData.leadOptions.value&&leadOptionsCount - end > 0">
+              <div class="btn btn-link text-10" (click)="expandView()" #leadOptions>
+                + {{leadOptionsCount - end }} More
+              </div>
+              <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center"
+                *ngIf="expand">
+                <div class="m-1 lead-options-2 p-1"
+                  *ngFor="let option of lineItemData.leadOptions.value | slice: end:count">
+                  {{ option.name }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 hover-options">
+          <div class="d-flex flex-row justify-content-end align-items-center pb-3">
+            <div class="mr-4 pt-2"><a href="Javascript:;"><span
+                  class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
+            <div class="mr-4">
+              <a href="Javascript:;" class="text-12 pw-color"><span
+                  class="download-icon icon-size-16 mr-2"></span>Download</a>
+            </div>
+            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                  class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
+            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                  class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                  class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="row mr-0">
+        <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData" [count]="count" [lineItemId]="lineItemId"
+          [campainId]="campainId" *ngIf="!expandDeliveryStatus" [ngClass]="expandDeliveryStatus? 'col-0': 'col-6'">
+        </app-goal-metadata>
+        <app-goal-delivery-status class="col-6 
+          pr-0" (expandEvent)="onExpandDeliveryStatus($event)" [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">
+        </app-goal-delivery-status>
+      </div>
+    </div>
+    <div class="bottom-half row mr-0 ">
+      <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
+        <!-- <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs> -->
+      </div>
+      <div class="col-3 mt-5 p-0 scrollClass rounded">
+        <app-goal-summary [id]="goalId" [change]="counter" [header]="header" class="d-flex"
+          style="height: calc(40vh + 82px);"></app-goal-summary>
+      </div>
+    </div>
+  </div>
+</div>
