@@ -8,6 +8,9 @@ export namespace DatatableConfig {
     export const DUPLICATE: string = 'duplicate';
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';
+    export const ADVERTISER: string = 'advertiser';
+    export const AGENCY: string = 'agency';
+    export const BRAND: string = 'brand';
     export const DATATABLE_LINK_ACTION: {} = {
         'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
         'leadDetail': { 'type': LEAD_DETAILS, 'url': '' },

@@ -1,0 +1,63 @@
+<div class="container-fluid pr-0">
+  <div class="row col flex-column p-0 mr-0">
+    <div class="top-half w-100 p-0 ">
+      <div class="caption row">
+        <div class="col-6">
+          <div class="t-10" style="color: #8990ad">Brand</div>
+          <div class="d-flex align-items-center mt-2" *ngIf=brand>
+            <img class="oval rounded-circle" [src]="brand.logoImage" *ngIf="brand.logoImage">
+            <span class="oval rounded-circle sbh-10 text-uppercase text-center w-color p-2" *ngIf="!brand.logoImage"
+              [style.background-color]="brand.background_color">{{ brand.name | slice: 0:1 }}</span>
+            <span class="p-1 h-24 w-color text-nowrap overflow-hidden w-50 pl-3" appEllipses>{{ brand.name }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="d-flex flex-row justify-content-end align-items-center pb-3">
+            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                  class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                  class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="row mx-0">
+        <div class="col-5 p-0" *ngIf="brandMetaData && !expandRevenue">
+          <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap">
+            <span class="rectangle d-flex flex-column justify-content-start p-3" *ngFor="let data of brandMetaData">
+              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
+                *ngIf="data.value && data.value!='0'">
+                {{data.value}}</div>
+              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
+                *ngIf="!data.value||data.value=='0'||data.value==' '">
+                -</div>
+              <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">{{data.name}}</div>
+            </span>
+            <span class="rectangle test-box d-flex flex-column justify-content-start p-3"
+              *ngFor="let item of [].constructor(count < 5? end-count + 1:0); let i = index">
+            </span>
+          </div>
+          <div class="row mx-0">
+            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap position-relative">
+              <div class="text-uppercase text-center px-3 position-absolute rounded performance-button">
+                <span class="performace-icon mt-1 pt-1"></span>
+                <span class="sbh-14 pl-2 text-white"> performance record</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
+          <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
+            (expandGraph)="expandRevenue = $event"></app-channels-revenue>
+        </div>
+      </div>
+    </div>
+    <div class="row mr-0 bottom-half">
+      <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
+        <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+      </div>
+      <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
+        <app-channels-campaign-summary-pane [data]="brandSummaryData"></app-channels-campaign-summary-pane>
+      </div>
+    </div>
+  </div>
+</div>
