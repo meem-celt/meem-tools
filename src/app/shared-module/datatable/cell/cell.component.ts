@@ -59,7 +59,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
 
   updateText() {
     const textLength = this.text.toString().length;
-    if (this.cellColumn === 'rawText' && textLength > 10) {
+    if (this.cellColumn.columnType === 'rawText' && textLength > 10) {
       const parentWidth = this.cell.nativeElement.offsetWidth;
       if (parentWidth < this.cell.nativeElement.firstElementChild.offsetWidth) {
         let length = Math.round((parentWidth)/6 - 10) - 1;
