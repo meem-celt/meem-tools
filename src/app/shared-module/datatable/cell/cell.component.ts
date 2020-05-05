@@ -62,7 +62,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
     if (this.cellColumn.columnType === 'rawText' && textLength > 10) {
       const parentWidth = this.cell.nativeElement.offsetWidth;
       if (parentWidth < this.cell.nativeElement.firstElementChild.offsetWidth) {
-        let length = Math.round((parentWidth)/6 - 10) - 1;
+        let length = Math.round((parentWidth)/6 - 10) - 3;
         this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
         this.renderer.setProperty(this.cell.nativeElement.firstElementChild, 'innerText', this.truncatedText);
       }
