@@ -153,15 +153,6 @@ export class DataShareService {
         }
     }
 
-    getDateRangeForSalesMetric(month, expand) {
-        const start_date = subMonths(new Date(month), expand ? 12 : 4);
-        const end_date = addMonths(new Date(month), expand ? 3 : 3);
-        return {
-            "start_date": format(startOfMonth(start_date), 'yyyy-MM-dd'),
-            "end_date": format(endOfMonth(end_date), 'yyyy-MM-dd')
-        }
-    }
-
     getDateRangeForActiveLeads(month) {
         const start_date = subMonths(new Date(month), 7);
         const end_date = month;
@@ -170,6 +161,7 @@ export class DataShareService {
             "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
     }
+<<<<<<< HEAD
 
     getRevenueData(data, btwDate) {
         let temp = []
@@ -193,4 +185,6 @@ export class DataShareService {
         }
         return temp.reverse();
     }
+=======
+>>>>>>> [VE-4011]-added code for passing  dateRange on click of  graph icons
 }    
