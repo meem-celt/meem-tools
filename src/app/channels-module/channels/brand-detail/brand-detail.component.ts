@@ -15,7 +15,6 @@ export class BrandDetailComponent implements OnInit {
   brandMetaData = [];
   brandSummaryData;
   page = DatatableConfig.BRAND;
-  hide = false;
   expandTableView = false;
   end = 5;
   count = 0;
