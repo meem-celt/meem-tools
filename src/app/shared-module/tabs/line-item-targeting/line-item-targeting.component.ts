@@ -266,6 +266,26 @@ export class LineItemTargetingComponent implements OnChanges {
         content_title_exclude = this.form.controls['content_title_exclude'] ? this.form.controls['content_title_exclude'].value.length : 0;
       }
       return "(" + content_title_include.toString() + ")  (" + content_title_exclude.toString() + ")";
+    } if(formName === 'sbu' && this.form.controls.hasOwnProperty('sbu_include') && this.form.controls.hasOwnProperty('sbu_exclude')) {
+      let sbu_include = 0;
+      let sbu_exclude = 0;
+      if (this.form.controls['sbu_include'].value !== '') {
+        sbu_include = this.form.controls['sbu_include'] ? this.form.controls['sbu_include'].value.length : 0;
+      }
+      if (this.form.controls['sbu_exclude'].value !== '') {
+        sbu_exclude = this.form.controls['sbu_exclude'] ? this.form.controls['sbu_exclude'].value.length : 0;
+      }
+      return "(" + sbu_include.toString() + ")  (" + sbu_exclude.toString() + ")";
+    } if(formName === 'language' && this.form.controls.hasOwnProperty('content_language_include') && this.form.controls.hasOwnProperty('content_language_exclude')) {
+      let content_language_include = 0;
+      let content_language_exclude = 0;
+      if (this.form.controls['content_language_include'].value !== '') {
+        content_language_include = this.form.controls['content_language_include'] ? this.form.controls['content_language_include'].value.length : 0;
+      }
+      if (this.form.controls['content_language_exclude'].value !== '') {
+        content_language_exclude = this.form.controls['content_language_exclude'] ? this.form.controls['content_language_exclude'].value.length : 0;
+      }
+      return "(" + content_language_include.toString() + ")  (" + content_language_exclude.toString() + ")";
     } else {
       return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
     }
@@ -275,7 +295,7 @@ export class LineItemTargetingComponent implements OnChanges {
     let submissionData = {};
     let data = {};
     Object.assign(data, this.form.value);
-    
+    console.log(data);
     // included
     let t = [];
     
@@ -302,6 +322,18 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
 
+    if(data.hasOwnProperty('content_language_include') && data['content_language_include'] !== '') {
+      data['content_language_include'].forEach(ele => {
+        console.log(ele);
+        t.push(ele['id']);
+      });
+    }
+    if(data.hasOwnProperty('sbu_include') && data['sbu_include'] !== '') {
+      data['sbu_include'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+    
     submissionData['includedTargetingPresets'] = t;
     
     // excluded
@@ -313,6 +345,17 @@ export class LineItemTargetingComponent implements OnChanges {
     }
     if(data.hasOwnProperty('content_title_exclude') && data['content_title_exclude'] !== '') {
       data['content_title_exclude'].forEach(ele => {
+        t.push(ele['id']);
+      });
+    }
+    if(data.hasOwnProperty('content_language_exclude') && data['content_language_exclude'] !== '') {
+      data['content_language_exclude'].forEach(ele => {
+        console.log(ele);
+        t.push(ele['id']);
+      });
+    }
+    if(data.hasOwnProperty('sbu_exclude') && data['sbu_exclude'] !== '') {
+      data['sbu_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
