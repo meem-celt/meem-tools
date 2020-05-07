@@ -37,6 +37,11 @@ import { ValueRangeComponent } from './custom-forms/value-range/value-range.comp
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
+import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
+import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
+
+
+import { FilterPipe } from '../_pipes/filter/filter.pipe';
 
 
 @NgModule({
@@ -67,7 +72,10 @@ import { EllipsesDirective } from './_directive/ellipses.directive';
     ValueRangeComponent,
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
-    EllipsesDirective
+    EllipsesDirective,
+    MultiSelectCheckboxOptionsComponent,
+    D3RevenueGraphComponent,
+    FilterPipe
   ],
   imports: [
     CommonModule,
@@ -82,7 +90,9 @@ import { EllipsesDirective } from './_directive/ellipses.directive';
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
-    EllipsesDirective
+    EllipsesDirective,
+    D3RevenueGraphComponent,
+    FilterPipe
   ],
   providers: [
     FormatNumberPipe,

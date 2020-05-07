@@ -1,8 +1,8 @@
 <div class="d-flex justify-content-between">
-  <div class="overflow-hidden" *ngIf="deliveryData">
+  <div class="overflow-hidden goal-delivery-cards" *ngIf="deliveryData">
     <div #widgetsContent1 class="overflow-hidden text-nowrap d-flex align-items-center">
       <div class="info-widget" [style.border]="getStateBorder(data)"
-        *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)">
+        *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)" (click)= "navigateGoalDetail(data)">
         <span>
           <p class="progress-perc sbh-14">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
@@ -12,7 +12,8 @@
       </div>
     </div>
     <div #widgetsContent2 class="overflow-hidden text-nowrap d-flex align-items-center">
-      <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of deliveryData.slice(deliveryData.length/2, deliveryData.length)">
+      <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of deliveryData.slice(deliveryData.length/2, deliveryData.length)"
+      (click)= "navigateGoalDetail(data)" >
         <span>
           <p class="progress-perc sbh-14">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
@@ -23,8 +24,7 @@
     </div>
   </div>
   <div class="row mx-0 scroller d-flex align-items-center justify-content-center">
-    <div class="h-50 pt-4 px-1 w-100"><a (click)="scrollRight()"><i class="icon icon-chevron-right"></i></a></div>
-    <div class="h-50 pt-4 px-1 w-100 divider-line"><a (click)="scrollLeft()"><i class="icon icon-chevron-left"></i></a>
-  </div>
+    <div class="h-50 pt-4 px-1 w-100" (click)="scrollRight()"><i class="icon icon-chevron-right"></i></div>
+    <div class="h-50 pt-4 px-1 w-100 divider-line" (click)="scrollLeft()"><i class="icon icon-chevron-left"></i></div>
   </div>
 </div>

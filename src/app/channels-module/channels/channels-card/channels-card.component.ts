@@ -8,6 +8,7 @@ import { Component, Input, ChangeDetectorRef, OnChanges, SimpleChanges } from '@
 export class ChannelsCardComponent implements OnChanges {
   @Input() data;
   @Input() name;
+  @Input() link;
   currentDate = new Date();
 
   constructor(private cdr: ChangeDetectorRef) { }
@@ -30,5 +31,4 @@ export class ChannelsCardComponent implements OnChanges {
                   '#FC4DC5'];
     return colors[Math.floor(Math.random() * colors.length)];
   }
-
 }

@@ -1,4 +1,5 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-delivery-cards',
@@ -13,7 +14,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
   @Input() public deliveryData: any;
   @ViewChild('widgetsContent1', { read: ElementRef, static: false }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef, static: false }) public widgetsContent2: ElementRef<any>;
-  constructor() {
+  constructor(private router:Router) {
   }
   ngAfterViewInit() {
     //Called after ngAfterContentInit when the component's view has been initialized. Applies to components only.
@@ -48,4 +49,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft - 150), behavior: 'smooth' });
   }
 
+  navigateGoalDetail(goal){
+    event.stopPropagation();
+    this.router.navigate(['core/goalDetail/'+goal.id]);
+  }
 }

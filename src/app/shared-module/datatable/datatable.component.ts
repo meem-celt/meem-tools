@@ -202,6 +202,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if(result && result.dataURL && result.columns) {
         if (this.urlId) {
           this.tableApiURL = this.urlReform(result.dataURL + this.urlId);
+          if (result.name === 'Advertiser Active Leads' || result.name === 'Agency Active Leads' || result.name ==='Brand Active Leads'){
+            const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(','+this.dataShare.getDateRangeForActiveLeads(new Date()).end_date);
+            this.tableApiURL = this.tableApiURL.concat("&dateRange="+ dateRange +"&status__name!=Lost");
+          }
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
@@ -339,6 +343,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   getRowId(id): string {
     return this.rows[id]['id'];
+  }
+
+  getBulkSelectedIds() {
+    return this.selected.map(value => value.id);
+  }
+
+  bulkAction(event) {
+    this.dialogData.id = this.getBulkSelectedIds();
+    this.dialogData.url = this.getEndActionUrl();
+    switch (event) {
+      case (DatatableConfig.ARCHIVE):
+          this.dialogData.title = 'Archived';
+          this.dialogData.message = 'Want to archive';
+          this.dialogData.type = DatatableConfig.ARCHIVE;
+          this.confirmDialog.openDialog();
+          break;
+    }
   }
 
   endAction(event) {

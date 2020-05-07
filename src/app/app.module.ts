@@ -36,6 +36,7 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
+import { SnackbarModule } from './snackbar/snackbar.module';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -58,6 +59,7 @@ import { ModalModule } from 'ngx-bootstrap/modal';
     ChartistModule,
     SharedModuleModule,
     SearchModule,
+    SnackbarModule,
     BsDatepickerModule.forRoot(),
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
