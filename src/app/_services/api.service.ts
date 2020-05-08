@@ -194,6 +194,10 @@ export class ApiService {
     getAdvanceSearchFilter(contentType): Observable<any> {
       return this.http.get<any>(this.config.advanceSearchFilters + contentType, {headers: this.headers});
     }
+
+    getActiveSearchModel(): Observable<any> {
+      return this.http.get<any>(this.config.activeSearchModel, {headers: this.headers});
+    }
     
     getBaseURL(url): Observable<any> {
       return this.http.get<any>(this.config.baseUrl + url, {headers: this.headers});
