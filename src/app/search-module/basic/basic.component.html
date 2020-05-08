@@ -2,8 +2,8 @@
     <div class="dropdown rounded-top-left d-flex align-items-center justify-content-center p-3" *ngIf="toggle">
         <div class="d-flex align-items-center cursor" (click)="showDropDown = !showDropDown" >
             <span class="d-flex mr-3 t-14 d-color">
-                <i [ngClass]="getContentIcon(activeModel.model)" class="d-color mr-2" style="font-size: 16px !important;"></i>
-                <span class="text-nowrap">{{ activeModel.name }}</span>
+                <i [ngClass]="getContentIcon(activeModel['model'])" class="d-color mr-2" style="font-size: 16px !important;"></i>
+                <span class="text-nowrap">{{ activeModel['name'] }}</span>
             </span>
             <span [ngClass]="showDropDown? 'chevron-up': 'chevron-down'" class="ic-8"></span>
         </div>
@@ -38,7 +38,7 @@
     <div class="d-flex justify-content-between">
         <span class="text-uppercase sbh-10 l-color p-2">Recently Visited</span>
     </div>
-    <div class="results-box" id="basicResult" (scroll)="scrollHandler($event, 'basicResult')">
+    <div class="results-box" id="basicResult" (scroll)="scrollHandlerBasic()">
         <div class="search-item d-flex align-items-center p-2" *ngFor="let result of basicSearchHistory" (click)="actionOnSearch(result)">
             <span *ngIf="result.value.hasOwnProperty('logoImage')">
                 <span class="box t-10 d-color p-1 text-uppercase">{{ result.content_type }}</span>
@@ -61,7 +61,7 @@
             <button type="button" class="btn btn-link t-10" (click)="showMore(model)">Show more</button>
         </div>
         <div class="search-item p-2" *ngFor="let result of modelSearchResult[model.model]"
-            (click)="actionOnSearch(result, model.model)">
+            (click)="action(result, model.model)">
             <span class="box t-10 d-color p-1">{{ result.id }}</span>
             <span class="t-12 ts6 d-color ml-2">{{ result.name }}</span>
         </div>
@@ -79,7 +79,7 @@
             [ngClass]="isActiveFilter(filter.dataKey) ? 'active-filter' : ''"><span
                 *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name }}</span>
     </div>
-    <div class="results-box"  id="advancedResult" (scroll)="scrollHandler($event, 'advancedResult')">
+    <div class="results-box"  id="advancedResult" (scroll)="scrollHandlerAdvance()">
         <span class="text-uppercase sbh-10 l-color">Search Results ({{advancedResultCount}})</span>
         <div class="search-item p-2" *ngFor="let result of advancedSearchResult" (click)="actionOnSearch(result)">
             <span class="box t-10 d-color p-1">{{ result.id }}</span>

@@ -35,11 +35,12 @@ export class AppConfig {
     public readonly channelsAdvertiser = this.gethost() + 'core/channels-advertiser/';
     public readonly channelsAgency = this.gethost() + 'core/channels-agency/';
     public readonly channelsBrands = this.gethost() + 'core/channels-brand/';
+    public readonly advanceSearchFilters = this.gethost() + 'cosmetix/advanceFilters/?fields=fields,url&noPagination=true&content_type__model=';
+    public readonly activeSearchModel = this.gethost() + 'cosmetix/advanceFilters/?fields=name,content_type,url&noPagination=true&ordering=orderingNumber';
+    public readonly searchHistory = this.gethost() + 'cosmetix/searchHistory/';
     public readonly advertiser = this.gethost() + 'core/advertiser/';
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
-    public readonly advanceSearchFilters = this.gethost() + 'cosmetix/advanceFilters/?fields=fields,url&noPagination=true&content_type__model=';
-    public readonly searchHistory = this.gethost() + 'cosmetix/searchHistory/';
 }

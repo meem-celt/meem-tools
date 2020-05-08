@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SearchConfig } from '../_config/search.config';
 import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-basic',
@@ -15,13 +16,13 @@ export class BasicComponent implements AfterViewInit {
   searchInput = new FormControl();
   toggle = false;
   timeout: any = null;
-  searchModels = SearchConfig.SEARCH_MODEL;
+  searchModels = [];
 
   nextUrl = 0;
 
   // advanced
   showDropDown = false;
-  activeModel: {} = this.searchModels[0];
+  activeModel: {};
   activeFilter: Array<string> = [];
   avaiableFilters: any;
   searchUrl: string;
@@ -33,7 +34,9 @@ export class BasicComponent implements AfterViewInit {
   modelSearchResult = {};
 
   constructor(private api: ApiService,
-    private router: Router) {
+    private router: Router,
+    private dataShare: DataShareService) {
+      this.getActiveSearchModels();
   }
 
   ngAfterViewInit() {
@@ -45,14 +48,21 @@ export class BasicComponent implements AfterViewInit {
     clearTimeout(this.timeout);
     var $this = this;
     this.timeout = setTimeout(function () {
-      // if (event.keyCode != 13) {
         $this.toggleView();
-      // }
     }, 500);
   }
 
-  @HostListener('scroll', ['$event'])
-  scrollHandler($event, id) {
+  @HostListener('scroll')
+  scrollHandlerBasic() {
+    this.scroller('basicResult');
+  }
+
+  @HostListener('scroll')
+  scrollHandlerAdvance() {
+    this.scroller('advancedResult');
+  }
+
+  scroller(id) {
     let obj = document.getElementById(id);
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.nextUrl) {
@@ -62,6 +72,20 @@ export class BasicComponent implements AfterViewInit {
         this.getSearchHistory(this.nextUrl);
       }
     }
+  }
+
+  getActiveSearchModels() {
+    this.api.getActiveSearchModel().subscribe(results => {
+      results.forEach(result => {
+        const t = {
+          name: result['name'],
+          url: result['url'] + '?length=4&fields=id,name&search=',
+          model: result['content_type']['model']
+        };
+        this.searchModels.push(t);
+      });
+      this.activeModel = this.searchModels[0];
+    });
   }
 
   toggleView() {
@@ -107,7 +131,11 @@ export class BasicComponent implements AfterViewInit {
       }
     }
     this.api.getBaseURL(this.searchUrl + '?' + this.api.toQueryParams(params)).subscribe(result => {
-      this.advancedSearchResult = this.advancedSearchResult.concat(result['results']);
+      if (result['previous'] == null) {
+        this.advancedSearchResult = result['results'];
+      } else {
+        this.advancedSearchResult = this.advancedSearchResult.concat(result['results']);
+      }
       this.advancedResultCount = result['recordsTotal'];
       if (result['next'] !== null) {
         this.nextUrl += 10;
@@ -133,14 +161,25 @@ export class BasicComponent implements AfterViewInit {
     if (index >= 0) {
       this.activeFilter.splice(index, 1);
     } else {
+      this.activeFilter = [];
       this.activeFilter.push(key);
     }
   }
 
+  action(searchTerm, model) {
+    let data = {};
+    data['content_type'] = model;
+    data['value'] = searchTerm;
+    this.api.postSearchHistory(data).subscribe();
+    this.navigations(model, searchTerm.id);
+  }
+
   actionOnSearch(searchTerm, content_type = null) {
     let data = {};
+    let id;
     if (!this.toggle && (!this.searchInput.value || (this.searchInput.value && this.searchInput.value.length == 0))) {
       data = searchTerm;
+      id = searchTerm['value']['id'];
     } else {
       if (content_type == null) {
         data['content_type'] = this.activeModel['model'];
@@ -148,24 +187,33 @@ export class BasicComponent implements AfterViewInit {
         data['content_type'] = content_type;
       }
       data['value'] = searchTerm;
+      id = searchTerm['id'];
     }
     this.api.postSearchHistory(data).subscribe();
-    // const action = SearchConfig.SEARCH_ACTION[this.activeModel['model']];
-    // if (action) {
-    //   switch(action.type) {
-    //     case (SearchConfig.LINK):
-    //       if (typeof action.url  === 'string' || action.url  instanceof String) {
-    //         this.router.navigateByUrl(action.url + searchTerm.id);
-    //       }
-    //       break;
-    //   }
-    // }
+    this.navigations(data['content_type'], id);
+  }
 
+  navigations(model, id) {
+    const action = SearchConfig.SEARCH_ACTION[model];
+    if (action) {
+      switch(action.type) {
+        case (SearchConfig.LINK):
+          if (typeof action.url  === 'string' || action.url  instanceof String) {
+            this.router.navigateByUrl(action.url + id);
+          }
+          break;
+      }
+      this.closeDialog();
+    }
   }
 
   getSearchHistory(length = 0) {
     this.api.getSearchHistory(length).subscribe(result => {
-      this.basicSearchHistory = this.basicSearchHistory.concat(result['results']);
+      if (result['previous'] == null) {
+        this.basicSearchHistory = result['results'];
+      } else {
+        this.basicSearchHistory = this.basicSearchHistory.concat(result['results']);
+      }
       if (result['next']) {
         this.nextUrl += 10;
       } else {
@@ -182,5 +230,9 @@ export class BasicComponent implements AfterViewInit {
 
   getContentIcon(content_type) {
     return SearchConfig.CONTENT_ICONS[content_type];
+  }
+
+  closeDialog() {
+    this.dataShare.toggleGlobalSearch(false);
   }
 }
