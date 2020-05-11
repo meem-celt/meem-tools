@@ -1,6 +1,6 @@
 @import './assets/css/voiro-icons.css';
 @import './assets/css/voiro-fonts.scss';
-
+@import 'voiro-color';
 
 .side-pane-closebtn {
     font-size: 36px;
@@ -16,7 +16,7 @@
     font-style: normal;
     line-height: 1.3;
     letter-spacing: normal;
-    color: #2f325a;
+    color: $dark-gray;
 }
 
 .side-pane-content {
@@ -60,9 +60,9 @@
   position: absolute;
   font-size: 14px;
   text-align: center;
-  color: #f8f8f2;
+  color: $ng-custom-tooltip-text;
   padding: 3px 8px;
-  background: #282a36;
+  background: $ng-custom-tooltip;
   border-radius: 4px;
   z-index: 1000;
   opacity: 0;
@@ -79,7 +79,7 @@
   left: 50%;
   margin-left: -5px;
   border-width: 5px;
-  border-color: #282a36 transparent transparent transparent;
+  border-color: $ng-custom-tooltip transparent transparent transparent;
 }
 .ng-tooltip-show {
   opacity: 1;

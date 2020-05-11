@@ -1,5 +1,5 @@
-<div class="d-flex rounded">
-    <div class="dropdown rounded-top-left d-flex align-items-center justify-content-center p-3" *ngIf="toggle">
+<div class="bw-color d-flex rounded">
+    <div class="dropdown rounded-top-left rounded-left d-flex align-items-center justify-content-center p-3" *ngIf="toggle">
         <div class="d-flex align-items-center cursor" (click)="showDropDown = !showDropDown" >
             <span class="d-flex mr-3 t-14 d-color">
                 <i [ngClass]="getContentIcon(activeModel['model'])" class="d-color mr-2" style="font-size: 16px !important;"></i>
@@ -74,10 +74,12 @@
 <div *ngIf="toggle" class="p-3 bpw-color p-3 rounded-right rounded-left">
     <div *ngIf="avaiableFilters" class="mb-2">
         <div class="l-color sbh-10 text-uppercase mb-2">Search Options</div>
-        <span (click)="updateActiveFilter(filter.dataKey);search();" *ngFor="let filter of avaiableFilters"
-            class="t-10 ts6 l-color py-1 px-3 filter-name mr-2"
-            [ngClass]="isActiveFilter(filter.dataKey) ? 'active-filter' : ''"><span
-                *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name }}</span>
+        <div class="d-flex flex-wrap">
+            <span (click)="updateActiveFilter(filter.dataKey);search();" *ngFor="let filter of avaiableFilters"
+                class="t-10 ts6 l-color py-1 px-3 filter-name mx-2"
+                [ngClass]="isActiveFilter(filter.dataKey) ? 'active-filter' : ''"><span
+                    *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name }}</span>
+        </div>
     </div>
     <div class="results-box"  id="advancedResult" (scroll)="scrollHandlerAdvance()">
         <span class="text-uppercase sbh-10 l-color">Search Results ({{advancedResultCount}})</span>
