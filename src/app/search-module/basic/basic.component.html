@@ -41,12 +41,18 @@
     <div class="results-box" id="basicResult" (scroll)="scrollHandlerBasic()">
         <div class="search-item d-flex align-items-center p-2" *ngFor="let result of basicSearchHistory" (click)="actionOnSearch(result)">
             <span *ngIf="result.value.hasOwnProperty('logoImage')">
-                <span class="box t-10 d-color p-1 text-uppercase">{{ result.content_type }}</span>
+                <span *ngIf="result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10 
+                            text-uppercase w-color d-inline-flex align-items-center justify-content-center" 
+                            [style.background-color]="result.value.logoImage" style="border-radius: 50px;">
+                            {{ result.value.name | slice: 0:1 }}
+                </span>
+                <img *ngIf="!result.value.logoImage.startsWith('#')" class="oval rounded-circle d-inline-flex" [src]="result.value.logoImage">
+                <span class="box t-10 d-color p-1 text-uppercase ml-2">{{ result.content_type }}</span>
                 <span class="t-12 ts6 d-color ml-2">{{ result.value.name }}</span>
             </span>
             <span *ngIf="!result.value.hasOwnProperty('logoImage')">
                 <i [ngClass]="getContentIcon(result.content_type)" class="d-color mr-3"></i>
-                <span class="box t-10 d-color p-1">{{ result.value.id }}</span>
+                <span class="box t-10 d-color p-1 ml-1">{{ result.value.id }}</span>
                 <span class="t-12 ts6 d-color ml-2">{{ result.value.name }}</span>
             </span>
         </div>

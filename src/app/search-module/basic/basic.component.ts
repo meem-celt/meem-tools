@@ -1,10 +1,12 @@
-import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SearchConfig } from '../_config/search.config';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
+import { SearchHistory, SerachValue } from './searchHistory.model';
 
 @Component({
   selector: 'app-basic',
@@ -167,30 +169,33 @@ export class BasicComponent implements AfterViewInit {
   }
 
   action(searchTerm, model) {
-    let data = {};
-    data['content_type'] = model;
+    let data = new SearchHistory();
+
+    data.content_type = model;
     data['value'] = searchTerm;
     this.api.postSearchHistory(data).subscribe();
     this.navigations(model, searchTerm.id);
   }
 
-  actionOnSearch(searchTerm, content_type = null) {
-    let data = {};
-    let id;
+  actionOnSearch(searchTerm) {
+    let data = new SearchHistory();
+    let value = new SerachValue();
     if (!this.toggle && (!this.searchInput.value || (this.searchInput.value && this.searchInput.value.length == 0))) {
-      data = searchTerm;
-      id = searchTerm['value']['id'];
+      data.content_type = searchTerm['content_type'];
+      value.id = searchTerm['value']['id'];
+      value.name = searchTerm['value']['name'];
+      value.logoImage = searchTerm['value']['logoImage'];
+      data.value = value;
     } else {
-      if (content_type == null) {
-        data['content_type'] = this.activeModel['model'];
-      } else {
-        data['content_type'] = content_type;
-      }
-      data['value'] = searchTerm;
-      id = searchTerm['id'];
+
+      data.content_type = this.activeModel['model'];
+      value.id = searchTerm['id'];
+      value.name = searchTerm['name'];
+      value.logoImage = searchTerm['logoImage'];
+      data.value = value;
     }
     this.api.postSearchHistory(data).subscribe();
-    this.navigations(data['content_type'], id);
+    this.navigations(data['content_type'], data.value.id);
   }
 
   navigations(model, id) {
@@ -209,17 +214,31 @@ export class BasicComponent implements AfterViewInit {
 
   getSearchHistory(length = 0) {
     this.api.getSearchHistory(length).subscribe(result => {
+      result['results'] = this.randomColorLogo(result['results']);
       if (result['previous'] == null) {
         this.basicSearchHistory = result['results'];
       } else {
         this.basicSearchHistory = this.basicSearchHistory.concat(result['results']);
       }
+      console.log(this.basicSearchHistory);
       if (result['next']) {
         this.nextUrl += 10;
       } else {
         this.nextUrl = null;
       }
     });
+  }
+  
+  randomColorLogo(results) {
+    const contentTypeAllowed = ['agency', 'advertiser'];
+    results.forEach(result => {
+      if ('content_type' in result && result['content_type']) {
+        if ((!Utility.validURL(result['value']['logoImage']) || result['value']['logoImage'] == null) && contentTypeAllowed.includes(result['content_type'])) {
+          result['value']['logoImage'] = Utility.getRandomColor();
+        }
+      }
+    });
+    return results;
   }
 
   showMore(model) {
