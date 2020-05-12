@@ -1,10 +1,10 @@
 @font-face {
     font-family: 'icomoon';
-    src:  url('/assets/fonts/icomoon-2/icomoon.eot?x6mqya');
-    src:  url('/assets/fonts/icomoon-2/icomoon.eot?x6mqya#iefix') format('embedded-opentype'),
-      url('/assets/fonts/icomoon-2/icomoon.ttf?x6mqya') format('truetype'),
-      url('/assets/fonts/icomoon-2/icomoon.woff?x6mqya') format('woff'),
-      url('/assets/fonts/icomoon-2/icomoon.svg?x6mqya#icomoon') format('svg');
+    src:  url('/assets/fonts/icomoon-2/icomoon.eot?tasxvt');
+    src:  url('/assets/fonts/icomoon-2/icomoon.eot?tasxvt#iefix') format('embedded-opentype'),
+      url('/assets/fonts/icomoon-2/icomoon.ttf?tasxvt') format('truetype'),
+      url('/assets/fonts/icomoon-2/icomoon.woff?tasxvt') format('woff'),
+      url('/assets/fonts/icomoon-2/icomoon.svg?tasxvt#icomoon') format('svg');
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -24,7 +24,42 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  
+
+  .icon2-chevron-down:before {
+    content: "\e831";
+    color: #e5e7ef;
+  }
+  .icon2-chevron-up:before {
+    content: "\e82e";
+    color: #e5e7ef;
+  }
+  .icon2-dropdown:before {
+    content: "\e822";
+    color: #8990ad;
+  }
+  .icon2-line-item:before {
+    content: "\e843";
+    color: #e5e7ef;
+  }
+  .icon2-agency:before {
+    content: "\e844";
+    color: #e5e7ef;
+  }
+  .icon2-brand:before {
+    content: "\e845";
+    color: #e5e7ef;
+  }
+  .icon2-check:before {
+    content: "\e846";
+    color: #e5e7ef;
+  }
+  .icon2-advertiser:before {
+    content: "\e841";
+    color: #e5e7ef;
+  }
+  .icon2-pushed:before {
+    content: "\e842";
+  }
   .icon2-user:before {
     content: "\e801";
     color: #e5e7ef;
@@ -56,9 +91,6 @@
   .icon2-ro-doc:before {
     content: "\e808";
     color: #e5e7ef;
-  }
-  .icon2-pushed:before {
-    content: "\e809";
   }
   .icon2-profile .path1:before {
     content: "\e80a";
@@ -117,10 +149,6 @@
     content: "\e817";
     color: #e5e7ef;
   }
-  .icon2-line-item:before {
-    content: "\e818";
-    color: #e5e7ef;
-  }
   .icon2-leads:before {
     content: "\e819";
     color: #e5e7ef;
@@ -155,10 +183,6 @@
   }
   .icon2-dropdown-open:before {
     content: "\e821";
-    color: #e5e7ef;
-  }
-  .icon2-dropdown:before {
-    content: "\e822";
     color: #e5e7ef;
   }
   .icon2-drilldown:before {
@@ -205,20 +229,12 @@
     content: "\e82d";
     color: #e5e7ef;
   }
-  .icon2-chevron-up:before {
-    content: "\e82e";
-    color: #e5e7ef;
-  }
   .icon2-chevron-right:before {
     content: "\e82f";
     color: #e5e7ef;
   }
   .icon2-chevron-left:before {
     content: "\e830";
-    color: #e5e7ef;
-  }
-  .icon2-chevron-down:before {
-    content: "\e831";
     color: #e5e7ef;
   }
   .icon2-channels:before {
