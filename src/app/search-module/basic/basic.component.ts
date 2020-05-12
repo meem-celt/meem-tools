@@ -224,7 +224,6 @@ export class BasicComponent implements AfterViewInit {
       } else {
         this.basicSearchHistory = this.basicSearchHistory.concat(result['results']);
       }
-      console.log(this.basicSearchHistory);
       if (result['next']) {
         this.nextUrl += 10;
       } else {
