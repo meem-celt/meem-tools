@@ -184,7 +184,11 @@ export class BasicComponent implements AfterViewInit {
       data.content_type = searchTerm['content_type'];
       value.id = searchTerm['value']['id'];
       value.name = searchTerm['value']['name'];
-      value.logoImage = searchTerm['value']['logoImage'];
+      if(searchTerm['value']['logoImage'].startsWith('#')) {
+        value.logoImage = null;
+      } else {
+        value.logoImage = searchTerm['value']['logoImage'];
+      }
       data.value = value;
     } else {
 
@@ -230,7 +234,7 @@ export class BasicComponent implements AfterViewInit {
   }
   
   randomColorLogo(results) {
-    const contentTypeAllowed = ['agency', 'advertiser'];
+    const contentTypeAllowed = ['agency', 'advertiser', 'brand'];
     results.forEach(result => {
       if ('content_type' in result && result['content_type']) {
         if ((!Utility.validURL(result['value']['logoImage']) || result['value']['logoImage'] == null) && contentTypeAllowed.includes(result['content_type'])) {
