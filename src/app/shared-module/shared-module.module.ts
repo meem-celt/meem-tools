@@ -42,6 +42,7 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 
 
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
+import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 
 
 @NgModule({
@@ -75,7 +76,8 @@ import { FilterPipe } from '../_pipes/filter/filter.pipe';
     EllipsesDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
-    FilterPipe
+    FilterPipe,
+    MultiSelectCheckboxDropdownSmallComponent
   ],
   imports: [
     CommonModule,

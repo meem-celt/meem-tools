@@ -56,14 +56,6 @@ export class NotchComponent implements OnInit {
   hoverGraphData: IChartistData = {
     series: [],
     labels: []
-    // labels: ['25', '26', '27', '28', '29', '30', '01'],
-    // series: [{
-    //   name: 'impression',
-    //   data: [12, 9, 7, 8, 5, 15, 3]
-    // }, {
-    //   name: 'inventory',
-    //   data: [2, 1, 3.5, 7, 3, 6, 18]
-    // }]
   };
 
   hoverGraphOptions: ILineChartOptions = {
@@ -91,7 +83,8 @@ export class NotchComponent implements OnInit {
         }
         return new Date(value).getDate();
       }
-    }
+    },
+    reverseData: true
   };
 
   constructor(private service: ApiService) {

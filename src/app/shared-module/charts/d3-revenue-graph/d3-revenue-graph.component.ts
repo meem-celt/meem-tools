@@ -1,4 +1,4 @@
-import { Component, OnInit, OnChanges, Input, Output, SimpleChanges, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnChanges, Input, Output, SimpleChanges, EventEmitter, HostListener } from '@angular/core';
 import { isSameMonth } from 'date-fns';
 
 declare let d3: any;
@@ -18,15 +18,16 @@ export class D3RevenueGraphComponent implements OnChanges {
   constructor() { }
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue !== undefined) {
-      this.drawChart(changes.data.currentValue, 'CR');
+      this.drawChart(changes.data.currentValue);
     }
   }
 
-  drawChart(data, currenyFormat) {
-    var monthNames = ["January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
-    ];
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.drawChart(this.data);
+  }
 
+  drawChart(data) {
     const currentMonth = data.findIndex(function (d) { return isSameMonth(new Date(d.month), new Date()) && isSameMonth(new Date(d.month), new Date()) });
     d3.select('#revenue_chart').selectAll("svg").remove();
     // data = data.reverse();
@@ -51,37 +52,57 @@ export class D3RevenueGraphComponent implements OnChanges {
     let maxForY = d3.max([maxTarget, maxBooked, maxDelivered]);
 
     const formattedData = this.formatNumber(maxForY, data);
-    currenyFormat = formattedData['currenyFormat'];
+    const currenyFormat = formattedData['currenyFormat'];
     data = formattedData['data'];
-    maxForY = formattedData['maxValue'];
+    maxForY = (formattedData['maxValue'] * 1.10).toFixed(2);
 
-    maxForY = Math.ceil((maxForY - 2) / 2) * 2 + 2;
+    // maxForY = (Math.ceil((maxForY - 2) / 2) * 2 + 2) ;
     if (maxForY === 0) {
       maxForY = 2;
     }
     const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length : 2;
+    let widthPadding = 0.6;
+    if (innerWidth <= 400) {
+      widthPadding = 0.5;
+    } else if (innerWidth >= 500) {
+      widthPadding = 0.7;
+    }
+    d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
 
+    var tooltip = d3.select('.chart_tooltip');
 
+    function createToolTip(d, i) {
+      if (!d.label.includes('empty')) {
+        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
+        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
+        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
+        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
+        tooltip.style('opacity', 1).html(html);
+      }
+    }
 
-    let tip = d3.tip()
-      .attr('class', 'd3-tip')
-      .offset([0, 40])
-      .html(function (d) {
-        if (!d.label.includes('empty')) {
-          let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
-          html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
-          html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
-          html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
-          return html;
-        }
-      });
+    function tooltipOnMouseMove(d, i) {
+      createToolTip(d, i);
+      var coordinates = d3.mouse(this);
+      var x = coordinates[0] + 40;
+      var y = coordinates[1] - 30;
+      tooltip.style("top", y + "px").style("left", x + "px");
+    }
+
+    function tooltipOnMouseLeave(d, i) {
+      tooltip.style('opacity', '0');
+    }
+
+    function makeRect(x, y, width, height, radius) {
+      return "M" + (x + radius) + "," + y + "h" + (width - 2 * radius) + "a" + radius + "," + radius + " 0 0 1 " + radius + "," + radius + "v" + (height - 2 * radius) + "v" + radius + "h" + -radius + "h" + (2 * radius - width) + "h" + -radius + "v" + -radius + "v" + (2 * radius - height) + "a" + radius + "," + radius + " 0 0 1 " + radius + "," + -radius + "z";
+    }
 
     const viewBox = "0 0 ".concat(width.toString(), " ").concat(height.toString(), " "); // view box rec size
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
 
     let xScale = d3.scaleBand().domain(data, function (d) {
       return d.month;
-    }).range([innerWidth, 0]).padding(0.6);
+    }).range([innerWidth, 0]).padding(widthPadding);
     let yScale = d3.scaleLinear().domain([maxForY, 0]).range([0, innerHeight]);
 
     xScale.domain(data.map(function (d) {
@@ -99,7 +120,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // g.append('g').attr('transform', "translate(".concat(topAxis, ")")).attr('class', 'x-axis x-axis--top').call(d3.axisTop(xScale).tickSize(0)); 
 
     // create left y-axis
-    const leftAxis = "".concat(paddingLeft.toString(), ",", paddingTop.toString());
+    const leftAxis = "".concat((paddingLeft+20).toString(), ",", paddingTop.toString());
     g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(5));//.append("text").text("value");
 
     // // create right y-axis
@@ -115,8 +136,8 @@ export class D3RevenueGraphComponent implements OnChanges {
       const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
       el.querySelector('text').innerHTML = valYPoint + currenyFormat;
       el.querySelector('text').style.fill = '#e5e7ef';
-      const d = "M5 ".concat("0 l", innerWidth.toString(), " 0");
-      g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2,5").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat(paddingLeft.toString(), ", ").concat(translateY.toString(), ")"));
+      const d = "M5 ".concat("0 l", (innerWidth - 40).toString(), " 0");
+      g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2,5").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft + 20).toString(), ", ").concat((translateY).toString(), ")"));
     });
 
     d3.select('.x-axis').selectAll('.tick').nodes().forEach(function (el, index) {
@@ -131,145 +152,127 @@ export class D3RevenueGraphComponent implements OnChanges {
       if (index !== 0) {
         var str = el.getAttribute('transform');
         let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
-        translateX += (innerWidth / data.length) / 1.6;
+        translateX += (innerWidth / data.length) / 1.7;
         const trans = (translateX + 30).toString() + "," + paddingBottom.toString();
         g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
       }
     });
 
-    const transtop = paddingLeft.toString() + "," + (paddingTop).toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
+    const transtop = (paddingLeft + 20).toString() + "," + (paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - 40).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
 
-    const transBottom = paddingLeft.toString() + "," + (innerHeight + paddingTop).toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
+    const transBottom = (paddingLeft + 20).toString() + "," + (innerHeight + paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - 40).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
 
-    const transleft = paddingLeft.toString() + "," + paddingBottom.toString();
+    const transleft = (paddingLeft + 20).toString() + "," + paddingBottom.toString();
     g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
 
-    const transRight = (innerWidth + paddingLeft - 1).toString() + "," + paddingBottom.toString();
+    const transRight = (innerWidth + paddingLeft - 20).toString() + "," + paddingBottom.toString();
     g.append('rect').attr('class', 'scale-lines-right').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transRight, ")"));
 
-    // d3.select('.y-axis--right').selectAll('.tick').nodes().forEach(element => {
-    //   element.querySelector('text').innerHTML += currenyFormat;
-    // });
 
-    svg.call(tip);
+    //background - bar
+    g.selectAll(".bar-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
+      var max = d3.max([d.booked, d.target, d.delivered]);
+      var x = xScale(d.label) + paddingLeft;
+      var y = yScale(max) + paddingTop;
+      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
+      var height = innerHeight - yScale(max);
+      return makeRect(x, y, width, height, 2);
+    })
+      .attr("fill", "#3a3e58")
+      .attr("transform", "translate(0, 0)")
+      .on('mousemove', tooltipOnMouseMove)
+      .on('mouseout', tooltipOnMouseLeave);
 
-
-    g.selectAll(".bar-bg").data(data).enter().append("rect").attr('fill', '#3a3e58').attr("class", 'bar-graph')
-      .attr('transform', "translate(".concat(paddingLeft.toString(), ", 0)")).attr("x", function (d) {
-        return xScale(d.label);
-      }).attr("y", function (d) {
-        var max = d3.max([d.booked, d.target]);
-        return paddingTop + yScale(max);
-      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
-        var max = d3.max([d.booked, d.target]);
-        return innerHeight - yScale(max);
-      })
-      .on('mouseover', function (d, i) {
-        if (!d.label.includes('empty')) {
-          tip.show(d, i)
-        }
-      })
-      .on('mouseout', tip.hide);
-
-    //booked bar
-    g.selectAll(".bar").data(data).enter().append("rect").attr('class', 'bar')
-      .attr('transform', "translate(".concat(paddingLeft.toString(), ", 0)"))
-      .attr('fill', '#37defc').attr("rx", 0).attr("ry", 0).attr("x", function (d) {
-        return xScale(d.label);
-      }).attr("y", function (d) {
-        return paddingTop + yScale(d.delivered);
-      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
-        return innerHeight - yScale(d.delivered);
-      }).on('mouseover', function (d, i) {
-        if (!d.label.includes('empty')) {
-          tip.show(d, i)
-        }
-      })
-      .on('mouseout', tip.hide);;
+    //deliverd
+    g.selectAll(".bar").data(data).enter().append("path").attr('class', 'bar').attr("d", function (d, i) {
+      var x = xScale(d.label) + paddingLeft;
+      var y = yScale(d.delivered) + paddingTop;
+      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
+      var height = innerHeight - yScale(d.delivered);
+      return makeRect(x, y, width, height, 2);
+    })
+      .attr("fill", "#37defc")
+      .attr("transform", "translate(0, 0)")
+      .on('mousemove', tooltipOnMouseMove)
+      .on('mouseout', tooltipOnMouseLeave);
 
     // target marker
-    g.selectAll(".target-marker").data(data).enter().append("rect").attr('class', 'target-marker')
-      .attr('transform', "translate(".concat(paddingLeft.toString(), ", 0)"))
-      .attr("rx", 0).attr("ry", 0).attr('fill', '#e9e9eb').attr("x", function (d) {
-        return xScale(d.label);
-      }).attr("y", function (d) {
-        return paddingTop + yScale(d.target);
-      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
-        return d.target ? 2 : 0;
-      })
-      .on('mouseover', function (d, i) {
-        if (!d.label.includes('empty')) {
-          tip.show(d, i)
-        }
-      })
-      .on('mouseout', tip.hide);
+    g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker').attr("d", function (d, i) {
+      var x = xScale(d.label) + paddingLeft;
+      var y = yScale(d.target) + paddingTop;
+      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
+      var height = d.target ? 2 : 0;
+      return makeRect(x, y, width, height, 2);
+    })
+      .attr("fill", "#e9e9eb")
+      .attr("transform", "translate(0, 0)")
+      .on('mousemove', tooltipOnMouseMove)
+      .on('mouseout', tooltipOnMouseLeave);
 
     // delivered marker
-    g.selectAll(".booked-marker").data(data).enter().append("rect").attr('class', 'booked-marker')
-      .attr('transform', "translate(".concat(paddingLeft.toString(), ", 0)"))
-      .attr("rx", 0)
-      .attr("ry", 0)
-      .attr('fill', '#19d27e')
-      .attr("x", function (d) {
-        return xScale(d.label);
-      }).attr("y", function (d) {
-        return paddingTop + yScale(d.booked);
-      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
-        return d.booked ? 2 : 0;
-      })
-      .on('mouseover', function (d, i) {
-        if (!d.label.includes('empty')) {
-          tip.show(d, i)
-        }
-      })
-      .on('mouseout', tip.hide);
+    g.selectAll(".booked-marker").data(data).enter().append("path").attr('class', 'booked-marker').attr("d", function (d, i) {
+      var x = xScale(d.label) + paddingLeft;
+      var y = yScale(d.booked) + paddingTop;
+      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
+      var height = d.booked ? 2 : 0;
+      return makeRect(x, y, width, height, 2);
+    })
+      .attr("fill", "#19d27e")
+      .attr("transform", "translate(0, 0)")
+      .on('mousemove', tooltipOnMouseMove)
+      .on('mouseout', tooltipOnMouseLeave);
 
     d3.selectAll('.domain, .tick line').nodes().forEach(element => {
       element.style.display = 'none';
     });
 
-    D3Common.onEnter(currentMonth);
-    d3.selectAll('.booked-marker').on('mouseenter', function (d, index) {
-      D3Common.onEnter(index);
-    }).on('mouseleave', function (d, index) {
-      D3Common.mouseLeave(index);
-      D3Common.onEnter(currentMonth);
-    });
 
-    d3.selectAll('.bar').on('mouseenter', function (d, index) {
-      D3Common.onEnter(index);
-    }).on('mouseleave', function (d, index) {
-      D3Common.mouseLeave(index);
+    if (true) {
       D3Common.onEnter(currentMonth);
-    });
+      d3.selectAll('.booked-marker').on('mouseenter', function (d, index) {
+        D3Common.onEnter(index);
+      }).on('mouseleave', function (d, index) {
+        D3Common.mouseLeave(index);
+        D3Common.onEnter(currentMonth);
+      });
 
-    d3.selectAll('.bar-bg').on('mouseenter', function (d, index) {
-      D3Common.onEnter(index);
-    }).on('mouseleave', function (d, index) {
-      D3Common.mouseLeave(index);
-      D3Common.onEnter(currentMonth);
-    });
+      d3.selectAll('.bar').on('mouseenter', function (d, index) {
+        D3Common.onEnter(index);
+      }).on('mouseleave', function (d, index) {
+        D3Common.mouseLeave(index);
+        D3Common.onEnter(currentMonth);
+      });
 
-    d3.selectAll('.target-marker').on('mouseenter', function (d, index) {
-      D3Common.onEnter(index);
-    }).on('mouseleave', function (d, index) {
-      D3Common.mouseLeave(index);
-      D3Common.onEnter(currentMonth);
-    });
+      d3.selectAll('.bar-bg').on('mouseenter', function (d, index) {
+        D3Common.onEnter(index);
+      }).on('mouseleave', function (d, index) {
+        D3Common.mouseLeave(index);
+        D3Common.onEnter(currentMonth);
+      });
 
-    d3.selectAll('.bar-graph').on('mouseenter', function (d, index) {
-      D3Common.onEnter(index);
-    }).on('mouseleave', function (d, index) {
-      D3Common.mouseLeave(index);
-      D3Common.onEnter(currentMonth);
-    });
+      d3.selectAll('.target-marker').on('mouseenter', function (d, index) {
+        D3Common.onEnter(index);
+      }).on('mouseleave', function (d, index) {
+        D3Common.mouseLeave(index);
+        D3Common.onEnter(currentMonth);
+      });
+
+      d3.selectAll('.bar-graph').on('mouseenter', function (d, index) {
+        D3Common.onEnter(index);
+      }).on('mouseleave', function (d, index) {
+        D3Common.mouseLeave(index);
+        D3Common.onEnter(currentMonth);
+      });
+    }
   }
 
   actionPerformed(string, date) {
     this.action.emit({ action: string, date: date });
   }
+
+
 
 
   nFormatter(num, digits, si = null) {

@@ -31,7 +31,7 @@ export class TopHeaderComponent implements OnInit {
     if (this.sticky) {
       this.sticky = window.pageYOffset >= 10;
     } else {
-      this.sticky = window.pageYOffset >= 40;
+      this.sticky = window.pageYOffset >= 50;
     }
     this.dataShare.toggleSticky(this.sticky);
   }

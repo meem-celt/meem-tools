@@ -13,6 +13,7 @@ import { InputFieldConfig } from '../../_config/input-field.config';
 import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox-field';
 import { ValueRangeField } from '../value-range/value-range-field';
 import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
+import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 
 
 
@@ -87,6 +88,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.multiSelectCheckboxOption):
         control = new MultiSelectCheckBoxOptionField(field);
+        break;
+      case (InputFieldConfig.multiSelectCheckboxDropdownSmall):
+        control = new MultiSelectCheckboxDropdownSmallField(field);
         break;
       default:
         control = null;
