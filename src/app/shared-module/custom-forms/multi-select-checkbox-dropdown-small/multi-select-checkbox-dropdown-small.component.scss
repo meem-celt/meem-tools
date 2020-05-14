@@ -1,7 +1,9 @@
+@import 'voiro-color';
+
 .input-group-prepend {
   .input-group-text {
       background-color: transparent;
-      border: solid 1px #6c7499;
+      border: solid 1px $slate-gray;
       border-right: unset;
       border-bottom-left-radius: 6px;
       border-top-left-radius: 6px;
@@ -9,8 +11,9 @@
 }
 
 .form-control {
-  border: solid 1px #6c7499;
+  border: solid 1px $slate-gray;
   border-left: unset;
+  color: $slate-gray;
 }
 
 .custom-control-label {

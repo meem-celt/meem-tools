@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   IChartistAnimationOptions,
   IChartistData,
@@ -7,22 +7,20 @@ import {
 import { ChartEvent, ChartType } from 'ng-chartist';
 import { ApiService } from '../../_services/api.service';
 import { Notch } from './notch';
-// import { SharedModuleModule } from '../shared-module/shared-module.module';
-// import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @Component({
   selector: 'app-notch',
   templateUrl: './notch.component.html',
   styleUrls: ['./notch.component.scss']
 })
-export class NotchComponent implements OnInit {
+export class NotchComponent {
   resultData: Notch;
   type: ChartType = 'Line';
 
   inventoryGraph: IChartistData = { series: [] };
   impGraph: IChartistData = { series: [] };
   ran = false;
-
+  length = 7;
   rangeDates = [];
   barData = {
     'target': 0,
@@ -77,30 +75,18 @@ export class NotchComponent implements OnInit {
       }
     },
     axisX: {
-      labelInterpolationFnc: function(value, index) {
-        if (index === 0 || index === 6) {
-          return new Date(value).getDate() + '\n' + new Intl.DateTimeFormat('en', { month: 'short' }).format(value);
+      labelInterpolationFnc: function(value, index, label) {
+        const date = new Date(value.toString());
+        if (index === 0 || index === label.length - 1) {
+          return date.getDate() + '\n' + new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
         }
-        return new Date(value).getDate();
+        return date.getDate();
       }
     },
-    reverseData: true
   };
 
   constructor(private service: ApiService) {
-    this.getDateBetween();
-  }
-
-  ngOnInit() {
     this.getData();
-  }
-
-  getDateBetween() {
-    for(let i=0; i<7; i++) {
-      let today = new Date();
-      this.rangeDates.push(new Date(today.setDate(today.getDate() - i)));
-    }
-    this.hoverGraphData.labels = this.rangeDates;
   }
 
   events: ChartEvent = {
@@ -141,24 +127,14 @@ export class NotchComponent implements OnInit {
     this.service.getNotchData().subscribe((result) => {
       this.resultData = result;
       this.getWidth();
-      var impList = [];
-      for (let i = 0; i < result['daily_inventory_and_impressions'].length; i++) {
-        impList.push(result['daily_inventory_and_impressions'][i]['impressions__sum']);
-      }
-      if (impList.length === 0) {
-        impList = [0, 0, 0, 0, 0, 0, 0];
-      }
-      this.impGraph.series = [impList];
-      const impData = {'name': 'impression', 'data': impList};
+      this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
+      var impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
+      var invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
       
-      var invList = [];
-      for (let i = 0; i < result['daily_inventory_and_impressions'].length; i++) {
-        invList.push(result['daily_inventory_and_impressions'][i]['inventory__sum']);
-      }
-      if (invList.length === 0) {
-        invList = [0, 0, 0, 0, 0, 0, 0];
-      }
+      this.impGraph.series = [impList];
       this.inventoryGraph.series = [invList];
+      this.length = impList.length;
+      const impData = {'name': 'impression', 'data': impList};
       const invData = {'name': 'inventory', 'data': invList};
       this.hoverGraphData.series = [impData, invData];
     }, error => {

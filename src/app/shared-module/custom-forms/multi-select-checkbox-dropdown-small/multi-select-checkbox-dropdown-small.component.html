@@ -5,7 +5,7 @@
         <i class="icon icon-search"></i>
       </span>
     </div>
-    <input class="form-control t-10 l-color" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
+    <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
   </div>
   <div class="overflow-auto" style="height: 150px;">
     <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" *ngFor="let opt of options" >

@@ -13,6 +13,7 @@ export class D3RevenueGraphComponent implements OnChanges {
   @Input() data: any;
   @Input() nextDate: Date | number;
   @Input() prevDate: Date | number;
+  @Input() hightlight: boolean = false;
   @Output() public action = new EventEmitter<{ 'action': string, 'date': Date | number }>();
 
   constructor() { }
@@ -228,8 +229,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       element.style.display = 'none';
     });
 
-
-    if (true) {
+    if (!this.hightlight) {
       D3Common.onEnter(currentMonth);
       d3.selectAll('.booked-marker').on('mouseenter', function (d, index) {
         D3Common.onEnter(index);
