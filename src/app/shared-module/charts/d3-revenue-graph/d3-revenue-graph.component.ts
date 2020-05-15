@@ -65,9 +65,12 @@ export class D3RevenueGraphComponent implements OnChanges {
     let widthPadding = 0.6;
     if (innerWidth <= 400) {
       widthPadding = 0.5;
-    } else if (innerWidth >= 500) {
+    } else if (innerWidth >= 600) {
+      widthPadding = 0.6;
+    } else if(innerWidth >= 800) {
       widthPadding = 0.7;
     }
+
     d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
 
     var tooltip = d3.select('.chart_tooltip');

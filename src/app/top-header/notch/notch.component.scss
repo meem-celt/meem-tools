@@ -37,7 +37,8 @@
             height: 100%;
             right: 0;
             border-radius: 1px;
-            width: 2px;
+            border: 1px solid $valhalla;
+            width: 4px;
             background-color: $live-green;
 
         }
@@ -53,8 +54,33 @@
             height: 100%;
             right: 0;
             border-radius: 1px;
-            width: 2px;
+            border: 1px solid $valhalla;
+            width: 4px;
             background-color: $gainsboro;
+        }
+    }
+
+    .target-delivered {
+        position: absolute;
+        height: 100%;
+        // background-color: $valhalla;
+        &::after {
+            content: '';
+            position: absolute;
+            height: 100%;
+            right: 0;
+            border-radius: 1px;
+            border: 1px solid $valhalla;
+            width: 4px;
+            background-color: $gainsboro;
+            background-image: linear-gradient(
+                to bottom, 
+                $gainsboro,
+                $gainsboro 50%,
+                $live-green 50%,
+                $live-green 100%,
+                $gainsboro 100%
+                );
         }
     }
 

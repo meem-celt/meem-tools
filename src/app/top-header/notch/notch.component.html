@@ -6,8 +6,9 @@
     </div>
     <div class="col row flex-column justify-content-between mr-3">
       <div class="progress_chart_wrapper">
-        <div class="target" [style.width.%]="barData.target" style="z-index: 11;"></div>
-        <div class="booked" [style.width.%]="barData.booked" style="z-index: 10;"></div>
+        <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target" style="z-index: 11;"></div>
+        <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;"></div>
+        <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked" style="z-index: 10;"></div>
         <div class="delivered" [style.width.%]="barData.delivered"></div>
       </div>
       <div class="d-flex justify-content-between mt-2">
@@ -29,7 +30,7 @@
       </div>
     </div>
     <div class="point-graphs flex-column align-content-around mr-3 cursor" triggers="mouseenter:click" [tooltip]="hoverGraph" placement='bottom'
-      container="body" containerClass="header-tooltip header-notch-hover-graph">
+      container="body" containerClass="header-tooltip header-notch-hover-graph" #notchGraph="bs-tooltip" clickOutside (clickOutside)="notchGraph.hide()">
       <div class="inv_graph d-flex justify-content-between" style="pointer-events: none;">
         <span class="sbh-10 mr-3" style="align-self:flex-end;">INV</span>
         <div class="sbh-10 inv_graph">
@@ -57,17 +58,17 @@
   </div>
 </div>
 
-<ng-template #hoverGraph>
-  <div class="row col mx-0 pt-2 pb-2 d-flex justify-content-between">
-    <div class="d-flex flex-column inventory align-items-start">
-      <span class="sbh-14 w-color">{{ resultData.inventory | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
-      <span class="t-10 text-uppercase">Inventory</span>
+  <ng-template #hoverGraph>
+    <div class="row col mx-0 pt-2 pb-2 d-flex justify-content-between" (mouseover)="out($event)">
+      <div class="d-flex flex-column inventory align-items-start">
+        <span class="sbh-14 w-color">{{ resultData.inventory | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
+        <span class="t-10 text-uppercase">Inventory</span>
+      </div>
+      <div class="d-flex flex-column impression align-items-end">
+        <span class="sbh-14 w-color">{{ resultData.impressions | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
+        <span class="t-10 text-uppercase">Impression</span>
+      </div>
     </div>
-    <div class="d-flex flex-column impression align-items-end">
-      <span class="sbh-14 w-color">{{ resultData.impressions | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
-      <span class="t-10 text-uppercase">Impression</span>
-    </div>
-  </div>
 
-  <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events"></x-chartist>
-</ng-template>
+    <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events"></x-chartist>
+  </ng-template>

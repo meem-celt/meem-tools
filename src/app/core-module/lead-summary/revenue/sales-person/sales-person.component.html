@@ -5,12 +5,12 @@
         <div [ngClass]="currentMonth ? 'pl-3 pr-3 active-state p-1' : 'ml-3 mr-3 p-1'"
             (click)="currentMonth = true;offset=0;toggleORload();">This month</div>
     </div>
-    <div class="dropdown">
+    <div class="dropdown" clickOutside (clickOutside)="dropDownOpen = false">
         <img _ngcontent-bve-c1="" alt="avatar" src="/assets/images/avatar.svg">
         <span class="t-12 w-color ml-1 mr-2 text-nowrap w-50">{{ username }}</span>
         <span class="cursor" [ngClass]="dropDownOpen ? 'chevron-up' : 'chevron-down'"
             (click)="dropDownOpen = !dropDownOpen"></span>
-        <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="dropDownOpen?'display-dropdown':''">
+        <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="dropDownOpen?'display-dropdown':''"  >
             <form [formGroup]="dropDownForm" (ngSubmit)="offset=0;updateName();toggleORload();dropDownOpen = !dropDownOpen;">
                 <app-input-fields *ngFor="let field of dropdownField" [fields]="field" [form]="dropDownForm">
                 </app-input-fields>

@@ -2222,10 +2222,13 @@ main::after {
 	margin-top: 10px;
 }
 
+.tooltip.show {
+	opacity: 1;
+}
 
 .header-tooltip {
 	.tooltip-inner {
-		box-shadow: 0 2px 20px 6px rgba(0, 0, 0, 0.08);
+		box-shadow: 0 2px 20px 6px rgba(0, 0, 0, 0);
 		background-color: #1f2131;
 	}
 	.tooltip-arrow::before {
@@ -2280,6 +2283,7 @@ main::after {
 }
 
 .chart_tooltip {
+	z-index: 1;
 	pointer-events: none;
 	max-width: 115px;
 	width: 100%;

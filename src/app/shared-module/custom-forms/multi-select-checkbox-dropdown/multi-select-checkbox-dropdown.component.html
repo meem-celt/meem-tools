@@ -6,17 +6,21 @@
       </button>
     </div>
     <input type="hidden" [formControlName]="fields.key" />
-    <input class="form-control" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
+    <input class="form-control pl-0" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
       (input)="search($event.target.value)" />
   </div>
-  <div class="overflow-auto dropdown-options text-12 d-color scrollable-menu m-2">
-    <div class="form-check" *ngFor="let option of options; let i = index;">
-      <input class="form-check-input" type="checkbox" id="item{{option.id}}"
+  <div class="overflow-auto text-12 d-color scrollable-menu p-2">
+    <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
+      <input class="custom-control-input" type="checkbox" id="item{{option.id}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
-      <label class="form-check-label" for="item{{option.id}}">
+      <label class="align-items-center d-flex custom-control-label t-12 d-color" for="item{{option.id}}">
         {{option.name}}
       </label>
     </div>
+    <!-- <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" *ngFor="let opt of options" >
+      <input type="checkbox" class="custom-control-input" [id]="opt.id" (change)="setValue(opt)" [checked]="isChecked(opt.id)">
+      <label class="custom-control-label t-12 d-color" [for]="opt.id">{{opt.name}}</label>
+    </div> -->
  </div>
 </div>
 

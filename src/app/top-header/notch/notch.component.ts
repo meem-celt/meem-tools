@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
 import {
   IChartistAnimationOptions,
   IChartistData,
@@ -13,7 +13,8 @@ import { Notch } from './notch';
   templateUrl: './notch.component.html',
   styleUrls: ['./notch.component.scss']
 })
-export class NotchComponent {
+export class NotchComponent implements OnInit{
+
   resultData: Notch;
   type: ChartType = 'Line';
 
@@ -78,7 +79,7 @@ export class NotchComponent {
       labelInterpolationFnc: function(value, index, label) {
         const date = new Date(value.toString());
         if (index === 0 || index === label.length - 1) {
-          return date.getDate() + '\n' + new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
+          return date.getDate() + '\n' + new Intl.DateTimeFormat('en', { month: 'short' }).format(date).toUpperCase();
         }
         return date.getDate();
       }
@@ -87,6 +88,14 @@ export class NotchComponent {
 
   constructor(private service: ApiService) {
     this.getData();
+  }
+
+  ngOnInit() {
+  }
+
+
+  out($event) {
+    console.log($event);
   }
 
   events: ChartEvent = {
@@ -117,9 +126,9 @@ export class NotchComponent {
       }
     }
     if (max > 0) {
-      this.barData.target = (data.target / max) * 100;
-      this.barData.delivered = (data.delivered / max) * 100;
-      this.barData.booked = (data.booked / max) * 100;
+      this.barData.target = Math.round((data.target / max) * 100);
+      this.barData.delivered = Math.round((data.delivered / max) * 100);
+      this.barData.booked = Math.round((data.booked / max) * 100);
     }
   }
 
