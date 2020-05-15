@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, ɵCodegenComponentFactoryResolver } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -33,7 +33,8 @@ export class TabsComponent implements OnChanges {
 
   loadTab(activeTab) {
     this.active = activeTab.name;
-    this.activeControlType = activeTab.controlType;
+   // this.activeControlType = activeTab.controlType;
+    this.activeControlType = 'goalTargetingComponent';
     this.activeConfig = activeTab.dataConfig;
   }
   

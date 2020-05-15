@@ -2,6 +2,10 @@ import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, Even
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
+import { __core_private_testing_placeholder__ } from '@angular/core/testing';
+import { esLocale } from 'ngx-bootstrap/chronos/i18n/es';
+import { combineAll } from 'rxjs/operators';
+import { CONNREFUSED } from 'dns';
 @Component({
   selector: 'app-goal-targeting',
   templateUrl: './goal-targeting.component.html',
@@ -33,6 +37,135 @@ export class GoalTargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (this.goalDetails && !this.formLoaded) {
+      this.goalDetails = {
+        "inventoryTargeting": {
+            "allowedAdUnits": [
+                {
+                    "id": 2,
+                    "name": "IN_NickIndia_web_static_banner"
+                }
+            ],
+            "deniedAdUnits": [
+                {
+                    "id": 4,
+                    "name": "IN_Sonicgang_web_static_banner"
+                }
+            ],
+            "allowedPlacements": [
+                {
+                    "id": 1,
+                    "name": "Video"
+                }
+            ]
+        },
+        "geoTargeting": {
+            "allowedLocations": [
+                {
+                    "id": 1,
+                    "name": "Bangalore"
+                },
+                {
+                  "id": 4,
+                  "name": "Ahmedabad"
+              }
+            ],
+            "deniedLocations": [
+                {
+                    "id": 2,
+                    "name": "Tamil Nadu"
+                },
+                {
+                  "id": 3,
+                  "name": "Delhi"
+              }
+            ]
+        },
+        "frequencyCapping": [
+            {
+                "impressions": 5,
+                "time": 1,
+                "timeUnit": "Lifetime"
+            }
+        ],
+        "dayPartTargeting": {
+            "timeZone": "PUBLISHER",
+            "dayParts": [
+                {
+                    "days": "SUNDAY,TUESDAY",
+                    "startTime": "00:00",
+                    "endTime": "00:15"
+                }
+            ]
+        },
+        "keyValueTargeting": [
+            [
+                {
+                    "key": {
+                        "id": 1,
+                        "name": "AGE"
+                    },
+                    "values": [
+                        {
+                            "id": 1,
+                            "name": "13-16"
+                        }
+                    ],
+                    "operator": "IS"
+                }
+            ]
+        ],
+        "videoPositionTargeting": {
+            "targetedPositions": [
+                {
+                    "positionType": 1,
+                    "positionName": "PRE ROLL",
+                    "midrollIndex": 0
+                }
+            ]
+        },
+        "deviceCategoryTargeting": {
+            "includedDeviceCategories": [
+                {
+                    "id": 30002,
+                    "name": "Tablet"
+                }
+            ],
+            "excludedDeviceCategories": [
+              {
+                  "id": 30001,
+                  "name": "Smartphone"
+              }
+          ]
+        },
+        "deviceCapabilityTargeting": {
+            "includedDeviceCapabilities": [
+                {
+                    "id": 5000,
+                    "name": "Phone calls"
+                }
+            ],
+            "excludedDeviceCapabilities": [
+              {
+                  "id": 5001,
+                  "name": "MRAID v1"
+              }
+          ],
+        },
+        "mobileDeviceTargeting": {
+            "includedMobileDevices": [
+                {
+                    "id": 1,
+                    "name": "IPHONE"
+                }
+            ],
+            "excludedMobileDevices": [
+                {
+                    "id": 2,
+                    "name": "IPHONE SE2"
+                }
+            ]
+        }
+    }
       this.getActivePreset();
       this.formLoaded = true;
     }
@@ -40,7 +173,7 @@ export class GoalTargetingComponent {
 
 
   getActivePreset() {
-    this.service.getLineItemActivePresetType().subscribe(result => {
+    this.service.getGoalItemActivePresetType().subscribe(result => {
       this.activePresetType = result;
       this.getFormValues();
       const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
@@ -124,16 +257,26 @@ export class GoalTargetingComponent {
 
   getFormValues() {
     if (this.goalDetails) {
-      if ("lineItemFrequencyCaps" in this.goalDetails) {
-        this.formValues["frequencytable"] = this.goalDetails.lineItemFrequencyCaps;
+      if ("frequencyCapping" in this.goalDetails) {
+        this.formValues["frequencyCapping"] = this.goalDetails.frequencyCapping;
       }
-      if ("includedTargetingPresets" in this.goalDetails) {
-        var included = this.goalDetails.includedTargetingPresets;
-        this.addIncludedPresetToFormValues(included);
+      if ("inventoryTargeting" in this.goalDetails) {
+        this.formValues["inventoryTargeting"] = this.goalDetails.inventoryTargeting;
       }
-      if ("excludedTargetingPresets" in this.goalDetails) {
-        var excluded = this.goalDetails.excludedTargetingPresets;
-        this.addExcludedPresetToFormValues(excluded);
+      if('geoTargeting' in this.goalDetails) {
+        this.formValues["geoTargeting"] = this.goalDetails.geoTargeting;
+      }
+      if('deviceCategoryTargeting' in this.goalDetails) {
+        this.formValues["deviceCategoryTargeting"] = this.goalDetails.deviceCategoryTargeting;
+      }
+      if('deviceCapabilityTargeting' in this.goalDetails) {
+        this.formValues["deviceCapabilityTargeting"] = this.goalDetails.deviceCapabilityTargeting;
+      }
+      if('mobileDeviceTargeting' in this.goalDetails) {
+        this.formValues["mobileDeviceTargeting"] = this.goalDetails.mobileDeviceTargeting;
+      }
+      if('keyValueTargeting' in this.goalDetails) {
+        this.formValues["keyValueTargeting"] = this.goalDetails.keyValueTargeting;
       }
     }
   }
@@ -142,7 +285,7 @@ export class GoalTargetingComponent {
   processFrequencyData(fields) {
     let processedFields = [];
     let values = this.formValues[this.formArrayName];
-    if (this.formArrayName == "frequencytable" && values) {
+    if (this.formArrayName == "frequencyCapping"  && values) {
       for (let i = 0; i < Object.keys(values).length; i++) {
         const val = values[i];
         const tempArr = [];
@@ -156,8 +299,22 @@ export class GoalTargetingComponent {
         }
         processedFields.push(tempArr);
       }
+    } else if (this.formArrayName == "keyValueTargeting"  && values) {
+      for (let i = 0; i < Object.keys(values).length; i++) {
+        const val = values[i];
+        const tempArr = [];
+        for (let j = 0; j < fields.length; j++) {
+          const field = fields[j];
+           if (field.key in val[0]) {
+            let a = Object.assign({}, field);
+            a.value = val[field.key];
+            tempArr.push(a);
+           }
+        }
+        processedFields.push(tempArr);
     }
-    return processedFields;
+  }
+  return processedFields;
 
   }
 
@@ -165,13 +322,9 @@ export class GoalTargetingComponent {
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;
-        if (key.toString().toLowerCase().includes('exclude')) {
-          field.value = this.formValues[preset_code]['excluded'];
-        } else if (key.toString().toLowerCase().includes('include')) {
-          field.value = this.formValues[preset_code]['included'];
-        }
+        field.value = this.formValues[preset_code][key];
       }
-    });
+   });
     return fields;
   }
 
@@ -188,7 +341,9 @@ export class GoalTargetingComponent {
 
   loadToFormControllerArray(processedFields) {
     this.form.addControl(this.formArrayName, this.fb.array([]));
+    console.log(this.form.controls[this.formArrayName])
     processedFields.forEach(element => {
+     
       (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
     });
     // if (processedFields.length === 0) {
@@ -241,31 +396,21 @@ export class GoalTargetingComponent {
   }
 
   getCount(formName) {
-    if (formName === 'geo') {
-      let included = 0, excluded = 0;
-      if (this.form.controls.hasOwnProperty('geoincluded')) {
-        included = this.form.controls['geoincluded'] ? this.form.controls['geoincluded'].value.length : 0;
-      }
-      if (this.form.controls.hasOwnProperty('geoexcluded')) {
-        excluded = this.form.controls['geoexcluded'] ? this.form.controls['geoexcluded'].value.length : 0;
-      }
-      return "(".concat(included.toString(), ") (", excluded.toString(), ")");
-    } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
-      return "(" + this.form.controls['age'].value.length + ")  (" + this.form.controls['gender'].value.length + ")";
-    } if (formName === 'frequencytable') {
-      return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
-    } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
-      let content_title_include = 0;
-      let content_title_exclude = 0;
-      if (this.form.controls['content_title_include'].value !== '') {
-        content_title_include = this.form.controls['content_title_include'] ? this.form.controls['content_title_include'].value.length : 0;
-      }
-      if (this.form.controls['content_title_exclude'].value !== '') {
-        content_title_exclude = this.form.controls['content_title_exclude'] ? this.form.controls['content_title_exclude'].value.length : 0;
-      }
-      return "(" + content_title_include.toString() + ")  (" + content_title_exclude.toString() + ")";
+    if(formName === 'goal Frequency table - Frequency Cap Form') {
+      return "(".concat(this.form.controls['frequencyCapping'] ? this.form.controls['frequencyCapping'].value.length : 0, ")");
     } else {
-      return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
+      if(Object.keys(this.formValues).includes(formName)) {
+        let finalCountStr;
+        for(let key in this.formValues[formName]){
+          let value = this.formValues[formName][key]? this.formValues[formName][key].length : 0;
+          if(!finalCountStr){
+            finalCountStr = "("+value.toString()+")";
+          } else{
+            finalCountStr=finalCountStr.concat("("+value.toString()+")");
+          }
+        }
+        return finalCountStr;
+      }
     }
   }
 
@@ -280,7 +425,9 @@ export class GoalTargetingComponent {
     if (data.hasOwnProperty('gender') && data['gender'] !== '') {
       data['gender'].forEach(ele => {
         t.push(ele['id']);
-      });
+      });  // this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(params)).subscribe((result) => {
+        //   this.options = result.results;
+        // });
     }
     if(data.hasOwnProperty('age') && data['age'] !== '') {
       data['age'].forEach(ele => {
@@ -296,7 +443,9 @@ export class GoalTargetingComponent {
 
     if(data.hasOwnProperty('content_title_include') && data['content_title_include'] !== '') {
       data['content_title_include'].forEach(ele => {
-        t.push(ele['id']);
+        t.push(ele['id']);  // this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(params)).subscribe((result) => {
+          //   this.options = result.results;
+          // });
       });
     }
 
@@ -335,4 +484,21 @@ export class GoalTargetingComponent {
     });
   }
 
+  getExcludingParamsValue(formMeta) {
+    this.formFields.forEach(form => {
+      if(form.key !== formMeta.filterName){
+        if(form.metaData){
+          if(form.metaData.filterName === form.key){
+            if(formMeta.includeControlValues){
+              let excludeValues = formMeta.includeControlValues.filter(function(obj) { return form.metaData.excludeControlValues.indexOf(obj) == -1; });
+              form.metaData.excludeControlValues.push(...excludeValues);
+            } else if(formMeta.excludeControlValues) {
+                 const index = form.metaData.excludeControlValues.indexOf(formMeta.excludeControlValues[0]);
+                 if (index > -1) {form.metaData.excludeControlValues.splice(index, 1);}
+            }
+          } 
+        }
+      }
+    });
+  }
 }

@@ -138,6 +138,10 @@ export class ApiService {
 
     }
 
+    getGoalItemActivePresetType(): Observable<any>{
+      return this.http.get<any>(this.config.goal + "activeTargetingPreset/", {headers: this.headers});
+    }
+
     getFormGroupConfiguration(name): Observable<any>{
       return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name, {headers: this.headers});
     }

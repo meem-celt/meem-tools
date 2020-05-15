@@ -26,6 +26,7 @@ export class AppConfig {
     public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
     public readonly dataTableFiltersData = this.gethost() + 'cosmetix/dataTableFilter/';
     public readonly lineItem = this.gethost() + 'core/lineItem/';
+    public readonly goal = this.gethost() + 'core/goal/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly formGroupConfiguration =  this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';

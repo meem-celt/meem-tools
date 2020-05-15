@@ -28,7 +28,7 @@
                         </div>
                     </div>
                     <div class="" *ngIf="!isFormArray">
-                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"></app-input-fields>
+                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form" (valueChanges)="getExcludingParamsValue($event)" ></app-input-fields>
                     </div>
                 </div>
             </div>

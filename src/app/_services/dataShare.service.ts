@@ -11,6 +11,7 @@ export class DataShareService {
     private lineItemPane = new BehaviorSubject<{}>({'isOpened': false, 'id': null});
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
+    public dropDownData =  new BehaviorSubject<{}>({});
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -87,5 +88,13 @@ export class DataShareService {
 
     getToggleReloadDatatable() {
         return this.reloadDatatable.asObservable();
+    }
+
+    setDropdownData(data) {
+        this.dropDownData.next(data);
+    }
+
+    getDropDownData() {
+        return this.dropDownData.asObservable();
     }
 }
