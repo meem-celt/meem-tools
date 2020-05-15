@@ -1,5 +1,4 @@
-$grey: #8990ad;
-$blue: #228cff;
+@import 'voiro-color';
 
 .nav-link {
     font-size: 14px;
@@ -8,18 +7,19 @@ $blue: #228cff;
     font-style: normal;
     line-height: normal;
     letter-spacing: normal;
-    color: $grey;
+    color: $slate-gray;
     text-transform: capitalize;
     cursor: pointer;
 }
 
 .active {
     border: none;
+    font-weight: 500;
     background: transparent;
     text-transform: capitalize;
     // margin-right: 10px;
     position: relative;
-    color: $blue !important;
+    color: $primary-blue !important;
     // border-bottom: 5px solid $blue;
 }
 
@@ -28,7 +28,7 @@ $blue: #228cff;
     width: 80%;
     height: 4px;
     border-radius: 4px 4px 0 0;
-    background-color: $blue;
+    background-color: $primary-blue;
     content: "";
     position: absolute;
     bottom: -1px;
@@ -38,5 +38,5 @@ $blue: #228cff;
 }
 
 .nav-link:hover {
-    color: $grey;
+    color: $slate-gray;
 }

@@ -60,6 +60,7 @@ body {
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
+	min-width: 1200px;
 	// min-height: 100vh;
 	&::after {
 		position: absolute;
