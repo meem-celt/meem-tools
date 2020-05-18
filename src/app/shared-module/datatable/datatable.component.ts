@@ -360,19 +360,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.dialogData.url = this.getEndActionUrl();
     switch (event) {
       case (DatatableConfig.ARCHIVE):
-          this.dialogData.title = 'Archived';
-          this.dialogData.message = 'Want to archive';
-          this.dialogData.type = DatatableConfig.ARCHIVE;
-          this.confirmDialog.openDialog();
-          break;
+        this.dialogData.title = 'Archived';
+        this.dialogData.icon = '';
+        this.dialogData.message = 'Want to archive';
+        this.dialogData.type = DatatableConfig.ARCHIVE;
+        this.confirmDialog.openDialog();
+        break;
     }
   }
-
+  
   endAction(event) {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
     switch (event.type) {
-        case (DatatableConfig.COMMENT):
+      case (DatatableConfig.COMMENT):
           this.dataShare.toggleCommentPane({'isOpened': true, 'id': this.dataTableId});
           break;
         // case (DatatableConfig.DUPLICATE):
@@ -380,12 +381,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         //   break;
         case (DatatableConfig.ARCHIVE):
           this.dialogData.title = 'Archived';
-          this.dialogData.message = 'Want to archive';
+          this.dialogData.icon = '';
+          this.dialogData.message = 'Are you sure you want to Archive this lead?';
           this.dialogData.type = DatatableConfig.ARCHIVE;
           this.confirmDialog.openDialog();
           break;  
         case (DatatableConfig.DELETE):
           this.dialogData.title = 'Delete';
+          this.dialogData.icon = 'icon-delete';
           this.dialogData.message = 'Are you sure you want to delete ?';
           this.dialogData.type = DatatableConfig.DELETE;
           this.confirmDialog.openDialog();

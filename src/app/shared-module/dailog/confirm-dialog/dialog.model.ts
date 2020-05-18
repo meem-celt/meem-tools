@@ -4,4 +4,5 @@ export class ConfirmDialog {
     message: string;
     url: string;
     type: string;
+    icon: string;
 }
