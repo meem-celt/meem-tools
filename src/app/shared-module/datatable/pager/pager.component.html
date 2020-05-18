@@ -1,11 +1,11 @@
 <nav aria-label="Page navigation example">
     <ul class="pagination justify-content-end">
         <li class="page-item" *ngIf="canPrevious()">
-            <a  (click)="prevPage()" class="page-link" tabindex="-1"><i class="icon icon-chevron-left"></i>PREV</a>
+            <a  (click)="prevPage()" style="font-weight: 500;" class="page-link" tabindex="-1"><i class="icon icon-chevron-left"></i>PREV</a>
         </li>
-        <li class="page-item"  *ngFor="let pg of pages" [class.active]="pg.number === page"><a class="page-link" (click)="selectPage(pg.number)">{{ pg.text }}</a></li>
+        <li class="page-item"  *ngFor="let pg of pages" [class.active]="pg.number === page"><a class="page-link" (click)="selectPage(pg.number)">{{ convertMinDigits(pg.text) }}</a></li>
         <li class="page-item" *ngIf="canNext()">
-            <a class="page-link"  (click)="nextPage()">NEXT<i class="icon icon-chevron-right"></i></a>
+            <a class="page-link" style="font-weight: 500;"  (click)="nextPage()">NEXT<i class="icon icon-chevron-right"></i></a>
         </li>
     </ul>
 </nav>

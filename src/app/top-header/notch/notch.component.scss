@@ -16,7 +16,6 @@
     min-width: 250px;
     height: 12px;
     display: block;
-    // background: 0 0;
     position: relative;
     background-color: $valhalla;
     cursor: pointer;
@@ -37,7 +36,7 @@
             height: 100%;
             right: 0;
             border-radius: 1px;
-            border: 1px solid $valhalla;
+            border: 1px solid $navbar_bg;
             width: 4px;
             background-color: $live-green;
 
@@ -47,14 +46,13 @@
     .target {
         position: absolute;
         height: 100%;
-        // background-color: $valhalla;
         &::after {
             content: '';
             position: absolute;
             height: 100%;
             right: 0;
             border-radius: 1px;
-            border: 1px solid $valhalla;
+            border: 1px solid $navbar_bg;
             width: 4px;
             background-color: $gainsboro;
         }
@@ -63,14 +61,13 @@
     .target-delivered {
         position: absolute;
         height: 100%;
-        // background-color: $valhalla;
         &::after {
             content: '';
             position: absolute;
             height: 100%;
             right: 0;
             border-radius: 1px;
-            border: 1px solid $valhalla;
+            border: 1px solid $navbar_bg;
             width: 4px;
             background-color: $gainsboro;
             background-image: linear-gradient(
