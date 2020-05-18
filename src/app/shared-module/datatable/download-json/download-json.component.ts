@@ -11,6 +11,7 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 export class DownloadJSONComponent implements OnChanges {
   @Input() tableId: number;
   @Input() downloadUrl: String;
+  @Input() title: String;
   modalRef: BsModalRef;
   message: string;
   allowDownload = false;
