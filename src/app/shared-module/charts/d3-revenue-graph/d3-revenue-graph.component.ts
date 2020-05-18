@@ -63,13 +63,20 @@ export class D3RevenueGraphComponent implements OnChanges {
     }
     const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length : 2;
     let widthPadding = 0.6;
+    let translateXAxis = 1.7;
+    let extraPadding = 20;
     if (innerWidth <= 400) {
       widthPadding = 0.5;
+      translateXAxis = 1.4;
+      extraPadding = 1;
     } else if (innerWidth >= 600) {
       widthPadding = 0.6;
+      translateXAxis = 1.7;
     } else if(innerWidth >= 800) {
       widthPadding = 0.7;
+      translateXAxis = 1.7;
     }
+    console.log(innerWidth, widthPadding, translateXAxis);
 
     d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
 
@@ -124,7 +131,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // g.append('g').attr('transform', "translate(".concat(topAxis, ")")).attr('class', 'x-axis x-axis--top').call(d3.axisTop(xScale).tickSize(0)); 
 
     // create left y-axis
-    const leftAxis = "".concat((paddingLeft+20).toString(), ",", paddingTop.toString());
+    const leftAxis = "".concat((paddingLeft+extraPadding).toString(), ",", paddingTop.toString());
     g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(5));//.append("text").text("value");
 
     // // create right y-axis
@@ -156,22 +163,22 @@ export class D3RevenueGraphComponent implements OnChanges {
       if (index !== 0) {
         var str = el.getAttribute('transform');
         let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
-        translateX += (innerWidth / data.length) / 1.7;
+        translateX += (innerWidth / data.length) / translateXAxis;
         const trans = (translateX + 30).toString() + "," + paddingBottom.toString();
         g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
       }
     });
 
-    const transtop = (paddingLeft + 20).toString() + "," + (paddingTop).toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - 40).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
+    const transtop = (paddingLeft + extraPadding).toString() + "," + (paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - (extraPadding*2)).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
 
-    const transBottom = (paddingLeft + 20).toString() + "," + (innerHeight + paddingTop).toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - 40).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
+    const transBottom = (paddingLeft + extraPadding).toString() + "," + (innerHeight + paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - (extraPadding*2)).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
 
-    const transleft = (paddingLeft + 20).toString() + "," + paddingBottom.toString();
+    const transleft = (paddingLeft + extraPadding).toString() + "," + paddingBottom.toString();
     g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
 
-    const transRight = (innerWidth + paddingLeft - 20).toString() + "," + paddingBottom.toString();
+    const transRight = (innerWidth + paddingLeft - extraPadding).toString() + "," + paddingBottom.toString();
     g.append('rect').attr('class', 'scale-lines-right').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transRight, ")"));
 
 
