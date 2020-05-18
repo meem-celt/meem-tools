@@ -4,7 +4,7 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
+            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'"></app-download-json> 
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
             <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable" 
