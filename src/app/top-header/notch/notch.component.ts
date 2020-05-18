@@ -14,7 +14,7 @@ import { Notch } from './notch';
   styleUrls: ['./notch.component.scss']
 })
 export class NotchComponent implements OnInit{
-
+  isTooltip:Boolean = false;
   resultData: Notch;
   type: ChartType = 'Line';
 
@@ -94,9 +94,6 @@ export class NotchComponent implements OnInit{
   }
 
 
-  out($event) {
-    console.log($event);
-  }
 
   events: ChartEvent = {
     draw: (data) => {
@@ -139,7 +136,7 @@ export class NotchComponent implements OnInit{
       this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
       var impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
       var invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
-      
+
       this.impGraph.series = [impList];
       this.inventoryGraph.series = [invList];
       this.length = impList.length;
@@ -153,6 +150,14 @@ export class NotchComponent implements OnInit{
         this.getData();
       }
     });
+  }
+
+  showTooltip() {
+    this.isTooltip = true;;
+  }
+
+  hideTooltip() {
+    this.isTooltip = false;
   }
 }
 
