@@ -29,8 +29,8 @@
           </div>
         </div>
       </div>
-      <div class="point-graphs flex-column align-content-around mr-3 cursor" (mouseenter)="showTooltip()"
-        (mouseleave)="hideTooltip()">
+      <div class="point-graphs flex-column align-content-around mr-3 cursor" (mouseenter)="isTooltip = true"
+        (mouseleave)="isTooltip = false">
         <div class="inv_graph d-flex justify-content-between" style="pointer-events: none;">
           <span class="sbh-10 mr-3" style="align-self:flex-end;">INV</span>
           <div class="sbh-10 inv_graph">
@@ -43,8 +43,8 @@
             <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
           </div>
         </div>
-        <div *ngIf="isTooltip" class="graph-tooltip"></div>
-        <div *ngIf="isTooltip" class="header-tooltip header-notch-hover-graph pl-3 pt-1 mt-2 rounded">
+        <div *ngIf="isTooltip" class="graph-tooltip position-fixed"></div>
+        <div *ngIf="isTooltip" class="header-tooltip header-notch-hover-graph pl-3 pt-1 mt-2 rounded position-fixed">
           <div class="row col mx-0 pt-2 pb-2 d-flex justify-content-between">
             <div class="d-flex flex-column inventory align-items-start">
               <span

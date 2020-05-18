@@ -151,13 +151,5 @@ export class NotchComponent implements OnInit{
       }
     });
   }
-
-  showTooltip() {
-    this.isTooltip = true;;
-  }
-
-  hideTooltip() {
-    this.isTooltip = false;
-  }
 }
 
