@@ -1,4 +1,4 @@
-<div formArrayNme = "formArrayName"></div>
+<!-- <div formArrayNme = "formArrayName"></div>
 <form [formGroup]="form">
     <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
         <div [formGroupName]="i">
@@ -15,7 +15,21 @@
 
 </form>
 
-<button type="button" (click)="addSection()" class="btn btn-link"> + add section</button>
+<button type="button" (click)="addSection()" class="btn btn-link"> + add section</button> -->
+<button type="button" (click)="addSection()" class="btn btn-link"> + add section</button> 
+<!-- <form [formGroup]="form">
+    <div formArrayName="skills" *ngIf = "form.get('skills')['controls']">
+        <div *ngFor="let a of form.get('skills')['controls']; let i = index">
+            <div [formGroupName]="i">
+                <div class="row d-flex">
+                    <div *ngFor="let field of formFields">
+                        {{field.key}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form> -->
 
 <!-- 
 <div *ngFor="let x of formArr | keyvalue; let i =index;">
