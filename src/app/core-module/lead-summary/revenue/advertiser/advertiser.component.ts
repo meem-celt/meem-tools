@@ -5,7 +5,7 @@ import { RevenueGraphData } from '../revenue.component';
 import { subMonths, addMonths, format, startOfMonth, endOfMonth, eachMonthOfInterval, isSameMonth, isSameYear } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { MultiSelectCheckBoxOptionField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-options/multi-select-checkbox-option';
+import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 
 @Component({
   selector: 'app-advertiser',
@@ -32,7 +32,7 @@ export class AdvertiserComponent implements OnChanges {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService) {
     this.dropdownField= [
-      new MultiSelectCheckBoxOptionField({
+      new MultiSelectCheckboxDropdownSmallField({
         key: 'username',
         label: 'USERNAME',
         url: 'core/advertiser/?fields=id,name&',

@@ -4,8 +4,8 @@ import { RevenueGraphData } from '../revenue.component';
 import { subMonths, format, startOfMonth, endOfMonth, addMonths, isValid, eachMonthOfInterval, isSameMonth, isSameYear } from 'date-fns';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { MultiSelectCheckBoxOptionField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-options/multi-select-checkbox-option';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 
 @Component({
   selector: 'app-sales-person',
@@ -31,11 +31,11 @@ export class SalesPersonComponent implements OnChanges {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService) {
     this.dropdownField= [
-      new MultiSelectCheckBoxOptionField({
+      new MultiSelectCheckboxDropdownSmallField({
         key: 'username',
         label: 'USERNAME',
         url: 'core/salesPerson/?fields=id,name&',
-        placeHolder: 'Select SalesPerson',
+        placeHolder: 'Select Sales person',
         options: {'id': 0, 'name': 'All'}
       })
     ];

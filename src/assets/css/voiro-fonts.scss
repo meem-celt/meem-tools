@@ -25,6 +25,10 @@
     color: $cove-gray !important;
 }
 
+.slate-gray-color, .sg-color {
+    color: $slate-gray !important;
+}
+
 
 // background-color
 .background-dark-gary, .bd-color {
@@ -45,6 +49,10 @@
 
 .background-pale-white-color, .bpw-color {
     background-color: $pale-white-color;
+}
+
+.background-slate-gray-color, .bsg-color {
+    background-color: $slate-gray !important;
 }
 
 
@@ -194,5 +202,9 @@
 
 .text-spacing-6, .ts6 {
     letter-spacing: 0.6px;
+}
+
+.font-italic, .f-italic {
+    font-style: italic;
 }
 

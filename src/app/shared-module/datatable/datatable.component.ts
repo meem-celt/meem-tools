@@ -1,4 +1,4 @@
-import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
@@ -94,7 +94,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   ngAfterViewInit() {
     this.toggleMinHeight();
     this.urlId = this.route.snapshot.paramMap.get("id");
-
   }
   
   ngOnChanges(changes: SimpleChanges) {
@@ -106,6 +105,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
+  }
+
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.table.recalculate();
+    this.table.recalculateColumns();
   }
 
   resetTable() {

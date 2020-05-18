@@ -60,6 +60,7 @@ body {
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
+	min-width: 1200px;
 	// min-height: 100vh;
 	&::after {
 		position: absolute;
@@ -1604,7 +1605,7 @@ a#all_table_next {
 	}
 
 	input[type="radio"]:checked+label {
-		color: #ffffff;
+		color: $pale-white-color;
 	}
 }
 
@@ -2222,43 +2223,13 @@ main::after {
 	margin-top: 10px;
 }
 
-.d3-tip {
-	padding: 0.5em;
-	background-color: #171a26;
-	opacity: 0.2;
-	border-radius: 4px;
-	min-width: 90px;
-
-	.target {
-		&::before {
-			content: ' \002D';
-			font-size: 15px;
-			font-weight: bolder;
-			color: $white-lilac;
-		}
-	}
-	.booked {
-		&::before {
-			content: ' \002D';
-			font-size: 15px;
-			font-weight: bolder;
-			color: $live-green;
-		}
-	}
-	.delivered {
-		&::before {
-			content: ' \002D';
-			font-size: 15px;
-			font-weight: bolder;
-			color: $info_color;
-		}
-	}
-  }
-
+.tooltip.show {
+	opacity: 1;
+}
 
 .header-tooltip {
 	.tooltip-inner {
-		box-shadow: 0 2px 20px 6px rgba(0, 0, 0, 0.08);
+		box-shadow: 0 2px 20px 6px rgba(0, 0, 0, 0);
 		background-color: #1f2131;
 	}
 	.tooltip-arrow::before {
@@ -2310,4 +2281,45 @@ main::after {
 
 .rounded {
 	border-radius: 6px !important;
+}
+
+.chart_tooltip {
+	z-index: 1;
+	pointer-events: none;
+	max-width: 115px;
+	width: 100%;
+	background: #171a26;
+	border-radius: 4px;
+	position: absolute;
+	top: 3.8vh;
+	left: calc(50% + 25px);
+	opacity: 0;
+	transition: opacity .2s ease-out;
+	padding: 8px 16px 0 8px;
+	font-size: 11px;
+	font-weight: 400!important;
+	.target {
+		&::before {
+			content: ' \002D';
+			font-size: 15px;
+			font-weight: bolder;
+			color: $white-lilac;
+		}
+	}
+	.booked {
+		&::before {
+			content: ' \002D';
+			font-size: 15px;
+			font-weight: bolder;
+			color: $live-green;
+		}
+	}
+	.delivered {
+		&::before {
+			content: ' \002D';
+			font-size: 15px;
+			font-weight: bolder;
+			color: $info_color;
+		}
+	}
 }
