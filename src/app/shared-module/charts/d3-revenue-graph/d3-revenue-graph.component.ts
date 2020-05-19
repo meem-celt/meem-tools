@@ -35,10 +35,10 @@ export class D3RevenueGraphComponent implements OnChanges {
     const height = parseInt(d3.select("#revenue_chart").style("height"));
     const width = parseInt(d3.select("#revenue_chart").style("width"));
     // padding inside graph
-    let paddingTop = 0, paddingRight = 0, paddingBottom = 40, paddingLeft = 40;
+    let paddingTop = 10, paddingRight = 0, paddingBottom = 10, paddingLeft = 40;
     // calc inner width and height
-    let innerHeight = height;
-    let innerWidth = width;
+    let innerHeight = height - (paddingBottom + paddingTop);
+    let innerWidth = width - (paddingRight + paddingLeft);
 
 
     const maxTarget = d3.max(data, function (d) {
@@ -109,8 +109,8 @@ export class D3RevenueGraphComponent implements OnChanges {
       return retval;
     }
 
-    innerWidth -= paddingLeft;
-    innerHeight -= paddingBottom;
+    // innerWidth -= paddingLeft;
+    // innerHeight -= paddingBottom;
 
     const viewBox = "0 0 ".concat(width.toString(), " ").concat(height.toString(), " "); // view box rec size
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
@@ -126,31 +126,26 @@ export class D3RevenueGraphComponent implements OnChanges {
 
     var g = svg.append("g");
 
-    const transtop = paddingLeft.toString() + "," + (paddingTop).toString();
+    const transtop = paddingLeft.toString() + ", "  + (paddingTop).toString();;
     g.append('rect').attr('class', 'scale-lines-top').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
 
-    const transBottom = paddingLeft.toString() + "," + (innerHeight).toString();
+    const transBottom = paddingLeft.toString() + "," + (innerHeight + paddingTop).toString();
     g.append('rect').attr('class', 'scale-lines-bottom').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
 
-    const transleft = (paddingLeft) .toString() + ",0";
+    const transleft = (paddingLeft) .toString() + ","  + (paddingTop).toString();
     g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
 
-    const transRight = (innerWidth + (paddingLeft) - 1).toString() + ",0";
+    const transRight = (innerWidth + (paddingLeft) - 1).toString() + ","  + (paddingTop).toString();
     g.append('rect').attr('class', 'scale-lines-right').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transRight, ")"));
 
 
     
     
     // a-axis
-    const bottomAxis = "".concat(paddingLeft.toString(), ",").concat((innerHeight).toString());
+    const bottomAxis = "".concat(paddingLeft.toString(), ",").concat((innerHeight + paddingTop).toString());
     g.append('g')
         .attr('transform', "translate(".concat(bottomAxis).concat(")"))
-        .attr('class', 'x-axis t-10 cg-color').call(d3.axisBottom(xScale).tickSize(0))
-        .selectAll("text")  
-        .style("text-anchor", "end")
-        .attr("dx", "-.8em")
-        .attr("dy", ".15em")
-        .attr("transform", "rotate(-65)");
+        .attr('class', 'x-axis t-10 cg-color').call(d3.axisBottom(xScale).tickSize(0));
 
     d3.select('.x-axis').selectAll('.tick').nodes().forEach(function (el, index) {
       var innerHTML = el.querySelector('text').innerHTML;
@@ -162,7 +157,7 @@ export class D3RevenueGraphComponent implements OnChanges {
         }
       }
       let translateX = ((innerWidth/data.length) * index) + paddingLeft;
-      const trans = (translateX).toString() + ", 0";
+      const trans = (translateX).toString() + "," + (paddingTop).toString();
       g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
     });
     
@@ -192,11 +187,13 @@ export class D3RevenueGraphComponent implements OnChanges {
     g.selectAll(".bar-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
       var max = d3.max([d.booked, d.target, d.delivered]);
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(max) + paddingTop;
+      var y = yScale(max);
       var height = innerHeight - yScale(max);
       if (height == 0) {
         height = 3;
-        y = innerHeight - 3
+        y = (innerHeight+paddingTop) - 3
+      } else {
+        height += paddingTop;
       }
       return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
@@ -209,11 +206,13 @@ export class D3RevenueGraphComponent implements OnChanges {
     //deliverd
     g.selectAll(".bar").data(data).enter().append("path").attr('class', 'bar').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.delivered) + paddingTop;
+      var y = yScale(d.delivered);
       var height = innerHeight - yScale(d.delivered);
       if (height == 0) {
         height = 3;
-        y = innerHeight - 3
+        y = (innerHeight+paddingTop) - 3
+      } else {
+        height += paddingTop;
       }
       return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
@@ -232,7 +231,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // target marker
     g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = (yScale(d.target) + paddingTop);
+      var y = yScale(d.target);
       var height = d.target > 0 ? 3 : 0;
       return rounded_rect(x, y, barWidth + 1, height, 2, true, true, true, true);
     })
@@ -253,7 +252,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // booked marker
     g.selectAll(".booked-marker").data(data).enter().append("path").attr('class', 'booked-marker').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.booked) + paddingTop;
+      var y = yScale(d.booked);
       var height = d.booked > 0 ? 3 : 0;
       return rounded_rect(x, y, barWidth + 1, height, 2, true, true, true, true);
     })
