@@ -36,7 +36,8 @@
             height: 100%;
             right: 0;
             border-radius: 1px;
-            border: 1px solid $navbar_bg;
+            border-left: 1px solid $navbar_bg;
+            border-right: 1px solid $navbar_bg;
             width: 4px;
             background-color: $live-green;
 
@@ -52,7 +53,8 @@
             height: 100%;
             right: 0;
             border-radius: 1px;
-            border: 1px solid $navbar_bg;
+            border-left: 1px solid $navbar_bg;
+            border-right: 1px solid $navbar_bg;
             width: 4px;
             background-color: $gainsboro;
         }
@@ -67,7 +69,8 @@
             height: 100%;
             right: 0;
             border-radius: 1px;
-            border: 1px solid $navbar_bg;
+            border-left: 1px solid $navbar_bg;
+            border-right: 1px solid $navbar_bg;
             width: 4px;
             background-color: $gainsboro;
             background-image: linear-gradient(

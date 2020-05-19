@@ -30,14 +30,14 @@ export class NotchComponent implements OnInit{
   }
 
   options: ILineChartOptions = {
-    height: '11px',
-    width: '37px',
+    height: '8px',
+    width: '48px',
     low: 0,
     showArea: false,
     chartPadding: {
       top: 0,
       bottom: 0,
-      left: 0,
+      left: 2,
       right: 0
     },
     axisX: {
