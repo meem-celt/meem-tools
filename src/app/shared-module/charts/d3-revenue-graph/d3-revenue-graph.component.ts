@@ -35,10 +35,10 @@ export class D3RevenueGraphComponent implements OnChanges {
     const height = parseInt(d3.select("#revenue_chart").style("height"));
     const width = parseInt(d3.select("#revenue_chart").style("width"));
     // padding inside graph
-    let paddingTop = 24, paddingRight = 0, paddingBottom = 24, paddingLeft = 40;
+    let paddingTop = 10, paddingRight = 0, paddingBottom = 10, paddingLeft = 40;
     // calc inner width and height
-    const innerHeight = height - (paddingTop + paddingBottom);
-    const innerWidth = width - (paddingLeft + paddingRight);
+    let innerHeight = height - (paddingBottom + paddingTop);
+    let innerWidth = width - (paddingRight + paddingLeft);
 
 
     const maxTarget = d3.max(data, function (d) {
@@ -62,21 +62,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       maxForY = 2;
     }
     const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length : 2;
-    let widthPadding = 0.6;
-    let translateXAxis = 1.7;
-    let extraPadding = 20;
-    if (innerWidth <= 400) {
-      widthPadding = 0.5;
-      translateXAxis = 1.4;
-      extraPadding = 1;
-    } else if (innerWidth >= 600) {
-      widthPadding = 0.6;
-      translateXAxis = 1.7;
-    } else if(innerWidth >= 800) {
-      widthPadding = 0.7;
-      translateXAxis = 1.7;
-    }
-    console.log(innerWidth, widthPadding, translateXAxis);
+    
 
     d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
 
@@ -104,16 +90,34 @@ export class D3RevenueGraphComponent implements OnChanges {
       tooltip.style('opacity', '0');
     }
 
-    function makeRect(x, y, width, height, radius) {
-      return "M" + (x + radius) + "," + y + "h" + (width - 2 * radius) + "a" + radius + "," + radius + " 0 0 1 " + radius + "," + radius + "v" + (height - 2 * radius) + "v" + radius + "h" + -radius + "h" + (2 * radius - width) + "h" + -radius + "v" + -radius + "v" + (2 * radius - height) + "a" + radius + "," + radius + " 0 0 1 " + radius + "," + -radius + "z";
+    function rounded_rect(x, y, w, h, r, tl, tr, bl, br) {
+      var retval;
+      retval  = "M" + (x + r) + "," + y;
+      retval += "h" + (w - 2*r);
+      if (tr) { retval += "a" + r + "," + r + " 0 0 1 " + r + "," + r; }
+      else { retval += "h" + r; retval += "v" + r; }
+      retval += "v" + (h - 2*r);
+      if (br) { retval += "a" + r + "," + r + " 0 0 1 " + -r + "," + r; }
+      else { retval += "v" + r; retval += "h" + -r; }
+      retval += "h" + (2*r - w);
+      if (bl) { retval += "a" + r + "," + r + " 0 0 1 " + -r + "," + -r; }
+      else { retval += "h" + -r; retval += "v" + -r; }
+      retval += "v" + (2*r - h);
+      if (tl) { retval += "a" + r + "," + r + " 0 0 1 " + r + "," + -r; }
+      else { retval += "v" + -r; retval += "h" + r; }
+      retval += "z";
+      return retval;
     }
+
+    // innerWidth -= paddingLeft;
+    // innerHeight -= paddingBottom;
 
     const viewBox = "0 0 ".concat(width.toString(), " ").concat(height.toString(), " "); // view box rec size
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
 
     let xScale = d3.scaleBand().domain(data, function (d) {
       return d.month;
-    }).range([innerWidth, 0]).padding(widthPadding);
+    }).range([innerWidth, 0])//.padding(0.5);
     let yScale = d3.scaleLinear().domain([maxForY, 0]).range([0, innerHeight]);
 
     xScale.domain(data.map(function (d) {
@@ -122,34 +126,26 @@ export class D3RevenueGraphComponent implements OnChanges {
 
     var g = svg.append("g");
 
-    // create bottom axis
-    const bottomAxis = "".concat(paddingLeft.toString(), ",").concat((innerHeight + paddingTop + 10).toString());
-    g.append('g').attr('transform', "translate(".concat(bottomAxis).concat(")")).attr('class', 'x-axis t-10 cg-color').call(d3.axisBottom(xScale).tickSize(0));
+    const transtop = paddingLeft.toString() + ", "  + (paddingTop).toString();;
+    g.append('rect').attr('class', 'scale-lines-top').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
 
-    // // create top border
-    // const topAxis = "".concat(paddingLeft.toString(), ",", (paddingTop-10).toString());
-    // g.append('g').attr('transform', "translate(".concat(topAxis, ")")).attr('class', 'x-axis x-axis--top').call(d3.axisTop(xScale).tickSize(0)); 
+    const transBottom = paddingLeft.toString() + "," + (innerHeight + paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-bottom').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
 
-    // create left y-axis
-    const leftAxis = "".concat((paddingLeft+extraPadding).toString(), ",", paddingTop.toString());
-    g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(5));//.append("text").text("value");
+    const transleft = (paddingLeft) .toString() + ","  + (paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
 
-    // // create right y-axis
-    // const rightAxis = "".concat((paddingLeft + innerWidth).toString(), ",", paddingTop.toString());
-    // g.append("g").attr('transform', "translate(".concat(rightAxis, ")")).attr('class', 'y-axis y-axis--right').call(d3.axisRight(yScale).ticks(4, ",.0f").tickSize(0)).append("text");
+    const transRight = (innerWidth + (paddingLeft) - 1).toString() + ","  + (paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-right').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transRight, ")"));
 
 
-    // add postfix currency format and scale line in each y - axis
-    d3.select('.y-axis').selectAll('.tick').nodes().forEach(function (el, index) {
-      var str = el.getAttribute('transform');
-      const strLength = str.length;
-      const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
-      const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
-      el.querySelector('text').innerHTML = valYPoint + currenyFormat;
-      el.querySelector('text').style.fill = '#e5e7ef';
-      const d = "M5 ".concat("0 l", (innerWidth - 40).toString(), " 0");
-      g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2,5").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft + 20).toString(), ", ").concat((translateY).toString(), ")"));
-    });
+    
+    
+    // a-axis
+    const bottomAxis = "".concat(paddingLeft.toString(), ",").concat((innerHeight + paddingTop).toString());
+    g.append('g')
+        .attr('transform', "translate(".concat(bottomAxis).concat(")"))
+        .attr('class', 'x-axis t-10 cg-color').call(d3.axisBottom(xScale).tickSize(0));
 
     d3.select('.x-axis').selectAll('.tick').nodes().forEach(function (el, index) {
       var innerHTML = el.querySelector('text').innerHTML;
@@ -160,81 +156,120 @@ export class D3RevenueGraphComponent implements OnChanges {
           el.querySelector('text').innerHTML = innerHTML.split(/[\s.]+/)[0];
         }
       }
-      if (index !== 0) {
-        var str = el.getAttribute('transform');
-        let translateX = Number(str.substring(10, str.length - 1).split(',')[0]);
-        translateX += (innerWidth / data.length) / translateXAxis;
-        const trans = (translateX + 30).toString() + "," + paddingBottom.toString();
-        g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
-      }
+      let translateX = ((innerWidth/data.length) * index) + paddingLeft;
+      const trans = (translateX).toString() + "," + (paddingTop).toString();
+      g.append('rect').attr('class', 'scale-lines-x').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(trans, ")"));
+    });
+    
+    // y-axis
+    const leftAxis = "".concat(paddingLeft.toString(), ",", paddingTop.toString());
+    g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(5));
+    
+    d3.select('.y-axis').selectAll('.tick').nodes().forEach(function (el, index) {
+      var str = el.getAttribute('transform');
+      const strLength = str.length;
+      const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
+      const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
+      el.querySelector('text').innerHTML = valYPoint + currenyFormat;
+      el.querySelector('text').style.fill = '#e5e7ef';
+      const d = "M5 ".concat("0 l", (innerWidth).toString(), " 0");
+      g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2, 4").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
     });
 
-    const transtop = (paddingLeft + extraPadding).toString() + "," + (paddingTop).toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - (extraPadding*2)).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
-
-    const transBottom = (paddingLeft + extraPadding).toString() + "," + (innerHeight + paddingTop).toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', innerWidth - (extraPadding*2)).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
-
-    const transleft = (paddingLeft + extraPadding).toString() + "," + paddingBottom.toString();
-    g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
-
-    const transRight = (innerWidth + paddingLeft - extraPadding).toString() + "," + paddingBottom.toString();
-    g.append('rect').attr('class', 'scale-lines-right').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transRight, ")"));
-
+    var barWidthPercentage = 0.40; // 1- 100% / 0.50 - 50% / 1 being max
+    if (barWidthPercentage > 1) {
+      barWidthPercentage = 1;
+    }
+    var barWidth = ((innerWidth/data.length) * barWidthPercentage); // calculate bar width based on inner width
+    var startXTrans = ((innerWidth/data.length) * (1 - barWidthPercentage)) / 2;
 
     //background - bar
     g.selectAll(".bar-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
       var max = d3.max([d.booked, d.target, d.delivered]);
-      var x = xScale(d.label) + paddingLeft;
-      var y = yScale(max) + paddingTop;
-      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
+      var x = xScale(d.label) + paddingLeft + startXTrans;
+      var y = yScale(max);
       var height = innerHeight - yScale(max);
-      return makeRect(x, y, width, height, 2);
+      if (height == 0) {
+        height = 3;
+        y = (innerHeight+paddingTop) - 3
+      } else {
+        height += paddingTop;
+      }
+      return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
       .attr("fill", "#3a3e58")
       .attr("transform", "translate(0, 0)")
       .on('mousemove', tooltipOnMouseMove)
       .on('mouseout', tooltipOnMouseLeave);
 
+
     //deliverd
     g.selectAll(".bar").data(data).enter().append("path").attr('class', 'bar').attr("d", function (d, i) {
-      var x = xScale(d.label) + paddingLeft;
-      var y = yScale(d.delivered) + paddingTop;
-      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
+      var x = xScale(d.label) + paddingLeft + startXTrans;
+      var y = yScale(d.delivered);
       var height = innerHeight - yScale(d.delivered);
-      return makeRect(x, y, width, height, 2);
+      if (height == 0) {
+        height = 3;
+        y = (innerHeight+paddingTop) - 3
+      } else {
+        height += paddingTop;
+      }
+      return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
       .attr("fill", "#37defc")
       .attr("transform", "translate(0, 0)")
       .on('mousemove', tooltipOnMouseMove)
       .on('mouseout', tooltipOnMouseLeave);
 
+    var grad = svg.append("defs")
+      .append("linearGradient").attr("id", "grad")
+      .attr("x1", "0%").attr("x2", "100%").attr("y1", "0%").attr("y2", "0%");
+
+    grad.append("stop").attr("offset", "50%").style("stop-color", "#e9e9eb");
+    grad.append("stop").attr("offset", "50%").style("stop-color", "#19d27e");
+
     // target marker
     g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker').attr("d", function (d, i) {
-      var x = xScale(d.label) + paddingLeft;
-      var y = yScale(d.target) + paddingTop;
-      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
-      var height = d.target ? 2 : 0;
-      return makeRect(x, y, width, height, 2);
+      var x = xScale(d.label) + paddingLeft + startXTrans;
+      var y = yScale(d.target);
+      var height = d.target > 0 ? 3 : 0;
+      return rounded_rect(x, y, barWidth + 1, height, 2, true, true, true, true);
     })
-      .attr("fill", "#e9e9eb")
+      .attr("fill", function(d, i) {
+        if (d.target == d.booked) {
+          return "url(#grad)"
+        } else {
+          return "#e9e9eb" 
+        }
+      })
+      .attr("stroke", "#2E3146")
+      .attr("stroke-width", "1px")
+      .attr("stroke-linejoin", "round")
       .attr("transform", "translate(0, 0)")
       .on('mousemove', tooltipOnMouseMove)
       .on('mouseout', tooltipOnMouseLeave);
 
-    // delivered marker
+    // booked marker
     g.selectAll(".booked-marker").data(data).enter().append("path").attr('class', 'booked-marker').attr("d", function (d, i) {
-      var x = xScale(d.label) + paddingLeft;
-      var y = yScale(d.booked) + paddingTop;
-      var width = (xScale(d.label) + xScale.bandwidth() + paddingLeft) - x;
-      var height = d.booked ? 2 : 0;
-      return makeRect(x, y, width, height, 2);
+      var x = xScale(d.label) + paddingLeft + startXTrans;
+      var y = yScale(d.booked);
+      var height = d.booked > 0 ? 3 : 0;
+      return rounded_rect(x, y, barWidth + 1, height, 2, true, true, true, true);
     })
-      .attr("fill", "#19d27e")
+      .attr("fill", function(d, i) {
+        if (d.target == d.booked) {
+          return "url(#grad)"
+        } else {
+          return "#19d27e" 
+        }
+      })
+      .attr("stroke", "#2E3146")
+      .attr("stroke-width", "1px")
+      .attr("stroke-linejoin", "round")
       .attr("transform", "translate(0, 0)")
       .on('mousemove', tooltipOnMouseMove)
       .on('mouseout', tooltipOnMouseLeave);
-
+    
     d3.selectAll('.domain, .tick line').nodes().forEach(element => {
       element.style.display = 'none';
     });
@@ -331,7 +366,7 @@ export class D3RevenueGraphComponent implements OnChanges {
 
 }
 
-export class D3Common {
+class D3Common {
   static onEnter(index) {
     d3.selectAll('.tick').nodes().forEach(function (el, i) {
       if (i === index) {

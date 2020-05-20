@@ -628,7 +628,7 @@ main {
 				}
 
 				.ct-line {
-					stroke-width: 1px;
+					stroke-width: 0.5px;
 				}
 			}
 
@@ -2244,7 +2244,18 @@ main::after {
 		stroke-width: 1px;
 		stroke: #efeff4;
 		stroke-dasharray: 3px;
-    }
+	}
+	
+	.ct-label.ct-horizontal.ct-end {
+		transform: translate(-50%,0);
+		display: block;
+		text-align: center;
+	}
+
+	.ct-label.ct-vertical.ct-start {
+		position: relative;
+		top: 5px;
+	}
 
     .ct-label {
 		font-size: 10px;
