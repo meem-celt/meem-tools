@@ -9,4 +9,5 @@ export namespace InputFieldConfig {
     export const typeheadDropdown: string = 'typeheadDropdown';
     export const valueRange: string = 'valueRange';
     export const multiSelectDropDown: string = 'multiSelectDropDown';
+    export const dropdown:string = 'simpleDropDown';
 }

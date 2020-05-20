@@ -1,7 +1,7 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
-
+import * as uuid from 'uuid';
 @Component({
   selector: 'app-typehead-dropdown',
   templateUrl: './typehead-dropdown.component.html',
@@ -16,9 +16,22 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   valueDropDown: {};
   searchText: string = '';
+  @Output() keyChange = new EventEmitter();
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
+  }
+
+
+  ngOnInit() {
+    if(this.fields.key === 'key') {
+      const id = uuid.v4();
+      this.form.controls[this.fields.key]['id'] = id;
+      this.form.controls[this.fields.key]['metaData'] = {'id':id,'excludedKey':[],'includedKey': []}
+      let value = this.form.controls[this.fields.key].value;
+      let x = [value,this.fields,this.form];
+      this.keyChange.emit(x);
+    }
   }
 
   ngAfterViewInit() {
@@ -38,6 +51,19 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
+    } else{
+      if (this.fields.key === "key") {
+        const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
+        let params = {};
+        if(excludedKey){
+          params['keyId__in!'] = excludedKey.join(', ');
+          
+        }
+        this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
+          this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+        });
+      }
+      
     }
   }
 
@@ -65,6 +91,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValue(value) {
+    let x = [ value,this.fields,this.form]
+    this.keyChange.emit(x);
     this.valueDropDown = value;
     this.form.controls[this.fields.key].setValue(value);
     this.show = !this.show;

@@ -38,6 +38,9 @@ import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
+import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 
 
 @NgModule({
@@ -69,7 +72,8 @@ import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.com
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
     EllipsesDirective,
-    GoalTargetingComponent
+    GoalTargetingComponent,
+    SimpleDropdownComponent
   ],
   imports: [
     CommonModule,
@@ -78,6 +82,7 @@ import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.com
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    BsDropdownModule.forRoot(),
   ],
   exports: [
     TabsComponent,

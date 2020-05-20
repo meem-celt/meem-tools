@@ -101,17 +101,17 @@ export class GoalTargetingComponent {
             [
                 {
                     "key": {
-                        "id": 1,
-                        "name": "AGE"
+                        "id": 3,
+                        "name": "First Key"
                     },
                     "values": [
                         {
-                            "id": 1,
-                            "name": "13-16"
+                            "id": 3,
+                            "name": "First Value"
                         }
                     ],
                     "operator": "IS"
-                }
+                },
             ]
         ],
         "videoPositionTargeting": {
@@ -307,7 +307,7 @@ export class GoalTargetingComponent {
           const field = fields[j];
            if (field.key in val[0]) {
             let a = Object.assign({}, field);
-            a.value = val[field.key];
+            a.value = val[0][field.key];
             tempArr.push(a);
            }
         }
@@ -341,9 +341,7 @@ export class GoalTargetingComponent {
 
   loadToFormControllerArray(processedFields) {
     this.form.addControl(this.formArrayName, this.fb.array([]));
-    console.log(this.form.controls[this.formArrayName])
     processedFields.forEach(element => {
-     
       (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
     });
     // if (processedFields.length === 0) {

@@ -1,52 +1,38 @@
-<!-- <div formArrayNme = "formArrayName"></div>
-<form [formGroup]="form">
-    <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
-        <div [formGroupName]="i">
-            <div class="row d-flex">
-                <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a"></app-input-fields>
-                <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
-                    <span class="close-circle-icon icon-size-16 mr-2"></span>
-                </a>
+<div *ngFor="let formData of formArr">
+    <div class="btn-group" class="my-4" dropdown *ngIf="formData.section != 1">
+        <div class=" " style="margin-left: 40%; width: 70px;">
+            <div id="button-animated" dropdownToggle class="dropdown-toggle border rounded px-4 py-1" 
+                aria-controls="dropdown-animated">OR
+                <span class="caret"></span>
+            </div>
+            <div>
+                <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu" role="menu"
+                    aria-labelledby="button-animated" style="position: relative;float: none;min-width: 0;padding-top: 0;padding-bottom: 0;">
+                    <li role="menuitem"><a class="dropdown-item">OR</a></li>
+                </ul>
             </div>
         </div>
     </div>
-    <br>
-    <button type="button" (click)="addItem()" class="btn btn-link"> + add more</button>
+    <div style="background-color:#F2F3F4" class="mb-2 pl-4 pt-3 rounded">
+        <span>Section {{formData.section}}</span>
+        <button type="button" (click)="removeSection(formData.id)" class="btn btn-link "
+            style="float: right;color: red;"> Delete Section</button>
 
-</form>
-
-<button type="button" (click)="addSection()" class="btn btn-link"> + add section</button> -->
-<button type="button" (click)="addSection()" class="btn btn-link"> + add section</button> 
-<!-- <form [formGroup]="form">
-    <div formArrayName="skills" *ngIf = "form.get('skills')['controls']">
-        <div *ngFor="let a of form.get('skills')['controls']; let i = index">
-            <div [formGroupName]="i">
-                <div class="row d-flex">
-                    <div *ngFor="let field of formFields">
-                        {{field.key}}
+        <form [formGroup]="keyValue" class="pl-1">
+            <div [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
+                <div [formGroupName]="i">
+                    <div class="row d-flex">
+                        <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a" (keyChanges)='geKey($event)'>
+                        </app-input-fields>
+                        <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(formData.id,i)">
+                            <span class="close-circle-icon icon-size-16 mr-2"></span>
+                        </a>
                     </div>
                 </div>
             </div>
-        </div>
+            <br>
+            <button type="button" (click)="addItem(formData.id)" class="btn btn-link"> + Add Row</button>
+        </form>
     </div>
-</form> -->
-
-<!-- 
-<div *ngFor="let x of formArr | keyvalue; let i =index;">
-  <form [formGroup]= "i">
-    <div [formArrayName]="formArrayName" *ngFor="let a of i.get(formArrayName)['controls']; let i = index">
-        <div [formGroupName]="i">
-            <div class="row d-flex">
-                <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a"></app-input-fields>
-                <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
-                    <span class="close-circle-icon icon-size-16 mr-2"></span>
-                </a>
-            </div>
-        </div>
-    </div>
-    <br>
-    <button type="button" (click)="addItem()" class="btn btn-link"> + add more</button>
-
-</form>
-</div> -->
-
+</div>
+<div> <button type="button" (click)="addSection()" class="btn btn-link"> + Add Section</button> </div>

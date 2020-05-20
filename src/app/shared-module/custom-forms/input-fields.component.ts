@@ -11,6 +11,7 @@ export class InputFieldsComponent {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Output() valueChanges = new EventEmitter();
+  @Output() keyChanges = new EventEmitter();
 
   constructor() {
   }  
@@ -21,5 +22,28 @@ export class InputFieldsComponent {
 
   getExcludingParams($event){
     this.valueChanges.emit($event);
+  }
+
+  geKey($event){
+    Object.keys(this.form.parent.controls).forEach(index => {
+      const id = this.form.parent.controls[index].controls['key'].id;
+      const metaData = this.form.parent.controls[index].controls['key'].metaData;
+      if($event[0]){
+      const key = $event[0]['id'];
+      if($event[2].controls['key'].id === id) {
+         metaData.includedKey.push(key);
+      } else {
+        metaData.excludedKey.push(key);
+      }
+     } else {
+      if($event[2].controls['key'].id  !== id) {
+        const excludedKey = this.form.parent.controls[index].controls['key'].metaData.includedKey[0];
+        if(excludedKey){
+          $event[2].controls['key'].metaData.excludedKey.push(excludedKey);
+        }
+      }
+     }    
+    });
+    this.keyChanges.emit($event);
   }
 }

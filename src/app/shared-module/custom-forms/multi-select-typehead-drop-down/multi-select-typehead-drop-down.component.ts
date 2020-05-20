@@ -41,24 +41,51 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     } else {
-      if (this.fields && this.fields.metaData && this.fields.metaData.filterName && this.fields.metaData.param) {
-        let excludeValues = []
-        if (this.fields.metaData.filterName === this.fields.key) {
-          excludeValues = this.fields.metaData.excludeControlValues;
-          if(this.fields.metaData.excludeControlValues.length > 0) {
-            let param = this.fields.metaData.param.concat('__in!');
-            this.params[param] = this.fields.metaData.excludeControlValues.join(',');
+      if (this.fields.key !== "values") {
+        if (this.fields && this.fields.metaData && this.fields.metaData.filterName && this.fields.metaData.param) {
+          let excludeValues = [];
+          if (this.fields.metaData.filterName === this.fields.key) {
+            excludeValues = this.fields.metaData.excludeControlValues;
+            if (this.fields.metaData.excludeControlValues.length > 0) {
+              let param = this.fields.metaData.param.concat('__in!');
+              this.params[param] = this.fields.metaData.excludeControlValues.join(',');
+            }
+          }
+          this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+            this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+            //pushing the removed item
+            result.results.filter(o => {
+              let found = false;
+              this.options.map(el => { if (o.id === el.id) { found = true; } });
+              if (!found) { this.options.push(o); }
+            });
+          });
+        }
+      } else {
+        if(this.form && this.form['key']) {
+          if(this.form['key']['newKey'] !== this.form['key']['oldKey']){
+            this.params['key_id'] = this.form['key']['newKey'];
+            this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params) + '&fields=id,name').subscribe((result) => {
+              if(typeof(this.options) === 'object') {
+                result.results.forEach(element => {
+                  if(!this.options.includes(element)){
+                    this.options.push(element);
+                  }
+                });
+                this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name)); 
+              } else {
+                this.options = result.results;
+              }
+            });
+          } else {
+            if(typeof(this.options) === 'undefined') {
+              this.params['key_id'] = this.form['key']['newKey'];
+              this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params) + '&fields=id,name').subscribe((result) => {
+                this.options = result.results;
+              });
+            }
           }
         }
-        this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-          this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
-          //pushing the removed item
-          result.results.filter(o => {
-            let found = false;
-            this.options.map(el =>{if (o.id === el.id) { found = true; } });
-            if(!found){this.options.push(o);}
-          });
-        });
       }
     }
   }
@@ -81,37 +108,47 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
-    if (ids.length > 0) {
-      this.params['id__not'] = ids;
-    }
-    if (this.fields && this.fields.metaData) {
-      let values = [];
-      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-        this.form.controls[this.fields.key].value.forEach(element => {
-          if(this.fields && this.fields.metaData && this.fields.metaData.param){
-            const id = !element[this.fields.metaData.param] ? element.id : element[this.fields.metaData.param];
-            values.push(id);
-          }
-        });
+  
+    if(this.fields.key !== "values") {
+      if (ids.length > 0) {
+        this.params['id__not'] = ids;
       }
-      if(this.fields && this.fields.metaData && this.fields.metaData.param){
-        if (this.fields.metaData.filterName === this.fields.key) {
-          this.data = {
-            'filterName': this.fields.key,
-            'includeControlValues': values
-          };
-          this.valueChange.emit(this.data);
-          const finalExculdedValues = this.fields.metaData.excludeControlValues;
-          if(this.fields.metaData.param){
-            if(finalExculdedValues.length > 0) {
-              let param = this.fields.metaData.param.concat('__in!');
-              this.params[param] = finalExculdedValues.join(',');
+      if (this.fields && this.fields.metaData) {
+        let values = [];
+        if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+          this.form.controls[this.fields.key].value.forEach(element => {
+            if(this.fields && this.fields.metaData && this.fields.metaData.param){
+              const id = !element[this.fields.metaData.param] ? element.id : element[this.fields.metaData.param];
+              values.push(id);
+            }
+          });
+        }
+        if(this.fields && this.fields.metaData && this.fields.metaData.param){
+          if (this.fields.metaData.filterName === this.fields.key) {
+            this.data = {
+              'filterName': this.fields.key,
+              'includeControlValues': values
+            };
+            this.valueChange.emit(this.data);
+            const finalExculdedValues = this.fields.metaData.excludeControlValues;
+            if(this.fields.metaData.param){
+              if(finalExculdedValues.length > 0) {
+                let param = this.fields.metaData.param.concat('__in!');
+                this.params[param] = finalExculdedValues.join(',');
+              }
             }
           }
         }
       }
+    } else {
+      if(this.form.controls['key'] && this.form.controls['key'].value && this.form.controls['key'].value != ''){
+        this.params['key_id'] = this.form.controls['key'].value.id;
+        this.form['key'] = {'newKey':this.form.controls['key'].value.id, 'oldKey': this.form.controls['key'].value.id};
+      } else {
+        // if no key is selected, value dropdown is empty
+        this.params['key_id'] = 'none';
+      }
     }
-    
     this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
       this.options = result.results;
     });
@@ -153,7 +190,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       val = this.form.controls[this.fields.key].value;
     }
     let excludedata = {'filterName':this.fields.key,'excludeControlValues':[id]};
-    this.valueChange.emit(excludedata)
+    this.valueChange.emit(excludedata);
     const index = val.findIndex(v => v.id === id);
     val.splice(index, 1);
     this.updateValue(val);
