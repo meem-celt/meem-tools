@@ -35,7 +35,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     const height = parseInt(d3.select("#revenue_chart").style("height"));
     const width = parseInt(d3.select("#revenue_chart").style("width"));
     // padding inside graph
-    let paddingTop = 10, paddingRight = 0, paddingBottom = 10, paddingLeft = 40;
+    let paddingTop = 10, paddingRight = 0, paddingBottom = 20, paddingLeft = 45;
     // calc inner width and height
     let innerHeight = height - (paddingBottom + paddingTop);
     let innerWidth = width - (paddingRight + paddingLeft);
@@ -58,8 +58,8 @@ export class D3RevenueGraphComponent implements OnChanges {
     maxForY = (formattedData['maxValue'] * 1.10).toFixed(2);
 
     // maxForY = (Math.ceil((maxForY - 2) / 2) * 2 + 2) ;
-    if (maxForY === 0) {
-      maxForY = 2;
+    if (maxForY == 0.00) {
+      maxForY = 5;
     }
     const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length : 2;
     
@@ -71,9 +71,9 @@ export class D3RevenueGraphComponent implements OnChanges {
     function createToolTip(d, i) {
       if (!d.label.includes('empty')) {
         let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
-        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
-        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
-        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div></div>';
         tooltip.style('opacity', 1).html(html);
       }
     }
@@ -109,9 +109,6 @@ export class D3RevenueGraphComponent implements OnChanges {
       return retval;
     }
 
-    // innerWidth -= paddingLeft;
-    // innerHeight -= paddingBottom;
-
     const viewBox = "0 0 ".concat(width.toString(), " ").concat(height.toString(), " "); // view box rec size
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
 
@@ -145,9 +142,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     const bottomAxis = "".concat(paddingLeft.toString(), ",").concat((innerHeight + paddingTop).toString());
     g.append('g')
         .attr('transform', "translate(".concat(bottomAxis).concat(")"))
-        .attr('class', 'x-axis t-10 cg-color').call(d3.axisBottom(xScale).tickSize(0));
+        .attr('class', 'x-axis t-10 cg-color')
+        .call(d3.axisBottom(xScale).tickSize(0));
 
     d3.select('.x-axis').selectAll('.tick').nodes().forEach(function (el, index) {
+      el.querySelector('text').setAttribute("y", 10)
       var innerHTML = el.querySelector('text').innerHTML;
       if (innerHTML.includes('empty')) {
         el.querySelector('text').innerHTML = '';
@@ -173,15 +172,34 @@ export class D3RevenueGraphComponent implements OnChanges {
       el.querySelector('text').innerHTML = valYPoint + currenyFormat;
       el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", (innerWidth).toString(), " 0");
-      g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2, 4").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
+      g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "1, 3").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
     });
 
     var barWidthPercentage = 0.40; // 1- 100% / 0.50 - 50% / 1 being max
     if (barWidthPercentage > 1) {
       barWidthPercentage = 1;
     }
-    var barWidth = ((innerWidth/data.length) * barWidthPercentage); // calculate bar width based on inner width
-    var startXTrans = ((innerWidth/data.length) * (1 - barWidthPercentage)) / 2;
+    var barSpace = (innerWidth/data.length);
+    var barWidth = (barSpace * barWidthPercentage); // calculate bar width based on inner width
+    var startXTrans = (barSpace - barWidth) / 2;
+    if (barWidth < 30) {
+      barWidth = (barSpace - 20) > 30 ? 30 : barSpace - 20;
+      startXTrans = (barSpace - barWidth) / 2;
+    }
+
+    //background - bar
+    g.selectAll(".temp-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
+      var x = xScale(d.label) + paddingLeft;
+      var width = innerWidth / data.length;
+      var y = paddingTop;
+      var height = innerHeight;
+      
+      return rounded_rect(x, y, width, height, 2, true, true, false, false);
+    })
+      .attr("fill-opacity", "0")
+      .attr("transform", "translate(0, 0)")
+      .on('mousemove', tooltipOnMouseMove)
+      .on('mouseout', tooltipOnMouseLeave);
 
     //background - bar
     g.selectAll(".bar-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
@@ -233,7 +251,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       var x = xScale(d.label) + paddingLeft + startXTrans;
       var y = yScale(d.target);
       var height = d.target > 0 ? 3 : 0;
-      return rounded_rect(x, y, barWidth + 1, height, 2, true, true, true, true);
+      return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
     })
       .attr("fill", function(d, i) {
         if (d.target == d.booked) {
@@ -254,7 +272,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       var x = xScale(d.label) + paddingLeft + startXTrans;
       var y = yScale(d.booked);
       var height = d.booked > 0 ? 3 : 0;
-      return rounded_rect(x, y, barWidth + 1, height, 2, true, true, true, true);
+      return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
     })
       .attr("fill", function(d, i) {
         if (d.target == d.booked) {
@@ -269,6 +287,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       .attr("transform", "translate(0, 0)")
       .on('mousemove', tooltipOnMouseMove)
       .on('mouseout', tooltipOnMouseLeave);
+    
     
     d3.selectAll('.domain, .tick line').nodes().forEach(element => {
       element.style.display = 'none';

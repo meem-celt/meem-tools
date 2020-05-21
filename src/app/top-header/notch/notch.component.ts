@@ -2,7 +2,8 @@ import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
 import {
   IChartistAnimationOptions,
   IChartistData,
-  ILineChartOptions
+  ILineChartOptions,
+  FixedScaleAxis
 } from 'chartist';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import { ApiService } from '../../_services/api.service';
@@ -59,20 +60,11 @@ export class NotchComponent implements OnInit{
 
   hoverGraphOptions: ILineChartOptions = {
     fullWidth: true,
-    chartPadding: {
-      right: 20,
-      left: 5
-    },
     series: {
       'impression': {
         lineSmooth: false
       }, 'inventory': {
         lineSmooth: false
-      }
-    },
-    axisY: {
-      labelInterpolationFnc: function(value) {
-        return (value).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false}).toString() + "M";
       }
     },
     axisX: {
@@ -143,6 +135,20 @@ export class NotchComponent implements OnInit{
       const impData = {'name': 'impression', 'data': impList};
       const invData = {'name': 'inventory', 'data': invList};
       this.hoverGraphData.series = [impData, invData];
+      let ticks= [0];
+      const max = Math.max.apply(null, impList.concat(invList));
+      ticks.push(Math.round(max*0.35));
+      ticks.push(Math.round(max*0.70));
+      ticks.push(Math.round(max));
+      
+      this.hoverGraphOptions.axisY = {
+        labelInterpolationFnc: function(value) {
+          return (value).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false}).toString() + "M";
+        },
+        type: FixedScaleAxis,
+        ticks: ticks,
+        low: 0
+      }
     }, error => {
       console.log(error);
       if (!this.ran) {

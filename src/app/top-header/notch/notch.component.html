@@ -29,15 +29,15 @@
           </div>
         </div>
       </div>
-      <div class="point-graphs flex-column align-content-around mr-3 cursor d-flex justify-content-between" (mouseenter)="isTooltip = true"
+      <div class=" flex-column align-content-around mr-3 cursor d-flex justify-content-between" (mouseenter)="isTooltip = true"
         (mouseleave)="isTooltip = false">
-        <div class="inv_graph d-flex justify-content-between" style="pointer-events: none;">
+        <div class="point-graphs inv_graph d-flex justify-content-between" style="pointer-events: none;">
           <span class="sbh-10 mr-3 ts8" style="align-self:flex-end;">INV</span>
           <div class="sbh-10 inv_graph">
             <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
           </div>
         </div>
-        <div class="imp_graph d-flex justify-content-between">
+        <div class="point-graphs imp_graph d-flex justify-content-between">
           <span class="sbh-10 mr-3 ts8" style="align-self:flex-end;">IMP</span>
           <div class="sbh-10 imp_graph">
             <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
@@ -45,8 +45,8 @@
         </div>
         <div class="position-absolute mt-3 pt-3" *ngIf="isTooltip">
           <div class="graph-tooltip position-fixed"></div>
-          <div class="header-tooltip header-notch-hover-graph pl-3 pt-1 mt-2 rounded position-fixed">
-            <div class="row col mx-0 pt-2 pb-2 d-flex justify-content-between">
+          <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed">
+            <div class="py-2 d-flex justify-content-between">
               <div class="d-flex flex-column inventory align-items-start">
                 <span
                   class="sbh-14 w-color">{{ resultData.inventory | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
@@ -58,7 +58,7 @@
                 <span class="t-10 text-uppercase">Impression</span>
               </div>
             </div>
-            <div class="mr-3">
+            <div class="hover-graph mr-3">
               <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events"></x-chartist>
             </div>
           </div>
