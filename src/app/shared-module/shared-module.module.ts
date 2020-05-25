@@ -41,6 +41,7 @@ import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.com
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
+import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
 
 
 @NgModule({
@@ -73,7 +74,8 @@ import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-d
     LineItemTargetingComponent,
     EllipsesDirective,
     GoalTargetingComponent,
-    SimpleDropdownComponent
+    SimpleDropdownComponent,
+    KeyValueComponent
   ],
   imports: [
     CommonModule,

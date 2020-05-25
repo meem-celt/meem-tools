@@ -1,0 +1,39 @@
+
+ <div *ngFor="let formData of formArr">
+    <div class="btn-group" class="my-4" dropdown *ngIf="formData.section != 1">
+        <div class="rounded button-section">
+            <div id="button-animated button-text" dropdownToggle class="dropdown-toggle  px-4 py-2 t-12" 
+                aria-controls="dropdown-animated">OR
+                <span class="caret" ></span>
+            </div>
+            <div>
+                <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu position-relative pt-0 pb-0 mw-0" role="menu"
+                    aria-labelledby="button-animated">
+                    <li role="menuitem"><a class="dropdown-item">OR</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div  class="mb-2 pl-4 pt-4 section">
+        <div class="d-flex flex-row justify-content-between">
+            <span class="sbh-12 section-name">Section {{formData.section}}</span>
+            <button type="button" (click)="removeSection(formData.id)" class="btn btn-link sbh-12 pr-4 remove-section"> Delete Section</button>
+        </div>
+        <form [formGroup]="keyValue" class="pl-1">
+            <div [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
+                <div [formGroupName]="i">
+                    <div class="row d-flex">
+                        <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a" (keyChanges)='geKey($event)'>
+                        </app-input-fields>
+                        <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(formData.id,i)">
+                            <span class="cross-icon icon-size-12 mr-2 mt-5"></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <br>
+            <button type="button" (click)="addItem(formData.id)" class="btn btn-link px-0 pb-4 t-12 add-row"> + Add Row</button>
+        </form>
+    </div>
+</div>
+<div> <button type="button" (click)="addSection()" class="btn btn-link mx-0 px-0 t-12 add-section"> + Add Section</button> </div>

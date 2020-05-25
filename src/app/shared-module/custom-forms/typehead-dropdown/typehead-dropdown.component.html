@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
     <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
     <div class="input-group add-on" (click)="show = !show">
-        <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()" [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">
+        <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()" [placeholder]="fields.placeHolder"   readonly="readonly">
         <div class="input-group-btn">
             <button class="btn btn-default">
                 <span class="dropdown-icon icon-size-8"></span>

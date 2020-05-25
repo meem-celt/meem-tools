@@ -3,6 +3,11 @@
   height: 8px;
 }
 
+.icon-size-12, .ic-12 {
+  width: 12px;
+  height: 12px;
+}
+
 .icon-size-16, .ic-16 {
   width: 16px;
   height: 16px;
@@ -88,5 +93,10 @@
 
 .dropdown-icon {
   content: url("/assets/images/icons/Dropdown/Dropdown@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+
+.cross-icon {
+  content: url("/assets/images/icons/Cross/Cross@3x.svg");
   filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
 }

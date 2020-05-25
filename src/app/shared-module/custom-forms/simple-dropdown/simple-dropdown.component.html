@@ -1,20 +1,14 @@
-<div [formGroup]="form" >
-    <div [formGroupName]="fields.key">
-    <div class="btn-group" class="my-4" dropdown >
-        <div class="">
-            <div id="button-animated" dropdownToggle class="dropdown-toggle border rounded px-4 py-1" 
-                aria-controls="dropdown-animated">{{operatorValue}}
-                <span class="caret"></span>
-            </div>
-            <div>
-                <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu" role="menu"
-                    aria-labelledby="button-animated" style="position: relative;float: none;min-width: 0;padding-top: 0;padding-bottom: 0;">
-                    <li role="menuitem"><a class="dropdown-item" (click)="setOperator($event)">IS</a></li>
-                    <li role="menuitem"><a class="dropdown-item" (click)="setOperator($event)">IS NOT</a></li>
-                </ul>
-            </div>
+<div [formGroup]="form" class="dropdown form-group has-feedback">
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
+    <div class="input-group add-on" (click)="show = !show">
+        <input [type]="fields.type" class="form-control"  [value]="getValue()" readonly="readonly">
+        <div class="input-group-btn">
+            <button class="btn btn-default">
+                <span class="dropdown-icon icon-size-8"></span>
+            </button>
         </div>
     </div>
+    <div class="col-12 dropdown-content" *ngIf="show">
+        <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+    </div>
 </div>
-</div>
-

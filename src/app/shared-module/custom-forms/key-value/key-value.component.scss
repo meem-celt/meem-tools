@@ -1,0 +1,33 @@
+@import 'voiro-color';
+
+.section {
+   background-color:#f2f3f9;
+   border-radius: 8px;
+   
+   .section-name {
+       color: $navbar_bg;
+   }
+   
+   .remove-section {
+       color: $danger_color;
+   }
+
+   .add-row {
+       color: $primary-blue;
+   }
+}
+
+.add-section {
+    color: $primary-blue;
+}
+
+.button-section {
+    margin-left: 40%;
+    width: 70px;
+    border: solid 1px $cove-gray;
+
+    .button-text{
+        color: $navbar_bg;
+    }
+
+}

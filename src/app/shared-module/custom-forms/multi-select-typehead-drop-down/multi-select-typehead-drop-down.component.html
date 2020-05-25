@@ -1,11 +1,20 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
     <label [attr.for]="fields.key">{{ fields.label }}</label>
     <input type="hidden" [id]="fields.key" [formControlName]="fields.key">
-        <div id="textarea" (click)="show = !show">
+        <div id="textarea" (click)="show = !show" *ngIf="fields.key != 'values'">
             <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1" *ngFor="let val of valueDropDown">
                 <span class="text">{{ val.name }}</span>
                 <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
             </span>
+        </div>
+        <div class="input-group add-on" (click)="show = !show" class="border rounded" *ngIf="fields.key == 'values'">
+            <input type="text" [placeholder]="fields.placeHolder" class="form-control"  *ngIf="valueDropDown.length == 0">
+            <div class="input-group-btn" *ngIf="valueDropDown.length > 0">
+                <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1 " *ngFor="let val of valueDropDown">
+                    <span class="text">{{ val.name }}</span>
+                    <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
+                </span>
+            </div>
         </div>
     <div class="col-12 dropdown-content" *ngIf="show">
         <div class="input-group add-on">

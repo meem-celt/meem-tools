@@ -63,27 +63,22 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         }
       } else {
         if(this.form && this.form['key']) {
-          if(this.form['key']['newKey'] !== this.form['key']['oldKey']){
+         if(this.form['key']['newKey'] !== this.form['key']['oldKey']){
             this.params['key_id'] = this.form['key']['newKey'];
-            this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params) + '&fields=id,name').subscribe((result) => {
-              if(typeof(this.options) === 'object') {
+            this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+               if(typeof(this.options) === 'object') {
                 result.results.forEach(element => {
-                  if(!this.options.includes(element)){
+                  if(!this.options.includes(element.id)){
+
                     this.options.push(element);
                   }
                 });
                 this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name)); 
-              } else {
+               }
+               else {
                 this.options = result.results;
               }
             });
-          } else {
-            if(typeof(this.options) === 'undefined') {
-              this.params['key_id'] = this.form['key']['newKey'];
-              this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params) + '&fields=id,name').subscribe((result) => {
-                this.options = result.results;
-              });
-            }
           }
         }
       }
@@ -149,6 +144,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         this.params['key_id'] = 'none';
       }
     }
+    console.log(this.fields.url + this.service.toQueryParams(this.params))
     this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
       this.options = result.results;
     });

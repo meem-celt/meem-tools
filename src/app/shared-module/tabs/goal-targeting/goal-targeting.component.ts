@@ -112,6 +112,19 @@ export class GoalTargetingComponent {
                     ],
                     "operator": "IS"
                 },
+                {
+                  "key": {
+                      "id": 4,
+                      "name": "Second Key"
+                  },
+                  "values": [
+                      {
+                          "id": 5,
+                          "name": "Third Value"
+                      }
+                  ],
+                  "operator": "IS"
+              }
             ]
         ],
         "videoPositionTargeting": {
@@ -278,6 +291,9 @@ export class GoalTargetingComponent {
       if('keyValueTargeting' in this.goalDetails) {
         this.formValues["keyValueTargeting"] = this.goalDetails.keyValueTargeting;
       }
+      if('dayPartTargeting' in this.goalDetails) {
+        this.formValues["dayPartTargeting"] = this.goalDetails.dayPartTargeting;
+      }
     }
   }
 
@@ -285,7 +301,7 @@ export class GoalTargetingComponent {
   processFrequencyData(fields) {
     let processedFields = [];
     let values = this.formValues[this.formArrayName];
-    if (this.formArrayName == "frequencyCapping"  && values) {
+    if (this.formArrayName == "frequencyCapping" && values) {
       for (let i = 0; i < Object.keys(values).length; i++) {
         const val = values[i];
         const tempArr = [];
@@ -299,22 +315,23 @@ export class GoalTargetingComponent {
         }
         processedFields.push(tempArr);
       }
-    } else if (this.formArrayName == "keyValueTargeting"  && values) {
-      for (let i = 0; i < Object.keys(values).length; i++) {
-        const val = values[i];
-        const tempArr = [];
-        for (let j = 0; j < fields.length; j++) {
-          const field = fields[j];
-           if (field.key in val[0]) {
-            let a = Object.assign({}, field);
-            a.value = val[0][field.key];
-            tempArr.push(a);
-           }
-        }
-        processedFields.push(tempArr);
+    } else if (this.formArrayName == "keyValueTargeting" && values) {
+      if(values[0]){
+        values[0].forEach(element => {
+          let tempArr = [];
+          for (let j = 0; j < fields.length; j++) {
+            const field = fields[j];
+            if (field.key in element) {
+              let a = Object.assign({}, field);
+              a.value = element[field.key];
+              tempArr.push(a);
+            }
+          }
+          processedFields.push(tempArr);
+        });
+      } 
     }
-  }
-  return processedFields;
+    return processedFields;
 
   }
 
@@ -344,9 +361,9 @@ export class GoalTargetingComponent {
     processedFields.forEach(element => {
       (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
     });
-    // if (processedFields.length === 0) {
-    //   (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
-    // }
+    if (processedFields.length === 0) {
+      (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
+    }
   }
 
   loadForm(formName) {

@@ -10,19 +10,23 @@ export class SimpleDropdownComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   operatorValue;
+  options = [{'name': 'IS'},{'name': 'IS NOT'}];
+  show = false;
   constructor() { }
 
   ngOnInit() {
     if(this.form.controls[this.fields.key].value === ''){
       this.form.controls[this.fields.key].setValue('IS');
     }
-    this.operatorValue = this.form.controls[this.fields.key].value;
   }
 
-  setOperator(event){
-    const target = event.target || event.srcElement;
-    this.operatorValue = target.innerHTML;
-    this.form.controls[this.fields.key].setValue(target.innerHTML);
+  getValue() {
+     return this.form.controls[this.fields.key].value;
+  }
+
+  setValue(opt){
+    this.form.controls[this.fields.key].setValue(opt.name);
+    this.show = false;
   }
 
 }
