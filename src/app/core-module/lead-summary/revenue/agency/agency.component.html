@@ -1,8 +1,8 @@
 <div class="mt-3 d-flex justify-content-between">
-    <div class="toggleState t-10 w-color d-inline-flex align-items-center">
-        <div [ngClass]="!currentMonth ? 'pl-3 pr-3 active-state p-1' : 'ml-3 mr-3 p-1'"
+    <div class="toggleState t-10 w-color d-inline-flex align-items-center cursor">
+        <div [ngClass]="!currentMonth ? 'pl-3 pr-3 active-state p-1 ml-1' : 'ml-3 mr-3 p-1'"
             (click)="currentMonth = false;setCurrentDate();toggleORload();">Month-wise</div>
-        <div [ngClass]="currentMonth ? 'pl-3 pr-3 active-state p-1' : 'ml-3 mr-3 p-1'"
+        <div [ngClass]="currentMonth ? 'pl-3 pr-3 active-state p-1 mr-1' : 'ml-3 mr-3 p-1'"
             (click)="currentMonth = true;offset=0;toggleORload();">This month</div>
     </div>
     <div class="dropdown" clickOutside (clickOutside)="dropDownOpen = false">

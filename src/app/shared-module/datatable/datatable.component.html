@@ -58,7 +58,7 @@
                 <!-- Checkbox End -->
 
                 <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
-                    prop="{{column.dataKey}}" [sortable]="column.isSortable" [width]="getWidth(column)" cellClass="myClass">
+                    prop="{{column.dataKey}}" [sortable]="column.isSortable" [resizeable]="false" [width]="getWidth(column)" cellClass="myClass">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"

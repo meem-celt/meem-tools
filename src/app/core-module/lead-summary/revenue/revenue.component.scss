@@ -1,65 +1,19 @@
 @import 'voiro-color';
 
-.summary {
-    padding: 0 12px;
-
-    &:first-of-type {
-        padding-left: 0;
-    }
-
-    .summary-card {
-        padding: 12px 16px;
-    }
-    &.revenue-summary {
-        // max-width: 50%;
-        width: 100%;
-        color: $white-color;
-
-        .summary-card {
-            width: 100%;
-            // min-height: 272px;
-            border-radius: 6px;
-            background-color: $valhalla;
-            // padding: 16px;
-        }
-
-        .graph_details {
-            display: flex;
-            // flex-direction: column;
-            height: 100%;
-            position: relative;
-
-            .overall_revenue_graph {
-                width: calc(100% - 120px);
-                float: left;
-                height: 100%;
-                position: relative;
-                padding-left: 16px;
-            }
-        }
-
-        .targeted_by {
-            max-width: 136px;
-            float: left;
-            width: 100%;
-            border-right: solid 1px $valhalla;
-            color: $slate-gray-title;
-
-            h5 {
-                letter-spacing: 0.6px;
-            }
-
-            label {
-                font-size: 12px;
-                font-weight: normal;
-            }
-        }
-
-    }
-}
-
 .bg-color {
     background-color: $valhalla;
+}
+
+.targeted-by-text {
+    color: $slate-gray-title
+}
+
+.overall_revenue_graph {
+    width: calc(100% - 120px);
+    float: left;
+    height: 100%;
+    position: relative;
+    padding-left: 16px;
 }
 
 hr {

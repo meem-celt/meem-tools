@@ -33,7 +33,7 @@
                 </ul>
             </div>
         </div>
-        <div class="h-24 pg-color mt-2 title" *ngIf="sticky">
+        <div class="h-24 pg-color mt-4 title pb-2" [style.display]="sticky ? 'block' : 'none'">
             {{ title }}
         </div>
     </div>
