@@ -32,13 +32,13 @@
       <div class=" flex-column align-content-around mr-3 cursor d-flex justify-content-between" (mouseenter)="isTooltip = true"
         (mouseleave)="isTooltip = false">
         <div class="point-graphs inv_graph d-flex justify-content-between" style="pointer-events: none;">
-          <span class="sbh-10 mr-3 ts8" style="align-self:flex-end;">INV</span>
+          <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">INV</span>
           <div class="sbh-10 inv_graph">
             <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
           </div>
         </div>
         <div class="point-graphs imp_graph d-flex justify-content-between">
-          <span class="sbh-10 mr-3 ts8" style="align-self:flex-end;">IMP</span>
+          <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">IMP</span>
           <div class="sbh-10 imp_graph">
             <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
           </div>

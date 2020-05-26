@@ -5,7 +5,7 @@
         </div>
         <div class="d-flex mx-0" >
             <app-info *ngIf="!expandRevenue"></app-info>
-            <app-revenue class="mr-3" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'expanded' : ''"></app-revenue>
+            <app-revenue class="pr-3" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'expanded' : ''"></app-revenue>
             <app-today></app-today>
         </div>
     </div>
