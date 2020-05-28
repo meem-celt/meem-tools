@@ -1,5 +1,5 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import { FormGroup, FormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -10,8 +10,8 @@ import { ApiService } from 'src/app/_services/api.service';
 export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
-  @ViewChild('scrollMe', {static: false}) private myScrollContainer: ElementRef;
+  @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
+  @ViewChild('scrollMe', { static: false }) private myScrollContainer: ElementRef;
 
   // options: any[] = [];
 
@@ -21,7 +21,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
 
   valueDropDown: {};
   selectedItems: {} = {};
-  
+
   searchTerm: string = '';
   offset: number = 0;
 
@@ -33,16 +33,24 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
 
     const val = this.form.controls[this.fields.key].value;
     if (val) {
+      this.id_list = val.split(',');
       val.split(',').forEach(element => {
         this.selectedItems[element] = true;
       });
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val==null){
+      if (val == null) {
         for (var key in this.selectedItems) {
           delete this.selectedItems[key];
         }
       }
+      if (!val && this.fields.key === 'days') {
+        this.id_list.forEach(element => {
+          this.selectedItems[element] = false;
+        });
+        this.id_list = [];
+      }
+
     });
   }
 
@@ -69,7 +77,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   }
 
   checkIfAlreadySelected(object_id) {
-    if (object_id in this.selectedItems){
+    if (object_id in this.selectedItems) {
       return this.selectedItems[object_id];
     }
     return false;

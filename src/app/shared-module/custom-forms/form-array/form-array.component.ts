@@ -13,10 +13,10 @@ export class FormArrayComponent implements AfterViewInit {
   @Input() formArrayName: string;
   @Input() formFields: any;
   array: FormArray;
-  formArray : FormArray;
+  formArray: FormArray;
   section = 1;
   formArr = [];
-  public keyValueArr:FormArray;
+  public keyValueArr: FormArray;
   public keyValue: FormGroup;
 
 
@@ -45,9 +45,9 @@ export class FormArrayComponent implements AfterViewInit {
     }
   }
 
-  deleteItem(index){
+  deleteItem(index) {
     this.array = this.form.get(this.formArrayName) as FormArray;
     this.array.removeAt(index)
   }
-  
+
 }

@@ -13,11 +13,11 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Output() valueChange = new EventEmitter();
-  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
+  @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   show = false;
   options;
   searchText: string = '';
-  
+
   valueDropDown = [];
   data;
   params = {};
@@ -62,20 +62,20 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           });
         }
       } else {
-        if(this.form && this.form['key']) {
-         if(this.form['key']['newKey'] !== this.form['key']['oldKey']){
+        if (this.form && this.form['key']) {
+          if (this.form['key']['newKey'] !== this.form['key']['oldKey']) {
             this.params['key_id'] = this.form['key']['newKey'];
             this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-               if(typeof(this.options) === 'object') {
+              if (typeof (this.options) === 'object') {
                 result.results.forEach(element => {
-                  if(!this.options.includes(element.id)){
+                  if (!this.options.includes(element.id)) {
 
                     this.options.push(element);
                   }
                 });
-                this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name)); 
-               }
-               else {
+                this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+              }
+              else {
                 this.options = result.results;
               }
             });
@@ -103,8 +103,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
-  
-    if(this.fields.key !== "values") {
+
+    if (this.fields.key !== "values") {
       if (ids.length > 0) {
         this.params['id__not'] = ids;
       }
@@ -112,13 +112,13 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         let values = [];
         if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
           this.form.controls[this.fields.key].value.forEach(element => {
-            if(this.fields && this.fields.metaData && this.fields.metaData.param){
+            if (this.fields && this.fields.metaData && this.fields.metaData.param) {
               const id = !element[this.fields.metaData.param] ? element.id : element[this.fields.metaData.param];
               values.push(id);
             }
           });
         }
-        if(this.fields && this.fields.metaData && this.fields.metaData.param){
+        if (this.fields && this.fields.metaData && this.fields.metaData.param) {
           if (this.fields.metaData.filterName === this.fields.key) {
             this.data = {
               'filterName': this.fields.key,
@@ -126,8 +126,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             };
             this.valueChange.emit(this.data);
             const finalExculdedValues = this.fields.metaData.excludeControlValues;
-            if(this.fields.metaData.param){
-              if(finalExculdedValues.length > 0) {
+            if (this.fields.metaData.param) {
+              if (finalExculdedValues.length > 0) {
                 let param = this.fields.metaData.param.concat('__in!');
                 this.params[param] = finalExculdedValues.join(',');
               }
@@ -136,15 +136,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         }
       }
     } else {
-      if(this.form.controls['key'] && this.form.controls['key'].value && this.form.controls['key'].value != ''){
+      if (this.form.controls['key'] && this.form.controls['key'].value && this.form.controls['key'].value != '') {
         this.params['key_id'] = this.form.controls['key'].value.id;
-        this.form['key'] = {'newKey':this.form.controls['key'].value.id, 'oldKey': this.form.controls['key'].value.id};
+        this.form['key'] = { 'newKey': this.form.controls['key'].value.id, 'oldKey': this.form.controls['key'].value.id };
       } else {
         // if no key is selected, value dropdown is empty
         this.params['key_id'] = 'none';
       }
     }
-    console.log(this.fields.url + this.service.toQueryParams(this.params))
     this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
       this.options = result.results;
     });
@@ -165,7 +164,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       return;
     }
     let val = [];
-    if(this.form.controls[this.fields.key].value) {
+    if (this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
     val.push(value);
@@ -174,7 +173,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   isSelect(id) {
     const index = this.valueDropDown.findIndex(v => v.id === id);
-    if(index > -1) {
+    if (index > -1) {
       return true;
     }
     return false;
@@ -182,10 +181,10 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   delete(id) {
     let val = [];
-    if(this.form.controls[this.fields.key].value) {
+    if (this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
-    let excludedata = {'filterName':this.fields.key,'excludeControlValues':[id]};
+    let excludedata = { 'filterName': this.fields.key, 'excludeControlValues': [id] };
     this.valueChange.emit(excludedata);
     const index = val.findIndex(v => v.id === id);
     val.splice(index, 1);

@@ -1,4 +1,4 @@
-<div *ngIf="formArrayName != 'keyValueTargeting'">
+<div *ngIf="formArrayName != 'keyValueTargeting' && formArrayName != 'dayPartTargeting' ">
     <form [formGroup]="form">
         <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
             <div [formGroupName]="i">
@@ -19,5 +19,11 @@
     <form [formGroup]="form">
         <app-key-value [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
             [arrayGroup]="arrayGroup"></app-key-value>
+    </form>
+</div>
+<div *ngIf="formArrayName == 'dayPartTargeting' ">
+    <form [formGroup]="form">
+        <app-day-part [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup">
+        </app-day-part>
     </form>
 </div>

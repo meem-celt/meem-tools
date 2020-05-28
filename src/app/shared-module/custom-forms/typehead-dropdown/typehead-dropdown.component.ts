@@ -1,5 +1,5 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import * as uuid from 'uuid';
 @Component({
@@ -10,7 +10,7 @@ import * as uuid from 'uuid';
 export class TypeheadDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
+  @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   show = false;
   options: any;
 
@@ -28,15 +28,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    if(this.fields.key === 'key') {
+    if (this.fields.key === 'key') {
       const id = uuid.v4();
       this.form.controls[this.fields.key]['id'] = id;
-      this.form.controls[this.fields.key]['metaData'] = {'id':id,'excludedKey':[],'includedKey': []};
+      this.form.controls[this.fields.key]['metaData'] = { 'id': id, 'excludedKey': [], 'includedKey': [] };
       let value = this.form.controls[this.fields.key].value;
-      if(Object.entries(value).length !== 0){
+      if (Object.entries(value).length !== 0) {
         this.form.controls[this.fields.key]['metaData'].includedKey.push(value.id);
       }
-      this.keyChange.emit([value,this.form]);
+      this.keyChange.emit([value, this.form]);
     }
     this.search('');
     if (this.form.controls[this.fields.key].value.hasOwnProperty("id")
@@ -44,9 +44,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
     } else {
       if (this.dropDown) {
-        this.valueDropDown = {'name' :this.form.controls[this.fields.key].value};
+        this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
       }
     }
+    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (!val && (this.fields.key === 'startTime' || this.fields.key === 'endTime')) {
+        this.valueDropDown = '';
+      }
+    });
     this.cdr.detectChanges();
   }
 
@@ -54,14 +59,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
-    } else{
+    } else {
       if (this.fields.key === "key") {
-        if(this.form.controls[this.fields.key]['metaData']){
+        if (this.form.controls[this.fields.key]['metaData']) {
           const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
           let params = {};
-          if(excludedKey){
+          if (excludedKey) {
             params['keyId__in!'] = excludedKey.join(', ');
-            
+
           }
           this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
             this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
@@ -74,7 +79,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           });
         }
       }
-      
+
     }
   }
 
@@ -87,8 +92,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   getData() {
-    let  params = {};
-    if(this.searchText) {
+    let params = {};
+    if (this.searchText) {
       params['search'] = this.searchText;
     }
     this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
@@ -102,13 +107,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValue(value) {
-    const oldKey = this.form['key'].newKey;
-    this.form['key'].newKey = value.id;
-    this.form['key'].oldKey = oldKey;
-    this.keyChange.emit([value,this.form]);
+    if (this.fields.key === 'key') {
+      const oldKey = this.form['key'].newKey;
+      this.form['key'].newKey = value.id;
+      this.form['key'].oldKey = oldKey;
+      this.keyChange.emit([value, this.form]);
+    }
     this.valueDropDown = value;
     this.form.controls[this.fields.key].setValue(value);
     this.show = !this.show;
   }
-   
+
 }

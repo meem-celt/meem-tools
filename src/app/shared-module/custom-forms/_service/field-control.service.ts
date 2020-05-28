@@ -13,6 +13,7 @@ import { InputFieldConfig } from '../../_config/input-field.config';
 import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox-field';
 import { ValueRangeField } from '../value-range/value-range-field';
 import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown-field';
+import { RadioField } from '../radio/radio-field'
 
 
 
@@ -88,6 +89,9 @@ export class FieldControlService {
       case (InputFieldConfig.dropdown):
         control = new SimpleDropdownField(field);
         break;
+      case (InputFieldConfig.radioButton):
+        control = new RadioField(field);
+        break;  
       default:
         control = null;
         break;

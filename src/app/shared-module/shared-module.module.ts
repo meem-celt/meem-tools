@@ -42,6 +42,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
+import { RadioComponent } from './custom-forms/radio/radio.component';
+import { DayPartComponent } from './custom-forms/day-part/day-part.component';
 
 
 @NgModule({
@@ -75,7 +77,9 @@ import { KeyValueComponent } from './custom-forms/key-value/key-value.component'
     EllipsesDirective,
     GoalTargetingComponent,
     SimpleDropdownComponent,
-    KeyValueComponent
+    KeyValueComponent,
+    RadioComponent,
+    DayPartComponent
   ],
   imports: [
     CommonModule,

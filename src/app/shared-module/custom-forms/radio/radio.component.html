@@ -1,0 +1,10 @@
+<div [formGroup]="form" class="dropdown form-group" #dropDown class="d-flex flex-row justify-content-around">
+  <input class="form-control" type="hidden" [formControlName]="fields.key" />
+  <div *ngFor="let option of data; let i = index;">
+    <label>
+      <input type="radio" [name]="option.name" [value]="option.name"
+        [checked]="checkedValue == option.name ? true : false" (change)="onItemChange($event.target.value)">
+      {{option.name}}
+    </label>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+<form [formGroup]="form">
+  <div *ngFor="let field of formFields">
+    <app-input-fields class="col-4" *ngIf="timeZoneForm && field.key == 'timeZone'" [fields]="field"
+      [form]="timeZoneForm">
+    </app-input-fields>
+  </div>
+  <div *ngFor="let field of formFields">
+    <app-input-fields class="col-1" *ngIf="weekTimeForm && field.key != 'timeZone'" [fields]="field"
+      [form]=" weekTimeForm">
+    </app-input-fields>
+  </div>
+  <br>
+</form>
+<div class="text-center mb-2">
+  <div class="px-4 py-2 text-center border rounded m-0 text-white d-inline" style="background-color: #185a9d;"
+    (click)="addDayPart()">Add
+    <span class="add-icon icon-size-16 ml-2 mt-1"></span></div>
+</div>
+<div *ngIf="errorMessage">{{errorMessage}}</div>
+<table class="table">
+  <thead class="thead-dark">
+    <tr>
+      <th scope="col" class="text-uppercase" *ngFor="let col of colTable">{{col.name}}</th>
+      <th scope="col">DELETE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let rows of rowArr ; let i = index">
+      <td *ngFor="let row of rows">{{row.value}}</td>
+      <th scope="row" class="pl-3"> <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
+          <span class="close-circle-icon icon-size-16 "></span>
+        </a></th>
+    </tr>
+  </tbody>
+</table>
