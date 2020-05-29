@@ -1,4 +1,4 @@
-import { Component, OnInit, OnChanges, Input, Output, SimpleChanges, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnChanges, Input, Output, SimpleChanges, EventEmitter, HostListener } from '@angular/core';
 import { isSameMonth } from 'date-fns';
 
 declare let d3: any;
@@ -58,10 +58,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     maxForY = (formattedData['maxValue'] * 1.10).toFixed(2);
 
     // maxForY = (Math.ceil((maxForY - 2) / 2) * 2 + 2) ;
-    if (maxForY == 0.00) {
+    maxForY = Math.ceil(maxForY);
+    if (maxForY == 0.00 || maxForY < 5) {
       maxForY = 5;
     }
-    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length : 2;
+    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().split('.')[0].length : 2;
     
 
     d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
@@ -188,7 +189,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     }
 
     //background - bar
-    g.selectAll(".temp-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
+    g.selectAll(".temp-graph").data(data).enter().append("path").attr('class', 'temp-graph').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft;
       var width = innerWidth / data.length;
       var y = paddingTop;
@@ -205,13 +206,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     g.selectAll(".bar-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
       var max = d3.max([d.booked, d.target, d.delivered]);
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(max);
+      var y = yScale(max) + (paddingTop);
       var height = innerHeight - yScale(max);
       if (height == 0) {
-        height = 3;
-        y = (innerHeight+paddingTop) - 3
-      } else {
-        height += paddingTop;
+        height = 2;
+        y = (innerHeight+paddingTop) - 2;
       }
       return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
@@ -224,13 +223,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     //deliverd
     g.selectAll(".bar").data(data).enter().append("path").attr('class', 'bar').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.delivered);
+      var y = yScale(d.delivered)  + (paddingTop);
       var height = innerHeight - yScale(d.delivered);
       if (height == 0) {
-        height = 3;
-        y = (innerHeight+paddingTop) - 3
-      } else {
-        height += paddingTop;
+        height = 2;
+        y = (innerHeight+paddingTop) - 2;
       }
       return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
@@ -249,7 +246,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // target marker
     g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.target);
+      var y = yScale(d.target) + (paddingTop);
       var height = d.target > 0 ? 3 : 0;
       return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
     })
@@ -270,7 +267,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // booked marker
     g.selectAll(".booked-marker").data(data).enter().append("path").attr('class', 'booked-marker').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.booked);
+      var y = yScale(d.booked)  + (paddingTop);
       var height = d.booked > 0 ? 3 : 0;
       return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
     })
@@ -324,6 +321,12 @@ export class D3RevenueGraphComponent implements OnChanges {
       });
 
       d3.selectAll('.bar-graph').on('mouseenter', function (d, index) {
+        D3Common.onEnter(index);
+      }).on('mouseleave', function (d, index) {
+        D3Common.mouseLeave(index);
+        D3Common.onEnter(currentMonth);
+      });
+      d3.selectAll('.temp-graph').on('mouseenter', function (d, index) {
         D3Common.onEnter(index);
       }).on('mouseleave', function (d, index) {
         D3Common.mouseLeave(index);
