@@ -70,16 +70,7 @@ export class TabsComponent implements OnChanges {
         }
       }
       this.service.getTabCount(element.countEndPoint).subscribe(result => {
-        if (result.toString().length > this.minDigit) {
-          this.minDigit = result.toString().length;
-          for(const key in this.rowCount) {
-            if (this.rowCount.hasOwnProperty(key)) {
-              this.rowCount[key] = (parseInt(this.rowCount[key])).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
-            }
-          }
-        } else {
-          this.rowCount[element.name] = (parseInt(result)).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
-        }
+        this.rowCount[element.name] = (parseInt(result))
       });
     });
   }

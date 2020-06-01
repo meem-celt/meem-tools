@@ -1,5 +1,7 @@
 import { Component, OnChanges, Input, Output, SimpleChanges, EventEmitter, HostListener } from '@angular/core';
 import { isSameMonth } from 'date-fns';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 declare let d3: any;
 
@@ -16,7 +18,14 @@ export class D3RevenueGraphComponent implements OnChanges {
   @Input() hightlight: boolean = false;
   @Output() public action = new EventEmitter<{ 'action': string, 'date': Date | number }>();
 
-  constructor() { }
+  currencyFormat: string;
+
+  constructor(private preference: PrefrencesService) {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue !== undefined) {
       this.drawChart(changes.data.currentValue);
@@ -339,53 +348,19 @@ export class D3RevenueGraphComponent implements OnChanges {
     this.action.emit({ action: string, date: date });
   }
 
-
-
-
-  nFormatter(num, digits, si = null) {
-    let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
-    if (si === null) {
-      si = [
-        { value: 1, symbol: "" },
-        { value: 1E3, symbol: "k" },
-        { value: 1E6, symbol: "M" },
-        { value: 1E9, symbol: "G" },
-        { value: 1E12, symbol: "T" },
-        { value: 1E15, symbol: "P" },
-        { value: 1E18, symbol: "E" }
-      ];
-      let i;
-      for (i = si.length - 1; i > 0; i--) {
-        if (num >= si[i].value) {
-          break;
-        }
-      }
-      return {
-        'si': si[i],
-        'value': (num / si[i].value).toFixed(digits).replace(rx, "$1"),
-        'symbol': si[i].symbol
-      }
-      // return (num / si[i].value).toFixed(digits).replace(rx, "$1") + si[i].symbol;
-    } else {
-      return (num / si.value).toFixed(digits).replace(rx, "$1");
-    }
-  }
-
   formatNumber(maxVal, data, digits = 2) {
-    let baseFormat = this.nFormatter(maxVal, digits);
+    let baseFormat = NumberFormat.nFormatter(maxVal, digits, this.currencyFormat);
     let temp = [];
     data.forEach(d => {
       let t = {};
       t['label'] = d['label'];
-      t['target'] = this.nFormatter(d['target'], digits, baseFormat['si']);
-      t['booked'] = this.nFormatter(d['booked'], digits, baseFormat['si']);
-      t['delivered'] = this.nFormatter(d['delivered'], digits, baseFormat['si']);
+      t['target'] = NumberFormat.nFormatter(d['target'], digits, this.currencyFormat, baseFormat['si']);
+      t['booked'] = NumberFormat.nFormatter(d['booked'], digits, this.currencyFormat, baseFormat['si']);
+      t['delivered'] = NumberFormat.nFormatter(d['delivered'], digits, this.currencyFormat, baseFormat['si']);
       temp.push(t)
     });
-
     return { 'data': temp, 'currenyFormat': baseFormat['si'].symbol, 'maxValue': baseFormat['value'] };
   }
-
 }
 
 class D3Common {
