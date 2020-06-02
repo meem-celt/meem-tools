@@ -1,4 +1,4 @@
-import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
@@ -53,12 +53,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   //dynamic fields
   tableApiURL: string;
   lastColumnKey: string;
+  lastColumnFieldType: string;
   isCheckable: boolean = true;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
+  dataTableTitle: string;
 
   searchShowable: boolean =  false;
   downloadAble: boolean =  false;
@@ -92,7 +94,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   ngAfterViewInit() {
     this.toggleMinHeight();
     this.urlId = this.route.snapshot.paramMap.get("id");
-
   }
   
   ngOnChanges(changes: SimpleChanges) {
@@ -104,6 +105,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
+  }
+
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.table.recalculate();
+    this.table.recalculateColumns();
   }
 
   resetTable() {
@@ -200,9 +208,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if(result && result.dataURL && result.columns) {
         if (this.urlId) {
           this.tableApiURL = this.urlReform(result.dataURL + this.urlId);
+          if (result.name === 'Advertiser Active Leads' || result.name === 'Agency Active Leads' || result.name ==='Brand Active Leads'){
+            const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(','+this.dataShare.getDateRangeForActiveLeads(new Date()).end_date);
+            this.tableApiURL = this.tableApiURL.concat("&dateRange="+ dateRange +"&status__name!=Lost");
+          }
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
+        this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.isCheckable = result.isCheckBox;
         this.isExpandable = result.isExpandable;
@@ -267,6 +280,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   lastColumn() {
     // this.temp1 = [...this.columns];
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
+    this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
 
 
@@ -337,11 +351,29 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return this.rows[id]['id'];
   }
 
+  getBulkSelectedIds() {
+    return this.selected.map(value => value.id);
+  }
+
+  bulkAction(event) {
+    this.dialogData.id = this.getBulkSelectedIds();
+    this.dialogData.url = this.getEndActionUrl();
+    switch (event) {
+      case (DatatableConfig.ARCHIVE):
+        this.dialogData.title = 'Archived';
+        this.dialogData.icon = '';
+        this.dialogData.message = 'Want to archive';
+        this.dialogData.type = DatatableConfig.ARCHIVE;
+        this.confirmDialog.openDialog();
+        break;
+    }
+  }
+  
   endAction(event) {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
     switch (event.type) {
-        case (DatatableConfig.COMMENT):
+      case (DatatableConfig.COMMENT):
           this.dataShare.toggleCommentPane({'isOpened': true, 'id': this.dataTableId});
           break;
         // case (DatatableConfig.DUPLICATE):
@@ -349,12 +381,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         //   break;
         case (DatatableConfig.ARCHIVE):
           this.dialogData.title = 'Archived';
-          this.dialogData.message = 'Want to archive';
+          this.dialogData.icon = '';
+          this.dialogData.message = 'Are you sure you want to Archive this lead?';
           this.dialogData.type = DatatableConfig.ARCHIVE;
           this.confirmDialog.openDialog();
           break;  
         case (DatatableConfig.DELETE):
           this.dialogData.title = 'Delete';
+          this.dialogData.icon = 'icon-delete';
           this.dialogData.message = 'Are you sure you want to delete ?';
           this.dialogData.type = DatatableConfig.DELETE;
           this.confirmDialog.openDialog();
@@ -378,7 +412,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (action) {
         switch(action.type) {
           case (DatatableConfig.LINK):
-            this.router.navigateByUrl(action.url + event.row['id']);
+            if (typeof action.url  === 'string' || action.url  instanceof String) {
+              this.router.navigateByUrl(action.url + event.row['id']);
+            } else {
+              if (action.url.hasOwnProperty(this.dataTableTitle.toLowerCase())) {
+                this.router.navigateByUrl(action.url[this.dataTableTitle.toLowerCase()] + event.row['id']);
+              }
+            }
             break;
           case (DatatableConfig.LEAD_DETAILS):
             this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});

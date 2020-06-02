@@ -1,29 +1,31 @@
-import { Component, OnInit, AfterViewInit, Input, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
-
+import { Injectable } from '@angular/core';
 declare let d3: any;
-
-@Component({
-  selector: 'app-revenue-graph',
-  templateUrl: './revenue-graph.component.html',
-  styleUrls: ['./revenue-graph.component.scss']
+@Injectable({
+  providedIn: 'root'
 })
-export class RevenueGraphComponent implements OnChanges {
-  @Input() data: any;
-  @Output() public action = new EventEmitter<string>();
+export class RevenueGraphService {
 
   constructor() { }
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.data && changes.data.currentValue !== undefined) {
-      this.drawChart(changes.data.currentValue, 'CR');
-    }
-  }
-
   drawChart(data, currenyFormat) {
-    var monthNames = ["January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
-    ];
+    data.forEach(d => {
+      let month;
+      if ((d.monthly.split('-')[1]).includes('0') && d.monthly.split('-')[1] !== '10') {
+        month = (d.monthly.split('-')[1]).slice(1);
+      } else {
+        month = d.monthly.split('-')[1];
+      }
+    });
 
-    const currentMonth = data.findIndex(function(d) { return d.month === monthNames[new Date().getMonth()]; });
+    const currentMonth = data.findIndex(function (d) {
+      let month;
+      if (d.monthly.includes('0')) {
+        month = (d.monthly.split('-')[1]).slice(1);
+      } else {
+        month = d.monthly;
+      }
+      return parseInt(month) === new Date().getMonth() + 1;
+    });
+
     d3.select('#revenue_chart').selectAll("svg").remove();
     // data = data.reverse();
     const height = parseInt(d3.select("#revenue_chart").style("height"));
@@ -33,33 +35,37 @@ export class RevenueGraphComponent implements OnChanges {
     // calc inner width and height
     const innerHeight = height - (paddingTop + paddingBottom);
     const innerWidth = width - (paddingLeft + paddingRight);
-
     let tip = d3.tip()
       .attr('class', 'd3-tip')
       .offset([0, 40])
       .html(function (d) {
-        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.month.toString() + '</div>';
-        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div>';
-        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div>';
-        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div>';
+        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.monthly + '</div>';
+        html += '<div class="target t-10 cg-color mt-1 mb-1"> T: ' + d.target__sum + currenyFormat + '</div>';
+        html += '<div class="booked t-10 cg-color mt-1 mb-1"> B: ' + d.bookedRevenue__sum + currenyFormat + '</div>';
+        html += '<div class="delivered t-10 cg-color mt-1 mb-1"> D: ' + d.deliveredRevenue__sum + currenyFormat + '</div>';
         return html;
       });
-
-    const maxTarget = d3.max(data, function (d) {
-      return d.target;
+    var maxTarget = d3.max(data, function (d) {
+      return d.target__sum;
     });
     var maxBooked = d3.max(data, function (d) {
-      return d.booked;
+      return d.bookedRevenue__sum;
     });
     var maxDelivered = d3.max(data, function (d) {
-      return d.delivered;
+      return d.deliveredRevenue__sum;
     });
+
+    if(maxTarget === 0 && maxBooked === 0 && maxDelivered === 0) {
+      maxTarget = maxDelivered = maxDelivered = 100;
+    }
+
     let maxForY = d3.max([maxTarget, maxBooked, maxDelivered]);
     if (maxForY > 90) {
       maxForY = Math.ceil(maxForY / 100) * 100;
     } else {
       maxForY = Math.ceil((maxForY - 20) / 20) * 20 + 20;
     }
+
     // maxForY += maxForY * 0.10;
     // console.log(maxTarget, maxBooked, maxDelivered, maxForY);
 
@@ -67,7 +73,7 @@ export class RevenueGraphComponent implements OnChanges {
     let svg = d3.select('.revenue-chart').append('svg').attr('height', height).attr('width', width).attr('id', 'chart').attr('preserveAspectRatio', 'xMidYMid meet').attr('viewBox', viewBox);
 
     let xScale = d3.scaleBand().domain(data, function (d) {
-      return d.month;
+      return d.label;
     }).range([innerWidth, 0]).padding(0.6);
     let yScale = d3.scaleLinear().domain([maxForY, 0]).range([0, innerHeight]);
 
@@ -138,10 +144,10 @@ export class RevenueGraphComponent implements OnChanges {
       .attr('transform', "translate(".concat(paddingLeft.toString(), ", 0)")).attr("x", function (d) {
         return xScale(d.label);
       }).attr("y", function (d) {
-        var max = d3.max([d.booked, d.target]);
+        var max = d3.max([d.bookedRevenue__sum, d.target__sum]);
         return paddingTop + yScale(max);
       }).attr("width", xScale.bandwidth()).attr("height", function (d) {
-        var max = d3.max([d.booked, d.target]);
+        var max = d3.max([d.bookedRevenue__sum, d.target__sum]);
         return innerHeight - yScale(max);
       })
       .on('mouseover', tip.show)
@@ -153,9 +159,9 @@ export class RevenueGraphComponent implements OnChanges {
       .attr('fill', '#37defc').attr("rx", 0).attr("ry", 0).attr("x", function (d) {
         return xScale(d.label);
       }).attr("y", function (d) {
-        return paddingTop + yScale(d.delivered);
+        return paddingTop + yScale(d.deliveredRevenue__sum);
       }).attr("width", xScale.bandwidth()).attr("height", function (d) {
-        return innerHeight - yScale(d.delivered);
+        return innerHeight - yScale(d.deliveredRevenue__sum);
       }).on('mouseover', tip.show)
       .on('mouseout', tip.hide);;
 
@@ -165,9 +171,9 @@ export class RevenueGraphComponent implements OnChanges {
       .attr("rx", 0).attr("ry", 0).attr('fill', '#e9e9eb').attr("x", function (d) {
         return xScale(d.label);
       }).attr("y", function (d) {
-        return paddingTop + yScale(d.target);
-      }).attr("width", xScale.bandwidth()).attr("height", function(d) {
-        return d.target ? 2 : 0;
+        return paddingTop + yScale(d.target__sum);
+      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
+        return d.target__sum ? 2 : 0;
       })
       .on('mouseover', tip.show)
       .on('mouseout', tip.hide);
@@ -181,9 +187,9 @@ export class RevenueGraphComponent implements OnChanges {
       .attr("x", function (d) {
         return xScale(d.label);
       }).attr("y", function (d) {
-        return paddingTop + yScale(d.booked);
-      }).attr("width", xScale.bandwidth()).attr("height", function(d) {
-        return d.booked ? 2 : 0;
+        return paddingTop + yScale(d.bookedRevenue__sum);
+      }).attr("width", xScale.bandwidth()).attr("height", function (d) {
+        return d.bookedRevenue__sum ? 2 : 0;
       })
       .on('mouseover', tip.show)
       .on('mouseout', tip.hide);
@@ -191,7 +197,6 @@ export class RevenueGraphComponent implements OnChanges {
     d3.selectAll('.domain, .tick line').nodes().forEach(element => {
       element.style.display = 'none';
     });
-
     D3Common.onEnter(currentMonth);
     d3.selectAll('.booked-marker').on('mouseenter', function (d, index) {
       D3Common.onEnter(index);
@@ -227,10 +232,6 @@ export class RevenueGraphComponent implements OnChanges {
       D3Common.mouseLeave(index);
       D3Common.onEnter(currentMonth);
     });
-  }
-
-  actionPerformed(string) {
-    this.action.emit(string);
   }
 }
 
@@ -312,4 +313,5 @@ export class D3Common {
       }
     });
   }
+
 }

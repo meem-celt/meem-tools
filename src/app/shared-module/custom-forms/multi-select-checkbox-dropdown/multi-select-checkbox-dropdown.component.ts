@@ -40,10 +40,12 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val == null) {
+        this.selectedItems = {};
+        this.id_list = [];
         for (var key in this.selectedItems) {
           delete this.selectedItems[key];
         }
-      }
+
       if (!val && this.fields.key === 'days') {
         this.id_list.forEach(element => {
           this.selectedItems[element] = false;

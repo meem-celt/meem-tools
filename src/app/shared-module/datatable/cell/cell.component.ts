@@ -12,10 +12,10 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
-  @Input() cellColumn: string;
   @Input() rowIndex: number;
   @Input() endKey: number;
-  @Input() columnKey: any;  
+  @Input() endCellColumn: string;
+  @Input() cellColumn: any;
 
   endAction: boolean;
   tooltip: HTMLElement;
@@ -24,13 +24,15 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   truncatedText: string;
 
   constructor(private cdref: ChangeDetectorRef,
-    private renderer: Renderer2,
-    private dataShare: DataShareService,
-    private service: ApiService) { }
+    private renderer: Renderer2) { }
   
   
   ngAfterViewInit() {
-    this.text = this.cell.nativeElement.innerText;
+    // this.text = this.cell.nativeElement.innerText;
+    if (this.cellColumn.value!== null && this.cellColumn.value 
+                  && typeof(this.cellColumn.value) === 'string') {
+      this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
   }
 
   ngAfterViewChecked() {
@@ -40,7 +42,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.columnKey === this.endKey) {
+    if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType) {
       this.endAction = true;
     }
     this.cdref.detectChanges();
@@ -56,13 +58,22 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   }
 
   updateText() {
-    const textLength = this.text.toString().length;
-    if (this.cellColumn === 'rawText' && textLength > 10) {
+    if (this.cellColumn.columnType === 'rawText') {
+      this.text = this.cellValue;
+      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
+      let element = document.createElement('canvas');
+      let context = element.getContext("2d");
+      context.font = `${fontSize} sans-serif`;
+      let wordLength = context.measureText(this.text).width;
+
+      const textLength = this.text.toString().length;
       const parentWidth = this.cell.nativeElement.offsetWidth;
-      if (parentWidth < this.cell.nativeElement.firstElementChild.offsetWidth) {
-        let length = Math.round((parentWidth)/6 - 10) - 1;
-        this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
-        this.renderer.setProperty(this.cell.nativeElement.firstElementChild, 'innerText', this.truncatedText);
+      if (textLength > 10 && parentWidth !== 0) {
+        if (parentWidth < wordLength) {
+          let length = Math.round((parentWidth)/6 - 10) - 3;
+          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+          this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        }
       }
     }
   }
@@ -117,5 +128,13 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
     // console.log(paddingTop, top , left);
     this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop }px`);
     this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
+  }
+
+  checkIsBoolean(value) {
+    if (value instanceof Array) {
+      return Boolean(value.length)
+    } else {
+      return Boolean(value);
+    }
   }
 }

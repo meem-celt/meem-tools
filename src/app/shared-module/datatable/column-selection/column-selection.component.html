@@ -1,4 +1,6 @@
-<a data-toggle="dropdown" (click)="columnSelection = !columnSelection" #iconTarget> <span class="icon-modify ic-20"></span> </a>
+<a data-toggle="dropdown" (click)="columnSelection = !columnSelection" #iconTarget> 
+    <span class="icon-modify ic-20" [ngClass]="columnSelection ? 'w-color': 'sg-color'"></span>
+</a>
 <div class="dropdown-menu dropdown-menu-right" [ngClass]="columnSelection?'display-dropdown':''" #columnSelectionTarget>
     <div class="title p-2">
         Modify Columns
@@ -11,7 +13,7 @@
             </div>
         </div>
     <div class="dropdown-divider"></div>
-    <div class="footer float-right p-1">
+    <div class="footer float-right p-1 mr-1">
         <button type="reset" class="btn btn-light" (click)="columnSelection = !columnSelection;getColumns();">Cancel</button>
         <button type="submit" class="btn btn-primary" (click)="applyChanges()">Apply</button>
     </div>

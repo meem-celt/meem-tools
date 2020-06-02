@@ -23,9 +23,15 @@ import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/li
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
-import { FilterPipe } from '../_pipes/filter/filter.pipe';
-import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { GoalDetailComponent } from './goal-detail/goal-detail.component';
+import { GoalMetadataComponent } from './goal-detail/goal-metadata/goal-metadata.component';
+import { GoalDeliveryStatusComponent } from './goal-detail/goal-delivery-status/goal-delivery-status.component';
+import { GoalSummaryComponent } from './goal-detail/goal-summary/goal-summary.component';
+import { OverallComponent } from './lead-summary/revenue/overall/overall.component';
+import { SalesPersonComponent } from './lead-summary/revenue/sales-person/sales-person.component';
+import { AdvertiserComponent } from './lead-summary/revenue/advertiser/advertiser.component';
+import { AgencyComponent } from './lead-summary/revenue/agency/agency.component';
 
 
 @NgModule({
@@ -46,8 +52,14 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     LineItemDetailComponent,
     LineItemTargetingSummaryComponent,
     LeadEditComponent,
-    FilterPipe,
-    RevenueGraphComponent
+    GoalDetailComponent,
+    GoalMetadataComponent,
+    GoalDeliveryStatusComponent,
+    GoalSummaryComponent,
+    OverallComponent,
+    SalesPersonComponent,
+    AdvertiserComponent,
+    AgencyComponent
   ],
   imports: [
     CommonModule,

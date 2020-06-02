@@ -1,12 +1,12 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
     <div class="top-half" *ngIf="!hide">
-        <div class="h-24 pw-color" *ngIf="!sticky">
-            <h1>{{ title }}</h1>
+        <div class="h-24 pw-color title-header">
+            {{ title }}
         </div>
-        <div class="row mx-0" >
-            <app-info class="col-md-4 p-0" *ngIf="!expandRevenue"></app-info>
-            <app-revenue (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'col-md-10' : 'col-md-6'" class="p-0"></app-revenue>
-            <app-today class="col-md-2 p-0"></app-today>
+        <div class="d-flex mx-0" >
+            <app-info *ngIf="!expandRevenue"></app-info>
+            <app-revenue class="pr-3" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'expanded' : ''"></app-revenue>
+            <app-today></app-today>
         </div>
     </div>
     <div class="bottom-half mx-0 col p-0 mt-3">

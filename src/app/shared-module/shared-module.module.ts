@@ -45,6 +45,13 @@ import { KeyValueComponent } from './custom-forms/key-value/key-value.component'
 import { RadioComponent } from './custom-forms/radio/radio.component';
 import { DayPartComponent } from './custom-forms/day-part/day-part.component';
 import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
+import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
+import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
+
+
+import { FilterPipe } from '../_pipes/filter/filter.pipe';
+import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
+import { ClickOutsideDirective } from './_directive/click-outside.directive';
 
 
 @NgModule({
@@ -81,7 +88,12 @@ import { VideoPositionComponent } from './custom-forms/video-position/video-posi
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
-    VideoPositionComponent
+    VideoPositionComponent,
+    MultiSelectCheckboxOptionsComponent,
+    D3RevenueGraphComponent,
+    FilterPipe,
+    MultiSelectCheckboxDropdownSmallComponent,
+    ClickOutsideDirective
   ],
   imports: [
     CommonModule,
@@ -97,7 +109,10 @@ import { VideoPositionComponent } from './custom-forms/video-position/video-posi
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
-    EllipsesDirective
+    EllipsesDirective,
+    D3RevenueGraphComponent,
+    FilterPipe,
+    ClickOutsideDirective
   ],
   providers: [
     FormatNumberPipe,

@@ -1,0 +1,76 @@
+@import 'voiro-color';
+.outer-rectangle {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px ;
+    padding-left: -25px;
+    border-right: none;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .rectangle {
+   
+    background-color: $valhalla;
+    min-height: 80px;
+    margin: 1px;
+  }
+
+  .summary-card {
+   height: 100%;
+  background-color: $valhalla;
+}
+hr {
+  border:none;
+ margin-bottom: 0px;
+  background-color: $midnight-express;
+  height: 2px;
+}
+.bg-color {
+  background-color: $valhalla;
+}
+
+.expand-button {
+  &::before{
+      color: $cove-gray;
+  }
+}
+
+a {
+  cursor: pointer;
+}
+
+.legends {
+  background-color: $valhalla-dark;
+  border-radius: 25px;
+  .legend {
+      position: relative;
+      &::before {
+          position: absolute;
+          width: 8px;
+          height: 4px;
+          border-radius: 2px;
+          content: "";
+          left: 0;
+          margin-right: 6px;
+          top: 3px;
+      }
+  
+      &.delivered {
+          &::before {
+              background: $info_color;
+          }
+      }
+
+      &.target {
+          &::before {
+              background: $white-lilac;
+          }
+      }
+
+      &.booked {
+          &::before {
+              background: $live-green;
+          }
+      }
+  }
+}

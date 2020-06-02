@@ -14,6 +14,8 @@ import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-
 import { ValueRangeField } from '../value-range/value-range-field';
 import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown-field';
 import { RadioField } from '../radio/radio-field'
+import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
+import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 
 
 
@@ -92,6 +94,12 @@ export class FieldControlService {
       case (InputFieldConfig.radioButton):
         control = new RadioField(field);
         break;  
+      case (InputFieldConfig.multiSelectCheckboxOption):
+        control = new MultiSelectCheckBoxOptionField(field);
+        break;
+      case (InputFieldConfig.multiSelectCheckboxDropdownSmall):
+        control = new MultiSelectCheckboxDropdownSmallField(field);
+        break;
       default:
         control = null;
         break;

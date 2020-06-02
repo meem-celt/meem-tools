@@ -202,6 +202,9 @@
   content: "\e952";
   color: #228cff;
 }
+.icon-delete:before {
+  content: "\e953";
+}
 .icon-table-delete:before {
   content: "\e953";
   color: #2f325a;
@@ -293,7 +296,6 @@
 }
 .icon-campaigns:before {
   content: "\e903";
-  color: #676976;
 }
 .icon-change-history:before {
   content: "\e904";
@@ -329,7 +331,7 @@
 }
 .icon-download:before {
   content: "\e90d";
-  color: #676976;
+  // color: #676976;
 }
 .icon-expand:before {
   content: "\e910";
@@ -341,7 +343,12 @@
 }
 .icon-filter:before {
   content: "\e911";
+  // color: #676976;
+}
+.icon-filter-16:before {
+  content: "\e911";
   color: #676976;
+  font-size: 16px;;
 }
 .icon-mention:before {
   content: "\e915";
@@ -349,7 +356,7 @@
 }
 .icon-modify:before {
   content: "\e916";
-  color: #676976;
+  // color: #676976;
 }
 .icon-pinboard:before {
   content: "\e91a";
@@ -357,7 +364,7 @@
 }
 .icon-search:before {
   content: "\e91c";
-  color: #676976;
+  // color: #676976;
 }
 .icon-search-16:before {
   content: "\e91c";

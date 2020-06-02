@@ -1,19 +1,5 @@
 .input-group-label {
-    font-size: 10px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
     letter-spacing: 0.6px;
-}
-
-input {
-    font-size: 12px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
 }
 
 .radio input[type=radio]:checked + label {
@@ -21,4 +7,14 @@ input {
 }
 a {
     cursor: pointer;
+}
+
+.dropdown-divider {
+    background-color: #e9e9eb;
+    margin: 0 -14px;
+}
+
+.container {
+    border-radius: 4px;
+    box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
 }

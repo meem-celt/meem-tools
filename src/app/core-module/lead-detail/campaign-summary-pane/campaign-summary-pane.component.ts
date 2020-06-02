@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { ApiService } from '../../../_services/api.service'
 
 
@@ -7,19 +7,24 @@ import { ApiService } from '../../../_services/api.service'
   templateUrl: './campaign-summary-pane.component.html',
   styleUrls: ['./campaign-summary-pane.component.scss']
 })
-export class CampaignSummaryPaneComponent implements OnInit {
+export class CampaignSummaryPaneComponent implements OnChanges {
+  @Input() id: number;
+  @Input() param: string;
   data: any;
   count=0;
   searchText: string="";
   searchInput = false;
   constructor(private service: ApiService) { }
-
-  ngOnInit() {
-    this.getData()
+  
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.id && changes.id.currentValue !== undefined) {
+      this.getData(changes.id.currentValue)
+    }
   }
 
-  getData() {
-    this.service.getGoalSummaryPane()
+  getData(id) {
+    const queryString = '&'.concat(this.param, '=', id.toString());
+    this.service.getGoalSummaryPane(queryString)
       .subscribe((result: any) => {
         for (let i = 0; i < result.length; i++) {
           if (result[i].state) {
