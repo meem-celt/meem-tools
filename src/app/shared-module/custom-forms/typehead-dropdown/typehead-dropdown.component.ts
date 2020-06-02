@@ -17,6 +17,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   valueDropDown: {};
   searchText: string = '';
   @Output() keyChange = new EventEmitter();
+  disableForm = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -48,8 +49,20 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       }
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (!val && (this.fields.key === 'startTime' || this.fields.key === 'endTime')) {
+      if (!val && (this.fields.key === 'startTime' || this.fields.key === 'endTime' || this.fields.key === 'midrollIndex' || this.fields.key === 'positionName')) {
         this.valueDropDown = '';
+      }
+
+      if(this.form.status === 'DISABLED') {
+        this.disableForm = true;
+        this.valueDropDown = '';
+      } else {
+        this.disableForm = false;
+      }
+      
+      if(this.fields.key === 'positionName'){
+        const positionSelected = this.valueDropDown['name'];
+        this.form['positionSelected'] = positionSelected;
       }
     });
     this.cdr.detectChanges();
@@ -79,11 +92,17 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           });
         }
       }
-
     }
   }
 
   getValue() {
+    if(this.fields.key === 'midrollIndex'  && this.form['positionSelected'] && this.form['positionSelected'] !== 'MIDROLL') {
+      this.valueDropDown = {'index':0, 'name': 'Any'};
+      this.form.controls[this.fields.key].setValue((this.valueDropDown['index']).toString());
+      this.disableForm = true;
+    } else if (this.fields.key === 'midrollIndex'  && this.form['positionSelected'] === 'MIDROLL') {
+      this.disableForm = false;
+    }
     if (this.valueDropDown) {
       return this.valueDropDown['name'];
     } else {
@@ -113,8 +132,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.form['key'].oldKey = oldKey;
       this.keyChange.emit([value, this.form]);
     }
-    this.valueDropDown = value;
-    this.form.controls[this.fields.key].setValue(value);
+   
+    if(this.fields.key === 'midrollIndex'){
+      this.valueDropDown = value;
+      this.form.controls[this.fields.key].setValue((value.index).toString());
+    } else {
+      this.valueDropDown = value;
+      this.form.controls[this.fields.key].setValue(value.name);
+    }
+
     this.show = !this.show;
   }
 

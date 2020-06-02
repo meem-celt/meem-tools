@@ -104,3 +104,8 @@
 .add-icon {
   content: url("/assets/images/icons/Add/Add@3x.svg");
 }
+
+.error-close-circle-icon{
+  content: url("/assets/images/icons/Close - Circle/Close - Circle@3x.svg");
+  filter: invert(20%) sepia(100%) saturate(7483%) hue-rotate(3deg) brightness(101%) contrast(117%);
+}

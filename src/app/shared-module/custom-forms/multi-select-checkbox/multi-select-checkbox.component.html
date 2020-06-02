@@ -1,12 +1,31 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <input class="form-control" type="hidden" [formControlName]="fields.key"/>
-    <div class="overflow-auto dropdown-options scrollable-menu">
-      <div class="form-check" *ngFor="let option of data; let i = index;">
-        <input class="form-check-input" type="checkbox" id="item{{option.id}}"
-          (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
-        <label class="form-check-label" for="item{{option.id}}">
-          {{option.name}}
-        </label>
-      </div>
+<div [formGroup]="form" class="dropdown form-group" #dropDown *ngIf="fields.key != 'days'">
+  <input class="form-control" type="hidden" [formControlName]="fields.key" />
+  <div class="overflow-auto dropdown-options scrollable-menu">
+    <div class="form-check" *ngFor="let option of data; let i = index;">
+      <input class="form-check-input" type="checkbox" id="item{{option.id}}"
+        (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
+      <label class="form-check-label" for="item{{option.id}}">
+        {{option.name}}
+      </label>
     </div>
   </div>
+</div>
+
+<div [formGroup]="form" class="form-group" *ngIf="fields.key == 'days'">
+  <div class="text-12 d-color m-0 d-flex flex-row justify-content-between">
+    <div class="form-check" *ngFor="let option of data; let i = index;">
+      <label class="container form-check-label px-2 t-12" for="item{{option.id}}">{{option.name}}
+        <input class="form-check-input" type="checkbox" id="item{{option.id}}"
+          (change)="updateSelection($event, option.name)" [checked]="checkIfAlreadySelected(option.name)" class="">
+        <span class="checkmark"></span>
+      </label>
+    </div>
+  </div>
+  <div class="form-check mt-4">
+    <label class="container form-check-label px-2 t-12">Don't run on these days
+      <input class="form-check-input" id="excludeDays" type="checkbox" (click)="disableForm($event)"
+        (checked)='excludeDays'>
+      <span class="checkmark"></span>
+    </label>
+  </div>
+</div>

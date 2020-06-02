@@ -1,0 +1,30 @@
+<form [formGroup]="form">
+  <div class="row d-flex">
+    <app-input-fields class="col-4" *ngFor="let field of formFields" [fields]="field" [form]="videoPositionForm">
+    </app-input-fields>
+  </div>
+</form>
+<div class="text-center mb-4 mt-4 pt-4">
+  <div class="px-4 py-2 text-center border rounded m-0 text-white d-inline" style="background-color: #185a9d;"
+    (click)="addPositon()">Add <span class="px-2 sbh-20">+</span>
+  </div>
+</div>
+<div *ngIf="errorMessage" class="mb-2 t-12 font-italic"><span
+    class="error-close-circle-icon icon-size-12 mx-2"></span>{{errorMessage}}</div>
+<table class="table">
+  <thead class="thead-dark">
+    <tr>
+      <th scope="col" class="text-uppercase" *ngFor="let col of colTable"
+        style="background-color: #185a9d;border-color: #185a9d ;">{{col.name}}</th>
+      <th scope="col" style="background-color: #185a9d;border-color: #185a9d ;">DELETE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let rows of rowArr ; let i = index">
+      <td *ngFor="let row of rows">{{row.value}}</td>
+      <th scope="row" class="pl-3"> <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
+          <span class="close-circle-icon icon-size-16 "></span>
+        </a></th>
+    </tr>
+  </tbody>
+</table>

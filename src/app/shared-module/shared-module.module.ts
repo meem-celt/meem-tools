@@ -33,7 +33,7 @@ import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
 import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
-import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
+import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
@@ -44,6 +44,7 @@ import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-d
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
 import { DayPartComponent } from './custom-forms/day-part/day-part.component';
+import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
 
 
 @NgModule({
@@ -79,7 +80,8 @@ import { DayPartComponent } from './custom-forms/day-part/day-part.component';
     SimpleDropdownComponent,
     KeyValueComponent,
     RadioComponent,
-    DayPartComponent
+    DayPartComponent,
+    VideoPositionComponent
   ],
   imports: [
     CommonModule,

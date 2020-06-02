@@ -377,12 +377,13 @@ export class GoalTargetingComponent {
             if (field.key in element) {
               let a = Object.assign({}, field);
               a.value = element[field.key];
+              a.value = a.value.toString();
               tempArr.push(a);
             }
           }
+          processedFields.push(tempArr);
         });
       }
-
     }
     return processedFields;
 
