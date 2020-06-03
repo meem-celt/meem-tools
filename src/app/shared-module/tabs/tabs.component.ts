@@ -69,9 +69,11 @@ export class TabsComponent implements OnChanges {
           element.countEndPoint = element.countEndPoint.concat(element.id + "&dateRange=" + dateRange + "&status__name!=Lost");
         }
       }
-      this.service.getTabCount(element.countEndPoint).subscribe(result => {
-        this.rowCount[element.name] = (parseInt(result))
-      });
+      if(element.countEndPoint) {
+        this.service.getTabCount(element.countEndPoint).subscribe(result => {
+          this.rowCount[element.name] = (parseInt(result))
+        });
+      }
     });
   }
 
