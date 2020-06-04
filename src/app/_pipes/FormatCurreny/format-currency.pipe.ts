@@ -21,13 +21,15 @@ export class FormatCurrencyPipe implements PipeTransform {
 
   transform(number: any): any {
     if (this.currencyPrefix) {
-      const num = number.replace(/[^0-9\.]+/g,"");
-      const suffix = number.split(num);
-      number = num.toLocaleString(this.currencyLocale, {
-        maximumFractionDigits: 2,
-        currency: this.currencyPrefix
-      });
-      return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1]);
+      if (number) {
+        const num = number.replace(/[^0-9\.]+/g,"");
+        const suffix = number.split(num);
+        number = num.toLocaleString(this.currencyLocale, {
+          maximumFractionDigits: 2,
+          currency: this.currencyPrefix
+        });
+        return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1]);
+      }
     } else {
       setTimeout(() => {
         this.transform(number);
