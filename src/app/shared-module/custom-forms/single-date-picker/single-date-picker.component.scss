@@ -73,6 +73,9 @@
     background-color: $white-color;
 }
 
+::ng-deep .bs-datepicker-head button.current {
+    padding: 0 8px;
+}
 
 ::ng-deep .bs-calendar-container:before {
     font-size: 14px;

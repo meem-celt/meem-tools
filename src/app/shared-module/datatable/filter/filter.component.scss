@@ -27,12 +27,14 @@
 }
 
 .dropdown-item:hover {
+  cursor: pointer;
   background-color: $solitude;
   color: $primary-blue;
 }
 
 .small-link-button {
   font-size: 10px;
+  cursor: pointer;
   color: $light-primary-blue;
 }
 

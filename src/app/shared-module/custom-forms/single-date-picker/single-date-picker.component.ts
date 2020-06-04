@@ -20,7 +20,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
         containerClass: 'theme-default',
         rangeInputFormat: 'YYYY-MM-DD',
         isAnimated: true,
-        rangeSeparator: ' | '
+        rangeSeparator: ' | ',
+        showWeekNumbers: false
       });
   }
 

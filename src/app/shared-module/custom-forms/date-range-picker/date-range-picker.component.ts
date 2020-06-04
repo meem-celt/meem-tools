@@ -24,7 +24,8 @@ export class DateRangePickerComponent implements AfterViewInit {
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
-        adaptivePosition: true
+        adaptivePosition: true,
+        showWeekNumbers: false
       });
   }
 
