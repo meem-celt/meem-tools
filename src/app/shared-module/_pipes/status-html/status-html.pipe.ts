@@ -32,11 +32,11 @@ export class StatusHTMLPipe implements PipeTransform {
           `;
         break;
       
-      case "path1":
+      case "pipeline":
         html = `
             <div class="d-flex align-items-center">
                 <i class="icon">
-                  <span class="icon-Status-1 icon-status" style="font-size: 16px;">
+                  <span class="` + value['icon'] + ` icon-status" style="font-size: 16px;">
                     <span class="path1"></span>
                     <span class="path2"></span>
                     <span class="path3"></span>
@@ -53,176 +53,21 @@ export class StatusHTMLPipe implements PipeTransform {
         `
         break;
       
-        case "path2":
+        case "approvals":
           html = `
-              <div class="d-flex align-items-center">
+              <div class="d-flex align-items-center ml-1">
+                <div>
                   <i class="icon">
-                    <span class="icon-Status-2 icon-status" style="font-size: 16px;">
-                      <span class="path1"></span>
-                      <span class="path2"></span>
-                      <span class="path3"></span>
-                      <span class="path3"></span>
-                      <span class="path4"></span>
-                      <span class="path5"></span>
-                      <span class="path6"></span>
-                    </span>
+                    <span class="icon-pushed" style="font-size: 16px;"></span>
                   </i>
-                  <div class="ml-2">
-                      <span class="t-12 d-color"> `+ value['text'] +` </span>
-                  </div>
+                </div>
+                <div class="d-flex flex-column ml-2">
+                    <span class="t-12 d-color"> `+ value['text'] +` </span>
+                    <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
+                </div>
               </div>
           `
-          break;
-        
-          case "path3":
-            html = `
-                <div class="d-flex align-items-center">
-                    <i class="icon">
-                      <span class="icon-Status-3 icon-status" style="font-size: 16px;">
-                        <span class="path1"></span>
-                        <span class="path2"></span>
-                        <span class="path3"></span>
-                        <span class="path3"></span>
-                        <span class="path4"></span>
-                        <span class="path5"></span>
-                        <span class="path6"></span>
-                      </span>
-                    </i>
-                    <div class="ml-2">
-                        <span class="t-12 d-color"> `+ value['text'] +` </span>
-                    </div>
-                </div>
-            `
-            break;
-
-            case "path4":
-              html = `
-                  <div class="d-flex align-items-center">
-                      <i class="icon">
-                        <span class="icon-Status-4 icon-status" style="font-size: 16px;">
-                          <span class="path1"></span>
-                          <span class="path2"></span>
-                          <span class="path3"></span>
-                          <span class="path3"></span>
-                          <span class="path4"></span>
-                          <span class="path5"></span>
-                          <span class="path6"></span>
-                        </span>
-                      </i>
-                      <div class="ml-2">
-                          <span class="t-12 d-color"> `+ value['text'] +` </span>
-                      </div>
-                  </div>
-              `
-              break;
-
-              case "path5":
-                html = `
-                    <div class="d-flex align-items-center">
-                        <i class="icon">
-                          <span class="icon-Status-5 icon-status" style="font-size: 16px;">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                            <span class="path3"></span>
-                            <span class="path4"></span>
-                            <span class="path5"></span>
-                            <span class="path6"></span>
-                          </span>
-                        </i>
-                        <div class="ml-2">
-                            <span class="t-12 d-color"> `+ value['text'] +` </span>
-                        </div>
-                    </div>
-                `
-                break;
-              
-                case "path6":
-                  html = `
-                      <div class="d-flex align-items-center">
-                          <i class="icon">
-                            <span class="icon-Status-6 icon-status" style="font-size: 16px;">
-                              <span class="path1"></span>
-                              <span class="path2"></span>
-                              <span class="path3"></span>
-                              <span class="path3"></span>
-                              <span class="path4"></span>
-                              <span class="path5"></span>
-                              <span class="path6"></span>
-                            </span>
-                          </i>
-                          <div class="ml-2">
-                              <span class="t-12 d-color"> `+ value['text'] +` </span>
-                          </div>
-                      </div>
-                  `
-                  break;
-                
-                  case "pushed":
-                    html = `
-                        <div class="d-flex align-items-center ml-1">
-                          <div>
-                            <i class="icon">
-                              <span class="icon-pushed" style="font-size: 16px;"></span>
-                            </i>
-                          </div>
-                          <div class="d-flex flex-column ml-2">
-                              <span class="t-12 d-color"> `+ value['text'] +` </span>
-                              <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
-                          </div>
-                        </div>
-                    `
-                    break;
-                  
-                  case "pending":
-                    html = `
-                        <div class="d-flex align-items-center ml-1">
-                          <div>
-                            <i class="icon">
-                              <span class="icon-pending" style="font-size: 16px;"></span>
-                            </i>
-                          </div>
-                          <div class="d-flex flex-column ml-2">
-                              <span class="t-12 d-color"> `+ value['text'] +` </span>
-                              <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
-                          </div>
-                        </div>
-                    `
-                    break;
-                  
-                  case "pending-push":
-                    html = `
-                        <div class="d-flex align-items-center ml-1">
-                          <div>
-                            <i class="icon">
-                              <span class="icon-pending-push" style="font-size: 16px;"></span>
-                            </i>
-                          </div>
-                          <div class="d-flex flex-column ml-2">
-                              <span class="t-12 d-color"> `+ value['text'] +` </span>
-                              <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
-                          </div>
-                        </div>
-                    `
-                    break;
-
-                  case "partially-pushed":
-                    html = `
-                        <div class="d-flex align-items-center ml-1">
-                          <div>
-                            <i class="icon">
-                              <span class="icon-partially-pushed" style="font-size: 16px;"></span>
-                            </i>
-                          </div>
-                          <div class="d-flex flex-column ml-2">
-                              <span class="t-12 d-color"> `+ value['text'] +` </span>
-                              <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
-                          </div>
-                        </div>
-                    `
-                    break;
-                
-                
+          break;   
     }    
 
     return this.sanitized.bypassSecurityTrustHtml(html);
