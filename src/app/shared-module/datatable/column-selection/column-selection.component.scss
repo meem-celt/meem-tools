@@ -1,45 +1,87 @@
 .display-dropdown {
   display: block;
-}
-.dropdown-menu {
-  width: 184px;
+  padding: 0;
+  min-width: 220px;
   border-radius: 4px;
   box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
   background-color: #ffffff;
+  a {
+    cursor: pointer;
+  }
+  .title {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 16px 16px 14px 16px;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: #2f325a;
+  }
+  .checkbox-list {
+    padding: 8px 12px;
+    max-height: 300px;
+    overflow-y: scroll;
+    .custom-checkbox {
+      height: 32px;
+      .custom-control-input {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        margin: 10px 0;
+      }
+      .custom-control-label::before{
+        position: relative;
+        top: 2px;
+        left: -8px;
+        display: inline-flex;
+      }
+      .custom-control-label::after{
+        top: 2px;
+        left: -8px;
+      }
+      .checkbox-text {
+        margin: 10px 0;
+        font-size: 12px;
+        font-weight: normal;
+        font-stretch: normal;
+        font-style: normal;
+        line-height: normal;
+        letter-spacing: normal;
+        color: #2f325a;
+      }
+    }
+  }
+  .footer {
+    float: right;
+    padding: 16px;
+    padding-top: 10px;
+    .btn {
+      width: 75px;
+      height: 32px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      font-stretch: normal;
+      font-style: normal;
+      line-height: normal;
+      letter-spacing: normal;
+    }
+    .btn-light  {
+      border: none;
+      border-color: none;
+      background: none;
+      color: #2f325a;
+    }
+    .btn-primary {
+      background-color: #228cff;
+      padding: 8px 16px;
+    }
+  }
 }
 
 .dropdown-submenu .dropdown-menu {
   top: 0;
   right: 100%;
   margin-top: -1px;
-}
-
-
-.title {
-  font-size: 14px;
-  font-weight: 500;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: normal;
-  color: #2f325a;
-}
-
-.checkbox-text {
-  font-size: 12px;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: normal;
-  color: #2f325a;
-}
-
-.checkbox-list {
-  max-height: 300px;
-  overflow: auto;
-}
-
-a {
-  cursor: pointer;
 }
