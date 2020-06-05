@@ -6,7 +6,7 @@
     <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure }}</span>
     <span *ngIf="cellColumn.columnType==='length'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ cellValue.length }}</span>
     <div class="end-action-buttons" *ngIf="endAction">
-        <a class="table-comment-btn" (click)="actionEmitter($event, 'comment')"><span class="icon-table-comment"></span></a>
+        <!-- <a class="table-comment-btn" (click)="actionEmitter($event, 'comment')"><span class="icon-table-comment"></span></a> -->
         <!-- <a class="table-duplicate-btn" (click)="actionEmitter('duplicate')"><span class="icon-table-duplicate"></span></a> -->
         <a class="table-archive-btn" (click)="actionEmitter($event, 'archive')"><span class="icon-table-archive"></span></a>
         <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a>
