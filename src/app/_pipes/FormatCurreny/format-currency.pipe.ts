@@ -5,8 +5,8 @@ import { PrefrencesService } from '../../_services/preferences.service';
   name: 'formatCurrency'
 })
 export class FormatCurrencyPipe implements PipeTransform {
-  currencyPrefix: string;
-  currencyLocale: string;
+  currencyPrefix: string = '';
+  currencyLocale: string = 'en-IN';
   constructor(private preferences: PrefrencesService) {
       this.preferences.getPreferences().subscribe(result => {
         const currency_index = result.findIndex(x => x['name'] ==="currency");
@@ -20,21 +20,13 @@ export class FormatCurrencyPipe implements PipeTransform {
 
 
   transform(number: any): any {
-    if (this.currencyPrefix) {
-      if (number) {
-        const num = number.replace(/[^0-9\.]+/g,"");
-        const suffix = number.split(num);
-        number = num.toLocaleString(this.currencyLocale, {
-          maximumFractionDigits: 2,
-          currency: this.currencyPrefix
-        });
-        return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1]);
-      }
-    } else {
-      setTimeout(() => {
-        this.transform(number);
-      }, 500);
-    }
+    const num = number.replace(/[^0-9\.]+/g,"");
+    const suffix = number.split(num);
+    number = num.toLocaleString(this.currencyLocale, {
+      maximumFractionDigits: 2,
+      currency: this.currencyPrefix
+    });
+    return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
   }
 
 }
