@@ -269,7 +269,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    this.service.getDataTableRows(this.tableApiURL, this.offset, this.filters, swapLimit).subscribe((result) => {
+    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
   }
@@ -302,6 +303,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   sortCallback(event): void {
+    this.sortingFilter = [];
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);
     if (i > -1) {
       if (this.sortingFilter[i].order == event.order) {
