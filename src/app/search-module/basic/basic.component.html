@@ -1,16 +1,20 @@
 <div class="bw-color d-flex rounded">
-    <div class="dropdown rounded-top-left rounded-left d-flex align-items-center justify-content-center p-3" *ngIf="toggle">
-        <div class="d-flex align-items-center cursor" (click)="showDropDown = !showDropDown" >
-            <span class="d-flex mr-3 t-14 d-color">
+    <div class="dropdown rounded-top-left rounded-left d-flex align-items-center justify-content-center" *ngIf="toggle">
+        <div class="d-flex justify-content-between align-items-center cursor h-100 w-100 px-3" (click)="showDropDown = !showDropDown" >
+            <div class="d-flex mr-2 t-14 d-color">
                 <i [ngClass]="getContentIcon(activeModel['model'])" class="d-color mr-2" style="font-size: 16px !important;"></i>
                 <span class="text-nowrap">{{ activeModel['name'] }}</span>
-            </span>
-            <span [ngClass]="showDropDown? 'chevron-up': 'chevron-down'" class="ic-8"></span>
+            </div>
+            <div>
+                <span [ngClass]="showDropDown? 'chevron-up': 'chevron-down'" class="ic-8"></span>
+            </div>
         </div>
         <div class="dropdown-content" *ngIf="showDropDown">
-            <div class="p-3 t-14 d-color" *ngFor="let model of searchModels"
+            <div class="p-3 t-14 d-color d-flex align-items-center " *ngFor="let model of searchModels"
                 (click)="activeModel=model;toggleView();showDropDown = !showDropDown;">
-                {{ model.name }}</div>
+                <i [ngClass]="getContentIcon(model.model)" class="d-color mr-2" style="font-size: 16px !important;"></i>
+                <span class="text-nowrap">{{ model.name }}</span>
+            </div>
         </div>
     </div>
     <div class="input-group align-items-center p-3">
@@ -39,7 +43,7 @@
         <span class="text-uppercase sbh-10 l-color p-2">Recently Visited</span>
     </div>
     <div class="results-box" id="basicResult" (scroll)="scrollHandlerBasic()">
-        <div class="search-item d-flex align-items-center p-2" *ngFor="let result of basicSearchHistory" (click)="actionOnSearch(result)">
+        <div class="search-item d-flex align-items-center p-2 my-1" *ngFor="let result of basicSearchHistory" (click)="actionOnSearch(result)">
             <span *ngIf="result.value.hasOwnProperty('logoImage')">
                 <span *ngIf="result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10 
                             text-uppercase w-color d-inline-flex align-items-center justify-content-center" 
@@ -51,7 +55,7 @@
                 <span class="t-12 ts6 d-color ml-2">{{ result.value.name }}</span>
             </span>
             <span *ngIf="!result.value.hasOwnProperty('logoImage')">
-                <i [ngClass]="getContentIcon(result.content_type)" class="d-color mr-3"></i>
+                <i [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2"></i>
                 <span class="box t-10 d-color p-1 ml-1">{{ result.value.id }}</span>
                 <span class="t-12 ts6 d-color ml-2">{{ result.value.name }}</span>
             </span>
@@ -66,7 +70,7 @@
             <span class="text-uppercase sbh-10 l-color p-2">{{ model.name }}</span>
             <button type="button" class="btn btn-link t-10" (click)="showMore(model)">Show more</button>
         </div>
-        <div class="search-item p-2" *ngFor="let result of modelSearchResult[model.model]"
+        <div class="search-item p-2 my-1" *ngFor="let result of modelSearchResult[model.model]"
             (click)="action(result, model.model)">
             <span class="box t-10 d-color p-1">{{ result.id }}</span>
             <span class="t-12 ts6 d-color ml-2">{{ result.name }}</span>
@@ -75,21 +79,21 @@
 </div>
 <!-- end -->
 
-<!-- Advanced Search -->
+<!-- Adva nced Search -->
 <!-- start -->
 <div *ngIf="toggle" class="p-3 bpw-color p-3 rounded-right rounded-left">
     <div *ngIf="avaiableFilters" class="mb-2">
         <div class="l-color sbh-10 text-uppercase mb-2">Search Options</div>
         <div class="d-flex flex-wrap">
             <span (click)="updateActiveFilter(filter.dataKey);search();" *ngFor="let filter of avaiableFilters"
-                class="t-10 ts6 l-color py-1 px-3 filter-name mx-2"
+                class="t-10 ts6 l-color py-1 px-3 filter-name mx-2 mt-2"
                 [ngClass]="isActiveFilter(filter.dataKey) ? 'active-filter' : ''"><span
                     *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name }}</span>
         </div>
     </div>
-    <div class="results-box"  id="advancedResult" (scroll)="scrollHandlerAdvance()">
+    <div class="results-box mt-3"  id="advancedResult" (scroll)="scrollHandlerAdvance()">
         <span class="text-uppercase sbh-10 l-color">Search Results ({{advancedResultCount}})</span>
-        <div class="search-item p-2" *ngFor="let result of advancedSearchResult" (click)="actionOnSearch(result)">
+        <div class="search-item p-2 my-1" *ngFor="let result of advancedSearchResult" (click)="actionOnSearch(result)">
             <span class="box t-10 d-color p-1">{{ result.id }}</span>
             <span class="t-12 ts6 d-color ml-2">{{ result.name }}</span>
         </div>
