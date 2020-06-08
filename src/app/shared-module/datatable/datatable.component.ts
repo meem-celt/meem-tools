@@ -1,5 +1,7 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
+import { debounceTime } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 import { ApiService } from '../../_services/api.service';
 
@@ -70,10 +72,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   // temp1: any;
   dialogData = new ConfirmDialog();
+  private subject: Subject<any> = new Subject();
 
   urlId: string;
-
-
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -89,6 +90,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.cdr.detectChanges();
         }
       });
+  }
+
+  ngOnInit() {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchFilter(searchTextValue);
+    });
   }
 
   ngAfterViewInit() {
@@ -126,6 +133,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return array.map(function(e) { return e.id; });
   }
 
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue)
+  }
+  
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -253,13 +264,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (offset === 0) {
       this.page = 1;
     }
-    this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
-      this.count = result['recordsTotal'];
-      this.rows = [...result['results']];
-      this.loadingIndicator = false;
-      this.outputRowCount();
-      this.getExpandSwapData();
-    });
+    this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit)
+      .subscribe((result) => {
+        this.count = result['recordsTotal'];
+        this.rows = [...result['results']];
+        this.loadingIndicator = false;
+        this.outputRowCount();
+        this.getExpandSwapData();
+      });
     this.table.recalculate();
   }
 

@@ -16,19 +16,21 @@
 }
 
 .dropdown-item-text {
-    height: 30px;
-    padding: .25rem 1rem;
+    height: 48px;
+    padding: 7px;
 }
 
 .dropdown-item {
-  padding-bottom: 5.5px;
+  padding: 9px 16px;
+  font-size: 12px;
+  color: #2f325a;
   margin-bottom: 0px;
-  padding: .25rem 1rem;
 }
 
+.active-submenu,
 .dropdown-item:hover {
   cursor: pointer;
-  background-color: $solitude;
+  background-color: rgba(84,160,255,0.05);
   color: $primary-blue;
 }
 
@@ -38,11 +40,13 @@
   color: $light-primary-blue;
 }
 
-.bottom-right-submit-button {
-  position: absolute;
-  bottom: 5px;
-  right: 12px;
-  border-radius: 6px;
+.submit-button {
+  width: -webkit-fill-available;
+  height: 32px;
+  margin: 0 16px 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  background-color: $light-primary-blue;
 }
 
 .dropdown-heading-text {
@@ -56,6 +60,8 @@
 }
 
 .display-sub-dropdown {
+  max-width: 300px;
+  padding: 7px;
   display: block;
 }
 
