@@ -18,7 +18,7 @@ export class DownloadJSONComponent implements OnChanges {
   downloadForm = new FormGroup({
     file_name: new FormControl('', [Validators.required]),
     format: new FormControl('csv', [Validators.required]),
-    preference: new FormControl('', [Validators.required])
+    preference: new FormControl('true', [Validators.required])
   });
 
 

@@ -83,6 +83,8 @@ label {
 .dropdown {
   position: relative;
   background-color: $solitude-search;
+  min-width: 150px;
+  max-width: 150px;
   // display: inline-block;
 }
 
@@ -97,6 +99,8 @@ label {
   max-height: 200px;
   overflow-y: auto;
   top: 4em;
+  min-width: 150px;
+  max-width: 150px;
 }
 
 .filter-name {
@@ -122,8 +126,27 @@ i::before {
 }
 
 .oval {
-  min-width: 25px;
-  max-width: 25px;
-  min-height: 25px;
-  max-height: 25px;
+  min-width: 17px;
+  max-width: 17px;
+  min-height: 17px;
+  max-height: 17px;
+}
+
+
+.btn-link {
+  color: $primary-blue;
+}
+
+.input-group .form-control::-webkit-input-placeholder { 
+  color: $global-search-placeholder-color !important;
+}
+
+.input-group .form-control::-moz-placeholder {
+  color: $global-search-placeholder-color !important;
+}
+.input-group .form-control:-ms-input-placeholder {
+  color: $global-search-placeholder-color !important;
+}
+.input-group .form-control::placeholder {
+  color: $global-search-placeholder-color !important;
 }
