@@ -16,7 +16,7 @@
                         [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
             <span>
-                <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search" (keyup)="searchFilter($event)">
+                <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search" (keyup)="onKeyUp($event)">
             </span>
         </span>
     </span>
