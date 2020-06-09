@@ -57,6 +57,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   }
 
   getData() {
+    console.log('xyz');
     if (this.searchTerm === undefined || this.searchTerm === '') {
       this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
         this.options.push.apply(this.options, [...result.results]);
@@ -87,6 +88,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].setValue(this.id_list.toString());
   };
 
+  // Lazyload Callback
   onScroll(event) {
     let element = this.myScrollContainer.nativeElement;
     let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
