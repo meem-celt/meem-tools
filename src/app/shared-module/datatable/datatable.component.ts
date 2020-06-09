@@ -264,7 +264,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (offset === 0) {
       this.page = 1;
     }
-    this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit)
+    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
       .subscribe((result) => {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];
@@ -280,7 +281,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    this.service.getDataTableRows(this.tableApiURL, this.offset, this.filters, swapLimit).subscribe((result) => {
+    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
   }
@@ -291,6 +293,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   lastColumn() {
     // this.temp1 = [...this.columns];
+
+    // Meta should always be the last column.
+
+
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
     this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }

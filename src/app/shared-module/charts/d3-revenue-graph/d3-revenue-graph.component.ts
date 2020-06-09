@@ -76,7 +76,6 @@ export class D3RevenueGraphComponent implements OnChanges {
       widthPadding = 0.7;
       translateXAxis = 1.7;
     }
-    console.log(innerWidth, widthPadding, translateXAxis);
 
     d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
 
