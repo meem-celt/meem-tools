@@ -103,6 +103,14 @@ label {
   max-width: 150px;
 }
 
+.dropdown-item:hover {
+  color: $white-color;
+  background-color: $primary-blue;
+  i::before {
+    color: $white-color;
+  }
+}
+
 .filter-name {
   border-radius: 12px;
   border: solid 1px #838baa;
