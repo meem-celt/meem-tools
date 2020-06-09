@@ -5,7 +5,7 @@ import { PrefrencesService } from '../../_services/preferences.service';
   name: 'formatCurrency'
 })
 export class FormatCurrencyPipe implements PipeTransform {
-  currencyPrefix: string = '';
+  currencyPrefix: string = 'INR';
   currencyLocale: string = 'en-IN';
   constructor(private preferences: PrefrencesService) {
       this.preferences.getPreferences().subscribe(result => {
