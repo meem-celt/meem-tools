@@ -18,25 +18,27 @@ export class StatusHTMLPipe implements PipeTransform {
     let html = '';
     switch(value.type) {
       case "progressBar":
-        const maxValue = NumberFormat.nFormatter(value['right'], 0, this.currencyFormat);
-        const leftValue = NumberFormat.nFormatter(value['left'], 0, this.currencyFormat, maxValue['si']);
+        const rightValue = NumberFormat.nFormatter(value['right'], 2, this.currencyFormat);
+        const leftValue = NumberFormat.nFormatter(value['left'], 2, this.currencyFormat);
         html = `
-          <div class="progress" style="height:4px; pointer-events: none;">
-              <div class="progress-bar" style="width:` + value['barPercentage'] + `%;height:4px;"></div>
-          </div>
-          <div class="progress-labels">
-              <div class="t-10 d-color">` + leftValue + ' ' + maxValue['si'].symbol + `</div>
-              <span class="t-10 l-color">` + value['mid'] + `</span>
-              <div class="t-10 d-color">` + maxValue['value'] + ' ' + maxValue['si'].symbol +`</div>
+          <div style="margin-left: 1px;">
+            <div class="progress" style="height:4px; pointer-events: none;">
+                <div class="progress-bar" style="width:` + value['barPercentage'] + `%;height:4px;"></div>
+            </div>
+            <div class="progress-labels">
+                <div class="t-10 d-color">` + leftValue['value'] + ' ' + leftValue['si'].symbol + `</div>
+                <span class="t-10 l-color">` + value['mid'] + `</span>
+                <div class="t-10 d-color">` + rightValue['value'] + ' ' + rightValue['si'].symbol +`</div>
+            </div>
           </div>
           `;
         break;
       
       case "pipeline":
         html = `
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center" style="margin-left: 1px;">
                 <i class="icon">
-                  <span class="` + value['icon'] + ` icon-status" style="font-size: 16px;">
+                  <span class="` + value['icon'] + ` icon-status" style="font-size: 14px;">
                     <span class="path1"></span>
                     <span class="path2"></span>
                     <span class="path3"></span>
@@ -55,17 +57,17 @@ export class StatusHTMLPipe implements PipeTransform {
       
         case "approvals":
           html = `
-              <div class="d-flex align-items-center ml-1">
-                <div>
-                  <i class="icon">
-                    <span class="icon-pushed" style="font-size: 16px;"></span>
-                  </i>
-                </div>
-                <div class="d-flex flex-column ml-2">
-                    <span class="t-12 d-color"> `+ value['text'] +` </span>
-                    <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
-                </div>
+              <div class="d-flex align-items-center" style="margin-left: 1px;">
+              <div>
+                <i class="icon">
+                  <span class=" `+ value['icon'] + `" style="font-size: 16px;"></span>
+                </i>
               </div>
+              <div class="d-flex flex-column ml-2">
+                  <span class="t-12 d-color"> `+ value['text'] +` </span>
+                  <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
+              </div>
+            </div>
           `
           break;   
     }    
