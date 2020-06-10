@@ -111,6 +111,11 @@ label {
   }
 }
 
+.active-item {
+  display: none !important;
+  // background-color: $pale-white-color;
+}
+
 .filter-name {
   border-radius: 12px;
   border: solid 1px #838baa;

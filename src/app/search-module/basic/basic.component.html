@@ -11,7 +11,7 @@
         </div>
         <div class="dropdown-content" *ngIf="showDropDown">
             <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor" *ngFor="let model of searchModels"
-                (click)="activeModel=model;toggleView();showDropDown = !showDropDown;">
+                (click)="activeModel=model;toggleView();showDropDown = !showDropDown;" [ngClass]="model.model == activeModel.model ? 'active-item': ''">
                 <i [ngClass]="getContentIcon(model.model)" class="d-color mr-2" style="font-size: 16px !important;"></i>
                 <span class="text-nowrap">{{ model.name }}</span>
             </div>
