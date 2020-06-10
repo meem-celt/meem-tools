@@ -63,9 +63,14 @@ background-color: transparent;
 }
 
 .form-control {
-height: unset;
+  height: unset;
+  color: $navbar_bg !important;
+ // background-color: #e9eaef !important;  
 }
 
+::placeholder {
+  color: $cove-gray !important;
+}
 
 .inside .form-control {
 border-left: none;
@@ -81,6 +86,6 @@ border: solid 1px #8990ad;
   border-right: none;
 }
 .input-group-btn {
-  background-color: transparent;
+//  background-color: #e9eaef !important; 
 }
 }

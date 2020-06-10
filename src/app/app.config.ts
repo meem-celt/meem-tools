@@ -30,7 +30,7 @@ export class AppConfig {
     public readonly lineItem = this.gethost() + 'core/lineItem/';
     public readonly goal = this.gethost() + 'core/goal/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
-    public readonly formGroupConfiguration =  this.gethost() + 'cosmetix/formGroupConfiguration/';
+    public readonly formGroupConfiguration = this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
     public readonly lineItemPatch = this.gethost() + 'salesx/lineItemDetails/';
     public readonly channelsAdvertiser = this.gethost() + 'core/channels-advertiser/';
@@ -41,4 +41,5 @@ export class AppConfig {
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
+    public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/'
 }

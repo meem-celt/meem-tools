@@ -1,0 +1,10 @@
+@import 'voiro-color';
+
+.form-control {
+    height: unset;
+    color: $navbar_bg !important;
+  }
+  
+  ::placeholder {
+    color: $cove-gray !important;
+  }

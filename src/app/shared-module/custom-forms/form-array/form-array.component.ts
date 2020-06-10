@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, SimpleChanges, ɵConsole, OnInit } from '@angular/core';
+import { Component, Input, AfterViewInit, SimpleChanges, ɵConsole, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
@@ -18,6 +18,10 @@ export class FormArrayComponent implements AfterViewInit {
   formArr = [];
   public keyValueArr: FormArray;
   public keyValue: FormGroup;
+  heading;
+  hedingInfo;
+  @Output() keyValuesTargeting = new EventEmitter();
+  @Output() dayPartTargeting = new EventEmitter();
 
 
   constructor(private fieldCS: FieldControlService, private fb: FormBuilder) {
@@ -47,7 +51,22 @@ export class FormArrayComponent implements AfterViewInit {
 
   deleteItem(index) {
     this.array = this.form.get(this.formArrayName) as FormArray;
+    if (this.array.controls[index].value['positionType'] && this.array.controls[index].value['positionType'].name === 'MIDROLL') {
+      let midrollIndex = this.array.controls[index].value['midrollIndex'];
+      if (midrollIndex) {
+        let indexValue = this.array['Midroll'].indexOf(midrollIndex);
+        this.array['Midroll'].splice(indexValue, 1);
+      }
+    }
     this.array.removeAt(index)
+  }
+
+  getKeyValuePair(event) {
+    this.keyValuesTargeting.emit(event);
+  }
+
+  getDayTimeValues(event) {
+    this.dayPartTargeting.emit(event)
   }
 
 }

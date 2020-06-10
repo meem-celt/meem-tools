@@ -1,6 +1,6 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown class="d-flex flex-row justify-content-start">
   <div *ngFor="let option of data; let i = index;" class="ml-4">
-    <input type="radio" [name]="option.name" [value]="option.name"
+    <input type="radio" [name]="option.name" [value]="option.name" class="form-control"
       [checked]="checkedValue == option.name ? true : false" (change)="onItemChange($event.target.value)">
     <label class="sbh-14">
       {{option.name}}

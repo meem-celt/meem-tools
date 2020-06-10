@@ -1,11 +1,10 @@
-import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
-import { __core_private_testing_placeholder__ } from '@angular/core/testing';
-import { esLocale } from 'ngx-bootstrap/chronos/i18n/es';
-import { combineAll } from 'rxjs/operators';
-import { CONNREFUSED } from 'dns';
+import { ActivatedRoute } from '@angular/router';
+import * as uuid from 'uuid';
+
 @Component({
   selector: 'app-goal-targeting',
   templateUrl: './goal-targeting.component.html',
@@ -15,7 +14,6 @@ export class GoalTargetingComponent {
   @Output() public goalDetailsChange = new EventEmitter<boolean>();
   @Input() goalDetails: any;
   activePresetType: any;
-  // formConfigurations: any;
   allFormConfigurations: any = {};
   form: FormGroup;
   formFields: any[];
@@ -24,174 +22,213 @@ export class GoalTargetingComponent {
   arrayGroup: FormGroup;
   activeTabName: string;
   formLoaded = false;
-  // arrayGroup: [];
   formValues: {} = {};
   tempCount = 0;
+  tabName;
+  goalId;
+  sectionArr = [];
+  public keyValue: FormArray;
+  public keyValueForm: FormGroup;
+  keyValuesTargeting;
+  dayPartTargetingValues;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private fb: FormBuilder) {
+    private fb: FormBuilder,
+    private route: ActivatedRoute) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
   }
 
+  ngOnInit() {
+    this.route.params.subscribe(params => {
+      this.goalId = params['id'];
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (this.goalDetails && !this.formLoaded) {
-      this.goalDetails = {
-        "inventoryTargeting": {
-          "allowedAdUnits": [
-            {
-              "id": 2,
-              "name": "IN_NickIndia_web_static_banner"
-            }
-          ],
-          "deniedAdUnits": [
-            {
-              "id": 4,
-              "name": "IN_Sonicgang_web_static_banner"
-            }
-          ],
-          "allowedPlacements": [
-            {
-              "id": 1,
-              "name": "Video"
-            }
-          ]
-        },
-        "geoTargeting": {
-          "allowedLocations": [
-            {
-              "id": 1,
-              "name": "Bangalore"
-            },
-            {
-              "id": 4,
-              "name": "Ahmedabad"
-            }
-          ],
-          "deniedLocations": [
-            {
-              "id": 2,
-              "name": "Tamil Nadu"
-            },
-            {
-              "id": 3,
-              "name": "Delhi"
-            }
-          ]
-        },
-        "frequencyCapping": [
-          {
-            "impressions": 5,
-            "time": 1,
-            "timeUnit": "Lifetime"
-          }
-        ],
-        "dayPartTargeting": {
-          "timeZone": "USER",
-          "dayParts": [
-            {
-              "days": "SUNDAY,TUESDAY",
-              "startTime": "00:00",
-              "endTime": "00:30"
-            },
-            {
-              "days": "WEDNESDAY",
-              "startTime": "00:00",
-              "endTime": "00:30"
-            },
-            {
-              "days": "THURSDAY",
-              "startTime": "00:00",
-              "endTime": "00:30"
-            }
-          ]
-        },
-        "keyValueTargeting": [
-          [
-            {
-              "key": {
-                "id": 3,
-                "name": "First Key"
-              },
-              "values": [
-                {
-                  "id": 3,
-                  "name": "First Value"
-                }
-              ],
-              "operator": "IS"
-            },
-            {
-              "key": {
-                "id": 4,
-                "name": "Second Key"
-              },
-              "values": [
-                {
-                  "id": 5,
-                  "name": "Third Value"
-                }
-              ],
-              "operator": "IS"
-            }
-          ]
-        ],
-        "videoPositionTargeting": {
-          "targetedPositions": [
-            {
-              "positionType": 1,
-              "positionName": "PRE ROLL",
-              "midrollIndex": 0
-            }
-          ]
-        },
-        "deviceCategoryTargeting": {
-          "includedDeviceCategories": [
-            {
-              "id": 30002,
-              "name": "Tablet"
-            }
-          ],
-          "excludedDeviceCategories": [
-            {
-              "id": 30001,
-              "name": "Smartphone"
-            }
-          ]
-        },
-        "deviceCapabilityTargeting": {
-          "includedDeviceCapabilities": [
-            {
-              "id": 5000,
-              "name": "Phone calls"
-            }
-          ],
-          "excludedDeviceCapabilities": [
-            {
-              "id": 5001,
-              "name": "MRAID v1"
-            }
-          ],
-        },
-        "mobileDeviceTargeting": {
-          "includedMobileDevices": [
-            {
-              "id": 1,
-              "name": "IPHONE"
-            }
-          ],
-          "excludedMobileDevices": [
-            {
-              "id": 2,
-              "name": "IPHONE SE2"
-            }
-          ]
-        }
-      }
+   //this.goalDetails = [];
       this.getActivePreset();
       this.formLoaded = true;
     }
+    // if (this.goalDetails && !this.formLoaded) {
+    //   this.goalDetails = {
+    //     "inventoryTargeting": {
+    //       "allowedAdUnits": [
+    //         {
+    //           "id": 2,
+    //           "name": "IN_NickIndia_web_static_banner"
+    //         }
+    //       ],
+    //       "deniedAdUnits": [
+    //         {
+    //           "id": 4,
+    //           "name": "IN_Sonicgang_web_static_banner"
+    //         }
+    //       ],
+    //       "allowedPlacements": [
+    //         {
+    //           "id": 1,
+    //           "name": "Video"
+    //         }
+    //       ]
+    //     },
+    //     "geoTargeting": {
+    //       "allowedLocations": [
+    //         {
+    //           "id": 1,
+    //           "name": "Bangalore"
+    //         },
+    //         {
+    //           "id": 4,
+    //           "name": "Ahmedabad"
+    //         }
+    //       ],
+    //       "deniedLocations": [
+    //         {
+    //           "id": 2,
+    //           "name": "Tamil Nadu"
+    //         },
+    //         {
+    //           "id": 3,
+    //           "name": "Delhi"
+    //         }
+    //       ]
+    //     },
+    //     "frequencyCapping": [
+    //       {
+    //         "impressions": 5,
+    //         "time": 1,
+    //         "timeUnit": "Lifetime"
+    //       }
+    //     ],
+    //     "dayPartTargeting": {
+    //       "timeZone": "USER",
+    //       "dayParts": [
+    //         {
+    //           "days": "SUNDAY,TUESDAY",
+    //           "startTime": "00:00",
+    //           "endTime": "00:30"
+    //         },
+    //         {
+    //           "days": "WEDNESDAY",
+    //           "startTime": "00:00",
+    //           "endTime": "00:30"
+    //         },
+    //         {
+    //           "days": "THURSDAY",
+    //           "startTime": "00:00",
+    //           "endTime": "00:30"
+    //         }
+    //       ]
+    //     },
+    //     "keyValueTargeting": [
+    //       [
+    //         {
+    //           "key": {
+    //             "id": 3,
+    //             "name": "First key"
+    //           },
+    //           "values": [
+    //             {
+    //               "id": 3,
+    //               "name": "First Value"
+    //             }
+    //           ],
+    //           "operator": "IS"
+    //         },
+    //         {
+    //           "key": {
+    //             "id": 3,
+    //             "name": "First key"
+    //           },
+    //           "values": [
+    //             {
+    //               "id": 3,
+    //               "name": "First Value"
+    //             }
+    //           ],
+    //           "operator": "IS"
+    //         },
+    //       ],
+    //       [
+    //         {
+    //           "key": {
+    //             "id": 3,
+    //             "name": "First key"
+    //           },
+    //           "values": [
+    //             {
+    //               "id": 3,
+    //               "name": "First Value"
+    //             }
+    //           ],
+    //           "operator": "IS"
+    //         }
+    //       ]
+    //     ],
+    //     "videoPositionTargeting": {
+    //       "targetedPositions": [
+    //         {
+    //             "positionType": {
+    //                 "id": 1,
+    //                 "name": "MIDROLL"
+    //             },
+    //             "midrollIndex": 0,
+    //             "podPositions": [
+    //                 7,
+    //                 8
+    //             ]
+    //         }
+    //     ],
+    //     "excludedPositions": []
+    //     },
+    //     "deviceCategoryTargeting": {
+    //       "includedDeviceCategories": [
+    //         {
+    //           "id": 30002,
+    //           "name": "Tablet"
+    //         }
+    //       ],
+    //       "excludedDeviceCategories": [
+    //         {
+    //           "id": 30001,
+    //           "name": "Smartphone"
+    //         }
+    //       ]
+    //     },
+    //     "deviceCapabilityTargeting": {
+    //       "includedDeviceCapabilities": [
+    //         {
+    //           "id": 5000,
+    //           "name": "Phone calls"
+    //         }
+    //       ],
+    //       "excludedDeviceCapabilities": [
+    //         {
+    //           "id": 5001,
+    //           "name": "MRAID v1"
+    //         }
+    //       ],
+    //     },
+    //     "mobileDeviceTargeting": {
+    //       "includedMobileDevices": [
+    //         {
+    //           "id": 1,
+    //           "name": "IPHONE"
+    //         }
+    //       ],
+    //       "excludedMobileDevices": [
+    //         {
+    //           "id": 2,
+    //           "name": "IPHONE SE2"
+    //         }
+    //       ]
+    //     }
+    //   }
+    //   this.getActivePreset();
+    //   this.formLoaded = true;
+    // }
   }
 
 
@@ -199,7 +236,7 @@ export class GoalTargetingComponent {
     this.service.getGoalItemActivePresetType().subscribe(result => {
       this.activePresetType = result;
       this.getFormValues();
-      const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0)
+      const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
@@ -216,9 +253,6 @@ export class GoalTargetingComponent {
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
           this.loadForm(form_name);
-        }
-        if (isLastForm) {
-          this.onTabSelect('frequencytable');
         }
       });
     }
@@ -250,34 +284,6 @@ export class GoalTargetingComponent {
     return formName.includes(this.activeTabName);
   }
 
-  addIncludedPresetToFormValues(included: any) {
-    included.forEach(preset => {
-      const preset_code = preset.type.code;
-      if (!this.formValues[preset_code]) {
-        this.formValues[preset_code] = new Object();
-      }
-      if (!this.formValues[preset_code]['included']) {
-        Object.assign(this.formValues[preset_code], { "included": [] });
-      }
-      this.formValues[preset_code]["included"].push({ "id": preset.id, "name": preset.name })
-    });
-  }
-
-
-  addExcludedPresetToFormValues(excluded: any) {
-    excluded.forEach(preset => {
-      const preset_code = preset.type.code;
-      if (!this.formValues[preset_code]) {
-        this.formValues[preset_code] = new Object();
-      }
-      if (!this.formValues[preset_code]['excluded']) {
-        Object.assign(this.formValues[preset_code], { "excluded": [] });
-      }
-      this.formValues[preset_code]["excluded"].push({ "id": preset.id, "name": preset.name })
-    });
-  }
-
-
   getFormValues() {
     if (this.goalDetails) {
       if ("frequencyCapping" in this.goalDetails) {
@@ -285,6 +291,8 @@ export class GoalTargetingComponent {
       }
       if ("inventoryTargeting" in this.goalDetails) {
         this.formValues["inventoryTargeting"] = this.goalDetails.inventoryTargeting;
+      } else {
+        this.formValues["inventoryTargeting"] = {};
       }
       if ('geoTargeting' in this.goalDetails) {
         this.formValues["geoTargeting"] = this.goalDetails.geoTargeting;
@@ -329,8 +337,9 @@ export class GoalTargetingComponent {
         processedFields.push(tempArr);
       }
     } else if (this.formArrayName == "keyValueTargeting" && values) {
-      if (values[0]) {
-        values[0].forEach(element => {
+      values.forEach(val => {
+        let section = [];
+        val.forEach(element => {
           let tempArr = [];
           for (let j = 0; j < fields.length; j++) {
             const field = fields[j];
@@ -340,9 +349,24 @@ export class GoalTargetingComponent {
               tempArr.push(a);
             }
           }
-          processedFields.push(tempArr);
+          section.push(tempArr);
         });
-      }
+        processedFields.push(section);
+      });
+      // if (values[0]) {
+      //   values[0].forEach(element => {
+      //     let tempArr = [];
+      //     for (let j = 0; j < fields.length; j++) {
+      //       const field = fields[j];
+      //       if (field.key in element) {
+      //         let a = Object.assign({}, field);
+      //         a.value = element[field.key];
+      //         tempArr.push(a);
+      //       }
+      //     }
+      //     processedFields.push(tempArr);
+      //   });
+      // }
     } else if (this.formArrayName === 'dayPartTargeting' && values) {
       if (values.dayParts && values) {
         values.dayParts.forEach(element => {
@@ -376,8 +400,17 @@ export class GoalTargetingComponent {
             const field = fields[j];
             if (field.key in element) {
               let a = Object.assign({}, field);
-              a.value = element[field.key];
-              a.value = a.value.toString();
+              if (field.key === 'podPositions') {
+                a.value = [];
+                element[field.key].map(el => {
+                  a.value.push({ 'id': el });
+                });
+              } else {
+                a.value = element[field.key];
+                if(field.key === 'midrollIndex') {
+                  a.value = a.value.toString();
+                }
+              }
               tempArr.push(a);
             }
           }
@@ -399,24 +432,43 @@ export class GoalTargetingComponent {
     return fields;
   }
 
-  processDemographicsForDropdown(fields) {
-    fields.forEach(field => {
-      const key = field.key;
-      if (this.formValues && this.formValues[key]) {
-        field.value = this.formValues[key]['included'];
-      }
-    });
-    return fields;
+  createKeyValue():FormGroup {
+    return this.form.get(this.formArrayName)['controls'][0];
   }
-
 
   loadToFormControllerArray(processedFields) {
     this.form.addControl(this.formArrayName, this.fb.array([]));
+    if (this.formArrayName !== 'keyValueTargeting') {
+      this.form.addControl(this.formArrayName, this.fb.array([]));
     processedFields.forEach(element => {
       (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
     });
     if (processedFields.length === 0) {
       (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
+    }
+    } else {
+      this.keyValueForm = this.fb.group({
+        keyValueTargeting: this.fb.array([this.form.get(this.formArrayName)['controls'][0]])
+      });
+      processedFields.forEach((keyValueSection, index) => {
+        if (index === 0) {
+          processedFields.forEach(keyValueSection => {
+            keyValueSection.forEach(element => {
+              (<FormArray>this.keyValueForm.controls['keyValueTargeting']).push(this.fieldCS.toFormGroup(element));
+            });
+            const array = this.keyValueForm.get('keyValueTargeting') as FormArray;
+            array.removeAt(0);
+          });
+        } else {
+          const id = uuid.v4();
+          this.keyValueForm.addControl(id, this.fb.array([this.createKeyValue()]));
+          keyValueSection.forEach(element => {
+            (<FormArray>this.keyValueForm.controls[id]).push(this.fieldCS.toFormGroup(element));
+          });
+          const array = this.keyValueForm.get(id) as FormArray;
+          array.removeAt(0);
+        }
+      }); 
     }
   }
 
@@ -438,11 +490,7 @@ export class GoalTargetingComponent {
         }
         else if (config) {
           this.isFormArray = false;
-          if (formName.toLowerCase().includes('demo')) {
-            config.field = this.processDemographicsForDropdown(config.fields);
-          } else {
-            config.field = this.processIncludedDataForDropdown(config.fields, formName);
-          }
+          config.field = this.processIncludedDataForDropdown(config.fields, formName);
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
@@ -450,10 +498,11 @@ export class GoalTargetingComponent {
     }
   }
 
-  onTabSelect(form_name) {
+  onTabSelect(form_name, name) {
     if (form_name) {
       this.formFields = null;
       this.activeTabName = form_name;
+      this.tabName = name;
       if (form_name === this.activeTabName) {
         this.loadForm(form_name);
       }
@@ -465,92 +514,147 @@ export class GoalTargetingComponent {
   }
 
   getCount(formName) {
-    if (formName === 'goal Frequency table - Frequency Cap Form') {
-      return "(".concat(this.form.controls['frequencyCapping'] ? this.form.controls['frequencyCapping'].value.length : 0, ")");
-    } else {
-      if (Object.keys(this.formValues).includes(formName)) {
-        let finalCountStr;
-        for (let key in this.formValues[formName]) {
-          let value = this.formValues[formName][key] ? this.formValues[formName][key].length : 0;
-          if (!finalCountStr) {
-            finalCountStr = "(" + value.toString() + ")";
-          } else {
-            finalCountStr = finalCountStr.concat("(" + value.toString() + ")");
+    if (this.allFormConfigurations[formName] && this.allFormConfigurations[formName][0].form.name === formName) {
+      if (this.allFormConfigurations[formName][0].isArray) {
+         let length;
+        if(formName === 'keyValueTargeting') {
+          length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
+                  // if(formName === 'keyValueTargeting') {
+        //   //length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
+        //   if(this.keyValuesTargeting) {
+        //     this.keyValuesTargeting.forEach(element => {
+        //       element.data.forEach(data => {
+        //         if (data.value.values === '') {
+        //          length = 0;
+        //         }
+        //       });
+        //     });
+        //   }
+        } else if(formName === 'dayPartTargeting') {
+           length = this.dayPartTargetingValues ? this.dayPartTargetingValues.daysTime.length : 0;
+        } else {
+          length = this.form.controls[this.allFormConfigurations[formName][0].form.name] ? this.form.controls[this.allFormConfigurations[formName][0].form.name].value.length : 0;
+          if(length > 0 ){
+            const value = this.form.controls[this.allFormConfigurations[formName][0].form.name].value[0];
+            if(Object.values(value).includes('')) {
+              length = 0;
+            }
           }
         }
-        return finalCountStr;
+        return "(".concat(length, ")");
+      } else {
+        let length = '';
+        this.allFormConfigurations[formName][0].fields.forEach(el => {
+          let key = el.key;
+          let val = this.form.value[key] ? this.form.value[key].length : 0;
+          length = length.concat("(" + val, ")");
+        });
+        return length;
       }
     }
   }
 
   onSubmit() {
     let submissionData = {};
-    let data = {};
-    Object.assign(data, this.form.value);
+    submissionData['campaign_ad_target_id'] = this.goalId;
+    submissionData['targetingJSON'] = {};
 
-    // included
-    let t = [];
-
-    if (data.hasOwnProperty('gender') && data['gender'] !== '') {
-      data['gender'].forEach(ele => {
-        t.push(ele['id']);
-      });  // this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(params)).subscribe((result) => {
-      //   this.options = result.results;
-      // });
-    }
-    if (data.hasOwnProperty('age') && data['age'] !== '') {
-      data['age'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-
-    if (data.hasOwnProperty('geoincluded') && data['geoincluded'] !== '') {
-      data['geoincluded'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-
-    if (data.hasOwnProperty('content_title_include') && data['content_title_include'] !== '') {
-      data['content_title_include'].forEach(ele => {
-        t.push(ele['id']);  // this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(params)).subscribe((result) => {
-        //   this.options = result.results;
-        // });
-      });
-    }
-
-    submissionData['includedTargetingPresets'] = t;
-
-    // excluded
-    t = [];
-    if (data.hasOwnProperty('geoexcluded') && data['geoexcluded'] !== '') {
-      data['geoexcluded'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    if (data.hasOwnProperty('content_title_exclude') && data['content_title_exclude'] !== '') {
-      data['content_title_exclude'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    submissionData['excludedTargetingPresets'] = t;
-
-    // frequency caps
-    t = [];
-    if (data.hasOwnProperty('frequencytable') && data['frequencytable'] !== '') {
-      data['frequencytable'].forEach(ele => {
-        const d = {
-          'timeUnit': ele['timeUnit']['id'],
-          'impressions': ele.impressions
-        };
-        t.push(d)
-      });
-    }
-    submissionData['lineItemFrequencyCaps'] = t;
-
-    this.service.patchLineItem(this.goalDetails.id, submissionData).subscribe(result => {
-      this.goalDetails = result;
-      this.goalDetailsChange.emit(true);
+    this.activePresetType.forEach(preset => {
+      if (this.allFormConfigurations[preset.form__name] && this.allFormConfigurations[preset.form__name][0].form.name === preset.form__name) {
+        if (!this.allFormConfigurations[preset.form__name][0].isArray) {
+          submissionData['targetingJSON'][preset.form__name] = {};
+          this.allFormConfigurations[preset.form__name][0].fields.forEach(form => {
+            const key = form.key;
+            let values = [];
+            if (this.form.value[key]) {
+              this.form.value[key].filter(val => {
+                if (val.hasOwnProperty('id')) {
+                  values.push(val['id']);
+                }
+              });
+            }
+            submissionData['targetingJSON'][preset.form__name][key] = values;
+          });
+        } else {
+          submissionData['targetingJSON'][preset.form__name] = {};
+          if(preset.form__name === 'keyValueTargeting') {
+            let keyValueArr = [];
+            this.keyValuesTargeting.forEach(element => {
+              let sectionKeyValue = []
+              element.data.forEach(data => {
+                let keyValPair = { 'key': '', 'operator': '', 'values': [] };
+                keyValPair.key = data.value.key.id;
+                keyValPair.operator = data.value.operator;
+                if (data.value.values != '') {
+                  data.value.values.filter(el => {
+                    keyValPair['values'].push(el.id);
+                  });
+                }
+                if (!Object.values(keyValPair).includes(undefined)) {
+                  sectionKeyValue.push(keyValPair);
+                }
+              });
+              if (sectionKeyValue.length > 0) {
+                keyValueArr.push(sectionKeyValue);
+              }
+            });
+            submissionData['targetingJSON'][preset.form__name] = keyValueArr;
+            console.log(keyValueArr)
+          } 
+          else if(preset.form__name === 'videoPositionTargeting') {
+            let targetedPositions = [];
+            const formValues = this.form.controls[this.allFormConfigurations[preset.form__name][0].form.name] ? this.form.controls[this.allFormConfigurations[preset.form__name][0].form.name].value : '';
+            formValues.forEach(value => {
+              let videoPosition = { 'positionType': '', 'podPositions': [] };
+              if (!Object.values(value).includes('')) {
+                videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
+                videoPosition.positionType = value.positionType.id;
+                value.podPositions.filter(el => {
+                videoPosition['podPositions'].push(el.id);
+                });
+                targetedPositions.push(videoPosition);
+              }
+            });
+            submissionData['targetingJSON'][preset.form__name]['targetedPositions'] = targetedPositions;
+          } else if (preset.form__name === 'dayPartTargeting'){
+              let dayPartValue = {'timeZone': '', 'dayParts' : []};
+              dayPartValue.timeZone = this.dayPartTargetingValues.timeZone;
+              this.dayPartTargetingValues.daysTime.forEach(value => {
+                let dayTime = {'startTime' : '', 'endTime': '', 'days': ''};
+                value.forEach(val => {
+                  if(Object.keys(dayTime).includes(val.key)) {
+                    dayTime[val.key] = val.value;
+                  }               
+                });
+                dayPartValue.dayParts.push(dayTime);
+              });
+              submissionData['targetingJSON'][preset.form__name] = dayPartValue;
+          } else {
+            const formValues = this.form.controls[this.allFormConfigurations[preset.form__name][0].form.name] ? this.form.controls[this.allFormConfigurations[preset.form__name][0].form.name].value : '';
+            let valueArr = [];
+            formValues.forEach(value => {
+              if (!Object.values(value).includes('')) {
+                valueArr.push(value);
+              }
+            });
+            submissionData['targetingJSON'][preset.form__name] = valueArr;
+          }
+        }
+      }
     });
+    console.log(JSON.stringify(submissionData['targetingJSON']))
+    this.service.setGoalTargetingData(submissionData).subscribe(result => {
+      console.log(result);
+     // this.goalDetailsChange.emit(true);
+    });
+  }
+
+  getkeyValuesTargeting(value) {
+    this.keyValuesTargeting = value;
+  }
+
+  getdayPartTargeting(value) {
+    this.dayPartTargetingValues = value;
   }
 
   getExcludingParamsValue(formMeta) {

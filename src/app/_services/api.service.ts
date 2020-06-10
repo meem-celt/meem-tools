@@ -230,4 +230,12 @@ export class ApiService {
     getBrandSummary(id): Observable<any> {
       return this.http.get<any>(this.config.channelsSummaryPane + '?lead__brand=' + id, {headers: this.headers});
     }
+
+    getGoalTargetingData(id): Observable<any> {
+      return this.http.get<any>(this.config.targeting + 'getTargeting/?campaign_ad_target_id=' + id, {headers: this.headers});
+    }
+
+    setGoalTargetingData(data) {
+      return this.http.post(this.config.targeting + 'createOrUpdateTargetingDFP/', data, {headers: this.headers});
+    }
 }

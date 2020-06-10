@@ -5,7 +5,7 @@
   </div>
 </form>
 <div class="text-center mb-4 mt-4 pt-4">
-  <div class="px-4 py-2 text-center border rounded m-0 text-white d-inline" style="background-color: #185a9d;"
+  <div class="px-4 py-2 text-center border rounded m-0 text-white d-inline addDay"
     (click)="addPositon()">Add <span class="px-2 sbh-20">+</span>
   </div>
 </div>
@@ -14,15 +14,14 @@
 <table class="table">
   <thead class="thead-dark">
     <tr>
-      <th scope="col" class="text-uppercase" *ngFor="let col of colTable"
-        style="background-color: #185a9d;border-color: #185a9d ;">{{col.name}}</th>
-      <th scope="col" style="background-color: #185a9d;border-color: #185a9d ;">DELETE</th>
+      <th scope="col" class="text-uppercase table-header" *ngFor="let col of colTable">{{col.name}}</th>
+      <th scope="col" class="text-uppercase table-header">DELETE</th>
     </tr>
   </thead>
   <tbody>
     <tr *ngFor="let rows of rowArr ; let i = index">
       <td *ngFor="let row of rows">{{row.value}}</td>
-      <th scope="row" class="pl-3"> <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
+      <th scope="row" *ngIf = "rows.length > 0"> <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
           <span class="close-circle-icon icon-size-16 "></span>
         </a></th>
     </tr>

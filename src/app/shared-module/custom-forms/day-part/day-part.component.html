@@ -5,7 +5,7 @@
       </app-input-fields>
     </div>
   </div>
-  <div class="row d-flex flex-wrap justify-content-start" style="height:150px">
+  <div class="row d-flex ">
     <span *ngFor="let field of formFields" class="px-3 mx-2">
       <app-input-fields class="col-2" *ngIf="weekTimeForm && field.key != 'timeZone'" [fields]="field"
         [form]=" weekTimeForm">
@@ -15,8 +15,8 @@
   <br>
 </form>
 <div class="text-center mb-4 mt-4 pt-4">
-  <div class="px-4 py-2 text-center border rounded m-0 text-white d-inline addDay" style="background-color: #185a9d;"
-    (click)="addDayPart()">Add <span class="px-2 sbh-20">+</span>
+  <div class="px-4 py-2 text-center border rounded m-0 text-white d-inline addDay" (click)="addDayPart()">Add <span
+      class="px-2 sbh-20">+</span>
   </div>
 </div>
 <div *ngIf="errorMessage" class="mb-2 t-12 font-italic"><span
@@ -24,15 +24,14 @@
 <table class="table">
   <thead class="thead-dark">
     <tr>
-      <th scope="col" class="text-uppercase table-header" *ngFor="let col of colTable"
-        style="background-color: #185a9d;border-color: #185a9d ;">{{col.name}}</th>
-      <th scope="col" style="background-color: #185a9d;border-color: #185a9d ;">DELETE</th>
+      <th scope="col" class="text-uppercase table-header" *ngFor="let col of colTable">{{col.name}}</th>
+      <th scope="col" class="table-header text-uppercase">DELETE</th>
     </tr>
   </thead>
   <tbody>
     <tr *ngFor="let rows of rowArr ; let i = index">
-      <td *ngFor="let row of rows">{{row.value}}</td>
-      <th scope="row" class="pl-3"> <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
+      <td *ngFor="let row of rows" class="pl-4">{{row.value}}</td>
+      <th scope="row"> <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
           <span class="close-circle-icon icon-size-16 "></span>
         </a></th>
     </tr>

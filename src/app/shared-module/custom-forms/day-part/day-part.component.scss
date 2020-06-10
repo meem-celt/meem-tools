@@ -1,10 +1,10 @@
-// @import 'voiro-color';
+@import 'voiro-color';
 
-// .addDay {
-//  background-color: $nav_menu_item_hove;
-// }
+.addDay {
+    background-color: $nav_menu_item_hover;
+}
  
-// .table-header {
-//     background-color: $nav_menu_item_hove;
-
-// }
+.table-header {
+    background-color: $nav_menu_item_hover !important;
+    border-color:  $nav_menu_item_hover !important;
+}

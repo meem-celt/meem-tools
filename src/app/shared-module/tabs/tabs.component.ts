@@ -35,8 +35,7 @@ export class TabsComponent implements OnChanges {
 
   loadTab(activeTab) {
     this.active = activeTab.name;
-    // this.activeControlType = activeTab.controlType;
-    this.activeControlType = 'goalTargetingComponent';
+    this.activeControlType = activeTab.controlType;
     this.activeConfig = activeTab.dataConfig;
   }
 

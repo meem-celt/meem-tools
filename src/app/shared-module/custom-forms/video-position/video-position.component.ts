@@ -1,7 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { FormGroup, FormBuilder } from '@angular/forms';
-import { IfStmt } from '@angular/compiler';
-import { unwatchFile } from 'fs';
+import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-video-position',
@@ -21,7 +20,7 @@ export class VideoPositionComponent implements OnInit {
   foundFeild = [];
   matchedPosition;
   errorMessage;
-  constructor(private fb: FormBuilder) { }
+  constructor(private fb: FormBuilder, private fieldCS: FieldControlService) { }
 
   ngOnInit() {
     this.videoPositionForm = this.fb.group({
@@ -34,9 +33,13 @@ export class VideoPositionComponent implements OnInit {
       let entries = Object.entries(positionForm[index].value);
       let row = [];
       entries.forEach(el => {
-        row.push({ 'key': el[0], 'value': el[1] });
+        if(el[1]){
+          row.push({ 'key': el[0], 'value': el[1] });
+        }
       });
-      this.rowArr.push(row);
+      if(row.length !== 0) {
+        this.rowArr.push(row);
+      }
       this.colArr = Object.keys(positionForm[index].controls);
     });
     this.colArr.map(el => {
@@ -45,9 +48,40 @@ export class VideoPositionComponent implements OnInit {
     });
   }
 
+  addRow(value) {
+    let row = [];
+    const valueArr = [];
+    let positionValue = {};
+    Object.entries(value).map(el => {
+      if (el[0] === 'positionType') {
+        positionValue = el[1];
+        for (let i in positionValue) {
+          valueArr.push(positionValue[i].index);
+        }
+        row.push({ 'key': el[0], 'value': valueArr.join() });
+      } else {
+        row.push({ 'key': el[0], 'value': el[1] });
+      }
+    });
+    let array = this.form.get(this.formArrayName) as FormArray;
+    if(this.rowArr.length == 0){
+      value.positionType = valueArr.join();
+      array.controls[0].setValue(value);
+      this.rowArr.push(row);
+    } else {
+      array.push(this.fieldCS.toFormGroup(this.formFields));
+      let length = this.rowArr.length;
+      value.positionType = valueArr.join();
+      array.controls[length].setValue(value);
+      this.rowArr.push(row);
+    }
+    this.removeValueFromForm();
+    this.errorMessage = '';
+  }
+
   addPositon() {
     const value = this.videoPositionForm.value;
-    if ((value.midrollIndex === '' || value.positionName === '' || value.positionType === '')) {
+    if ((value.midrollIndex === '' || value.positionName === '' || value.positionType.length === 0)) {
       this.errorMessage = 'Pod position , position of pod and position in pod is required!'
     } else {
       this.found = false;
@@ -71,23 +105,7 @@ export class VideoPositionComponent implements OnInit {
         });
       });
       if (!this.found) {
-        let row = [];
-        Object.entries(value).map(el => {
-          if (el[0] === 'positionType') {
-            let value = [];
-            let positionValue = {};
-            positionValue = el[1];
-            for (let i in positionValue) {
-              value.push(positionValue[i].index);
-            }
-            row.push({ 'key': el[0], 'value': value.join() });
-          } else {
-            row.push({ 'key': el[0], 'value': el[1] });
-          }
-        });
-        this.rowArr.push(row);
-        this.removeValueFromForm();
-        this.errorMessage = '';
+        this.addRow(value);
       } else {
         if (value.positionName === 'MIDROLL') {
           if (AnyMidrollValue) {
@@ -110,24 +128,7 @@ export class VideoPositionComponent implements OnInit {
                 });
               });
               if (!isMidrollExist) {
-                let row = [];
-                Object.entries(value).map(el => {
-                  if (el[0] === 'positionType') {
-                    let value = [];
-                    let positionValue = {};
-                    positionValue = el[1];
-                    for (let i in positionValue) {
-                      value.push(positionValue[i].index);
-                    }
-                    row.push({ 'key': el[0], 'value': value.join() });
-
-                  } else {
-                    row.push({ 'key': el[0], 'value': el[1] });
-                  }
-                });
-                this.rowArr.push(row);
-                this.removeValueFromForm();
-                this.errorMessage = '';
+                this.addRow(value);
               } else {
                 this.errorMessage = 'Video position row already exist!';
               }
@@ -142,7 +143,14 @@ export class VideoPositionComponent implements OnInit {
   }
 
   deleteItem(index) {
+    let array = this.form.get(this.formArrayName) as FormArray;
     this.rowArr.splice(index, 1);
+    if(this.rowArr.length  == 0) {
+      let value = { 'midrollIndex': '', 'positionName': '', 'positionType': '' };
+      array.controls[0].setValue(value);
+    } else {
+      array.removeAt(index);
+    }
     this.errorMessage = '';
   }
 

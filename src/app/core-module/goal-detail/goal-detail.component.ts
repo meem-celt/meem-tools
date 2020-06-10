@@ -25,6 +25,8 @@ export class GoalDetailComponent implements OnInit {
   leadOptionsCount: number;
   expand = false;
   expandTableView = false;
+  page = 'goalTargeting';
+  goalTargeingData;
   constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService) { }
 
   ngOnInit() {
@@ -52,6 +54,8 @@ export class GoalDetailComponent implements OnInit {
         this.header = 'Summary';
         this.count = Object.keys(this.metaData).length;
       });
+
+      this.getGoalTargetingData();
   }
 
   onExpandDeliveryStatus(event) {
@@ -71,6 +75,12 @@ export class GoalDetailComponent implements OnInit {
         this.lineItemData.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
       }
       this.leadOptionsCount = result.leadOptions.value.length;
+    });
+  }
+
+  getGoalTargetingData() {
+    this.service.getGoalTargetingData(this.goalId).subscribe(result => {
+      this.goalTargeingData = result;
     });
   }
 }

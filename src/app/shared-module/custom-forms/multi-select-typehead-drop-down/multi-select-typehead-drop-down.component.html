@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <label [attr.for]="fields.key">{{ fields.label }}</label>
+    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
     <input type="hidden" [id]="fields.key" [formControlName]="fields.key">
-        <div id="textarea" (click)="show = !show" *ngIf="fields.key != 'values'">
+        <div id="textarea" (click)="show = !show" *ngIf="fields.key != 'values'" class="border rounded  add-on">
             <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1" *ngFor="let val of valueDropDown">
                 <span class="text">{{ val.name }}</span>
                 <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
@@ -28,3 +28,7 @@
         <option class="text-12 d-color dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass]="isSelect(opt.id) ? 'bpw-color' : ''">{{opt.name}}</option>
     </div>
 </div>
+
+
+
+

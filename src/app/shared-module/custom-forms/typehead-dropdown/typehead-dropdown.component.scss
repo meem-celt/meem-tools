@@ -64,8 +64,12 @@
 
 .form-control {
   height: unset;
+  color: $navbar_bg !important;  
 }
 
+::placeholder {
+  color: $cove-gray !important;
+}
 
 .inside .form-control {
   border-left: none;
@@ -83,4 +87,18 @@
   .input-group-btn {
     background-color: transparent;
   }
+}
+
+label {
+  color: $slate-gray-title;
+}
+
+.form-control {
+  height: unset;
+  color: $navbar_bg !important;
+ // background-color: #e9eaef !important;  
+}
+
+.input-group-btn {
+  //background-color: #e9eaef !important; 
 }

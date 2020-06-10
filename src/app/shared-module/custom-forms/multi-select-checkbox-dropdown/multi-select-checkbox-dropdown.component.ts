@@ -45,14 +45,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
         for (var key in this.selectedItems) {
           delete this.selectedItems[key];
         }
-
-      if (!val && this.fields.key === 'days') {
-        this.id_list.forEach(element => {
-          this.selectedItems[element] = false;
-        });
-        this.id_list = [];
       }
-
     });
   }
 

@@ -12,10 +12,10 @@ export class InputFieldsComponent {
   @Input() form: FormGroup;
   @Output() valueChanges = new EventEmitter();
   @Output() keyChanges = new EventEmitter();
+  
 
   constructor() {
   }  
-
   get isValid() {
     return this.form.controls[this.fields.key].valid; 
   }
@@ -28,7 +28,7 @@ export class InputFieldsComponent {
     const formLength = (Object.keys(this.form.parent.controls)).length;
     const value = $event[0];
     const keyForm = $event[1];
-    if(formLength > 1) {
+    if(formLength > 0) {
       Object.keys(this.form.parent.controls).forEach(index => {
         const id = this.form.parent.controls[index].controls['key'].id;
         const metaData = this.form.parent.controls[index].controls['key'].metaData;
@@ -68,8 +68,6 @@ export class InputFieldsComponent {
       }
       });
     }
-
-    
     this.keyChanges.emit($event);
   }
 }

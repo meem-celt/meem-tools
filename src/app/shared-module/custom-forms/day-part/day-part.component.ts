@@ -1,9 +1,10 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { parse } from 'querystring';
 import * as moment from 'moment'
 import { findIndex } from 'rxjs/operators';
 import { isBetween } from 'ngx-bootstrap/chronos/utils/date-compare';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-day-part',
@@ -24,20 +25,30 @@ export class DayPartComponent implements OnInit {
   found = false;
   foundFeild = [];
   matchedDays = [];
+  @Output() dayTimeValues = new EventEmitter();
 
-
-  constructor(private fb: FormBuilder) { }
+  constructor(private fb: FormBuilder, private fieldCS: FieldControlService) { }
 
   ngOnInit() {
     this.weekTimeForm = this.fb.group({
+      weekDays: '',
       startTime: '',
       endTime: '',
       days: ''
     });
+
+    this.timeZoneForm = this.fb.group({
+     timeZone: ''
+    });
+
     Object.keys(this.form.get(this.formArrayName)['controls']).forEach(index => {
       const dayPartform = this.form.get(this.formArrayName)['controls'];
       if (dayPartform[index].controls.timeZone) {
-        this.timeZoneForm = dayPartform[index];
+        if(dayPartform[index].value.timeZone){
+          this.timeZoneForm.controls['timeZone'].setValue(dayPartform[index].value.timeZone);
+        } else {
+          this.timeZoneForm.controls['timeZone'].setValue('USER');
+        }
       } else {
         if (!dayPartform[index].value.timeZone) {
           let entries = Object.entries(dayPartform[index].value);
@@ -48,14 +59,22 @@ export class DayPartComponent implements OnInit {
           this.rowArr.push(row);
         }
       }
-      if (dayPartform[index].controls.startTime && dayPartform[index].controls !== 'timeZone') {
+      if (dayPartform[index].controls.startTime) {
         this.colArr = Object.keys(dayPartform[index].controls);
       }
     });
+    if(this.colArr.includes('timeZone') || this.colArr.includes('weekDays')){
+        this.colArr.splice(this.colArr.indexOf('timeZone'),1);
+        this.colArr.splice(this.colArr.indexOf('weekDays'),1);
+    }
+
     this.colArr.map(el => {
       let col = { 'name': el };
       this.colTable.push(col);
     });
+    const timeZoneValue = this.timeZoneForm.value.timeZone;
+    const dayPartValues = {'daysTime': this.rowArr, 'timeZone': timeZoneValue};
+    this.dayTimeValues.emit(dayPartValues);
   }
 
   isRowAlreadyExist(rowArr, value) {
@@ -74,24 +93,34 @@ export class DayPartComponent implements OnInit {
     });
   }
 
+  addRow(value) { 
+    let row = [];
+    const timeZoneValue = this.timeZoneForm.value.timeZone;
+    Object.entries(value).map(el => {
+      if(el[0] !== 'weekDays') {
+        row.push({ 'key': el[0], 'value': el[1] });
+      }
+    });
+    this.rowArr.push(row);
+    const dayPartValues = {'daysTime': this.rowArr, 'timeZone': timeZoneValue};
+    this.dayTimeValues.emit(dayPartValues);
+    this.removeValueFromForm();
+    this.errorMessage = '';
+  }
+
   addDayPart() {
     const value = this.weekTimeForm.value;
     this.found = false;
     this.matchedDays = [];
     this.foundFeild = [];
     let startTime, endTime;
+    console.log(value)
     if (this.weekTimeForm.status === 'DISABLED') {
       this.isRowAlreadyExist(this.rowArr, value);
       if (!this.found) {
-        let row = [];
         value.startTime = 'EXCLUDE';
         value.endTime = 'EXCLUDE';
-        Object.entries(value).map(el => {
-          row.push({ 'key': el[0], 'value': el[1] });
-        });
-        this.rowArr.push(row);
-        this.removeValueFromForm();
-        this.errorMessage = '';
+        this.addRow(value);
       } else {
         this.removeValueFromForm();
         this.errorMessage = 'Days cannot be excluded';
@@ -113,13 +142,7 @@ export class DayPartComponent implements OnInit {
       } else {
         this.isRowAlreadyExist(this.rowArr, value);
         if (!this.found) {
-          let row = [];
-          Object.entries(value).map(el => {
-            row.push({ 'key': el[0], 'value': el[1] });
-          });
-          this.rowArr.push(row);
-          this.removeValueFromForm();
-          this.errorMessage = '';
+          this.addRow(value);
         } else {
           let find = true;
           this.foundFeild.map(index => {
@@ -138,13 +161,7 @@ export class DayPartComponent implements OnInit {
             });
           });
           if (!find) {
-            let row = [];
-            Object.entries(value).map(el => {
-              row.push({ 'key': el[0], 'value': el[1] });
-            });
-            this.rowArr.push(row);
-            this.removeValueFromForm();
-            this.errorMessage = '';
+           this.addRow(value);
           } else {
             this.errorMessage = 'Please fill in start time, end time/exclude and days.!';
             this.removeValueFromForm();
@@ -155,11 +172,17 @@ export class DayPartComponent implements OnInit {
   }
 
   deleteItem(index) {
+    let array = this.form.get(this.formArrayName) as FormArray;
     this.rowArr.splice(index, 1);
+    array.removeAt(index);
+    const timeZoneValue = this.timeZoneForm.value.timeZone;
+    const dayPartValues = {'daysTime': this.rowArr, 'timeZone': timeZoneValue};
+    this.dayTimeValues.emit(dayPartValues);
+    this.errorMessage = '';
   }
 
   removeValueFromForm() {
-    let value = { 'startTime': '', 'endTime': '', 'days': '' };
+    let value = { 'startTime': '', 'endTime': '', 'days': '' , 'weekDays': '' };
     this.weekTimeForm.setValue(value);
   }
 

@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 [type="radio"]:checked,
 [type="radio"]:not(:checked) {
     position: absolute;
@@ -23,7 +25,7 @@
     top: 0;
     width: 18px;
     height: 18px;
-    border: 1px solid #185a9d;;
+    border: 1px solid $nav_menu_item_hover !important;;
     border-radius: 100%;
     background: #fff;
 }
@@ -32,7 +34,7 @@
     content: '';
     width: 12px;
     height: 12px;
-    background: #185a9d;;
+    background: $nav_menu_item_hover !important;;
     position: absolute;
     top: 3px;
     left: 3px;
@@ -50,3 +52,12 @@
     -webkit-transform: scale(1);
     transform: scale(1);
 }
+
+.form-control {
+    height: unset;
+    color: $navbar_bg !important;
+  }
+  
+  ::placeholder {
+    color: $cove-gray !important;
+  }

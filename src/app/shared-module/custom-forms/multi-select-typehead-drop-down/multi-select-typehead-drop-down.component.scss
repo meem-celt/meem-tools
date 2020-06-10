@@ -69,3 +69,15 @@
 .tag {
   background-color: $logan;
 }
+
+::placeholder {
+  color: $cove-gray !important;
+}
+
+label {
+  color: $slate-gray-title;
+}
+
+.input-group-btn {
+ // background-color: #e9eaef !important; 
+}
