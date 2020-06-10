@@ -57,7 +57,7 @@ export class TabsComponent implements OnChanges {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = (event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+    this.rowCount[this.active] = event; //(event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
   }
 
   getTabCount() {
