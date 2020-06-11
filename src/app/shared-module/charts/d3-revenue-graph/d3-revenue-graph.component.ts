@@ -81,9 +81,9 @@ export class D3RevenueGraphComponent implements OnChanges {
     function createToolTip(d, i) {
       if (!d.label.includes('empty')) {
         let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
-        html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div></div>';
-        html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div></div>';
-        html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + " " + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + " " + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + " " + currenyFormat + '</div></div>';
         tooltip.style('opacity', 1).html(html);
       }
     }
@@ -179,7 +179,11 @@ export class D3RevenueGraphComponent implements OnChanges {
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
       const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
+<<<<<<< HEAD
       el.querySelector('text').innerHTML = valYPoint.concat(" ", currenyFormat);
+=======
+      el.querySelector('text').innerHTML = valYPoint + " " + currenyFormat;
+>>>>>>> [VE-4232] added space between currency and it's indicator
       el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", (innerWidth).toString(), " 0");
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "1, 3").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
