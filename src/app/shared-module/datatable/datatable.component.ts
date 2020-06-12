@@ -58,6 +58,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   lastColumnKey: string;
   lastColumnFieldType: string;
   isCheckable: boolean = true;
+  isBulkArchivable: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
@@ -236,6 +237,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.hoverIcons = result.hoverIcons;
         this.isCheckable = result.isCheckBox;
         this.isExpandable = result.isExpandable;
+        this.isBulkArchivable = result.isBulkArchivable;
         this.columnDraggable = result.isDraggable;
         this.minColumnsShowable = result.minColumnsShowable;
         this.maxColumnsShowable = result.maxColumnsShowable;
