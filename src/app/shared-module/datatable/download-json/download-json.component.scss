@@ -1,6 +1,8 @@
 @import 'voiro-fonts';
+@import 'voiro-color';
 
 .input-group-label {
+    color: $slate-gray-title;
     letter-spacing: 0.6px;
     margin-bottom: 12px;
 }
@@ -15,6 +17,7 @@ a {
 .df-container {
     margin-top: 14px;
     .form-control {
+        border: solid 1px #6c7499;
         padding: 13px 8px;
     }
     .form-control::-webkit-input-placeholder {

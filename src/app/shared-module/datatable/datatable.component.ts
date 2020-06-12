@@ -144,6 +144,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.filters = [];
     if (val !== '') {
       this.filters['search'] = val;
+    } else {
+      this.searchInput = false;
     }
     this.fetch(0);
   }
@@ -246,6 +248,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columnSelectionAble = result.columnSelection;
         this.uiElement = result.ui_element.name;
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+
+        // Logic to make sure meta column is always the last column
+        let meta_column = this.columns.find(column => column.columnType === 'meta');
+
+        this.columns = this.columns.filter(column => column.columnType !== 'meta');
+        this.columns.push(meta_column);
+
         this.fetch(this.offset);
         this.lastColumn();
       }
@@ -297,11 +306,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   lastColumn() {
-    // this.temp1 = [...this.columns];
-
-    // Meta should always be the last column.
-
-
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
     this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
