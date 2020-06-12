@@ -71,7 +71,7 @@
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row"  let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell [rowIndex]="getRowIndex(row)" [hoverIcon]="row.hoverIcon" [cellValue]="value" (endActionEmitter)="endAction($event)"
+                        <app-cell [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon" [cellValue]="value" (endActionEmitter)="endAction($event)"
                             [endKey]="lastColumnKey" [endCellColumn]="lastColumnFieldType" [cellColumn]="column"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
