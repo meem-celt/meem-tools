@@ -31,6 +31,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
+  hoverIcons: Array<any> = new Array<any>();
   selectAllOnPage: any = {};
 
   selected = [];
@@ -62,6 +63,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
+  hiddenFields: string;
   dataTableTitle: string;
 
   searchShowable: boolean =  false;
@@ -226,14 +228,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
+
         this.dataTableTitle = result.name;
         this.columns = result.columns;
+        this.hoverIcons = result.hoverIcons;
         this.isCheckable = result.isCheckBox;
         this.isExpandable = result.isExpandable;
         this.columnDraggable = result.isDraggable;
         this.minColumnsShowable = result.minColumnsShowable;
         this.maxColumnsShowable = result.maxColumnsShowable;
         this.footerTitle = result.footerTitle;
+        this.hiddenFields = result.hiddenFields;
 
         this.searchShowable = result.search;
         this.downloadAble = result.download;
@@ -265,7 +270,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.page = 1;
     }
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
+    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
       .subscribe((result) => {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];

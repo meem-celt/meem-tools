@@ -23,6 +23,11 @@ export class Column {
     isShownAlways: boolean;
 }
 
+export class HoverIcon {
+    icon: string;
+    action: string;
+}
+
 export class DataTableConfirgurations {
     id: number;
     created_date: Date;
@@ -43,6 +48,8 @@ export class DataTableConfirgurations {
     download: boolean;
     ui_element: UiElement;
     footerTitle: string;
+    hiddenFields: string;
+    hoverIcons: HoverIcon[]
 }
 
 // export class DataTableConfirgurations {

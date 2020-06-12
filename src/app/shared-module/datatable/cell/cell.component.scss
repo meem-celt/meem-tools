@@ -10,6 +10,22 @@
     display: block;
 }
 
+.meta-column-icons {
+    display: inline-block;
+    .meta-column-icon {
+        margin: 0 5px;
+        font-size: 1rem;
+        filter: invert(100%);
+    }
+    .inactive-icon {
+        filter: invert(50%);
+    }
+}
+
+.regular-icon {
+    filter: invert(100%); 
+}
+
 .end-action-buttons a {
     margin: 5px;
     text-decoration: none;
