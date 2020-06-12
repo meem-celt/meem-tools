@@ -404,8 +404,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         //   break;
         case (DatatableConfig.ARCHIVE):
           this.dialogData.title = 'Archived';
-          this.dialogData.icon = '';
-          this.dialogData.message = 'Are you sure you want to Archive this lead?';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to Archive this ' + this.footerTitle + '?';
           this.dialogData.type = DatatableConfig.ARCHIVE;
           this.confirmDialog.openDialog();
           break;  
@@ -414,6 +414,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dialogData.icon = 'icon-delete';
           this.dialogData.message = 'Are you sure you want to delete ?';
           this.dialogData.type = DatatableConfig.DELETE;
+          this.confirmDialog.openDialog();
+
+          break;
+
+        case (DatatableConfig.UNARCHIVE):
+          this.dialogData.title = 'UNARCHIVE';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to unarchive ?';
+          this.dialogData.type = DatatableConfig.UNARCHIVE;
           this.confirmDialog.openDialog();
 
           break;
