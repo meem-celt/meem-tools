@@ -1,5 +1,5 @@
 <div class="d-inline-flex float-right justify-content-end p-0 filters">
-    <span *ngIf="selected.length==0">
+    <span *ngIf="selected.length==0 || (selected.length > 0 && !isBulkArchivable)">
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
         </span>
@@ -21,7 +21,7 @@
         </span>
     </span>
 
-    <span *ngIf="selected.length > 0" class="mr-2">
+    <span *ngIf="selected.length==0 || (selected.length > 0 && !isBulkArchivable)" class="mr-2">
         <a class="table-archive-btn" (click)="bulkAction('archive')">
             <span class="archive-icon "></span>
         </a>
