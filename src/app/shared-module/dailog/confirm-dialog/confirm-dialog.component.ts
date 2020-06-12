@@ -28,6 +28,8 @@ export class ConfirmDialogComponent {
         this.delete()
       } else if (this.data.type === DatatableConfig.ARCHIVE) {
         this.archive();
+      } else if (this.data.type === DatatableConfig.UNARCHIVE) {
+        this.unarchive();
       }
     } else {
       this.modalRef.hide();
@@ -58,6 +60,16 @@ export class ConfirmDialogComponent {
 
   delete() {
     this.service.deleteDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
+      this.actionPerformed.emit(true);
+      this.modalRef.hide();
+    }, error => {
+      this.modalRef.hide();
+      alert("Either Configurations missing or check for error");
+    });
+  }
+
+  unarchive() {
+    this.service.unArchiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
       this.actionPerformed.emit(true);
       this.modalRef.hide();
     }, error => {
