@@ -13,7 +13,7 @@
     </span>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
-            <a [hidden]="hoverIcon[icon.action]" (click)="actionEmitter($event, icon.action)"><span [ngClass]="icon.icon"></span></a>
+            <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]" (click)="actionEmitter($event, icon.action)"><span [ngClass]="icon.icon"></span></a>
         </ng-container>
     </div>
 </div>
