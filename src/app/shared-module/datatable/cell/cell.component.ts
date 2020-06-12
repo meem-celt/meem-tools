@@ -121,7 +121,6 @@ export class CellComponent implements AfterViewChecked {
     }
     let top = hostPos.top - tooltipPos.height - this.offset;
     let left = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-    // console.log(paddingTop, top , left);
     this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop }px`);
     this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
   }
