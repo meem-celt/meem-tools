@@ -19,3 +19,10 @@ app-today {
     min-width: 160px;
     max-width: 160px;
 }
+
+.lead-row {
+    .col2,.col-4,.col-6,.col-10 {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}

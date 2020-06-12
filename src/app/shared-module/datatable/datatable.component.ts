@@ -72,6 +72,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   filterAble: boolean =  false;
   columnSelectionAble: boolean =  false;
   uiElement: string;
+  searchValue: string = '';
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -97,6 +98,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchValue = searchTextValue.target.value;
+      console.log(this.searchValue, 'aa');
       this.searchFilter(searchTextValue);
     });
   }
@@ -145,8 +148,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.filters = [];
     if (val !== '') {
       this.filters['search'] = val;
-    } else {
-      this.searchInput = false;
     }
     this.fetch(0);
   }
