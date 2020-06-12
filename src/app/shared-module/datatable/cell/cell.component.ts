@@ -14,6 +14,7 @@ export class CellComponent implements AfterViewChecked {
   @Input() endKey: number;
   @Input() endCellColumn: string;
   @Input() cellColumn: any;
+  @Input() hoverIcon: any;
 ​
   endAction: boolean;
   tooltip: HTMLElement;
@@ -25,6 +26,7 @@ export class CellComponent implements AfterViewChecked {
     private renderer: Renderer2) { }
 ​
   ngAfterViewChecked() {
+    console.log(this.hoverIcon, 'a');
     if (this.cellColumn.value!== null && this.cellColumn.value 
       && typeof(this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
