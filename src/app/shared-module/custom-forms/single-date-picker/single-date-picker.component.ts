@@ -1,6 +1,7 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-single-date-picker',
@@ -14,7 +15,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor() {
+  constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default',
@@ -34,6 +35,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
 
       }
     });
+  }
+
+  closeable(event) {
+    this.dataShare.toggleIsDirectiveClose(event);
   }
 
   onValueChange(event) {
