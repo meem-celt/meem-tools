@@ -1,0 +1,15 @@
+<div class="datepicker">
+    <mat-form-field>
+        <select matNativeControl [(ngModel)]="datepickerOption" (ngModelChange)="onChange()" name="datepicker">
+          <option *ngFor="let option of datepickerOptions" [value]="option.value">
+            {{option.label}}
+          </option>
+        </select>
+      </mat-form-field>
+      <div class="row">
+        <div class="col-12">
+          <app-date-range-picker *ngIf="daterange" [fields]="fields" [form]="form"></app-date-range-picker>
+          <app-single-date-picker *ngIf="!daterange" [fields]="fields" [form]="form"></app-single-date-picker>
+        </div>
+      </div>
+</div>
