@@ -4,9 +4,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 
 import { CommonDatatableComponent } from './datatable/datatable.component';
 import { CellComponent } from './datatable/cell/cell.component';
@@ -91,9 +88,6 @@ import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency
     CommonModule,
     NgxDatatableModule,
     ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
