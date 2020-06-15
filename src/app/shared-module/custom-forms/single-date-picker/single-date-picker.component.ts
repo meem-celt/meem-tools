@@ -1,5 +1,6 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
+import * as moment from 'moment';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -12,6 +13,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class SingleDatePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() preselect: any;
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
 
@@ -27,7 +29,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.fields["queryOperator"] = "__lte"
+    this.fields["queryOperator"] = ""
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
@@ -35,6 +37,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
 
       }
     });
+  }
+
+  ngOnChanges(changes) {
+    this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
   }
 
   closeable(event) {
@@ -45,7 +51,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
     let value = null
     if(event){
       value = event.toISOString().split('T')[0]
-    }
+    } 
     this.form.controls[this.fields.key].setValue(value);
   }
 }

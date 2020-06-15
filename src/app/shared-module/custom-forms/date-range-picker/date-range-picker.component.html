@@ -11,6 +11,7 @@
           type="text"
           [id]="fields.key"
           bsDaterangepicker
+          [bsValue]="preselect"
           [bsConfig]="bsConfig"
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"
