@@ -14,6 +14,7 @@ import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-
 import { ValueRangeField } from '../value-range/value-range-field';
 import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { ComboDatepickerField } from '../datepicker/datepicker-field';
 
 
 
@@ -91,6 +92,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.multiSelectCheckboxDropdownSmall):
         control = new MultiSelectCheckboxDropdownSmallField(field);
+        break;
+      case (InputFieldConfig.comboDatepicker):
+        control = new ComboDatepickerField(field);
         break;
       default:
         control = null;
