@@ -17,15 +17,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor(private dataShare: DataShareService) {
-    this.bsConfig = Object.assign({},
-      {
-        containerClass: 'theme-default',
-        rangeInputFormat: 'YYYY-MM-DD',
-        isAnimated: true,
-        rangeSeparator: ' | ',
-        showWeekNumbers: false
-      });
+  constructor(private dataShare: DataShareService,
+    private _bsDatePicker: BsDatepickerConfig) {
+      this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
+      this._bsDatePicker.containerClass = 'theme-default';
+      this._bsDatePicker.isAnimated = true;
+      this._bsDatePicker.adaptivePosition = true;
+      this._bsDatePicker.showWeekNumbers = false;
   }
 
   ngAfterViewInit() {
@@ -40,9 +38,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.preselect) {
-      this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
-    }
+    this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
   }
 
   closeable(event) {
