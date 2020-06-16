@@ -44,6 +44,8 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
+import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+
 
 
 @NgModule({
@@ -80,7 +82,8 @@ import { ClickOutsideDirective } from './_directive/click-outside.directive';
     DatepickerComponent,
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
-    ClickOutsideDirective
+    ClickOutsideDirective,
+    DateRangePipe
   ],
   imports: [
     CommonModule,

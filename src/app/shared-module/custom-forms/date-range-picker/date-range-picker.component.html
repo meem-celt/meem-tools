@@ -11,7 +11,8 @@
           type="text"
           [id]="fields.key"
           bsDaterangepicker
-          [bsValue]="preselect"
+          [(bsValue)]="preselect"
+          value="{{ form.controls[fields.key].value | dateRangeFormat }}"
           [bsConfig]="bsConfig"
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"

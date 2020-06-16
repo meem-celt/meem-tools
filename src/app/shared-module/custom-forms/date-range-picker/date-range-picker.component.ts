@@ -17,8 +17,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor(private dataShare: DataShareService,
-    private _el: ElementRef) {
+  constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default',
@@ -49,8 +48,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.preselect)
+    if (changes && changes.preselect) {
       this.form.controls[this.fields.key].setValue(changes.preselect.currentValue[0].toISOString().split('T')[0] + "," + changes.preselect.currentValue[1].toISOString().split('T')[0]);
+    }
   }
 
   onValueChange(event) {
