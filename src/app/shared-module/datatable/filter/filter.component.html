@@ -35,8 +35,10 @@
         <div class="p-2">
           <app-input-fields [fields]="key_mapping[i]" [form]="form"></app-input-fields>
         </div>
-        <button type="button" class="btn btn-primary submit-button sbh-14 w-color"
-          (click)="applyDataTableFilter($event, datatable_filter, i)">Apply</button>
+        <button [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button" class="btn btn-primary submit-button sbh-14 w-color"
+          (click)="applyDataTableFilter($event, datatable_filter, i)">
+          Apply
+        </button>
       </div>
     </li>
   </form>
