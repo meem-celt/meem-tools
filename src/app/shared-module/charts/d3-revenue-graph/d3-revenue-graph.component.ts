@@ -71,6 +71,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     if (maxForY == 0.00 || maxForY < 5) {
       maxForY = 5;
     }
+    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().split('.')[0].length : 2;
 
     d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
 
