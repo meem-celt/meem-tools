@@ -12,7 +12,7 @@
           [id]="fields.key"
           bsDatepicker
           [bsValue]="preselect"
-          [bsConfig]="bsConfig"
+          [bsConfig]="{ dateInputFormat: 'DD MMM \'YY'}"
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"
           (bsValueChange)="onValueChange($event)"
