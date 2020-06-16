@@ -14,8 +14,8 @@ export class DatepickerComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  showDropdown = false;
-  showDropdown1 = false;
+  showDropDown = false;
+  showDropDown1 = false;
 
   daterange: boolean = false;
   date_value = new Date();
