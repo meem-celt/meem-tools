@@ -11,7 +11,7 @@
           type="text"
           [id]="fields.key"
           bsDatepicker
-          [bsValue]="preselect"
+          [(bsValue)]="preselect"
           [bsConfig]="{ dateInputFormat: 'DD MMM \'YY'}"
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"

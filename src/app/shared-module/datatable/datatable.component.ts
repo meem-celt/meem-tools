@@ -255,7 +255,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         let meta_column = this.columns.find(column => column.columnType === 'meta');
 
         this.columns = this.columns.filter(column => column.columnType !== 'meta');
-        this.columns.push(meta_column);
+        if (meta_column) {
+          this.columns.push(meta_column);
+        }
 
         this.fetch(this.offset);
         this.lastColumn();
