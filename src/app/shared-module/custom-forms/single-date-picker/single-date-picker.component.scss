@@ -22,6 +22,10 @@
     border-color:$very-light-gray;
 }
 
+.control-label {
+    visibility: hidden;
+}
+
 ::ng-deep .bs-datepicker-container{
     padding: 0;
     box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
