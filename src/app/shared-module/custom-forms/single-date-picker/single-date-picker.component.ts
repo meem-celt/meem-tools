@@ -40,7 +40,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngOnChanges(changes) {
-    this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+    if (changes && changes.preselect) {
+      this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+    }
   }
 
   closeable(event) {
