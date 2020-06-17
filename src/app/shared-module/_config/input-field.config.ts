@@ -13,4 +13,5 @@ export namespace InputFieldConfig {
     export const multiSelectDropDown: string = 'multiSelectDropDown';
     export const dropdown:string = 'simpleDropDown';
     export const radioButton:string = 'radioButton';
+    export const timePicker:string = 'timePicker';
 }

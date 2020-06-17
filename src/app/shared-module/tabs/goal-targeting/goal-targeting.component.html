@@ -1,15 +1,19 @@
 <div class="white-background row rounded m-0">
-    <div class="col-2 p-0 border-right">
+    <div class="col-3 p-0 border-right">
         <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
-        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)" class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
-            <div class="d-flex justify-content-between"> 
-                <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
-                <span *ngIf="isTabActive(presetType.form__name)"><i class="icon icon-chevron-right" style="font-size: 16px;"></i></span>
+        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
+            class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+            <div class="d-flex justify-content-between">
+                <span class="t-12 text-nowrap"
+                    [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}
+                    {{ getCount(presetType.form__name) }} </span>
+                <span *ngIf="isTabActive(presetType.form__name)"><i class="icon icon-chevron-right"
+                        style="font-size: 16px;"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-10 p-0">
+    <div class="col-9 p-0">
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
             <div class="px-3 pt-3 pb-2">
                 <div class="t-14 d-color">
@@ -22,24 +26,28 @@
             <br>
             <div class="form-elements">
                 <div class="px-3">
-                    <div class="" *ngIf="isFormArray">
+                    <div *ngIf="!isFormArray">
+                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
+                            (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
+                    </div>
+                    <div *ngIf="isFormArray">
                         <div *ngIf="formFields">
-                            <app-form-array [formFields] = "formFields" [form] = "form" [formArrayName] = "formArrayName" [arrayGroup] = "arrayGroup" 
-                            (dayPartTargeting) = "getdayPartTargeting($event)"
-                            *ngIf = "formArrayName !== 'keyValueTargeting'"></app-form-array>
-                            <app-form-array [formFields] = "formFields" [form] = "keyValueForm" [formArrayName] = "formArrayName" [arrayGroup] = "arrayGroup" 
-                            (keyValuesTargeting) = "getkeyValuesTargeting($event)" 
-                            *ngIf = "formArrayName === 'keyValueTargeting'"></app-form-array>
+                            <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
+                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"
+                                (timeZone)="getTimeZone($event)" (isDayPartTargetingValid)="isFormValid($event)"
+                                *ngIf="formArrayName !== 'keyValueTargeting'"></app-form-array>
+                            <app-form-array [formFields]="formFields" [form]="keyValueForm"
+                                [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
+                                (keyValuesTargeting)="getkeyValuesTargeting($event)"
+                                *ngIf="formArrayName === 'keyValueTargeting'"></app-form-array>
                         </div>
                     </div>
-                    <div class="" *ngIf="!isFormArray">
-                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form" (valueChanges)="getExcludingParamsValue($event)" ></app-input-fields>
-                    </div>
+
                 </div>
             </div>
-            <div class="d-flex justify-content-end mt-1 p-3 border-top" >
+            <div class="d-flex justify-content-end mt-1 p-3 border-top">
                 <button type="reset" [disabled]="!form.valid" class="btn btn-link btn-md pr-3">Cancel</button>
-                <button type="submit"  class="btn btn-primary btn-md">Update</button>
+                <button type="submit" [disabled]="isInvalid" class="btn btn-primary btn-md">Update</button>
             </div>
         </form>
     </div>

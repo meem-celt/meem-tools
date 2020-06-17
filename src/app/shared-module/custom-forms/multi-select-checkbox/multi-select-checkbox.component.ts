@@ -12,8 +12,6 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
   @Input() form: FormGroup;
 
   data: any;
-  excludeDays: false;
-  excludeTimeId = 'excludeTimeId';
   id_list = [];
   selectedItems: {} = {};
 
@@ -25,21 +23,9 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
 
   getData() {
     this.service.getTypeHeadSearch(this.fields['url']).subscribe((result) => {
-      if (this.fields.key === 'weekDays') {
-        this.data = result.results;
-      } else {
-        this.data = result;
-      }
     });
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (!val && this.fields.key === 'weekDays') {
-        console.log(this.form)
-        this.id_list.forEach(element => {
-          this.selectedItems[element] = false;
-        });
-        this.id_list = [];
-      }
     });
   }
 
@@ -61,15 +47,5 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
     }
     this.selectedItems[object_id] = event.target.checked;
     this.form.controls[this.fields.key].setValue(this.id_list.toString());
-    this.form.controls['days'].setValue(this.id_list.toString());
   };
-
-  disableForm(event) {
-    if (event.target.checked) {
-      this.form.disable();
-    } else {
-      this.form.enable();
-    }
-  }
-
 }

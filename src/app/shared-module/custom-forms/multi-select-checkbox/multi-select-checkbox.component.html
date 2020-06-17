@@ -10,24 +10,4 @@
     </div>
   </div>
 </div>
-
-<div [formGroup]="form" class="form-group" *ngIf="fields.key == 'weekDays'">
-  <div class="text-12 d-color m-0 d-flex flex-row justify-content-between">
-    <div class="custom-control custom-checkbox my-2 mx-2 d-flex" *ngFor="let option of data; let i = index;">
-      <input class="custom-control-input" type="checkbox" id="item{{option.id}}"
-        (change)="updateSelection($event, option.name)" [checked]="checkIfAlreadySelected(option.name)">
-      <label class="align-items-center d-flex custom-control-label t-12 d-color" for="item{{option.id}}">
-        {{option.name | slice:0:3}}
-      </label>
-    </div>
-  </div>
-  <div class="text-12 d-color m-0 d-flex flex-row justify-content-between">
-    <div class="custom-control custom-checkbox my-2 mx-2 d-flex">
-      <input class="custom-control-input" type="checkbox" id="{{excludeTimeId}}" type="checkbox"
-        (click)="disableForm($event)" (checked)='excludeDays'>
-      <label class="align-items-center d-flex custom-control-label t-12 d-color" for="{{excludeTimeId}}">
-        Don't run on these days
-      </label>
-    </div>
-  </div>
-</div>
+  `

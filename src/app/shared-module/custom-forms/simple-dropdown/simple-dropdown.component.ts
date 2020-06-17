@@ -10,7 +10,7 @@ export class SimpleDropdownComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   operatorValue;
-  options = [{'name': 'IS'},{'name': 'IS NOT'}];
+  options = [{'name': 'IS'},{'name': 'IS_NOT'}];
   show = false;
   constructor() { }
 

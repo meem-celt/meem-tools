@@ -16,6 +16,8 @@ import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown-field';
 import { RadioField } from '../radio/radio-field'
 import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { TimePickerField } from '../time-picker/time-picker.field';
+
 
 
 
@@ -100,6 +102,9 @@ export class FieldControlService {
       case (InputFieldConfig.multiSelectCheckboxDropdownSmall):
         control = new MultiSelectCheckboxDropdownSmallField(field);
         break;
+      case (InputFieldConfig.timePicker):
+        control = new TimePickerField(field);
+          break;
       default:
         control = null;
         break;

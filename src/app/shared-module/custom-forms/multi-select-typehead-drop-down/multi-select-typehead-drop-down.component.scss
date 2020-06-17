@@ -58,7 +58,7 @@
 }
 
 #textarea{
-  border:1px solid $link-water;
+  border:solid 1px #A2A7BE;
   min-height: 60px;
 }
 
@@ -80,4 +80,41 @@ label {
 
 .input-group-btn {
  // background-color: #e9eaef !important; 
+}
+
+// .input-group-prepend {
+//   .input-group-text {
+//       background-color: transparent;
+//       border: solid 1px $slate-gray;
+//       border-right: unset;
+//       border-bottom-left-radius: 6px;
+//       border-top-left-radius: 6px;
+//   }
+// }
+
+.input-group-prepend {
+  .input-group-text {
+      background-color: transparent;
+      border: solid 1px $slate-gray;
+      border-right: unset;
+      border-bottom-left-radius: 6px;
+      border-top-left-radius: 6px;
+  }
+}
+
+.btn {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  color: #212529;
+}
+
+#search {
+  border-left: none;
+}
+.input-group-text {
+  background-color: transparent;
+  border: solid 1px #8990ad;
+}
+.display-dropdown {
+  display: block;
 }

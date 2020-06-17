@@ -1,39 +1,56 @@
-<form [formGroup]="form">
+<form [formGroup]="timeZoneForm">
   <div *ngFor="let field of formFields">
-    <div *ngIf="timeZoneForm && field.key == 'timeZone'" style="height:30px">
-      <app-input-fields class="col-4" [fields]="field" [form]="timeZoneForm" style="height: 30px;">
+    <div *ngIf="timeZoneForm && field.key == 'timeZone'" class="m-n4">
+      <app-input-fields class="col-4" [fields]="field" [form]="timeZoneForm">
       </app-input-fields>
     </div>
   </div>
-  <div class="row d-flex ">
-    <span *ngFor="let field of formFields" class="px-3 mx-2">
-      <app-input-fields class="col-2" *ngIf="weekTimeForm && field.key != 'timeZone'" [fields]="field"
-        [form]=" weekTimeForm">
-      </app-input-fields>
-    </span>
-  </div>
-  <br>
 </form>
-<div class="text-center mb-4 mt-4 pt-4">
-  <div class="px-4 py-2 text-center border rounded m-0 text-white d-inline addDay" (click)="addDayPart()">Add <span
-      class="px-2 sbh-20">+</span>
-  </div>
+
+<div>
+  <form [formGroup]="form">
+    <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
+      <div [formGroupName]="i">
+        <div class="row-main rounded mx-2 mt-4" [ngClass]="{'errorBorder': excludeTimeIdArr[i].errorMessage}"
+          *ngIf='!a.value.timeZone'>
+          <div class="px-3 py-2 d-color font-italic"><span class=""></span>{{excludeTimeIdArr[i].errorMessage}}</div>
+          <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay': excludeTimeIdArr[i].disable}">
+            <div *ngFor="let field of formFields" class="px-3 mx-2">
+              <div *ngIf="field.key == 'days'" style="width: 160px;">
+                <app-input-fields [fields]="field" [form]=" a" (dayChanges)="getDateSelected($event)"
+                  (dayRemovedInfo)=getDayRemovedInfo($event)>
+                </app-input-fields>
+              </div>
+              <div *ngIf="field.key == 'timeZone'" class="d-flex row mt-4 pt-3">
+                <div class="custom-control custom-checkbox my-2 d-flex">
+                  <input class="custom-control-input" id="{{excludeTimeIdArr[i].id}}" type="checkbox"
+                    (click)="disableForm($event,i,a)" [checked]="excludeTimeIdArr[i].checked ? true : null">
+                  <label class="align-items-center d-flex custom-control-label t-12 d-color text-nowrap"
+                    for="{{excludeTimeIdArr[i].id}}">
+                    Exclude days
+                  </label>
+                </div>
+              </div>
+              <div style="width: 100px; margin-left: -40px;">
+                <app-input-fields class="col-1" *ngIf="field.key === 'startTime'" [fields]="field" [form]=" a"
+                  (timeChanges)="getTimeSelected($event)">
+                </app-input-fields>
+              </div>
+              <div style="width: 100px;">
+                <app-input-fields class="col-1" *ngIf="field.key === 'endTime'" [fields]="field" [form]=" a"
+                  (timeChanges)="getTimeSelected($event)">
+                </app-input-fields>
+              </div>
+            </div>
+            <a href="Javascript:;" class="hover-options-text ml-5 mr-n2" (click)="deleteItem(a)">
+              <span class="cross-icon icon-size-12 mr-0 ml-3 mt-5"></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+    <button type="button" (click)="addItem()" class="btn btn-link"> + add more</button>
+    <div *ngIf='deadLockError'>{{deadLockErrorMessage}}</div>
+  </form>
 </div>
-<div *ngIf="errorMessage" class="mb-2 t-12 font-italic"><span
-    class="error-close-circle-icon icon-size-12 mx-2"></span>{{errorMessage}}</div>
-<table class="table">
-  <thead class="thead-dark">
-    <tr>
-      <th scope="col" class="text-uppercase table-header" *ngFor="let col of colTable">{{col.name}}</th>
-      <th scope="col" class="table-header text-uppercase">DELETE</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let rows of rowArr ; let i = index">
-      <td *ngFor="let row of rows" class="pl-4">{{row.value}}</td>
-      <th scope="row"> <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
-          <span class="close-circle-icon icon-size-16 "></span>
-        </a></th>
-    </tr>
-  </tbody>
-</table>

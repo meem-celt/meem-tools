@@ -160,6 +160,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
+
   getValue() {
     if(this.fields.key === 'midrollIndex'  && this.form['positionSelected'] && this.form['positionSelected'] !== 'MIDROLL') {
       this.valueDropDown = {'index':0, 'name': 'Any'};

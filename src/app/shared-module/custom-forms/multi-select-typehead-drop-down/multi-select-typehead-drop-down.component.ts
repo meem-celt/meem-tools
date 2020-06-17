@@ -24,6 +24,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   params = {};
   isMetaDataId = false;
   metaData = [];
+  @Output() dayChange = new EventEmitter();
+  @Output() dayRemove = new EventEmitter();
+  dropDownOpen = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
@@ -31,7 +34,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     if (this.form.controls[this.fields.key].value) {
-      if (this.fields.key !== 'podPositions') {
+      if (this.fields.key !== 'podPositions' && this.fields.key !== 'days') {
         this.valueDropDown = this.form.controls[this.fields.key].value;
       }
     }
@@ -86,6 +89,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             });
           }
         }
+        console.log(this.options)
       }
     }
   }
@@ -185,6 +189,19 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           });
         }
       }
+      if(this.fields.key === 'days') {
+        const values = this.form.controls[this.fields.key].value;
+        if (values) {
+          values.map(val => {
+            let item = this.options.find(o => o.name === val.name);
+            let itemExist = this.valueDropDown.find(o => o.name === item.name);
+            if (!itemExist) {
+              this.valueDropDown.push(item);
+            }
+            this.form.controls[this.fields.key].setValue(this.valueDropDown);
+          });
+        }
+      }
     });
   }
 
@@ -210,6 +227,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
+    this.dayChange.emit(value);
     val.push(value);
     this.updateValue(val);
   }
@@ -235,7 +253,16 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       let excludedata = { 'filterName': this.fields.key, 'excludeControlValues': [id] };
       this.valueChange.emit(excludedata);
     }
+    if(this.fields.key === 'days') {
+      const item = val.filter(o => o.id === id);
+      this.dayRemove.emit(item[0].name);
+    }
     val.splice(index, 1);
     this.updateValue(val);
+  }
+
+  refreshDropdownData() {
+    this.show = false;
+    this.search(' ');
   }
 }

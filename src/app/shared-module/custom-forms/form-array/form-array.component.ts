@@ -22,6 +22,8 @@ export class FormArrayComponent implements AfterViewInit {
   hedingInfo;
   @Output() keyValuesTargeting = new EventEmitter();
   @Output() dayPartTargeting = new EventEmitter();
+  @Output() timeZone = new EventEmitter();
+  @Output() isDayPartTargetingValid = new EventEmitter();
 
 
   constructor(private fieldCS: FieldControlService, private fb: FormBuilder) {
@@ -66,7 +68,15 @@ export class FormArrayComponent implements AfterViewInit {
   }
 
   getDayTimeValues(event) {
-    this.dayPartTargeting.emit(event)
+    this.dayPartTargeting.emit(event);
+  }
+
+  getTimeZoneValue($event) {
+    this.timeZone.emit($event);
+  }
+
+  isDayPartFormValid($event) {
+    this.isDayPartTargetingValid.emit($event);
   }
 
 }
