@@ -45,11 +45,6 @@ export class KeyValueComponent implements OnInit {
     }
   }
 
-  // addKeyValue(): void {
-  //   this.keyValueArr = this.keyValue.get('keyValueArr') as FormArray;
-  //   this.keyValueArr.push(this.createKeyValue());
-  // }
-
   addItem(id) {
     this.array = this.form.get(id) as FormArray;
     if (this.formFields) {
@@ -94,16 +89,6 @@ export class KeyValueComponent implements OnInit {
 
   removeSection(id) {
     this.form.removeControl(id);
-    // let SectionData = this.formArr.filter((item) => {
-    //   if(item.id === id){
-    //     return(item);
-    //   }
-    // });
-    // if(SectionData[0].section === 1) {
-    //   this.isFirstSectionDel = true;
-    // } else{
-    //   this.isFirstSectionDel = false;
-    // }
     this.formArr = this.formArr.filter((item) => item.id !== id);
     this.keyValues.emit(this.formArr);
   }

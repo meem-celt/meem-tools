@@ -1,7 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
-    <div class="input-group add-on" (click)="show = !show">
-        <input class="form-control p-2" [type]="fields.type"  [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"> 
-     
-    </div>
-    </div>
+<div [formGroup]="form" class="form-group">
+    <label [attr.for]="fields.key">{{fields.label}}</label>
+    <input [type]="fields.type" class="form-control" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key">
+</div>

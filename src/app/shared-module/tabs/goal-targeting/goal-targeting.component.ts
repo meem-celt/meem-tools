@@ -357,17 +357,6 @@ export class GoalTargetingComponent {
         let length;
         if (formName === 'keyValueTargeting') {
           length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
-          // if(formName === 'keyValueTargeting') {
-          //   //length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
-          //   if(this.keyValuesTargeting) {
-          //     this.keyValuesTargeting.forEach(element => {
-          //       element.data.forEach(data => {
-          //         if (data.value.values === '') {
-          //          length = 0;
-          //         }
-          //       });
-          //     });
-          //   }
         } else if (formName === 'dayPartTargeting') {
           length = this.dayPartTargetingValues ? this.dayPartTargetingValues.length : 0;
         } else {
@@ -479,15 +468,8 @@ export class GoalTargetingComponent {
                       time =this.getHoursAndMInutes(value);
                     }
                   }
-                // } else if(value.days.length === 1 && value.startTime === value.endTime){
-                //   days = value.days[0];
-                //   if(value.startTime !== value.endTime ){
-                //     time =  this.getHoursAndMInutes(value);
-                //   } else if(value.startTime === 'EXCLUDE' && value.endTime === 'EXCLUDE' ) {
-                //     time = {'startTime': value.startTime,'endTime':value.endTime};
-                //   }
                 }
-              if(days.length > 0 && time.startTime && time.endTime) {
+              if(days.length > 0 && time && time.startTime && time.endTime) {
                 let obj = {'days': days, 'startTime': time.startTime, 'endTime': time.endTime};
                 if(Object.values(obj).length  >= 1 && obj.days && obj.startTime && obj.endTime ) {
                   dayPartValue.dayParts.push(obj);
@@ -509,10 +491,8 @@ export class GoalTargetingComponent {
         }
       }
     });
-    console.log(JSON.stringify(submissionData['targetingJSON']))
     this.service.setGoalTargetingData(submissionData).subscribe(result => {
-      console.log(result);
-     // this.goalDetailsChange.emit(true);
+      this.goalDetailsChange.emit(true);
     });
   }
 

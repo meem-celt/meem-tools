@@ -89,7 +89,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             });
           }
         }
-        console.log(this.options)
       }
     }
   }

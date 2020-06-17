@@ -83,4 +83,8 @@ export class GoalDetailComponent implements OnInit {
       this.goalTargeingData = result;
     });
   }
+  
+  toggleView($event) {
+
+  }
 }
