@@ -44,7 +44,6 @@ import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-d
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
 import { DayPartComponent } from './custom-forms/day-part/day-part.component';
-import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
