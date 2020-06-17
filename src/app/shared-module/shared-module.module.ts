@@ -89,7 +89,6 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
-    VideoPositionComponent,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
     FilterPipe,
