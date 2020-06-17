@@ -1,15 +1,3 @@
-<!-- <div [formGroup]="form" class="form-group mt-1">
-    <label class = "text-uppercase sbh-10" [attr.for]="fields.key">{{fields.label}}</label>
-    <input class="input-group add-on form-control" [type]="fields.type"  [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" >
-</div> -->
-
-<!-- <div [formGroup]="form" class="form-group">
-    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
-    <div class="input-group add-on" >
-        <input class="form-control" [type]="fields.type"  [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"> 
-    </div>
-</div> -->
-
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
     <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
     <div class="input-group add-on" (click)="show = !show">
