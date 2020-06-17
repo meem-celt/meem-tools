@@ -45,6 +45,9 @@ import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
+import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
+import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+
 
 
 @NgModule({
@@ -81,7 +84,9 @@ import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
-    FormatCurrencyPipe
+    FormatCurrencyPipe,
+    ComboDatepickerComponent,
+    DateRangePipe
   ],
   imports: [
     CommonModule,

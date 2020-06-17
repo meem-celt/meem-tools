@@ -6,15 +6,19 @@
     <label class="control-label" [attr.for]="fields.key">{{fields.label}}</label>
     <div class="input-group add-on">
         <input
+          class="form-control"
           [placeholder]="fields.placeHolder"
           type="text"
           [id]="fields.key"
           bsDatepicker
+          [(bsValue)]="preselect"
           [bsConfig]="bsConfig"
+          (onHidden)="closeable(true)"
+          (onShown)="closeable(false)"
           (bsValueChange)="onValueChange($event)"
-          #datePickerRange/>
+          #singleDatePicker/>
         <div class="input-group-btn">
-            <button class="btn btn-default" (click)="datePickerRange.click()">
+            <button class="btn btn-default" (click)="singleDatePicker.click()">
                 <i class="icon icon-dashboard"></i>
             </button>
         </div>

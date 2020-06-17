@@ -3,10 +3,10 @@
         <div class="h-24 pw-color title-header">
             {{ title }}
         </div>
-        <div class="d-flex mx-0" >
-            <app-info *ngIf="!expandRevenue"></app-info>
-            <app-revenue class="pr-3" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'expanded' : ''"></app-revenue>
-            <app-today></app-today>
+        <div class="row mx-0 lead-row" >
+            <app-info  class="col-4 pl-0"  *ngIf="!expandRevenue"></app-info>
+            <app-revenue class="pr-3" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'col-10' : 'col-6'"></app-revenue>
+            <app-today class="col-2 pr-0"></app-today>
         </div>
     </div>
     <div class="bottom-half mx-0 col p-0 mt-3">

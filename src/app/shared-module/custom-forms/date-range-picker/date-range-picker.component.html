@@ -6,11 +6,13 @@
     <label class="control-label" [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
     <div class="input-group add-on">
         <input
-        class="form-control"
+          class="form-control"
           [placeholder]="fields.placeHolder"
           type="text"
           [id]="fields.key"
           bsDaterangepicker
+          [(bsValue)]="preselect"
+          value="{{ form.controls[fields.key].value | dateRangeFormat }}"
           [bsConfig]="bsConfig"
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"
