@@ -13,6 +13,7 @@ export class DataShareService {
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
+    public dropDownData =  new BehaviorSubject<{}>({});
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -97,6 +98,14 @@ export class DataShareService {
 
     getToggleGlobalSearch() {
         return this.globalSearchToggle.asObservable();
+    }
+        
+    setDropdownData(data) {
+        this.dropDownData.next(data);
+    }
+
+    getDropDownData() {
+        return this.dropDownData.asObservable();
     }
 
     getCurrentMonthAndYear() {

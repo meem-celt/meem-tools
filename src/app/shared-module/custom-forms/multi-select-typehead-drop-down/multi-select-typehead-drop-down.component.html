@@ -1,21 +1,33 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <label [attr.for]="fields.key">{{ fields.label }}</label>
-    <input type="hidden" [id]="fields.key" [formControlName]="fields.key">
-        <div id="textarea" (click)="show = !show">
+<div [formGroup]="form" class="dropdown form-group" #dropDown >
+    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
+    <div clickOutside (clickOutside)= "refreshDropdownData()">
+        <div id="textarea" (click)="show = !show"  class="rounded add-on " *ngIf="fields.key != 'values'"  >
             <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1" *ngFor="let val of valueDropDown">
-                <span class="text">{{ val.name }}</span>
+                <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
+                <span class="text" *ngIf="fields.key == 'days'">{{ val.name | slice: 0:3}}</span>
                 <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
             </span>
         </div>
-    <div class="col-12 dropdown-content" *ngIf="show">
-        <div class="input-group add-on">
-            <input class="form-control" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)"/>
-            <div class="input-group-btn">
-                <button class="btn btn-default">
-                    <i class="icon icon-search"></i>
-                </button>
+        <div class="add-on border rounded" (click)="show = !show"  *ngIf="fields.key == 'values'">
+            <input type="text" [placeholder]="fields.placeHolder" class="form-control"  *ngIf="valueDropDown.length == 0">
+            <div class="input-group-btn d-flex flex-wrap" *ngIf="valueDropDown.length > 0">
+                <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1 " *ngFor="let val of valueDropDown">
+                    <span class="text">{{ val.name}}</span>
+                    <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
+                </span>
             </div>
         </div>
-        <option class="text-12 d-color dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass]="isSelect(opt.id) ? 'bpw-color' : ''">{{opt.name}}</option>
+    <div class="col-12 dropdown-content" *ngIf="show && options" >
+        <div class="input-group inside mb-2">
+            <div class="input-group-prepend">
+              <span class="input-group-text">
+                <i class="icon icon-search"></i>
+              </span>
+            </div>
+            <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
+          </div>
+        <option class="dropdown-options t-12 d-color" *ngFor="let opt of options" (click)="setValue(opt)"  [ngClass]="isSelect(opt.id) ? 'hb-color' : ''" [style.color] = "isSelect(opt.id) ? '#228cff' : ''">{{opt.name}}</option>
+        </div>
     </div>
 </div>
+

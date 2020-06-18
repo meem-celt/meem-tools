@@ -1,12 +1,13 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <input class="form-control" type="hidden" [formControlName]="fields.key"/>
-    <div class="overflow-auto dropdown-options scrollable-menu">
-      <div class="form-check" *ngFor="let option of data; let i = index;">
-        <input class="form-check-input" type="checkbox" id="item{{option.id}}"
-          (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
-        <label class="form-check-label" for="item{{option.id}}">
-          {{option.name}}
-        </label>
-      </div>
+<div [formGroup]="form" class="dropdown form-group" #dropDown *ngIf="fields.key != 'weekDays'">
+  <input class="form-control" type="hidden" [formControlName]="fields.key" />
+  <div class="overflow-auto dropdown-options scrollable-menu">
+    <div class="form-check" *ngFor="let option of data; let i = index;">
+      <input class="form-check-input" type="checkbox" id="item{{option.id}}"
+        (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
+      <label class="form-check-label" for="item{{option.id}}">
+        {{option.name}}
+      </label>
     </div>
   </div>
+</div>
+  `

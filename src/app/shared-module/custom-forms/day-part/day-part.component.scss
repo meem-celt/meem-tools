@@ -1,0 +1,21 @@
+@import 'voiro-color';
+
+.addDay {
+    background-color: $nav_menu_item_hover;
+}
+ 
+.table-header {
+    background-color: $nav_menu_item_hover !important;
+    border-color:  $nav_menu_item_hover !important;
+}
+.overlay {
+    pointer-events: none;
+}
+
+.row-main {
+    border: solid 1px #A2A7BE;
+}
+
+.errorBorder {
+   border: 1px solid #ff5252;
+}

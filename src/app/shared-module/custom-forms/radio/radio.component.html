@@ -1,0 +1,9 @@
+<div [formGroup]="form" class="dropdown form-group" #dropDown class="d-flex flex-row d-flex justify-content-center m-0">
+  <div *ngFor="let option of data; let i = index;" class="mr-5 pr-2">
+    <input type="radio" [name]="option.name" [value]="option.name" class="form-control"
+      [checked]="checkedValue == option.name ? true : false" (change)="onItemChange($event.target.value)">
+    <label class="sbh-14 text-lowercase text-capitalize">
+      {{option.name | titlecase}}'s Time Zone
+    </label>
+  </div>
+</div>

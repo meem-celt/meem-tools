@@ -1,7 +1,7 @@
-import { Component, Input, AfterViewInit, SimpleChanges } from '@angular/core';
-import { FormGroup, FormControl, FormArray } from '@angular/forms'
+import { Component, Input, AfterViewInit, SimpleChanges, ɵConsole, OnInit, Output, EventEmitter } from '@angular/core';
+import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
-
+import * as uuid from 'uuid';
 @Component({
   selector: 'app-form-array',
   templateUrl: './form-array.component.html',
@@ -13,8 +13,20 @@ export class FormArrayComponent implements AfterViewInit {
   @Input() formArrayName: string;
   @Input() formFields: any;
   array: FormArray;
+  formArray: FormArray;
+  section = 1;
+  formArr = [];
+  public keyValueArr: FormArray;
+  public keyValue: FormGroup;
+  heading;
+  hedingInfo;
+  @Output() keyValuesTargeting = new EventEmitter();
+  @Output() dayPartTargeting = new EventEmitter();
+  @Output() timeZone = new EventEmitter();
+  @Output() isDayPartTargetingValid = new EventEmitter();
 
-  constructor(private fieldCS: FieldControlService) {
+
+  constructor(private fieldCS: FieldControlService, private fb: FormBuilder) {
 
   }
 
@@ -39,8 +51,32 @@ export class FormArrayComponent implements AfterViewInit {
     }
   }
 
-  deleteItem(index){
+  deleteItem(index) {
     this.array = this.form.get(this.formArrayName) as FormArray;
+    if (this.array.controls[index].value['positionType'] && this.array.controls[index].value['positionType'].name === 'MIDROLL') {
+      let midrollIndex = this.array.controls[index].value['midrollIndex'];
+      if (midrollIndex) {
+        let indexValue = this.array['Midroll'].indexOf(midrollIndex);
+        this.array['Midroll'].splice(indexValue, 1);
+      }
+    }
     this.array.removeAt(index)
   }
+
+  getKeyValuePair(event) {
+    this.keyValuesTargeting.emit(event);
+  }
+
+  getDayTimeValues(event) {
+    this.dayPartTargeting.emit(event);
+  }
+
+  getTimeZoneValue($event) {
+    this.timeZone.emit($event);
+  }
+
+  isDayPartFormValid($event) {
+    this.isDayPartTargetingValid.emit($event);
+  }
+
 }

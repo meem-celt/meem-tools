@@ -33,10 +33,17 @@ import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
 import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
-import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
+import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
+import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
+import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
+import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
+import { RadioComponent } from './custom-forms/radio/radio.component';
+import { DayPartComponent } from './custom-forms/day-part/day-part.component';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
@@ -48,6 +55,8 @@ import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 
+import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
+import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 
 
 @NgModule({
@@ -79,6 +88,11 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
     EllipsesDirective,
+    GoalTargetingComponent,
+    SimpleDropdownComponent,
+    KeyValueComponent,
+    RadioComponent,
+    DayPartComponent,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
     FilterPipe,
@@ -86,7 +100,8 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     ClickOutsideDirective,
     FormatCurrencyPipe,
     ComboDatepickerComponent,
-    DateRangePipe
+    DateRangePipe,
+    TimePickerComponent
   ],
   imports: [
     CommonModule,
@@ -95,6 +110,8 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    BsDropdownModule.forRoot(),
+    TimepickerModule.forRoot()
   ],
   exports: [
     TabsComponent,
