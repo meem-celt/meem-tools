@@ -17,6 +17,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @Input() preselect: any;
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
+  datepickerOpen: boolean = false;
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig) {
@@ -51,6 +52,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   closeable(event) {
+    this.datepickerOpen = false;
+    if (!event) {
+      this.datepickerOpen = true;
+    }
     this.dataShare.toggleIsDirectiveClose(event);
   }
 }

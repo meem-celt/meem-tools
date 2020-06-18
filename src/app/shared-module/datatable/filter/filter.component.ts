@@ -87,6 +87,10 @@ export class FilterComponent implements OnChanges {
     this.appliedDataTableSubFilter[i] = true;
     this.appliedDataTableSubFilterKeySet.add(key);
     this.reloadDatatable.emit(0);
+    
+    // Close All Filters
+    this.closeAll();
+    this.filterShowHide(true);
   }
 
   clear_datatable_sub_filter($event, datatable_filter, i) {

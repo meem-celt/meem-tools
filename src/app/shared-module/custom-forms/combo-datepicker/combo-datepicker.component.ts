@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FormGroup} from '@angular/forms';
+import { FormGroup, FormControl } from '@angular/forms';
 import * as moment from 'moment';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -17,6 +17,7 @@ export class ComboDatepickerComponent implements OnInit {
   showDropDown1 = false;
 
   daterange: boolean = false;
+  hideDatepicker: boolean = true;
   date_value = new Date();
   date_range_value = [];
   datepickerOptions = [
@@ -40,9 +41,7 @@ export class ComboDatepickerComponent implements OnInit {
 
   constructor(private dataShare: DataShareService) { }
 
-  ngOnInit() {
-    this.datepickerOption = this.datepickerOptions[0];
-  }
+  ngOnInit() {}
 
   closeable(event) {
     this.dataShare.toggleIsDirectiveClose(event);
@@ -77,27 +76,38 @@ export class ComboDatepickerComponent implements OnInit {
       case 'today':
         this.daterange = false;
         this.date_value = moment().toDate();
+        this.hideDatepicker = true;
         break;
       case 'yesterday':
         this.daterange = false;
         this.date_value = moment().subtract(1, 'd').toDate();
+        this.hideDatepicker = true;
         break;
       case 'between':
+        this.daterange = true;
+        this.date_range_value[1] = moment().toDate();
+        this.date_range_value[0] = moment().startOf('week').toDate();
+        this.date_range_value = this.date_range_value.slice();
+        this.hideDatepicker = false;
+        break;
       case 'week':
         this.daterange = true;
         this.date_range_value[1] = moment().toDate();
         this.date_range_value[0] = moment().startOf('week').toDate();
         this.date_range_value = this.date_range_value.slice();
+        this.hideDatepicker = true;
         break;
       case 'month':
         this.daterange = true;
         this.date_range_value[1] = moment().toDate();
         this.date_range_value[0] = moment().startOf('month').toDate();
         this.date_range_value = this.date_range_value.slice();
+        this.hideDatepicker = true;
         break;
       case 'on':
         this.date_value = moment().toDate();
         this.daterange = false;
+        this.hideDatepicker = false;
         break;
       default:
         this.daterange = true;
