@@ -170,9 +170,7 @@ export class DataShareService {
             "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
     }
-<<<<<<< HEAD
-<<<<<<< HEAD
-
+    
     getRevenueData(data, btwDate) {
         let temp = []
         const monthsBtw = eachMonthOfInterval({ 'start': new Date(btwDate['start_date']), 'end': new Date(btwDate['end_date']) });
@@ -182,21 +180,11 @@ export class DataShareService {
             });
             const element = val !== -1 ? data[val] : null;
             const date = new Date(monthsBtw[index]);
-<<<<<<< HEAD
-            if(element) {
-                element.label = format(date, "MMM '''").concat(format(date, 'yy'));
-                temp.push(element);
-=======
             if(element){
               element.label = format(date, "MMM '''").concat(format(date, 'yy'));
               temp.push(element);
->>>>>>> [VE-4011]-display graph even if data is null
             }
         }
         return temp.reverse();
     }
-=======
->>>>>>> [VE-4011]-added code for passing  dateRange on click of  graph icons
-=======
->>>>>>> 636a8e0ad9cf28aaf99b895c815e8f0ae2986526
 }    
