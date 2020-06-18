@@ -34,6 +34,8 @@ import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { SearchModule } from './search-module/search-module.module';
+import { ModalModule } from 'ngx-bootstrap/modal';
 import { SnackbarModule } from './snackbar/snackbar.module';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
@@ -58,6 +60,7 @@ import { ModalModule } from 'ngx-bootstrap/modal';
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
+    SearchModule,
     SnackbarModule,
     SearchModule,
     BsDatepickerModule.forRoot(),

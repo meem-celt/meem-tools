@@ -171,6 +171,7 @@ export class DataShareService {
         }
     }
 <<<<<<< HEAD
+<<<<<<< HEAD
 
     getRevenueData(data, btwDate) {
         let temp = []
@@ -196,4 +197,6 @@ export class DataShareService {
     }
 =======
 >>>>>>> [VE-4011]-added code for passing  dateRange on click of  graph icons
+=======
+>>>>>>> 636a8e0ad9cf28aaf99b895c815e8f0ae2986526
 }    

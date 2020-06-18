@@ -180,10 +180,14 @@ export class D3RevenueGraphComponent implements OnChanges {
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
       const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
 <<<<<<< HEAD
+<<<<<<< HEAD
       el.querySelector('text').innerHTML = valYPoint.concat(" ", currenyFormat);
 =======
       el.querySelector('text').innerHTML = valYPoint + " " + currenyFormat;
 >>>>>>> [VE-4232] added space between currency and it's indicator
+=======
+      el.querySelector('text').innerHTML = valYPoint.concat(" ", currenyFormat);
+>>>>>>> 636a8e0ad9cf28aaf99b895c815e8f0ae2986526
       el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", (innerWidth).toString(), " 0");
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "1, 3").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
