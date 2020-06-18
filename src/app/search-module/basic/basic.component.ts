@@ -81,7 +81,7 @@ export class BasicComponent implements AfterViewInit {
       results.forEach(result => {
         const t = {
           name: result['name'],
-          url: result['url'] + '?length=4&fields=id,name&search=',
+          url: result['url'] + 'length=4&fields=id,name&search=',
           model: result['content_type']['model']
         };
         this.searchModels.push(t);
