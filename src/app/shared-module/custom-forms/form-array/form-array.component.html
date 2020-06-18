@@ -1,11 +1,15 @@
-<form [formGroup]="form" *ngIf="form && form.get(formArrayName)">
-    <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
-        <div [formGroupName]="i">
-            <div class="row d-flex">
-                <app-input-fields class="col-4" *ngFor="let field of formFields" [fields]="field" [form]="a"></app-input-fields>
-                <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
-                    <span class="close-circle-icon icon-size-16 mr-2"></span>
-                </a>
+
+<div *ngIf="formArrayName != 'keyValueTargeting' && formArrayName != 'dayPartTargeting'">
+    <form [formGroup]="form">
+        <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
+            <div [formGroupName]="i">
+                <div class="row d-flex">
+                    <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a">
+                    </app-input-fields>
+                    <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
+                        <span class="cross-icon icon-size-12 mr-2 mt-5"></span>
+                    </a>
+                </div>
             </div>
         </div>
         <button type="button" (click)="addItem()" class="btn btn-link p-0"

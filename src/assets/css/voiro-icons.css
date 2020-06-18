@@ -122,6 +122,11 @@
   display:inline-block;
   padding:0 6px 0 0;
 }
+
+.cross-icon {
+  content: url("/assets/images/icons/Cross/Cross@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
 /* .icon-leads {
 .cross-icon {
   content: url("/assets/images/icons/Cross/Cross@3x.svg");
