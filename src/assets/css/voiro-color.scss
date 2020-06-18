@@ -46,6 +46,10 @@ $ng-custom-tooltip: #282a36;
 $ng-custom-tooltip-text: #f8f8f2;
 $global-search-placeholder-color: #939cc5;
 
+:root {
+    --blue: $primary-blue;
+}
+
 
 // material checkbox
 $md-checkbox-checked-color: $primary-blue;

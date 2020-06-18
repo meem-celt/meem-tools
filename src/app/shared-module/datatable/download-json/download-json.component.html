@@ -6,19 +6,19 @@
         </div>
         <div class="dropdown-divider my-2"></div>
         <form [formGroup]="downloadForm" (ngSubmit)="download()">
-            <div>
+            <div class="df-container">
                 <label class="input-group-label text-uppercase sbh-10">Download document as</label>
                 <div class="input-group">
                     <input type="text" class="form-control t-12" placeholder="File Name" formControlName="file_name">
-                    <div class="input-group-append">
+                    <div class="input-group-append download-options-append d-color">
                         <select class="btn btn-outline-dark" formControlName="format">
-                            <option value="xls">.xls</option>
+                            <option value="xlsx">.xlsx</option>
                             <option value="csv">.csv</option>
                         </select>
                     </div>
                 </div>
             </div>
-            <div class="d-flex p-3 align-self-center">
+            <div class="d-flex p-1 align-self-center">
                 <div class="radio">
                     <input id="all" formControlName="preference" type="radio" value="false">
                     <label for="all" class="radio-label">All Columns</label>

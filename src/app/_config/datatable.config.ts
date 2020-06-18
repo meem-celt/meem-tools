@@ -4,6 +4,7 @@ export namespace DatatableConfig {
     export const LEAD_DETAILS: string = 'leadDetail';
     export const LINE_ITEM_DETAIL: string = 'lineItemDetail';
     export const ARCHIVE: string = 'archive';
+    export const UNARCHIVE: string = 'unarchive';
     export const DELETE: string = 'delete';
     export const DUPLICATE: string = 'duplicate';
     export const COMMENT: string = 'comment';

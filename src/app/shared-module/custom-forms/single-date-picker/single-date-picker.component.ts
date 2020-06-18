@@ -1,6 +1,9 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
+import * as moment from 'moment';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+
 
 @Component({
   selector: 'app-single-date-picker',
@@ -11,21 +14,21 @@ import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 export class SingleDatePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() preselect: any;
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor() {
-    this.bsConfig = Object.assign({},
-      {
-        containerClass: 'theme-default',
-        rangeInputFormat: 'YYYY-MM-DD',
-        isAnimated: true,
-        rangeSeparator: ' | '
-      });
+  constructor(private dataShare: DataShareService,
+    private _bsDatePicker: BsDatepickerConfig) {
+      this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
+      this._bsDatePicker.containerClass = 'theme-default';
+      this._bsDatePicker.isAnimated = true;
+      this._bsDatePicker.adaptivePosition = true;
+      this._bsDatePicker.showWeekNumbers = false;
   }
 
   ngAfterViewInit() {
-    this.fields["queryOperator"] = "__lte"
+    this.fields["queryOperator"] = "";
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
@@ -35,11 +38,19 @@ export class SingleDatePickerComponent implements AfterViewInit {
     });
   }
 
+  ngOnChanges(changes) {
+    this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+  }
+
   onValueChange(event) {
     let value = null
     if(event){
       value = event.toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
+  }
+
+  closeable(event) {
+    this.dataShare.toggleIsDirectiveClose(event);
   }
 }

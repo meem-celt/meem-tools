@@ -1,13 +1,11 @@
-import { Component, Input, Output, EventEmitter, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener } from '@angular/core';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements AfterViewChecked, AfterViewInit {
+export class CellComponent implements AfterViewChecked {
   @ViewChild('cell', { static: false }) cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
@@ -16,6 +14,8 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   @Input() endKey: number;
   @Input() endCellColumn: string;
   @Input() cellColumn: any;
+  @Input() hoverIcons: any;
+  @Input() hoverIcon: any;
 
   endAction: boolean;
   tooltip: HTMLElement;
@@ -25,17 +25,12 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
 
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
-  
-  
-  ngAfterViewInit() {
-    // this.text = this.cell.nativeElement.innerText;
-    if (this.cellColumn.value!== null && this.cellColumn.value 
-                  && typeof(this.cellColumn.value) === 'string') {
-      this.cellColumn.value = JSON.parse(this.cellColumn.value);
-    }
-  }
 
   ngAfterViewChecked() {
+    if (this.cellColumn.value!== null && this.cellColumn.value 
+          && typeof(this.cellColumn.value) === 'string') {
+       this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
     this.reCalculateEndAction();
     this.updateText();
   }
@@ -68,12 +63,13 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
 
       const textLength = this.text.toString().length;
       const parentWidth = this.cell.nativeElement.offsetWidth;
-      if (textLength > 10 && parentWidth !== 0) {
-        if (parentWidth < wordLength) {
-          let length = Math.round((parentWidth)/6 - 10) - 3;
-          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
-          this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
-        }
+      if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
+        let length = Math.round((parentWidth)/6 - 10) - 3;
+        this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+        this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+      } else {
+        this.cell.nativeElement.innerHTML = this.text;
+        this.truncatedText = undefined;
       }
     }
   }

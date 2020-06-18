@@ -11,20 +11,21 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class DateRangePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() preselect: any;
   @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
   @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
 
   bsConfig: Partial<BsDatepickerConfig>;
 
-  constructor(private dataShare: DataShareService,
-    private _el: ElementRef) {
+  constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default',
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
-        adaptivePosition: true
+        adaptivePosition: true,
+        showWeekNumbers: false
       });
   }
 
@@ -34,6 +35,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
 
   ngAfterViewInit() {
+    this.fields["queryOperator"] = "__range";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
         this.datePickerRangeRef.nativeElement.value=null
@@ -43,6 +45,12 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       this.datepicker.hide();
     });
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.preselect) {
+      this.form.controls[this.fields.key].setValue(changes.preselect.currentValue[0].toISOString().split('T')[0] + "," + changes.preselect.currentValue[1].toISOString().split('T')[0]);
+    }
   }
 
   onValueChange(event) {

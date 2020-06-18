@@ -84,3 +84,11 @@
 .input-group-btn {
     background-color: #f2f4fa;
 }
+
+.control-label {
+    visibility: hidden;
+}
+
+::ng-deep .bs-datepicker-head button.current {
+    padding: 0 8px;
+}

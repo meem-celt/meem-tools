@@ -76,6 +76,10 @@ export class ApiService {
       return this.http.patch(this.config.baseUrl + url + id + '/to_archive/' , {headers: this.headers});
     }
 
+    unArchiveDatatableEndActionsRow(url, id) {
+      return this.http.patch(this.config.baseUrl + url + id + '/to_unarchive/' , {headers: this.headers});
+    }
+
     bulkArchiveDatatableEndActionsRow(url, ids) {
       return this.http.put(this.config.baseUrl + url, {'ids' : ids } , {headers: this.headers});
     }
