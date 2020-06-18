@@ -1,0 +1,165 @@
+@import 'voiro-color';
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+  }
+  
+  .switch input { 
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: $cove-gray;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 2px;
+    background-color: $white-color;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  
+  input:checked + .slider {
+    background-color: $live-green;
+  }
+  
+  input:focus + .slider {
+    box-shadow: 0 0 1px $live-green;
+  }
+  
+  input:checked + .slider:before {
+    -webkit-transform: translateX(18px);
+    -ms-transform: translateX(18px);
+    transform: translateX(18px);
+  }
+  
+  /* Rounded sliders */
+  .slider.round {
+    border-radius: 34px;
+  }
+  
+  .slider.round:before {
+    border-radius: 50%;
+  }
+
+.form-control {
+  border: unset;
+}
+
+label {
+  margin-bottom: unset;
+}
+
+.box {
+  border-radius: 4px;
+  border: solid 1px #a6acc3;
+  background-color: #c4c9dc;
+}
+
+.search-item:hover {
+  background-color: #cccfde;
+  border-radius: 6px;
+}
+
+/* The container <div> - needed to position the dropdown content */
+.dropdown {
+  position: relative;
+  background-color: $solitude-search;
+  min-width: 150px;
+  max-width: 150px;
+  // display: inline-block;
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
+  z-index: 100;
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
+  background-color: $white-color;
+  z-index: 1;
+  max-height: 200px;
+  overflow-y: auto;
+  top: 4em;
+  min-width: 150px;
+  max-width: 150px;
+}
+
+.dropdown-item:hover {
+  color: $white-color;
+  background-color: $primary-blue;
+  i::before {
+    color: $white-color;
+  }
+}
+
+.active-item {
+  display: none !important;
+  // background-color: $pale-white-color;
+}
+
+.filter-name {
+  border-radius: 12px;
+  border: solid 1px #838baa;
+}
+
+.active-filter {
+  border: solid 1px $primary-blue;
+}
+
+i::before {
+  color: $dark-gray;
+}
+
+.results-box {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.cursor {
+  cursor: pointer;
+}
+
+.oval {
+  min-width: 17px;
+  max-width: 17px;
+  min-height: 17px;
+  max-height: 17px;
+}
+
+
+.btn-link {
+  color: $primary-blue;
+}
+
+.input-group .form-control::-webkit-input-placeholder { 
+  color: $global-search-placeholder-color !important;
+}
+
+.input-group .form-control::-moz-placeholder {
+  color: $global-search-placeholder-color !important;
+}
+.input-group .form-control:-ms-input-placeholder {
+  color: $global-search-placeholder-color !important;
+}
+.input-group .form-control::placeholder {
+  color: $global-search-placeholder-color !important;
+}

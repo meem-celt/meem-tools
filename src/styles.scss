@@ -4,6 +4,7 @@
 @import '~@swimlane/ngx-datatable/assets/icons.css';
 
 @import 'icomoon';
+@import 'icomoon-2';
 @import 'voiro';
 @import 'bootstrap-overide';
 // Fonts
@@ -2289,4 +2290,9 @@ main::after {
 // All page top half title header margin bottom
 .title-header {
 	margin-bottom: 26px;
+.search-modal {
+	min-width: 610px;
+	max-width: 610px;
+	max-height: 500px;
+	margin-top: 25vh;
 }
