@@ -23,12 +23,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     private cdr: ChangeDetectorRef) {
   }
 
-
-  ngOnInit() {
-
-  }
-
   ngAfterViewInit() {
+    this.getData();
     if (this.fields.key === 'key') {
       const id = uuid.v4();
       this.form.controls[this.fields.key]['id'] = id;
@@ -65,14 +61,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
     } else {
-      if (this.dropDown) {
+      if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
       }
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (!val && (this.fields.key === 'startTime' || this.fields.key === 'endTime' || this.fields.key === 'midrollIndex' || this.fields.key === 'positionType')) {
-        this.valueDropDown = '';
-      }
       if (this.form.status === 'DISABLED') {
         this.disableForm = true;
         this.valueDropDown = '';
@@ -131,7 +124,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           });
         }
       }
-      if (this.fields.key === 'midrollIndex' && this.form.value.positionType.name === "MIDROLL") {
+      if (this.fields.key === 'midrollIndex') {
         if (this.form['_parent']['Midroll']) {
           const excludedName = this.form['_parent']['Midroll'];
           if (excludedName.length > 0) {
@@ -196,9 +189,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.options = result.results;
       if (this.fields.key === 'midrollIndex') {
         if (this.options) {
-          let obj = this.options.find(o => o.index.toString() === this.valueDropDown['name']);
+          let obj = this.options.find(o => o.index.toString() === this.form.controls[this.fields.key].value);
           if (obj) {
-            this.valueDropDown['name'] = obj.name;
+            if (!this.valueDropDown) {
+              this.valueDropDown = { 'name': obj.name };
+            } else {
+              this.valueDropDown['name'] = obj.name;
+            }
           }
         }
       }

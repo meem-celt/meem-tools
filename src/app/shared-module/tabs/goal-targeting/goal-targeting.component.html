@@ -46,7 +46,7 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-1 p-3 border-top">
-                <button type="reset" [disabled]="!form.valid" class="btn btn-link btn-md pr-3">Cancel</button>
+                <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3">Cancel</button>
                 <button type="submit" [disabled]="isInvalid"
                     class="btn btn-primary submit-button sbh-14 w-color apply-btn-right">Update</button>
             </div>
