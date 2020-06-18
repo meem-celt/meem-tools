@@ -22,12 +22,22 @@
 }
 
 .button-section {
-    margin-left: 40%;
-    width: 70px;
     border: solid 1px $cove-gray;
 
     .button-text{
         color: $navbar_bg;
     }
 
+}
+
+.main-form {
+    width: calc(100% - 20px);
+
+    .field {
+        width: 160px;;
+    }
+}
+
+.OR-button {
+    width: calc(100% - 40px);
 }

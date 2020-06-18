@@ -1,25 +1,27 @@
 <div *ngFor="let formData of formArr">
     <div class="btn-group" class="my-4" dropdown *ngIf="formData.section != 1 && !isFirstSectionDel">
-        <div class="rounded button-section">
-            <div id="button-animated button-text" class="px-4 py-2 t-12">OR
+        <div class="d-flex align-items-center justify-content-center OR-button">
+            <div id="button-animated button-text" class="rounded button-section px-4 py-2 t-12 text-center">OR
             </div>
         </div>
     </div>
-    <div class="mb-2 pl-4 pt-4 mr-5 pl-3 section" style="width: 100vh-50px;">
-        <div class="d-flex flex-row justify-content-between mr-5 pr-5">
+    <div class="mb-2 pl-3 pt-4 mr-5 section">
+        <div class="d-flex flex-row justify-content-between">
             <span class="sbh-12 section-name">Section {{formData.section}}</span>
             <button type="button" (click)="removeSection(formData.id)" class="btn btn-link sbh-12 pr-4 remove-section">
                 Delete Section</button>
         </div>
         <form [formGroup]="form" class="pl-1">
-            <div [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
+            <div class="main-form" [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
                 <div [formGroupName]="i">
-                    <div class="row d-flex">
-                        <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a"
-                            (keyChanges)='geKey($event)' (click)=onChange()>
-                        </app-input-fields>
-                        <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(formData.id,i)">
-                            <span class="cross-icon icon-size-12 mr-2 mt-5"></span>
+                    <div class="row d-flex justify-content-between pl-3">
+                        <div class="field" *ngFor="let field of formFields">
+                            <app-input-fields [fields]="field" [form]="a" (keyChanges)='geKey($event)'
+                                (click)=onChange()>
+                            </app-input-fields>
+                        </div>
+                        <a href="Javascript:;" class="hover-options-text  mr-3" (click)="deleteItem(formData.id,i)">
+                            <span class="cross-icon icon-size-12 mr-4 mt-5"></span>
                         </a>
                     </div>
                 </div>

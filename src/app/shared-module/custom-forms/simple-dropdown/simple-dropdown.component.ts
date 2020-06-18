@@ -10,7 +10,7 @@ export class SimpleDropdownComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   operatorValue;
-  options = [{'name': 'IS'},{'name': 'IS_NOT'}];
+  options = [{'name': 'IS'},{'name': 'IS NOT'}];
   show = false;
   constructor() { }
 
@@ -21,10 +21,14 @@ export class SimpleDropdownComponent implements OnInit {
   }
 
   getValue() {
-     return this.form.controls[this.fields.key].value;
+    let val = this.form.controls[this.fields.key].value === 'IS_NOT' ? 'IS NOT' : this.form.controls[this.fields.key].value;
+    return val;
   }
 
   setValue(opt){
+    if(opt.name === 'IS NOT') {
+      opt.name = "IS_NOT";
+    }
     this.form.controls[this.fields.key].setValue(opt.name);
     this.show = false;
   }
