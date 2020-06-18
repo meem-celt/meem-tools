@@ -24,7 +24,7 @@ export class BasicComponent implements AfterViewInit {
 
   // advanced
   showDropDown = false;
-  activeModel: {};
+  activeModel: any;
   activeFilter: Array<string> = [];
   avaiableFilters: any;
   searchUrl: string;
