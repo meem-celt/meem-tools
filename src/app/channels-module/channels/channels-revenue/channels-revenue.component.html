@@ -48,25 +48,8 @@
       </div>
       <hr>
       <div class="overall_revenue_graph position-relative pl-3 mt-n3 w-75">
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-        <app-channels-revenue-graph [data]="data"></app-channels-revenue-graph>
-=======
-        <app-channels-revenue-graph [data]="data" (action)="loadData($event)" [expand]="expand"></app-channels-revenue-graph>
->>>>>>> [VE-4011]-display graph even if data is null
-=======
-        <app-channels-revenue-graph [data]="data" (action)="loadData($event)" [expand]="expand" [params]="params">
-=======
-        <app-channels-revenue-graph [data]="data" [expand]="expand" [params]="params">
->>>>>>> [VE-4011]-removed  action from channels revenue component
-        </app-channels-revenue-graph>
->>>>>>> [VE-4011]-used d3-revenue-graph component to display graphs
-=======
         <app-channels-revenue-graph [data]="data" [expand]="expand" [params]="params">
         </app-channels-revenue-graph>
->>>>>>> 636a8e0ad9cf28aaf99b895c815e8f0ae2986526
       </div>
     </div>
   </div>
