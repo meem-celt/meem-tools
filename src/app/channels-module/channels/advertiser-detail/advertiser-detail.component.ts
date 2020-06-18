@@ -15,7 +15,6 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserMetaData = [];
   advertiserSummaryData;
   page = DatatableConfig.ADVERTISER;
-  hide = false;
   expandTableView = false;
   feild = 'advertiser__id';
   revenueData;

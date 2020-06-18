@@ -15,7 +15,6 @@ export class AgencyDetailComponent implements OnInit {
   agencyMetaData = [];
   agencySummaryData;
   page = DatatableConfig.AGENCY;
-  hide = false;
   expandTableView = false;
   end = 5;
   count = 0;

@@ -153,15 +153,6 @@ export class DataShareService {
         }
     }
 
-    getDateRangeForSalesMetric(month, expand) {
-        const start_date = subMonths(new Date(month), expand ? 12 : 4);
-        const end_date = addMonths(new Date(month), expand ? 3 : 3);
-        return {
-            "start_date": format(startOfMonth(start_date), 'yyyy-MM-dd'),
-            "end_date": format(endOfMonth(end_date), 'yyyy-MM-dd')
-        }
-    }
-
     getDateRangeForActiveLeads(month) {
         const start_date = subMonths(new Date(month), 7);
         const end_date = month;
@@ -169,22 +160,5 @@ export class DataShareService {
             "start_date": format(endOfMonth(start_date), 'yyyy-MM-dd'),
             "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
-    }
-
-    getRevenueData(data, btwDate) {
-        let temp = []
-        const monthsBtw = eachMonthOfInterval({ 'start': new Date(btwDate['start_date']), 'end': new Date(btwDate['end_date']) });
-        for (let index in monthsBtw) {
-            const val = data.findIndex(el => {
-                return isSameMonth(new Date(monthsBtw[index]), new Date(el.monthly)) && isSameYear(new Date(monthsBtw[index]), new Date(el.monthly))
-            });
-            const element = val !== -1 ? data[val] : null;
-            const date = new Date(monthsBtw[index]);
-            if(element) {
-                element.label = format(date, "MMM '''").concat(format(date, 'yy'));
-                temp.push(element);
-            }
-        }
-        return temp.reverse();
     }
 }    
