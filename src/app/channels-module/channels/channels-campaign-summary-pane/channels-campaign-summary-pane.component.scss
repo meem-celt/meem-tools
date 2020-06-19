@@ -5,7 +5,7 @@
 }
 
 .scroll{
-    max-height: 415px;;
+    max-height: 38vh;
     overflow-y: scroll;
     -webkit-overflow-scrolling: touch;
 }
@@ -23,6 +23,7 @@
 }
 
 .state {
+    border-radius: 25px;
     width: 80px;
     overflow: hidden;
     border-radius: 8.5px;
@@ -32,11 +33,11 @@
     opacity: 0.8;
     margin-top: -3%;
 }
+
 .campaign-pane{
-  height: 85.5%;
-  margin-top: 1%
+    height: calc(40vh + 38px);
 }
+
 .icon-filter-16 {
-  color: #C7C7CC;
+    color: #C7C7CC;
 }
- 

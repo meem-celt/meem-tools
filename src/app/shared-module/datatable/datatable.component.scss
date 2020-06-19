@@ -104,9 +104,9 @@
     .text {
         display: grid;
     }
+    min-height: var(--height);
     background-color: $white-color;
-    min-height: 425px;
-    border-radius: 0 0 6px 6px;
+     border-radius: 0 0 6px 6px;
     .message {
         opacity: 0.5;
         line-height: 1.58;

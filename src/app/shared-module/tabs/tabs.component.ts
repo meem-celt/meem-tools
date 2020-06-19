@@ -1,6 +1,7 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DateRange } from '../../_utility/DateRange';
 
 @Component({
   selector: 'app-tabs',
@@ -64,25 +65,34 @@ export class TabsComponent implements OnChanges {
     this.data.forEach(element => {
       if (this.id) {
         element.id = this.id;
-        if (element.name === 'Active Leads') {
-          const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(',' + this.dataShare.getDateRangeForActiveLeads(new Date()).end_date);
-          element.countEndPoint = element.countEndPoint.concat(element.id + "&dateRange=" + dateRange + "&status__name!=Lost");
-        }
+        element.countEndPoint = this.urlReform(element.countEndPoint + this.id);
       }
       this.service.getTabCount(element.countEndPoint).subscribe(result => {
         if (result.toString().length > this.minDigit) {
           this.minDigit = result.toString().length;
-          for(const key in this.rowCount) {
+          for (const key in this.rowCount) {
             if (this.rowCount.hasOwnProperty(key)) {
-              this.rowCount[key] = (parseInt(this.rowCount[key])).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+              this.rowCount[key] = (parseInt(this.rowCount[key])).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
             }
           }
         } else {
-          this.rowCount[element.name] = (parseInt(result)).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+          this.rowCount[element.name] = (parseInt(result)).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
         }
       });
     });
   }
+
+  urlReform(url) {
+    var date = new Date();
+    if (url.includes('dateRange')) {
+      const dateRange = DateRange.dateRange(date);
+      const index = url.indexOf('dateRange') + 'dateRAnge'.length + 1;
+      url = url.slice(0, index) + dateRange + url.slice(url.indexOf('&'));
+      console.log(url)
+    }
+    return url;
+  }
+
 
   getRowCount(name, url) {
     if (name && name !== null && url && url !== null) {
