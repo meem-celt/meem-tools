@@ -20,7 +20,7 @@
     <div *ngIf="datepickerOption.value==='inlast'">
         <div class="row mb-3">
             <div class="col-6">
-                <input [(ngModel)]="inlast_input_value" class="form-control t-12" type="number" />
+                <input (keyup)="onInLastInputChange($event)" class="form-control t-12" type="number" />
             </div>
             <div class="col-6">
                 <div class="dropdown dropdown-sm d-flex align-items-center justify-content-center">
@@ -46,7 +46,7 @@
         </div>
     </div>
     <div class="row">
-        <div *ngIf="datepickerOption.value !== 'inlast'" class="col-12">
+        <div class="col-12">
             <app-date-range-picker [hidden]="hideDatepicker" *ngIf="daterange" [preselect]="date_range_value"
                 [fields]="fields" [form]="form"></app-date-range-picker>
             <app-single-date-picker [hidden]="hideDatepicker" *ngIf="!daterange" [preselect]="date_value"

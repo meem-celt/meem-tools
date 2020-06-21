@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FormGroup, FormControl } from '@angular/forms';
-import * as moment from 'moment';
+import { FormGroup } from '@angular/forms';
+import { toDate, startOfWeek, startOfMonth, sub } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -19,7 +19,7 @@ export class ComboDatepickerComponent implements OnInit {
   daterange: boolean = false;
   hideDatepicker: boolean = true;
   date_value = new Date();
-  date_range_value = [];
+  date_range_value = [new Date(), new Date()];
   datepickerOptions = [
     { value: 'today', label: 'Today' },
     { value: 'yesterday', label: 'Yesterday' },
@@ -39,7 +39,8 @@ export class ComboDatepickerComponent implements OnInit {
   inlastOption = this.inlastOptions[0];
   datepickerOption = this.datepickerOptions[0];
 
-  constructor(private dataShare: DataShareService) { }
+  constructor(private dataShare: DataShareService) { 
+  }
 
   ngOnInit() {}
 
@@ -48,26 +49,35 @@ export class ComboDatepickerComponent implements OnInit {
   }
 
   onInlastChange(option) {
+    this.date_range_value = [new Date(), new Date()];
     this.inlastOption = option;
     switch(this.inlastOption.value) {
       case 'day':
-        this.date_range_value[1] = moment().toDate();
-        this.date_range_value[0] = moment().subtract(this.inlast_input_value, 'd').toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_range_value[0] = toDate(sub(this.date_range_value[0], { days: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
         break;
       case 'week':
-        this.date_range_value[1] = moment().toDate();
-        this.date_range_value[0] = moment().subtract(this.inlast_input_value, 'w').toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_range_value[0] = toDate(sub(this.date_range_value[0], { weeks: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
         break;
       case 'month':
-        this.date_range_value[1] = moment().toDate();
-        this.date_range_value[0] = moment().subtract(this.inlast_input_value, 'm').toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_range_value[0] = toDate(sub(this.date_range_value[0], { months: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
         break;
       default:
         break;
     }
+    this.daterange = true;
+    this.hideDatepicker = true;
+    this.date_range_value = this.date_range_value.slice();
+  }
+
+  onInLastInputChange(event) {
+    this.inlast_input_value = event.target.value;
+    this.onInlastChange(this.inlastOption);
   }
 
   onChange(option) {
@@ -75,37 +85,38 @@ export class ComboDatepickerComponent implements OnInit {
     switch(this.datepickerOption.value) {
       case 'today':
         this.daterange = false;
-        this.date_value = moment().toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.hideDatepicker = true;
         break;
       case 'yesterday':
         this.daterange = false;
-        this.date_value = moment().subtract(1, 'd').toDate();
+        this.date_range_value[0] = toDate(sub(this.date_range_value[1], { days: 1 }));
         this.hideDatepicker = true;
         break;
       case 'between':
         this.daterange = true;
-        this.date_range_value[1] = moment().toDate();
-        this.date_range_value[0] = moment().startOf('week').toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_range_value[0] = toDate(startOfWeek(this.date_range_value[0]));
         this.date_range_value = this.date_range_value.slice();
+        console.log(this.date_range_value, 'AA');
         this.hideDatepicker = false;
         break;
       case 'week':
         this.daterange = true;
-        this.date_range_value[1] = moment().toDate();
-        this.date_range_value[0] = moment().startOf('week').toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_range_value[0] = toDate(startOfWeek(this.date_range_value[0]));
         this.date_range_value = this.date_range_value.slice();
         this.hideDatepicker = true;
         break;
       case 'month':
         this.daterange = true;
-        this.date_range_value[1] = moment().toDate();
-        this.date_range_value[0] = moment().startOf('month').toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_range_value[0] = toDate(startOfMonth(this.date_range_value[0]));
         this.date_range_value = this.date_range_value.slice();
         this.hideDatepicker = true;
         break;
       case 'on':
-        this.date_value = moment().toDate();
+        this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.daterange = false;
         this.hideDatepicker = false;
         break;
