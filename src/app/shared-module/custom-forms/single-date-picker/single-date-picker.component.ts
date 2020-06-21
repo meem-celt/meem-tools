@@ -1,6 +1,5 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
-import * as moment from 'moment';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -40,7 +39,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngOnChanges(changes) {
-    this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+    if (changes && changes.preselect) {
+      this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+    }
   }
 
   onValueChange(event) {
