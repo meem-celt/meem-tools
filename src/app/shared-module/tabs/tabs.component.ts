@@ -1,7 +1,7 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { DateRange } from '../../_utility/DateRange';
+import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 
 @Component({
   selector: 'app-tabs',
@@ -65,7 +65,7 @@ export class TabsComponent implements OnChanges {
     this.data.forEach(element => {
       if (this.id) {
         element.id = this.id;
-        element.countEndPoint = this.urlReform(element.countEndPoint + this.id);
+        element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
       }
       this.service.getTabCount(element.countEndPoint).subscribe(result => {
         if (result.toString().length > this.minDigit) {
@@ -81,18 +81,6 @@ export class TabsComponent implements OnChanges {
       });
     });
   }
-
-  urlReform(url) {
-    var date = new Date();
-    if (url.includes('dateRange')) {
-      const dateRange = DateRange.dateRange(date);
-      const index = url.indexOf('dateRange') + 'dateRAnge'.length + 1;
-      url = url.slice(0, index) + dateRange + url.slice(url.indexOf('&'));
-      console.log(url)
-    }
-    return url;
-  }
-
 
   getRowCount(name, url) {
     if (name && name !== null && url && url !== null) {
