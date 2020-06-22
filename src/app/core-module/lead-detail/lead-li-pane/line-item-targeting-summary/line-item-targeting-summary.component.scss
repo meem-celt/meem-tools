@@ -1,68 +1,27 @@
-
-::ng-deep div.card-header{
-  background-color: white;
-  padding: .75rem 1.25rem;
-  margin-bottom: 0;
-  border-top: 1px solid #e2e4ec;
-  border-bottom: none;
-  color: black;
-}
-
-::ng-deep div.panel {
-  margin-bottom: 0.35rem;
-}
-
-::ng-deep div.panel-heading {
-  padding: 1.75rem 0 0 0;
-}
-
 ::ng-deep div.panel-body {
-  padding: 0;
-  .tr-title {
-    padding-left: .25rem;
-    color: #838baa;
-  }
-  td {
-    padding-top: 0;
-    padding-bottom: 1.35rem;
-  }
-  table {
-    margin-bottom: 0;
+  .targeting-sub-title {
+    min-width: 160px;
   }
 }
 
-:host ::ng-deep button.btn{
-  color: black;
-}
-:host ::ng-deep button.btn:hover{
-  color: #000000 !important;
-  text-decoration: none;
-}
-
-::ng-deep div.card{
-  background-color: white;
-  border: none;
-}
-
-
-::ng-deep accordion.panel-group{
-  border: white;
-}
-::ng-deep div.card-header:hover {
-  background-color: white;
-
-}
-
-::ng-deep div.card-header a {
-  background-color: white;
-  text-decoration: none !important;
-}
-
-::ng-deep div.card-body {
-  background-color: white;
-}
-
-.white-container {
-  background-color: white;
-  border-radius: 4px;
+::ng-deep accordion-group {
+  .card {
+    background-clip: unset; 
+    border: unset;
+    border-radius: 0;
+    border-bottom: 1px solid #e2e4ec;
+    margin-top: 0.7rem;
+    margin-bottom: 0.7rem;
+    .card-header {
+      padding: 0; 
+      background-color: unset;
+      border-bottom: unset;
+    }
+    .card-body {
+      padding: 0;
+      div {
+        margin-bottom: 0.7rem;
+      }
+    }
+  }
 }
