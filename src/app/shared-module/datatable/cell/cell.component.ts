@@ -86,6 +86,10 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
     if (this.tooltip && this.truncatedText) { this.hide(); }
   }
 ​
+  @HostListener('click') onMouseClick() {
+    if (this.tooltip && this.truncatedText) { this.hide(); }
+  }
+  
   show() {
     this.create();
     this.setPosition();
