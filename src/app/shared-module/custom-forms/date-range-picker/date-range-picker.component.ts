@@ -61,7 +61,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   onValueChange(event) {
     let value = null
     if(event){
-      value = event[0].toISOString().split('T')[0] + "," + event[1].toISOString().split('T')[0]
+      value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
   }
