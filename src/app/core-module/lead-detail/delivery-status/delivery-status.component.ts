@@ -13,7 +13,7 @@ export class DeliveryStatusComponent implements OnChanges {
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	deliveryData: JSON;
-	stateData = {"At Risk": 0, "Over Performing": 0, "On Track": 0}
+	stateData = {"On Track": 0, "Over Performing": 0, "At Risk": 0};
 	bookedRevenue = 0;
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;
