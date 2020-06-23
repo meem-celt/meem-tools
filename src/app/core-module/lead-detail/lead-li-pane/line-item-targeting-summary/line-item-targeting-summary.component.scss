@@ -6,6 +6,7 @@
 
 ::ng-deep accordion-group {
   .card {
+    width: 100%;
     background-clip: unset; 
     border: unset;
     border-radius: 0;
@@ -13,12 +14,16 @@
     margin-top: 0.7rem;
     margin-bottom: 0.7rem;
     .card-header {
+      margin-left: 0.7rem;
+      margin-right: 0.7rem;
       padding: 0; 
       background-color: unset;
       border-bottom: unset;
     }
     .card-body {
       padding: 0;
+      margin-left: 0.7rem;
+      margin-right: 0.7rem;
       div {
         margin-bottom: 0.7rem;
       }

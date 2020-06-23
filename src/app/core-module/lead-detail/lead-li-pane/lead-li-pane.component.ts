@@ -1,15 +1,11 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { LineItemMetaData } from 'src/app/_models/lineItem';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
-import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
-// import { LineItemDetails } from 'src/app/_models/lineItemDetail';
 
 @Component({
   selector: 'app-lead-li-pane',
@@ -22,17 +18,16 @@ export class LeadLIPaneComponent implements OnChanges {
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
-  count: number;
+  lineItemCount: number;
   currencyFormat: string;
+  
 
   constructor(
     private dataShare: DataShareService,
     private router: Router,
     private service: ApiService,
-    private datePipe: FormatDatePipe,
-    private numberPipe: FormatNumberPipe,
-    private truncatePipe: TruncatePipe,
-    private preference: PrefrencesService
+    private preference: PrefrencesService,
+    private renderer: Renderer2
   ) {
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -42,6 +37,7 @@ export class LeadLIPaneComponent implements OnChanges {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+    this.renderer.addClass(document.body, 'overflow-hidden');
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -77,5 +73,9 @@ export class LeadLIPaneComponent implements OnChanges {
 
   navigateLineItemDetail() {
     this.router.navigateByUrl('core/lineItemDetail/' + this.lineItemdata.id);
+  }
+
+  ngOnDestroy() {
+    this.renderer.removeClass(document.body, 'overflow-hidden');
   }
 }

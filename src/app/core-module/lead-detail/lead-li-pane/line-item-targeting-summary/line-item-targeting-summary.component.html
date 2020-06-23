@@ -1,6 +1,6 @@
-<div class="white-container h-100">
-  <div *ngIf="header" class="pt-3 pl-1 pb-3">
-    <span class="sbh-14 d-color">{{header}}</span>
+<div class="white-container h-100 w-100">
+  <div *ngIf="header" class="py-3 pl-1" style="border-bottom: 1px solid #e2e4ec">
+    <span class="ml-2 sbh-14 d-color" >{{header}}</span>
   </div>
   <accordion *ngFor="let element of table; let i = index;">
     <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
@@ -10,7 +10,7 @@
           <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
         </span>
       </button>
-      <span [innerHTML]="element.table"></span>
+      <span class="ml-2" [innerHTML]="element.table"></span>
     </accordion-group>
   </accordion>
 </div>

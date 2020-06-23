@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, Input, HostListener, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -15,6 +15,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   @Input() header = "";
   @Input() id: number;
   @Input() change: number;
+  @Output() public lineItemCount = new EventEmitter<number>();
 
   constructor(
     private service: ApiService,
@@ -295,6 +296,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         }
       })
     }
+    this.lineItemCount.emit(this.table.length);
   }
 
 }
