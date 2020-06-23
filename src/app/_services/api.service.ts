@@ -139,6 +139,10 @@ export class ApiService {
       return this.http.get<LineItemTargetingObject>(this.config.lineItem + id + "/getLineItemTargeting/", {headers: this.headers});
     }
 
+    getLeadLineItemPaneMetadataDetail(id): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + ".json/?depth=4&component=lead-li-pane", {headers: this.headers});
+    }
+
     getTargetingTabLineItemDetails(id): Observable<LineItemTargetingObject> {
       return this.http.get<LineItemTargetingObject>(this.config.salesxLineItemUrl + id + "/lineItemDetails/", {headers: this.headers});
     }

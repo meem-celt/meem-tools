@@ -70,12 +70,14 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         frequencySelected.push(frequencyString);
       });
     }
-    frequencyTableHTML += `
-      <div class="d-flex">
-        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-        <div class="t-12 d-color op8">${frequencySelected.join(", ")} </div>
-      <div>
-    `
+    if (frequencySelected.length > 0) {
+      frequencyTableHTML += `
+        <div class="d-flex">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
+          <div class="t-12 d-color op8">${frequencySelected.join(", ")} </div>
+        <div>
+      `;
+    }
     return frequencyTableHTML;
   }
 
