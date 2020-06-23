@@ -179,4 +179,21 @@ export class DataShareService {
             "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
     }
+    
+    getRevenueData(data, btwDate) {
+        let temp = []
+        const monthsBtw = eachMonthOfInterval({ 'start': new Date(btwDate['start_date']), 'end': new Date(btwDate['end_date']) });
+        for (let index in monthsBtw) {
+            const val = data.findIndex(el => {
+                return isSameMonth(new Date(monthsBtw[index]), new Date(el.monthly)) && isSameYear(new Date(monthsBtw[index]), new Date(el.monthly))
+            });
+            const element = val !== -1 ? data[val] : null;
+            const date = new Date(monthsBtw[index]);
+            if(element){
+              element.label = format(date, "MMM '''").concat(format(date, 'yy'));
+              temp.push(element);
+            }
+        }
+        return temp.reverse();
+    }
 }    

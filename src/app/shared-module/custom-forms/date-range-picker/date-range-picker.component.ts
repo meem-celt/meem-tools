@@ -16,6 +16,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
 
   bsConfig: Partial<BsDatepickerConfig>;
+  datepickerOpen: boolean = false;
 
   constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({},
@@ -30,6 +31,10 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   closeable(event) {
+    this.datepickerOpen = false;
+    if (!event) {
+      this.datepickerOpen = true;
+    }
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
@@ -56,7 +61,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   onValueChange(event) {
     let value = null
     if(event){
-      value = event[0].toISOString().split('T')[0] + "," + event[1].toISOString().split('T')[0]
+      value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
   }

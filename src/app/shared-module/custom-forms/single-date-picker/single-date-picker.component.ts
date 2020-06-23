@@ -1,6 +1,5 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
-import * as moment from 'moment';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -17,6 +16,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @Input() preselect: any;
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
+  datepickerOpen: boolean = false;
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig) {
@@ -39,18 +39,24 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngOnChanges(changes) {
-    this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+    if (changes && changes.preselect) {
+      this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+    }
   }
 
   onValueChange(event) {
     let value = null
     if(event){
-      value = event.toISOString().split('T')[0]
+      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
   }
 
   closeable(event) {
+    this.datepickerOpen = false;
+    if (!event) {
+      this.datepickerOpen = true;
+    }
     this.dataShare.toggleIsDirectiveClose(event);
   }
 }
