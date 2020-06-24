@@ -3,7 +3,7 @@
     <span class="t-14 w-color text-capitalize">Goal Delivery Status</span>
     <span>
       <span class="states-header mr-3 p-2 pl-4">
-        <span class="t-10 l-color mr-2" *ngFor="let data of stateData | keyvalue : 0">
+        <span class="t-10 l-color mr-2" *ngFor="let data of stateData | keyvalue : originalOrder">
           <span class="bullet-icon" [style.color]="data.value"></span>
           {{data.key}}
         </span>
