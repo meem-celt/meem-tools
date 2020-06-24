@@ -113,9 +113,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
       this.renderer.createText(this.text) // textNode
     );
     this.renderer.appendChild(document.body, this.tooltip);
-    this.renderer.addClass(this.tooltip, 'ng-tooltip');
-    this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
-​
+    this.renderer.addClass(this.tooltip, 'ng-tooltip');​
   }
 ​
   setPosition() {
@@ -127,11 +125,39 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
     if (style.paddingTop) {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
-    let top = hostPos.top - tooltipPos.height - this.offset;
-    let left = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-    // console.log(paddingTop, top , left);
-    this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop }px`);
-    this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
+    //topPosition
+    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
+    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
+
+    // bottom position    
+    let topForBottomTooltip = hostPos.top + scrollPos + paddingTop + parseInt(style.height);
+    let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
+
+    // right position
+    let topForRightTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let leftForRightTooltip = hostPos.left + parseInt(style.width);
+
+    //left position
+    let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
+
+    if(topForTopTooltip > 0 && leftForTopTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
+    } else if (topForBottomTooltip > 0 && leftForBottomTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForBottomTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForBottomTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-bottom`);
+    } else if (topForLeftTooltip > 0 && leftForLeftTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForLeftTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForLeftTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-right`);
+    } else if (topForRightTooltip > 0 && leftForRightTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
+    }
   }
 
   checkIsBoolean(value) {
