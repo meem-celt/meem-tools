@@ -8,13 +8,15 @@ import {
 import { ChartEvent, ChartType } from 'ng-chartist';
 import { ApiService } from '../../_services/api.service';
 import { Notch } from './notch';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-notch',
   templateUrl: './notch.component.html',
   styleUrls: ['./notch.component.scss']
 })
-export class NotchComponent implements OnInit{
+export class NotchComponent {
   isTooltip:Boolean = false;
   resultData: Notch;
   type: ChartType = 'Line';
@@ -24,6 +26,8 @@ export class NotchComponent implements OnInit{
   ran = false;
   length = 7;
   rangeDates = [];
+  currencyFormat: string;
+
   barData = {
     'target': 0,
     'booked': 0,
@@ -78,14 +82,13 @@ export class NotchComponent implements OnInit{
     },
   };
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private preference: PrefrencesService) {
     this.getData();
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
   }
-
-  ngOnInit() {
-  }
-
-
 
   events: ChartEvent = {
     draw: (data) => {
@@ -115,9 +118,9 @@ export class NotchComponent implements OnInit{
       }
     }
     if (max > 0) {
-      this.barData.target = Math.round((data.target / max) * 100);
-      this.barData.delivered = Math.round((data.delivered / max) * 100);
-      this.barData.booked = Math.round((data.booked / max) * 100);
+      this.barData.target = Math.round((Number(data.target) / max) * 100);
+      this.barData.delivered = Math.round((Number(data.delivered) / max) * 100);
+      this.barData.booked = Math.round((Number(data.booked) / max) * 100);
     }
   }
 
@@ -125,9 +128,32 @@ export class NotchComponent implements OnInit{
     this.service.getNotchData().subscribe((result) => {
       this.resultData = result;
       this.getWidth();
+      let max_curreny = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
+      max_curreny = NumberFormat.nFormatter(max_curreny, 0, this.currencyFormat);
+      this.resultData.delivered_revenue = Number(NumberFormat.nFormatter(this.resultData.delivered_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
+      this.resultData.booked_revenue = Number(NumberFormat.nFormatter(this.resultData.booked_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
+      this.resultData.target = Number(NumberFormat.nFormatter(this.resultData.target, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
+
+      let max_inv_imp = Math.max.apply(null, [this.resultData.inventory, this.resultData.impressions]);
+      max_inv_imp = NumberFormat.nFormatter(max_inv_imp, 0, 'en-US');
+      this.resultData.inventory = Number(NumberFormat.nFormatter(this.resultData.inventory, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
+      this.resultData.impressions = Number(NumberFormat.nFormatter(this.resultData.impressions, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
+
+
       this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
       var impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
       var invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
+
+
+      let ticks= [0];
+      let max = Math.max.apply(null, impList.concat(invList));
+      max = NumberFormat.nFormatter(max, 2, 'en-US');
+      ticks.push(Math.ceil(Number((max.value*0.35).toFixed(2))));
+      ticks.push(Math.ceil(Number((max.value*0.70).toFixed(2))));
+      ticks.push(Math.ceil(max.value));
+
+      impList = impList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', max.si)) });
+      invList = invList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', max.si)) });
 
       this.impGraph.series = [impList];
       this.inventoryGraph.series = [invList];
@@ -135,15 +161,11 @@ export class NotchComponent implements OnInit{
       const impData = {'name': 'impression', 'data': impList};
       const invData = {'name': 'inventory', 'data': invList};
       this.hoverGraphData.series = [impData, invData];
-      let ticks= [0];
-      const max = Math.max.apply(null, impList.concat(invList));
-      ticks.push(Math.round(max*0.35));
-      ticks.push(Math.round(max*0.70));
-      ticks.push(Math.round(max));
+      
       
       this.hoverGraphOptions.axisY = {
         labelInterpolationFnc: function(value) {
-          return (value).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false}).toString() + "M";
+          return value.toString() + max.symbol;
         },
         type: FixedScaleAxis,
         ticks: ticks,
