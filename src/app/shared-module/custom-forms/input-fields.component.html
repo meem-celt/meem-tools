@@ -4,6 +4,7 @@
         <app-multi-select-checkbox-dropdown *ngSwitchCase="'multiSelectCheckboxDropdown'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown>
         <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form" (keyChange)='geKey($event)'></app-typehead-dropdown>
         <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
+        <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
         <app-single-date-picker *ngSwitchCase="'singleDatePicker'" [fields]="fields" [form]="form"></app-single-date-picker>
         <app-progress-chips *ngSwitchCase="'progressChips'" [fields]="fields" [form]="form"></app-progress-chips>
         <app-tags *ngSwitchCase="'tag'" [fields]="fields" [form]="form"></app-tags>
