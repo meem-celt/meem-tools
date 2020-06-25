@@ -18,6 +18,7 @@ export class LeadLIPaneComponent implements OnChanges {
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
+  lineItemMetadata: any;
   lineItemCount: number;
   currencyFormat: string;
   
@@ -48,17 +49,15 @@ export class LeadLIPaneComponent implements OnChanges {
   }
 
   loadData() {
-    let currencyPipe = new FormatCurrencyPipe(this.preference);
     this.loadTargeting = true;
-    this.service.getLineItemMetadata(this.id, '?fields=id,name,lineItemsPane').subscribe((result: any) => {
+    this.service.getLineItem(this.id, '?fields=id,name').subscribe((result: any) => {
       if (result) {
         this.lineItemdata = result;
-        this.lineItemdata['lineItemsPane'].forEach(element => {
-          if(element['formatting'] === 'currency') {
-            const val = NumberFormat.nFormatter(element['value'], 2, this.currencyFormat);
-            element['value'] = currencyPipe.transform(val['value'] + val['symbol']);
-          }
-        });
+      }
+    });
+    this.service.getLineItemMetadata(this.id).subscribe((result: any) => {
+      if (result) {
+        this.lineItemMetadata = result;
       }
     });
   }

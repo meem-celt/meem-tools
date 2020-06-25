@@ -17,7 +17,7 @@
       <div class="cursor l-color t-12"><span class="icon2-add mr-2"></span>Create Goal</div>
     </div>
     <div class="ml-2 grid-container">
-      <div class="grid-item" *ngFor="let data of lineItemdata['lineItemsPane']">
+      <div class="grid-item" *ngFor="let data of lineItemMetadata">
         <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
         <div class="t-12 d-color" *ngIf="!data.value">-</div>
         <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>

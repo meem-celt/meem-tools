@@ -146,8 +146,13 @@ export class ApiService {
     getTargetingTabLineItemDetails(id): Observable<LineItemTargetingObject> {
       return this.http.get<LineItemTargetingObject>(this.config.salesxLineItemUrl + id + "/lineItemDetails/", {headers: this.headers});
     }
-    getLineItemMetadata(id, fields): Observable<any> {
+
+    getLineItem(id, fields): Observable<any> {
       return this.http.get<any>(this.config.lineItem + id + "/" + fields, {headers: this.headers});
+    }
+    
+    getLineItemMetadata(id): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + "/line_items_pane/", {headers: this.headers});
     }
 
     getLineItemActivePresetType(): Observable<any>{
