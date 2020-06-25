@@ -4,25 +4,25 @@
       <div class="col-6" >
         <div class="d-flex align-items-center">
           <div ><img src="/assets/images/icons/leads.png"></div>
-          <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-50" appEllipses> {{ data.name.value }}</div>
-          <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
-          <div class="p-1 ml-3 delivered-box" *ngIf="data.delivered.value > 0">D</div>
+          <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name.value }}</div>
+          <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
+          <div class="p-1 ml-3 t-10 delivered-box" *ngIf="data.delivered.value > 0">D</div>
           <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
-          <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
+          <div class="px-1 t-12 live font-weight-bold" *ngIf="data.state.value.includes('Live')">LIVE</div>
         </div>
-        <div class="d-flex align-items-center text-nowrap pb-3">
-          <div class="t-14 l-color"> {{ data.advertiser.value }}</div>
-          <div class="t-14 l-color" *ngIf="data.brand.value"> - {{ data.brand.value }}</div>
+        <div class="d-flex align-items-center text-nowrap pb-4">
+          <div class="t-14 ship-clove-color"> {{ data.advertiser.value }}</div>
+          <div class="t-14 ship-clove-color pl-1"  *ngIf="data.brand.value"> - {{ data.brand.value }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
-            <div class="p-1 ml-2 lead-options m-1 align-items-center"
+            <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
               *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
           </div>
           <div class="dropdown" *ngIf="data.leadOptions.value&&leadOptionsCount - end > 0">
-            <div class="btn btn-link text-10" (click)="expandView()" #leadOptions>
+            <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = ''">
               + {{leadOptionsCount - end }} More
             </div> 
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
-              <div class="m-1 lead-options-2 p-1"
+              <div class="m-1 lead-options-2 py-1 px-2"
                 *ngFor="let option of data.leadOptions.value | slice: end:count">
                 {{ option.name }}</div>
             </div>

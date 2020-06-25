@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -35,6 +35,7 @@ export class LineItemDetailComponent {
   lineItemDetails: any;
   page: string;
   counter = 1;
+  @ViewChild('title', { static: false }) title: ElementRef;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -42,7 +43,8 @@ export class LineItemDetailComponent {
     private dataShare: DataShareService,
     private datePipe: FormatDatePipe,
     private numberPipe: FormatNumberPipe,
-    private truncatePipe: TruncatePipe) {
+    private truncatePipe: TruncatePipe,
+    private changeDetector : ChangeDetectorRef) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -74,8 +76,12 @@ export class LineItemDetailComponent {
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
-      this.dataShare.setStickyHeaderTitle(this.data.name.value);
       this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
+      this.changeDetector.detectChanges();
+
+      if(this.data) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name.value});
+      }
     });
   }
   getMetaData() {
