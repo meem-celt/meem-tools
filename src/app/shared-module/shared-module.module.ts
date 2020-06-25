@@ -45,6 +45,7 @@ import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
+import { NumberFormatPipe } from 'src/app/_pipes/numberformat/number-format.pipe';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 
 @NgModule({
@@ -83,7 +84,8 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
     FormatCurrencyPipe,
-    DateRangePipe
+    DateRangePipe,
+    NumberFormatPipe
   ],
   imports: [
     CommonModule,
@@ -102,7 +104,8 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
-    FormatCurrencyPipe
+    FormatCurrencyPipe,
+    NumberFormatPipe
   ],
   providers: [
     FormatNumberPipe,
