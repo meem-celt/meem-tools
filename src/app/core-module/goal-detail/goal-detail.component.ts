@@ -25,6 +25,8 @@ export class GoalDetailComponent implements OnInit {
   leadOptionsCount: number;
   expand = false;
   expandTableView = false;
+  expandMetaData = false;
+
   constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService) { }
 
   ngOnInit() {
@@ -38,25 +40,18 @@ export class GoalDetailComponent implements OnInit {
         this.dataShare.toggleEditPencilTopHeaderState(true);
         this.lineItemId = result.lineItem.id;
         this.campainId = result.campaign.id;
-        this.metaData['start-end'] = { 'value': this.datePipe.transform(this.goalDetails.startDate) + '-' + this.datePipe.transform(this.goalDetails.endDate) };
-        this.metaData['goal type'] = { 'value': this.goalDetails.environmentType.name };
-        this.metaData['quantity'] = { 'value': this.goalDetails.quantity };
-        this.metaData['quantity type'] = { 'value': this.goalDetails.goalLimitType.name };
-        this.metaData['associations'] = { 'value': 'icon' };
-        this.metaData['cost type'] = { 'value': this.goalDetails.revenueType.name };
-        this.metaData['rate (inr)'] = { 'value': this.goalDetails.rate };
-        this.metaData['metric'] = { 'value': this.goalDetails.metric.name };
 
         this.getData();
+        this.getMetaData(this.goalId);
         this.counter = '1';
         this.header = 'Summary';
-        this.count = Object.keys(this.metaData).length;
       });
   }
 
   onExpandDeliveryStatus(event) {
     this.expandDeliveryStatus = event;
   }
+
   expandView() {
     this.expand = !this.expand;
   }
@@ -72,5 +67,43 @@ export class GoalDetailComponent implements OnInit {
       }
       this.leadOptionsCount = result.leadOptions.value.length;
     });
+  }
+
+  getMetaData(id) {
+    this.service.getgoalMetadata(id).subscribe(result => {
+      this.metaData = result;
+      this.count = Object.keys(this.metaData).length;
+    });
+
+  }
+
+  setElementCount(count) {
+    this.count = count;
+  }
+
+  onExpandMetadata(event) {
+    this.expandMetaData = event;
+  }
+
+  calculateMetadataTableWidth() {
+    let width = '';
+    if (this.count >= 12 && this.count <= 14) {
+      document.documentElement.style.setProperty('--cards-columns-count', '5');
+      width = 'col-8';
+    }
+    else if (this.count >= 15 && this.count <= 17) {
+      document.documentElement.style.setProperty('--cards-columns-count', '6');
+      width = 'col-9';
+    }
+    else if (this.count >= 18 && this.count <= 20) {
+      document.documentElement.style.setProperty('--cards-columns-count', '7');
+      width = 'col-10';
+    }
+    else if (this.count >= 21 && this.count <= 23) {
+      document.documentElement.style.setProperty('--cards-columns-count', '8');
+      width = 'col-12';
+    }
+
+    return width;
   }
 }

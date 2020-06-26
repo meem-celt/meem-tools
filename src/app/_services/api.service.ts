@@ -91,7 +91,7 @@ export class ApiService {
       return this.http.get<Notch>(this.config.notchData, {headers: this.headers});
     }
     getLeadMetadata(id): Observable<any> {
-      return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-metadata&depth=2', {headers: this.headers});
+      return this.http.get<any>(this.config.leadMetadata + id + '/get_meta/', {headers: this.headers});
     }
     getLeadCaptionData(id): Observable<any> {
       return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-caption&depth=2', {headers: this.headers});
@@ -109,6 +109,10 @@ export class ApiService {
     
     getGoalDeliveryDataById(id): Observable<GoalStateObject> {
       return this.http.get<GoalStateObject>(this.config.goalDetail + id + '.json?depth=2', {headers: this.headers});
+    }
+
+    getgoalMetadata(id): Observable<any> {
+      return this.http.get<any>(this.config.goalDetail + id + '/get_meta/', {headers: this.headers});
     }
 
     getGoalStateDataById(id): Observable<GoalStateObject> {
@@ -147,7 +151,7 @@ export class ApiService {
     }
 
     getLeadLineItemPaneMetadataDetail(id): Observable<any> {
-      return this.http.get<any>(this.config.lineItem + id + ".json/?depth=4&component=lead-li-pane", {headers: this.headers});
+      return this.http.get<any>(this.config.lineItem + id + "/get_meta/", {headers: this.headers});
     }
 
     getLineItemActivePresetType(): Observable<any>{
