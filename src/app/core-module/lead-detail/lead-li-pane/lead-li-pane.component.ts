@@ -1,11 +1,9 @@
-import { Component, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { LineItemMetaData } from 'src/app/_models/lineItem';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 
 @Component({
   selector: 'app-lead-li-pane',
@@ -27,8 +25,7 @@ export class LeadLIPaneComponent implements OnChanges {
     private dataShare: DataShareService,
     private router: Router,
     private service: ApiService,
-    private preference: PrefrencesService,
-    private renderer: Renderer2
+    private preference: PrefrencesService
   ) {
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -38,7 +35,7 @@ export class LeadLIPaneComponent implements OnChanges {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-    this.renderer.addClass(document.body, 'overflow-hidden');
+    
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -72,9 +69,5 @@ export class LeadLIPaneComponent implements OnChanges {
 
   navigateLineItemDetail() {
     this.router.navigateByUrl('core/lineItemDetail/' + this.lineItemdata.id);
-  }
-
-  ngOnDestroy() {
-    this.renderer.removeClass(document.body, 'overflow-hidden');
   }
 }

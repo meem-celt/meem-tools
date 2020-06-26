@@ -1,5 +1,4 @@
-<div class="backdrop" (click)="closeNav()"></div>
-<div class="h-100 pane-container container" style="overflow: scroll;" *ngIf="lineItemdata">
+<div class="h-100 container" style="overflow: scroll;" *ngIf="lineItemdata" backdrop (clickBackDrop)="closeNav()">
   <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2">
     <div class="d-flex flex-column">
       <span class="sbh-20 d-color" appEllipses style="min-width: calc(100vw*0.28);"> {{ lineItemdata.name }} </span>
