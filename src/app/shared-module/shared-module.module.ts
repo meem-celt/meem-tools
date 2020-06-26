@@ -57,6 +57,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 
 import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
+import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 
 
 @NgModule({
@@ -101,7 +102,8 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
-    TimePickerComponent
+    TimePickerComponent,
+    BackdropDirective
   ],
   imports: [
     CommonModule,
@@ -122,7 +124,8 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
-    FormatCurrencyPipe
+    FormatCurrencyPipe,
+    BackdropDirective
   ],
   providers: [
     FormatNumberPipe,
