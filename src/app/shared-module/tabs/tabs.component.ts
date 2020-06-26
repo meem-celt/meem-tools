@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, ɵCodegenComponentFactoryResolver } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -38,7 +38,7 @@ export class TabsComponent implements OnChanges {
     this.activeControlType = activeTab.controlType;
     this.activeConfig = activeTab.dataConfig;
   }
-
+  
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
@@ -57,7 +57,7 @@ export class TabsComponent implements OnChanges {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = (event).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
+    this.rowCount[this.active] = event;
   }
 
   getTabCount() {
@@ -69,18 +69,11 @@ export class TabsComponent implements OnChanges {
           element.countEndPoint = element.countEndPoint.concat(element.id + "&dateRange=" + dateRange + "&status__name!=Lost");
         }
       }
-      this.service.getTabCount(element.countEndPoint).subscribe(result => {
-        if (result.toString().length > this.minDigit) {
-          this.minDigit = result.toString().length;
-          for (const key in this.rowCount) {
-            if (this.rowCount.hasOwnProperty(key)) {
-              this.rowCount[key] = (parseInt(this.rowCount[key])).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
-            }
-          }
-        } else {
-          this.rowCount[element.name] = (parseInt(result)).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
-        }
-      });
+      if(element.countEndPoint) {
+        this.service.getTabCount(element.countEndPoint).subscribe(result => {
+          this.rowCount[element.name] = (parseInt(result))
+        });
+      }
     });
   }
 
