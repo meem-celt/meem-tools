@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { ApiService } from '../../../_services/api.service'
 
 
@@ -10,12 +12,24 @@ import { ApiService } from '../../../_services/api.service'
 export class CampaignSummaryPaneComponent implements OnChanges {
   @Input() id: number;
   @Input() param: string;
+
   data: any;
   count=0;
   searchText: string="";
   searchInput = false;
+  searchShowable: boolean =  true;
+
+  private subject: Subject<any> = new Subject();
+
   constructor(private service: ApiService) { }
   
+  ngOnInit() {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+      // this.searchFilter(searchTextValue);
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue !== undefined) {
       this.getData(changes.id.currentValue)
@@ -46,6 +60,10 @@ export class CampaignSummaryPaneComponent implements OnChanges {
       });
   }
 
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue)
+  }
+
   getBackGroundColor(data: any) {
     if (data.state == "Paused") {
       return "#e4e7ff";
@@ -68,8 +86,5 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     else if (data.state == "Completed") {
       return "#636681";
     }
-  }
-  searchShowHide(event) {
-    this.searchInput = !this.searchInput;
   }
 }

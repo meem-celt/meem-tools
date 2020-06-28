@@ -1,20 +1,48 @@
-<div class="bw-color rounded" style="height: calc(40vh + 38px);" id="result_panel">
+<div class="bw-color rounded" id="result_panel">
   <div class="row d-flex justify-content-between top-header m-0">
-    <div class="sbh-14 d-color p-3 pb-3 ml-1">Campaigns({{ count }})</div>
-    <div class="pt-2 "><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search"
-            (input)="searchText=$event.target.value"></div>
-    <div class="pt-3 mr-3"><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search-16"
-                [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></div>
-  </div>
-  <div class="scroll mt-1" style="height: 38vh;">
-      <div class="row card-summary p-1 m-3 d-flex justify-content-between align-items-center" *ngFor="let item of data | filter:searchText">
-        <div class="col-8">
-          <p class="t-12 d-color ellipsis-wrap pt-2 w-75" appEllipses>{{ item.name }}</p>
-          <p class="display-id text-10 mg-color ellipsis-wrap">{{item.id}}</p>
+    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns({{ count }})</div>
+    <div class="col text-right">
+      <div class="row">
+        <div class="col float-right">
+          <!-- <app-filter></app-filter> -->
         </div>
-        <div class="col-4">
-          <p class="p-1 sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center" style="border-radius: 25px;" [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">{{ item.state }}</p>
+        <div [ngClass]="searchInput ? 'col-8' : 'col-2'" class="float-right">
+          <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
+            class="d-inline-flex pl-0">
+            <span>
+              <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
+                (keyup)="onKeyUp($event)">
+            </span>
+            <span *ngIf="searchShowable">
+              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon-search sg-color ic-20 pl-0"></span></a>
+            </span>
+          </span>
         </div>
       </div>
+    </div>
+  </div>
+  <div class="search-results">
+    <div class="row search-result-card rounded" *ngFor="let item of data | filter:searchText">
+      <div class="col-8">
+        <div class="row">
+          <div class="col t-12 d-color ellipsis-wrap w-75" appEllipsis>
+            {{ item.name }}
+          </div>
+        </div>
+        <div class="row">
+          <div class="col display-id text-10 mg-color ellipsis-wrap">
+            {{ item.id }}
+          </div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="row">
+          <div class="state-pill sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center"
+            [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">
+            {{ item.state }}
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
