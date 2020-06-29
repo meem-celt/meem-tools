@@ -97,6 +97,7 @@ export class LoginComponent implements OnInit {
         this.authService.login(data).subscribe((result) => {
           this.router.navigate([this.returnUrl]);
         }, (error) => {
+          console.log(error, 'err');
           if ('error_description' in error.error) {
             this.showErrorMessage = true;
             this.errorMessage = error.error['error_description'];

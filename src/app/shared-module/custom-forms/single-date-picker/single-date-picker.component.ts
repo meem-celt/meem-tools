@@ -1,8 +1,8 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
+import * as moment from 'moment';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-
 
 @Component({
   selector: 'app-single-date-picker',
@@ -28,7 +28,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.fields["queryOperator"] = "";
+    this.fields["queryOperator"] = ""
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){

@@ -69,6 +69,7 @@ export class FilterComponent implements OnChanges {
   filterShowHide(event) {
     this.filterInput = !this.filterInput;
     this.closeAll();
+
   }
 
   getKey(datatable_filter, i){

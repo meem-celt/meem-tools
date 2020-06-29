@@ -30,8 +30,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
-  selectAllOnPage: any = {};
   hoverIcons: Array<any> = new Array<any>();
+  selectAllOnPage: any = {};
 
   selected = [];
   searchInput = false;
@@ -57,14 +57,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   lastColumnKey: string;
   lastColumnFieldType: string;
   isCheckable: boolean = true;
+  isBulkArchivable: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
-  isBulkArchivable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
-  dataTableTitle: string;
   hiddenFields: string;
+  dataTableTitle: string;
 
   searchShowable: boolean =  false;
   downloadAble: boolean =  false;
@@ -78,8 +78,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   private subject: Subject<any> = new Subject();
 
   urlId: string;
-
-
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -150,7 +148,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   onKeyUp(searchTextValue: string) {
     this.subject.next(searchTextValue)
   }
-
+  
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -240,6 +238,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
+
         this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.hoverIcons = result.hoverIcons;
@@ -258,7 +257,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columnSelectionAble = result.columnSelection;
         this.uiElement = result.ui_element.name;
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-        
         // Logic to make sure meta column is always the last column
         let meta_column = this.columns.find(column => column.columnType === 'meta');
 
@@ -291,13 +289,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.page = 1;
     }
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit).subscribe((result) => {
-      this.count = result['recordsTotal'];
-      this.rows = [...result['results']];
-      this.loadingIndicator = false;
-      this.outputRowCount();
-      this.getExpandSwapData();
-    });
+    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
+      .subscribe((result) => {
+        this.count = result['recordsTotal'];
+        this.rows = [...result['results']];
+        this.loadingIndicator = false;
+        this.outputRowCount();
+        this.getExpandSwapData();
+      });
     this.table.recalculate();
   }
 
@@ -317,7 +316,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   lastColumn() {
-    // this.temp1 = [...this.columns];
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
     this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
@@ -444,6 +442,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           break;
         
 
+        case (DatatableConfig.UNARCHIVE):
+          this.dialogData.title = 'UNARCHIVE';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to unarchive ?';
+          this.dialogData.type = DatatableConfig.UNARCHIVE;
+          this.confirmDialog.openDialog();
+
+          break;
+
         // default:
         //   this.header="Default";
         //   this.instructions="Default";
@@ -457,7 +464,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   onActivate(event) {
     if (event.type == 'click' && event.cellIndex != 0) {
-      const action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
+      let action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
+      if (this.dataTableTitle.toLowerCase() in action) {
+        action = action[this.dataTableTitle.toLowerCase()];
+      }
       if (action) {
         switch(action.type) {
           case (DatatableConfig.LINK):

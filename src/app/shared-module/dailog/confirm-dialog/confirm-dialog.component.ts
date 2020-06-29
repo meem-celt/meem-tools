@@ -78,4 +78,14 @@ export class ConfirmDialogComponent {
     });
   }
 
+  unarchive() {
+    this.service.unArchiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
+      this.actionPerformed.emit(true);
+      this.modalRef.hide();
+    }, error => {
+      this.modalRef.hide();
+      alert("Either Configurations missing or check for error");
+    });
+  }
+
 }

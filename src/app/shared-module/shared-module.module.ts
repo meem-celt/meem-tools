@@ -5,7 +5,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 
-
 import { CommonDatatableComponent } from './datatable/datatable.component';
 import { CellComponent } from './datatable/cell/cell.component';
 import { PagerComponent } from './datatable/pager/pager.component';
@@ -23,6 +22,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
 import { SingleDatePickerComponent } from './custom-forms/single-date-picker/single-date-picker.component';
+import { DatepickerComponent } from './custom-forms/datepicker/datepicker.component';
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
@@ -53,12 +53,13 @@ import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
-import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 
 import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 
+import { NumberFormatPipe } from 'src/app/_pipes/numberformat/number-format.pipe';
+import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 
 @NgModule({
   declarations: [
@@ -96,6 +97,7 @@ import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
     DayPartComponent,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
+    DatepickerComponent,
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
@@ -103,7 +105,8 @@ import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
     ComboDatepickerComponent,
     DateRangePipe,
     TimePickerComponent,
-    BackdropDirective
+    BackdropDirective,
+    NumberFormatPipe
   ],
   imports: [
     CommonModule,
@@ -125,7 +128,8 @@ import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
     FilterPipe,
     ClickOutsideDirective,
     FormatCurrencyPipe,
-    BackdropDirective
+    BackdropDirective,
+    NumberFormatPipe
   ],
   providers: [
     FormatNumberPipe,
