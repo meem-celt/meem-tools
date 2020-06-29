@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -33,6 +33,7 @@ export class LeadDetailComponent implements OnInit {
     expandTableView=false;
     page: string;
     lineItemClickId: number;
+    @ViewChild('title', { static: false }) title: ElementRef;
     
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -41,7 +42,8 @@ export class LeadDetailComponent implements OnInit {
         private dataShare: DataShareService,
         private datePipe: FormatDatePipe,
         private numberPipe: FormatNumberPipe,
-        private truncatePipe: TruncatePipe) {
+        private truncatePipe: TruncatePipe,
+        private changeDetector : ChangeDetectorRef) {
         this.dataShare.toggleEditPencilTopHeaderState(true);
 
         this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -74,7 +76,6 @@ export class LeadDetailComponent implements OnInit {
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
             this.data = result;
-            this.dataShare.setStickyHeaderTitle(this.data.name.value);
             if(!result.leadOptions.value){
               this.data.leadOptions.value = "";
             }
@@ -82,6 +83,10 @@ export class LeadDetailComponent implements OnInit {
               this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
             }
             this.leadOptionsCount = result.leadOptions.value.length;
+          this.changeDetector.detectChanges();
+          if (this.data) {
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name.value });
+          }
         });
     }
 

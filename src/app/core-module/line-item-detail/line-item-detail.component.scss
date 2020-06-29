@@ -3,10 +3,11 @@
 
 .id-box {
   width: 50px;
+  height: 19px;
   font-size: 10px;
   border-radius: 4px;
   border: solid 1px $gulf-blue;
-  background-color: $valhalla;
+  background-color: $valhalla-light;
   text-align: center;
   color: $logan;
 }
@@ -16,10 +17,11 @@
   font-size: 11px;
   text-align: center;
   border-radius: 8px;
-  background-color: $valhalla;
+  background-color: $valhalla-light;
   color: $logan;
 }
 .lineItem-options {
+  height: 19px;
   border-radius: 2px;
   background-color: $licorice;
   color: $logan;
@@ -45,11 +47,13 @@
 }
 
 .lineItem-options-2 {
+  height: 19px;
   border-radius: 2px;
   background-color: $licorice;
   color: $logan;
   font-size: 10px;
   height: fit-content;
+  color: $logan;
 }
 
 .oval {
@@ -87,4 +91,11 @@
   .delete-icon {
     filter: brightness(0) invert(1);
   }
+}
+img {
+  filter: brightness(0) invert(1);
+}
+
+.btn-link {
+  color: $primary-blue !important;
 }

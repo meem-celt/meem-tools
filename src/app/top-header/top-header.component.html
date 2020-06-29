@@ -33,8 +33,11 @@
                 </ul>
             </div>
         </div>
-        <div class="h-24 pg-color mt-2 title sticky-title" [style.display]="sticky ? 'block' : 'none'">
-            {{ title }}
+        <div class="w-50">
+            <div class="h-24 pg-color mt-2 title sticky-title w-50 text-nowrap" [style.display]="sticky ? 'block' : 'none'"
+                #titleRef>
+                {{ title }}
+            </div>
         </div>
     </div>
 </section>
