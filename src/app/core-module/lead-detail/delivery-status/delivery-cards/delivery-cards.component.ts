@@ -29,11 +29,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
   getStateBorder(object: any) {
     if (object.state === 'At Risk') {
       return 'solid 1px #ff5252';
+    }
 
-    }
-    if (object.state === 'On Track') {
-      return 'solid 1px #979797';
-    }
     if (object.state === 'Over Performing') {
       return 'solid 1px #ffd740';
     }
