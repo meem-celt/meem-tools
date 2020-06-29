@@ -64,3 +64,27 @@
   max-height: 40em;
   background-color: $white-color;
 }
+
+.icon-text {
+  color: $cove-gray;
+}
+
+.icon-text:hover {
+  color: #ffffff;
+
+  .download-icon {
+    filter: brightness(0) invert(1); 
+  }
+
+  .archive-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .duplicate-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .delete-icon {
+    filter: brightness(0) invert(1);
+  }
+}

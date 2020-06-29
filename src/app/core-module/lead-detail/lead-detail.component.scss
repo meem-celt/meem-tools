@@ -96,3 +96,27 @@
 .wider-side-pane-open {
   width: 40%;
 }
+  
+.icon-text {
+  color: $cove-gray;
+}
+
+.icon-text:hover {
+  color: #ffffff;
+
+  .download-icon {
+    filter: brightness(0) invert(1); 
+  }
+
+  .archive-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .duplicate-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .delete-icon {
+    filter: brightness(0) invert(1);
+  }
+}
