@@ -1,8 +1,8 @@
-<div class="container-fluid pr-0" *ngIf="lineItemData">
-  <div class="row col flex-column p-0 mr-0" *ngIf="goalDetails">
+<div class="container-fluid pr-0" >
+  <div class="row col flex-column p-0 mr-0">
     <div class="top-half w-100 p-0">
       <div class="caption row">
-        <div class="col-6">
+        <div class="col-6" *ngIf="lineItemData && goalDetails">
           <div class="d-flex align-items-center">
             <div><span class="icon-goals pr-2"></span></div>
             <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-50" appEllipses> {{ goalDetails.name }}</div>
@@ -53,12 +53,13 @@
           </div>
         </div>
       </div>
-      <div class="row mr-0">
+      <div class="row mr-0" *ngIf="metaData.length > 0">
         <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData" [count]="count" [lineItemId]="lineItemId"
-          [campainId]="campainId" *ngIf="!expandDeliveryStatus" [ngClass]="expandDeliveryStatus? 'col-0': 'col-6'">
+          [campainId]="campainId" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event)
+          (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'">
         </app-goal-metadata>
-        <app-goal-delivery-status class="col-6 
-          pr-0" (expandEvent)="onExpandDeliveryStatus($event)" [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">
+        <app-goal-delivery-status class="col-6 pr-0" *ngIf="!expandMetaData" (expandEvent)="onExpandDeliveryStatus($event)"
+          [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">
         </app-goal-delivery-status>
       </div>
     </div>

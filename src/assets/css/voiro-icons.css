@@ -142,11 +142,12 @@
   filter: invert(20%) sepia(100%) saturate(7483%) hue-rotate(3deg) brightness(101%) contrast(117%);
 }
 .icon-leads {
+.icon2-leads {
   content: url("/assets/images/icons/Leads/Leads@3x.svg");
   filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
 }
 
-.icon-lineItem {
+.icon2-line-item {
   content: url("/assets/images/icons/Line item/Line item@3x.svg");
   filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
 }
