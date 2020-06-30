@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
-  <div class="top-half row col p-0" *ngIf="!expandTableView">
+  <div class="top-half w-100 h-100 p-0" *ngIf="!expandTableView">
     <div class="sbh-24 w-color d-flex justify-content-between w-100" *ngIf="data">
-      <div class="col-6">
+      <div class="col-6 pl-0">
         <div class="d-flex align-items-center">
           <div class=""><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name.value }}</div>
@@ -42,10 +42,10 @@
     </div>
 
     
-    <div class="row col p-0 mx-0 h-100">
-      <metadata [data_dict]="data_dict" class="row col mx-0 " *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+    <div class="row col px-0 mx-0 h-100">
+      <metadata [data_dict]="data_dict" class="row col mx-0 pl-0" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
-        <delivery-status class="row col mx-0 pr-0" *ngIf="!expandMetaData" [id]="id" [param]="'lineID'" (expandEvent)="onExpandDeliveryStatus($event)"
+        <delivery-status class="row col mx-0 " *ngIf="!expandMetaData" [id]="id" [param]="'lineID'" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
     </div>
   </div>
