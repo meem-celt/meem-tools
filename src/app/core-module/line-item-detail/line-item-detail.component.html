@@ -17,7 +17,7 @@
               *ngFor="let option of data.lineItemOptions.value | dictToArray: end">{{ option.value }}</div>
           </div>
           <div class="dropdown" *ngIf="data.lineItemOptions&&data.lineItemOptions.value && liOptionsCount - end > 0">
-            <div class="btn btn-link t-10" (click)="expandView()" #lineItemOptions (clickOutside)="expand = ''">
+            <div class="btn btn-link t-10" (click)="expandView()" #lineItemOptions (clickOutside)="expand = 'false'">
               + {{liOptionsCount - end }} More
             </div>
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
