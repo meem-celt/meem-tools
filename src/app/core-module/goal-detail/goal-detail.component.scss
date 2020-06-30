@@ -88,26 +88,6 @@
   color: white;
 }
 
-.text-icon {
-  color: $cove-gray;
-}
-
-.text-icon:hover {
-  color: #ffffff;
-
-  .download-icon {
-    filter: brightness(0) invert(1); 
-  }
-
-  .archive-icon {
-    filter: brightness(0) invert(1);
-  }
-
-  .duplicate-icon {
-    filter: brightness(0) invert(1);
-  }
-
-  .delete-icon {
-    filter: brightness(0) invert(1);
-  }
+.header {
+  max-width: 25vw;
 }
