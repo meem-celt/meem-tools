@@ -88,11 +88,11 @@
   color: white;
 }
 
-.icon-text {
+.text-icon {
   color: $cove-gray;
 }
 
-.icon-text:hover {
+.text-icon:hover {
   color: #ffffff;
 
   .download-icon {
@@ -110,8 +110,4 @@
   .delete-icon {
     filter: brightness(0) invert(1);
   }
-}
-
-.header {
-  max-width: 20vw;
 }
