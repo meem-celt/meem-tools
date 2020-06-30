@@ -85,12 +85,12 @@ export class ComboDatepickerComponent implements OnInit {
     switch(this.datepickerOption.value) {
       case 'today':
         this.daterange = false;
-        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_value = toDate(this.date_value);
         this.hideDatepicker = true;
         break;
       case 'yesterday':
         this.daterange = false;
-        this.date_range_value[0] = toDate(sub(this.date_range_value[1], { days: 1 }));
+        this.date_value = toDate(sub(this.date_value, { days: 1 }));
         this.hideDatepicker = true;
         break;
       case 'between':
@@ -98,7 +98,6 @@ export class ComboDatepickerComponent implements OnInit {
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(startOfWeek(this.date_range_value[0]));
         this.date_range_value = this.date_range_value.slice();
-        console.log(this.date_range_value, 'AA');
         this.hideDatepicker = false;
         break;
       case 'week':
@@ -116,7 +115,7 @@ export class ComboDatepickerComponent implements OnInit {
         this.hideDatepicker = true;
         break;
       case 'on':
-        this.date_range_value[1] = toDate(this.date_range_value[1]);
+        this.date_value = toDate(this.date_value);
         this.daterange = false;
         this.hideDatepicker = false;
         break;

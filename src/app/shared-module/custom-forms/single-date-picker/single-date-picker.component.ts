@@ -38,8 +38,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngOnChanges(changes) {
+    let value = null;
     if (changes && changes.preselect) {
-      this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
+      value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      this.form.controls[this.fields.key].setValue(value);
     }
   }
 
