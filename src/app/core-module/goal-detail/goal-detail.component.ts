@@ -11,7 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class GoalDetailComponent implements OnInit {
   goalDetails;
-  metaData = {};
+  metaData;
   count;
   expandDeliveryStatus = false;
   goalId;
