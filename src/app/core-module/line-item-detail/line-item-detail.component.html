@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
-  <div class="top-half p-0" *ngIf="!expandTableView">
+  <div class="top-half p-0 w-100" *ngIf="!expandTableView">
     <div class="sbh-24 w-color d-flex justify-content-between w-100" *ngIf="data">
-      <div class="col-6 pl-0 w-100 h-100" >
+      <div class="col-6 pl-0 h-100" >
         <div class="d-flex align-items-center">
           <div class=""><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name.value }}</div>
