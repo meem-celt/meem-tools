@@ -24,7 +24,7 @@
             </div>
             <div class="dropdown"
               *ngIf="lineItemData && lineItemData.leadOptions && lineItemData.leadOptions.value&&leadOptionsCount - end > 0">
-              <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = ''">
+              <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = 'false'">
                 + {{leadOptionsCount - end }} More
               </div>
               <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center"

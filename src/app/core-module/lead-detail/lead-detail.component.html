@@ -18,7 +18,7 @@
               *ngFor="let option of data.leadOptions.value | slice:0:end">{{ option.name }}</div>
           </div>
           <div class="dropdown" *ngIf="data.leadOptions.value&&leadOptionsCount - end > 0">
-            <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)="expand = false">
+            <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = false">
               + {{leadOptionsCount - end }} More
             </div> 
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
