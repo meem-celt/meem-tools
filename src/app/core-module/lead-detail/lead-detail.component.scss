@@ -96,11 +96,14 @@
   width: 0;
 }
 
+<<<<<<< HEAD
 .wider-side-pane-open {
   width: 40%;
 }
   
 .icon-text {
+=======
+>>>>>>> [VE-4380]-changed class name of icons hover
 .text-icon {
   color: $cove-gray;
 }
@@ -123,17 +126,4 @@
   .delete-icon {
     filter: brightness(0) invert(1);
   }
-}
-  
-img {
-  filter: brightness(0) invert(1);
-}
-
-.btn-link {
-  color: $primary-blue !important;
-}
-
-.header {
-  max-width: 25vw;
-}
 }
