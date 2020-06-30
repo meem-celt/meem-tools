@@ -54,3 +54,13 @@
 .btn-link {
   color: $primary-blue !important;
 }
+
+.icon-chevron-right::before {
+  color: $primary-blue !important;
+  vertical-align: middle !important; 
+}
+
+.icon-chevron-left::before {
+  color: $primary-blue !important;
+  vertical-align: middle !important; 
+}
