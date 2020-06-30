@@ -19,6 +19,10 @@ export namespace DatatableConfig {
                 'line items' : { 'type': LEAD_DETAILS, 'url': '' },
                 'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
             },
+        'lineItemDetail': 
+            {
+                'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
+            },
         'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } }
     };
 }
