@@ -62,12 +62,16 @@
   min-height: 60px;
 }
 
-.text {
-  color: $white-color;
-}
 
 .tag {
-  background-color: $logan;
+  background-color: $licorice;
+  padding: 4px 8px;
+  border-radius: 4px;
+  .text { 
+    font-size: 10px;
+    font-family: 'Roboto';
+    color: $logan;
+  }
 }
 
 ::placeholder {
@@ -77,20 +81,6 @@
 label {
   color: $slate-gray-title;
 }
-
-.input-group-btn {
- // background-color: #e9eaef !important; 
-}
-
-// .input-group-prepend {
-//   .input-group-text {
-//       background-color: transparent;
-//       border: solid 1px $slate-gray;
-//       border-right: unset;
-//       border-bottom-left-radius: 6px;
-//       border-top-left-radius: 6px;
-//   }
-// }
 
 .input-group-prepend {
   .input-group-text {

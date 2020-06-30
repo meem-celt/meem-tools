@@ -22,6 +22,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
+  @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
   @ViewChild('dialog', {static: false}) confirmDialog: ConfirmDialogComponent;
