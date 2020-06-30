@@ -53,7 +53,7 @@
           </div>
         </div>
       </div>
-      <div class="row mr-0">
+      <div class="row mr-0 " *ngIf= "metaData.length > 0">
         <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData" [count]="count" [lineItemId]="lineItemId"
           [campainId]="campainId" *ngIf="!expandDeliveryStatus" [ngClass]="expandDeliveryStatus? 'col-0': 'col-6'">
         </app-goal-metadata>
