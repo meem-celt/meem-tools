@@ -1,11 +1,24 @@
-<!-- <div [formGroup]="form" class="form-group">
-    <label class = "text-uppercase sbh-10" [attr.for]="fields.key">{{fields.label}}</label>
-    <timepicker class="form-control" [id]="fields.key"  [formControlName]="fields.key" [(ngModel)]="time"></timepicker>
-</div> -->
-
-<ng-container >
-    <form [formGroup]="form" class="mt-n4">
-      <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
-      <timepicker [formControlName]="fields.key" [mousewheel]="allowMouseWheel"></timepicker>
-    </form>
-  </ng-container>
+  <div [formGroup]="form" class="dropdown form-group has-feedback">
+  <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
+  <div class="d-flex flex-row mt-2">
+      <input type="text" id="hour" name="lname" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+        autocomplete="off" maxlength = "2" style="height: 25px;" (input)="setHours($event.target.value)" [value] = 'hours'>
+      <span>:</span>
+      <input type="text" id="minutes" name="lname" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+        autocomplete="off" maxlength = "2" style="height: 25px;" (input)="setMinutes($event.target.value)" [value] = 'minutes'>
+  <div clickOutside (clickOutside)="show = false">
+      <div class="input-group add-on" (click)="show = !show">
+          <input [type]="fields.type" class="form-control" [value]="period" readonly="readonly">
+          <div class="input-group-btn">
+              <button class="btn btn-default">
+                  <span class="dropdown-icon icon-size-8"></span>
+              </button>
+          </div>
+      </div>
+      <div class="col-6 dropdown-content" *ngIf="show">
+          <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)"
+            [style.color] = "isSelect(opt.name) ? '#228cff' : ''">{{opt.name}}</option>
+      </div>
+  </div>
+</div>
+</div>

@@ -50,7 +50,6 @@ export class DayPartComponent implements OnInit {
         dayPartform[index].value.days = [];
       }
       if (dayPartform[index].value.startTime === '' && dayPartform[index].value.endTime === '') {
-        console.log("emotyyyyyyyyyyyy")
         this.time.setHours(0);
         this.time.setMinutes(0);
         dayPartform[index].value.startTime = this.time;

@@ -9,14 +9,14 @@
 
 <div>
   <form [formGroup]="form">
-    <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
-      <div [formGroupName]="i">
+    <span [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
+      <span [formGroupName]="i">
         <div class="row-main rounded mx-2 mt-4" [ngClass]="{'errorBorder': excludeTimeIdArr[i].errorMessage}"
           *ngIf='!a.value.timeZone'>
-          <div class="px-3 py-2 d-color font-italic"><span class=""></span>{{excludeTimeIdArr[i].errorMessage}}</div>
+          <!-- <div class="px-3 py-2 d-color font-italic"><span class=""></span>{{excludeTimeIdArr[i].errorMessage}}</div> -->
           <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay': excludeTimeIdArr[i].disable}">
             <div *ngFor="let field of formFields" class="px-3 mx-2">
-              <div *ngIf="field.key == 'days'" style="width: 160px;">
+              <div *ngIf="field.key == 'days'" style="width: 160px;" >
                 <app-input-fields [fields]="field" [form]=" a" (dayChanges)="getDateSelected($event)"
                   (dayRemovedInfo)=getDayRemovedInfo($event)>
                 </app-input-fields>
@@ -31,24 +31,20 @@
                   </label>
                 </div>
               </div>
-              <div style="width: 100px; margin-left: -40px;">
-                <app-input-fields class="col-1" *ngIf="field.key === 'startTime'" [fields]="field" [form]=" a"
+                <app-input-fields  *ngIf="field.key === 'startTime'" [fields]="field" [form]=" a"
                   (timeChanges)="getTimeSelected($event)">
                 </app-input-fields>
-              </div>
-              <div style="width: 100px;">
-                <app-input-fields class="col-1" *ngIf="field.key === 'endTime'" [fields]="field" [form]=" a"
+                <app-input-fields  *ngIf="field.key === 'endTime'" [fields]="field" [form]=" a"
                   (timeChanges)="getTimeSelected($event)">
                 </app-input-fields>
-              </div>
             </div>
-            <a href="Javascript:;" class="hover-options-text ml-5 mr-n2" (click)="deleteItem(a)">
+            <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(a)">
               <span class="cross-icon icon-size-12 mr-0 ml-3 mt-5"></span>
             </a>
           </div>
         </div>
-      </div>
-    </div>
+      </span>
+    </span>
     <br>
     <button type="button" (click)="addItem()" class="btn btn-link"> + add more</button>
     <div *ngIf='deadLockError'>{{deadLockErrorMessage}}</div>
