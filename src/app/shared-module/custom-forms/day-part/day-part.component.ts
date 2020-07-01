@@ -45,12 +45,10 @@ export class DayPartComponent implements OnInit {
     Object.keys(this.form.get(this.formArrayName)['controls']).forEach(index => {
       const dayPartform = this.form.get(this.formArrayName)['controls'];
       this.excludeTimeId = uuid.v4();
-      console.log(dayPartform[index].value)
       if (dayPartform[index].value.days === '') {
         dayPartform[index].value.days = [];
       }
       if (dayPartform[index].value.startTime === '' && dayPartform[index].value.endTime === '') {
-        console.log("emotyyyyyyyyyyyy")
         this.time.setHours(0);
         this.time.setMinutes(0);
         dayPartform[index].value.startTime = this.time;
@@ -70,7 +68,6 @@ export class DayPartComponent implements OnInit {
           this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': true });
         } else {
           if (dayPartform[index].value.startTime === dayPartform[index].value.endTime) {
-            console.log("not checked")
             this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': null, 'errorMessage': 'start Time cannot be equal to end Time!' });
           } else {
             this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': null });
@@ -81,7 +78,6 @@ export class DayPartComponent implements OnInit {
         this.timeZoneForm.controls['timeZone'].setValue(dayPartform[index].value.timeZone);
       }
     });
-    console.log(this.excludeTimeIdArr)
     this.dayTimeValues.emit(this.dayPartValues);
   }
 
