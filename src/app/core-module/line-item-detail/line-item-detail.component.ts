@@ -76,11 +76,15 @@ export class LineItemDetailComponent {
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
-      this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
+      if(this.data.lineItemOptions) {
+        this.liOptionsCount = result.lineItemOptions.split(", ").length;
+        this.data.lineItemOptions = result.lineItemOptions.split(", ");
+      }
+      console.log(this.data)
       this.changeDetector.detectChanges();
 
       if(this.data) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name.value});
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name});
       }
     });
   }
@@ -90,26 +94,7 @@ export class LineItemDetailComponent {
       this.count = Object.keys(this.data_dict).length;
     });
   }
-  getValue(dict) {
-    let value = ''
-    switch (dict["pipe"]) {
-      case ('formatDate'):
-        let pipe = new FormatDatePipe();
-        value = this.datePipe.transform(dict["value"]);
-        break;
-      case ('formatNumber'):
-        value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency' });
-        break;
-      case ('truncate'):
-        value = this.truncatePipe.transform(dict["value"], 30, '...');
-        break;
 
-      default:
-        value = dict["value"]
-        break;
-    }
-    return value;
-  }
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
