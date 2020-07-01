@@ -186,7 +186,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-              <div class="t-12 d-color op8">${presetList.join(',')} </div>
+              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -199,7 +199,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-              <div class="t-12 d-color op8">${presetList.join(',')} </div>
+              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -215,7 +215,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-uppercase">${presetDetails.displayName}</div>
-              <div class="t-12 d-color op8">${presetList.join(',')} </div>
+              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
             </div>`;
         }
       }
