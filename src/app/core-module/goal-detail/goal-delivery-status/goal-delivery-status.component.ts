@@ -41,6 +41,8 @@ export class GoalDeliveryStatusComponent implements OnInit {
   getStateBorder() {
     if (Object.keys(this.deliveryData).includes('At Risk')) {
       return '1px solid #ff5252';
+    }  else if (Object.keys(this.deliveryData).includes('On Track')) {
+      return '1px solid #1f2232'
     } else if (Object.keys(this.deliveryData).includes('Over Performing')) {
       return '1px solid #ffd740'
     }
