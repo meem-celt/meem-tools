@@ -62,7 +62,7 @@ export class GoalMetadataComponent implements OnInit {
           let iconComponent = this.renderer.createElement('i');
           this.renderer.addClass(iconComponent, 'icon');
           this.renderer.addClass(iconComponent, 'mr-3');
-          this.renderer.addClass(iconComponent, 'mr-n2');
+          this.renderer.addClass(iconComponent, 'mt-n2');
           this.renderer.appendChild(this.icon.nativeElement, iconComponent);
           this.renderer.addClass(iconComponent, icon);
         });
