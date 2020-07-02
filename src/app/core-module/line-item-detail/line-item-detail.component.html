@@ -6,12 +6,14 @@
           <div class=""><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
-          <!-- <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
-          <div class="px-1 t-12 live font-weight-bold" *ngIf="data.state.value.includes('Live')">LIVE</div> -->
+          <div class="d-flex" *ngFor = "let state of data.object_state">
+          <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
+          <div class="px-1 t-12 live font-weight-bold"  *ngIf="state.name ===  'Live'" >LIVE</div>
+        </div>
         </div>
         <div class="d-flex align-items-center text-nowrap pb-4">
-          <!-- <div class="text-14 ship-clove-color" *ngIf="data.advertiser"> {{ data.advertiser.value }}</div>
-          <div class="text-14 ship-clove-color pl-1" *ngIf="data.brand&&data.brand.value"> - {{ data.brand.value }}</div> -->
+          <div class="text-14 ship-clove-color" *ngIf="data.lead.advertiser"> {{ data.lead.advertiser.name }}</div>
+          <div class="text-14 ship-clove-color pl-1" *ngIf="data.lead.brand"> - {{ data.lead.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.lineItemOptions">
             <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center"
               *ngFor="let option of data.lineItemOptions | slice:0:end">{{ option }}</div>

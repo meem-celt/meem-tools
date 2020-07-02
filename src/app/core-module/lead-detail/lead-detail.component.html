@@ -7,8 +7,10 @@
           <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
           <div class="p-1 ml-3 t-10 delivered-box" *ngIf="data.deliveredRevenue > 0">D</div>
-          <!-- <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
-          <div class="px-1 t-12 live font-weight-bold" *ngIf="data.state.value.includes('Live')">LIVE</div> -->
+          <div class="d-flex" *ngFor = "let state of data.object_state">
+            <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
+            <div class="px-1 t-12 live font-weight-bold"  *ngIf="state.name ===  'Live'" >LIVE</div>
+          </div>
         </div>
         <div class="d-flex align-items-center text-nowrap pb-4">
           <div class="t-14 ship-clove-color *ngIf = 'data.advertiser && data.advertiser.name' "> {{ data.advertiser.name }}</div>

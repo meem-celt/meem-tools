@@ -80,7 +80,6 @@ export class LineItemDetailComponent {
         this.liOptionsCount = result.lineItemOptions.split(", ").length;
         this.data.lineItemOptions = result.lineItemOptions.split(", ");
       }
-      console.log(this.data)
       this.changeDetector.detectChanges();
 
       if(this.data) {
