@@ -1,7 +1,21 @@
+/* Goal Summary CSS */
+@import 'voiro-color';
+
+.goal-summary {
+  .header { 
+    padding: 16px;
+    border-bottom: 1px solid $white-lilac;
+  }
+  .accordion-wrapper {
+    max-height: calc(40vh + 28px);
+    overflow-y: scroll;
+  }
+}
+
 
 ::ng-deep div.card-header{
     background-color: white;
-    padding: .75rem 1.25rem;
+    padding: 16px 16px 8px 16px;
     margin-bottom: 0;
     border-top: 1px solid #e2e4ec;
     border-bottom: none;
@@ -12,14 +26,10 @@
     margin-bottom: 0.35rem;
   }
   
-  ::ng-deep div.panel-heading {
-    padding: 1.75rem 0 0 0;
-  }
-  
   ::ng-deep div.panel-body {
     padding: 0;
     .tr-title {
-      padding-left: .25rem;
+      padding-left: 0;
       color: #838baa;
     }
     td {
@@ -59,6 +69,7 @@
   }
   
   ::ng-deep div.card-body {
+    padding: 8px 16px;
     background-color: white;
   }
   
