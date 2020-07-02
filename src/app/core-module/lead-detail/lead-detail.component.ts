@@ -40,9 +40,6 @@ export class LeadDetailComponent implements OnInit {
         private router: Router,
         private service: ApiService,
         private dataShare: DataShareService,
-        private datePipe: FormatDatePipe,
-        private numberPipe: FormatNumberPipe,
-        private truncatePipe: TruncatePipe,
         private changeDetector : ChangeDetectorRef) {
         this.dataShare.toggleEditPencilTopHeaderState(true);
 
@@ -75,41 +72,15 @@ export class LeadDetailComponent implements OnInit {
     }
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
-            this.data = result;
-            if(!result.leadOptions.value){
-              this.data.leadOptions.value = "";
-            }
-            else{
-              this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
-            }
-            this.leadOptionsCount = result.leadOptions.value.length;
+          this.data = result;
+          this.leadOptionsCount = result.leadOptions.length;
           this.changeDetector.detectChanges();
           if (this.data) {
-            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name.value });
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name });
           }
         });
     }
 
-    getValue(dict) {
-        let value = ''
-        switch (dict["pipe"]) {
-          case('formatDate'):
-            let pipe = new FormatDatePipe();
-            value = this.datePipe.transform(dict["value"]);
-            break;
-          case('formatNumber'):
-            value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency'});
-            break;
-          case('truncate'):
-            value = this.truncatePipe.transform(dict["value"], 30, '...');
-            break;
-
-          default:
-            value = dict["value"]
-            break;
-        }
-        return value;
-    }
     getLeadData(){
       this.getData();
       this.getMetaData();

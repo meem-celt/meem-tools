@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute } from '@angular/router';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
@@ -29,7 +29,8 @@ export class GoalDetailComponent implements OnInit {
   goalTargeingData;
   expandMetaData = false;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService) { }
+  @ViewChild('title', { static: false }) title: ElementRef;
+  constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService,  private changeDetector : ChangeDetectorRef) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -62,14 +63,12 @@ export class GoalDetailComponent implements OnInit {
 
   getData() {
     this.service.getLeadCaptionData(this.campainId).subscribe(result => {
-      this.lineItemData = result;
-      if (!result.leadOptions.value) {
-        this.lineItemData.leadOptions.value = "";
-      }
-      else {
-        this.lineItemData.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
-      }
-      this.leadOptionsCount = result.leadOptions.value.length;
+      this. lineItemData = result;
+      this.leadOptionsCount = result.leadOptions.length;
+      this.changeDetector.detectChanges();
+          if (this.lineItemData) {
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this. lineItemData.name });
+          }
     });
   }
 
