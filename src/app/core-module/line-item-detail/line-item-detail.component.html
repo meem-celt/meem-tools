@@ -53,11 +53,8 @@
   </div>
 
   <div class="bottom-half col row p-0 pb-5">
-    <div class="col-9 mx-0 mt-3">
-    <app-tabs class="" [pageName]="page" [displayData]="lineItemDetails" (displayDataChange)="valueChangeDetect($event)"></app-tabs>
-    </div>
-    <div class="col-3 mx-0 mt-5 px-0 scrollClass rounded">
-      <app-line-item-targeting-summary [id]="id" [change]="counter" [header]="header" class="d-flex" style="height: calc(40vh + 50px);"></app-line-item-targeting-summary>
-    </div>
+    <app-tabs class="col-9 mx-0" [pageName]="page" [displayData]="lineItemDetails" (displayDataChange)="valueChangeDetect($event)"></app-tabs>
+    <app-line-item-targeting-summary [id]="id" [change]="counter" [header]="header" class="col-3 mx-0 px-0 rounded overflow-hidden d-flex" 
+          style="height: calc(40vh + 50px); margin-top: 50px;"></app-line-item-targeting-summary>
   </div>
 </div>
