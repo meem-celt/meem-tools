@@ -20,7 +20,7 @@
     <div class="d-flex justify-content-start pb-2 m-4"></div>
   </span>
   <span class="rectangle test-box d-flex justify-content-around"
-    *ngFor="let item of [].constructor(count < 11? end-count + 1:0); let i = index">
+    *ngFor="let item of [].constructor(count <= 11? end-count + 1:0); let i = index">
     <div class="d-flex justify-content-start pb-2 m-4"></div>
   </span>
   <span class="rectangle pt-2 pl-1" *ngIf="expandMetaData">
