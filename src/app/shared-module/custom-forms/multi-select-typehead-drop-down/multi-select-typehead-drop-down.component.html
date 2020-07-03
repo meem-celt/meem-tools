@@ -2,10 +2,10 @@
     <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
     <div clickOutside (clickOutside)= "refreshDropdownData()">
         <div id="textarea" (click)="show = !show"  class="rounded add-on " *ngIf="fields.key != 'values'"  >
-            <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1" *ngFor="let val of valueDropDown">
+            <span class="tag badge badge-pill badge-primary m-1" *ngFor="let val of valueDropDown">
                 <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
                 <span class="text" *ngIf="fields.key == 'days'">{{ val.name | slice: 0:3}}</span>
-                <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
+                <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-cross text"></span></a>
             </span>
         </div>
         <div class="add-on border rounded" (click)="show = !show"  *ngIf="fields.key == 'values'">
@@ -13,7 +13,7 @@
             <div class="input-group-btn d-flex flex-wrap" *ngIf="valueDropDown.length > 0">
                 <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1 " *ngFor="let val of valueDropDown">
                     <span class="text">{{ val.name}}</span>
-                    <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-table-delete-white text"></span></a>
+                    <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-cross text"></span></a>
                 </span>
             </div>
         </div>

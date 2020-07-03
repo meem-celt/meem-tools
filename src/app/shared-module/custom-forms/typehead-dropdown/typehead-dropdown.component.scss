@@ -26,6 +26,9 @@
     border: solid 1px $light-gray;
     border-left: none;
     background-color: $patten-blue;
+    .btn {
+      padding: 0.3rem 0.75rem;
+    }
 }
 
 // /* remove border between controls */
