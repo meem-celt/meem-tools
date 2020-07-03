@@ -1,17 +1,19 @@
-  <div [formGroup]="form" class="dropdown form-group has-feedback">
+<div [formGroup]="form" class="dropdown form-group has-feedback">
   <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
-  <div class="d-flex flex-row mt-2">
-      <input type="text" id="hour" name="lname" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
-        autocomplete="off" maxlength = "2" style="height: 25px;" (input)="setHours($event.target.value)" [value] = 'hours'>
+  <div class="d-flex flex-row mt-2 rounded time-picker px-2" [ngClass]="{'disable': form.status === 'DISABLED' }">
+      <input type="text" id="hour" name="lname" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" 
+        autocomplete="off" maxlength = "2" style="height: 25px;" (input)="setHours($event.target.value)" [value] = 'hours' [disabled] = "disable"
+        class="pl-1 t-14">
       <span>:</span>
-      <input type="text" id="minutes" name="lname" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
-        autocomplete="off" maxlength = "2" style="height: 25px;" (input)="setMinutes($event.target.value)" [value] = 'minutes'>
-  <div clickOutside (clickOutside)="show = false">
-      <div class="input-group add-on" (click)="show = !show">
-          <input [type]="fields.type" class="form-control" [value]="period" readonly="readonly">
-          <div class="input-group-btn">
-              <button class="btn btn-default">
-                  <span class="dropdown-icon icon-size-8"></span>
+      <input type="text" id="minutes" name="lname" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" 
+        autocomplete="off" maxlength = "2" style="height: 25px;" (input)="setMinutes($event.target.value)" [value] = 'minutes' [disabled] = "disable"
+        class="pl-1 t-14">
+  <div clickOutside (clickOutside)="show = false"  >
+      <div class="input-group add-on">
+          <input [type]="fields.type" class="form-control pr-0" [value]="period" readonly="readonly"  [disabled] = "disable">
+          <div class="input-group-btn"  (click)="show = !show" >
+              <button class="btn btn-default px-0"  [disabled] = "disable">
+                  <span class="dropdown-icon icon-size-8" [ngClass]="{'up-icon': show === true}"></span>
               </button>
           </div>
       </div>

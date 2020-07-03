@@ -45,7 +45,6 @@ export class DayPartComponent implements OnInit {
     Object.keys(this.form.get(this.formArrayName)['controls']).forEach(index => {
       const dayPartform = this.form.get(this.formArrayName)['controls'];
       this.excludeTimeId = uuid.v4();
-      console.log(dayPartform[index].value)
       if (dayPartform[index].value.days === '') {
         dayPartform[index].value.days = [];
       }
@@ -65,11 +64,10 @@ export class DayPartComponent implements OnInit {
         dayPartform[index]['id'] = this.excludeTimeId;
         const timeValue = dayPartform[index].value.startTime;
 
-        if (dayPartform[index].value.startTime === dayPartform[index].value.endTime && dayPartform[index].status === "DISABLED") {
+        if (dayPartform[index].value.startTime === dayPartform[index].value.endTime) {
           this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': true });
-        } else {
+       } else {
           if (dayPartform[index].value.startTime === dayPartform[index].value.endTime) {
-            console.log("not checked")
             this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': null, 'errorMessage': 'start Time cannot be equal to end Time!' });
           } else {
             this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': null });
@@ -80,7 +78,6 @@ export class DayPartComponent implements OnInit {
         this.timeZoneForm.controls['timeZone'].setValue(dayPartform[index].value.timeZone);
       }
     });
-    console.log(this.excludeTimeIdArr)
     this.dayTimeValues.emit(this.dayPartValues);
   }
 
@@ -95,17 +92,18 @@ export class DayPartComponent implements OnInit {
     if (!this.deadLockError) {
       this.excludeTimeId = uuid.v4();
       let length = this.excludeTimeIdArr.length;
-      this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': false });
-      let value = { 'days': [], 'startTime': this.time, 'endTime': this.time, 'timeZone': '' };
+      this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': true });
+      let value = { 'days': [], 'startTime': 'EXCLUDE', 'endTime': 'EXCLUDE', 'timeZone': '' };
       this.array = this.form.get(this.formArrayName) as FormArray;
       if (this.formFields) {
         this.array.push(this.fieldCS.toFormGroup(this.formFields));
       }
       this.form.controls[this.formArrayName]['controls'][length].setValue(value);
+      this.form.controls[this.formArrayName]['controls'][length].disable();
       this.form.controls[this.formArrayName]['controls'][length]['id'] = this.excludeTimeId;
-      this.time.setHours(0);
-      this.time.setMinutes(0);
-      let obj = { 'id': this.excludeTimeId, 'days': [], 'startTime': this.time, 'endTime': this.time };
+      // this.time.setHours(0);
+      // this.time.setMinutes(0);
+      let obj = { 'id': this.excludeTimeId, 'days': [], 'startTime': 'EXCLUDE', 'endTime': 'EXCLUDE' };
       this.dayPartValues.push(obj);
       this.dayTimeValues.emit(this.dayPartValues);
     } else {

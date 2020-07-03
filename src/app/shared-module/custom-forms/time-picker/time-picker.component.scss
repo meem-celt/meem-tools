@@ -63,7 +63,7 @@ border-left: none;
 
 .add-on {
 .form-control {
- width: 50px;
+ width: 40px;
  border: none;
 }
 
@@ -85,3 +85,17 @@ button:focus {
     outline:none;
     box-shadow: none;
 } 
+
+.disable {
+  background-color: #e9ecef;
+}
+
+.up-icon {
+  color: $primary-blue !important;
+  -ms-transform: rotate(180deg); /* IE 9 */
+  transform: rotate(180deg);
+}
+
+.time-picker {
+  border:solid 1px #A2A7BE;
+}
