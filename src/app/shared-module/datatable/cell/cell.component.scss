@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 .end-action-buttons {
     display: none;
 }
@@ -14,6 +16,9 @@
     margin: 5px;
     text-decoration: none;
     cursor: pointer;
+    &:hover {
+        color: $primary-blue;
+    }
 }
 
 .type-icon, .icon, .end-action-buttons  {
