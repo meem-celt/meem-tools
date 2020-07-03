@@ -1,10 +1,9 @@
-import { Component, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
+import { Component, SimpleChanges, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import * as uuid from 'uuid';
-import { TimepickerModule } from 'ngx-bootstrap/timepicker/public_api';
 
 @Component({
   selector: 'app-goal-targeting',
@@ -39,7 +38,8 @@ export class GoalTargetingComponent {
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: FormBuilder,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private cdr : ChangeDetectorRef) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
   }
@@ -54,12 +54,16 @@ export class GoalTargetingComponent {
   ngOnChanges(changes: SimpleChanges) {
     if (this.goalDetails && !this.formLoaded) {
       this.getActivePreset();
-      this.formLoaded = true;
+      this.setActiveTabOnload();
     }
   }
 
-  ngAfterViewInit() {
-    this.onTabSelect('inventoryTargeting', 'Inventory Targeting');
+
+  setActiveTabOnload() {
+    setTimeout(() => {
+      this.onTabSelect('inventoryTargeting', 'Inventory Targeting');
+      this.formLoaded = true;
+    }, 500);
   }
 
 
@@ -84,9 +88,7 @@ export class GoalTargetingComponent {
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
           this.loadForm(form_name);
-        }
-        if (isLastForm) {
-          this.onTabSelect('inventoryTargeting', 'Inventory Targeting');
+          this.cdr.detectChanges();
         }
       });
     }
