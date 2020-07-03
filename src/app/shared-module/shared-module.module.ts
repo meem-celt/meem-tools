@@ -117,6 +117,7 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
     TabsComponent,
     InputFieldsComponent,
     FormatNumberPipe,
+    FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
     D3RevenueGraphComponent,
