@@ -13,7 +13,7 @@
     <span *ngIf="cellColumn.columnType==='length'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ cellValue.length }}</span>
     <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
-            <span [ngClass]="!icon.active ? 'inactive-icon' : ''" class="meta-column-icon {{icon.icon}}"></span>
+            <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
             <span class="meta-column-text" *ngIf="icon.text">{{ icon.text }}</span>   
         </div>     
     </span>
