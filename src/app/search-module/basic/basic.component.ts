@@ -132,7 +132,7 @@ export class BasicComponent implements AfterViewInit {
         });
       }
     }
-    this.api.getBaseURL(this.searchUrl + '?' + this.api.toQueryParams(params)).subscribe(result => {
+    this.api.getBaseURL(this.searchUrl + this.api.toQueryParams(params)).subscribe(result => {
       if (result['previous'] == null) {
         this.advancedSearchResult = result['results'];
       } else {
