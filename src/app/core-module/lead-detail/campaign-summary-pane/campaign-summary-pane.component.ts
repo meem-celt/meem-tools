@@ -15,6 +15,8 @@ export class CampaignSummaryPaneComponent implements OnChanges {
 
   data: any;
   count=0;
+  filters: {} = {};
+  uiElement = 'campaignSummary';
   searchText: string="";
   searchInput = false;
   searchShowable: boolean =  true;
@@ -37,8 +39,17 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   }
 
   getData(id) {
+    // Reset all data
+    this.data = [];
+    this.count = 0;
+
+    let filters = '';
+    for (let key in this.filters) {
+      filters = filters + key + '=' + this.filters[key] + ','; 
+    }
+    filters = filters.slice(0, -1);
     const queryString = '&'.concat(this.param, '=', id.toString());
-    this.service.getGoalSummaryPane(queryString)
+    this.service.getGoalSummaryPane(queryString + '&' + filters)
       .subscribe((result: any) => {
         for (let i = 0; i < result.length; i++) {
           if (result[i].state) {

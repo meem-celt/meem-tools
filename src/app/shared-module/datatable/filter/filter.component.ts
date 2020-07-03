@@ -13,6 +13,7 @@ export class FilterComponent implements OnChanges {
   @Output() public reloadDatatable = new EventEmitter<number>();
   @Input() filters;
   @Input() tableId;
+  @Input() uiElement;
   @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
   @ViewChild('subMenuFilter', {static: false}) subMenuFilter: ElementRef;
   @ViewChild('iconTarget', {static: false}) iconTarget;
@@ -38,9 +39,15 @@ export class FilterComponent implements OnChanges {
   }
   
   ngOnChanges(changes: SimpleChanges) {
+    this.form = this.fieldCS.toFormGroup([]);
     if (changes.tableId && changes.tableId.currentValue !== undefined) {
+      this.uiElement = '';
       this.tableId = changes.tableId.currentValue;
-      this.form = this.fieldCS.toFormGroup([]);
+      this.populate_datatable_filters();
+    }
+    if (changes.uiElement && changes.uiElement.currentValue !== undefined) {
+      this.tableId = '';
+      this.uiElement = changes.uiElement.currentValue;
       this.populate_datatable_filters();
     }
   }
@@ -60,10 +67,17 @@ export class FilterComponent implements OnChanges {
   }
 
   populate_datatable_filters(){
-    this.service.getDatatableFilters(this.tableId).subscribe((result) => {
-      this.datatable_filters = result['results'];
-      this.initialize_field();
-    });
+    if (this.uiElement) {
+      this.service.getDatatableFilters({'uiElement__name': this.uiElement}).subscribe((result) => {
+        this.datatable_filters = result['results'];
+        this.initialize_field();
+      });      
+    } else {
+      this.service.getDatatableFilters({'dataTables' : this.tableId}).subscribe((result) => {
+        this.datatable_filters = result['results'];
+        this.initialize_field();
+      });
+    }
   }
 
   filterShowHide(event) {

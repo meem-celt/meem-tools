@@ -120,6 +120,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     TabsComponent,
     InputFieldsComponent,
     FormatNumberPipe,
+    FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
     D3RevenueGraphComponent,
