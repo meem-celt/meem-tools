@@ -132,6 +132,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.selectAllOnPage = {};
       this.selected.splice(0, this.selected.length);
     }
+    this.offset = 0;
   }
 
   getIds(array) {
