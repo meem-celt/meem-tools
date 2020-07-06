@@ -26,9 +26,9 @@ export class StatusHTMLPipe implements PipeTransform {
                 <div class="progress-bar" style="width:` + value['barPercentage'] + `%;height:4px;border-radius: 50px;"></div>
             </div>
             <div class="progress-labels">
-                <div class="t-10 d-color">` + leftValue['value'] + ' ' + leftValue['si'].symbol + `</div>
-                <span class="t-10 l-color">` + value['mid'] + `</span>
-                <div class="t-10 d-color">` + rightValue['value'] + ' ' + rightValue['si'].symbol +`</div>
+                <div class="t-10 d-color">` + leftValue['value'] ? leftValue['value'] : 0 + ' ' + leftValue['si'].symbol + `</div>
+                <span class="t-10 l-color">` + value['mid'] ? value['mid'] : '' + `</span>
+                <div class="t-10 d-color">` + rightValue['value'] ? rightValue['value'] : 0 + ' ' + rightValue['si'].symbol +`</div>
             </div>
           </div>
           `;
