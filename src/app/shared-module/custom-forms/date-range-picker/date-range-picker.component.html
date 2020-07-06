@@ -13,7 +13,7 @@
           [id]="fields.key"
           bsDaterangepicker
           [(bsValue)]="preselect"
-          value="{{ form.controls[fields.key].value | dateRangeFormat }}"
+          value="{{ form.controls[fields.key] ? form.controls[fields.key].value : today | dateRangeFormat }}"
           [bsConfig]="bsConfig"
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"
