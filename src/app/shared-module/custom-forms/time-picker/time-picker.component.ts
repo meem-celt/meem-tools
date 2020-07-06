@@ -29,38 +29,51 @@ export class TimePickerComponent implements OnInit {
       } else {
         if(this.fields.key === 'startTime') {
           this.setHours(0);
-          this.setMinutes('0');
+          this.setMinutes(0);
         } else {
           this.setHours(0);
-          this.setMinutes('0');
+          this.setMinutes(15);
         }
         this.disable = true;
         this.form.disable();
       }
     } else {
-     // this.setDefaultTime();
+      if(this.fields.key === 'startTime') {
+        this.setHours(0);
+        this.setMinutes('0');
+      } else {
+        this.setHours(0);
+        this.setMinutes('15');
+      }
+     this.disable = true;
+     this.form.controls[this.fields.key].setValue('EXCLUDE');
+     this.form.controls['days'].setValue([]);
+     this.form.disable();
      
-    }
+     }
     
 }
 
   ngAfterViewInit() {
     this.form.controls[this.fields.key].valueChanges.subscribe(result => {
-      if(result === 'EXCLUDE') {
-        this.disable = true;
-        if(this.fields.key === 'startTime') {
-          this.setHours(0);
-          this.setMinutes('0');
+      if(result !== 'Invalid Date') {
+        if(result === 'EXCLUDE') {
+          this.disable = true;
+          if(this.fields.key === 'startTime') {
+            this.setHours(0);
+            this.setMinutes(0);
+          } else {
+            this.setHours(0);
+            this.setMinutes(15);
+          }
         } else {
-          this.setHours(0);
-          this.setMinutes('0');
+          this.disable = false;
         }
-      } else {
-        this.disable = false;
-      }
-       let timeArr = [result,this.fields.key];
-       this.timeChange.emit(timeArr);
-     });
+         let timeArr = [result,this.fields.key];
+         this.timeChange.emit(timeArr);
+      }      
+    });
+   
   }
 
 
@@ -87,9 +100,9 @@ export class TimePickerComponent implements OnInit {
   setHours(value) {
     let hours = parseInt(value);
     if(hours >= 0 && hours<= 12) {
-      if(hours < 10 && hours > 0 ){
+      if(hours < 10 && hours > 2 ){
         this.hours = value.includes('0') ? value :'0'.concat(value);
-      } else if(hours === 0) {
+      } else if(hours === 0 ) {
         this.hours = '0'.concat(value);
       }
        else {
@@ -106,14 +119,25 @@ export class TimePickerComponent implements OnInit {
     }
     else if( hours > 24 ) {
       this.hours = '12';
+      this.period = 'AM';
     } else if(value  == '00') {
       this.hours = '00';
       this.period = 'AM';
     }
+    if(this.form.controls[this.fields.key].value !== 'EXCLUDE') {
+      let time: Date = new Date();
+      if(value > 12 && value <= 24) {
+        time.setHours(parseInt(value));
+      } else {
+        time.setHours(parseInt(this.hours));
+      }
+      time.setMinutes(parseInt(this.minutes));
+      this.form.controls[this.fields.key].setValue(time);
+    }
   }
 
   setMinutes(value) {
-    if(value) {
+    if(value || value === 0) {
       let minutes = parseInt(value);
       const quotient = Math.floor(minutes / 15);
       const remainder = minutes % 15;
@@ -131,7 +155,12 @@ export class TimePickerComponent implements OnInit {
         }
       }
     }
-
+    if(this.form.controls[this.fields.key].value !== 'EXCLUDE') {
+      let time: Date = new Date();
+      time.setHours(parseInt(this.hours));
+      time.setMinutes(parseInt(this.minutes));
+      this.form.controls[this.fields.key].setValue(time);
+    }
   }
 
   isSelect(name) {
