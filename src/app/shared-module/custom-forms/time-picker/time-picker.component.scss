@@ -87,7 +87,8 @@ button:focus {
 } 
 
 .disable {
-  background-color: #e9ecef;
+  cursor: not-allowed;
+ // background-color: #e9ecef;
 }
 
 .up-icon {
@@ -97,5 +98,9 @@ button:focus {
 }
 
 .time-picker {
-  border:solid 1px #A2A7BE;
+ // border:solid 1px #A2A7BE;
+}
+
+input:disabled { 
+  background-color: #ffffff;
 }
