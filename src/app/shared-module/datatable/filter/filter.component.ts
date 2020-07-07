@@ -48,6 +48,7 @@ export class FilterComponent implements OnChanges {
     if (changes.uiElement && changes.uiElement.currentValue !== undefined) {
       this.tableId = '';
       this.uiElement = changes.uiElement.currentValue;
+      this.filterInput = false;
       this.populate_datatable_filters();
     }
   }

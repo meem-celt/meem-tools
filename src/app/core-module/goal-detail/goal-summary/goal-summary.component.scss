@@ -2,6 +2,10 @@
 @import 'voiro-color';
 
 // Please dont change CSS here it will affect line item targeting summary component
+.accordion-wrapper {
+  overflow-y: scroll;
+  height: inherit;
+}
 
 ::ng-deep div.panel-body {
   .targeting-sub-title {
