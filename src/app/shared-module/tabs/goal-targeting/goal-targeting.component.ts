@@ -63,7 +63,7 @@ export class GoalTargetingComponent {
     setTimeout(() => {
       this.onTabSelect('inventoryTargeting', 'Inventory Targeting');
       this.formLoaded = true;
-    }, 500);
+    }, 1000);
   }
 
 
