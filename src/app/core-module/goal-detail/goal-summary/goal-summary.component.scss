@@ -1,80 +1,37 @@
 /* Goal Summary CSS */
 @import 'voiro-color';
 
-.goal-summary {
-  .header { 
-    padding: 16px;
-    border-bottom: 1px solid $white-lilac;
-  }
-  .accordion-wrapper {
-    max-height: calc(40vh + 28px);
-    overflow-y: scroll;
+// Please dont change CSS here it will affect line item targeting summary component
+
+::ng-deep div.panel-body {
+  .targeting-sub-title {
+    min-width: 160px;
   }
 }
 
-
-::ng-deep div.card-header{
-    background-color: white;
-    padding: 16px 16px 8px 16px;
-    margin-bottom: 0;
-    border-top: 1px solid #e2e4ec;
-    border-bottom: none;
-    color: black;
-  }
-  
-  ::ng-deep div.panel {
-    margin-bottom: 0.35rem;
-  }
-  
-  ::ng-deep div.panel-body {
-    padding: 0;
-    .tr-title {
-      padding-left: 0;
-      color: #838baa;
+::ng-deep accordion-group {
+  .card {
+    width: 100%;
+    background-clip: unset; 
+    border: unset;
+    border-radius: 0;
+    border-bottom: 1px solid #e2e4ec;
+    margin-top: 0.7rem;
+    margin-bottom: 0.7rem;
+    .card-header {
+      margin-left: 0.7rem;
+      margin-right: 0.7rem;
+      padding: 0; 
+      background-color: unset;
+      border-bottom: unset;
     }
-    td {
-      padding-top: 0;
-      padding-bottom: 1.35rem;
-    }
-    table {
-      margin-bottom: 0;
+    .card-body {
+      padding: 0;
+      margin-left: 0.7rem;
+      margin-right: 0.7rem;
+      div {
+        margin-bottom: 0.7rem;
+      }
     }
   }
-  
-  :host ::ng-deep button.btn{
-    color: black;
-  }
-  :host ::ng-deep button.btn:hover{
-    color: #000000 !important;
-    text-decoration: none;
-  }
-  
-  ::ng-deep div.card{
-    background-color: white;
-    border: none;
-  }
-  
-  
-  ::ng-deep accordion.panel-group{
-    border: white;
-  }
-  ::ng-deep div.card-header:hover {
-    background-color: white;
-  
-  }
-  
-  ::ng-deep div.card-header a {
-    background-color: white;
-    text-decoration: none !important;
-  }
-  
-  ::ng-deep div.card-body {
-    padding: 8px 16px;
-    background-color: white;
-  }
-  
-  .white-container {
-    background-color: white;
-    border-radius: 4px;
-  }
-  
+}
