@@ -86,11 +86,21 @@ export class GoalSummaryComponent {
       var excludedPreset;
       var allowedPreset;
       var deniedPreset;
+      var allowedAdUnits;
+      var deniedAdUnits;
+      var allowedPlacements;
+      console.log(presetDetails, 'aaa');
       for (let key in presetDetails) {
         if (key.includes('included')) {
           includedPreset = presetDetails[key];
         } else if (key.includes('excluded')) {
           excludedPreset = presetDetails[key];
+        } else if (key === 'allowedAdUnits') {
+          allowedAdUnits = presetDetails[key];
+        } else if (key === 'allowedPlacements') {
+          allowedPlacements = presetDetails[key];
+        } else if (key === 'deniedAdUnits') {
+          deniedAdUnits = presetDetails[key];
         } else if (key.includes('allowed')) {
           allowedPreset = presetDetails[key];
         } else if (key.includes('denied')) {
@@ -117,6 +127,42 @@ export class GoalSummaryComponent {
         if (presetList && presetList.length > 0) {
           tableContructBody += `<tr>`;
           tableContructBody += `<td class="sbh-12 tr-title">EXCLUDED</td>`;
+          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
+          tableContructBody += `</tr>`;
+        }
+      }
+      if (allowedAdUnits) {
+        var presetList = []
+        allowedAdUnits.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `<tr>`;
+          tableContructBody += `<td class="sbh-12 tr-title">ALLOWED AD UNITS</td>`;
+          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
+          tableContructBody += `</tr>`;
+        }
+      }
+      if (deniedAdUnits) {
+        var presetList = []
+        deniedAdUnits.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `<tr>`;
+          tableContructBody += `<td class="sbh-12 tr-title">DENIED AD UNITS</td>`;
+          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
+          tableContructBody += `</tr>`;
+        }
+      }
+      if (allowedPlacements) {
+        var presetList = []
+        excludedPreset.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `<tr>`;
+          tableContructBody += `<td class="sbh-12 tr-title">ALLOWED PLACEMENTS</td>`;
           tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
           tableContructBody += `</tr>`;
         }
