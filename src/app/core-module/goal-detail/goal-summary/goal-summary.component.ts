@@ -169,40 +169,17 @@ export class GoalSummaryComponent {
             </div>`;
         }
       }
-      if (allowedAdUnits) {
-        var presetList = []
-        allowedAdUnits.forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">ALLOWED AD UNITS</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
-        }
-      }
-      if (deniedAdUnits) {
-        var presetList = []
-        deniedAdUnits.forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">DENIED AD UNITS</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
-        }
-      }
       if (allowedPlacements) {
         var presetList = []
         allowedPlacements.forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">ALLOWED PLACEMENTS</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
       if (allowedPreset) {
