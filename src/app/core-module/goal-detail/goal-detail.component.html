@@ -63,14 +63,10 @@
         </app-goal-delivery-status>
       </div>
     </div>
-    <div class="bottom-half row mr-0 " *ngIf = "goalTargeingData">
-      <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
-        <app-tabs [pageName]="page" [displayData]="goalTargeingData" (expandTable)="toggleView($event)"></app-tabs>
-      </div>
-      <div class="col-3 mt-5 p-0 scrollClass rounded">
-        <app-goal-summary [id]="goalId" [change]="counter" [header]="header" class="d-flex"
-          style="height: calc(40vh + 82px);"></app-goal-summary>
-      </div>
+    <div class="bottom-half row mr-0 mt-3" *ngIf = "goalTargeingData">
+      <app-tabs [pageName]="page" [ngClass]="expandTableView? 'col-12': 'col-9'" [displayData]="goalTargeingData" (expandTable)="toggleView($event)"></app-tabs>
+      <app-goal-summary [id]="goalId" [change]="counter" [header]="header" class="col-3 p-0 scrollClass rounded overflow-hidden" 
+            style="height: calc(40vh + 65px); margin-top: 50px;"></app-goal-summary>
     </div>
   </div>
 </div>

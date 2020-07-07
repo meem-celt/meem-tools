@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, HostListener, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -17,7 +17,8 @@ export class GoalSummaryComponent {
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
   constructor(private service: ApiService,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
 
 
   ngOnChanges(changes: SimpleChanges) {
@@ -36,9 +37,6 @@ export class GoalSummaryComponent {
         if (result) {
           this.goalDetails = result;
           this.getSummaryPaneData(this.goalDetails);
-          for (let i = 0; i < this.table.length; i++) {
-            this.isOpenStates[i] = true;
-          }
         }
       })
   }
@@ -68,10 +66,10 @@ export class GoalSummaryComponent {
     });
     if (frequencySelected.length > 0) {
       frequencyTableHTML += `
-        <div class="d-flex">
-          <div class="sbh-12 tr-title">CAP</div>
-          <div class="t-12 d-color op8">${frequencySelected.join(", ")} </div>
-        <div>
+      <div class="d-flex">
+        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
+        <div class="t-12 d-color op8 overflow-auto">${frequencySelected.join(", ")} </div>
+      <div>
       `;
     }
     return frequencyTableHTML;
@@ -89,7 +87,6 @@ export class GoalSummaryComponent {
       var allowedAdUnits;
       var deniedAdUnits;
       var allowedPlacements;
-      console.log(presetDetails, 'aaa');
       for (let key in presetDetails) {
         if (key.includes('included')) {
           includedPreset = presetDetails[key];
@@ -113,10 +110,11 @@ export class GoalSummaryComponent {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">INCLUDED</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
       if (excludedPreset) {
@@ -125,10 +123,11 @@ export class GoalSummaryComponent {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">EXCLUDED</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
       if (allowedAdUnits) {
@@ -137,10 +136,11 @@ export class GoalSummaryComponent {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">ALLOWED AD UNITS</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
       if (deniedAdUnits) {
@@ -149,22 +149,24 @@ export class GoalSummaryComponent {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">DENIED AD UNITS</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
-      if (allowedPlacements) {
+      if (excludedPreset) {
         var presetList = []
         excludedPreset.forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">ALLOWED PLACEMENTS</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
       if (allowedPreset) {
@@ -173,10 +175,11 @@ export class GoalSummaryComponent {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">ALLOWED</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
       if (deniedPreset) {
@@ -185,10 +188,11 @@ export class GoalSummaryComponent {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">DENIED</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
     }
@@ -200,10 +204,11 @@ export class GoalSummaryComponent {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">${presetDetails.displayName}</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
     }
@@ -232,6 +237,7 @@ export class GoalSummaryComponent {
             "displayName": 'Frequency'
           });
         }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
       }
       else if (Array.isArray(goalDetails[key])) {
         // for form array elements
@@ -245,7 +251,9 @@ export class GoalSummaryComponent {
             "displayName": key.replace(/([a-z])([A-Z])/g, '$1 $2').charAt(0).toUpperCase() + key.replace(/([a-z])([A-Z])/g, '$1 $2').slice(1)
           });
         }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
       }
+      this.cdr.detectChanges();
     }
   }
 }
