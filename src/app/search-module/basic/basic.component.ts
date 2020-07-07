@@ -184,7 +184,7 @@ export class BasicComponent implements AfterViewInit {
       data.content_type = searchTerm['content_type'];
       value.id = searchTerm['value']['id'];
       value.name = searchTerm['value']['name'];
-      if(searchTerm['value']['logoImage'].startsWith('#')) {
+      if(searchTerm['value'].hasOwnProperty('logoImage') && searchTerm['value']['logoImage'].startsWith('#')) {
         value.logoImage = null;
       } else {
         value.logoImage = searchTerm['value']['logoImage'];
