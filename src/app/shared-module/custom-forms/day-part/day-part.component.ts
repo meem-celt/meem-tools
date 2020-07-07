@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormArray, FormBuilder, FormControl } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
@@ -35,7 +35,7 @@ export class DayPartComponent implements OnInit {
   deadLockError = false;
   deadLockErrorMessage;
 
-  constructor(private fb: FormBuilder, private fieldCS: FieldControlService) { }
+  constructor(private fb: FormBuilder, private fieldCS: FieldControlService, private cdr : ChangeDetectorRef) { }
 
   ngOnInit() {
     this.array = this.form.get(this.formArrayName) as FormArray;
@@ -82,6 +82,7 @@ export class DayPartComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    this.cdr.detectChanges();
     this.timeZoneForm.controls['timeZone'].valueChanges.subscribe((result) => {
       this.timeZoneValues.emit(result);
     });

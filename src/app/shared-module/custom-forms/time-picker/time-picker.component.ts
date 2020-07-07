@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormControl, FormArray } from '@angular/forms';
 
 @Component({
@@ -19,7 +19,7 @@ export class TimePickerComponent implements OnInit {
   hours = '';
   minutes = '';
   disable = false;
-  constructor() { }
+  constructor(private cdr : ChangeDetectorRef) { }
 
   ngOnInit() {
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value !== '' ) {
@@ -40,14 +40,16 @@ export class TimePickerComponent implements OnInit {
     } else {
       if(this.fields.key === 'startTime') {
         this.setHours(0);
-        this.setMinutes('0');
+        this.setMinutes(0);
       } else {
         this.setHours(0);
-        this.setMinutes('15');
+        this.setMinutes(15);
       }
      this.disable = true;
      this.form.controls[this.fields.key].setValue('EXCLUDE');
      this.form.controls['days'].setValue([]);
+     this.cdr.detectChanges();
+     
      this.form.disable();
      
      }
