@@ -4,8 +4,8 @@
   </div>
   <accordion *ngFor="let element of table; let i = index;">
     <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
-      <button class="btn btn-link btn-block clearfix px-0 mx-0 mb-1" accordion-heading type="button">
-        <div class="float-left t-12  d-color">{{element.displayName}}</div>
+      <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">
+        <div class="float-left d-color" [ngClass]="header ? 'sbh-12' : 't-12'">{{element.displayName}}</div>
         <span class="float-right pull-right">
           <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
         </span>
