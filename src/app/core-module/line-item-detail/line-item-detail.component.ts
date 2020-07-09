@@ -82,6 +82,8 @@ export class LineItemDetailComponent {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
       this.count = Object.keys(this.data_dict).length;
+    },
+    error => {this.data_dict= [];
     });
   }
   getValue(dict) {

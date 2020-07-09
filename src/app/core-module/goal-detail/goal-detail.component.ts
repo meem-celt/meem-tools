@@ -73,8 +73,10 @@ export class GoalDetailComponent implements OnInit {
     this.service.getgoalMetadata(id).subscribe(result => {
       this.metaData = result;
       this.count = Object.keys(this.metaData).length;
+    },
+    error => {this.metaData= [];
+      this.count = 0;
     });
-
   }
 
   setElementCount(count) {
