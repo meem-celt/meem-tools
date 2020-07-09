@@ -156,9 +156,9 @@ export class GoalSummaryComponent {
             </div>`;
         }
       }
-      if (excludedPreset) {
+      if (allowedPlacements) {
         var presetList = []
-        excludedPreset.forEach(element => {
+        allowedPlacements.forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
