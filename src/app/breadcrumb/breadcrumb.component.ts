@@ -7,7 +7,6 @@ import { BreadcrumbService } from '../_services/breadcrumb.service';
   styleUrls: ['./breadcrumb.component.scss']
 })
 export class BreadcrumbComponent {
-  headerTitle: any;
   breadcrumbs = [];
 
   constructor(
