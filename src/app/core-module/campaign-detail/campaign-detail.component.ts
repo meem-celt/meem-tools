@@ -16,6 +16,8 @@ export class CampaignDetailComponent {
   expand = false;
   metaData: any;
   page = DatatableConfig.CAMPAIGN_DETAIL;
+  expandMetaData = false;
+  expandDeliveryStatus = false;
 
   constructor(private route: ActivatedRoute,
     private service: ApiService) {

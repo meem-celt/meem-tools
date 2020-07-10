@@ -60,9 +60,9 @@
             </div>
             <div class="row mr-0">
                 <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData" *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event)
-                    (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'">
+                    (expandEvent)="expandMetaData = $event;" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'">
                 </app-goal-metadata>
-                <delivery-status class="pr-0" *ngIf="!expandMetaData" [id]="id" [param]="'campaignID'" (expandEvent)="onExpandDeliveryStatus($event)"
+                <delivery-status class="pr-0" *ngIf="!expandMetaData" [id]="id" [param]="'campaignID'" (expandEvent)="expandDeliveryStatus = $event;"
                     [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
             </div>
         </div>
