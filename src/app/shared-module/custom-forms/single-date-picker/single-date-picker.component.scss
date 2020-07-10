@@ -4,8 +4,16 @@
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
     border: solid 1px $light-gray;
-    border-left: none;
-    background-color: $patten-blue;
+    border-left: none !important;
+    background-color: $white-color;
+}
+
+.calendar-icon {
+    filter: invert(10%);
+}
+
+.calendar-icon:hover {
+    filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
 }
 
 /* remove border between controls */
@@ -15,11 +23,19 @@
     -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
             box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
 }
-/* stop the glowing blue shadow */
-.add-on .form-control:focus {
-    -webkit-box-shadow: none;
-            box-shadow: none;
-    border-color:$very-light-gray;
+
+.input-focus-blue {
+    border: 1px solid #228cff;
+}
+
+.form-control {
+    border-right: none !important;
+    height: unset;
+    font-size: 12px;
+}
+
+.control-label {
+    visibility: hidden;
 }
 
 ::ng-deep .bs-datepicker-container{
@@ -71,6 +87,10 @@
     top: 50%;
     box-shadow: 0 2px 7px 3px rgba(0, 0, 0, 0.06);
     background-color: $white-color;
+}
+
+::ng-deep .bs-datepicker-head button.current {
+    padding: 0 8px;
 }
 
 

@@ -6,18 +6,21 @@
     <label class="control-label" [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
     <div class="input-group add-on">
         <input
-        class="form-control"
+          class="form-control"
+          [ngClass]="datepickerOpen ? 'input-focus-blue' : ''"
           [placeholder]="fields.placeHolder"
           type="text"
           [id]="fields.key"
           bsDaterangepicker
+          [(bsValue)]="preselect"
+          value="{{ form.controls[fields.key].value | dateRangeFormat }}"
           [bsConfig]="bsConfig"
           (onHidden)="closeable(true)"
           (onShown)="closeable(false)"
           (bsValueChange)="onValueChange($event)"
           #dp="bsDaterangepicker"
           #datePickerRange/>
-        <div class="input-group-btn">
+        <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn">
             <button class="btn btn-default" (click)="datePickerRange.click()">
                 <span class="calendar-icon icon-size-16"></span>
             </button>

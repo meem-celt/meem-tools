@@ -5,10 +5,16 @@
     <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML"></span>
     <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure }}</span>
     <span *ngIf="cellColumn.columnType==='length'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ cellValue.length }}</span>
+    <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
+        <div class="meta-column-icons" *ngFor="let icon of cellValue">
+            <span [ngClass]="!icon.active ? 'inactive-icon' : ''" class="meta-column-icon {{icon.icon}}"></span>
+            <span class="meta-column-text" *ngIf="icon.text">{{ icon.text }}</span>   
+        </div>     
+    </span>
+
     <div class="end-action-buttons" *ngIf="endAction">
-        <a class="table-comment-btn" (click)="actionEmitter($event, 'comment')"><span class="icon-table-comment"></span></a>
-        <!-- <a class="table-duplicate-btn" (click)="actionEmitter('duplicate')"><span class="icon-table-duplicate"></span></a> -->
-        <a class="table-archive-btn" (click)="actionEmitter($event, 'archive')"><span class="icon-table-archive"></span></a>
-        <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a>
+        <ng-container *ngFor="let icon of hoverIcons">
+            <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]" (click)="actionEmitter($event, icon.action)"><span [ngClass]="icon.icon"></span></a>
+        </ng-container>
     </div>
 </div>

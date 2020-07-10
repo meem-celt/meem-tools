@@ -104,6 +104,10 @@
 .icon-goals {
   content: url("/assets/images/icons/Goals/Goals@3x.svg");
  }
+
+.icon-ro-doc {
+  content: url("/assets/images/icons/RO Document/RO Document@3x.svg");
+}
  
 .performace-icon {
   content: url("/assets/images/icons/Performance/Performance@3x.svg");

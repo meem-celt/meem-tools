@@ -12,6 +12,10 @@
     cursor: pointer;
 }
 
+.nav-link:hover {
+    color: $white-color;
+}
+
 .active {
     border: none;
     font-weight: 500;
@@ -35,8 +39,4 @@
     left: 0;
     right: 0;
     margin: 0 auto;
-}
-
-.nav-link:hover {
-    color: $slate-gray;
 }

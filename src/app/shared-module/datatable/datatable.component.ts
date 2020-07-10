@@ -1,6 +1,7 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
-
+import { debounceTime } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
 
 import { Sorting } from './header-cell/header-cell.component';
@@ -30,6 +31,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
   selectAllOnPage: any = {};
+  hoverIcons: Array<any> = new Array<any>();
 
   selected = [];
   searchInput = false;
@@ -57,19 +59,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   isCheckable: boolean = true;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
+  isBulkArchivable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
   dataTableTitle: string;
+  hiddenFields: string;
 
   searchShowable: boolean =  false;
   downloadAble: boolean =  false;
   filterAble: boolean =  false;
   columnSelectionAble: boolean =  false;
   uiElement: string;
+  searchValue: string = '';
 
   // temp1: any;
   dialogData = new ConfirmDialog();
+  private subject: Subject<any> = new Subject();
 
   urlId: string;
 
@@ -89,6 +95,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.cdr.detectChanges();
         }
       });
+  }
+
+  ngOnInit() {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchValue = searchTextValue.target.value;
+      this.searchFilter(searchTextValue);
+    });
   }
 
   ngAfterViewInit() {
@@ -124,6 +137,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   getIds(array) {
     return array.map(function(e) { return e.id; });
+  }
+
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue)
   }
 
   searchFilter(event) {
@@ -217,12 +234,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         }
         this.dataTableTitle = result.name;
         this.columns = result.columns;
+        this.hoverIcons = result.hoverIcons;
         this.isCheckable = result.isCheckBox;
         this.isExpandable = result.isExpandable;
+        this.isBulkArchivable = result.isBulkArchivable;
         this.columnDraggable = result.isDraggable;
         this.minColumnsShowable = result.minColumnsShowable;
         this.maxColumnsShowable = result.maxColumnsShowable;
         this.footerTitle = result.footerTitle;
+        this.hiddenFields = result.hiddenFields;
 
         this.searchShowable = result.search;
         this.downloadAble = result.download;
@@ -230,6 +250,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columnSelectionAble = result.columnSelection;
         this.uiElement = result.ui_element.name;
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+        
+        // Logic to make sure meta column is always the last column
+        let meta_column = this.columns.find(column => column.columnType === 'meta');
+
+        this.columns = this.columns.filter(column => column.columnType !== 'meta');
+        if (meta_column) {
+          this.columns.push(meta_column);
+        }
+
         this.fetch(this.offset);
         this.lastColumn();
       }
@@ -253,7 +282,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (offset === 0) {
       this.page = 1;
     }
-    this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
+    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
       this.rows = [...result['results']];
       this.loadingIndicator = false;
@@ -268,7 +298,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    this.service.getDataTableRows(this.tableApiURL, this.offset, this.filters, swapLimit).subscribe((result) => {
+    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
   }
@@ -301,6 +332,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   sortCallback(event): void {
+    this.sortingFilter = [];
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);
     if (i > -1) {
       if (this.sortingFilter[i].order == event.order) {
@@ -381,8 +413,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         //   break;
         case (DatatableConfig.ARCHIVE):
           this.dialogData.title = 'Archived';
-          this.dialogData.icon = '';
-          this.dialogData.message = 'Are you sure you want to Archive this lead?';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to Archive this ' + this.footerTitle + '?';
           this.dialogData.type = DatatableConfig.ARCHIVE;
           this.confirmDialog.openDialog();
           break;  
@@ -392,8 +424,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dialogData.message = 'Are you sure you want to delete ?';
           this.dialogData.type = DatatableConfig.DELETE;
           this.confirmDialog.openDialog();
+          break;
+
+        case (DatatableConfig.UNARCHIVE):
+          this.dialogData.title = 'UNARCHIVE';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to unarchive ?';
+          this.dialogData.type = DatatableConfig.UNARCHIVE;
+          this.confirmDialog.openDialog();
 
           break;
+        
 
         // default:
         //   this.header="Default";

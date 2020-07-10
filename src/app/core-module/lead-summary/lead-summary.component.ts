@@ -30,9 +30,9 @@ export class LeadSummaryComponent {
           this.addButtonToggle = result['isOpened'];
         }
       });
-      this.dataShare.getToggleSticky().subscribe(result => {
-        this.sticky = result;
-      });
+      // this.dataShare.getToggleSticky().subscribe(result => {
+      //   this.sticky = result;
+      // });
     }
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
