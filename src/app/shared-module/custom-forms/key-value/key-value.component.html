@@ -14,13 +14,13 @@
         <form [formGroup]="form" class="pl-1">
             <div class="main-form" [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
                 <div [formGroupName]="i">
-                    <div class="row d-flex justify-content-between pl-3">
-                        <div class="field" *ngFor="let field of formFields">
+                    <div class="row d-flex pl-3">
+                        <div [ngClass]="field.controlType === 'simpleDropDown' ? 'col-2' : 'fields'" *ngFor="let field of formFields">
                             <app-input-fields [fields]="field" [form]="a" (keyChanges)='geKey($event)'
                                 (click)=onChange()>
                             </app-input-fields>
                         </div>
-                        <a href="Javascript:;" class="hover-options-text  mr-3" (click)="deleteItem(formData.id,i)">
+                        <a href="Javascript:;" class="hover-options-text ml-auto mr-3" (click)="deleteItem(formData.id,i)">
                             <span class="cross-icon icon-size-12 mr-4 mt-5"></span>
                         </a>
                     </div>
