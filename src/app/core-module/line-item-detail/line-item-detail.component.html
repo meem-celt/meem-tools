@@ -1,8 +1,8 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half p-0 w-100" *ngIf="!expandTableView">
-    <div class="sbh-24 w-color d-flex justify-content-between w-100" *ngIf="data">
+    <div class="sbh-24 w-color d-flex justify-content-between w-100 caption">
       <div class="col-6 pl-0 h-100" >
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center" *ngIf="data">
           <div class=""><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
@@ -11,7 +11,7 @@
           <div class="px-1 t-12 live font-weight-bold"  *ngIf="state.name ===  'Live'" >LIVE</div>
         </div>
         </div>
-        <div class="d-flex align-items-center text-nowrap pb-4">
+        <div class="d-flex align-items-center text-nowrap pb-4" *ngIf="data">
           <div class="text-14 ship-clove-color" *ngIf="data.lead.advertiser"> {{ data.lead.advertiser.name }}</div>
           <div class="text-14 ship-clove-color pl-1" *ngIf="data.lead.brand"> - {{ data.lead.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.lineItemOptions">

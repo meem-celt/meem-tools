@@ -1,8 +1,8 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half p-0 w-100" *ngIf="!expandTableView">
-    <div class="caption row" *ngIf="data">
+    <div class="caption row">
       <div class="col-6 h-100" >
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center" *ngIf="data">
           <div ><img src="/assets/images/icons/leads.png"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
@@ -12,7 +12,7 @@
             <div class="px-1 t-12 live font-weight-bold"  *ngIf="state.name ===  'Live'" >LIVE</div>
           </div>
         </div>
-        <div class="d-flex align-items-center text-nowrap pb-4">
+        <div class="d-flex align-items-center text-nowrap pb-4" *ngIf="data">
           <div class="t-14 ship-clove-color *ngIf = 'data.advertiser && data.advertiser.name' "> {{ data.advertiser.name }}</div>
           <div class="t-14 ship-clove-color pl-1"  *ngIf="data.brand && data.brand.name"> - {{ data.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions">
