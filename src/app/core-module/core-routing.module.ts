@@ -11,8 +11,8 @@ const routes: Routes = [
   {path: 'leadSummary', component: LeadSummaryComponent },
   {path: 'leadDetail/:id', component: LeadDetailComponent },
   {path: 'lineItemDetail/:id', component: LineItemDetailComponent },
-  {path: 'goalDetail/:id', component: GoalDetailComponent},
-  {path: 'campaignDetail/:id', component: CampaignDetailComponent},
+  {path: 'goalDetail/:id', component: GoalDetailComponent },
+  {path: 'campaignDetail/:id', component: CampaignDetailComponent },
   {path: '**', redirectTo: 'login'}
 ];
 

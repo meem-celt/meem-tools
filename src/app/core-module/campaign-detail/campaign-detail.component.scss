@@ -1,29 +1,26 @@
 @import 'voiro-color';
 
-
 .id-box {
   width: 50px;
+  height: 19px;
   font-size: 10px;
   border-radius: 4px;
   border: solid 1px $gulf-blue;
-  background-color: $valhalla;
+  background-color: $valhalla-light;
   text-align: center;
-  color: $logan;
+  color: $logan; 
 }
-.delivered-box {
-  width: 29px;
-  height: 18px;
-  font-size: 11px;
-  text-align: center;
-  border-radius: 8px;
-  background-color: $valhalla;
-  color: $logan;
-}
-.lineItem-options {
+
+.lead-options {
+  height: 19px;
   border-radius: 2px;
   background-color: $licorice;
   color: $logan;
   font-size: 10px;
+}
+.live-dot {
+  color: $live-green;
+  font-size: 40px;
 }
 .live {
   width: 28px;
@@ -44,23 +41,74 @@
   width: 190px;
 }
 
-.lineItem-options-2 {
-  border-radius: 2px;
-  background-color: $licorice;
-  color: $logan;
-  font-size: 10px;
-  height: fit-content;
+.show {
+  display: flex;
 }
 
+.lead-options-2 {
+  height: 19px;
+  border-radius: 2px;
+  background-color: $licorice;
+  color: $light-gray;
+  font-size: 10px;
+  height: fit-content;
+  color: $logan;
+}
 .oval {
   width: 24px;
   height: 24px;
   border: solid 1px $light-gray;
   padding: 3px;
 }
+.top-half:hover{
+  .lead-hover-options{
+    display: block;
+  }
+}
+.lead-hover-options{
+  display: none;
+}
 
-.scrollClass {
-  overflow-y: auto;
-  max-height: 40em;
-  background-color: $white-color;
+.edit-side-pane-open {
+  width: 30%;
+}
+
+.edit-side-pane-close {
+  width: 0;
+}
+
+.icon2-goals{
+  color: white;
+}
+
+.text-icon {
+  color: $cove-gray;
+}
+
+.text-icon:hover {
+  color: #ffffff;
+
+  .download-icon {
+    filter: brightness(0) invert(1); 
+  }
+
+  .archive-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .duplicate-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .delete-icon {
+    filter: brightness(0) invert(1);
+  }
+}
+
+.header {
+  max-width: 25vw;
+}
+
+.live_badge {
+  margin-top: 5px;
 }

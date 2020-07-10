@@ -45,5 +45,5 @@ export class AppConfig {
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
-    public readonly campaignSummary = this.gethost() + 'core/campaign/getCampaignState/?';
+    public readonly campaignSummary = this.gethost() + 'core/campaign/';
 }
