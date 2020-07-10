@@ -1,0 +1,8 @@
+
+<div class="crumb">
+    <div class="link-wrapper" *ngFor="let breadcrumb of breadcrumbs" >
+      <a [routerLink]="breadcrumb.url">
+        <span appEllipses>{{ breadcrumb.label }} /</span>
+      </a>
+    </div>
+</div>
