@@ -1,0 +1,62 @@
+<div class="container-fluid row col mx-0 flex-column p-0">
+    <div class="top-half row col p-0" *ngIf="!expandTableView">
+        <div class="sbh-24 w-color d-flex justify-content-between w-100" *ngIf="data">
+            <div class="col-6">
+                <div class="d-flex align-items-center">
+                    <div class=""><img src="/assets/images/icons/Line item/Line item@3x.svg"></div>
+                    <div class="p-1 h-24 pg-color text-nowrap overflow-hidden" appEllipses> {{ data.name.value }}</div>
+                    <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
+                    <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
+                    <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
+                </div>
+                <div class="d-flex align-items-center text-nowrap">
+                    <div class="text-14 l-color pl-1 w-75" *ngIf="data.advertiser"> {{ data.advertiser.value }}</div>
+                    <div class="text-14 l-color w-75" *ngIf="data.brand&&data.brand.value"> - {{ data.brand.value }}
+                    </div>
+                    <div class="d-flex align-items-center" *ngIf="data.lineItemOptions&&data.lineItemOptions.value">
+                        <div class="p-2 ml-2 lineItem-options m-1 align-items-center"
+                            *ngFor="let option of data.lineItemOptions.value | dictToArray: end">{{ option.value }}
+                        </div>
+                    </div>
+                    <div class="dropdown" *ngIf="data.lineItemOptions&&data.lineItemOptions.value">
+                        <div class="btn btn-link t-10" (click)="expandView()" #lineItemOptions>
+                            + {{ liOptionsCount - end }} More
+                        </div>
+                        <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center"
+                            *ngIf="expand">
+                            <div class="m-1 lineItem-options-2 p-1"
+                                *ngFor="let option of data.lineItemOptions.value | dictToArray: count | slice: end:count">
+                                {{ option.value }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 hover-options ">
+                <div class="d-flex flex-row justify-content-end align-items-center">
+                    <div class="mr-4 pt-2"><a href="Javascript:;"><span
+                                class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
+                    <div class="mr-4">
+                        <a href="Javascript:;" class="text-12 pw-color"><span
+                                class="download-icon icon-size-16 mr-2"></span>Download</a>
+                    </div>
+                    <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                                class="archive-icon icon-size-16 mr-2"></span>Archive</a></div>
+                    <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
+                                class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
+                    <div class=""><a href="Javascript:;" class="text-12 pw-color"><span
+                                class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row col p-0 mx-0 h-100">
+            <!-- <metadata [data_dict]="data_dict" class="row col mx-0 " *ngIf="!expandDeliveryStatus"
+                (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+                [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
+            <delivery-status class="row col mx-0 pr-0" *ngIf="!expandMetaData" [id]="id" [param]="'lineID'"
+                (expandEvent)="onExpandDeliveryStatus($event)" [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">
+            </delivery-status> -->
+        </div>
+    </div>
+</div>

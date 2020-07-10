@@ -127,6 +127,10 @@ export class ApiService {
       return this.http.get<GoalStateObject>(this.config.goalSummaryPane + queryString, {headers: this.headers});
     }
 
+    getCampaignSummary(params = {}): Observable<any> {
+      return this.http.get<any>(this.config.campaignSummary + this.toQueryParams(params), {headers: this.headers});
+    }
+
     getTypeHeadSearch(searchUrl): Observable<any> {
       return this.http.get<any>(this.config.baseUrl + searchUrl, {headers: this.headers});
     }
