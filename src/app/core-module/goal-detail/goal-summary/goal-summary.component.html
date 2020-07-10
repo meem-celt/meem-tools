@@ -2,7 +2,7 @@
   <div *ngIf="header" class="py-3 pl-1" style="border-bottom: 1px solid #e2e4ec">
     <span class="ml-2 t-14 d-color">{{header}}</span>
   </div>
-  <div class="accordion-wrapper">
+  <div class="overflow-auto" [style.height]="header ? 'calc(100% - 50px)' : '100%'">
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
         <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">
