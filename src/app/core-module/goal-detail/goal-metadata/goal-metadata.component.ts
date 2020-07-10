@@ -1,29 +1,27 @@
-import { Component, OnInit, Input, OnChanges, ViewChild, ElementRef, ChangeDetectorRef, Renderer, Output, EventEmitter, Renderer2 } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
-import { Router } from '@angular/router';
+import { Component, Input, OnChanges, Output, EventEmitter, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-goal-metadata',
   templateUrl: './goal-metadata.component.html',
   styleUrls: ['./goal-metadata.component.scss']
 })
-export class GoalMetadataComponent implements OnInit {
-  @Input() metaData;
-  @Input() count;
-  @Input() lineItemId;
-  @Input() campainId;
-  end = 11;
-  @ViewChild('icon', { static: false }) icon: ElementRef;
+export class GoalMetadataComponent implements OnChanges {
   @Output() public expandEvent = new EventEmitter<Boolean>();
   @Output() public elementCount = new EventEmitter<number>();
+  @Input() metaData;
+  @Input() count;
+  end = 11;
   expandMetaData = false;
 
-  constructor( private changeDetector : ChangeDetectorRef,
-    private renderer: Renderer2) { }
+  constructor() {
+      document.documentElement.style.setProperty('--cards-columns-count', '4');
+    }
 
-  ngOnInit() {
-   document.documentElement.style.setProperty('--cards-columns-count', '4');
-   this.addIcons();
+  ngOnChanges(change: SimpleChanges) {
+    if (change.metaData.currentValue) {
+      this.metaData = change.metaData.currentValue;
+      this.count = this.metaData.length;
+    }
   }
 
   expandView(event) {
@@ -50,23 +48,6 @@ export class GoalMetadataComponent implements OnInit {
       } else {
         this.end = 11;
       }
-      this.addIcons();
     }
-  }
-
-  addIcons() {
-    this.changeDetector.detectChanges();
-    this.metaData.forEach(data => {
-      if (data['name'] === 'Associations') {
-        data.value.map(icon => {
-          let iconComponent = this.renderer.createElement('i');
-          this.renderer.addClass(iconComponent, 'icon');
-          this.renderer.addClass(iconComponent, 'mr-3');
-          this.renderer.addClass(iconComponent, 'mt-n2');
-          this.renderer.appendChild(this.icon.nativeElement, iconComponent);
-          this.renderer.addClass(iconComponent, icon);
-        });
-      }
-    });
   }
 }

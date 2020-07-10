@@ -1,5 +1,4 @@
 @import 'voiro-color';
-@import 'icomoon';
 
 .outer-rectangle {
   border-radius: 10px;
@@ -48,7 +47,7 @@
 
 .icon {
   font-size: 20px;
-  color:#228cff;
+  color: $primary-blue;
 }
 
 .btn-link {

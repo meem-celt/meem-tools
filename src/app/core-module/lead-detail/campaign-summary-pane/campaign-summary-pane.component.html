@@ -22,7 +22,7 @@
     </div>
   </div>
   <div class="search-results">
-    <div class="row search-result-card rounded" *ngFor="let item of data | filter:searchText">
+    <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >
       <div class="col-8">
         <div class="row">
           <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>

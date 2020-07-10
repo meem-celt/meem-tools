@@ -39,36 +39,16 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   }
 
   getData(id) {
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead'] = id;
     // Reset all data
     this.data = [];
     this.count = 0;
 
-    let filters = '';
-    for (let key in this.filters) {
-      filters = filters + key + '=' + this.filters[key] + ','; 
-    }
-    filters = filters.slice(0, -1);
-    const queryString = '&'.concat(this.param, '=', id.toString());
-    this.service.getGoalSummaryPane(queryString + '&' + filters)
-      .subscribe((result: any) => {
-        for (let i = 0; i < result.length; i++) {
-          if (result[i].state) {
-            if (result[i].state.includes("Paused")) {
-              this.count += 1;
-              result[i].state = "Paused";
-            }
-            if (result[i].state.includes("Completed")) {
-              this.count += 1;
-              result[i].state = "Completed";
-            }
-            if (result[i].state.includes("Live")) {
-              this.count += 1;
-              result[i].state = "Live";
-            }
-          }
-        }
-        this.data = result;
-      });
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.data = result;
+      this.count = this.data.length;
+    });
   }
 
   onKeyUp(searchTextValue: string) {

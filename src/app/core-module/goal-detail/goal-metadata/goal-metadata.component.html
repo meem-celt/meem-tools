@@ -1,12 +1,13 @@
 <div class="col row p-0 mx-0 outer-rectangle d-flex flex-wrap">
   <span class="rectangle d-flex flex-column justify-content-start p-3" *ngFor="let data of metaData | dictToArray: end">
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-      *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting !='icons'" appEllipses>
+      *ngIf="data.value.value && data.value.value!='0' && data.value.formatting == ''" appEllipses>
       {{ data.value.value }}
     </div>
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
       *ngIf="!data.value.value||data.value.value=='0'||data.value.value==' '">-</div>
-    <div class="d-flex flex-row mb-2" *ngIf="data.value.name === 'Associations'" #icon>
+    <div class="d-flex flex-row mb-2" *ngIf="data.value.formatting === 'icons'">
+      <span *ngFor="let icon of data.value.value" [class]="icon" class="ic-16 w-color"></span>
     </div>
     <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">{{ data.value.name }}</div>
   </span>
