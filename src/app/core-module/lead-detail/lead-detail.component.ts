@@ -68,6 +68,8 @@ export class LeadDetailComponent implements OnInit {
       this.service.getLeadMetadata(this.id).subscribe(result => {
         this.data_dict = result;
         this.count = Object.keys(this.data_dict).length;
+      },
+      error => {this.data_dict = [];
       });
     }
     getData() {
