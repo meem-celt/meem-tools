@@ -1,8 +1,8 @@
-<div class="container-fluid pr-0" >
-  <div class="row col flex-column p-0 mr-0">
+<div class="container-fluid pr-0" *ngIf="lineItemData">
+  <div class="row col flex-column p-0 mr-0" *ngIf="goalDetails">
     <div class="top-half w-100 p-0">
       <div class="caption row">
-        <div class="col-6" *ngIf="lineItemData && goalDetails">
+        <div class="col-6">
           <div class="d-flex align-items-center">
             <div><span class="icon-goals pr-2"></span></div>
             <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-50" appEllipses> {{ goalDetails.name }}</div>
