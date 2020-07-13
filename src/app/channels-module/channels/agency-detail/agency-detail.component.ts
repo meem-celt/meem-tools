@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -21,9 +21,11 @@ export class AgencyDetailComponent implements OnInit {
   feild = 'agency__id';
   revenueData;
   expandRevenue: boolean = false;
+  @ViewChild('title', { static: false }) title: ElementRef;
 
  
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
+  constructor(private route: ActivatedRoute, private service: ApiService,
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {
@@ -39,7 +41,10 @@ export class AgencyDetailComponent implements OnInit {
   getAgency() {
     this.service.getChannelsAgencyMetaDataById(this.id).subscribe(data => {
       this.agency = data;
-      this.dataShare.setStickyHeaderTitle(this.agency.name);
+      this.changeDetector.detectChanges();
+      if(this.agency) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.agency.name});
+      }
       if (!this.agency.logoImage) {
         this.agency['background_color'] = this.dataShare.getRandomColor();
       }
@@ -51,7 +56,9 @@ export class AgencyDetailComponent implements OnInit {
           this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
         }
       });
-    });
+    },
+    error => {this.agencyMetaData = [];}
+    );
   }
 
   getAgencyRevenueData() {

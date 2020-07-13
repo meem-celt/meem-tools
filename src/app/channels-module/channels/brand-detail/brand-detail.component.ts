@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -21,9 +21,11 @@ export class BrandDetailComponent implements OnInit {
   feild = 'brand__id';
   revenueData;
   expandRevenue: boolean = false;
+  @ViewChild('title', { static: false }) title: ElementRef;
 
 
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
+  constructor(private route: ActivatedRoute, private service: ApiService,
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -38,7 +40,10 @@ export class BrandDetailComponent implements OnInit {
   getBrand() {
     this.service.getChannelsBrandMetaDataById(this.id).subscribe(data => {
       this.brand = data;
-      this.dataShare.setStickyHeaderTitle(this.brand.name);
+      this.changeDetector.detectChanges();
+      if(this.brand) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+      }
       if (!this.brand.logoImage) {
         this.brand['background_color'] = this.dataShare.getRandomColor();
       }
@@ -50,7 +55,8 @@ export class BrandDetailComponent implements OnInit {
           this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
         }
       });
-    });
+    },
+    error => {this.brandMetaData = [];});
   }
 
   getBrandRevenueData() {

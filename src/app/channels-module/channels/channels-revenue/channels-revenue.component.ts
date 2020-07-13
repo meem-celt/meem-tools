@@ -21,8 +21,9 @@ export class ChannelsRevenueComponent{
   salesPersonMetric: report_parameters;
   filters: filters;
   currentMidDate = new Date();
-  currenyFormat = 'CR';
   params;
+  end = 2;
+  count = 0;
 
   constructor(private service: ApiService, private dataShare: DataShareService) { }
 
@@ -36,6 +37,9 @@ export class ChannelsRevenueComponent{
       this.currentYear = this.dataShare.getCurrentMonthAndYear().currentYear;
       this.currentMonth = (this.dataShare.getCurrentMonthAndYear().currentMonth);
       this.params = { "report_parameters": this.salesPersonMetric };
+    }
+    if(changes.revenueData && changes.revenueData.currentValue !== undefined) {
+      this.count = Object.keys(changes.revenueData.currentValue).length;
     }
   }
 

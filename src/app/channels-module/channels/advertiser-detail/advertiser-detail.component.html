@@ -6,20 +6,23 @@
           <div class="t-10" style="color: #8990ad">Advertiser</div>
           <div class="d-flex align-items-center mt-2" *ngIf=advertiser>
             <img class="oval rounded-circle" [src]="advertiser.logoImage" *ngIf="advertiser.logoImage">
-            <span
+            <div
               class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
               *ngIf="!advertiser.logoImage"
-              [style.background-color]="advertiser.background_color">{{ advertiser.name | slice: 0:1 }}</span>
-            <span class="p-1 h-24 w-color text-nowrap overflow-hidden w-50 pl-3"
-              appEllipses>{{ advertiser.name }}</span>
+              [style.background-color]="advertiser.background_color">{{ advertiser.name | slice: 0:1 }}</div>
+            <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header"
+              appEllipses #title>{{ advertiser.name }}</div>
+            <div class="p-1 ml-3 id-box t-10 text-center">{{ advertiser.id }}</div>
           </div>
         </div>
         <div class="col-6 hover-options">
           <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
-                  class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
-            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
-                  class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+            <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
+              class="duplicate-icon icon-size-16 mr-2 align-middle"></span>
+            <span class="align-middle">Duplicate</span></a></div>
+        <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
+              class="delete-icon icon-size-16 mr-2 align-middle"></span>
+            <span class="align-middle">Delete</span></a></div>
           </div>
         </div>
       </div>
@@ -36,12 +39,15 @@
                 -</div>
               <div class="d-flex justify-content-start sbh-10 text-uppercase l-color">{{data.name}}</div>
             </span>
+            <span class="rectangle test-box d-flex justify-content-around" *ngFor="let item of [].constructor(count <= 2? end-count + 1:0); let i = index">
+              <div class="d-flex justify-content-start pb-2 m-4"></div>
+            </span>
           </div>
           <div class="row mx-0">
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded">
-              <button class="text-uppercase  px-3 h-25 text-center rounded performance-button m-auto">
+              <button class="px-3 h-25 text-center rounded performance-button m-auto">
                 <span class="performace-icon m-auto"></span>
-                <span class="sbh-14 pl-2 text-white m-auto"> performance record</span>
+                <span class="sbh-14 pl-2 text-white m-auto"> Performance Record</span>
               </button>
             </div>
           </div>
