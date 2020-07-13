@@ -20,6 +20,7 @@ export class BreadcrumbService {
 
         breadcrumbArray.push(breadcrumb);
         this.breadcrumbStates.next(breadcrumbArray);
+        console.log(breadcrumbArray, 'aaa');
     }
 
     getBreadcrumb() {

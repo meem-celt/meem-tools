@@ -15,7 +15,7 @@ export class EllipsesDirective {
   }
   ngAfterViewInit() {
     const parentWidth = this.cell.nativeElement.offsetWidth;
-    let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
+    let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');     
     this.text = this.cell.nativeElement.innerText;
     let textLength = this.text.toString().length;
     let element = document.createElement('canvas');
@@ -60,9 +60,15 @@ export class EllipsesDirective {
 
   create() {
     this.tooltip = this.renderer.createElement('span');
+
+    let nodeText = this.text;
+    if (nodeText.charAt(nodeText.length -1) === '/') {
+      nodeText = nodeText.substring(0, nodeText.length - 1);
+    }
+
     this.renderer.appendChild(
       this.tooltip,
-      this.renderer.createText(this.text) // textNode
+      this.renderer.createText(nodeText) // textNode
     );
     this.renderer.appendChild(document.body, this.tooltip);
     this.renderer.addClass(this.tooltip, 'ng-tooltip');
