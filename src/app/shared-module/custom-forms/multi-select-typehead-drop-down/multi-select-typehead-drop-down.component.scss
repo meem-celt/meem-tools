@@ -21,7 +21,7 @@
   }
 
   .input-group-btn {
-    min-height: 35px;
+    height: 35.5px;
     border-radius: 6px;
     border: solid 1px $light-gray;
     background-color: $patten-blue;
@@ -55,7 +55,7 @@
 }
 
 .form-control {
-  height: unset;
+  height: 35.5px;
 }
 
 #textarea{
@@ -73,6 +73,9 @@
     font-size: 10px;
     font-family: 'Roboto';
     color: $logan;
+  }
+  .table-delete-btn:hover {
+    cursor: pointer;
   }
 }
 
