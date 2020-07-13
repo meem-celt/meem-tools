@@ -21,8 +21,9 @@
   }
 
   .input-group-btn {
+    min-height: 35px;
     border-radius: 6px;
-    border: solid 1px $logan;
+    border: solid 1px $light-gray;
     background-color: $patten-blue;
 }
 
@@ -65,6 +66,7 @@
 
 .tag {
   background-color: $licorice;
+  height: max-content;
   padding: 4px 8px;
   border-radius: 4px;
   .text { 
