@@ -8,7 +8,7 @@
                 <a  (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span class="icon-cross text"></span></a>
             </span>
         </div>
-        <div class="add-on border rounded" (click)="show = !show"  *ngIf="fields.key == 'values'">
+        <div class="add-on rounded" (click)="show = !show"  *ngIf="fields.key == 'values'">
             <input type="text" [placeholder]="fields.placeHolder" class="form-control"  *ngIf="valueDropDown.length == 0">
             <div class="input-group-btn d-flex flex-wrap" *ngIf="valueDropDown.length > 0">
                 <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1 " *ngFor="let val of valueDropDown">
