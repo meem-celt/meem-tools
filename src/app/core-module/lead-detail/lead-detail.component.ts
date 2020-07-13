@@ -2,6 +2,7 @@ import { Component, OnInit, Input, ViewChild, ElementRef, HostListener, ChangeDe
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
+import { BreadcrumbService } from '../../_services/breadcrumb.service'; 
 import { DataShareService } from '../../_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
@@ -40,7 +41,8 @@ export class LeadDetailComponent implements OnInit {
         private router: Router,
         private service: ApiService,
         private dataShare: DataShareService,
-        private changeDetector : ChangeDetectorRef) {
+        private changeDetector : ChangeDetectorRef,
+        private breadcrumbService: BreadcrumbService) {
         this.dataShare.toggleEditPencilTopHeaderState(true);
 
         this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -79,8 +81,17 @@ export class LeadDetailComponent implements OnInit {
           this.changeDetector.detectChanges();
           if (this.data) {
             this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name });
-          }
-        });
+            this.data = result;
+            this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
+            if(!result.leadOptions.value){
+              this.data.leadOptions.value = "";
+            }
+            else{
+              this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
+            }
+            this.leadOptionsCount = result.leadOptions.value.length;
+        }
+      })
     }
 
     getLeadData(){

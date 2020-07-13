@@ -2,6 +2,7 @@ import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, C
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
+import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
@@ -40,6 +41,7 @@ export class LineItemDetailComponent {
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
+    private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private datePipe: FormatDatePipe,
     private numberPipe: FormatNumberPipe,
@@ -85,6 +87,8 @@ export class LineItemDetailComponent {
       if(this.data) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name});
       }
+      this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })
+      this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
     });
   }
   getMetaData() {
