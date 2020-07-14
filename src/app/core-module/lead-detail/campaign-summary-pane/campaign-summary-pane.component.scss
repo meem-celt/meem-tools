@@ -1,12 +1,23 @@
 @import 'voiro-color';
 
 .top-header{
+  /* Make the height of the top header fixed. */
+  height: 45px;
   border-bottom: solid 1px $solitude ;
 }
 
-.scroll{
-    max-height: 47vh;
+#result_panel {
+    flex-direction: column;
+    margin-top: 30px;
+    /* Make the box fill complete height, but subtract top margin + height of datatable footer */
+    height: calc(100% - 90px);
+}
+
+.scroll {
+    /* Subtract height of top header from here */
     overflow-y: scroll;
+    overflow-x: hidden;
+    flex: 1 1 0;
     -webkit-overflow-scrolling: touch;
 }
 
