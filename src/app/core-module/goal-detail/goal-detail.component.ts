@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute } from '@angular/router';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DataShareService } from "src/app/_services/dataShare.service";
 
 @Component({
   selector: 'app-goal-detail',
