@@ -37,6 +37,7 @@ import { ValueRangeComponent } from './custom-forms/value-range/value-range.comp
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
+import { BreadcrumbCollapseDirective } from './_directive/breadcrumb-collapse.directive';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
@@ -79,6 +80,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
     EllipsesDirective,
+    BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
     FilterPipe,
@@ -102,6 +104,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     FormatNumberPipe,
     FormArrayComponent,
     EllipsesDirective,
+    BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
