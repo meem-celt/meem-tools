@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
@@ -37,12 +38,12 @@ import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
 import { DayPartComponent } from './custom-forms/day-part/day-part.component';
+import { BreadcrumbCollapseDirective } from './_directive/breadcrumb-collapse.directive';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
@@ -94,6 +95,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
+    BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
     FilterPipe,
@@ -123,6 +125,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
+    BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
