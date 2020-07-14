@@ -4,7 +4,7 @@
       <a *ngIf="breadcrumbs.length > 3 && !f && !l" [routerLink]="breadcrumb.url">
         <span>... / </span>
       </a>
-      <a *ngIf="breadcrumbs.length > 3 && f">
+      <a *ngIf="breadcrumbs.length > 3 && f" [routerLink]="breadcrumb.url">
         <span appEllipses>{{breadcrumb.label + ' / '}}</span>
       </a>
       <a *ngIf="breadcrumbs.length <= 3 && !l" [routerLink]="breadcrumb.url">
