@@ -30,9 +30,11 @@ export class LeadDetailComponent implements OnInit {
     expandDeliveryStatus = false;
     lineItemPaneToggle: boolean;
     editButtonToggle: boolean;
+    goalPaneToggle: boolean;
     expandTableView=false;
     page: string;
     lineItemClickId: number;
+    goalClickId: number;
     
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -53,6 +55,12 @@ export class LeadDetailComponent implements OnInit {
           if (this.router.url === result['activeURL']) {
             this.lineItemPaneToggle = result['isOpened'];
             this.lineItemClickId = result['id'];
+          }
+        });
+        this.dataShare.getGoalPane().subscribe(result => {
+          if (this.router.url === result['activeURL']) {
+            this.goalPaneToggle = result['isOpened'];
+            this.goalClickId = result['id'];
           }
         });
         this.page = DatatableConfig.LEAD_DETAILS;

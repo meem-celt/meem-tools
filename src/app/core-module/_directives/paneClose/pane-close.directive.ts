@@ -19,12 +19,16 @@ export class PaneCloseDirective {
       this.dataShare.getLineItemPane().subscribe((result) => {
         this.addButtonToggle = result['isOpened'];
       });
+      this.dataShare.getGoalPane().subscribe((result) => {
+        this.addButtonToggle = result['isOpened'];
+      });
   }
   @HostListener('document:mousedown', ['$event'])
   onClick(event): void {
     if (this.el && !this.el.nativeElement.contains(event.target) && this.addButtonToggle &&  this.isCloseable) {
       this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
       this.dataShare.toggleLineItemPane({'isOpened': false, 'activeURL': this.router.url, 'id': null});
+      this.dataShare.toggleGoalPane({'isOpened': false, 'activeURL': this.router.url, 'id': null});
     }
   }
 }

@@ -63,4 +63,8 @@
   <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">
     <app-lead-edit [id]="id" (leadUpdated)="getLeadData()"></app-lead-edit>
   </div>
+
+  <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+  </div>
 </div>
