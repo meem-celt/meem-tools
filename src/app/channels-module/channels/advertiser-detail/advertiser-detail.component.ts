@@ -21,6 +21,7 @@ export class AdvertiserDetailComponent implements OnInit {
   expandRevenue: boolean = false;
   end = 2;
   count = 0;
+  filters = {};
   @ViewChild('title', { static: false }) title: ElementRef;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
@@ -66,10 +67,10 @@ export class AdvertiserDetailComponent implements OnInit {
   }
   
   getAdvertiserSummary() {
-    this.service.getAdvertiserSummary(this.id).subscribe((res: any) => {
-      if (res) {
-        this.advertiserSummaryData = res.results;
-      }
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead__advertiser'] = this.id;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.advertiserSummaryData = result;
     });
   }
 

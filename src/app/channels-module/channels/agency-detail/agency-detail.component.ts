@@ -21,6 +21,7 @@ export class AgencyDetailComponent implements OnInit {
   feild = 'agency__id';
   revenueData;
   expandRevenue: boolean = false;
+  filters = {};
   @ViewChild('title', { static: false }) title: ElementRef;
 
  
@@ -68,10 +69,10 @@ export class AgencyDetailComponent implements OnInit {
   }
 
   getAgencySummary() {
-    this.service.getAgencySummary(this.id).subscribe((res: any) => {
-      if (res) {
-        this.agencySummaryData = res.results;
-      }
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead__agency'] = this.id;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.agencySummaryData = result;
     });
   }
 

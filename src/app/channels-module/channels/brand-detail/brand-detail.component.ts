@@ -21,6 +21,7 @@ export class BrandDetailComponent implements OnInit {
   feild = 'brand__id';
   revenueData;
   expandRevenue: boolean = false;
+  filters = {};
   @ViewChild('title', { static: false }) title: ElementRef;
 
 
@@ -66,10 +67,10 @@ export class BrandDetailComponent implements OnInit {
   }
 
   getBrandSummary() {
-    this.service.getBrandSummary(this.id).subscribe((res: any) => {
-      if (res) {
-        this.brandSummaryData = res.results;
-      }
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead__brand'] = this.id;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.brandSummaryData = result;
     });
   }
 
