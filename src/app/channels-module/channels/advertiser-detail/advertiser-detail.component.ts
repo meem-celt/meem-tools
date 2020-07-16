@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Router, Route, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -19,8 +19,16 @@ export class AdvertiserDetailComponent implements OnInit {
   feild = 'advertiser__id';
   revenueData;
   expandRevenue: boolean = false;
+  end = 2;
+  count = 0;
+  filters = {};
+  tagEnd = 3;
+  tagCount;
+  expand = false;
+  @ViewChild('title', { static: false }) title: ElementRef;
 
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
+  constructor(private route: ActivatedRoute, private service: ApiService,
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -35,7 +43,9 @@ export class AdvertiserDetailComponent implements OnInit {
   getAdvertiser() {
     this.service.getChannelsAdverstiserMetaDataById(this.id).subscribe(data => {
       this.advertiser = data;
-      this.dataShare.setStickyHeaderTitle(this.advertiser.name);
+      if(this.advertiser.tags) {
+        this.tagCount = this.advertiser.tags.length;
+      }
       if (!this.advertiser.logoImage) {
         this.advertiser['background_color'] = this.dataShare.getRandomColor();
       }
@@ -43,10 +53,17 @@ export class AdvertiserDetailComponent implements OnInit {
         let key = entry[0];
         const value = entry[1];
         if (key === 'advertiserType' || key === 'vertical' || key === 'salesPerson') {
-          this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
+          this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value });
+          this.count++;
         }
       });
-    });
+      this.changeDetector.detectChanges();
+      if(this.advertiser) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.advertiser.name});
+      }
+    },
+    error => {this.advertiserMetaData = [];}
+    );
   }
 
   getAdvertiserRevenueData() {
@@ -56,15 +73,19 @@ export class AdvertiserDetailComponent implements OnInit {
   }
   
   getAdvertiserSummary() {
-    this.service.getAdvertiserSummary(this.id).subscribe((res: any) => {
-      if (res) {
-        this.advertiserSummaryData = res.results;
-      }
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead__advertiser'] = this.id;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.advertiserSummaryData = result;
     });
   }
 
   toggleView(event) {
     this.expandTableView = event;
+  }
+
+  expandView() {
+    this.expand = !this.expand;
   }
 }
 

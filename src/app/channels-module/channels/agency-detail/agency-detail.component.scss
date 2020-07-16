@@ -1,5 +1,9 @@
 @import 'voiro-color';
 
+.caption {
+  min-height: 85px;
+}
+
 .outer-rectangle {
     border-radius: 10px;
     padding-left: -25px;
@@ -59,4 +63,80 @@ hr {
     $valhalla 2px
   );
   -webkit-font-smoothing: antialiased;
+}
+
+.text-icon {
+  color: $cove-gray;
+}
+
+.header {
+  max-width: 25vw;
+}
+
+.text-icon:hover {
+  color: #ffffff;
+
+  .download-icon {
+    filter: brightness(0) invert(1); 
+  }
+
+  .archive-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .duplicate-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .delete-icon {
+    filter: brightness(0) invert(1);
+  }
+}  
+
+.id-box {
+  width: 50px;
+  height: 19px;
+  font-size: 10px;
+  border-radius: 4px;
+  border: solid 1px $gulf-blue;
+  background-color: $valhalla-light;
+  text-align: center;
+  color: $logan; 
+}
+
+.live {
+  width: 28px;
+  height: 14px;
+  letter-spacing: 0.8px;
+  color: $live-green;
+}
+
+.tag-options {
+  height: 19px;
+  border-radius: 2px;
+  background-color: $licorice;
+  color: $logan;
+  font-size: 10px;
+}
+
+.tag-options-2 {
+  height: 19px;
+  border-radius: 2px;
+  background-color: $licorice;
+  color: $light-gray;
+  font-size: 10px;
+  height: fit-content;
+  color: $logan;
+}
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+.dropdown-content {
+  position: absolute;
+  background-color: $navbar_bg;
+  border-radius: 4px;
+  z-index: 1;
+  width: 190px;
 }

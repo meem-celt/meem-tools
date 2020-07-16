@@ -1,6 +1,8 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-channels-campaign-summary-pane',
@@ -12,25 +14,45 @@ export class ChannelsCampaignSummaryPaneComponent{
   count = 0;
   searchText: string = "";
   searchInput = false;
+  filters: {} = {};
+  uiElement = 'channels';
+  searchShowable: boolean =  true;
+  campaignData;
+  private subject: Subject<any> = new Subject();
   constructor(private service: ApiService, private dataShare: DataShareService) { }
 
+  ngOnInit() {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+      // this.searchFilter(searchTextValue);
+    });
+  }
+  
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue !== undefined) {
-      const campaignData = this.dataShare.setCampaignDataState(changes.data.currentValue);
-      this.data = campaignData.data;
-      this.count = campaignData.totalCount;
+      this.campaignData = this.dataShare.setCampaignDataState(changes.data.currentValue);
+      this.data = this.campaignData.data;
+      this.count = this.campaignData.totalCount;
     }
   }
-
+  
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue)
+  }
+  
   getBackGroundColor(data: any) {
     return this.dataShare.getBackGroundColor(data.state);
   }
-
+  
   getTextColor(data: any) {
     return this.dataShare.getTextColor(data.state);
   }
-  
-  searchShowHide(event) {
+   searchShowHide(event) {
     this.searchInput = !this.searchInput;
+  }
+  
+  getData(id) {
+    this.data = this.campaignData.data;
+    this.count = this.campaignData.totalCount;
   }
 }
