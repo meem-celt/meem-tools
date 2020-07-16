@@ -9,8 +9,6 @@
 #result_panel {
     flex-direction: column;
     margin-top: 30px;
-    /* Make the box fill complete height, but subtract top margin + height of datatable footer */
-    height: calc(100% - 90px);
 }
 
 .scroll {
