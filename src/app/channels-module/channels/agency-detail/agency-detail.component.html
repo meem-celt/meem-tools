@@ -4,7 +4,7 @@
       <div class="caption row">
         <div class="col-6">
           <div class="t-10" style="color: #8990ad">Agency</div>
-          <div class="d-flex align-items-center mt-2" *ngIf=agency>
+          <div class="d-flex align-items-center" *ngIf=agency>
             <img class="oval rounded-circle" [src]="agency.logoImage" *ngIf="agency.logoImage">
             <div
               class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
@@ -17,7 +17,7 @@
               <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
             </div>
           </div>
-          <div class="d-flex align-items-center text-nowrap pb-4" *ngIf="agency">
+          <div class="d-flex align-items-center text-nowrap pb-2" *ngIf="agency">
             <div class="d-flex align-items-center" *ngIf="agency && agency.tags">
               <div class="py-1 px-2 tag-options m-1 align-items-center"
                 *ngFor="let option of agency.tags | slice:0:end">{{ option.name }}</div>
