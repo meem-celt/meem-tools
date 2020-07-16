@@ -22,6 +22,9 @@ export class BrandDetailComponent implements OnInit {
   revenueData;
   expandRevenue: boolean = false;
   filters = {};
+  tagEnd = 3;
+  tagCount;
+  expand = false;
   @ViewChild('title', { static: false }) title: ElementRef;
 
 
@@ -41,9 +44,8 @@ export class BrandDetailComponent implements OnInit {
   getBrand() {
     this.service.getChannelsBrandMetaDataById(this.id).subscribe(data => {
       this.brand = data;
-      this.changeDetector.detectChanges();
-      if(this.brand) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+      if(this.brand.tags) {
+        this.tagCount = this.brand.tags.length;
       }
       if (!this.brand.logoImage) {
         this.brand['background_color'] = this.dataShare.getRandomColor();
@@ -56,6 +58,10 @@ export class BrandDetailComponent implements OnInit {
           this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
         }
       });
+      this.changeDetector.detectChanges();
+      if(this.brand) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+      }
     },
     error => {this.brandMetaData = [];});
   }
@@ -76,5 +82,9 @@ export class BrandDetailComponent implements OnInit {
 
   toggleView(event) {
     this.expandTableView = event;
+  }
+
+  expandView() {
+    this.expand = !this.expand;
   }
 }

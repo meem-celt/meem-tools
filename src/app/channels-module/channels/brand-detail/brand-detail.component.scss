@@ -110,3 +110,33 @@ hr {
   letter-spacing: 0.8px;
   color: $live-green;
 }
+
+.tag-options {
+  height: 19px;
+  border-radius: 2px;
+  background-color: $licorice;
+  color: $logan;
+  font-size: 10px;
+}
+
+.tag-options-2 {
+  height: 19px;
+  border-radius: 2px;
+  background-color: $licorice;
+  color: $light-gray;
+  font-size: 10px;
+  height: fit-content;
+  color: $logan;
+}
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+.dropdown-content {
+  position: absolute;
+  background-color: $navbar_bg;
+  border-radius: 4px;
+  z-index: 1;
+  width: 190px;
+}

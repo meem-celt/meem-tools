@@ -12,6 +12,26 @@
               [style.background-color]="agency.background_color">{{ agency.name | slice: 0:1 }}</div>
             <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title>{{ agency.name }}</div>
             <div class="p-1 ml-3 id-box t-10 text-center">{{ agency.id }}</div>
+            <div class="d-flex" *ngIf="!agency.isHidden">
+              <i class="live_badge ml-3 "></i>
+              <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center text-nowrap pb-4" *ngIf="agency">
+            <div class="d-flex align-items-center" *ngIf="agency && agency.tags">
+              <div class="py-1 px-2 tag-options m-1 align-items-center"
+                *ngFor="let option of agency.tags | slice:0:end">{{ option.name }}</div>
+            </div>
+            <div class="dropdown" *ngIf="agency && agency.tags && tagCount - end > 0">
+              <div class="btn btn-link text-10" (click)="expandView()" (clickOutside)= "expand = false">
+                + {{tagCount - end }} More
+              </div> 
+              <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
+                <div class="m-1 tag-options-2 py-1 px-2"
+                  *ngFor="let option of agency.tags | slice: end:tagCount">
+                  {{ option.name }}</div>
+              </div>
+          </div>
           </div>
         </div>
         <div class="col-6 hover-options">

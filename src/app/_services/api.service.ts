@@ -200,15 +200,15 @@ export class ApiService {
     }
 
     getChannelsAdverstiserMetaDataById(id):Observable<any> {
-      return this.http.get<any>(this.config.advertiser + id + '/', {headers: this.headers});
+      return this.http.get<any>(this.config.advertiser + id + '/' + '?depth=1', {headers: this.headers});
     }
 
     getChannelsAgencyMetaDataById(id):Observable<any> {
-      return this.http.get<any>(this.config.agency + id + '/', {headers: this.headers});
+      return this.http.get<any>(this.config.agency + id + '/' + '?depth=1', {headers: this.headers});
     }
 
     getChannelsBrandMetaDataById(id):Observable<any> {
-      return this.http.get<any>(this.config.brand + id + '/', {headers: this.headers});
+      return this.http.get<any>(this.config.brand + id + '/' + '?depth=1', {headers: this.headers});
     }
 
     getChannelsMonthlyRevenue(jsonRequest): Observable<any> {

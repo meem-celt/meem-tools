@@ -22,6 +22,9 @@ export class AdvertiserDetailComponent implements OnInit {
   end = 2;
   count = 0;
   filters = {};
+  tagEnd = 3;
+  tagCount;
+  expand = false;
   @ViewChild('title', { static: false }) title: ElementRef;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
@@ -40,9 +43,8 @@ export class AdvertiserDetailComponent implements OnInit {
   getAdvertiser() {
     this.service.getChannelsAdverstiserMetaDataById(this.id).subscribe(data => {
       this.advertiser = data;
-      this.changeDetector.detectChanges();
-      if(this.advertiser) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.advertiser.name});
+      if(this.advertiser.tags) {
+        this.tagCount = this.advertiser.tags.length;
       }
       if (!this.advertiser.logoImage) {
         this.advertiser['background_color'] = this.dataShare.getRandomColor();
@@ -55,6 +57,10 @@ export class AdvertiserDetailComponent implements OnInit {
           this.count++;
         }
       });
+      this.changeDetector.detectChanges();
+      if(this.advertiser) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.advertiser.name});
+      }
     },
     error => {this.advertiserMetaData = [];}
     );
@@ -76,6 +82,10 @@ export class AdvertiserDetailComponent implements OnInit {
 
   toggleView(event) {
     this.expandTableView = event;
+  }
+
+  expandView() {
+    this.expand = !this.expand;
   }
 }
 
