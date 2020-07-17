@@ -19,6 +19,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
 
   bsConfig: Partial<BsDatepickerConfig>;
+  datepickerOpen: boolean = false;
 
   constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({},
@@ -33,6 +34,10 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   closeable(event) {
+    this.datepickerOpen = false;
+    if (!event) {
+      this.datepickerOpen = true;
+    }
     this.dataShare.toggleIsDirectiveClose(event);
   }
 

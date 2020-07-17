@@ -96,6 +96,11 @@ label {
   min-width: auto;
 }
 
+.dropdown-content-sm {
+  min-width: 100% !important;
+}
+
+
 /* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   z-index: 100;
@@ -106,16 +111,44 @@ label {
   z-index: 1;
   max-height: 200px;
   overflow-y: auto;
+  overflow-x: hidden;
   top: 2.5em;
-  min-width: 150px;
-  width: 100%;
+  right: 0;
+  min-width: 160px;
+  width: 60%;
+  .radio {
+    margin: 0;
+  }
+  .dropdown-item {
+    height: 32px;
+    width: 160px;
+    padding: 10px 16px;
+  }
+  .active-submenu,
+  .dropdown-item:hover {
+    cursor: pointer;
+    background-color: rgba(84,160,255,0.05);
+    label {
+      color: $primary-blue;
+    }
+  }
+}
+
+.radio {
+  label {
+    font-weight: normal;
+    font-size: 12px;
+    color: $dark-gray;
+  }
+  input[type="radio"]:checked+label {
+    color: #228cff;
+  }
 }
 
 .dropdown-item:hover {
-  color: $white-color;
-  background-color: $primary-blue;
+  background-color: rgba(84, 160, 255, 0.05);
   i::before {
-    color: $white-color;
+    color: #228cff;
   }
 }
 

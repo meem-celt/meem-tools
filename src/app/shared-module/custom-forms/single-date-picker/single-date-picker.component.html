@@ -7,6 +7,7 @@
     <div class="input-group add-on">
         <input
           class="form-control"
+          [ngClass]="datepickerOpen ? 'input-focus-blue' : ''"
           [placeholder]="fields.placeHolder"
           type="text"
           [id]="fields.key"
@@ -17,9 +18,9 @@
           (onShown)="closeable(false)"
           (bsValueChange)="onValueChange($event)"
           #singleDatePicker/>
-        <div class="input-group-btn">
+        <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn">
             <button class="btn btn-default" (click)="singleDatePicker.click()">
-                <i class="icon icon-dashboard"></i>
+                <i class="calendar-icon icon-size-16"></i>
             </button>
         </div>
     </div>
