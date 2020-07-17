@@ -38,6 +38,8 @@
   height: 14px;
   letter-spacing: 0.8px;
   color: $live-green;
+}
+
 .outer-rectangle {
   border-radius: 10px;
   padding-left: -25px;
@@ -66,11 +68,14 @@
   height: fit-content;
   color: $logan;
 }
+
 .oval {
   width: 24px;
   height: 24px;
   border: solid 1px $light-gray;
   padding: 3px;
+}
+
 .card-text {
   color: $white-color;
   padding-top: 16px;

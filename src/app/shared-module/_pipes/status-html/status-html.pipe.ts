@@ -75,7 +75,6 @@ export class StatusHTMLPipe implements PipeTransform {
   }
 
   checkNaN(value) {
-    console.log(value, typeof value);
     if (value.toString().toLowerCase() == 'nan' || !value || value == NaN) {
       return 0;
     }
