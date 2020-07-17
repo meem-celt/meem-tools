@@ -4,7 +4,7 @@
     <div class="col text-right">
       <div class="row">
         <div class="col float-right">
-          <!-- <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getData(id)"></app-filter> -->
+          <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getData(id)"></app-filter>
         </div>
         <div [ngClass]="searchInput ? 'col-8' : 'col-2'" class="float-right">
           <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"

@@ -53,9 +53,11 @@ export class BrandDetailComponent implements OnInit {
       Object.entries(data).map(entry => {
         let key = entry[0];
         const value = entry[1];
-        if (key === 'masterBrand' || key === 'salesPerson') {
+        if (key === 'advertiser' || key === 'salesPerson') {
+          if(value) {
           this.count++;
-          this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
+          this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'].username });
+          }
         }
       });
       this.changeDetector.detectChanges();
