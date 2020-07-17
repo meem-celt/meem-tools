@@ -98,6 +98,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
   ],
   exports: [
     TabsComponent,
+    FilterComponent,
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
