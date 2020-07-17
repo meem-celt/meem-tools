@@ -1,16 +1,18 @@
-<div class="container white-container">
-  <div *ngIf="header" class="pt-3 pl-1 pb-3">
-    <span class="sbh-14 d-color">{{header}}</span>
+<div class="w-100 rounded bg-white" style="overflow-y: auto;">
+  <div *ngIf="header" class="py-3 pl-1" style="border-bottom: 1px solid #e2e4ec">
+    <span class="ml-2 t-14 d-color">{{header}}</span>
   </div>
-  <accordion *ngFor="let element of table; let i = index;">
-    <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
-      <button class="btn btn-link btn-block clearfix pl-1 mb-0 pb-3 pt-0" accordion-heading type="button">
-        <div class="float-left t-12 pl-0 d-color">{{element.displayName}}</div>
-        <span class="float-right pull-right">
-          <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
-        </span>
-      </button>
-      <span [innerHTML]="element.table"></span>
-    </accordion-group>
-  </accordion>
+  <div class="overflow-auto">
+    <accordion *ngFor="let element of table; let i = index;">
+      <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
+        <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">
+          <div class="float-left sbh-12 pl-0 d-color">{{element.displayName}}</div>
+          <span class="float-right pull-right">
+            <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
+          </span>
+        </button>
+        <span [innerHTML]="element.table"></span>
+      </accordion-group>
+    </accordion>
+  </div>
 </div>
