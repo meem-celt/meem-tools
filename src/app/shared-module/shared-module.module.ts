@@ -47,6 +47,7 @@ import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
 
 
 
@@ -86,7 +87,8 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     ClickOutsideDirective,
     FormatCurrencyPipe,
     ComboDatepickerComponent,
-    DateRangePipe
+    DateRangePipe,
+    NumberFormatPipe
   ],
   imports: [
     CommonModule,
