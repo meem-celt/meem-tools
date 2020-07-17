@@ -11,10 +11,10 @@ import { debounceTime } from 'rxjs/operators';
 })
 export class ChannelsCampaignSummaryPaneComponent{
   @Input() data;
+  @Input() filters;
   count = 0;
   searchText: string = "";
   searchInput = false;
-  filters: {} = {};
   uiElement = 'channels';
   searchShowable: boolean =  true;
   campaignData;
@@ -52,7 +52,12 @@ export class ChannelsCampaignSummaryPaneComponent{
   }
   
   getData(id) {
-    this.data = this.campaignData.data;
-    this.count = this.campaignData.totalCount;
+    // Reset all data
+    this.data = [];
+    this.count = 0;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.data = result;
+      this.count = this.data.length;
+    });
   }
 }

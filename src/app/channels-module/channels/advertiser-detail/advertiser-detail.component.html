@@ -83,7 +83,7 @@
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
-        <app-channels-campaign-summary-pane [data]="advertiserSummaryData"></app-channels-campaign-summary-pane>
+        <app-channels-campaign-summary-pane [data]="advertiserSummaryData" [filters] = "filters" ></app-channels-campaign-summary-pane>
       </div>
     </div>
   </div>
