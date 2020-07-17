@@ -1,17 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-campaign-detail',
   templateUrl: './campaign-detail.component.html',
   styleUrls: ['./campaign-detail.component.scss'],
   host: {
-    class:'row mx-0 px-0 col flex-column align-content-center'
+    class: 'row mx-0 px-0 col flex-column align-content-center'
   }
 })
-export class CampaignDetailComponent {
+export class CampaignDetailComponent implements AfterViewInit {
+  @ViewChild('title', { static: false }) title: ElementRef;
   id: number;
   data: any;
   expandTableView = false;
@@ -24,14 +27,24 @@ export class CampaignDetailComponent {
   count = 0;
 
   constructor(private route: ActivatedRoute,
-    private service: ApiService) {
-      this.route.params.subscribe(params => {
-        this.id = params['id'];
-        this.getBaseData();
-        this.getMetaData();
-      });
-    }
-  
+    private service: ApiService,
+    private router: Router,
+    private breadcrumbService: BreadcrumbService,
+    private dataShare: DataShareService) {
+    this.route.params.subscribe(params => {
+      this.id = params['id'];
+      this.getBaseData();
+      this.getMetaData();
+    });
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => {
+      this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name });
+      this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
+    }, 500);
+  }
+
   getBaseData() {
     let params = {};
     params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions';
@@ -40,7 +53,7 @@ export class CampaignDetailComponent {
       this.data = result;
     });
   }
-  
+
   getMetaData() {
     const url = this.id.toString().concat('/get_meta/');
     this.service.getCampaign(url).subscribe(result => {
@@ -49,25 +62,25 @@ export class CampaignDetailComponent {
     });
   }
 
-  setElementCount(count){
+  setElementCount(count) {
     this.count = count;
   }
 
-  calculateMetadataTableWidth(){
+  calculateMetadataTableWidth() {
     let width = '';
-    if(this.count >= 12 && this.count <= 14){
+    if (this.count >= 12 && this.count <= 14) {
       document.documentElement.style.setProperty('--cards-columns-count', '5');
       width = 'col-8';
     }
-    else if(this.count >= 15 && this.count <= 17){
+    else if (this.count >= 15 && this.count <= 17) {
       document.documentElement.style.setProperty('--cards-columns-count', '6');
       width = 'col-9';
     }
-    else if(this.count >= 18 && this.count <= 20){
+    else if (this.count >= 18 && this.count <= 20) {
       document.documentElement.style.setProperty('--cards-columns-count', '7');
       width = 'col-10';
     }
-    else if(this.count >= 21 && this.count <= 23){
+    else if (this.count >= 21 && this.count <= 23) {
       document.documentElement.style.setProperty('--cards-columns-count', '8');
       width = 'col-12';
     }
