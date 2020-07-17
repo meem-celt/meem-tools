@@ -55,8 +55,10 @@ export class AgencyDetailComponent implements OnInit {
         let key = entry[0];
         const value = entry[1];
         if (key === 'masterAgency' || key === 'salesPerson') {
+          if(value) {
           this.count++;
-          this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
+          this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'].username });
+          }
         }
       });
       this.changeDetector.detectChanges();

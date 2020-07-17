@@ -53,8 +53,10 @@ export class AdvertiserDetailComponent implements OnInit {
         let key = entry[0];
         const value = entry[1];
         if (key === 'advertiserType' || key === 'vertical' || key === 'salesPerson') {
-          this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value });
-          this.count++;
+          if(value) {
+            this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'].username });
+            this.count++;
+          }
         }
       });
       this.changeDetector.detectChanges();
