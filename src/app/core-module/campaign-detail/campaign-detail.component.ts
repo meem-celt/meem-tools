@@ -6,7 +6,10 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 @Component({
   selector: 'app-campaign-detail',
   templateUrl: './campaign-detail.component.html',
-  styleUrls: ['./campaign-detail.component.scss']
+  styleUrls: ['./campaign-detail.component.scss'],
+  host: {
+    class:'row mx-0 px-0 col flex-column align-content-center'
+  }
 })
 export class CampaignDetailComponent {
   id: number;
