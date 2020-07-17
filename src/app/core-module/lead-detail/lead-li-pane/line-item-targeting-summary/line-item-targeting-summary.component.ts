@@ -227,48 +227,50 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
     var tempActivePresetType = new Set(activePresetType)
     this.table = [];
     var inactiveTargeting = []
-    lineItemDetails.forEach(element => {
-      if (tempActivePresetType && tempActivePresetType.has(element.key)) {
-        if (element.key == "frequencytable") {
-          var frequencyTable = this.getFrequencyTable(element);
-          if (frequencyTable) {
-            this.table.push({
-              "table": frequencyTable,
-              "code": element.key,
-              "displayName": element.displayName
-            });
-            tempActivePresetType.delete(element.key)
+    if (lineItemDetails) {
+      lineItemDetails.forEach(element => {
+        if (tempActivePresetType && tempActivePresetType.has(element.key)) {
+          if (element.key == "frequencytable") {
+            var frequencyTable = this.getFrequencyTable(element);
+            if (frequencyTable) {
+              this.table.push({
+                "table": frequencyTable,
+                "code": element.key,
+                "displayName": element.displayName
+              });
+              tempActivePresetType.delete(element.key)
+            }
           }
-        }
-        else if (element.key == "geo") {
-          var temp = this.getGeoTableData(element);
-          if (temp) {
-            this.table.push({
-              "table": temp,
-              "code": element.key,
-              "displayName": element.displayName
-            });
-            if (element.key in tempActivePresetType) {
-              tempActivePresetType.delete(element.key);
+          else if (element.key == "geo") {
+            var temp = this.getGeoTableData(element);
+            if (temp) {
+              this.table.push({
+                "table": temp,
+                "code": element.key,
+                "displayName": element.displayName
+              });
+              if (element.key in tempActivePresetType) {
+                tempActivePresetType.delete(element.key);
+              }
+            }
+          }
+          else {
+            var temp = this.getGenericPresetTableData(element);
+            if (temp) {
+              this.table.push({
+                "table": temp,
+                "code": element.key,
+                "displayName": element.displayName
+              });
+              tempActivePresetType.delete(element.key)
             }
           }
         }
         else {
-          var temp = this.getGenericPresetTableData(element);
-          if (temp) {
-            this.table.push({
-              "table": temp,
-              "code": element.key,
-              "displayName": element.displayName
-            });
-            tempActivePresetType.delete(element.key)
-          }
+          inactiveTargeting.push(element)
         }
-      }
-      else {
-        inactiveTargeting.push(element)
-      }
-    });
+      });
+    }
     if (tempActivePresetType && tempActivePresetType.size > 0) {
       tempActivePresetType.forEach(presetCode => {
         var tableConstruct = ""

@@ -33,7 +33,7 @@ export class LineItemDetailComponent {
   data_dict: {};
   header = "Line Item Targeting Summary";
   formData: any;
-  lineItemDetails: any;
+  lineItemDetails: any = {};
   page: string;
   counter = 1;
   @ViewChild('title', { static: false }) title: ElementRef;
@@ -73,7 +73,7 @@ export class LineItemDetailComponent {
       if (results && results.lineItemDetails) {
         this.lineItemDetails = results.lineItemDetails;
       }
-    })
+    });
   }
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
@@ -88,7 +88,7 @@ export class LineItemDetailComponent {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name});
       }
       this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })
-      this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
+      this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
     });
   }
   getMetaData() {
