@@ -40,9 +40,16 @@
   border-bottom: solid 1px $solitude ;
 }
 
-.scroll{
-    max-height: 47vh;
+#result_panel {
+    flex-direction: column;
+    margin-top: 30px;
+}
+
+.scroll {
+    /* Subtract height of top header from here */
     overflow-y: scroll;
+    overflow-x: hidden;
+    flex: 1 1 0;
     -webkit-overflow-scrolling: touch;
 }
 

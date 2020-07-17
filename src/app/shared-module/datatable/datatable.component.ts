@@ -382,7 +382,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   toggleMinHeight() {
-    document.documentElement.style.setProperty('--height', this.expand ? '70vh' : '40vh');
+    document.documentElement.style.setProperty('--height', this.expand ? '700px' : '410px');
   }
 
   getEndActionUrl(): string {
