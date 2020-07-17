@@ -30,10 +30,10 @@ export class SetRelativeHeightDirective {
         this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
       }
 
-      // Run the loop for 10 times.
-      if (loop_counter >= 10) {
+      // Run the loop for 10 seconds.
+      if (loop_counter >= 20) {
         clearInterval(loop);
       }
-    }, 1000);
+    }, 500);
   }
 }
