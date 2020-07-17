@@ -208,7 +208,7 @@ export class ApiService {
     }
 
     getChannelsBrandMetaDataById(id):Observable<any> {
-      return this.http.get<any>(this.config.brand + id + '/' + '?depth=2&fields=id,name,logoImage,isHidden,tags,salesPerson,advertiser', {headers: this.headers});
+      return this.http.get<any>(this.config.brand + id + '/' + '?depth=3&fields=id,name,logoImage,isHidden,tags,advertiser', {headers: this.headers});
     }
 
     getChannelsMonthlyRevenue(jsonRequest): Observable<any> {
