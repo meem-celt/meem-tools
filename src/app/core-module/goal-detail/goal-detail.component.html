@@ -54,8 +54,8 @@
         </div>
       </div>
       <div class="row mr-0">
-        <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData" [count]="count" [lineItemId]="lineItemId"
-          [campainId]="campainId" *ngIf="!expandDeliveryStatus" [ngClass]="expandDeliveryStatus? 'col-0': 'col-6'">
+        <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData"
+          *ngIf="!expandDeliveryStatus" [ngClass]="expandDeliveryStatus? 'col-0': 'col-6'">
         </app-goal-metadata>
         <app-goal-delivery-status class="col-6 
           pr-0" (expandEvent)="onExpandDeliveryStatus($event)" [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">
