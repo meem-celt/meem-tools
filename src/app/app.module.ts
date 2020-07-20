@@ -10,6 +10,7 @@ import { PrefrencesService } from './_services/preferences.service';
 import { HttpClientService } from './_services/http-client.service';
 import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
+import { BreadcrumbService } from './_services/breadcrumb.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { ErrorInterceptor } from './_helper/error.interceptor';
@@ -18,6 +19,7 @@ import { ErrorInterceptor } from './_helper/error.interceptor';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './header/header.component';
+import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
@@ -47,6 +49,7 @@ import { SnackbarModule } from './snackbar/snackbar.module';
     LoginComponent,
     FormatDatePipe,
     TruncatePipe,
+    BreadcrumbComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -68,6 +71,7 @@ import { SnackbarModule } from './snackbar/snackbar.module';
     HttpClientService,
     CacheService,
     DataShareService,
+    BreadcrumbService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     // { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },

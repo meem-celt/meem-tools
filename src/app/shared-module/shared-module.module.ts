@@ -37,6 +37,7 @@ import { ValueRangeComponent } from './custom-forms/value-range/value-range.comp
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { EllipsesDirective } from './_directive/ellipses.directive';
+import { BreadcrumbCollapseDirective } from './_directive/breadcrumb-collapse.directive';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
@@ -44,6 +45,7 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
+import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
@@ -80,11 +82,13 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
     EllipsesDirective,
+    BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
+    SetRelativeHeightDirective,
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
@@ -100,13 +104,16 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
   ],
   exports: [
     TabsComponent,
+    FilterComponent,
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
     EllipsesDirective,
+    BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
+    SetRelativeHeightDirective,
     FormatCurrencyPipe
   ],
   providers: [
