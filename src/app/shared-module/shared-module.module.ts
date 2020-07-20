@@ -100,6 +100,7 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
   ],
   exports: [
     TabsComponent,
+    FilterComponent,
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
