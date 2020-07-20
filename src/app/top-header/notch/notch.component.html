@@ -14,17 +14,17 @@
         <div class="d-flex justify-content-between mt-2">
           <div class="info_label">
             <div class="delivered t-10 text-uppercase">D:
-              {{ resultData.delivered_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+              {{ resultData.delivered_revenue | formatCurrency }}
             </div>
           </div>
           <div class="booked_label">
             <div class="booked t-10 text-uppercase">B:
-              {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+              {{ resultData.booked_revenue | formatCurrency }}
             </div>
           </div>
           <div class="target_label ">
             <div class="target t-10 text-uppercase">T:
-              {{ resultData.target | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+              {{ resultData.target | formatCurrency }}
             </div>
           </div>
         </div>
@@ -49,12 +49,12 @@
             <div class="py-2 d-flex justify-content-between">
               <div class="d-flex flex-column inventory align-items-start">
                 <span
-                  class="sbh-14 w-color">{{ resultData.inventory | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
+                  class="sbh-14 w-color">{{ resultData.inventory }}</span>
                 <span class="t-10 text-uppercase">Inventory</span>
               </div>
               <div class="d-flex flex-column impression align-items-end">
                 <span
-                  class="sbh-14 w-color">{{ resultData.impressions | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
+                  class="sbh-14 w-color">{{ resultData.impressions }}</span>
                 <span class="t-10 text-uppercase">Impression</span>
               </div>
             </div>
@@ -70,7 +70,7 @@
       </div>
       <div class="col row flex-column justify-content-between">
         <div class="t-12 w-color text-nowrap">
-          {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
+          {{ resultData.booked_revenue | formatCurrency }}
         </div>
         <div class="cg-color sbh-10 text-uppercase mt-2">Revenue</div>
       </div>
