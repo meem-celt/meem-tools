@@ -1,77 +1,90 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 @Component({
-  selector: 'app-campaign-detail',
-  templateUrl: './campaign-detail.component.html',
-  styleUrls: ['./campaign-detail.component.scss'],
-  host: {
-    class:'row mx-0 px-0 col flex-column align-content-center'
-  }
+    selector: 'app-campaign-detail',
+    templateUrl: './campaign-detail.component.html',
+    styleUrls: ['./campaign-detail.component.scss'],
+    host: {
+        class: 'row mx-0 px-0 col flex-column align-content-center'
+    }
 })
 export class CampaignDetailComponent {
-  id: number;
-  data: any;
-  expandTableView = false;
-  end = 3;
-  expand = false;
-  metaData: any;
-  page = DatatableConfig.CAMPAIGN_DETAIL;
-  expandMetaData = false;
-  expandDeliveryStatus = false;
-  count = 0;
+    @ViewChild('title', { static: false }) title: ElementRef;
+    id: number;
+    data: any;
+    expandTableView = false;
+    end = 3;
+    expand = false;
+    expandMetaData = false;
+    expandDeliveryStatus = false;
+    count = 0;
+    metaData: any;
+    page = DatatableConfig.CAMPAIGN_DETAIL;
 
-  constructor(private route: ActivatedRoute,
-    private service: ApiService) {
-      this.route.params.subscribe(params => {
-        this.id = params['id'];
-        this.getBaseData();
-        this.getMetaData();
-      });
-    }
-  
-  getBaseData() {
-    let params = {};
-    params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions';
-    params['depth'] = 2;
-    this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
-      this.data = result;
-    });
-  }
-  
-  getMetaData() {
-    const url = this.id.toString().concat('/get_meta/');
-    this.service.getCampaign(url).subscribe(result => {
-      this.metaData = result;
-      this.count = this.metaData.length;
-    });
-  }
-
-  setElementCount(count){
-    this.count = count;
-  }
-
-  calculateMetadataTableWidth(){
-    let width = '';
-    if(this.count >= 12 && this.count <= 14){
-      document.documentElement.style.setProperty('--cards-columns-count', '5');
-      width = 'col-8';
-    }
-    else if(this.count >= 15 && this.count <= 17){
-      document.documentElement.style.setProperty('--cards-columns-count', '6');
-      width = 'col-9';
-    }
-    else if(this.count >= 18 && this.count <= 20){
-      document.documentElement.style.setProperty('--cards-columns-count', '7');
-      width = 'col-10';
-    }
-    else if(this.count >= 21 && this.count <= 23){
-      document.documentElement.style.setProperty('--cards-columns-count', '8');
-      width = 'col-12';
+    constructor(private route: ActivatedRoute,
+        private service: ApiService,
+        private router: Router,
+        private dataShare: DataShareService,
+        private breadcrumbService: BreadcrumbService) {
+        this.route.params.subscribe(params => {
+            this.id = params['id'];
+            this.getBaseData();
+            this.getMetaData();
+        });
     }
 
-    return width;
-  }
+    ngAfterViewInit() {
+        setTimeout(() => {
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name });
+            this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
+        }, 500);
+    }
+
+    getBaseData() {
+        let params = {};
+        params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions';
+        params['depth'] = 2;
+        this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
+            this.data = result;
+        });
+    }
+
+    getMetaData() {
+        const url = this.id.toString().concat('/get_meta/');
+        this.service.getCampaign(url).subscribe(result => {
+            this.metaData = result;
+            this.count = this.metaData.length;
+        });
+    }
+
+    setElementCount(count) {
+        this.count = count;
+    }
+
+    calculateMetadataTableWidth() {
+        let width = '';
+        if (this.count >= 12 && this.count <= 14) {
+            document.documentElement.style.setProperty('--cards-columns-count', '5');
+            width = 'col-8';
+        }
+        else if (this.count >= 15 && this.count <= 17) {
+            document.documentElement.style.setProperty('--cards-columns-count', '6');
+            width = 'col-9';
+        }
+        else if (this.count >= 18 && this.count <= 20) {
+            document.documentElement.style.setProperty('--cards-columns-count', '7');
+            width = 'col-10';
+        }
+        else if (this.count >= 21 && this.count <= 23) {
+            document.documentElement.style.setProperty('--cards-columns-count', '8');
+            width = 'col-12';
+        }
+
+        return width;
+    }
 }

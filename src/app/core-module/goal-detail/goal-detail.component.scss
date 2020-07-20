@@ -40,20 +40,23 @@
   color: $live-green;
 }
 
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-.dropdown-content {
-  position: absolute;
-  background-color: $navbar_bg;
-  border-radius: 4px;
-  z-index: 1;
-  width: 190px;
+.outer-rectangle {
+  border-radius: 10px;
+  padding-left: -25px;
+  margin: 0;
+  overflow: hidden;
 }
 
-.show {
-  display: flex;
+.view-more {
+  background-image: linear-gradient(to bottom right, $valhalla-dark, $valhalla);
+}
+
+.rectangle {
+  width: calc((100%/var(--cards-columns-count)) - 2px);
+  height: calc((100%/3));
+  background-color: $valhalla;
+  min-height: 80px;
+  margin: 1px;
 }
 
 .lead-options-2 {
@@ -65,27 +68,48 @@
   height: fit-content;
   color: $logan;
 }
+
 .oval {
   width: 24px;
   height: 24px;
   border: solid 1px $light-gray;
   padding: 3px;
 }
-.top-half:hover{
-  .lead-hover-options{
-    display: block;
-  }
-}
-.lead-hover-options{
-  display: none;
+
+.card-text {
+  color: $white-color;
+  padding-top: 16px;
+  padding-left: 16px;
 }
 
-.edit-side-pane-open {
-  width: 30%;
+.dummy-box{
+  color:$white-color;
+  background: repeating-radial-gradient(
+    circle at 0 0,
+    $valhalla-dark,
+    $valhalla 220px
+  );
+  -webkit-font-smoothing: antialiased;
 }
 
-.edit-side-pane-close {
-  width: 0;
+.test-box{
+  color: $white-color;
+  background: repeating-linear-gradient(
+    45deg,
+    $valhalla-dark,
+    $valhalla 2px
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+.icon {
+  font-size: 20px;
+  color: $primary-blue;
+}
+
+.btn-link {
+  color: $primary-blue !important;
+  text-decoration: none;
 }
 
 .icon2-goals{
@@ -122,4 +146,11 @@
 
 .live_badge {
   margin-top: 5px;
+}
+.icon-chevron-right::before {
+  color: $primary-blue !important;
+}
+
+.icon-chevron-left::before {
+  color: $primary-blue !important;
 }
