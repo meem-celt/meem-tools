@@ -45,6 +45,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.activeConfig = activeTab.dataConfig;
+    this.dataShare.setTabChanged(true);
   }
   
   getData(page_name) {
