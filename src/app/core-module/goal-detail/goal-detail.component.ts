@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { DataShareService } from "src/app/_services/dataShare.service";
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -25,7 +26,7 @@ export class GoalDetailComponent implements OnInit {
   leadOptionsCount: number;
   expand = false;
   expandTableView = false;
-  constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService) { }
+  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private breadcrumbService: BreadcrumbService) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -35,6 +36,7 @@ export class GoalDetailComponent implements OnInit {
       .subscribe((result: any) => {
         this.goalDetails = result;
         this.dataShare.setStickyHeaderTitle(this.goalDetails.name);
+        this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
         this.dataShare.toggleEditPencilTopHeaderState(true);
         this.lineItemId = result.lineItem.id;
         this.campainId = result.campaign.id;
