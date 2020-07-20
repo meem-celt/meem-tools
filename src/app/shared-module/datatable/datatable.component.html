@@ -1,7 +1,7 @@
 <div class="d-inline-flex float-right justify-content-end p-0 filters">
     <span *ngIf="selected.length==0 || (selected.length > 0 && !isBulkArchivable)">
         <span class="dropdown" *ngIf="filterAble">
-            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
+            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
         </span>
         <span *ngIf="downloadAble">
             <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'">

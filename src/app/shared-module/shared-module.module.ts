@@ -48,6 +48,7 @@ import { SetRelativeHeightDirective } from './_directive/set-relative-height.dir
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
 
 
 
@@ -88,7 +89,8 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     SetRelativeHeightDirective,
     FormatCurrencyPipe,
     ComboDatepickerComponent,
-    DateRangePipe
+    DateRangePipe,
+    NumberFormatPipe
   ],
   imports: [
     CommonModule,
@@ -100,6 +102,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
   ],
   exports: [
     TabsComponent,
+    FilterComponent,
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
