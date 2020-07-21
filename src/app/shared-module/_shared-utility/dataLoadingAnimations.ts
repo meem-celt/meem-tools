@@ -9,7 +9,7 @@ export const titleLoadingAnimation =
             query('.loadingAnim', style({ opacity: 0, transform: 'translateX(-40px)' }), { optional: true }),
 
             query('.loadingAnim', stagger('200ms', [
-                animate('200ms 0.5s ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
+                animate('200ms 0.8s ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
             ]), { optional: true }),
 
             query('.loadingAnim', [
@@ -23,7 +23,7 @@ export const topHalfLoadingAnimation =
             query('.loadingAnim', style({ opacity: 0, transform: 'translateX(-40px)' }), { optional: true }),
 
             query('.loadingAnim', stagger('200ms', [
-                animate('200ms 0.8s ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
+                animate('200ms 1.0s ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
             ]), { optional: true }),
 
             query('.loadingAnim', [
