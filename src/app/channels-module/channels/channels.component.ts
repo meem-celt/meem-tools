@@ -2,11 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-channels',
   templateUrl: './channels.component.html',
-  styleUrls: ['./channels.component.scss']
+  styleUrls: ['./channels.component.scss'],
+  animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
 })
 export class ChannelsComponent {
   title = 'Channels';

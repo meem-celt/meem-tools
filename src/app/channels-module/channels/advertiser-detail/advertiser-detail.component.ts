@@ -3,11 +3,13 @@ import { Router, Route, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-advertiser-detail',
   templateUrl: './advertiser-detail.component.html',
-  styleUrls: ['./advertiser-detail.component.scss']
+  styleUrls: ['./advertiser-detail.component.scss'],
+  animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
 })
 export class AdvertiserDetailComponent implements OnInit {
   id: string;
