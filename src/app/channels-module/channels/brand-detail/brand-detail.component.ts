@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -21,9 +21,15 @@ export class BrandDetailComponent implements OnInit {
   feild = 'brand__id';
   revenueData;
   expandRevenue: boolean = false;
+  filters = {};
+  tagEnd = 3;
+  tagCount;
+  expand = false;
+  @ViewChild('title', { static: false }) title: ElementRef;
 
 
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
+  constructor(private route: ActivatedRoute, private service: ApiService,
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -38,19 +44,32 @@ export class BrandDetailComponent implements OnInit {
   getBrand() {
     this.service.getChannelsBrandMetaDataById(this.id).subscribe(data => {
       this.brand = data;
-      this.dataShare.setStickyHeaderTitle(this.brand.name);
+      if(this.brand.tags) {
+        this.tagCount = this.brand.tags.length;
+      }
       if (!this.brand.logoImage) {
         this.brand['background_color'] = this.dataShare.getRandomColor();
       }
       Object.entries(data).map(entry => {
         let key = entry[0];
         const value = entry[1];
-        if (key === 'masterBrand' || key === 'salesPerson') {
-          this.count++;
-          this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
+        if (key === 'advertiser') {
+          if (value) {
+            this.count++;
+            this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
+          }
+          if (value['salesPerson']) {
+            this.brandMetaData.push({ 'name': 'sales Person', 'value': value['salesPerson'].user.username });
+            this.count++;
+          }
         }
       });
-    });
+      this.changeDetector.detectChanges();
+      if(this.brand) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+      }
+    },
+    error => {this.brandMetaData = [];});
   }
 
   getBrandRevenueData() {
@@ -60,14 +79,18 @@ export class BrandDetailComponent implements OnInit {
   }
 
   getBrandSummary() {
-    this.service.getBrandSummary(this.id).subscribe((res: any) => {
-      if (res) {
-        this.brandSummaryData = res.results;
-      }
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead__brand'] = this.id;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.brandSummaryData = result;
     });
   }
 
   toggleView(event) {
     this.expandTableView = event;
+  }
+
+  expandView() {
+    this.expand = !this.expand;
   }
 }

@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../dailog/confirm-dialog/dialog.model';
 import { ConfirmDialogComponent } from '../dailog/confirm-dialog/confirm-dialog.component';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Router, ActivatedRoute } from '@angular/router';
+import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 
 
 @Component({
@@ -234,13 +235,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if(result && result.dataURL && result.columns) {
         if (this.urlId) {
-          this.tableApiURL = this.urlReform(result.dataURL + this.urlId);
-          if (result.name === 'Advertiser Active Leads' || result.name === 'Agency Active Leads' || result.name ==='Brand Active Leads'){
-            const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(','+this.dataShare.getDateRangeForActiveLeads(new Date()).end_date);
-            this.tableApiURL = this.tableApiURL.concat("&dateRange="+ dateRange +"&status__name!=Lost");
-          }
+          this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
         } else {
-          this.tableApiURL = this.urlReform(result.dataURL);
+          this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
         }
 
         this.dataTableTitle = result.name;
@@ -275,16 +272,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  urlReform(url) {
-    if (url.includes('created')) {
-      var date = new Date();
-      var dateString = date.getFullYear() + "-"
-        + (date.getMonth() + 1) + "-"
-        + date.getDate();
-      url = url + dateString;
-    } 
-    return url;
-  }
+  // urlReform(url) {
+  //   var date = new Date();
+  //   if (url.includes('created')) {
+  //     var dateString = date.getFullYear() + "-"
+  //       + (date.getMonth() + 1) + "-"
+  //       + date.getDate();
+  //     url = url + dateString;
+  //   } else if(url.includes('dateRange')) {
+  //     const dateRange = DateRange.dateRange(date);
+  //     const index = url.indexOf('dateRange') + 'dateRAnge'.length + 1;
+  //     url = url.slice(0,index) + dateRange + url.slice(url.indexOf('&'));
+  //   }
+  //   return url;
+  // }
 
   fetch(offset) {
     this.loadingIndicator = true;

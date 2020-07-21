@@ -2,6 +2,7 @@ import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, After
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
+import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 
 @Component({
   selector: 'app-tabs',
@@ -73,10 +74,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.data.forEach(element => {
       if (this.id) {
         element.id = this.id;
-        if (element.name === 'Active Leads') {
-          const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(',' + this.dataShare.getDateRangeForActiveLeads(new Date()).end_date);
-          element.countEndPoint = element.countEndPoint.concat(element.id + "&dateRange=" + dateRange + "&status__name!=Lost");
-        }
+        element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
       }
       if(element.countEndPoint) {
         let url = element.countEndPoint;

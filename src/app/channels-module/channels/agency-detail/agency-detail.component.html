@@ -4,22 +4,46 @@
       <div class="caption row">
         <div class="col-6">
           <div class="t-10" style="color: #8990ad">Agency</div>
-          <div class="d-flex align-items-center mt-2" *ngIf=agency>
+          <div class="d-flex align-items-center" *ngIf=agency>
             <img class="oval rounded-circle" [src]="agency.logoImage" *ngIf="agency.logoImage">
-            <span
+            <div
               class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
               *ngIf="!agency.logoImage"
-              [style.background-color]="agency.background_color">{{ agency.name | slice: 0:1 }}</span>
-            <span class="p-1 h-24 w-color text-nowrap overflow-hidden w-50 pl-3" appEllipses>{{ agency.name }}</span>
+              [style.background-color]="agency.background_color">{{ agency.name | slice: 0:1 }}</div>
+            <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title>{{ agency.name }}</div>
+            <div class="p-1 ml-3 id-box t-10 text-center">{{ agency.id }}</div>
+            <div class="d-flex" *ngIf="!agency.isHidden">
+              <i class="live_badge ml-3 "></i>
+              <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center text-nowrap pb-2" *ngIf="agency">
+            <div class="d-flex align-items-center" *ngIf="agency && agency.tags">
+              <div class="py-1 px-2 tag-options m-1 align-items-center"
+                *ngFor="let option of agency.tags | slice:0:tagEnd">{{ option.name }}</div>
+            </div>
+            <div class="dropdown" *ngIf="agency && agency.tags && tagCount - tagEnd > 0">
+              <div class="btn btn-link text-10" (click)="expandView()" (clickOutside)= "expand = false">
+                + {{tagCount - tagEnd }} More
+              </div> 
+              <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
+                <div class="m-1 tag-options-2 py-1 px-2"
+                  *ngFor="let option of agency.tags | slice: tagEnd:tagCount">
+                  {{ option.name }}</div>
+              </div>
+          </div>
           </div>
         </div>
         <div class="col-6 hover-options">
           <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
-                  class="duplicate-icon icon-size-16 mr-2"></span>Duplicate</a></div>
-            <div class="mr-4"><a href="Javascript:;" class="text-12 pw-color"><span
-                  class="delete-icon icon-size-16 mr-2"></span>Delete</a></div>
+            <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
+              class="duplicate-icon icon-size-16 mr-2 align-middle"></span>
+            <span class="align-middle">Duplicate</span></a></div>
+        <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
+              class="delete-icon icon-size-16 mr-2 align-middle"></span>
+            <span class="align-middle">Delete</span></a></div>
           </div>
+        </div>
         </div>
       </div>
       <div class="row mx-0">
@@ -27,7 +51,7 @@
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap">
             <span class="rectangle d-flex flex-column justify-content-start p-3" *ngFor="let data of agencyMetaData">
               <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
-                *ngIf="data.value && data.value!='0'">
+                *ngIf="data.value && data.value!='0'" appEllipses>
                 {{data.value}}</div>
               <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
                 *ngIf="!data.value||data.value=='0'||data.value==' '">
@@ -35,14 +59,14 @@
               <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">{{data.name}}</div>
             </span>
             <span class="rectangle test-box d-flex flex-column justify-content-start p-3"
-              *ngFor="let item of [].constructor(count < 5? end-count + 1:0); let i = index">
+              *ngFor="let item of [].constructor(count <= 5 ? end-count + 1:0); let i = index">
             </span>
           </div>
           <div class="row mx-0">
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded">
-              <button class="text-uppercase px-3 h-50 text-center rounded performance-button m-auto">
+              <button class="px-3 h-50 text-center rounded performance-button m-auto">
                 <span class="performace-icon m-auto"></span>
-                <span class="sbh-14 pl-2 text-white m-auto"> performance record</span>
+                <span class="sbh-14 pl-2 text-white m-auto">Performance Record</span>
               </button>
             </div>
           </div>
@@ -58,7 +82,7 @@
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
-        <app-channels-campaign-summary-pane [data]="agencySummaryData"></app-channels-campaign-summary-pane>
+        <app-channels-campaign-summary-pane [data]="agencySummaryData" [filters] = "filters" ></app-channels-campaign-summary-pane>
       </div>
     </div>
   </div>

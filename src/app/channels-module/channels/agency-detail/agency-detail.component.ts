@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -21,9 +21,15 @@ export class AgencyDetailComponent implements OnInit {
   feild = 'agency__id';
   revenueData;
   expandRevenue: boolean = false;
+  filters = {};
+  tagEnd = 3;
+  tagCount;
+  expand = false;
+  @ViewChild('title', { static: false }) title: ElementRef;
 
  
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
+  constructor(private route: ActivatedRoute, private service: ApiService,
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {
@@ -39,7 +45,9 @@ export class AgencyDetailComponent implements OnInit {
   getAgency() {
     this.service.getChannelsAgencyMetaDataById(this.id).subscribe(data => {
       this.agency = data;
-      this.dataShare.setStickyHeaderTitle(this.agency.name);
+      if(this.agency.tags) {
+        this.tagCount = this.agency.tags.length;
+      }
       if (!this.agency.logoImage) {
         this.agency['background_color'] = this.dataShare.getRandomColor();
       }
@@ -47,11 +55,19 @@ export class AgencyDetailComponent implements OnInit {
         let key = entry[0];
         const value = entry[1];
         if (key === 'masterAgency' || key === 'salesPerson') {
+          if(value) {
           this.count++;
-          this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
+          this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'].username });
+          }
         }
       });
-    });
+      this.changeDetector.detectChanges();
+      if(this.agency) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.agency.name});
+      }
+    },
+    error => {this.agencyMetaData = [];}
+    );
   }
 
   getAgencyRevenueData() {
@@ -61,14 +77,18 @@ export class AgencyDetailComponent implements OnInit {
   }
 
   getAgencySummary() {
-    this.service.getAgencySummary(this.id).subscribe((res: any) => {
-      if (res) {
-        this.agencySummaryData = res.results;
-      }
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead__agency'] = this.id;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.agencySummaryData = result;
     });
   }
 
   toggleView(event) {
     this.expandTableView = event;
+  }
+
+  expandView() {
+    this.expand = !this.expand;
   }
 }

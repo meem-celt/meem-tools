@@ -27,11 +27,15 @@
     border: 1px solid;
   }
 
-  hr {
+  .divider-line {
     border:none;
     margin-bottom: 1px;
     background-color: $midnight-express;
     height: 2px;
+  }
+
+  .overall_revenue_graph {
+    width: calc(100% - 90px);
   }
 
   .bg-color {
@@ -50,6 +54,7 @@ a {
 
 .legends {
   background-color: $valhalla-dark;
+  color: #6c7499;
   border-radius: 25px;
   .legend {
       position: relative;
@@ -82,4 +87,22 @@ a {
           }
       }
   }
+}
+
+.test-box{
+  color: $white-color;
+  background: repeating-linear-gradient(
+    45deg,
+    $valhalla-dark,
+    $valhalla 2px
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+.top-test-box {
+  border-top-left-radius: 6px;;
+}
+
+.bottom-test-box {
+  border-bottom-left-radius: 6px;;
 }
