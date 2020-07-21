@@ -17,10 +17,9 @@ export class GoalDetailComponent implements OnInit {
   goalId;
   counter;
   header;
-  lineItemId;
   campainId;
   leadDetailId;
-  lineItemData;
+  leadData;
   end = 3;
   leadOptionsCount: number;
   expand = false;
@@ -35,19 +34,7 @@ export class GoalDetailComponent implements OnInit {
     this.service.getGoalDeliveryDataById(this.goalId)
       .subscribe((result: any) => {
         this.goalDetails = result;
-        this.dataShare.setStickyHeaderTitle(this.goalDetails.name);
-        this.dataShare.toggleEditPencilTopHeaderState(true);
-        this.lineItemId = result.lineItem.id;
         this.campainId = result.campaign.id;
-        this.metaData['start-end'] = { 'value': this.datePipe.transform(this.goalDetails.startDate) + '-' + this.datePipe.transform(this.goalDetails.endDate) };
-        this.metaData['goal type'] = { 'value': this.goalDetails.environmentType.name };
-        this.metaData['quantity'] = { 'value': this.goalDetails.quantity };
-        this.metaData['quantity type'] = { 'value': this.goalDetails.goalLimitType.name };
-        this.metaData['associations'] = { 'value': 'icon' };
-        this.metaData['cost type'] = { 'value': this.goalDetails.revenueType.name };
-        this.metaData['rate (inr)'] = { 'value': this.goalDetails.rate };
-        this.metaData['metric'] = { 'value': this.goalDetails.metric.name };
-
         this.getData();
         this.counter = '1';
         this.header = 'Summary';
@@ -64,12 +51,12 @@ export class GoalDetailComponent implements OnInit {
 
   getData() {
     this.service.getLeadCaptionData(this.campainId).subscribe(result => {
-      this. lineItemData = result;
+      this. leadData = result;
       this.leadOptionsCount = result.leadOptions.length;
       this.changeDetector.detectChanges();
-          if (this.lineItemData) {
-            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this. lineItemData.name });
-          }
+        if (this.leadData) {
+          this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.goalDetails.name });
+        }
     });
   }
 }
