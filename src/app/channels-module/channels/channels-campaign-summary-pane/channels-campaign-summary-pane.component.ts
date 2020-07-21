@@ -51,7 +51,7 @@ export class ChannelsCampaignSummaryPaneComponent{
     this.searchInput = !this.searchInput;
   }
   
-  getData(id) {
+  getData() {
     // Reset all data
     this.data = [];
     this.count = 0;
