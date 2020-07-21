@@ -3,11 +3,13 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-agency-detail',
   templateUrl: './agency-detail.component.html',
-  styleUrls: ['./agency-detail.component.scss']
+  styleUrls: ['./agency-detail.component.scss'],
+  animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
 })
 export class AgencyDetailComponent implements OnInit {
   id: string;
