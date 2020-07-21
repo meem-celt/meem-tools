@@ -1,9 +1,6 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
-import { el } from 'date-fns/locale';
-import { TagContentType } from '@angular/compiler';
-
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
@@ -34,9 +31,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     if (this.form.controls[this.fields.key].value) {
-      if (this.fields.key !== 'podPositions' && this.fields.key !== 'days') {
-        this.valueDropDown = this.form.controls[this.fields.key].value;
-      }
+      this.valueDropDown = this.form.controls[this.fields.key].value;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result;
@@ -172,34 +167,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         this.data.existingValue = 'true';
         this.isMetaDataId = false;
         this.valueChange.emit(this.data);
-      } else {
-        // console.log(this.fields.metaData)
-      }
-      if (this.fields.key === 'podPositions') {
-        const values = this.form.controls[this.fields.key].value;
-        if (values) {
-          values.map(val => {
-            let item = this.options.find(o => o.id === val.id);
-            let itemExist = this.valueDropDown.find(o => o.id === item.id);
-            if (!itemExist) {
-              this.valueDropDown.push(item);
-            }
-            this.form.controls[this.fields.key].setValue(this.valueDropDown);
-          });
-        }
-      }
-      if(this.fields.key === 'days') {
-        const values = this.form.controls[this.fields.key].value;
-        if (values) {
-          values.map(val => {
-            let item = this.options.find(o => o.name === val.name);
-            let itemExist = this.valueDropDown.find(o => o.name === item.name);
-            if (!itemExist) {
-              this.valueDropDown.push(item);
-            }
-            this.form.controls[this.fields.key].setValue(this.valueDropDown);
-          });
-        }
       }
     });
   }

@@ -194,17 +194,6 @@ export class GoalTargetingComponent {
     } else if (this.formArrayName === 'dayPartTargeting' && values) {
       if (values.dayParts && values) {
         values.dayParts.forEach(element => {
-          if (element.days.includes(',')) {
-            let arr = [];
-            element.days.split(',').map(el => {
-              let obj = { 'name': el };
-              arr.push(obj)
-            });
-            element.days = arr;
-          } else {
-            let obj = { 'name': element.days };
-            element.days = [obj];
-          }
           if (element.endTime !== 'EXCLUDE') {
             element.endTime = this.setTime(element.endTime);
           }
@@ -245,7 +234,7 @@ export class GoalTargetingComponent {
               if (field.key === 'podPositions') {
                 a.value = [];
                 element[field.key].map(el => {
-                  a.value.push({ 'id': el });
+                  a.value.push(el);
                 });
               } else {
                 a.value = element[field.key];

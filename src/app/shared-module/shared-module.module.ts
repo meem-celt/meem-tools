@@ -53,6 +53,8 @@ import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
+import { DayPartInputFieldsComponent } from './custom-forms/day-part/day-part-input-fields/day-part-input-fields.component';
+import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-input-fields/day-part-select-days/day-part-select-days.component';
 
 
 @NgModule({
@@ -94,7 +96,9 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
-    TimePickerComponent
+    TimePickerComponent,
+    DayPartInputFieldsComponent,
+    DayPartSelectDaysComponent
   ],
   imports: [
     CommonModule,
