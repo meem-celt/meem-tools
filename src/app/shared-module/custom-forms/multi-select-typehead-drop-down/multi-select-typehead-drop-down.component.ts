@@ -17,6 +17,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   searchText: string = '';
 
   valueDropDown = [];
+  textareaTags = [];
   data;
   params = {};
   isMetaDataId = false;
@@ -36,7 +37,25 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result;
     });
+    this.calculateTagsShowAble();
     this.cdr.detectChanges();
+  }
+
+  calculateTagsShowAble() {
+    const textareaWidth = document.getElementById("textarea").clientWidth - (7 * 10) - 10;
+    this.valueDropDown.forEach(el => {
+      let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el=>el.name).join("").length * 6);
+      const index = this.textareaTags.findIndex(v => v.id === el.id);
+      if (index == -1) {
+        if (el.hasOwnProperty("name")) {
+          const nameLength = (el.name.length * 4);
+          width += nameLength;
+          if (textareaWidth > width && index == -1) {
+            this.textareaTags.push(el);
+          }
+        }
+      }
+    }); 
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -185,17 +204,27 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   setValue(value) {
-    const index = this.valueDropDown.findIndex(v => v.id === value.id);
-    if (index > -1) {
-      return;
-    }
+    // const index = this.valueDropDown.findIndex(v => v.id === value.id);
+    // if (index > -1) {
+    //   return;
+    // }
     let val = [];
     if (this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
-    this.dayChange.emit(value);
-    val.push(value);
+    const index = val.findIndex(v => v.id === value.id);
+    if (index > -1) {
+      val.splice(index, 1);
+      const textareaIndex = this.textareaTags.findIndex(v => v.id === value.id);
+      if (textareaIndex > -1) {
+        this.textareaTags.splice(textareaIndex, 1);
+      }
+    } else {
+      this.dayChange.emit(value);
+      val.push(value);
+    }
     this.updateValue(val);
+    this.calculateTagsShowAble();
   }
 
   isSelect(id) {
@@ -223,12 +252,17 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       const item = val.filter(o => o.id === id);
       this.dayRemove.emit(item[0].name);
     }
+
+    const textareaIndex = this.textareaTags.findIndex(v => v.id === id);
+    if (textareaIndex > -1) {
+      this.textareaTags.splice(textareaIndex, 1);
+    }
     val.splice(index, 1);
     this.updateValue(val);
   }
 
   refreshDropdownData() {
-    this.show = false;
-    this.search(' ');
+    // this.show = false;
+    // this.search(' ');
   }
 }
