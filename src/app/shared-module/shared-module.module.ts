@@ -50,15 +50,13 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
-import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
-
 import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
-
+import { EllipsesDirective} from './_directive/ellipses.directive';
 import { NumberFormatPipe } from 'src/app/_pipes/numberformat/number-format.pipe';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 

@@ -15,7 +15,6 @@ export class DateRangePickerComponent implements AfterViewInit {
   @Input() preselect: any;
   @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
   @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
-
   today = subDays(new Date(), 7).toString().concat(new Date().toString());
 
   bsConfig: Partial<BsDatepickerConfig>;
