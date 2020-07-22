@@ -24,11 +24,14 @@ export class SetRelativeHeightDirective {
           let height = document.getElementsByClassName('datatable-footer')[0].clientHeight;
           this._elementRef.nativeElement.style.height = document.getElementsByClassName('datatable')[0].clientHeight - height + 'px';
         }
-      } else if (document.getElementById('summary-pane-wrapper')) {
-        this._elementRef.nativeElement.style.height = document.getElementById('summary-pane-wrapper').clientHeight + 'px';
+      } else if (document.getElementById('line-item-targeting-wrapper')) {
+        this._elementRef.nativeElement.style.height = document.getElementById('line-item-targeting-wrapper').clientHeight + 'px';
+      } else if (document.getElementById('goal-targeting-wrapper')) {
+        this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
       }
-      // Run the loop for 5 seconds.
-      if (loop_counter >= 10) {
+
+      // Run the loop for 10 seconds.
+      if (loop_counter >= 20) {
         clearInterval(loop);
       }
     }, 500);
