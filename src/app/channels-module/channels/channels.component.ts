@@ -3,7 +3,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../shared-module/_shared-utility/dataLoadingAnimations';
-
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service;
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-channels',
   templateUrl: './channels.component.html',
@@ -21,8 +22,9 @@ export class ChannelsComponent {
   brands: any;
 
   constructor(private dataShare: DataShareService,
-    private api: ApiService) {
+    private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
     this.dataShare.setStickyHeaderTitle(this.title);
+    this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.dataShare.getToggleSticky().subscribe(result => {
       this.sticky = result;
     });
