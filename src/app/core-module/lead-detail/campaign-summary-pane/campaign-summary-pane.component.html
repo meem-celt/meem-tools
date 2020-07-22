@@ -21,12 +21,19 @@
       </div>
     </div>
   </div>
-  <div class="row m-0 scroll d-flex">
-    <div class="card-summary col-12 p-1 m-3 d-flex justify-content-between align-items-center"
-      *ngFor="let item of data | filter:searchText">
+  <div class="search-results">
+    <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >
       <div class="col-8">
-        <p class="t-12 d-color ellipsis-wrap pt-2 w-75" appEllipses>{{ item.name }}</p>
-        <p class="display-id text-10 mg-color ellipsis-wrap">{{item.id}}</p>
+        <div class="row">
+          <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>
+            {{ item.name }}
+          </div>
+        </div>
+        <div class="row">
+          <div class="col display-id text-10 mg-color ellipsis-wrap">
+            {{ item.id }}
+          </div>
+        </div>
       </div>
       <div class="col-4">
         <div class="row">
