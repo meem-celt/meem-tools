@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { BreadcrumbService } from 'src/app/_services/breadcrumb.service;
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 @Component({
   selector: 'app-advertiser-detail',
