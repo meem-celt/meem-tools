@@ -18,9 +18,10 @@ export class GoalDetailComponent implements OnInit {
   goalId;
   counter;
   header;
+  lineItemId;
   campainId;
   leadDetailId;
-  leadData;
+  lineItemData;
   end = 3;
   leadOptionsCount: number;
   expand = false;
@@ -39,8 +40,12 @@ export class GoalDetailComponent implements OnInit {
     this.service.getGoalDeliveryDataById(this.goalId)
       .subscribe((result: any) => {
         this.goalDetails = result;
+        this.dataShare.setStickyHeaderTitle(this.goalDetails.name);
         this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
+        this.dataShare.toggleEditPencilTopHeaderState(true);
+        this.lineItemId = result.lineItem.id;
         this.campainId = result.campaign.id;
+
         this.getData();
         this.getMetaData(this.goalId);
         this.counter = '1';
@@ -60,12 +65,12 @@ export class GoalDetailComponent implements OnInit {
 
   getData() {
     this.service.getLeadCaptionData(this.campainId).subscribe(result => {
-      this. leadData = result;
+      this. lineItemData = result;
       this.leadOptionsCount = result.leadOptions.length;
       this.changeDetector.detectChanges();
-        if (this.leadData) {
-          this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.goalDetails.name });
-        }
+          if (this.lineItemData) {
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this. lineItemData.name });
+          }
     });
   }
 
