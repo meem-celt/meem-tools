@@ -20,12 +20,7 @@ export class BreadcrumbComponent {
   public ngOnInit(): void {
     // Breadcrumb array is empty, page refreshed.
     if (this.breadcrumbs.length === 0) {
-      let breadcrumb = localStorage.getItem('currentBreadcrumb');
       this.breadcrumbService.resetBreadcrumbs();
-      if (breadcrumb) {
-        this.breadcrumbs.push(JSON.parse(breadcrumb));
-        this.breadcrumbService.addBreadcrumb(JSON.parse(breadcrumb));
-      }
     }
   }
 }

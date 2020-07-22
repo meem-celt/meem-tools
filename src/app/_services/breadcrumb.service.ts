@@ -6,6 +6,7 @@ export class BreadcrumbService {
 
     addBreadcrumb(breadcrumb) {
         let breadcrumbArray = this.breadcrumbStates.getValue();
+        let baseBreadcrumbs = ['Lead Summary', 'Channels'];
         let index;
 
         // Filter erroneous entries
@@ -14,7 +15,7 @@ export class BreadcrumbService {
             breadcrumbArray = breadcrumbArray.slice(0, index);
         }
 
-        if (breadcrumb.type === 'Lead Summary') {
+        if (baseBreadcrumbs.includes(breadcrumb.type)) {
             breadcrumbArray = [];
         }
 
