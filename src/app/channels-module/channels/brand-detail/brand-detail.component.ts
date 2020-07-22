@@ -65,6 +65,7 @@ export class BrandDetailComponent implements OnInit {
             this.count++;
           }
         }
+        this.end = this.count > 3 ? 5 : 2;
       });
       this.changeDetector.detectChanges();
       if(this.brand) {

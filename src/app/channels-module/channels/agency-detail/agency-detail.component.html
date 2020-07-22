@@ -48,22 +48,22 @@
       <div class="row mx-0" @top-half>
         <div class="col-5 p-0 loadingAnim" *ngIf="agencyMetaData && !expandRevenue">
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap">
-            <span class="rectangle d-flex flex-column justify-content-start p-3" *ngFor="let data of agencyMetaData">
-              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
+            <span class="rectangle d-flex flex-column justify-content-center p-3" *ngFor="let data of agencyMetaData">
+              <div class="d-flex pw-color text-nowrap text-12 mb-2"
                 *ngIf="data.value && data.value!='0'" appEllipses>
                 {{data.value}}</div>
-              <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2"
+              <div class="d-flex pw-color text-nowrap text-12 mb-2"
                 *ngIf="!data.value||data.value=='0'||data.value==' '">
                 -</div>
-              <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">{{data.name}}</div>
+              <div class="d-flex sbh-10 l-color text-uppercase">{{data.name}}</div>
             </span>
-            <span class="rectangle test-box d-flex flex-column justify-content-start p-3"
-              *ngFor="let item of [].constructor(count <= 5 ? end-count + 1:0); let i = index">
+            <span class="rectangle test-box d-flex flex-column justify-content-around p-3"
+              *ngFor="let item of [].constructor(count <= end ? end-count + 1:0); let i = index">
             </span>
           </div>
           <div class="row mx-0">
-            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded">
-              <button class="px-3 h-50 text-center rounded performance-button m-auto">
+            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded" [style.height.px]= "end > 3 ? '65' : '150'">
+              <button class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="performace-icon m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto">Performance Record</span>
               </button>

@@ -62,6 +62,7 @@ export class AgencyDetailComponent implements OnInit {
           this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'].username });
           }
         }
+        this.end = this.count > 3 ? 5 : 2;
       });
       this.changeDetector.detectChanges();
       if(this.agency) {

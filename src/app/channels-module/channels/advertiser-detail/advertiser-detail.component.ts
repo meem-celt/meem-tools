@@ -60,6 +60,7 @@ export class AdvertiserDetailComponent implements OnInit {
             this.count++;
           }
         }
+        this.end = this.count > 3 ? 5 : 2;
       });
       this.changeDetector.detectChanges();
       if(this.advertiser) {
