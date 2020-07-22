@@ -3,7 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../shared-module/_shared-utility/dataLoadingAnimations';
-import { BreadcrumbService } from 'src/app/_services/breadcrumb.service;
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-channels',
