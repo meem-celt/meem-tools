@@ -1,10 +1,10 @@
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service;
 @Component({
   selector: 'app-agency-detail',
   templateUrl: './agency-detail.component.html',
@@ -31,7 +31,8 @@ export class AgencyDetailComponent implements OnInit {
 
  
   constructor(private route: ActivatedRoute, private service: ApiService,
-    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService, private router: Router) { }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {
@@ -67,6 +68,7 @@ export class AgencyDetailComponent implements OnInit {
       this.changeDetector.detectChanges();
       if(this.agency) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.agency.name});
+        this.breadcrumbService.addBreadcrumb({type: 'Agency Detail', label: this.agency.name, url: this.router.url });
       }
     },
     error => {this.agencyMetaData = [];}

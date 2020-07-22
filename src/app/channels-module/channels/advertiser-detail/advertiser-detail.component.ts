@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service;
 
 @Component({
   selector: 'app-advertiser-detail',
@@ -30,7 +31,8 @@ export class AdvertiserDetailComponent implements OnInit {
   @ViewChild('title', { static: false }) title: ElementRef;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
-    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService, private router: Router) { }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -65,6 +67,7 @@ export class AdvertiserDetailComponent implements OnInit {
       this.changeDetector.detectChanges();
       if(this.advertiser) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.advertiser.name});
+        this.breadcrumbService.addBreadcrumb({type: 'Advertiser Detail', label: this.advertiser.name, url: this.router.url });
       }
     },
     error => {this.advertiserMetaData = [];}

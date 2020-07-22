@@ -1,10 +1,10 @@
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service;
 @Component({
   selector: 'app-brand-detail',
   templateUrl: './brand-detail.component.html',
@@ -31,7 +31,8 @@ export class BrandDetailComponent implements OnInit {
 
 
   constructor(private route: ActivatedRoute, private service: ApiService,
-    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef) { }
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService, private router: Router) { }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -70,6 +71,7 @@ export class BrandDetailComponent implements OnInit {
       this.changeDetector.detectChanges();
       if(this.brand) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+        this.breadcrumbService.addBreadcrumb({type: 'Brand Detail', label: this.brand.name, url: this.router.url });
       }
     },
     error => {this.brandMetaData = [];});
