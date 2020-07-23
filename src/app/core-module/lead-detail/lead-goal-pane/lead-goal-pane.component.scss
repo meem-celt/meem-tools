@@ -1,0 +1,26 @@
+@import 'voiro-color';
+
+.grid-container {
+    display: grid;
+    grid-template-columns: auto auto;
+    border: 0.5px solid rgba($color: $dark-gray, $alpha: 0.2);
+    grid-column-gap: 1px;
+    grid-row-gap: 1px;
+    background-color: rgba($color: $dark-gray, $alpha: 0.2);
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.grid-item {
+    padding: 20px;
+    background-color: $white-color;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 28%;
+    background-color: $white-color;
+    padding: 1rem 0 1rem 0;
+    margin-top: 30px;
+}

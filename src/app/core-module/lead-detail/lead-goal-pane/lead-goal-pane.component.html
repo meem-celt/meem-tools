@@ -11,4 +11,31 @@
         <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 l-color ic-20"></span></div>
     </div>
     <hr>
+
+    <div class="h-100">
+        <!-- <div class="ml-2 d-flex justify-content-end py-3 ">
+          <div class="mr-4 cursor l-color t-12"><span class="icon2-auto-create mr-2"></span>Auto Create Goal</div>
+          <div class="cursor l-color t-12"><span class="icon2-add mr-2"></span>Create Goal</div>
+        </div> -->
+        <div class="ml-2 grid-container">
+          <div class="grid-item" *ngFor="let data of meta">
+            <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
+            <div class="t-12 d-color" *ngIf="!data.value">-</div>
+            <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
+          </div>
+        </div>
+        <div class="line-item-pane-tabs">
+          <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex justify-content-between">
+            <span class="cursor active" (click)="loadTargetingComponent();">Targeting ({{lineItemCount}})</span>
+            <span class="cursor">Documents</span>
+            <span class="cursor">Creatives</span>
+          </div>
+        </div>
+        <!-- <div *ngIf="loadTargeting" class="h-100">
+          <app-line-item-targeting-summary [id]="id" (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary>
+        </div> -->
+        <footer>
+          <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();navigateLineItemDetail();">View in Detail</button>
+        </footer>
+      </div>
 </div>
