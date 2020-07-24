@@ -37,7 +37,7 @@ export class CellComponent implements AfterViewChecked {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType) {
+    if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
       this.endAction = true;
     }
     this.cdref.detectChanges();
