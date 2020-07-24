@@ -8,7 +8,6 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./day-part-select-days.component.scss']
 })
 export class DayPartSelectDaysComponent  {
-
   @Input() fields: any;
   @Input() form: FormGroup;
   @Output() valueChange = new EventEmitter();
@@ -18,6 +17,7 @@ export class DayPartSelectDaysComponent  {
   searchText: string = '';
 
   valueDropDown = [];
+  textareaTags = [];
   data;
   params = {};
   isMetaDataId = false;
@@ -37,7 +37,27 @@ export class DayPartSelectDaysComponent  {
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result;
     });
+    this.calculateTagsShowAble();
     this.cdr.detectChanges();
+  }
+  
+  calculateTagsShowAble() {
+    if(document.getElementById("textarea")) {
+      const textareaWidth = document.getElementById("textarea").clientWidth - (7 * 10) - 10;
+    this.valueDropDown.forEach(el => {
+      let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el=>el.name).join("").length * 6);
+      const index = this.textareaTags.findIndex(v => v.id === el.id);
+      if (index == -1) {
+        if (el.hasOwnProperty("name")) {
+          const nameLength = (el.name.length * 4);
+          width += nameLength;
+          if (textareaWidth > width && index == -1) {
+            this.textareaTags.push(el);
+          }
+        }
+      }
+    }); 
+  }
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -106,6 +126,7 @@ export class DayPartSelectDaysComponent  {
     this.dayChange.emit(value);
     val.push(value);
     this.updateValue(val);
+    this.calculateTagsShowAble();
   }
 
   isSelect(id) {

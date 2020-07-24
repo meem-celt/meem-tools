@@ -1,6 +1,6 @@
 <form [formGroup]="timeZoneForm">
   <div *ngFor="let field of formFields" class="disable"> 
-    <div *ngIf="timeZoneForm && field.key == 'timeZone'" class="m-n4">
+    <div *ngIf="timeZoneForm && field.key == 'timeZone'" class="mb-n4">
       <app-day-part-input-fields class="col-4" [fields]="field" [form]="timeZoneForm">
       </app-day-part-input-fields>
     </div>
@@ -11,18 +11,14 @@
   <form [formGroup]="form">
     <span [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
       <span [formGroupName]="i">
-        <div class="row-main rounded mx-2 mt-4 disable" [ngClass]="{'errorBorder': excludeTimeIdArr[i].errorMessage}"
+        <div class="row-main rounded mx-2 mt-2 py-2 disable" [ngClass]="{'errorBorder': excludeTimeIdArr[i].errorMessage}"
           *ngIf='!a.value.timeZone' >
           <div class="px-3 py-2 d-color font-italic" *ngIf = 'excludeTimeIdArr[i].errorMessage'>{{excludeTimeIdArr[i].errorMessage}}</div>
           <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay': excludeTimeIdArr[i].disable}">
             <div *ngFor="let field of formFields" class="px-3 mx-2">
-              <div *ngIf="field.key == 'days'" style="width: 160px;" >
-                <app-day-part-input-fields [fields]="field" [form]=" a" (dayChanges)="getDateSelected($event)"
-                  (dayRemovedInfo)=getDayRemovedInfo($event)>
-                </app-day-part-input-fields>
-              </div>
-              <div *ngIf="field.key == 'timeZone'" class="d-flex row mt-4 pt-3">
-                <div class="custom-control custom-checkbox my-2 d-flex">
+             
+              <div  class="d-flex flex-column">
+                <div class="custom-control custom-checkbox d-flex" *ngIf="field.key == 'timeZone'">
                   <input class="custom-control-input" id="{{excludeTimeIdArr[i].id}}" type="checkbox"
                     (click)="disableForm($event,i,a)" [checked]="excludeTimeIdArr[i].checked">
                   <label class="align-items-center d-flex custom-control-label t-12 d-color text-nowrap"
@@ -30,7 +26,14 @@
                     Exclude days
                   </label>
                 </div>
+                <app-day-part-input-fields [fields]="field" [form]=" a"  *ngIf="field.key == 'days'" (dayChanges)="getDateSelected($event)"
+                  (dayRemovedInfo)=getDayRemovedInfo($event)>
+                </app-day-part-input-fields>
               </div>
+              <div *ngIf="field.key == 'days'" class="d-flex flex-column" >
+                
+              </div>
+           
                 <app-day-part-input-fields  *ngIf="field.key === 'startTime'" [fields]="field" [form]=" a"
                   (timeChanges)="getTimeSelected($event)">
                 </app-day-part-input-fields>

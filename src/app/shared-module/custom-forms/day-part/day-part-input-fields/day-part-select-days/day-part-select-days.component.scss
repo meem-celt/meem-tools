@@ -14,15 +14,15 @@
   box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
   background-color: $white-color;
   z-index: 1;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  max-height: 200px;
   overflow-y: auto;
+  max-width: 100%;
+  left: 10%;
 }
 
 .input-group-btn {
+  height: 35.5px;
   border-radius: 6px;
-  border: solid 1px $logan;
+  border: solid 1px $light-gray;
   background-color: $patten-blue;
 }
 
@@ -54,32 +54,45 @@ background-color: transparent;
 }
 
 .form-control {
-height: unset;
+height: 35.5px;
 }
 
 #textarea{
 border:solid 1px #A2A7BE;
-min-height: 60px;
+min-height: 30px;
 }
 
 .text {
-color: $white-color;
+  color: $white-color;
 }
 
 .tag {
-background-color: $logan;
+  background-color: $licorice;
+  height: max-content;
+  padding: 4px 8px;
+  border-radius: 2px;
+  .text { 
+    font-size: 10px;
+    font-family: 'Roboto';
+    color: $logan;
+  }
+  .table-delete-btn:hover {
+    cursor: pointer;
+  }
 }
 
 ::placeholder {
-color: $cove-gray !important;
+  color: $cove-gray !important;
 }
 
 label {
-color: $slate-gray-title;
+  color: $slate-gray-title;
+  line-break: auto;
+  word-break: break-word;
 }
 
 .input-group-btn {
-// background-color: #e9eaef !important; 
+ // background-color: #e9eaef !important; 
 }
 
 // .input-group-prepend {
@@ -103,18 +116,27 @@ color: $slate-gray-title;
 }
 
 .btn {
-border-top-right-radius: 0;
-border-bottom-right-radius: 0;
-color: #212529;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  color: #212529;
 }
 
 #search {
-border-left: none;
+  border-left: none;
 }
 .input-group-text {
-background-color: transparent;
-border: solid 1px #8990ad;
+  background-color: transparent;
+  border: solid 1px #8990ad;
 }
 .display-dropdown {
-display: block;
+  display: block;
+}
+
+.more-text {
+  right: 0;
+  position: absolute;
+  padding-right: 10px;
+  align-items: center;
+  display: inline-flex;
+  height: 50%;
 }

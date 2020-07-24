@@ -34,10 +34,32 @@ export class DayPartComponent implements OnInit {
   dayPartValues = [];
   deadLockError = false;
   deadLockErrorMessage;
+  sortedFormFields = [];
 
   constructor(private fb: FormBuilder, private fieldCS: FieldControlService, private cdr : ChangeDetectorRef) { }
 
   ngOnInit() {
+    this.formFields.forEach((el,index) => {
+      let order = el.order;
+      if(el.key === 'startTime') {
+        el.order = 0;
+        this.sortedFormFields[el.order] = el;
+      }
+      if(el.key === 'endTime') {
+        el.order = 1;
+        this.sortedFormFields[el.order] = el;
+      }
+      if(el.key === 'timeZone') {
+        el.order = 2;
+        this.sortedFormFields[el.order] = el;
+      }
+      if(el.key === 'days') {
+        el.order = 3; 
+        this.sortedFormFields[el.order] = el;
+
+      }
+    });
+    this.formFields = this.sortedFormFields;
     this.array = this.form.get(this.formArrayName) as FormArray;
     this.timeZoneForm = this.fb.group({
       timeZone: ''

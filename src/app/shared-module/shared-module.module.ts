@@ -55,6 +55,9 @@ import { TimePickerComponent } from './custom-forms/time-picker/time-picker.comp
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { DayPartInputFieldsComponent } from './custom-forms/day-part/day-part-input-fields/day-part-input-fields.component';
 import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-input-fields/day-part-select-days/day-part-select-days.component';
+import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
+import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
+import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
 
 
 @NgModule({
@@ -98,7 +101,10 @@ import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-inp
     ClickOutsideDirective,
     TimePickerComponent,
     DayPartInputFieldsComponent,
-    DayPartSelectDaysComponent
+    DayPartSelectDaysComponent,
+    KeyValueInputFieldsComponent,
+    KeyPartComponent,
+    ValuePartComponent
   ],
   imports: [
     CommonModule,

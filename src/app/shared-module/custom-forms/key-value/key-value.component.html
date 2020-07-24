@@ -16,9 +16,9 @@
                 <div [formGroupName]="i">
                     <div class="row d-flex justify-content-between pl-3">
                         <div class="field" *ngFor="let field of formFields">
-                            <app-input-fields [fields]="field" [form]="a" (keyChanges)='geKey($event)'
+                            <app-key-value-input-fields [fields]="field" [form]="a" (keyChanges)='geKey($event)'
                                 (click)=onChange()>
-                            </app-input-fields>
+                            </app-key-value-input-fields>
                         </div>
                         <a href="Javascript:;" class="hover-options-text  mr-3" (click)="deleteItem(formData.id,i)">
                             <span class="cross-icon icon-size-12 mr-4 mt-5"></span>

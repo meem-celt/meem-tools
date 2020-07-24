@@ -25,16 +25,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getData();
-    if (this.fields.key === 'key') {
-      const id = uuid.v4();
-      this.form.controls[this.fields.key]['id'] = id;
-      this.form.controls[this.fields.key]['metaData'] = { 'id': id, 'excludedKey': [], 'includedKey': [] };
-      let value = this.form.controls[this.fields.key].value;
-      if (Object.entries(value).length !== 0) {
-        this.form.controls[this.fields.key]['metaData'].includedKey.push(value.id);
-      }
-      this.keyChange.emit([value, this.form]);
-    }
     if (this.fields.key === 'positionType') {
       let value = this.form.controls[this.fields.key].value;
       this.form['positionSelected'] = value.name;
@@ -93,25 +83,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     } else {
-      if (this.fields.key === "key") {
-        if (this.form.controls[this.fields.key]['metaData']) {
-          const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
-          let params = {};
-          if (excludedKey) {
-            params['keyId__in!'] = excludedKey.join(', ');
-
-          }
-          this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
-            this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
-            //pushing the removed item
-            result.results.filter(o => {
-              let found = false;
-              this.options.map(el => { if (o.id === el.id) { found = true; } });
-              if (!found) { this.options.push(o); }
-            });
-          });
-        }
-      }
       if (this.fields.key === 'positionType') {
         if (this.form['_parent']['positionSelectedId']) {
           const excludedName = this.form['_parent']['positionSelectedId'];
@@ -208,26 +179,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValue(value) {
-    if (this.fields.key === 'key') {
-      const oldKey = this.form['key'].newKey;
-      this.form['key'].newKey = value.id;
-      this.form['key'].oldKey = oldKey;
-      this.keyChange.emit([value, this.form]);
-      this.valueDropDown = value;
-      this.form.controls[this.fields.key].setValue(value);
-    }
-    else if (this.fields.key === 'midrollIndex') {
+    if (this.fields.key === 'midrollIndex') {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue((value.index).toString());
       if (this.form['_parent']['Midroll'] && !this.form['_parent']['Midroll'].includes(value.index.toString())) {
         this.form['_parent']['Midroll'].push(value.index.toString());
       }
-    }
-    else if (this.fields.key === 'timeUnit' || this.fields.key === 'time' || this.fields.key === 'startTime' || this.fields.key === 'endTime') {
-      this.valueDropDown = value;
-      this.form.controls[this.fields.key].setValue(value.name);
-    }
-    else {
+    } else {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
     }

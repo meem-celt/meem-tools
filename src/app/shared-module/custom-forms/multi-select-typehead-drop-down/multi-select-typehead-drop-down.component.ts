@@ -63,7 +63,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     } else {
-      if (this.fields.key !== "values") {
         if (this.fields && this.fields.metaData && this.fields.metaData.filterName && this.fields.metaData.param) {
           let excludeValues = [];
           if (this.fields.metaData.filterName === this.fields.key) {
@@ -84,27 +83,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             });
           });
         }
-      } else {
-        if (this.form && this.form['key']) {
-          if (this.form['key']['newKey'] !== this.form['key']['oldKey']) {
-            this.params['key_id'] = this.form['key']['newKey'];
-            this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-              if (typeof (this.options) === 'object') {
-                result.results.forEach(element => {
-                  let exist = this.options.findIndex(o => o.id === element.id);
-                  if (exist < -1) {
-                    this.options.push(element);
-                  }
-                });
-              }
-              else {
-                this.options = result.results;
-              }
-            });
-          }
-        }
       }
-    }
   }
 
   getValue() {
@@ -125,10 +104,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
-    if (this.fields.key !== "values") {
-      // if (ids.length > 0) {
-      //   this.params['id__not'] = ids;
-      // }
       if (this.fields && this.fields.metaData) {
         let values = [];
         if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
@@ -165,15 +140,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           }
         }
       }
-    } else {
-      if (this.form.controls['key'] && this.form.controls['key'].value && this.form.controls['key'].value != '') {
-        this.params['key_id'] = this.form.controls['key'].value.id;
-        this.form['key'] = { 'newKey': this.form.controls['key'].value.id, 'oldKey': this.form.controls['key'].value.id };
-      } else {
-        // if no key is selected, value dropdown is empty
-        this.params['key_id'] = 'none';
-      }
-    }
     this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
       this.options = result.results;
       if (this.isMetaDataId && this.data) {
@@ -247,10 +213,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     } else {
       let excludedata = { 'filterName': this.fields.key, 'excludeControlValues': [id] };
       this.valueChange.emit(excludedata);
-    }
-    if(this.fields.key === 'days') {
-      const item = val.filter(o => o.id === id);
-      this.dayRemove.emit(item[0].name);
     }
 
     const textareaIndex = this.textareaTags.findIndex(v => v.id === id);
