@@ -58,6 +58,8 @@ import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-
 import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
+import { DayPartInputFieldsComponent } from './custom-forms/day-part/day-part-input-fields/day-part-input-fields.component';
+import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-input-fields/day-part-select-days/day-part-select-days.component';
 
 import { NumberFormatPipe } from 'src/app/_pipes/numberformat/number-format.pipe';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
@@ -108,7 +110,9 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     DateRangePipe,
     TimePickerComponent,
     BackdropDirective,
-    NumberFormatPipe
+    NumberFormatPipe,
+    DayPartInputFieldsComponent,
+    DayPartSelectDaysComponent
   ],
   imports: [
     CommonModule,

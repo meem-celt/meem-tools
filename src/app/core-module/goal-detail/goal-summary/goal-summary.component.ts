@@ -57,10 +57,10 @@ export class GoalSummaryComponent {
 
   getFrequencyTable(frequencytableDetails) {
     //Creates a display format for the frequencytable
-    var frequencyTableHTML = "";
-    var frequencySelected = [];
+    let frequencyTableHTML = "";
+    let frequencySelected = [];
     frequencytableDetails.forEach(element => {
-      var frequencyString = ""
+      let frequencyString = ""
       frequencyString = element.impressions + " per " + element.timeUnit;
       frequencySelected.push(frequencyString);
     });
@@ -77,16 +77,16 @@ export class GoalSummaryComponent {
 
   getGenericPresetTableData(presetName, presetDetails, included = true, excluded = true, sendTableBody = false) {
     presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
-    var tableContruct = ""
-    var tableContructBody = ""
+    let tableContruct = ""
+    let tableContructBody = ""
     if (included && excluded) {
-      var includedPreset;
-      var excludedPreset;
-      var allowedPreset;
-      var deniedPreset;
-      var allowedAdUnits;
-      var deniedAdUnits;
-      var allowedPlacements;
+      let includedPreset;
+      let excludedPreset;
+      let allowedPreset;
+      let deniedPreset;
+      let allowedAdUnits;
+      let deniedAdUnits;
+      let allowedPlacements;
       for (let key in presetDetails) {
         if (key.includes('included')) {
           includedPreset = presetDetails[key];
@@ -105,7 +105,7 @@ export class GoalSummaryComponent {
         }
       }
       if (includedPreset) {
-        var presetList = []
+        let presetList = []
         includedPreset.forEach(element => {
           presetList.push(element.name)
         });
@@ -118,7 +118,7 @@ export class GoalSummaryComponent {
         }
       }
       if (excludedPreset) {
-        var presetList = []
+        let presetList = []
         excludedPreset.forEach(element => {
           presetList.push(element.name)
         });
@@ -131,7 +131,7 @@ export class GoalSummaryComponent {
         }
       }
       if (allowedAdUnits) {
-        var presetList = []
+        let presetList = []
         allowedAdUnits.forEach(element => {
           presetList.push(element.name)
         });
@@ -144,7 +144,7 @@ export class GoalSummaryComponent {
         }
       }
       if (deniedAdUnits) {
-        var presetList = []
+        let presetList = []
         deniedAdUnits.forEach(element => {
           presetList.push(element.name)
         });
@@ -157,7 +157,7 @@ export class GoalSummaryComponent {
         }
       }
       if (allowedPlacements) {
-        var presetList = []
+        let presetList = []
         allowedPlacements.forEach(element => {
           presetList.push(element.name)
         });
@@ -170,7 +170,7 @@ export class GoalSummaryComponent {
         }
       }
       if (allowedPlacements) {
-        var presetList = []
+        let presetList = []
         allowedPlacements.forEach(element => {
           presetList.push(element.name)
         });
@@ -183,7 +183,7 @@ export class GoalSummaryComponent {
         }
       }
       if (allowedPreset) {
-        var presetList = []
+        let presetList = []
         allowedPreset.forEach(element => {
           presetList.push(element.name)
         });
@@ -196,7 +196,7 @@ export class GoalSummaryComponent {
         }
       }
       if (deniedPreset) {
-        var presetList = []
+        let presetList = []
         deniedPreset.forEach(element => {
           presetList.push(element.name)
         });
@@ -210,9 +210,9 @@ export class GoalSummaryComponent {
       }
     }
     else if (included && (excluded == false)) {
-      var includedPreset = presetDetails.included;
+      let includedPreset = presetDetails.included;
       if (includedPreset) {
-        var presetList = []
+        let presetList = []
         includedPreset.forEach(element => {
           presetList.push(element.name)
         });
@@ -242,7 +242,7 @@ export class GoalSummaryComponent {
     this.table = [];
     for (let key in goalDetails) {
       if (key == "frequencyCapping") {
-        var frequencyTable = this.getFrequencyTable(goalDetails[key]);
+        let frequencyTable = this.getFrequencyTable(goalDetails[key]);
         if (frequencyTable) {
           this.table.push({
             "table": frequencyTable,
@@ -256,7 +256,7 @@ export class GoalSummaryComponent {
         // for form array elements
       }
       else {
-        var temp = this.getGenericPresetTableData(key, goalDetails[key]);
+        let temp = this.getGenericPresetTableData(key, goalDetails[key]);
         if (temp) {
           this.table.push({
             "table": temp,

@@ -1,0 +1,8 @@
+<div [formGroup]="form" *ngIf="fields">
+    <div [ngSwitch]="fields.controlType">
+        <app-day-part-select-days *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"
+        (dayChange)= "getdaySelected($event)" (dayRemove)="getRemovedDay($event)"></app-day-part-select-days>
+        <app-time-picker *ngSwitchCase="'timePicker'" [fields]="fields" [form]="form"  (timeChange) = getTimeInfo($event)></app-time-picker>
+        <app-radio *ngSwitchCase="'radioButton'" [fields]="fields" [form]="form" ></app-radio>
+    </div>
+</div>

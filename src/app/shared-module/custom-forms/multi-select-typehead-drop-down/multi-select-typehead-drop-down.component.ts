@@ -1,9 +1,6 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
-import { el } from 'date-fns/locale';
-import { TagContentType } from '@angular/compiler';
-
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
@@ -20,6 +17,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   searchText: string = '';
 
   valueDropDown = [];
+  textareaTags = [];
   data;
   params = {};
   isMetaDataId = false;
@@ -34,14 +32,30 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     if (this.form.controls[this.fields.key].value) {
-      if (this.fields.key !== 'podPositions' && this.fields.key !== 'days') {
-        this.valueDropDown = this.form.controls[this.fields.key].value;
-      }
+      this.valueDropDown = this.form.controls[this.fields.key].value;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result;
     });
+    this.calculateTagsShowAble();
     this.cdr.detectChanges();
+  }
+
+  calculateTagsShowAble() {
+    const textareaWidth = document.getElementById("textarea").clientWidth - (7 * 10) - 10;
+    this.valueDropDown.forEach(el => {
+      let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el=>el.name).join("").length * 6);
+      const index = this.textareaTags.findIndex(v => v.id === el.id);
+      if (index == -1) {
+        if (el.hasOwnProperty("name")) {
+          const nameLength = (el.name.length * 4);
+          width += nameLength;
+          if (textareaWidth > width && index == -1) {
+            this.textareaTags.push(el);
+          }
+        }
+      }
+    }); 
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -172,34 +186,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         this.data.existingValue = 'true';
         this.isMetaDataId = false;
         this.valueChange.emit(this.data);
-      } else {
-        // console.log(this.fields.metaData)
-      }
-      if (this.fields.key === 'podPositions') {
-        const values = this.form.controls[this.fields.key].value;
-        if (values) {
-          values.map(val => {
-            let item = this.options.find(o => o.id === val.id);
-            let itemExist = this.valueDropDown.find(o => o.id === item.id);
-            if (!itemExist) {
-              this.valueDropDown.push(item);
-            }
-            this.form.controls[this.fields.key].setValue(this.valueDropDown);
-          });
-        }
-      }
-      if(this.fields.key === 'days') {
-        const values = this.form.controls[this.fields.key].value;
-        if (values) {
-          values.map(val => {
-            let item = this.options.find(o => o.name === val.name);
-            let itemExist = this.valueDropDown.find(o => o.name === item.name);
-            if (!itemExist) {
-              this.valueDropDown.push(item);
-            }
-            this.form.controls[this.fields.key].setValue(this.valueDropDown);
-          });
-        }
       }
     });
   }
@@ -218,17 +204,27 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   setValue(value) {
-    const index = this.valueDropDown.findIndex(v => v.id === value.id);
-    if (index > -1) {
-      return;
-    }
+    // const index = this.valueDropDown.findIndex(v => v.id === value.id);
+    // if (index > -1) {
+    //   return;
+    // }
     let val = [];
     if (this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
-    this.dayChange.emit(value);
-    val.push(value);
+    const index = val.findIndex(v => v.id === value.id);
+    if (index > -1) {
+      val.splice(index, 1);
+      const textareaIndex = this.textareaTags.findIndex(v => v.id === value.id);
+      if (textareaIndex > -1) {
+        this.textareaTags.splice(textareaIndex, 1);
+      }
+    } else {
+      this.dayChange.emit(value);
+      val.push(value);
+    }
     this.updateValue(val);
+    this.calculateTagsShowAble();
   }
 
   isSelect(id) {
@@ -256,12 +252,17 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       const item = val.filter(o => o.id === id);
       this.dayRemove.emit(item[0].name);
     }
+
+    const textareaIndex = this.textareaTags.findIndex(v => v.id === id);
+    if (textareaIndex > -1) {
+      this.textareaTags.splice(textareaIndex, 1);
+    }
     val.splice(index, 1);
     this.updateValue(val);
   }
 
   refreshDropdownData() {
-    this.show = false;
-    this.search(' ');
+    // this.show = false;
+    // this.search(' ');
   }
 }
