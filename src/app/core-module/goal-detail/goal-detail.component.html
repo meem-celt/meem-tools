@@ -67,7 +67,7 @@
     </div>
     <div class="bottom-half row mr-0 mt-3" *ngIf = "goalTargeingData">
       <app-tabs [pageName]="page" [ngClass]="expandTableView? 'col-12': 'col-9'" [displayData]="goalTargeingData" (expandTable)="toggleView($event)"></app-tabs>
-      <app-goal-summary [id]="goalId" [change]="counter" [header]="header" class="col-3 p-0 rounded scrollClass overflow-hidden" 
+      <app-goal-summary setRelativeHeight [id]="goalId" [change]="counter" [header]="header" class="col-3 p-0 rounded scrollClass overflow-hidden" 
             style="margin-top: 50px;"></app-goal-summary>
     </div>
   </div>
