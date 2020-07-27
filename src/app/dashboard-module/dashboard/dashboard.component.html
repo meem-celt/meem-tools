@@ -1,0 +1,43 @@
+<div id="dashboard-wrapper" class="container-fluid row col mx-0 flex-column p-0">
+    <div class="row">
+        <div class="col-1 h-24 pw-color title-header">
+            {{title}}
+        </div>
+        <div class="col-5 t-12 l-color font-italic revenue-disclaimer">
+            All revenues are in INR
+        </div>
+        <div class="col-5 justify-content-end t-14 l-color quick-links">
+            <div class="row">
+                <div class="col">
+                    Jump to:
+                    <span class="icon-Leads3x quick-link-icon"></span>
+                    Leads 
+                </div>
+                <div class="col">
+                    <span class="icon2-line-item quick-link-icon"></span>
+                    Line Items
+                </div>
+                <div class="col">
+                    <span class="icon2-flag quick-link-icon"></span>
+                    Campaigns
+                </div>
+                <div class="col">
+                    <span class="icon2-goals quick-link-icon"></span>
+                    Goals
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Row 1 : Top half content-->
+    <div class="row">
+        <div class="col-6">
+            <app-revenue-chart></app-revenue-chart>
+        </div>
+    </div>
+    <!-- Row 2 : Bottom half content -->
+    <div class="row">
+        <div class="col-6">
+            <app-revenue-chart></app-revenue-chart>
+        </div>
+    </div>
+</div>

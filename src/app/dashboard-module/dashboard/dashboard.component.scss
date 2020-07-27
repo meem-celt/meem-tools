@@ -1,0 +1,17 @@
+@import 'voiro-color';
+
+#dashboard-wrapper {
+    .revenue-disclaimer {
+        margin-top: 12px;
+    }
+    .quick-links {
+        margin-top: 10px;
+        .quick-link-icon {
+            width: 12px;
+            height: 12px;
+            &:before {
+                color: $cove-gray;
+            }
+        }
+    };
+}
