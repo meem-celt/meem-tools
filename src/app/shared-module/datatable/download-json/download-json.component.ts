@@ -85,8 +85,10 @@ export class DownloadJSONComponent implements OnChanges {
       this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
         value.preference, value.file_name, value.format).subscribe((result) => {
           this.downloadFile(result);
+          this.downloadForm.reset();
         }, error => {
           console.error(error);
+          this.downloadForm.reset();
         });
       this.modalRef.hide();
     }

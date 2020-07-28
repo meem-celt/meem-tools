@@ -1,4 +1,8 @@
 export const environment = {
   production: true,
-  host: 'http://localhost:9000/'
+  host: '/api/',
+  test_user: {
+    'grant_type':  'password',
+    'client_id':  'hotstar',
+  }
 };

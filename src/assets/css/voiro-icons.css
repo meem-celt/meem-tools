@@ -127,6 +127,10 @@
   filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
 }
 
+.icon-line-item {
+  content: url("/assets/images/icons/Line item/Line item@3x.svg");
+}
+
 .icon-lineItem {
   content: url("/assets/images/icons/Line item/Line item@3x.svg");
   filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
@@ -134,7 +138,11 @@
 
 .icon-goals {
   content: url("/assets/images/icons/Goals/Goals@3x.svg");
- }
+}
+
+.icon-ro-doc {
+  content: url("/assets/images/icons/RO Document/RO Document@3x.svg");
+}
  
 .performace-icon {
   content: url("/assets/images/icons/Performance/Performance@3x.svg");

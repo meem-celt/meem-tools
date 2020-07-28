@@ -76,6 +76,10 @@ export class ApiService {
       return this.http.patch(this.config.baseUrl + url + id + '/to_archive/' , {headers: this.headers});
     }
 
+    unArchiveDatatableEndActionsRow(url, id) {
+      return this.http.patch(this.config.baseUrl + url + id + '/to_unarchive/' , {headers: this.headers});
+    }
+
     bulkArchiveDatatableEndActionsRow(url, ids) {
       return this.http.put(this.config.baseUrl + url, {'ids' : ids } , {headers: this.headers});
     }
@@ -119,8 +123,21 @@ export class ApiService {
       return this.http.get<GoalStateObject>(this.config.goalSummary + id + '/', {headers: this.headers});
     }
 
+    getGoalDetailSummary(id): Observable<any> {
+      return this.http.get<any>(this.config.goalDetailSummary + '?campaign_ad_target_id=' + id, {headers: this.headers});
+    }
+
     getGoalSummaryPane(queryString): Observable<GoalStateObject> {
       return this.http.get<GoalStateObject>(this.config.goalSummaryPane + queryString, {headers: this.headers});
+    }
+
+    getCampaignSummary(params = {}): Observable<any> {
+      return this.http.get<any>(this.config.campaignSummary + 'getCampaignState/?' + this.toQueryParams(params), {headers: this.headers});
+    }
+
+    getCampaign(url = '', params = {}): Observable<any> {
+      params = Object.keys(params).length > 0 ? '?'.concat(this.toQueryParams(params)) : '';
+      return this.http.get<any>(this.config.campaignSummary + url + params, {headers: this.headers});
     }
 
     getTypeHeadSearch(searchUrl): Observable<any> {

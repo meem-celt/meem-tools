@@ -318,7 +318,6 @@ export class LineItemTargetingComponent implements OnChanges {
 
     if(data.hasOwnProperty('content_language_include') && data['content_language_include'] !== '') {
       data['content_language_include'].forEach(ele => {
-        console.log(ele);
         t.push(ele['id']);
       });
     }
@@ -344,7 +343,6 @@ export class LineItemTargetingComponent implements OnChanges {
     }
     if(data.hasOwnProperty('content_language_exclude') && data['content_language_exclude'] !== '') {
       data['content_language_exclude'].forEach(ele => {
-        console.log(ele);
         t.push(ele['id']);
       });
     }

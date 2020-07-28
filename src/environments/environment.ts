@@ -4,6 +4,11 @@
 
 export const environment = {
   production: false,
+  host: 'http://localhost:8000/',
+  test_user: {
+    'grant_type': 'password',
+    'client_id': 'hotstar'
+  }
 };
 
 /*

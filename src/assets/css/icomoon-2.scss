@@ -1,10 +1,10 @@
-@font-face {
+  @font-face {
     font-family: 'icomoon';
-    src:  url('/assets/fonts/icomoon-2/icomoon.eot?tasxvt');
-    src:  url('/assets/fonts/icomoon-2/icomoon.eot?tasxvt#iefix') format('embedded-opentype'),
-      url('/assets/fonts/icomoon-2/icomoon.ttf?tasxvt') format('truetype'),
-      url('/assets/fonts/icomoon-2/icomoon.woff?tasxvt') format('woff'),
-      url('/assets/fonts/icomoon-2/icomoon.svg?tasxvt#icomoon') format('svg');
+    src:  url('/assets/fonts/icomoon-2/icomoon.eot?uezdwh');
+    src:  url('/assets/fonts/icomoon-2/icomoon.eot?uezdwh#iefix') format('embedded-opentype'),
+      url('/assets/fonts/icomoon-2/icomoon.ttf?uezdwh') format('truetype'),
+      url('/assets/fonts/icomoon-2/icomoon.woff?uezdwh') format('woff'),
+      url('/assets/fonts/icomoon-2/icomoon.svg?uezdwh#icomoon') format('svg');
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -13,7 +13,7 @@
   [class^="icon2-"], [class*=" icon2-"] {
     /* use !important to prevent issues with browser extensions that change fonts */
     font-family: 'icomoon' !important;
-    speak: none;
+    speak: never;
     font-style: normal;
     font-weight: normal;
     font-variant: normal;
@@ -24,14 +24,28 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-
+  
+  .icon2-unarchive:before {
+    content: "\e850";
+  }
+  .icon2-lead-lost:before {
+    content: "\e860";
+    color: #ff5252;
+  }
+  .icon2-campaign:before {
+    content: "\e857";
+  }
+  .icon2-creatives:before {
+    content: "\e858";
+  }
+  .icon2-targeting:before {
+    content: "\e859";
+  }
   .icon2-chevron-down:before {
     content: "\e831";
-    color: #e5e7ef;
   }
   .icon2-chevron-up:before {
     content: "\e82e";
-    color: #e5e7ef;
   }
   .icon2-dropdown:before {
     content: "\e822";
@@ -39,58 +53,57 @@
   }
   .icon2-line-item:before {
     content: "\e843";
-    color: #e5e7ef;
   }
   .icon2-agency:before {
     content: "\e844";
-    color: #e5e7ef;
   }
   .icon2-brand:before {
     content: "\e845";
-    color: #e5e7ef;
   }
   .icon2-check:before {
     content: "\e846";
-    color: #e5e7ef;
   }
   .icon2-advertiser:before {
     content: "\e841";
-    color: #e5e7ef;
+  }
+  .icon2-warning:before {
+    content: "\e851";
+  }
+  .icon2-pending:before {
+    content: "\e852";
+    color: #ff9800;
+  }
+  .icon2-pending-pushed:before {
+    content: "\e853";
+    color: #ff9800;
   }
   .icon2-pushed:before {
-    content: "\e842";
+    content: "\e854";
+    color: #19d27e;
   }
   .icon2-user:before {
     content: "\e801";
-    color: #e5e7ef;
   }
   .icon2-tool:before {
     content: "\e802";
-    color: #e5e7ef;
   }
   .icon2-sync:before {
     content: "\e803";
-    color: #e5e7ef;
   }
   .icon2-support:before {
     content: "\e804";
-    color: #e5e7ef;
   }
   .icon2-shield:before {
     content: "\e805";
-    color: #e5e7ef;
   }
   .icon2-settings:before {
     content: "\e806";
-    color: #e5e7ef;
   }
   .icon2-search:before {
     content: "\e807";
-    color: #e5e7ef;
   }
   .icon2-ro-doc:before {
     content: "\e808";
-    color: #e5e7ef;
   }
   .icon2-profile .path1:before {
     content: "\e80a";
@@ -108,17 +121,9 @@
   }
   .icon2-pinboard:before {
     content: "\e80d";
-    color: #e5e7ef;
   }
   .icon2-performance:before {
     content: "\e80e";
-    color: #e5e7ef;
-  }
-  .icon2-pending-pushed:before {
-    content: "\e80f";
-  }
-  .icon2-pending:before {
-    content: "\e810";
   }
   .icon2-partially-pushed:before {
     content: "\e811";
@@ -126,7 +131,6 @@
   }
   .icon2-modify:before {
     content: "\e812";
-    color: #e5e7ef;
   }
   .icon2-minus-circle .path1:before {
     content: "\e813";
@@ -139,130 +143,96 @@
   }
   .icon2-mention:before {
     content: "\e815";
-    color: #e5e7ef;
   }
   .icon2-lock:before {
     content: "\e816";
-    color: #e5e7ef;
   }
   .icon2-link:before {
     content: "\e817";
-    color: #e5e7ef;
   }
   .icon2-leads:before {
     content: "\e819";
-    color: #e5e7ef;
   }
   .icon2-group:before {
     content: "\e81a";
-    color: #e5e7ef;
   }
   .icon2-goals:before {
     content: "\e81b";
-    color: #e5e7ef;
   }
   .icon2-filter:before {
     content: "\e81c";
-    color: #e5e7ef;
   }
   .icon2-expand:before {
     content: "\e81d";
-    color: #e5e7ef;
   }
   .icon2-edit:before {
     content: "\e81e";
-    color: #e5e7ef;
   }
   .icon2-duplicate:before {
     content: "\e81f";
-    color: #e5e7ef;
   }
   .icon2-dropdown-right:before {
     content: "\e820";
-    color: #e5e7ef;
   }
   .icon2-dropdown-open:before {
     content: "\e821";
-    color: #e5e7ef;
   }
   .icon2-drilldown:before {
     content: "\e823";
-    color: #e5e7ef;
   }
   .icon2-download:before {
     content: "\e924";
-    color: #e5e7ef;
   }
   .icon2-delete:before {
     content: "\e825";
-    color: #e5e7ef;
   }
   .icon2-dashboard:before {
     content: "\e826";
-    color: #e5e7ef;
   }
   .icon2-cross:before {
     content: "\e827";
-    color: #e5e7ef;
   }
   .icon2-compare:before {
     content: "\e828";
-    color: #e5e7ef;
   }
   .icon2-comment:before {
     content: "\e829";
-    color: #e5e7ef;
   }
   .icon2-collapse:before {
     content: "\e82a";
-    color: #e5e7ef;
   }
   .icon2-close-circle:before {
     content: "\e82b";
-    color: #e5e7ef;
   }
   .icon2-clock:before {
     content: "\e82c";
-    color: #e5e7ef;
   }
   .icon2-chip:before {
     content: "\e82d";
-    color: #e5e7ef;
   }
   .icon2-chevron-right:before {
     content: "\e82f";
-    color: #e5e7ef;
   }
   .icon2-chevron-left:before {
     content: "\e830";
-    color: #e5e7ef;
   }
   .icon2-channels:before {
     content: "\e832";
-    color: #e5e7ef;
   }
   .icon2-change-history:before {
     content: "\e833";
-    color: #e5e7ef;
   }
   .icon2-calendar:before {
     content: "\e834";
-    color: #e5e7ef;
   }
   .icon2-auto-create:before {
     content: "\e835";
-    color: #e5e7ef;
   }
   .icon2-archive:before {
     content: "\e836";
-    color: #e5e7ef;
   }
   .icon2-attachment:before {
     content: "\e837";
-    color: #e5e7ef;
-  }
-  .icon2-approve:before {
-    content: "\e838";
   }
   .icon2-add-circle .path1:before {
     content: "\e839";
@@ -280,5 +250,5 @@
   }
   .icon2-add:before {
     content: "\e800";
-    color: #e5e7ef;
   }
+  

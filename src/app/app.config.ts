@@ -26,6 +26,7 @@ export class AppConfig {
     public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
     public readonly goalDetail = this.gethost() + 'core/goal/';
     public readonly goalSummary = this.gethost() + 'oms/campaignAdTargetSummary/';
+    public readonly goalDetailSummary = this.gethost() + 'targeting/targetingViewsetDFP/getTargeting/';
     public readonly dataTableFiltersData = this.gethost() + 'cosmetix/dataTableFilter/';
     public readonly lineItem = this.gethost() + 'core/lineItem/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
@@ -43,4 +44,5 @@ export class AppConfig {
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
+    public readonly campaignSummary = this.gethost() + 'core/campaign/';
 }

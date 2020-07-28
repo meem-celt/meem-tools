@@ -2,18 +2,18 @@
     <span class="icon-modify ic-20" [ngClass]="columnSelection ? 'w-color': 'sg-color'"></span>
 </a>
 <div class="dropdown-menu dropdown-menu-right" [ngClass]="columnSelection?'display-dropdown':''" #columnSelectionTarget>
-    <div class="title p-2">
+    <div class="title">
         Modify Columns
     </div>
     <div class="dropdown-divider"></div>
         <div class="checkbox-list">
-            <div *ngFor="let cols of columns" class="custom-control custom-checkbox m-2">
+            <div *ngFor="let cols of columns" class="custom-control custom-checkbox">
                 <input type="checkbox" class="custom-control-input" [id]="cols.id" [checked]="cols.isChecked" [disabled]="cols.isShownAlways"  (click)="columnSelectionChange($event, cols.id)">
                 <label class="custom-control-label checkbox-text" [for]="cols.id"> {{ cols.name }}</label>
             </div>
         </div>
     <div class="dropdown-divider"></div>
-    <div class="footer float-right p-1 mr-1">
+    <div class="footer">
         <button type="reset" class="btn btn-light" (click)="columnSelection = !columnSelection;getColumns();">Cancel</button>
         <button type="submit" class="btn btn-primary" (click)="applyChanges()">Apply</button>
     </div>
