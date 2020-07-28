@@ -26,8 +26,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
 
   constructor(private service: ApiService,
-      private dataShare: DataShareService,
-      private route: ActivatedRoute) {
+    private dataShare: DataShareService,
+    private route: ActivatedRoute) {
   }
 
   ngAfterViewInit() {
@@ -45,6 +45,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.activeConfig = activeTab.dataConfig;
+    this.dataShare.setTabChanged(true);
   }
   
   getData(page_name) {
@@ -65,7 +66,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = (event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+    this.rowCount[this.active] = event; //(event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
   }
 
   getTabCount() {

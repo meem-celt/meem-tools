@@ -1,4 +1,4 @@
-<form [formGroup]="form">
+<form [formGroup]="form" *ngIf="form && form.get(formArrayName)">
     <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
         <div [formGroupName]="i">
             <div class="row d-flex">

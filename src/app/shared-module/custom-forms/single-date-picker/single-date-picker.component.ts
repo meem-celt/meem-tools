@@ -16,6 +16,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @Input() preselect: any;
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
+  datepickerOpen: boolean = false;
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig) {
@@ -27,7 +28,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.fields["queryOperator"] = ""
+    this.fields["queryOperator"] = "";
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
@@ -41,15 +42,19 @@ export class SingleDatePickerComponent implements AfterViewInit {
     this.form.controls[this.fields.key].setValue(changes.preselect.currentValue.toISOString().split('T')[0]);
   }
 
-  closeable(event) {
-    this.dataShare.toggleIsDirectiveClose(event);
-  }
-
   onValueChange(event) {
     let value = null
     if(event){
       value = event.toISOString().split('T')[0]
     } 
     this.form.controls[this.fields.key].setValue(value);
+  }
+
+  closeable(event) {
+    this.datepickerOpen = false;
+    if (!event) {
+      this.datepickerOpen = true;
+    }
+    this.dataShare.toggleIsDirectiveClose(event);
   }
 }

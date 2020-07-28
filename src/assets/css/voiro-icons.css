@@ -3,6 +3,32 @@
   height: 8px;
 }
 
+.font-size-8, .fs-8 {
+  font-size: 8px;
+}
+
+.font-size-10, .fs-10 {
+  font-size: 10px;
+}
+
+.font-size-12, .fs-12 {
+  font-size: 12px;
+}
+
+.font-size-14, .fs-14 {
+  font-size: 14px;
+}
+
+.icon-size-10, .ic-10 {
+  width: 10px;
+  height: 10px;
+}
+
+.icon-size-12, .ic-12 {
+  width: 12px;
+  height: 12px;
+}
+
 .icon-size-16, .ic-16 {
   width: 16px;
   height: 16px;
@@ -91,7 +117,12 @@
   filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
 }
 
-.icon-leads {
+.tick:before {
+  content:'\2714';
+  display:inline-block;
+  padding:0 6px 0 0;
+}
+/* .icon-leads {
   content: url("/assets/images/icons/Leads/Leads@3x.svg");
   filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
 }
@@ -120,4 +151,4 @@
 .archive-icon {
   content: url("/assets/images/icons/Archive/Archive@3x.svg");
   filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
+} */

@@ -1,5 +1,4 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener } from '@angular/core';
-​
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -25,19 +24,19 @@ export class CellComponent implements AfterViewChecked {
 ​
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
-​
+
   ngAfterViewChecked() {
     if (this.cellColumn.value!== null && this.cellColumn.value 
-      && typeof(this.cellColumn.value) === 'string') {
-      this.cellColumn.value = JSON.parse(this.cellColumn.value);
-      }
+          && typeof(this.cellColumn.value) === 'string') {
+       this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
     this.reCalculateEndAction();
     this.updateText();
   }
 ​
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType) {
+    if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
       this.endAction = true;
     }
     this.cdref.detectChanges();

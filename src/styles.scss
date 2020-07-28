@@ -4,7 +4,7 @@
 @import '~@swimlane/ngx-datatable/assets/icons.css';
 
 @import 'icomoon';
-@import 'icomoon2';
+@import 'icomoon-2';
 @import 'voiro';
 @import 'bootstrap-overide';
 // Fonts
@@ -2249,6 +2249,13 @@ main::after {
 	}
 }
 
+.search-modal {
+	min-width: 610px;
+	max-width: 610px;
+	max-height: 500px;
+	margin-top: 25vh;
+}
+
 .rounded {
 	border-radius: 6px !important;
 }
@@ -2291,6 +2298,7 @@ main::after {
 .title-header {
 	margin-bottom: 26px;
 }
+
 .myClass {
     cursor: pointer;
 }

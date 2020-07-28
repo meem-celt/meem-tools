@@ -123,8 +123,21 @@ export class ApiService {
       return this.http.get<GoalStateObject>(this.config.goalSummary + id + '/', {headers: this.headers});
     }
 
+    getGoalDetailSummary(id): Observable<any> {
+      return this.http.get<any>(this.config.goalDetailSummary + '?campaign_ad_target_id=' + id, {headers: this.headers});
+    }
+
     getGoalSummaryPane(queryString): Observable<GoalStateObject> {
       return this.http.get<GoalStateObject>(this.config.goalSummaryPane + queryString, {headers: this.headers});
+    }
+
+    getCampaignSummary(params = {}): Observable<any> {
+      return this.http.get<any>(this.config.campaignSummary + 'getCampaignState/?' + this.toQueryParams(params), {headers: this.headers});
+    }
+
+    getCampaign(url = '', params = {}): Observable<any> {
+      params = Object.keys(params).length > 0 ? '?'.concat(this.toQueryParams(params)) : '';
+      return this.http.get<any>(this.config.campaignSummary + url + params, {headers: this.headers});
     }
 
     getTypeHeadSearch(searchUrl): Observable<any> {
@@ -189,6 +202,26 @@ export class ApiService {
 
     getChannelsBrand(): Observable<any> {
       return this.http.get<any>(this.config.channelsBrands, {headers: this.headers});
+    }
+
+    getSearchHistory(length): Observable<any> {
+      return this.http.get<any>(this.config.searchHistory + '?fields=value,content_type&start=' + length, {headers: this.headers});
+    }
+
+    getAdvanceSearchFilter(contentType): Observable<any> {
+      return this.http.get<any>(this.config.advanceSearchFilters + contentType, {headers: this.headers});
+    }
+
+    getActiveSearchModel(): Observable<any> {
+      return this.http.get<any>(this.config.activeSearchModel, {headers: this.headers});
+    }
+    
+    getBaseURL(url): Observable<any> {
+      return this.http.get<any>(this.config.baseUrl + url, {headers: this.headers});
+    }
+
+    postSearchHistory(data): Observable<any> {
+      return this.http.post<any>(this.config.searchHistory, data, {headers: this.headers});
     }
 
     getChannelsAdvertiserDetailById(id): Observable<any> {
