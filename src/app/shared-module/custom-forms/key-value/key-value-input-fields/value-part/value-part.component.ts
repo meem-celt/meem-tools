@@ -12,6 +12,7 @@ export class ValuePartComponent {
   @Input() form: FormGroup;
   @Output() valueChange = new EventEmitter();
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
+  @ViewChild('valueFeildArea', { static: false }) valueFeildArea: ElementRef;
   show = false;
   options;
   searchText: string = '';
@@ -42,8 +43,8 @@ export class ValuePartComponent {
   }
 
   calculateTagsShowAble() {
-    if (document.getElementById("textarea")) {
-      const textareaWidth = document.getElementById("textarea").clientWidth - (7 * 10) - 10;
+    if(this.valueFeildArea.nativeElement) {
+      const textareaWidth = (this.valueFeildArea.nativeElement.clientWidth - (7*10) - 10);
       this.valueDropDown.forEach(el => {
         let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6);
         const index = this.textareaTags.findIndex(v => v.id === el.id);

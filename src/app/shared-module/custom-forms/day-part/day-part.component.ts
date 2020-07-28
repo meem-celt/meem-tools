@@ -131,7 +131,7 @@ export class DayPartComponent implements OnInit {
     } else {
       this.deadLockErrorMessage = 'Please resolve the deadlock error first';
       this.snackBar.add({'msg':'Please resolve the deadlock error first',
-      'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon-leads'});
+      'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon2-warning'});
     }
   }
 
@@ -152,7 +152,7 @@ export class DayPartComponent implements OnInit {
       if(this.excludeTimeIdArr[formIndex].errorMessage && this.excludeTimeIdArr[formIndex].errorMessage !== ''  ) {
         this.deadLockErrorMessage = 'Please resolve the deadlock error first';
         this.snackBar.add({'msg':'Please resolve the deadlock error first',
-        'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon-leads'});
+        'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon2-warning'});
       } else {
         this.removeItem(index,formIndex);
         this.snackBar.clear();
@@ -315,23 +315,40 @@ export class DayPartComponent implements OnInit {
               if (!this.dayPartValues[id].days.includes(daySelected.name)) {
                 this.dayPartValues[id].days.push(daySelected.name);
               }
-              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start and end time cannot be same.!';
+              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Start time cannot be equal to end Time';
+              this.setSnackBAr('Start time cannot be equal to end Time');
+              this.setErrorFeild('Start time cannot be equal to end Time',formIndex);
+              this.isInvalid.emit(true);
             } else if (formValue.startTime.getTime() > formValue.endTime.getTime()) {
               if (!this.dayPartValues[id].days.includes(daySelected.name)) {
                 this.dayPartValues[id].days.push(daySelected.name);
               }
-              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start time cannot be less than end time.!';
+              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Start time cannot be less than end time';
+              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Start time should be less than end Time';
+              this.setSnackBAr('Start time should be less than end Time');
+              this.setErrorFeild('Start time should be less than end Time!',formIndex);
+              this.isInvalid.emit(true);
             } else if (formValue.endTime.getTime() < formValue.endTime.getTime()) {
               if (!this.dayPartValues[id].days.includes(daySelected.name)) {
                 this.dayPartValues[id].days.push(daySelected.name);
               }
-              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'end time cannot be greater than end time.!';
+              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'End time cannot be greater than end time';
+              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'End time cannot be greater than end time';
+              this.setSnackBAr('End time cannot be greater than end time');
+              this.setErrorFeild('End time cannot be greater than end time',formIndex);
+              this.isInvalid.emit(true);
+
             } else if (element.startTime === 'EXCLUDE' && element.endTime === 'EXCLUDE') {
               alreadyExcluded = true;
               if (!matchedFormArr.includes(element.id)) {
                 matchedFormArr.push(element.id);
               }
               this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Day already Excluded';
+              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Day already Excluded';
+              this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Day already Excluded';
+              this.setSnackBAr('Day already Excluded');
+              this.setErrorFeild('Day already Excluded',formIndex);
+              this.isInvalid.emit(true);
             }
             else {
               if (this.dayPartValues) {
@@ -532,7 +549,7 @@ export class DayPartComponent implements OnInit {
     if (msg !== '') {
       this.snackBar.add({
         'msg': msg,
-        'action': { 'text': 'Dismiss', color: '#6C7499' }, 'color': '#2F325A;', 'iconClass': 'icon-leads'
+        'action': { 'text': 'Dismiss', color: '#6C7499' }, 'color': '#2F325A;', 'iconClass': 'icon2-warning'
       });
     }
   }
@@ -576,15 +593,15 @@ export class DayPartComponent implements OnInit {
       if (formKey === 'startTime') {
         if (timeSelected.getTime() === formValue['endTime'].getTime() || 
           (timeSelected.getHours() === formValue['endTime'].getHours()) && timeSelected.getMinutes() === formValue['endTime'].getMinutes()) {
-          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start time cannot be equal to end Time';
-          this.setSnackBAr('start time cannot be equal to end Time!');
-          this.setErrorFeild('start time cannot be equal to end Time!',formIndex);
+          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Start time cannot be equal to end Time';
+          this.setSnackBAr('Start time cannot be equal to end Time');
+          this.setErrorFeild('Start time cannot be equal to end Time',formIndex);
           this.isInvalid.emit(true);
         }
         else if (timeSelected > formValue['endTime']) {
-          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start time should be less than end Time';
-          this.setSnackBAr('start time should be less than end Time');
-          this.setErrorFeild('start time should be less than end Time!',formIndex);
+          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Start time should be less than end Time';
+          this.setSnackBAr('Start time should be less than end Time');
+          this.setErrorFeild('Start time should be less than end Time',formIndex);
           this.isInvalid.emit(true);
         } else {
           this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
@@ -686,14 +703,14 @@ export class DayPartComponent implements OnInit {
       } else {
         if (timeSelected.getTime() === formValue['startTime'].getTime() || 
           (timeSelected.getHours() === formValue['startTime'].getHours()) && timeSelected.getMinutes() === formValue['startTime'].getMinutes()) {
-          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start Time cannot be equal to end Time!';
-          this.setSnackBAr('start time cannot be equal to end Time!');
-          this.setErrorFeild('start time cannot be equal to end Time!',formIndex);
+          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Start Time cannot be equal to end Time';
+          this.setSnackBAr('Start time cannot be equal to end Time');
+          this.setErrorFeild('Start time cannot be equal to end Time',formIndex);
           this.isInvalid.emit(true);
         } else if (timeSelected < formValue['startTime']) {
-          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start time should be less than end Time';
-          this.setSnackBAr('start time should be less than end Time');
-          this.setErrorFeild('start time should be less than end Time!',formIndex);
+          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Start time cannot be less than end Time';
+          this.setSnackBAr('Start time cannot be less than end Time');
+          this.setErrorFeild('Start time cannot be less than end Time',formIndex);
           this.isInvalid.emit(true);
         } else {
           this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
