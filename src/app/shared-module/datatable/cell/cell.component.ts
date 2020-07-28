@@ -28,7 +28,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   
   
   ngAfterViewInit() {
-    this.text = this.cell.nativeElement.innerText;
+    // this.text = this.cell.nativeElement.innerText;
     if (this.cellColumn.value!== null && this.cellColumn.value 
                   && typeof(this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
@@ -42,7 +42,7 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellValue.dataKey === this.endKey && this.endCellColumn === this.cellColumn) {
+    if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType) {
       this.endAction = true;
     }
     this.cdref.detectChanges();
@@ -58,13 +58,22 @@ export class CellComponent implements AfterViewChecked, AfterViewInit {
   }
 
   updateText() {
-    const textLength = this.text.toString().length;
-    if (this.cellColumn.columnType === 'rawText' && textLength > 10) {
+    if (this.cellColumn.columnType === 'rawText') {
+      this.text = this.cellValue;
+      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
+      let element = document.createElement('canvas');
+      let context = element.getContext("2d");
+      context.font = `${fontSize} sans-serif`;
+      let wordLength = context.measureText(this.text).width;
+
+      const textLength = this.text.toString().length;
       const parentWidth = this.cell.nativeElement.offsetWidth;
-      if (parentWidth < this.cell.nativeElement.firstElementChild.offsetWidth) {
-        let length = Math.round((parentWidth)/6 - 10) - 3;
-        this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
-        this.renderer.setProperty(this.cell.nativeElement.firstElementChild, 'innerText', this.truncatedText);
+      if (textLength > 10 && parentWidth !== 0) {
+        if (parentWidth < wordLength) {
+          let length = Math.round((parentWidth)/6 - 10) - 3;
+          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+          this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        }
       }
     }
   }

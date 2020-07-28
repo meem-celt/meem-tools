@@ -29,6 +29,10 @@
     color: $primary-blue !important;
 }
 
+.slate-gray-color, .sg-color {
+    color: $slate-gray !important;
+}
+
 
 // background-color
 .background-dark-gary, .bd-color {
@@ -49,6 +53,10 @@
 
 .background-pale-white-color, .bpw-color {
     background-color: $pale-white-color;
+}
+
+.background-slate-gray-color, .bsg-color {
+    background-color: $slate-gray !important;
 }
 
 
@@ -197,6 +205,14 @@
 }
 
 .text-spacing-6, .ts6 {
-    letter-spacing: 0.6px;
+    letter-spacing: 0.67px;
+}
+
+.text-spacing-8, .ts8 {
+    letter-spacing: 0.84px;
+}
+
+.font-italic, .f-italic {
+    font-style: italic;
 }
 

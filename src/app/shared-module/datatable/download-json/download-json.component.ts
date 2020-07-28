@@ -11,9 +11,11 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 export class DownloadJSONComponent implements OnChanges {
   @Input() tableId: number;
   @Input() downloadUrl: String;
+  @Input() title: String;
   modalRef: BsModalRef;
   message: string;
   allowDownload = false;
+  isOpen = false;
 
   downloadForm = new FormGroup({
     file_name: new FormControl('', [Validators.required]),
@@ -24,6 +26,12 @@ export class DownloadJSONComponent implements OnChanges {
 
   constructor(private modalService: BsModalService,
     private service: ApiService) {
+      this.modalService.onShow.subscribe(() => {
+        this.isOpen = true;
+      });
+      this.modalService.onHide.subscribe(() => {
+        this.isOpen = false;
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {

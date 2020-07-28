@@ -57,7 +57,7 @@ export class TabsComponent implements OnChanges {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = (event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+    this.rowCount[this.active] = event; //(event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
   }
 
   getTabCount() {
@@ -69,18 +69,11 @@ export class TabsComponent implements OnChanges {
           element.countEndPoint = element.countEndPoint.concat(element.id + "&dateRange=" + dateRange + "&status__name!=Lost");
         }
       }
-      this.service.getTabCount(element.countEndPoint).subscribe(result => {
-        if (result.toString().length > this.minDigit) {
-          this.minDigit = result.toString().length;
-          for(const key in this.rowCount) {
-            if (this.rowCount.hasOwnProperty(key)) {
-              this.rowCount[key] = (parseInt(this.rowCount[key])).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
-            }
-          }
-        } else {
-          this.rowCount[element.name] = (parseInt(result)).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
-        }
-      });
+      if(element.countEndPoint) {
+        this.service.getTabCount(element.countEndPoint).subscribe(result => {
+          this.rowCount[element.name] = (parseInt(result))
+        });
+      }
     });
   }
 

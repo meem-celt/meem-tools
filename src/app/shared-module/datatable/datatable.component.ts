@@ -1,4 +1,4 @@
-import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 
 import { ApiService } from '../../_services/api.service';
@@ -113,6 +113,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
+  }
+
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.table.recalculate();
+    this.table.recalculateColumns();
   }
 
   resetTable() {
@@ -254,7 +261,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (offset === 0) {
       this.page = 1;
     }
-    this.service.getDataTableRows(this.tableApiURL, offset, this.filters, this.limit).subscribe((result) => {
+    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
       this.rows = [...result['results']];
       this.loadingIndicator = false;
@@ -269,7 +277,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    this.service.getDataTableRows(this.tableApiURL, this.offset, this.filters, swapLimit).subscribe((result) => {
+    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
   }
@@ -302,6 +311,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   sortCallback(event): void {
+    this.sortingFilter = [];
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);
     if (i > -1) {
       if (this.sortingFilter[i].order == event.order) {
@@ -361,19 +371,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.dialogData.url = this.getEndActionUrl();
     switch (event) {
       case (DatatableConfig.ARCHIVE):
-          this.dialogData.title = 'Archived';
-          this.dialogData.message = 'Want to archive';
-          this.dialogData.type = DatatableConfig.ARCHIVE;
-          this.confirmDialog.openDialog();
-          break;
+        this.dialogData.title = 'Archived';
+        this.dialogData.icon = '';
+        this.dialogData.message = 'Want to archive';
+        this.dialogData.type = DatatableConfig.ARCHIVE;
+        this.confirmDialog.openDialog();
+        break;
     }
   }
-
+  
   endAction(event) {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
     switch (event.type) {
-        case (DatatableConfig.COMMENT):
+      case (DatatableConfig.COMMENT):
           this.dataShare.toggleCommentPane({'isOpened': true, 'id': this.dataTableId});
           break;
         // case (DatatableConfig.DUPLICATE):
@@ -381,12 +392,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         //   break;
         case (DatatableConfig.ARCHIVE):
           this.dialogData.title = 'Archived';
-          this.dialogData.message = 'Want to archive';
+          this.dialogData.icon = '';
+          this.dialogData.message = 'Are you sure you want to Archive this lead?';
           this.dialogData.type = DatatableConfig.ARCHIVE;
           this.confirmDialog.openDialog();
           break;  
         case (DatatableConfig.DELETE):
           this.dialogData.title = 'Delete';
+          this.dialogData.icon = 'icon-delete';
           this.dialogData.message = 'Are you sure you want to delete ?';
           this.dialogData.type = DatatableConfig.DELETE;
           this.confirmDialog.openDialog();

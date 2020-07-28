@@ -17,11 +17,13 @@
 
 .dropdown-item-text {
     height: 30px;
+    padding: .25rem 1rem;
 }
 
 .dropdown-item {
   padding-bottom: 5.5px;
-  margin-bottom: 0px
+  margin-bottom: 0px;
+  padding: .25rem 1rem;
 }
 
 .dropdown-item:hover {
@@ -36,8 +38,8 @@
 
 .bottom-right-submit-button {
   position: absolute;
-  bottom: 16px;
-  right: 16px;
+  bottom: 5px;
+  right: 12px;
   border-radius: 6px;
 }
 

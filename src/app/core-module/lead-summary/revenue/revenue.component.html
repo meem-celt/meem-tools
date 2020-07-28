@@ -1,56 +1,54 @@
-<div class="summary revenue-summary">
-    <div class="summary-card">
-        <div class="row col d-flex justify-content-between pb-3 pr-0">
-            <div class="t-14 pw-color text-capitalize">
-                Revenue Summary
+<div class="h-100 rounded bg-color p-3">
+    <div class="d-flex justify-content-between mb-3">
+        <div class="t-14 pw-color text-capitalize">
+            Revenue Summary
+        </div>
+        <div class="d-flex">
+            <div class="legends bd-color t-10 cg-color mr-3 p-1 pl-3 pr-3 ">
+                <span class="mr-3 f-italic ts6">*Units In {{ emptyString | formatCurrency }}</span>
+                
+                <span class="legend delivered mr-3"></span>
+                <span class="mr-3 text-capitalize">Delivered</span>
+                
+                <span class="legend booked mr-3"></span>
+                <span class="mr-3 text-capitalize">booked</span>
+                
+                <span class="legend target mr-3"></span>
+                <span class="text-capitalize">target</span>
             </div>
-            <div class="row">
-                <div class="legends bd-color t-10 cg-color mr-3 p-1 pl-3 pr-3 ">
-                    <span class="mr-3">*Units In INR</span>
-                    
-                    <span class="legend delivered mr-3"></span>
-                    <span class="mr-3 text-capitalize">Delivered</span>
-                    
-                    <span class="legend booked mr-3"></span>
-                    <span class="mr-3 text-capitalize">booked</span>
-                    
-                    <span class="legend target mr-3"></span>
-                    <span class="text-capitalize">target</span>
-                </div>
-                <a (click)="toggleExpand()">
-                    <span class="expand-button" [ngClass]="expand ? 'icon-collapse' : 'icon-expand'" style="font-size: 16px;"></span>
-                </a>
+            <div class="cursor" (click)="toggleExpand()">
+                <span class="expand-button" [ngClass]="expand ? 'icon-collapse' : 'icon-expand'" style="font-size: 16px;"></span>
             </div>
         </div>
-        <hr>
-        <div class="graph_details">
-            <div class="targeted_by row col flex-column d-flex justify-content-between pt-3">
-                <h5 class="sbh-10 text-uppercase">Target by</h5>
-                <div class="radio">
-                    <input id="radio-1" name="targetBy" [formControl]="targetBy" value="overall" type="radio">
-                    <label for="radio-1" class="radio-label">Overall</label>
-                </div>
-                <div class="radio">
-                    <input id="radio-2" name="targetBy" [formControl]="targetBy" value="salesPerson" type="radio">
-                    <label for="radio-2" class="radio-label">Sales person</label>
-                </div>
-                <div class="radio">
-                    <input id="radio-3" name="targetBy" [formControl]="targetBy" value="advertiser" type="radio">
-                    <label for="radio-3" class="radio-label">Advertiser</label>
-                </div>
-                <div class="radio">
-                    <input id="radio-4" name="targetBy" [formControl]="targetBy" value="agency" type="radio">
-                    <label for="radio-4" class="radio-label">Agency</label>
-                </div>
+    </div>
+    <hr>
+    <div class="d-flex">
+        <div class="flex-column d-flex justify-content-between pr-3">
+            <div class="sbh-10 text-uppercase ts6 targeted-by-text mt-3">Target by</div>
+            <div class="radio">
+                <input id="radio-1" name="targetBy" [formControl]="targetBy" value="overall" type="radio">
+                <label for="radio-1" class="radio-label cursor">Overall</label>
             </div>
-            <div class="vl"></div>
-            <div class="overall_revenue_graph">
-                <div [ngSwitch]="activeTarget">
-                    <app-overall *ngSwitchCase="'overall'" [expand]="expand"></app-overall>
-                    <app-sales-person *ngSwitchCase="'salesPerson'" [expand]="expand"></app-sales-person>
-                    <app-advertiser *ngSwitchCase="'advertiser'" [expand]="expand"></app-advertiser>
-                    <app-agency *ngSwitchCase="'agency'" [expand]="expand"></app-agency>
-                </div>
+            <div class="radio">
+                <input id="radio-2" name="targetBy" [formControl]="targetBy" value="salesPerson" type="radio">
+                <label for="radio-2" class="radio-label cursor">Sales person</label>
+            </div>
+            <div class="radio">
+                <input id="radio-3" name="targetBy" [formControl]="targetBy" value="advertiser" type="radio">
+                <label for="radio-3" class="radio-label cursor">Advertiser</label>
+            </div>
+            <div class="radio">
+                <input id="radio-4" name="targetBy" [formControl]="targetBy" value="agency" type="radio">
+                <label for="radio-4" class="radio-label cursor">Agency</label>
+            </div>
+        </div>
+        <div class="vl"></div>
+        <div class="overall_revenue_graph">
+            <div [ngSwitch]="activeTarget">
+                <app-overall *ngSwitchCase="'overall'" [expand]="expand"></app-overall>
+                <app-sales-person *ngSwitchCase="'salesPerson'" [expand]="expand"></app-sales-person>
+                <app-advertiser *ngSwitchCase="'advertiser'" [expand]="expand"></app-advertiser>
+                <app-agency *ngSwitchCase="'agency'" [expand]="expand"></app-agency>
             </div>
         </div>
     </div>

@@ -1,10 +1,10 @@
-<div class="d-inline-flex justify-content-end col-4 p-0 filters">
+<div class="d-inline-flex float-right justify-content-end p-0 filters">
     <span *ngIf="selected.length==0">
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL"></app-download-json> 
+            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'"></app-download-json> 
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
             <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable" 
@@ -13,7 +13,7 @@
         <span class="d-inline-flex pl-0">
             <span *ngIf="searchShowable">
                 <a href="Javascript:;" (click)="searchInput = !searchInput;"> <span class="icon-search ic-20 pl-0"
-                        [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a>
+                        [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
             <span>
                 <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search" (keyup)="searchFilter($event)">
@@ -58,7 +58,7 @@
                 <!-- Checkbox End -->
 
                 <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
-                    prop="{{column.dataKey}}" [sortable]="column.isSortable" [width]="getWidth(column)" cellClass="myClass">
+                    prop="{{column.dataKey}}" [sortable]="column.isSortable" [resizeable]="false" [width]="getWidth(column)" cellClass="myClass">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"

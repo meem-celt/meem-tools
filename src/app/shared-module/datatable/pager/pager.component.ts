@@ -111,4 +111,7 @@ export class PagerComponent {
     return pages;
   }
   
+  convertMinDigits(text) {
+    return (text).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false});
+  }
 }
