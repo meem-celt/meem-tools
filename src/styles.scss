@@ -2249,6 +2249,13 @@ main::after {
 	}
 }
 
+.search-modal {
+	min-width: 610px;
+	max-width: 610px;
+	max-height: 500px;
+	margin-top: 25vh;
+}
+
 .rounded {
 	border-radius: 6px !important;
 }

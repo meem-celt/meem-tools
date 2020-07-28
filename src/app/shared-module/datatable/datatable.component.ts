@@ -106,7 +106,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.toggleMinHeight();
-    this.urlId = this.route.snapshot.paramMap.get("id");
+    this.route.params.subscribe(params => {
+      if ('id' in params) {
+        this.urlId = params["id"];
+        this.tableConfig();
+        this.resetTable();
+        this.cdr.detectChanges();
+      }
+    });
+
   }
   
   ngOnChanges(changes: SimpleChanges) {
