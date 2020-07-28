@@ -15,8 +15,8 @@
   background-color: $white-color;
   z-index: 1;
   overflow-y: auto;
-  max-width: 80%;
-  left: 10%;
+  min-width: 400px;
+  right: 10%;;
 }
 
 .input-group-btn {

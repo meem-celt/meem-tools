@@ -98,6 +98,21 @@ export class DayPartSelectDaysComponent  {
         this.isMetaDataId = false;
         this.valueChange.emit(this.data);
       }
+      if(this.fields.key === 'days') {
+        const values = this.form.controls[this.fields.key].value;
+        if (values) {
+          let array = [];
+          values.map(val => {
+            let item = this.options.find(o => o.name === val.name);
+            if(item) {
+              array.push(item);
+            }
+          });
+          this.valueDropDown = array;
+          this.form.controls[this.fields.key].setValue(this.valueDropDown);
+         
+        }
+      }
     });
   }
 

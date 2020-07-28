@@ -11,14 +11,14 @@
   <form [formGroup]="form">
     <span [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
       <span [formGroupName]="i">
-        <div class="row-main rounded mx-2 mt-2 py-2 disable" [ngClass]="{'errorBorder': excludeTimeIdArr[i].errorMessage}"
-          *ngIf='!a.value.timeZone' >
-          <div class="px-3 py-2 d-color font-italic" *ngIf = 'excludeTimeIdArr[i].errorMessage'>{{excludeTimeIdArr[i].errorMessage}}</div>
+        <div class="d-flex flex-row align-items-center justify-content-center"  *ngIf='!a.value.timeZone'>
+        <div class="row-main rounded mx-2 mt-2 py-2 disable"  >
+          <!-- <div class="px-3 py-2 d-color font-italic" *ngIf = 'excludeTimeIdArr[i].errorMessage'>{{excludeTimeIdArr[i].errorMessage}}</div> -->
           <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay': excludeTimeIdArr[i].disable}">
-            <div *ngFor="let field of formFields" class="px-3 mx-2">
-             
-              <div  class="d-flex flex-column">
-                <div class="custom-control custom-checkbox d-flex" *ngIf="field.key == 'timeZone'">
+            <div *ngFor="let field of formFields" style= "position: relative;"
+            [ngClass]= "field.key !== 'timeZone' ? 'mx-3' : 'mx-0'"> 
+                <div class="custom-control custom-checkbox d-flex px-0 mx-0" *ngIf="field.key == 'timeZone'"
+                 style="position:absolute; left:75px;z-index: 1;">
                   <input class="custom-control-input" id="{{excludeTimeIdArr[i].id}}" type="checkbox"
                     (click)="disableForm($event,i,a)" [checked]="excludeTimeIdArr[i].checked">
                   <label class="align-items-center d-flex custom-control-label t-12 d-color text-nowrap"
@@ -26,30 +26,27 @@
                     Exclude days
                   </label>
                 </div>
-                <app-day-part-input-fields [fields]="field" [form]=" a"  *ngIf="field.key == 'days'" (dayChanges)="getDateSelected($event)"
-                  (dayRemovedInfo)=getDayRemovedInfo($event)>
+                <app-day-part-input-fields [fields]="field" [form]=" a" *ngIf="field.key == 'days'"
+                  (dayChanges)="getDateSelected($event)" (dayRemovedInfo)=getDayRemovedInfo($event)>
                 </app-day-part-input-fields>
-              </div>
-              <div *ngIf="field.key == 'days'" class="d-flex flex-column" >
-                
-              </div>
-           
-                <app-day-part-input-fields  *ngIf="field.key === 'startTime'" [fields]="field" [form]=" a"
+                <app-day-part-input-fields *ngIf="field.key === 'startTime'" [fields]="field" [form]="a"
                   (timeChanges)="getTimeSelected($event)">
                 </app-day-part-input-fields>
-                <app-day-part-input-fields  *ngIf="field.key === 'endTime'" [fields]="field" [form]=" a"
+                <app-day-part-input-fields *ngIf="field.key === 'endTime'" [fields]="field" [form]=" a"
                   (timeChanges)="getTimeSelected($event)">
                 </app-day-part-input-fields>
             </div>
-            <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(a)">
-              <span class="cross-icon icon-size-12 mr-0 ml-3 mt-5"></span>
-            </a>
           </div>
         </div>
+        <a href="Javascript:;" class="hover-options-text " (click)="deleteItem(a)">
+          <span class="cross-icon icon-size-12 mr-0 ml-3 mt-3"></span>
+        </a>
+      </div>
       </span>
     </span>
     <br>
-    <button type="button" (click)="addItem()" class="btn btn-link"> + add more</button>
+    <button type="button" (click)="addItem()" class="btn btn-link"> + Add day targeting</button>
     <div *ngIf='deadLockError'>{{deadLockErrorMessage}}</div>
   </form>
 </div>
+<app-snackbar></app-snackbar>

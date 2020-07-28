@@ -58,6 +58,8 @@ import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-inp
 import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
 import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
 import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
+import { SnackbarModule } from '../snackbar/snackbar.module';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
 
 
 @NgModule({
@@ -114,7 +116,8 @@ import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fie
     ModalModule.forRoot(),
     FormsModule,
     BsDropdownModule.forRoot(),
-    TimepickerModule.forRoot()
+    TimepickerModule.forRoot(),
+    SnackbarModule
   ],
   exports: [
     TabsComponent,
@@ -130,6 +133,7 @@ import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fie
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
+    SnackbarService
   ],
 })
 export class SharedModuleModule { }

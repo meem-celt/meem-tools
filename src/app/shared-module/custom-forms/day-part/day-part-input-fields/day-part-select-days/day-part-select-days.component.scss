@@ -13,10 +13,8 @@
   border-radius: 4px;
   box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
   background-color: $white-color;
-  z-index: 1;
   overflow-y: auto;
-  max-width: 100%;
-  left: 10%;
+  min-width: 400px;
 }
 
 .input-group-btn {
@@ -59,7 +57,8 @@ height: 35.5px;
 
 #textarea{
 border:solid 1px #A2A7BE;
-min-height: 30px;
+min-height: 40px;
+width: 400px;
 }
 
 .text {
@@ -139,4 +138,8 @@ label {
   align-items: center;
   display: inline-flex;
   height: 50%;
+}
+
+.error-label {
+  color: #FF5252;
 }

@@ -1,49 +1,48 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
-  <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
-  <div>
-      <div id="textarea" (click)="show = !show" class="rounded add-on "[style.opacity]="show ? '0.3' : '1'">
-          <span class="tag badge badge-pill badge-primary m-1" *ngFor="let val of textareaTags">
-              <span class="text" *ngIf="fields.key == 'days'">{{ val.name | slice: 0:3}}</span>
-              <a (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span
-                      class="icon-cross text"></span></a>
-          </span>
-          <span class="more-text sbh-14 pb-color cursor" *ngIf="valueDropDown.length - textareaTags.length > 0">
-              + {{ valueDropDown.length - textareaTags.length }} more
-          </span>
-      </div>
-      <div class="col dropdown-content d-flex my-2" *ngIf="show && options">
-          <div class="col-5 border-right">
-              <div class="input-group inside mb-2 mt-3">
-                  <div class="input-group-prepend">
-                      <span class="input-group-text">
-                          <i class="icon icon-search"></i>
-                      </span>
-                  </div>
-                  <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-                      (input)="search($event.target.value)">
-              </div>
-              <div class="mb-2" style="height:200px; overflow-y: auto;">
-                  <!-- <option class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
-                      [ngClass]="isSelect(opt.id) ? 'hb-color' : ''" [style.color]="isSelect(opt.id) ? '#228cff' : ''">
-                      {{opt.name}}</option> -->
-
-                  <div class="custom-control custom-checkbox my-2 d-flex"  *ngFor="let option of options; let i = index;">
-                      <input class="custom-control-input cursor" type="checkbox" id="item{{option.id}}"
-                          (change)="setValue(option)" [checked]="isSelect(option.id)">
-                      <label class="align-items-center d-flex cursor custom-control-label t-12 d-color" for="item{{option.id}}">
-                          {{option.name}}
-                      </label>
-                  </div>
-              </div>
-          </div>
-          <div class="col-7 my-3" style="height: 200px; overflow-y: auto;">
-              <div class="text-uppercase l-color sbh-10 ls6">Selected Items ({{ valueDropDown.length }})</div>
-              <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1" *ngFor="let val of valueDropDown">
-                  <span class="text">{{ val.name}}</span>
-                  <a (click)="$event.preventDefault();delete(val.id);show=true;" class="ml-2 table-delete-btn"><span
-                          class="icon-cross text"></span></a>
-              </span>
-          </div>
-      </div>
-  </div>
+    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }} |</label>
+    <div>
+        <div id="textarea" (click)="show = !show" class="rounded add-on " [style.opacity]="show ? '0.3' : '1'">
+            <span class="tag badge badge-pill badge-primary m-1" *ngFor="let val of textareaTags">
+                <span class="text" *ngIf="fields.key == 'days'">{{ val.name }}</span>
+                <a (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span
+                        class="icon-cross text"></span></a>
+            </span>
+            <span class="more-text sbh-14 pb-color cursor" *ngIf="valueDropDown.length - textareaTags.length > 0">
+                + {{ valueDropDown.length - textareaTags.length }} more
+            </span>
+        </div>
+        <div class="col dropdown-content d-flex my-2" *ngIf="show && options">
+            <div class="col-5 border-right">
+                <div class="input-group inside mb-2 mt-3">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">
+                            <i class="icon icon-search"></i>
+                        </span>
+                    </div>
+                    <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
+                        (input)="search($event.target.value)">
+                </div>
+                <div class="mb-2" style="height:200px; overflow-y: auto;">
+                    <div class="custom-control custom-checkbox my-2 d-flex"
+                        *ngFor="let option of options; let i = index;">
+                        <input class="custom-control-input cursor" type="checkbox" id="item{{option.id}}"
+                            (change)="setValue(option)" [checked]="isSelect(option.id)">
+                        <label class="align-items-center d-flex cursor custom-control-label t-12 d-color"
+                            for="item{{option.id}}">
+                            {{option.name}}
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-7 my-3" style="height: 200px; overflow-y: auto;">
+                <div class="text-uppercase l-color sbh-10 ls6">Selected Items ({{ valueDropDown.length }})</div>
+                <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1"
+                    *ngFor="let val of valueDropDown">
+                    <span class="text">{{ val.name}}</span>
+                    <a (click)="$event.preventDefault();delete(val.id);show=true;" class="ml-2 table-delete-btn"><span
+                            class="icon-cross text"></span></a>
+                </span>
+            </div>
+        </div>
+    </div>
 </div>
