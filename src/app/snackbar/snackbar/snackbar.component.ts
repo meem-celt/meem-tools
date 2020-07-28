@@ -31,7 +31,6 @@ export class SnackbarComponent {
     this.snackbarService.get().subscribe(snack => {
         if (snack) {
           if (snack.action === 'add') {
-            console.log(snack);
             this.add(snack.data);
           } else if (snack.action === 'remove') {
             this.remove(snack.id);
@@ -74,7 +73,6 @@ export class SnackbarComponent {
     if (this.onAdd) {
       this.onAdd.emit(data);
     }
-    console.log(data);
     this.snacks.push(data);
   }
 

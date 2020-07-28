@@ -26,9 +26,9 @@ export class StatusHTMLPipe implements PipeTransform {
                 <div class="progress-bar" style="width:` + value['barPercentage'] + `%;height:4px;border-radius: 50px;"></div>
             </div>
             <div class="progress-labels">
-                <div class="t-10 d-color">` + leftValue['value'] + ' ' + leftValue['si'].symbol + `</div>
-                <span class="t-10 l-color">` + value['mid'] + `</span>
-                <div class="t-10 d-color">` + rightValue['value'] + ' ' + rightValue['si'].symbol +`</div>
+                <div class="t-10 d-color">` + this.checkNaN(leftValue['value']) + ' ' + leftValue['si'].symbol + `</div>
+                <span class="t-10 l-color">` + this.checkUndefined(value['mid']) + `</span>
+                <div class="t-10 d-color">` + this.checkNaN(rightValue['value']) + ' ' + rightValue['si'].symbol +`</div>
             </div>
           </div>
           `;
@@ -71,8 +71,21 @@ export class StatusHTMLPipe implements PipeTransform {
           `
           break;   
     }    
-
     return this.sanitized.bypassSecurityTrustHtml(html);
+  }
+
+  checkNaN(value) {
+    if (value.toString().toLowerCase() == 'nan' || !value || value == NaN) {
+      return 0;
+    }
+    return value;
+  }
+
+  checkUndefined(value) {
+    if(value === undefined) {
+      return '';
+    }
+    return value;
   }
 
 }

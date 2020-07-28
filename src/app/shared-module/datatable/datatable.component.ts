@@ -1,6 +1,11 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
+import { debounceTime } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+<<<<<<< HEAD
 
+=======
+>>>>>>> e66f8a3f1e9245cf1709197b1ef2ebefc7a56c49
 import { ApiService } from '../../_services/api.service';
 
 import { Sorting } from './header-cell/header-cell.component';
@@ -29,7 +34,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
+  hoverIcons: Array<any> = new Array<any>();
   selectAllOnPage: any = {};
+  hoverIcons: Array<any> = new Array<any>();
 
   selected = [];
   searchInput = false;
@@ -55,25 +62,29 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   lastColumnKey: string;
   lastColumnFieldType: string;
   isCheckable: boolean = true;
+  isBulkArchivable: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
+  isBulkArchivable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
+  hiddenFields: string;
   dataTableTitle: string;
+  hiddenFields: string;
 
   searchShowable: boolean =  false;
   downloadAble: boolean =  false;
   filterAble: boolean =  false;
   columnSelectionAble: boolean =  false;
   uiElement: string;
+  searchValue: string = '';
 
   // temp1: any;
   dialogData = new ConfirmDialog();
+  private subject: Subject<any> = new Subject();
 
   urlId: string;
-
-
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -91,9 +102,24 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       });
   }
 
+  ngOnInit() {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchValue = searchTextValue.target.value;
+      this.searchFilter(searchTextValue);
+    });
+  }
+
   ngAfterViewInit() {
     this.toggleMinHeight();
-    this.urlId = this.route.snapshot.paramMap.get("id");
+    this.route.params.subscribe(params => {
+      if ('id' in params) {
+        this.urlId = params["id"];
+        this.tableConfig();
+        this.resetTable();
+        this.cdr.detectChanges();
+      }
+    });
+
   }
   
   ngOnChanges(changes: SimpleChanges) {
@@ -120,12 +146,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.selectAllOnPage = {};
       this.selected.splice(0, this.selected.length);
     }
+    this.offset = 0;
+    this.rows = [];
+    this.count = 0;
   }
 
   getIds(array) {
     return array.map(function(e) { return e.id; });
   }
 
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue)
+  }
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -215,14 +247,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
+
         this.dataTableTitle = result.name;
         this.columns = result.columns;
+        this.hoverIcons = result.hoverIcons;
         this.isCheckable = result.isCheckBox;
         this.isExpandable = result.isExpandable;
+        this.isBulkArchivable = result.isBulkArchivable;
         this.columnDraggable = result.isDraggable;
         this.minColumnsShowable = result.minColumnsShowable;
         this.maxColumnsShowable = result.maxColumnsShowable;
         this.footerTitle = result.footerTitle;
+        this.hiddenFields = result.hiddenFields;
 
         this.searchShowable = result.search;
         this.downloadAble = result.download;
@@ -230,6 +266,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columnSelectionAble = result.columnSelection;
         this.uiElement = result.ui_element.name;
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+        
+        // Logic to make sure meta column is always the last column
+        let meta_column = this.columns.find(column => column.columnType === 'meta');
+
+        this.columns = this.columns.filter(column => column.columnType !== 'meta');
+        if (meta_column) {
+          this.columns.push(meta_column);
+        }
+
         this.fetch(this.offset);
         this.lastColumn();
       }
@@ -254,7 +299,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.page = 1;
     }
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit).subscribe((result) => {
+    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit).subscribe((result) => {
       this.count = result['recordsTotal'];
       this.rows = [...result['results']];
       this.loadingIndicator = false;
@@ -280,7 +325,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   lastColumn() {
-    // this.temp1 = [...this.columns];
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
     this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
@@ -342,7 +386,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   toggleMinHeight() {
-    document.documentElement.style.setProperty('--height', this.expand ? '70vh' : '40vh');
+    document.documentElement.style.setProperty('--height', this.expand ? '700px' : '410px');
   }
 
   getEndActionUrl(): string {
@@ -384,8 +428,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         //   break;
         case (DatatableConfig.ARCHIVE):
           this.dialogData.title = 'Archived';
-          this.dialogData.icon = '';
-          this.dialogData.message = 'Are you sure you want to Archive this lead?';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to Archive this ' + this.footerTitle + '?';
           this.dialogData.type = DatatableConfig.ARCHIVE;
           this.confirmDialog.openDialog();
           break;  
@@ -394,6 +438,24 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dialogData.icon = 'icon-delete';
           this.dialogData.message = 'Are you sure you want to delete ?';
           this.dialogData.type = DatatableConfig.DELETE;
+          this.confirmDialog.openDialog();
+          break;
+
+        case (DatatableConfig.UNARCHIVE):
+          this.dialogData.title = 'UNARCHIVE';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to unarchive ?';
+          this.dialogData.type = DatatableConfig.UNARCHIVE;
+          this.confirmDialog.openDialog();
+
+          break;
+        
+
+        case (DatatableConfig.UNARCHIVE):
+          this.dialogData.title = 'UNARCHIVE';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to unarchive ?';
+          this.dialogData.type = DatatableConfig.UNARCHIVE;
           this.confirmDialog.openDialog();
 
           break;
@@ -411,7 +473,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   onActivate(event) {
     if (event.type == 'click' && event.cellIndex != 0) {
-      const action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
+      let action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
+      if (this.dataTableTitle.toLowerCase() in action) {
+        action = action[this.dataTableTitle.toLowerCase()];
+      }
       if (action) {
         switch(action.type) {
           case (DatatableConfig.LINK):
