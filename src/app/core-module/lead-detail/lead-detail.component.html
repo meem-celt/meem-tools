@@ -57,7 +57,7 @@
       <app-campaign-summary-pane [id]="id" [param]="'leadID'"></app-campaign-summary-pane>
     </div>
   </div>
-  <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+  <div *ngIf="lineItemPaneToggle" class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
   </div>
   <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">

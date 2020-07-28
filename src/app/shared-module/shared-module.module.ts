@@ -47,6 +47,7 @@ import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
+import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
@@ -89,6 +90,7 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
+    BackdropDirective,
     SetRelativeHeightDirective,
     FormatCurrencyPipe,
     ComboDatepickerComponent,

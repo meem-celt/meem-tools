@@ -33,7 +33,7 @@ export class LineItemDetailComponent {
   data_dict: {};
   header = "Line Item Targeting Summary";
   formData: any;
-  lineItemDetails: any;
+  lineItemDetails: any = {};
   page: string;
   counter = 1;
 
@@ -71,7 +71,7 @@ export class LineItemDetailComponent {
       if (results && results.lineItemDetails) {
         this.lineItemDetails = results.lineItemDetails;
       }
-    })
+    });
   }
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
