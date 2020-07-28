@@ -1,5 +1,4 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener } from '@angular/core';
-
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -16,13 +15,13 @@ export class CellComponent implements AfterViewChecked {
   @Input() cellColumn: any;
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
-
+​
   endAction: boolean;
   tooltip: HTMLElement;
   offset = 10;
   text: string;
   truncatedText: string;
-
+​
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
 
@@ -34,7 +33,7 @@ export class CellComponent implements AfterViewChecked {
     this.reCalculateEndAction();
     this.updateText();
   }
-
+​
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
@@ -42,16 +41,16 @@ export class CellComponent implements AfterViewChecked {
     }
     this.cdref.detectChanges();
   }
-
+​
   checkBox(event) {
     this.changeCheckBox.emit(event);
   }
-
+​
   actionEmitter(event, type) {
     event.stopPropagation();
     this.endActionEmitter.emit({'type': type, 'id': this.rowIndex});
   }
-
+​
   updateText() {
     if (this.cellColumn.columnType === 'rawText') {
       this.text = this.cellValue;
@@ -60,7 +59,7 @@ export class CellComponent implements AfterViewChecked {
       let context = element.getContext("2d");
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
-
+​
       const textLength = this.text.toString().length;
       const parentWidth = this.cell.nativeElement.offsetWidth;
       if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
@@ -73,7 +72,7 @@ export class CellComponent implements AfterViewChecked {
       }
     }
   }
-
+​
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.tooltip && this.truncatedText) { this.show(); }
   }
@@ -121,11 +120,10 @@ export class CellComponent implements AfterViewChecked {
     }
     let top = hostPos.top - tooltipPos.height - this.offset;
     let left = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-    // console.log(paddingTop, top , left);
     this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop }px`);
     this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
   }
-
+​
   checkIsBoolean(value) {
     if (value instanceof Array) {
       return Boolean(value.length)

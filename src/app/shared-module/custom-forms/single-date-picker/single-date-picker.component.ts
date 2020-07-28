@@ -4,7 +4,6 @@ import * as moment from 'moment';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
-
 @Component({
   selector: 'app-single-date-picker',
   templateUrl: './single-date-picker.component.html',
@@ -47,7 +46,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
     let value = null
     if(event){
       value = event.toISOString().split('T')[0]
-    }
+    } 
     this.form.controls[this.fields.key].setValue(value);
   }
 

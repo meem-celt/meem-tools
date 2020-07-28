@@ -5,7 +5,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 
-
 import { CommonDatatableComponent } from './datatable/datatable.component';
 import { CellComponent } from './datatable/cell/cell.component';
 import { PagerComponent } from './datatable/pager/pager.component';
@@ -23,6 +22,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
 import { SingleDatePickerComponent } from './custom-forms/single-date-picker/single-date-picker.component';
+import { DatepickerComponent } from './custom-forms/datepicker/datepicker.component';
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
@@ -85,6 +85,7 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
+    DatepickerComponent,
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
@@ -114,7 +115,8 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     FilterPipe,
     ClickOutsideDirective,
     SetRelativeHeightDirective,
-    FormatCurrencyPipe
+    NumberFormatPipe,
+    FormatCurrencyPipe,
   ],
   providers: [
     FormatNumberPipe,

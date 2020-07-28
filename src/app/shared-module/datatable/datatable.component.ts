@@ -2,6 +2,10 @@ import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, Chang
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 import { debounceTime } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+<<<<<<< HEAD
+
+=======
+>>>>>>> e66f8a3f1e9245cf1709197b1ef2ebefc7a56c49
 import { ApiService } from '../../_services/api.service';
 
 import { Sorting } from './header-cell/header-cell.component';
@@ -30,6 +34,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
+  hoverIcons: Array<any> = new Array<any>();
   selectAllOnPage: any = {};
   hoverIcons: Array<any> = new Array<any>();
 
@@ -57,12 +62,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   lastColumnKey: string;
   lastColumnFieldType: string;
   isCheckable: boolean = true;
+  isBulkArchivable: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
   isBulkArchivable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
+  hiddenFields: string;
   dataTableTitle: string;
   hiddenFields: string;
 
@@ -78,8 +85,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   private subject: Subject<any> = new Subject();
 
   urlId: string;
-
-
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -153,7 +158,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   onKeyUp(searchTextValue: string) {
     this.subject.next(searchTextValue)
   }
-
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -243,6 +247,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
+
         this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.hoverIcons = result.hoverIcons;
@@ -320,7 +325,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   lastColumn() {
-    // this.temp1 = [...this.columns];
     this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
     this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
@@ -446,6 +450,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
           break;
         
+
+        case (DatatableConfig.UNARCHIVE):
+          this.dialogData.title = 'UNARCHIVE';
+          this.dialogData.icon = 'icon-table-archive';
+          this.dialogData.message = 'Are you sure you want to unarchive ?';
+          this.dialogData.type = DatatableConfig.UNARCHIVE;
+          this.confirmDialog.openDialog();
+
+          break;
 
         // default:
         //   this.header="Default";
