@@ -2,10 +2,6 @@ import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, Chang
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 import { debounceTime } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-<<<<<<< HEAD
-
-=======
->>>>>>> e66f8a3f1e9245cf1709197b1ef2ebefc7a56c49
 import { ApiService } from '../../_services/api.service';
 
 import { Sorting } from './header-cell/header-cell.component';
