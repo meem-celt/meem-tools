@@ -60,6 +60,11 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { DayPartInputFieldsComponent } from './custom-forms/day-part/day-part-input-fields/day-part-input-fields.component';
 import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-input-fields/day-part-select-days/day-part-select-days.component';
+import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
+import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
+import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
+import { SnackbarModule } from '../snackbar/snackbar.module';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
 
 import { NumberFormatPipe } from 'src/app/_pipes/numberformat/number-format.pipe';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
@@ -112,7 +117,10 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     BackdropDirective,
     NumberFormatPipe,
     DayPartInputFieldsComponent,
-    DayPartSelectDaysComponent
+    DayPartSelectDaysComponent,
+    KeyValueInputFieldsComponent,
+    KeyPartComponent,
+    ValuePartComponent
   ],
   imports: [
     CommonModule,
@@ -122,7 +130,8 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     ModalModule.forRoot(),
     FormsModule,
     BsDropdownModule.forRoot(),
-    TimepickerModule.forRoot()
+    TimepickerModule.forRoot(),
+    SnackbarModule
   ],
   exports: [
     TabsComponent,
@@ -145,6 +154,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
+    SnackbarService
   ],
 })
 export class SharedModuleModule { }

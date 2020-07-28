@@ -3,7 +3,7 @@
 [type="radio"]:checked,
 [type="radio"]:not(:checked) {
     position: absolute;
-    top:25px;
+    top:50px;
     z-index: 1;
     opacity: 0;
 }

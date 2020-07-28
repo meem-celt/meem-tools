@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } fro
 import { FormGroup, FormArray, FormBuilder, FormControl } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 
 @Component({
@@ -34,10 +35,33 @@ export class DayPartComponent implements OnInit {
   dayPartValues = [];
   deadLockError = false;
   deadLockErrorMessage;
+  sortedFormFields = [];
 
-  constructor(private fb: FormBuilder, private fieldCS: FieldControlService, private cdr : ChangeDetectorRef) { }
+  constructor(private fb: FormBuilder, private fieldCS: FieldControlService,
+     private cdr : ChangeDetectorRef, private snackBar: SnackbarService) { }
 
   ngOnInit() {
+    this.formFields.forEach((el,index) => {
+      let order = el.order;
+      if(el.key === 'startTime') {
+        el.order = 0;
+        this.sortedFormFields[el.order] = el;
+      }
+      if(el.key === 'endTime') {
+        el.order = 1;
+        this.sortedFormFields[el.order] = el;
+      }
+      if(el.key === 'timeZone') {
+        el.order = 2;
+        this.sortedFormFields[el.order] = el;
+      }
+      if(el.key === 'days') {
+        el.order = 3; 
+        this.sortedFormFields[el.order] = el;
+
+      }
+    });
+    this.formFields = this.sortedFormFields;
     this.array = this.form.get(this.formArrayName) as FormArray;
     this.timeZoneForm = this.fb.group({
       timeZone: ''
@@ -86,7 +110,6 @@ export class DayPartComponent implements OnInit {
     this.timeZoneForm.controls['timeZone'].valueChanges.subscribe((result) => {
       this.timeZoneValues.emit(result);
     });
-
   }
 
   addItem() {
@@ -102,27 +125,38 @@ export class DayPartComponent implements OnInit {
       this.form.controls[this.formArrayName]['controls'][length].setValue(value);
       this.form.controls[this.formArrayName]['controls'][length].disable();
       this.form.controls[this.formArrayName]['controls'][length]['id'] = this.excludeTimeId;
-      // this.time.setHours(0);
-      // this.time.setMinutes(0);
       let obj = { 'id': this.excludeTimeId, 'days': [], 'startTime': 'EXCLUDE', 'endTime': 'EXCLUDE' };
       this.dayPartValues.push(obj);
       this.dayTimeValues.emit(this.dayPartValues);
     } else {
       this.deadLockErrorMessage = 'Please resolve the deadlock error first';
+      this.snackBar.add({'msg':'Please resolve the deadlock error first',
+      'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon-leads'});
     }
   }
 
+  removeItem(index,formIndex) {
+    this.dayPartValues.splice(index, 1);
+    this.excludeTimeIdArr.splice(formIndex, 1);
+    let array = this.form.get(this.formArrayName) as FormArray;
+    array.removeAt(formIndex);
+  }
+
   deleteItem(form) {
+    let id = form.id;
+    const formIndex = this.excludeTimeIdArr.findIndex(o => o.id === id);
+    const index = this.dayPartValues.findIndex(o => o.id === id);
     if (!this.deadLockError) {
-      let id = form.id;
-      const formIndex = this.excludeTimeIdArr.findIndex(o => o.id === id);
-      const index = this.dayPartValues.findIndex(o => o.id === id);
-      this.dayPartValues.splice(index, 1);
-      this.excludeTimeIdArr.splice(formIndex, 1);
-      let array = this.form.get(this.formArrayName) as FormArray;
-      array.removeAt(formIndex);
+      this.removeItem(index,formIndex);
     } else {
-      this.deadLockErrorMessage = 'Please resolve the deadlock error first';
+      if(this.excludeTimeIdArr[formIndex].errorMessage && this.excludeTimeIdArr[formIndex].errorMessage !== ''  ) {
+        this.deadLockErrorMessage = 'Please resolve the deadlock error first';
+        this.snackBar.add({'msg':'Please resolve the deadlock error first',
+        'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon-leads'});
+      } else {
+        this.removeItem(index,formIndex);
+        this.snackBar.clear();
+      }
     }
   }
 
@@ -494,6 +528,40 @@ export class DayPartComponent implements OnInit {
     this.dayTimeValues.emit(this.dayPartValues);
   }
 
+  setSnackBAr(msg) {
+    if (msg !== '') {
+      this.snackBar.add({
+        'msg': msg,
+        'action': { 'text': 'Dismiss', color: '#6C7499' }, 'color': '#2F325A;', 'iconClass': 'icon-leads'
+      });
+    }
+  }
+
+  setErrorFeild(msg, formIndex) {
+    this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage = msg;
+    this.form.controls[this.formArrayName]['controls'][formIndex].controls['startTime'].setErrors({'incorrect': true});
+    this.form.controls[this.formArrayName]['controls'][formIndex].controls['endTime'].setErrors({'incorrect': true});
+  }
+
+  removeErrorFeild(formIndex) {
+    this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage = '';
+    this.form.controls[this.formArrayName]['controls'][formIndex].controls['startTime'].setErrors({'incorrect': false});
+    this.form.controls[this.formArrayName]['controls'][formIndex].controls['endTime'].setErrors({'incorrect': false});
+  }
+
+  setOverlapFeild(index) {
+    this.form.controls[this.formArrayName]['controls'][index].errorMessage = 'Time already selected.!';
+    this.form.controls[this.formArrayName]['controls'][index].controls['startTime'].setErrors({'incorrect': true});
+    this.form.controls[this.formArrayName]['controls'][index].controls['endTime'].setErrors({'incorrect': true});
+  }
+
+  removeOverlapFeild(index) {
+    this.form.controls[this.formArrayName]['controls'][index].errorMessage = '';
+    this.form.controls[this.formArrayName]['controls'][index].controls['startTime'].setErrors({'incorrect': false});
+    this.form.controls[this.formArrayName]['controls'][index].controls['endTime'].setErrors({'incorrect': false});
+  }
+
+
   getTimeSelected(value) {
     let timeSelected = value[0];
     let formId = value[2].id;
@@ -506,75 +574,83 @@ export class DayPartComponent implements OnInit {
     let matchedFormArr = [];
     if (timeSelected !== 'EXCLUDE' && formValue.startTime !== 'EXCLUDE' && formValue.endTime !== 'EXCLUDE') {
       if (formKey === 'startTime') {
-        if (timeSelected.getTime() === formValue['endTime'].getTime()) {
-
-          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start Time cannot be equal to end Time!';
+        if (timeSelected.getTime() === formValue['endTime'].getTime() || 
+          (timeSelected.getHours() === formValue['endTime'].getHours()) && timeSelected.getMinutes() === formValue['endTime'].getMinutes()) {
+          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start time cannot be equal to end Time';
+          this.setSnackBAr('start time cannot be equal to end Time!');
+          this.setErrorFeild('start time cannot be equal to end Time!',formIndex);
+          this.isInvalid.emit(true);
         }
         else if (timeSelected > formValue['endTime']) {
-
-          // this.form.controls[this.formArrayName].setErrors({'incorrect': true});
-
-          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start Time should be less than end Time!';
+          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start time should be less than end Time';
+          this.setSnackBAr('start time should be less than end Time');
+          this.setErrorFeild('start time should be less than end Time!',formIndex);
           this.isInvalid.emit(true);
         } else {
           this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
           if (days.length === 0) {
-
-            this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Select days.!';
+            this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Select days';
+            this.setSnackBAr('Select days');
+            this.setErrorFeild('Select days',formIndex);
+            this.isInvalid.emit(true);
           } else {
-
             if (this.dayPartValues) {
               this.dayPartValues.forEach((element, index) => {
-
                 if (element.id !== formId) {
-
                   days.map(day => {
-
                     if (element.days.includes(day)) {
                       if (timeSelected >= element.startTime && formValue.endTime <= element.endTime) {
-
                         found = true;
                         if (!matchedFormArr.includes(element.id)) {
                           matchedFormArr.push(element.id);
                         }
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);
                       }
                       if (timeSelected <= element.startTime && formValue.endTime <= element.endTime && formValue.endTime > element.startTime) {
-
                         found = true; if (!matchedFormArr.includes(element.id)) {
                           matchedFormArr.push(element.id);
                         } matchedFormArr.push(element.id);
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);
                       }
                       if (timeSelected >= element.startTime && formValue.endTime >= element.endTime && timeSelected < element.endTime) {
-
                         found = true;
                         if (!matchedFormArr.includes(element.id)) {
                           matchedFormArr.push(element.id);
                         }
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);
                       }
                       if (timeSelected <= element.startTime && formValue.endTime >= element.endTime) {
-
                         found = true;
                         if (!matchedFormArr.includes(element.id)) {
                           matchedFormArr.push(element.id);
                         }
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);
                       }
                     }
                   });
                 }
               });
               if (found) {
+                this.setSnackBAr('Time already selected.!');
                 this.deadLockError = true;
                 this.excludeTimeIdArr.forEach((element, index) => {
-
                   if (matchedFormArr.includes(element.id)) {
                     this.excludeTimeIdArr[index]['errorMessage'] = 'Time already selected.!';
+                    this.setOverlapFeild(index);
+                    this.isInvalid.emit(true);
                   } else {
                     if (this.excludeTimeIdArr[index]['errorMessage'] === 'Time already selected.!' && this.excludeTimeIdArr[index].id !== formId) {
                       this.excludeTimeIdArr[index]['errorMessage'] = '';
+                      this.isInvalid.emit(false);
+                      this.removeOverlapFeild(index);
                     }
                   }
                   if (element.id !== formId) {
@@ -585,12 +661,18 @@ export class DayPartComponent implements OnInit {
               if (!found) {
                 this.excludeTimeIdArr.forEach((element, index) => {
                   if (element.id !== formId) {
-                    this.excludeTimeIdArr[index]['disable'] = false;
                     if (this.excludeTimeIdArr[index]['errorMessage'] === 'Time already selected.!') {
+                      this.excludeTimeIdArr[index]['disable'] = false;
                       this.excludeTimeIdArr[index]['errorMessage'] = '';
+                      this.removeOverlapFeild(index);
                     }
                   }
-                })
+                });
+                if(this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage &&
+                 this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage !== '') {
+                  this.snackBar.clear();
+                  this.removeErrorFeild(formIndex);
+                }
                 this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
                 this.isInvalid.emit(false);
                 this.dayPartValues[id].startTime = timeSelected;
@@ -600,17 +682,26 @@ export class DayPartComponent implements OnInit {
             }
           }
         }
-
         this.dayPartValues[id].startTime = timeSelected;
       } else {
-        if (timeSelected.getTime() === formValue['startTime'].getTime()) {
+        if (timeSelected.getTime() === formValue['startTime'].getTime() || 
+          (timeSelected.getHours() === formValue['startTime'].getHours()) && timeSelected.getMinutes() === formValue['startTime'].getMinutes()) {
           this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start Time cannot be equal to end Time!';
+          this.setSnackBAr('start time cannot be equal to end Time!');
+          this.setErrorFeild('start time cannot be equal to end Time!',formIndex);
+          this.isInvalid.emit(true);
         } else if (timeSelected < formValue['startTime']) {
-          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'end Time should be greater than end Time!';
+          this.excludeTimeIdArr[formIndex]['errorMessage'] = 'start time should be less than end Time';
+          this.setSnackBAr('start time should be less than end Time');
+          this.setErrorFeild('start time should be less than end Time!',formIndex);
+          this.isInvalid.emit(true);
         } else {
           this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
           if (days.length === 0) {
-            //this.excludeTimeIdArr[formIndex]['errorMessage']  = 'Select days.!';
+            this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Select days';
+            this.setSnackBAr('Select days');
+            this.setErrorFeild('Select days',formIndex);
+            this.isInvalid.emit(true);
           } else {
             this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
             if (this.dayPartValues) {
@@ -624,6 +715,8 @@ export class DayPartComponent implements OnInit {
                           matchedFormArr.push(element.id);
                         }
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);
                       }
                       if (formValue.startTime <= element.startTime && timeSelected <= element.endTime && timeSelected > element.startTime) {
                         found = true;
@@ -631,6 +724,8 @@ export class DayPartComponent implements OnInit {
                           matchedFormArr.push(element.id);
                         }
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);;
                       }
                       if (formValue.startTime >= element.startTime && timeSelected >= element.endTime && formValue.startTime < element.endTime) {
                         found = true;
@@ -638,6 +733,8 @@ export class DayPartComponent implements OnInit {
                           matchedFormArr.push(element.id);
                         }
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);
                       }
                       if (formValue.startTime <= element.startTime && timeSelected >= element.endTime) {
                         found = true;
@@ -645,19 +742,26 @@ export class DayPartComponent implements OnInit {
                           matchedFormArr.push(element.id);
                         }
                         this.excludeTimeIdArr[formIndex]['errorMessage'] = 'Time already selected.!';
+                        this.setErrorFeild('Time already selected.!',formIndex);
+                        this.isInvalid.emit(true);
                       }
                     }
                   });
                 }
               });
               if (found) {
+                this.setSnackBAr('Time already selected.!');
                 this.deadLockError = true;
                 this.excludeTimeIdArr.forEach((element, index) => {
                   if (matchedFormArr.includes(element.id)) {
                     this.excludeTimeIdArr[index]['errorMessage'] = 'Time already selected.!';
+                    this.setOverlapFeild(index);
+                    this.isInvalid.emit(true);
                   } else {
                     if (this.excludeTimeIdArr[index]['errorMessage'] === 'Time already selected.!' && this.excludeTimeIdArr[index].id !== formId) {
                       this.excludeTimeIdArr[index]['errorMessage'] = '';
+                      this.isInvalid.emit(false);
+                      this.removeOverlapFeild(index);
                     }
                   }
                   if (element.id !== formId) {
@@ -668,13 +772,20 @@ export class DayPartComponent implements OnInit {
               if (!found) {
                 this.excludeTimeIdArr.forEach((element, index) => {
                   if (element.id !== formId) {
-                    this.excludeTimeIdArr[index]['disable'] = false;
                     if (this.excludeTimeIdArr[index]['errorMessage'] === 'Time already selected.!') {
+                      this.excludeTimeIdArr[index]['disable'] = false;
                       this.excludeTimeIdArr[index]['errorMessage'] = '';
+                      this.removeOverlapFeild(index);
                     }
                   }
                 });
+                if(this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage &&
+                this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage !== '') {
+                 this.snackBar.clear();
+                 this.removeErrorFeild(formIndex);
+               }
                 this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
+                this.isInvalid.emit(false);
                 this.dayPartValues[id].endTime = timeSelected;
                 this.deadLockError = false;
                 this.deadLockErrorMessage = '';

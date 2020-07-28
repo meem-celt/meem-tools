@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, EventEmitter, Output, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormControl, FormArray } from '@angular/forms';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-time-picker',
@@ -14,12 +15,15 @@ export class TimePickerComponent implements OnInit {
   @Output() timeChange = new EventEmitter();
   allowMouseWheel = false;
   options = [{'name': 'AM'},{'name': 'PM'}];
+  minuteOptions = [{'name': '00'},{'name': '15'},{'name': '45'},{'name': '60'}];
   show = false;
+  showMinDropdown = false;
   period = 'AM';
   hours = '';
   minutes = '';
   disable = false;
-  constructor(private cdr : ChangeDetectorRef) { }
+  isError = false;
+  constructor(private cdr : ChangeDetectorRef, private snackBar: SnackbarService) { }
 
   ngOnInit() {
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value !== '' ) {
@@ -57,7 +61,15 @@ export class TimePickerComponent implements OnInit {
 }
 
   ngAfterViewInit() {
-    this.form.controls[this.fields.key].valueChanges.subscribe(result => {
+    
+    this.form.controls[this.fields.key].statusChanges.subscribe(res => {
+      if (this.form.controls[this.fields.key]['_parent'].errorMessage) {
+        this.isError = true;
+      } else {
+        this.isError = false;
+      }
+    });
+     this.form.controls[this.fields.key].valueChanges.subscribe(result => {
       if(result !== 'Invalid Date') {
         if(result === 'EXCLUDE') {
           this.disable = true;
@@ -97,6 +109,10 @@ export class TimePickerComponent implements OnInit {
   setValue(opt){
     this.period = opt.name
     this.show = false;
+  }
+  setMinValue(opt) {
+    this.setMinutes(opt.name);
+    this.showMinDropdown = false;
   }
 
   setHours(value) {
@@ -139,24 +155,8 @@ export class TimePickerComponent implements OnInit {
   }
 
   setMinutes(value) {
-    if(value || value === 0) {
-      let minutes = parseInt(value);
-      const quotient = Math.floor(minutes / 15);
-      const remainder = minutes % 15;
-      if(quotient > 4) {
-        this.minutes = '60';
-      } else {
-        if(remainder > 7 ) {
-          this.minutes = (15*(quotient+1)).toString();
-        } else {
-          if(quotient === 0) {
-            this.minutes = '00';
-          } else {
-            this.minutes = (15*(quotient)).toString();
-          }
-        }
-      }
-    }
+    this.minutes = (value == 0) ? '00' : value.toString();
+
     if(this.form.controls[this.fields.key].value !== 'EXCLUDE') {
       let time: Date = new Date();
       time.setHours(parseInt(this.hours));
@@ -171,5 +171,11 @@ export class TimePickerComponent implements OnInit {
     }
     return false;
   }
-
+  
+  isMinSelect(name) {
+    if (name === this.minutes) {
+      return true;
+    }
+    return false;
+  }
 }
