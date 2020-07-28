@@ -2,12 +2,12 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
     <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
     <div>
-        <div class="add-on rounded" (click)="show = !show">
+        <div class="add-on rounded" (click)="show = !show" #valueFeildArea>
             <input type="text" [placeholder]="fields.placeHolder" class="form-control"
                 *ngIf="valueDropDown.length == 0">
             <div class="input-group-btn d-flex flex-wrap" *ngIf="valueDropDown.length > 0">
                 <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1 "
-                    *ngFor="let val of valueDropDown">
+                    *ngFor="let val of textareaTags">
                     <span class="text">{{ val.name}}</span>
                     <a (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span
                             class="icon-cross text"></span></a>

@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
     <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
     <div>
-        <div id="textarea" (click)="show = !show" class="rounded add-on "[style.opacity]="show ? '0.3' : '1'">
+        <div id="textarea" (click)="show = !show" class="rounded add-on "[style.opacity]="show ? '0.3' : '1'" #textArea>
             <span class="tag badge badge-pill badge-primary m-1" *ngFor="let val of textareaTags">
                 <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
                 <a (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span

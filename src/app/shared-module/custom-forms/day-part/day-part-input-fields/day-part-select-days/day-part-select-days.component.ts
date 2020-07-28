@@ -12,6 +12,7 @@ export class DayPartSelectDaysComponent  {
   @Input() form: FormGroup;
   @Output() valueChange = new EventEmitter();
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
+  @ViewChild('dayArea', { static: false }) dayArea: ElementRef;
   show = false;
   options;
   searchText: string = '';
@@ -37,13 +38,12 @@ export class DayPartSelectDaysComponent  {
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result;
     });
-    this.calculateTagsShowAble();
     this.cdr.detectChanges();
   }
   
   calculateTagsShowAble() {
-    if(document.getElementById("textarea")) {
-      const textareaWidth = document.getElementById("textarea").clientWidth - (7 * 10) - 10;
+    if(this.dayArea.nativeElement) {
+      const textareaWidth = (this.dayArea.nativeElement.clientWidth - (7*10) - 10);
     this.valueDropDown.forEach(el => {
       let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el=>el.name).join("").length * 6);
       const index = this.textareaTags.findIndex(v => v.id === el.id);
@@ -110,7 +110,7 @@ export class DayPartSelectDaysComponent  {
           });
           this.valueDropDown = array;
           this.form.controls[this.fields.key].setValue(this.valueDropDown);
-         
+          this.calculateTagsShowAble();
         }
       }
     });
@@ -158,11 +158,13 @@ export class DayPartSelectDaysComponent  {
       val = this.form.controls[this.fields.key].value;
     }
     const index = val.findIndex(v => v.id === id);
+    const indexTextareaTags = this.textareaTags.findIndex(v => v.id === id);
     if(this.fields.key === 'days') {
       const item = val.filter(o => o.id === id);
       this.dayRemove.emit(item[0].name);
     }
     val.splice(index, 1);
+    this.textareaTags.splice(indexTextareaTags, 1);
     this.updateValue(val);
   }
 

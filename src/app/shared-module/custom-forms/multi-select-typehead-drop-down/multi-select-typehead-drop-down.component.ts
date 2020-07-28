@@ -12,6 +12,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @Input() form: FormGroup;
   @Output() valueChange = new EventEmitter();
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
+  @ViewChild('textArea', { static: false }) textArea: ElementRef;
   show = false;
   options;
   searchText: string = '';
@@ -42,20 +43,22 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   calculateTagsShowAble() {
-    const textareaWidth = document.getElementById("textarea").clientWidth - (7 * 10) - 10;
-    this.valueDropDown.forEach(el => {
-      let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el=>el.name).join("").length * 6);
-      const index = this.textareaTags.findIndex(v => v.id === el.id);
-      if (index == -1) {
-        if (el.hasOwnProperty("name")) {
-          const nameLength = (el.name.length * 4);
-          width += nameLength;
-          if (textareaWidth > width && index == -1) {
-            this.textareaTags.push(el);
+    if (this.textArea.nativeElement) {
+      const textareaWidth = (this.textArea.nativeElement.clientWidth - (7 * 10) - 10);
+      this.valueDropDown.forEach(el => {
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6);
+        const index = this.textareaTags.findIndex(v => v.id === el.id);
+        if (index == -1) {
+          if (el.hasOwnProperty("name")) {
+            const nameLength = (el.name.length * 4);
+            width += nameLength;
+            if (textareaWidth > width && index == -1) {
+              this.textareaTags.push(el);
+            }
           }
         }
-      }
-    }); 
+      });
+    }
   }
 
   @HostListener('document:mousedown', ['$event'])
