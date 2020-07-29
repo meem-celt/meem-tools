@@ -32,7 +32,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   temp: Array<any> = new Array<any>();
   hoverIcons: Array<any> = new Array<any>();
   selectAllOnPage: any = {};
-  hoverIcons: Array<any> = new Array<any>();
 
   selected = [];
   searchInput = false;
@@ -61,13 +60,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   isBulkArchivable: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
-  isBulkArchivable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   footerTitle: string = 'Total';
   hiddenFields: string;
   dataTableTitle: string;
-  hiddenFields: string;
 
   searchShowable: boolean =  false;
   downloadAble: boolean =  false;
