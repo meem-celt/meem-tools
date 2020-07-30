@@ -548,8 +548,7 @@ export class DayPartComponent implements OnInit {
   setSnackBAr(msg) {
     if (msg !== '') {
       this.snackBar.add({
-        'msg': msg,
-        'action': { 'text': 'Dismiss', color: '#6C7499' }, 'color': '#2F325A;', 'iconClass': 'icon2-warning'
+        'msg': msg,'timeout': 2000, 'action': { 'text': 'Dismiss', color: '#6C7499' }, 'color': '#2F325A;', 'iconClass': 'icon2-warning'
       });
     }
   }

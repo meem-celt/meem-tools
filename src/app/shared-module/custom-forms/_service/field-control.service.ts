@@ -17,7 +17,7 @@ import { RadioField } from '../radio/radio-field'
 import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
-import { TimePickerField } from '../time-picker/time-picker.field';
+import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker-field';
 
 
 

@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output, ChangeDetectorRef } from '@angular/core';
-import { FormGroup, FormControl, FormArray } from '@angular/forms';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-time-picker',
@@ -23,7 +22,7 @@ export class TimePickerComponent implements OnInit {
   minutes = '';
   disable = false;
   isError = false;
-  constructor(private cdr : ChangeDetectorRef, private snackBar: SnackbarService) { }
+  constructor(private cdr : ChangeDetectorRef) { }
 
   ngOnInit() {
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value !== '' ) {
@@ -117,34 +116,23 @@ export class TimePickerComponent implements OnInit {
 
   setHours(value) {
     let hours = parseInt(value);
-    if(hours >= 0 && hours<= 12) {
-      if(hours < 10 && hours > 2 ){
-        this.hours = value.includes('0') ? value :'0'.concat(value);
+    if(hours >= 0 && hours < 24) {
+      if(hours < 10 && hours > 0 ){
+        this.hours = value.includes('0')  ? value :'0'.concat(value);
       } else if(hours === 0 ) {
-        this.hours = '0'.concat(value);
+        this.hours = value === '00' ? value: '0'.concat(value);
       }
        else {
         this.hours = value;
       }
-    } else if(hours > 12 && hours <= 24) {
-      const hours = value - 12;
-      if(hours < 10 ){
-        this.hours = '0'.concat(hours.toString());
-      } else {
-        this.hours = value.toString();
-      }
-      this.period = 'PM';
-    }
-    else if( hours > 24 ) {
-      this.hours = '12';
-      this.period = 'AM';
+    } else if( hours >= 24 ) {
+      this.hours = '23';
     } else if(value  == '00') {
       this.hours = '00';
-      this.period = 'AM';
     }
     if(this.form.controls[this.fields.key].value !== 'EXCLUDE') {
       let time: Date = new Date();
-      if(value > 12 && value <= 24) {
+      if(value > 12 && value < 24) {
         time.setHours(parseInt(value));
       } else {
         time.setHours(parseInt(this.hours));

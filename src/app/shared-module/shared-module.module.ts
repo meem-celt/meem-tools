@@ -54,8 +54,7 @@ import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
-
-import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
+import { TimePickerComponent } from './custom-forms/day-part/day-part-input-fields/time-picker/time-picker.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { DayPartInputFieldsComponent } from './custom-forms/day-part/day-part-input-fields/day-part-input-fields.component';

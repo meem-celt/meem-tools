@@ -73,9 +73,10 @@ input[type=text]{
     border-top: none !important;
     border-left: none !important;
     border-right: none !important;
-    border-bottom-color: black !important;
+    border-bottom-color: #2F325A !important;
     border-width: 1px !important;
     background-color: #F2F3F9;
+    color: #2F325A;
 }
 
 input[type=text]:focus{
@@ -109,17 +110,17 @@ input:disabled {
 
 .dropdown-contents {
   top: 50px;
-  left: 15px;
+  left: 25px;
   z-index: 100;
   position: absolute;
   border-radius: 4px;
   box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.08);
   background-color: $white-color;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  padding: 4px 0px 4px 0px;
   margin-top: 1rem;
   max-height: 200px;
   overflow-y: auto;
+  text-align: center;
 }
 
 .error-label {
