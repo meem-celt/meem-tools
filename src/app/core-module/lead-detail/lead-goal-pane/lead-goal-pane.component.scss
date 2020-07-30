@@ -24,3 +24,47 @@ footer {
     padding: 1rem 0 1rem 0;
     margin-top: 30px;
 }
+
+hr {
+    margin-left: -10px;
+    margin-right: -10px;
+}
+
+.server-tag {
+    border-radius: 8px;
+}
+
+.icon2-pushed {
+    &::before {
+        color: #838BAA;
+    }
+}
+
+
+.goal-pane-progress {
+    .progress-bar {
+        height: 4px;
+        background-color: #D4D9F0;
+        .progress {
+            background-color: #37DEFC;
+        }
+    }
+}
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+        &::after {
+            width: 100%;
+            height: 1px;
+            border-radius: 1px;
+            background-color: $primary-blue;
+            content: "";
+            position: relative;
+            bottom: -7px;
+        }
+    }
+}

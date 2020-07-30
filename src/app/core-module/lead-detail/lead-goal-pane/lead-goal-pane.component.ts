@@ -10,7 +10,9 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class LeadGoalPaneComponent implements AfterViewInit {
   @Input() id: number;
+  goal: any;
   meta: any;
+  goalSummaryCount = 0;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -18,10 +20,18 @@ export class LeadGoalPaneComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getMeta();
+    this.getBaseData();
   }
 
   closeNav() {
     this.dataShare.toggleGoalPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
+  }
+
+  getBaseData() {
+    const params = {'fields': 'id,name,server,revenue', 'depth': 1};
+    this.service.getGoal(this.id.toString(), params).subscribe(result => {
+      this.goal = result;
+    });
   }
 
   getMeta() {
