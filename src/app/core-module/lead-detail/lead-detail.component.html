@@ -54,7 +54,7 @@
       <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>
     <div class="col-3 mt-3 p-0" *ngIf="!expandTableView">
-      <app-campaign-summary-pane setRelativeHeight [id]="id" [param]="'leadID'"></app-campaign-summary-pane>
+      <app-campaign-summary-pane style="margin-top:30px" setRelativeHeight [id]="id" [param]="'leadID'"></app-campaign-summary-pane>
     </div>
   </div>
   <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
