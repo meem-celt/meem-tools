@@ -1,5 +1,5 @@
-import { BaseInputField } from '../base-input-field';
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { BaseInputField } from '../../../base-input-field';
+import { InputFieldConfig } from '../../../../_config/input-field.config';
 
 
 export class TimePickerField extends BaseInputField<string> {

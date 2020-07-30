@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output, ChangeDetectorRef } from '@angular/core';
-import { FormGroup, FormControl, FormArray } from '@angular/forms';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-time-picker',
@@ -23,7 +22,7 @@ export class TimePickerComponent implements OnInit {
   minutes = '';
   disable = false;
   isError = false;
-  constructor(private cdr : ChangeDetectorRef, private snackBar: SnackbarService) { }
+  constructor(private cdr : ChangeDetectorRef) { }
 
   ngOnInit() {
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value !== '' ) {

@@ -71,9 +71,10 @@ export class ValuePartComponent {
             this.params['key_id'] = this.form['key']['newKey'];
             this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
               if (typeof (this.options) === 'object') {
+                this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id !== id && o.name !== o.name));
                 result.results.forEach(element => {
                   let exist = this.options.findIndex(o => o.id === element.id);
-                  if (exist < -1) {
+                  if (exist <= -1) {
                     this.options.push(element);
                   }
                 });
