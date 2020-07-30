@@ -22,7 +22,6 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
 import { SingleDatePickerComponent } from './custom-forms/single-date-picker/single-date-picker.component';
-import { DatepickerComponent } from './custom-forms/datepicker/datepicker.component';
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
@@ -50,7 +49,7 @@ import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
-import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
+import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 
 
 
@@ -86,7 +85,6 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
-    DatepickerComponent,
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
@@ -119,6 +117,7 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     SetRelativeHeightDirective,
     NumberFormatPipe,
     FormatCurrencyPipe,
+    BackdropDirective,
   ],
   providers: [
     FormatNumberPipe,
