@@ -1,0 +1,52 @@
+<div class="h-100 container" style="overflow: scroll;" backdrop (clickBackDrop)="closeNav()">
+  <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2" *ngIf="goal">
+    <div class="d-flex flex-column w-75">
+      <span class="sbh-20 d-color" appEllipses style="min-width: calc(100vw*0.28);">
+        {{ goal.name }}
+      </span>
+      <span class="sbh-10 l-color mt-2 text-uppercase">
+        Goal Item | {{ goal.id }}
+      </span>
+    </div>
+    <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 l-color ic-20"></span></div>
+  </div>
+  <hr>
+
+  <div class="h-100">
+    <div class="ml-2 d-flex justify-content-between align-items-center py-3" *ngIf="goal">
+      <div class="server-tag sbh-10 d-color bpw-color p-2"> {{ goal.server.name }} </div>
+      <div class="cursor l-color t-12" *ngIf="goal && !goal.revenue.exist"><span class="icon2-pushed mr-2"></span>Push to
+        Adserver</div>
+    </div>
+    <div class="goal-pane-progress ml-2 mb-3" *ngIf="goal && goal.revenue.exist">
+      <div class="progress-bar mb-2">
+        <div class="progress" [style.width.%]="goal.revenue.barPercentage"></div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="t-12 l-color">{{ goal.revenue.deliveredRevenue__sum | formatCurrency }}</div>
+        <div class="l-color t-12">{{ goal.revenue.incomingBookedRevenue__sum | formatCurrency }}</div>
+      </div>
+    </div>
+    <div class="ml-2 grid-container">
+      <div class="grid-item" *ngFor="let data of meta">
+        <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
+        <div class="t-12 d-color" *ngIf="!data.value">-</div>
+        <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
+      </div>
+    </div>
+    <div class="pane-tabs">
+      <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex justify-content-between">
+        <span class="cursor active" (click)="loadTargetingComponent();">Targeting ({{ goalSummaryCount }})</span>
+        <span class="cursor">Documents</span>
+        <span class="cursor">Creatives</span>
+      </div>
+    </div>
+    <div class="h-100">
+          <app-goal-summary [id]="id" (goalTabCount)="goalSummaryCount=$event;"></app-goal-summary>
+    </div>
+    <footer>
+      <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();navigateLineItemDetail();">View in
+        Detail</button>
+    </footer>
+  </div>
+</div>

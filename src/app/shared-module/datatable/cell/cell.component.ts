@@ -25,12 +25,12 @@ export class CellComponent implements AfterViewChecked {
 ​
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
-​
+
   ngAfterViewChecked() {
     if (this.cellColumn.value!== null && this.cellColumn.value 
-      && typeof(this.cellColumn.value) === 'string') {
-      this.cellColumn.value = JSON.parse(this.cellColumn.value);
-      }
+          && typeof(this.cellColumn.value) === 'string') {
+       this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
     this.reCalculateEndAction();
     this.updateText();
   }

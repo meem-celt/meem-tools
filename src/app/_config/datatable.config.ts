@@ -18,7 +18,7 @@ export namespace DatatableConfig {
         'leadDetail':
             {
                 'line items' : { 'type': LEAD_DETAILS, 'url': '' },
-                'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
+                'goals' : { 'type': LEAD_DETAILS, 'url': '' }
             },
         'lineItemDetail': 
             {

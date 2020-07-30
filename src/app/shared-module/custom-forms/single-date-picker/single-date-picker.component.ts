@@ -27,7 +27,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.fields["queryOperator"] = ""
+    this.fields["queryOperator"] = "";
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){

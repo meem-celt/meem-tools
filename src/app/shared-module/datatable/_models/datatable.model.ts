@@ -50,7 +50,7 @@ export class DataTableConfirgurations {
     ui_element: UiElement;
     footerTitle: string;
     hiddenFields: string;
-    hoverIcons: HoverIcon[]
+    hoverIcons: HoverIcon[];
 }
 
 // export class DataTableConfirgurations {

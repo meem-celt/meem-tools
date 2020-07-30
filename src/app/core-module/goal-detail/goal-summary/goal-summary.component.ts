@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -14,6 +14,8 @@ export class GoalSummaryComponent {
   @Input() header = "";
   @Input() id: number;
   @Input() change: number;
+  @Output() public goalTabCount = new EventEmitter<number>();
+  
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
   constructor(private service: ApiService,
@@ -265,6 +267,7 @@ export class GoalSummaryComponent {
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+        this.goalTabCount.emit(this.table.length);
       }
       this.cdr.detectChanges();
     }

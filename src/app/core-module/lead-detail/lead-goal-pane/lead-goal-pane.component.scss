@@ -1,0 +1,70 @@
+@import 'voiro-color';
+
+.grid-container {
+    display: grid;
+    grid-template-columns: auto auto;
+    border: 0.5px solid rgba($color: $dark-gray, $alpha: 0.2);
+    grid-column-gap: 1px;
+    grid-row-gap: 1px;
+    background-color: rgba($color: $dark-gray, $alpha: 0.2);
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.grid-item {
+    padding: 20px;
+    background-color: $white-color;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 28%;
+    background-color: $white-color;
+    padding: 1rem 0 1rem 0;
+    margin-top: 30px;
+}
+
+hr {
+    margin-left: -10px;
+    margin-right: -10px;
+}
+
+.server-tag {
+    border-radius: 8px;
+}
+
+.icon2-pushed {
+    &::before {
+        color: #838BAA;
+    }
+}
+
+
+.goal-pane-progress {
+    .progress-bar {
+        height: 4px;
+        background-color: #D4D9F0;
+        .progress {
+            background-color: #37DEFC;
+        }
+    }
+}
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+        &::after {
+            width: 100%;
+            height: 1px;
+            border-radius: 1px;
+            background-color: $primary-blue;
+            content: "";
+            position: relative;
+            bottom: -7px;
+        }
+    }
+}
