@@ -40,4 +40,8 @@ export class LeadGoalPaneComponent implements AfterViewInit {
     });
   }
 
+  navigateToGoalDetail() {
+    this.router.navigateByUrl('core/goalDetail/' + this.id);
+  }
+
 }
