@@ -2,7 +2,6 @@
     <div [ngSwitch]="fields.controlType">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
         <app-multi-select-checkbox-dropdown *ngSwitchCase="'multiSelectCheckboxDropdown'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown>
-        <app-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-datepicker>
         <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-typehead-dropdown>
         <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
         <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
