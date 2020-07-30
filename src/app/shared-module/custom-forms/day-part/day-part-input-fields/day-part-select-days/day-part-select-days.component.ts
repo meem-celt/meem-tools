@@ -45,7 +45,7 @@ export class DayPartSelectDaysComponent  {
     if(this.dayArea.nativeElement) {
       const textareaWidth = (this.dayArea.nativeElement.clientWidth - (7*10) - 10);
     this.valueDropDown.forEach(el => {
-      let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el=>el.name).join("").length * 6);
+      let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el=>el.name.substring(0,3)).join("").length * 6);
       const index = this.textareaTags.findIndex(v => v.id === el.id);
       if (index == -1) {
         if (el.hasOwnProperty("name")) {

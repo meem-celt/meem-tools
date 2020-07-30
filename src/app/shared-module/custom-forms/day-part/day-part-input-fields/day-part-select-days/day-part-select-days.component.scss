@@ -58,7 +58,7 @@ height: 35.5px;
 #textarea{
 border:solid 1px #A2A7BE;
 min-height: 40px;
-width: 400px;
+width: 450px;
 }
 
 .text {
@@ -84,11 +84,11 @@ width: 400px;
   color: $cove-gray !important;
 }
 
-label {
-  color: $slate-gray-title;
-  line-break: auto;
-  word-break: break-word;
-}
+// label {
+//   color: $slate-gray-title;
+//   line-break: auto;
+//   word-break: break-word;
+// }
 
 .input-group-btn {
  // background-color: #e9eaef !important; 

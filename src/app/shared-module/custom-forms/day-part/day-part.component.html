@@ -11,7 +11,7 @@
   <form [formGroup]="form">
     <span [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
       <span [formGroupName]="i">
-        <div class="d-flex flex-row align-items-center justify-content-center"  *ngIf='!a.value.timeZone'>
+        <div class="d-flex flex-row"  *ngIf='!a.value.timeZone'>
         <div class="row-main rounded mx-2 mt-2 py-2 disable"  >
           <!-- <div class="px-3 py-2 d-color font-italic" *ngIf = 'excludeTimeIdArr[i].errorMessage'>{{excludeTimeIdArr[i].errorMessage}}</div> -->
           <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay': excludeTimeIdArr[i].disable}">
@@ -21,7 +21,7 @@
                  style="position:absolute; left:75px;z-index: 1;">
                   <input class="custom-control-input" id="{{excludeTimeIdArr[i].id}}" type="checkbox"
                     (click)="disableForm($event,i,a)" [checked]="excludeTimeIdArr[i].checked">
-                  <label class="align-items-center d-flex custom-control-label t-12 d-color text-nowrap"
+                  <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
                     for="{{excludeTimeIdArr[i].id}}">
                     Exclude days
                   </label>
@@ -38,15 +38,16 @@
             </div>
           </div>
         </div>
+        <div class=" d-flex align-items-center justify-content-center">
         <a href="Javascript:;" class="hover-options-text " (click)="deleteItem(a)">
           <span class="cross-icon icon-size-12 mr-0 ml-3 mt-3"></span>
         </a>
+        </div>
       </div>
       </span>
     </span>
     <br>
     <button type="button" (click)="addItem()" class="btn btn-link"> + Add day targeting</button>
-    <div *ngIf='deadLockError'>{{deadLockErrorMessage}}</div>
   </form>
 </div>
 <app-snackbar></app-snackbar>
