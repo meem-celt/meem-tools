@@ -45,6 +45,11 @@
   overflow-y: auto;
 }
 
+.multi-select-dropdown-input::placeholder {
+  font-size: 10px;
+  color: $slate-gray !important;
+}
+
 .dropdown-options {
   padding: 0.3rem;
   line-height: 1.5rem;
@@ -60,6 +65,7 @@
     min-height: 100%;
     // padding: 0px 0 70px 0; /* Header height and footer height */
     margin:0 auto 0 auto; /* Center content */
+    margin-top: 5px;
     height:100%;
     -moz-box-sizing:border-box;
     -webkit-box-sizing:border-box;

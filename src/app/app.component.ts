@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { BasicComponent } from './search-module/basic/basic.component';
+import { DataShareService } from './_services/dataShare.service';
 
 @Component({
   selector: 'app-root',
@@ -10,7 +13,11 @@ export class AppComponent {
   title = 'voiro-frontend';
   loaded: boolean = false;
   isLoginPage: boolean;
-  constructor(private router: Router) {
+
+
+  constructor(private router: Router,
+    private modalService: BsModalService,
+    private dataShare: DataShareService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
         if(event['url'] === '/') {
@@ -26,5 +33,19 @@ export class AppComponent {
         }, 200);
       }
     });
+    this.dataShare.getToggleGlobalSearch().subscribe(result => {
+      if(!result) {
+        this.modalService.hide(1);
+      }
+    });
   }
+
+
+  @HostListener('window:keydown',['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if((event.ctrlKey || event.metaKey) && event.keyCode == 83 && (event.shiftKey)) {
+      this.modalService.show(BasicComponent, { class: 'search-modal rounded'});
+    }
+  }
+
 }

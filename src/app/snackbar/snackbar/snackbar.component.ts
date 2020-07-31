@@ -73,7 +73,6 @@ export class SnackbarComponent {
     if (this.onAdd) {
       this.onAdd.emit(data);
     }
-    console.log(data);
     this.snacks.push(data);
   }
 

@@ -156,15 +156,20 @@ export class ApiService {
       return this.http.get<LineItemTargetingObject>(this.config.lineItem + id + "/getLineItemTargeting/", {headers: this.headers});
     }
 
+    getLeadLineItemPaneMetadataDetail(id): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + ".json/?depth=4&component=lead-li-pane", {headers: this.headers});
+    }
+
     getTargetingTabLineItemDetails(id): Observable<LineItemTargetingObject> {
       return this.http.get<LineItemTargetingObject>(this.config.salesxLineItemUrl + id + "/lineItemDetails/", {headers: this.headers});
     }
-    getLineItemMetadata(id): Observable<any> {
-      return this.http.get<any>(this.config.lineItem + id + "/", {headers: this.headers});
-    }
 
-    getLeadLineItemPaneMetadataDetail(id): Observable<any> {
-      return this.http.get<any>(this.config.lineItem + id + ".json/?depth=4&component=lead-li-pane", {headers: this.headers});
+    getLineItem(id, fields): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + "/" + fields, {headers: this.headers});
+    }
+    
+    getLineItemMetadata(id): Observable<any> {
+      return this.http.get<any>(this.config.lineItem + id + "/line_items_pane/", {headers: this.headers});
     }
 
     getLineItemActivePresetType(): Observable<any>{
@@ -202,6 +207,26 @@ export class ApiService {
 
     getChannelsBrand(): Observable<any> {
       return this.http.get<any>(this.config.channelsBrands, {headers: this.headers});
+    }
+
+    getSearchHistory(length): Observable<any> {
+      return this.http.get<any>(this.config.searchHistory + '?fields=value,content_type&start=' + length, {headers: this.headers});
+    }
+
+    getAdvanceSearchFilter(contentType): Observable<any> {
+      return this.http.get<any>(this.config.advanceSearchFilters + contentType, {headers: this.headers});
+    }
+
+    getActiveSearchModel(): Observable<any> {
+      return this.http.get<any>(this.config.activeSearchModel, {headers: this.headers});
+    }
+    
+    getBaseURL(url): Observable<any> {
+      return this.http.get<any>(this.config.baseUrl + url, {headers: this.headers});
+    }
+
+    postSearchHistory(data): Observable<any> {
+      return this.http.post<any>(this.config.searchHistory, data, {headers: this.headers});
     }
 
     getChannelsAdvertiserDetailById(id): Observable<any> {

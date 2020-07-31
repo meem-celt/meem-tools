@@ -1,8 +1,8 @@
-import { NumberFormatPipe } from "./number-format.pipe";
+import { NumberFormatPipe } from './number-format.pipe';
 
 describe('NumberFormatPipe', () => {
   it('create an instance', () => {
-    const pipe = new NumberFormatPipe();
+    const pipe = new FormatNumberPipe();
     expect(pipe).toBeTruthy();
   });
 });

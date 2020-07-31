@@ -4,13 +4,10 @@
 
 export const environment = {
   production: false,
-  host: 'http://127.0.0.1:8000/',
+  host: 'http://localhost:8000/',
   test_user: {
-    // 'username': 'voiroadmin',
-    // 'password': 'Voiroadmin123',
     'grant_type': 'password',
-    'client_id': 'hotstar',
-    // 'client_secret': 'test123'
+    'client_id': 'hotstar'
   }
 };
 
