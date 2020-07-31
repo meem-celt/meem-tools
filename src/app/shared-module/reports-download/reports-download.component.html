@@ -1,12 +1,30 @@
-<div class="h-100 container" style="overflow: scroll;" backdrop (clickBackDrop)="close()">
+<div class="h-100 container" style="overflow-y: scroll; overflow-x: hidden;" backdrop (clickBackDrop)="close()">
     <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2">
         <div class="sbh-20 d-color">Reports</div>
         <div class="cursor" (click)="close()"><span class="icon2-cross fs-16 l-color ic-20"></span></div>
     </div>
     <div class="pane-tabs">
-        <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex justify-content-start">
+        <div class="ml-3 mt-4 t-12 pb-2 l-color d-flex justify-content-start">
             <span class="cursor active">Generate Report</span>
-            <span class="ml-3 cursor">Revenue History</span>
+            <span class="ml-4 cursor">Revenue History</span>
         </div>
     </div>
+
+    <form [formGroup]="reportTypeForm" class="mt-4">
+        <app-input-fields *ngFor="let field of dropdownField" [fields]="field" [form]="reportTypeForm"></app-input-fields>
+    </form>
+
+    <hr class="my-4">
+
+    <form [formGroup]="reportFilterForm" class="mt-4" *ngIf="reportFields && reportFields.length > 0">
+        <app-input-fields *ngFor="let field of reportFields" [fields]="field" [form]="reportFilterForm"></app-input-fields>
+        <footer class="footer">
+            <div class="d-flex justify-content-end">
+                <button type="button" (click)="onSubmit()" [disabled]="!reportFilterForm.valid" class="btn btn-link btn-lg">Save as template</button>
+                <button type="button" (click)="onSubmit()" [disabled]="!reportFilterForm.valid" class="btn btn-primary btn-lg">Generate Report</button>
+            </div>
+        </footer>
+    </form>
+
+    
 </div>

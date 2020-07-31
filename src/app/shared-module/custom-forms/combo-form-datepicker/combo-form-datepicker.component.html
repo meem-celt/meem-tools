@@ -1,0 +1,16 @@
+<div class="datepicker mb-3">
+    <div *ngIf="fields.showLabel" class="sbh-10 cg-color text-uppercase ts6 mb-2">
+        {{ fields.label }}
+    </div>
+    <div class="d-flex">
+        <span class="tag t-10 px-2 py-1 mr-2 cursor ts6" [ngClass]="datepickerOption.value === option.value ? 'w-color bcg-color': 'cg-color'" *ngFor="let option of datepickerOptions" (click)="onChange(option)">{{ option.label }}</span>
+    </div>
+    <div class="row">
+        <div *ngIf="datepickerOption.value !== 'inlast'" class="col-12">
+            <app-date-range-picker [hidden]="hideDatepicker" *ngIf="daterange" [preselect]="date_range_value"
+                [fields]="fields" [form]="form"></app-date-range-picker>
+            <app-single-date-picker [hidden]="hideDatepicker" *ngIf="!daterange" [preselect]="date_value"
+                [fields]="fields" [form]="form"></app-single-date-picker>
+        </div>
+    </div>
+</div>

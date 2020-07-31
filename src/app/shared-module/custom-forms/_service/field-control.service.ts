@@ -15,6 +15,8 @@ import { ValueRangeField } from '../value-range/value-range-field';
 import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
+import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
+import { RadioField } from '../radio/radio.field';
 
 
 
@@ -96,6 +98,12 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.comboDatepicker):
         control = new ComboDatepickerField(field);
+        break;
+      case (InputFieldConfig.comboFormDatepicker):
+        control = new ComboFormDatepickerField(field);
+        break;
+      case (InputFieldConfig.radio):
+        control = new RadioField(field);
         break;
       default:
         control = null;

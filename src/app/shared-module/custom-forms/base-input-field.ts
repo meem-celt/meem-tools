@@ -9,6 +9,7 @@ export class BaseInputField<T> {
     placeHolder: string;
     url: String;
     queryOperator: String;
+    metaData: JSON;
 
     constructor(options: {
         value?: T,
@@ -21,6 +22,7 @@ export class BaseInputField<T> {
         placeHolder?: string,
         url?: String,
         queryOperator?: String
+        metaData?: JSON
       } = {}) {
       this.value = options.value;
       this.key = options.key || '';
@@ -32,5 +34,6 @@ export class BaseInputField<T> {
       this.placeHolder = options.placeHolder || '';
       this.url =  options.url || '';
       this.queryOperator =  options.queryOperator || '';
+      this.metaData = options.metaData || JSON;
     }
   }

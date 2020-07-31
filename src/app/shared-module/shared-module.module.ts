@@ -51,6 +51,8 @@ import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
+import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
+import { RadioComponent } from './custom-forms/radio/radio.component';
 
 
 
@@ -95,7 +97,9 @@ import { ReportsDownloadComponent } from './reports-download/reports-download.co
     ComboDatepickerComponent,
     DateRangePipe,
     NumberFormatPipe,
-    ReportsDownloadComponent
+    ReportsDownloadComponent,
+    ComboFormDatepickerComponent,
+    RadioComponent
   ],
   imports: [
     CommonModule,

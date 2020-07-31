@@ -1,0 +1,32 @@
+import { Component, Input, ViewChild, ElementRef, HostListener, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'app-radio',
+  templateUrl: './radio.component.html',
+  styleUrls: ['./radio.component.scss']
+})
+export class RadioComponent implements AfterViewInit {
+  @Input() fields: any;
+  @Input() form: FormGroup;
+
+  options: any[];
+
+  constructor(private service: ApiService) {
+  }
+
+  ngAfterViewInit() {
+    this.getOptions();
+  }
+
+  getOptions() {
+    this.service.getBaseURL(this.fields.url).subscribe(result => {
+      this.options = result['results'];
+    })
+  }
+
+  setValue(option) {
+    this.form.controls[this.fields.key].setValue(option);
+  }
+}
