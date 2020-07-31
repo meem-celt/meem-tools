@@ -48,7 +48,8 @@ export class RevenueBarChartComponent implements OnInit {
 
   revenueGraphData: IChartistData = { series: [], labels: []};
   revenueGraphOptions: ILineChartOptions = {
-    fullWidth: true,
+    height: '338px',
+    width: '100%',
     lineSmooth: false,
     plugins: [
       ChartistTooltip({
@@ -56,6 +57,7 @@ export class RevenueBarChartComponent implements OnInit {
       })
     ],
     axisX: {
+      showGrid: false,
       labelInterpolationFnc: function(value, index, label) {
         return value.split(' ')[0];
       }

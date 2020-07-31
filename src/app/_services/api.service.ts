@@ -268,4 +268,8 @@ export class ApiService {
     getBrandSummary(id): Observable<any> {
       return this.http.get<any>(this.config.channelsSummaryPane + '?lead__brand=' + id, {headers: this.headers});
     }
+
+    getDashboardMetrics(params): Observable<any> {
+      return this.http.post<any>(this.config.salesPersonMetric, params, {headers: this.headers})
+    }
 }

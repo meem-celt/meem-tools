@@ -1,5 +1,6 @@
 @import 'voiro-color';
 .number-widget {
+    height: 196px;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -26,12 +27,16 @@
         }
     }
     .number-row {
-        padding: 0 16px;
+        padding: 16px;
         font-size: 42px;
         flex-grow: 1;
         color: #ffffff;
+        .revenue-number {
+            align-self: flex-end;
+        }
     }
     .footer-row {
+        font-weight: 500;
         letter-spacing: 0.72px;
         background-color: $dashboard-footer-bg;
         padding: 12px 15px;

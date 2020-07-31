@@ -2249,6 +2249,36 @@ main::after {
 	}
 }
 
+.dashboard-chart-wrapper {
+	padding: 16px;
+	display: block;
+	flex-grow: 1;
+    .ct-grid {
+		opacity: 0.3;
+		stroke-width: 1px;
+		stroke: #444968;
+		stroke-dasharray: 3px;
+	}
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+        color: #6c7499;
+	}
+	.ct-point,
+	.ct-line {
+		stroke: $live-green;
+		stroke-width: 4px;
+	}
+	.ct-bar {
+		stroke: $live-green;
+		stroke-width: 22px;
+	}
+}
+
 .search-modal {
 	min-width: 610px;
 	max-width: 610px;

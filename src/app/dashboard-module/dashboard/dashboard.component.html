@@ -11,7 +11,7 @@
                 <div class="col">
                     Jump to:
                     <span class="icon-Leads3x quick-link-icon"></span>
-                    Leads 
+                    Leads
                 </div>
                 <div class="col">
                     <span class="icon2-line-item quick-link-icon"></span>
@@ -28,16 +28,29 @@
             </div>
         </div>
     </div>
-    <!-- Row 1 : Top half content-->
-    <div class="row">
-        <div class="col-6">
-            <app-revenue-chart></app-revenue-chart>
+    <div class="scroll-container">
+        <!-- Row 1 : Top half content-->
+        <div class="row">
+            <div class="col-5">
+                <app-revenue-chart></app-revenue-chart>
+            </div>
+            <div class="col-7">
+                <div class="row">
+                    <div class="col-6">
+                        <app-number-widget></app-number-widget>
+                    </div>
+                    <div class="col-6"></div>
+                </div>
+                <div class="row">
+                    <div class="col-12"></div>
+                </div>
+            </div>
         </div>
-    </div>
-    <!-- Row 2 : Bottom half content -->
-    <div class="row">
-        <div class="col-6">
-            <app-revenue-chart></app-revenue-chart>
+        <!-- Row 2 : Bottom half content -->
+        <div class="row">
+            <div class="col-5">
+                <app-revenue-bar-chart></app-revenue-bar-chart>
+            </div>
         </div>
     </div>
 </div>

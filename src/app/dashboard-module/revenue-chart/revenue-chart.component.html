@@ -1,4 +1,4 @@
-<div class="revenue-chart l-color">
+<div class="revenue-chart d-flex l-color">
     <div class="row options-row m-0">
         <div class="col">
             <span class="pw-color sbh-14">Revenue:</span>
@@ -10,5 +10,8 @@
             <span class="l-gray t-12 ml-2">Year</span>
             <span class="l-gray icon2-chevron-down ml-1"></span>
         </div>
+    </div>
+    <div class="dashboard-chart-wrapper" *ngIf="resultArrived">
+        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"></x-chartist>
     </div>
 </div>

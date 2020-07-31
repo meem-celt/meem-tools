@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DashboardDropdownComponent } from './dashboard-dropdown.component';
+import { RevenueBarChartComponent } from './revenue-bar-chart.component';
 
-describe('DashboardDropdownComponent', () => {
-  let component: DashboardDropdownComponent;
-  let fixture: ComponentFixture<DashboardDropdownComponent>;
+describe('RevenueBarChartComponent', () => {
+  let component: RevenueBarChartComponent;
+  let fixture: ComponentFixture<RevenueBarChartComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DashboardDropdownComponent ]
+      declarations: [ RevenueBarChartComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DashboardDropdownComponent);
+    fixture = TestBed.createComponent(RevenueBarChartComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -1,14 +1,21 @@
 @import 'voiro-color';
 
 .revenue-chart {
-    height: 38vh;
+    height: 420px;
     margin: 10px 0;
-    // background-color: $dashboard-widget-bg;
+    flex-direction: column;
+    background-color: $dashboard-widget-bg;
     border-radius: 4px;
     .options-row {
-        // border-bottom: 1px solid $dashboard-row-border;
+        height: 50px;
+        border-bottom: 1px solid $dashboard-row-border;
         .col {
             padding: 16px;
         }
+    }
+    .chart-wrapper {
+        display: block;
+        padding: 16px;
+        flex-grow: 1;
     }
 }
