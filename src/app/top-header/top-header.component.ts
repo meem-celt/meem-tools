@@ -14,6 +14,7 @@ export class TopHeaderComponent implements OnInit {
   addToggle = false;
   editPencil = false;
   title: string;
+  reportPane = false;
 
   constructor(private dataShare: DataShareService, private router: Router) { }
 

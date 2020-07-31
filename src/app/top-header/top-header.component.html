@@ -18,6 +18,11 @@
                         </a>
                     </li>
                     <li>
+                        <a tooltip="Reports" placement="bottom"  class="" container="body" (click)="reportPane=!reportPane;">
+                            <span class="icon2-report ic-20 cg-color"></span>
+                        </a>
+                    </li>
+                    <li>
                         <a tooltip="Comments" placement="bottom" class="btn round-btn-with-icon --chat-btn">
                             <span class="badge-round"></span>
                         </a>
@@ -38,3 +43,5 @@
         </div>
     </div>
 </section>
+<app-reports-download *ngIf="reportPane" (closePane)="reportPane=$event;" class="side-pane" 
+    [ngClass]="reportPane ? 'edit-side-pane-open' : 'edit-side-pane-close'"></app-reports-download>
