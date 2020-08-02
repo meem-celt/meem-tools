@@ -272,4 +272,12 @@ export class ApiService {
     getDashboardMetrics(params): Observable<any> {
       return this.http.post<any>(this.config.salesPersonMetric, params, {headers: this.headers})
     }
+
+    getFillRateMetrics(params): Observable<any> {
+      return this.http.post<any>(this.config.independentMetrics, params, {headers: this.headers})
+    }
+
+    getInventoryWidgetMetrics(params): Observable<any> {
+      return this.http.post<any>(this.config.dailyMetrics, params, {headers: this.headers})
+    }
 }

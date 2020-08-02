@@ -1,0 +1,42 @@
+@import 'voiro-color';
+.inventory-widget {
+    height: 196px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 12px 0;
+    background-color: $dashboard-widget-bg;
+    border-radius: 4px;
+    .options-row {
+        height: 50px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col {
+            padding: 16px;
+        }
+        .dropdown-toggle {
+            margin-left: 4px;
+            padding: 0;
+        }
+        .dropdown-item {
+            color: $mild-gray;
+        }
+        .dropdown-item:hover {
+            color: $dark-gray;
+            cursor: pointer;
+            background-color: $patten-blue;
+        }
+    }
+    .oval {
+        height: 8px;
+        width: 8px;
+        margin-top: 0.75px;
+        display: inline-block;
+        border-radius: 50%;
+    }
+    .purpley {
+        background-color: $purpley;
+    }
+    .barbie-pink {
+        background-color: $barbie-pink;
+    }
+}

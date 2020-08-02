@@ -1,0 +1,9 @@
+<div class="progress_chart_wrapper">
+    <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
+      style="z-index: 11;"></div>
+    <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
+      style="z-index: 10;"></div>
+    <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
+      style="z-index: 10;"></div>
+    <div class="delivered" [style.width.%]="barData.delivered"></div>
+</div>

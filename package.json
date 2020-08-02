@@ -24,6 +24,8 @@
     "@swimlane/ngx-datatable": "^16.1.1",
     "bootstrap": "^4.5.0",
     "chartist": "^0.11.4",
+    "chartist-plugin-fill-donut": "^0.1.4",
+    "chartist-plugin-tooltips-updated": "^0.1.3",
     "date-fns": "^2.12.0",
     "enhanced-resolve": "^3.3.0",
     "ng-chartist": "^4.1.0",

@@ -1,0 +1,44 @@
+@import 'voiro-color';
+.number-widget {
+    height: 196px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 12px 0;
+    background-color: $dashboard-widget-bg;
+    border-radius: 4px;
+    .options-row {
+        height: 50px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col {
+            padding: 16px;
+        }
+        .dropdown-toggle {
+            margin-left: 4px;
+            padding: 0;
+        }
+        .dropdown-item {
+            color: $mild-gray;
+        }
+        .dropdown-item:hover {
+            color: $dark-gray;
+            cursor: pointer;
+            background-color: $patten-blue;
+        }
+    }
+    .number-row {
+        padding: 16px;
+        font-size: 42px;
+        flex-grow: 1;
+        color: #ffffff;
+        .revenue-number {
+            align-self: flex-end;
+        }
+    }
+    .footer-row {
+        font-weight: 500;
+        letter-spacing: 0.72px;
+        background-color: $dashboard-footer-bg;
+        padding: 12px 15px;
+    }
+}
