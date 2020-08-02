@@ -1,9 +1,37 @@
-<div class="progress_chart_wrapper">
-    <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
-      style="z-index: 11;"></div>
-    <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
-      style="z-index: 10;"></div>
+<div class="revenue-progress-chart rounded">
+  <div class="row options-row m-0">
+    <div class="col">
+      <span class="pw-color sbh-14">Revenue:</span>
+      <span class="l-color t-14 ml-1">Booked</span>
+      <span class="l-color icon2-chevron-down ml-1 mt-1"></span>
+    </div>
+    <div class="col d-flex justify-content-end">
+      <span class="l-color icon2-calendar"></span>
+      <span class="l-color t-12 ml-2">Year</span>
+      <span class="l-color icon2-chevron-down ml-1"></span>
+    </div>
+  </div>
+  <div *ngIf="barData" class="progress_chart_wrapper">
+    <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target" style="z-index: 11;">
+    </div>
+    <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;">
+    </div>
     <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
       style="z-index: 10;"></div>
     <div class="delivered" [style.width.%]="barData.delivered"></div>
+  </div>
+  <div *ngIf="resultData" class="results-container d-flex flex-column mt-1">
+    <div class="row m-0">
+      <div class="col-6 t-10 delivered">Delivered</div>
+      <div class="col-6 t-12 w-color text-right">{{ resultData.delivered_revenue }}</div>
+    </div>
+    <div class="row m-0">
+      <div class="col-6 t-10 booked">Booked</div>
+      <div class="col-6 t-12 w-color text-right">{{ resultData.booked_revenue }}</div>
+    </div>
+    <div class="row m-0">
+      <div class="col-6 t-10 target">Target</div>
+      <div class="col-6 t-12 w-color text-right">{{ resultData.target }}</div>
+    </div>
+  </div>
 </div>

@@ -1,0 +1,21 @@
+@import 'voiro-color';
+
+.top-horizontal-chart {
+    height: 416px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 12px 0;
+    background-color: $dashboard-widget-bg;
+    border-radius: 4px;
+    .options-row {
+        height: 50px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col {
+            padding: 16px;
+        }
+    }
+    .horizontal-chart-wrapper {
+        flex-grow: 1;
+    }
+}

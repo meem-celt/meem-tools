@@ -1,0 +1,129 @@
+@import 'voiro-color';
+
+.delivered {    
+    color: $info_color;
+}
+
+.booked {
+    color: $live-green;
+}
+
+.target {
+    color: $gainsboro;
+}
+
+.revenue-progress-chart {
+    height: 196px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 12px 0;
+    background-color: $dashboard-widget-bg;
+    border-radius: 4px;
+    .options-row {
+        height: 50px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col {
+            padding: 16px;
+        }
+    }
+    .progress_chart_wrapper {
+        margin: 16px;
+        height: 16px;
+        display: block;
+        position: relative;
+        background-color: $valhalla;
+        cursor: pointer;
+        .delivered {
+            position: absolute;
+            height: 100%;
+            left: 0;
+            border-radius: 1px;
+            background-color: $info_color;
+        }  
+        .booked {
+            position: absolute;
+            height: 100%;
+            &::after {
+                content: '';
+                position: absolute;
+                height: 100%;
+                right: 0;
+                border-radius: 1px;
+                border-left: 1px solid $navbar_bg;
+                border-right: 1px solid $navbar_bg;
+                width: 4px;
+                background-color: $live-green;
+    
+            }
+        }
+        
+        .target {
+            position: absolute;
+            height: 100%;
+            &::after {
+                content: '';
+                position: absolute;
+                height: 100%;
+                right: 0;
+                border-radius: 1px;
+                border-left: 1px solid $navbar_bg;
+                border-right: 1px solid $navbar_bg;
+                width: 4px;
+                background-color: $gainsboro;
+            }
+        }
+    
+        .target-delivered {
+            position: absolute;
+            height: 100%;
+            &::after {
+                content: '';
+                position: absolute;
+                height: 100%;
+                right: 0;
+                border-radius: 1px;
+                border-left: 1px solid $navbar_bg;
+                border-right: 1px solid $navbar_bg;
+                width: 4px;
+                background-color: $gainsboro;
+                background-image: linear-gradient(
+                    to bottom, 
+                    $gainsboro,
+                    $gainsboro 50%,
+                    $live-green 50%,
+                    $live-green 100%,
+                    $gainsboro 100%
+                    );
+            }
+        }
+    
+        .delivered-after {
+            position: absolute;
+            height: 100%;
+            &::after {
+                content: '';
+                position: absolute;
+                height: 100%;
+                right: 0;
+                border-radius: 1px;
+                width: 20px;
+                background-color: $info_color;
+            }
+    
+        }
+    }
+    .results-container {
+        padding: 0 24px;
+        .row {
+            padding: 8px 0;
+            border-bottom: 1px solid $dashboard-progress-widget-border;
+            &:first-of-type {
+                padding-top: 0;
+            } 
+            .col-6 {
+                padding: 0;
+            }
+        }
+    }
+}

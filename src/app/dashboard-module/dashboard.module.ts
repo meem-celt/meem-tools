@@ -8,11 +8,13 @@ import { RevenueBarChartComponent } from './revenue-bar-chart/revenue-bar-chart.
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
 import { FillRateWidgetComponent } from './fill-rate-widget/fill-rate-widget.component';
 import { InventoryWidgetComponent } from './inventory-widget/inventory-widget.component';
+import { RevenueProgressChartComponent } from './revenue-progress-chart/revenue-progress-chart.component';
+import { RevenuePipelineChartComponent } from './revenue-pipeline-chart/revenue-pipeline-chart.component';
 
 import { ChartistModule } from 'ng-chartist';
 
 import { DashboardRoutingModule } from './dashboard-routing.module';
-import { RevenueProgressChartComponent } from './revenue-progress-chart/revenue-progress-chart.component';
+import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizontal-chart.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +24,9 @@ import { RevenueProgressChartComponent } from './revenue-progress-chart/revenue-
     NumberWidgetComponent,
     FillRateWidgetComponent,
     InventoryWidgetComponent,
-    RevenueProgressChartComponent
+    RevenueProgressChartComponent,
+    RevenuePipelineChartComponent,
+    TopHorizontalChartComponent
   ],
   imports: [
     DashboardRoutingModule,

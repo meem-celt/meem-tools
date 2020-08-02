@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import {
   IChartistData,
-  ILineChartOptions,
+  IBarChartOptions,
 } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import ChartistTooltip from 'chartist-plugin-tooltips-updated';
@@ -47,10 +47,9 @@ export class RevenueBarChartComponent implements OnInit {
   }
 
   revenueGraphData: IChartistData = { series: [], labels: []};
-  revenueGraphOptions: ILineChartOptions = {
+  revenueGraphOptions: IBarChartOptions = {
     height: '338px',
     width: '100%',
-    lineSmooth: false,
     plugins: [
       ChartistTooltip({
         appendToBody: true
