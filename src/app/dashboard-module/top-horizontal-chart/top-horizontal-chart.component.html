@@ -11,7 +11,7 @@
             <span class="l-color icon2-chevron-down ml-1"></span>
         </div>
     </div>
-    <div class="horizontal-chart-wrapper rounded">
-
+    <div class="dashboard-chart-wrapper rounded" *ngIf="resultArrived">
+        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"></x-chartist>
     </div>
 </div>

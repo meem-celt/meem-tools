@@ -6,6 +6,9 @@
     }
     .quick-links {
         margin-top: 10px;
+        .col {
+            text-align: right;
+        }
         .quick-link-icon {
             width: 12px;
             height: 12px;

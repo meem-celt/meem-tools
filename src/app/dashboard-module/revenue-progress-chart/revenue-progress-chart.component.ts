@@ -51,11 +51,11 @@ export class RevenueProgressChartComponent implements OnInit {
     this.service.getNotchData().subscribe((result) => {
       this.resultData = result;
       this.getWidth();
-      let max_curreny = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
-      max_curreny = NumberFormat.nFormatter(max_curreny, 0, this.currencyFormat);
-      this.resultData.delivered_revenue = Number(NumberFormat.nFormatter(this.resultData.delivered_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
-      this.resultData.booked_revenue = Number(NumberFormat.nFormatter(this.resultData.booked_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
-      this.resultData.target = Number(NumberFormat.nFormatter(this.resultData.target, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
+      let max_currency = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
+      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+      this.resultData.delivered_revenue = Number(NumberFormat.nFormatter(this.resultData.delivered_revenue, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.resultData.booked_revenue = Number(NumberFormat.nFormatter(this.resultData.booked_revenue, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.resultData.target = Number(NumberFormat.nFormatter(this.resultData.target, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
     })
   }
 
