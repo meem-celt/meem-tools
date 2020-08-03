@@ -17,8 +17,12 @@ export class ReportsDownloadComponent implements OnInit {
 
   reportFilterForm: FormGroup = this.fieldCS.toFormGroup([]);;
   reportFields: any[];
+  reportHistory = [];
 
+  tab = 1;
 
+  reportGenerationURL: string;
+  reportGenerationView: string;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService) {
@@ -48,10 +52,32 @@ export class ReportsDownloadComponent implements OnInit {
   swtichReport(name) {
     this.api.getFormGroupConfiguration(name).subscribe(result => {
       result.results.forEach(fieldConfig => {
+        this.reportGenerationURL = fieldConfig.url;
+        this.reportGenerationView = fieldConfig.view_name;
         this.reportFields = this.fieldCS.toFormFieldObjects(fieldConfig.fields);
         this.reportFilterForm = this.fieldCS.toExistingGroup(this.reportFilterForm, this.reportFields);
       });
     });
+  }
+
+  getHistory() {
+    this.reportHistory = [
+      {
+        "reportType" : "Sales Revenue Report",
+        "dateRange" : "01 NOV'19 - 02 NOV'19",
+        "alias": "Sachin Test Report"
+      },
+      {
+        "reportType" : "Sales Revenue Report",
+        "dateRange" : "01 NOV'19 - 02 NOV'19",
+        "alias": "Sachin Test Report"
+      },
+      {
+        "reportType" : "Sales Revenue Report",
+        "dateRange" : "01 NOV'19 - 02 NOV'19",
+        "alias": "Sachin Test Report"
+      }
+    ]
   }
 
   close() {
@@ -59,7 +85,51 @@ export class ReportsDownloadComponent implements OnInit {
   }
 
   onSubmit() {
-    console.log(this.reportFilterForm.value);
+    if (this.reportFilterForm.valid) {
+      let params = {};
+      let reportParams = {};
+      const formData = this.reportFilterForm.value;
+      if (formData && formData['dateRange']) {
+        const data = formData['dateRange'].split(',');
+        if (data.length == 2) {
+          reportParams['startDate'] = data[0];
+          reportParams['endDate'] = data[1];
+        } else {
+          reportParams['startDate'] = data[0];
+          reportParams['endDate'] = data[0];
+        }
+      }
+      if (formData && formData['advertiser']) {
+        reportParams['advertiserId'] = formData['advertiser']['id'];
+      }
+      if (formData && formData['catgory']) {
+        reportParams['catgoryId'] = formData['catgory']['id'];
+      }
+      if (formData && formData['salesPerson']) {
+        reportParams['salesPersonId'] = formData['salesPerson']['id'];
+      }
+      if (formData && formData['salesRegion']) {
+        reportParams['salesRegionId'] = formData['salesRegion']['id'];
+      }
+      if (formData && formData['sector']) {
+        reportParams['sectorId'] = formData['sector']['id'];
+      }
+      if (formData && formData['fileType']) {
+        reportParams['fileTypeId'] = formData['fileType']['id'];
+      }
+      if (formData && formData['name']) {
+        reportParams['name'] = formData['name'];
+        params['name'] = formData['name'];
+      }
+
+      
+      params['parameters'] = reportParams;
+      params['url'] = this.reportGenerationURL;
+      params['view'] = this.reportGenerationView;
+      this.api.postReportDownload({'report_parameters' : params}).subscribe(() => {
+        this.close();
+      });
+    }
   }
 
 }

@@ -51,7 +51,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   getValue() {
-    if (this.valueDropDown) {
+    if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'];
     } else {
       return this.fields.placeHolder;
@@ -97,8 +97,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValue(value) {
-    this.valueDropDown = value;
-    this.form.controls[this.fields.key].setValue(value);
+    if (value !== this.valueDropDown){
+      this.valueDropDown = value;
+      this.form.controls[this.fields.key].setValue(value);
+    }
     this.show = !this.show;
   }
 
