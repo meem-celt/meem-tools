@@ -4,6 +4,7 @@ import { BaseInputField } from '../custom-forms/base-input-field';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from '../custom-forms/typehead-dropdown/typehead-dropdown-field';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-reports-download',
@@ -25,7 +26,8 @@ export class ReportsDownloadComponent implements OnInit {
   reportGenerationView: string;
 
   constructor(private api: ApiService,
-    private fieldCS: FieldControlService) {
+    private fieldCS: FieldControlService,
+    private snackbarService: SnackbarService) {
       this.baseForm();
     }
 
@@ -84,6 +86,19 @@ export class ReportsDownloadComponent implements OnInit {
     this.closePane.emit(false);
   }
 
+  openPane() {
+    this.snackbarService.add({
+      msg: 'Report is Generating',
+      html: '<span class="icon2-download"></span><span class="d-color t-12">Report is Generating</span>',
+      action: {
+        text: 'close',
+        onClick: () => this.openPane()
+      },
+      timeout: 5000
+    });
+    this.closePane.emit(true);
+  }
+
   onSubmit() {
     if (this.reportFilterForm.valid) {
       let params = {};
@@ -128,6 +143,15 @@ export class ReportsDownloadComponent implements OnInit {
       params['view'] = this.reportGenerationView;
       this.api.postReportDownload({'report_parameters' : params}).subscribe(() => {
         this.close();
+        const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        this.snackbarService.add({
+          msg: 'Report is Generating',
+          html: spinner + '<span class="ml-2 d-color sbh-14">Generating Report</span><span class="t-14 l-color">' + params['name'] + '</span>',
+          action: {
+            text: 'close'
+          },
+          timeout: 5000
+        });
       });
     }
   }

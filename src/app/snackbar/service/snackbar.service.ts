@@ -10,7 +10,7 @@ export class SnackbarService {
   }
 
   add(data: {
-    msg: string, timeout?: number, background?: string, color?: string, customClass?: any, iconClass?: string,
+    msg: string, timeout?: number, background?: string, color?: string, customClass?: any, iconClass?: string, html?: string,
     action?: { text: string, onClick?: Function, color?: string }, onAdd?: Function, onRemove?: Function
   }) {
     this.snackService.next({

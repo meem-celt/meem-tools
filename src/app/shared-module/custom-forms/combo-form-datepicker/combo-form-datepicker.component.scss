@@ -4,4 +4,8 @@
   border: 1px solid #838BAA;
   box-sizing: border-box;
   border-radius: 9.5px;
+  &.active {
+    border: solid 1px $primary-blue;
+    color: $primary-blue;
+  }
 }

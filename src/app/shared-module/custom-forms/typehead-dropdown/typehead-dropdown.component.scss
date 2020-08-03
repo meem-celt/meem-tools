@@ -54,6 +54,10 @@
     letter-spacing: normal;
     color: $dark-gray;
     line-height: 1.5rem;
+    &:hover {
+      color: $primary-blue;
+      background-color: $pale-white-color;
+    }
 }
 
 .form-control[readonly] {

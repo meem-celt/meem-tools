@@ -7,7 +7,7 @@
         <div class="mx-3 mt-4 t-12 pb-2 l-color d-flex justify-content-start">
             <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1">Generate Report</span>
             <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;getHistory();">Revenue History</span>
-            <span class="ml-4 cursor" [ngClass]="tab===3 ? 'active': ''" (click)="tab=3">Report Template</span>
+            <!-- <span class="ml-4 cursor" [ngClass]="tab===3 ? 'active': ''" (click)="tab=3">Report Template</span> -->
         </div>
     </div>
 
@@ -22,8 +22,8 @@
             <app-input-fields *ngFor="let field of reportFields" [fields]="field" [form]="reportFilterForm"></app-input-fields>
             <footer class="footer">
                 <div class="d-flex justify-content-end">
-                    <button type="button" [disabled]="!reportFilterForm.valid" class="btn btn-link btn-lg">Save as template</button>
-                    <button type="button" (click)="onSubmit()" [disabled]="!reportFilterForm.valid" class="btn btn-primary btn-lg">Generate Report</button>
+                    <!-- <button type="button" [disabled]="!reportFilterForm.valid" class="btn btn-link btn-lg">Save as template</button> -->
+                    <button type="button" class="btn btn-primary btn-block btn-md" (click)="onSubmit()" [disabled]="!reportFilterForm.valid">Generate Report</button>
                 </div>
             </footer>
         </form>

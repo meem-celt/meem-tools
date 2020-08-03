@@ -1,9 +1,10 @@
 <div class="snackbars bottom-center">
     <div *ngFor="let snackbar of snacks" class="snack rounded">
-        <div class="sbh-14 d-color d-flex align-items-center">
+        <div class="sbh-14 d-color d-flex align-items-center" *ngIf="!snackbar.html">
             <span [ngClass]="snackbar.iconClass || ''" class="mr-2"></span>
             {{ snackbar.msg }}
         </div>
+        <div class="d-flex align-items-center" *ngIf="snackbar.html" [innerHTML]="snackbar.html"></div>
         <div *ngIf="snackbar.action.text" class="snack-action t-14 mr-3" (click)="snackbar.action.onClick()"
              [ngStyle]="{color: snackbar.action.color || accent}">
             {{snackbar.action.text}}
