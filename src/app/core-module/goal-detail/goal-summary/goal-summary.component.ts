@@ -101,7 +101,7 @@ export class GoalSummaryComponent {
           allowedPlacements = presetDetails[key];
         } else if (key === 'deniedAdUnits') {
           deniedAdUnits = presetDetails[key];
-        } else if (key.includes('allowed')) {s
+        } else if (key.includes('allowed')) {
           allowedPreset = presetDetails[key];
         } else if (key.includes('denied')) {
           deniedPreset = presetDetails[key];
