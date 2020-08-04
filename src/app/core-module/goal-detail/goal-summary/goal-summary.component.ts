@@ -12,10 +12,9 @@ export class GoalSummaryComponent {
   table: Array<{}>;
   isOpenStates = {};
   @Input() header = "";
-  @Input() id: number;
   @Input() change: number;
   @Output() public goalTabCount = new EventEmitter<number>();
-  
+  @Input() goalSummary;
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
   constructor(private service: ApiService,
@@ -24,23 +23,9 @@ export class GoalSummaryComponent {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.id && changes.id.currentValue !== undefined) {
-      this.id = changes.id.currentValue;
-      this.getData();
+    if (changes.goalSummary && changes.goalSummary.currentValue !== undefined) {
+      this.getSummaryPaneData(changes.goalSummary.currentValue);
     }
-    if (changes.change && changes.change.currentValue !== undefined) {
-      this.getData();
-    }
-  }
-
-  getData() {
-    this.service.getGoalDetailSummary(this.id)
-      .subscribe((result: any) => {
-        if (result) {
-          this.goalDetails = result;
-          this.getSummaryPaneData(this.goalDetails);
-        }
-      })
   }
 
   @HostListener('click')
@@ -165,19 +150,6 @@ export class GoalSummaryComponent {
           tableContructBody += `
             <div class="d-flex">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
-      }
-      if (allowedPlacements) {
-        let presetList = []
-        allowedPlacements.forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          tableContructBody += `
-            <div class="d-flex">
-              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }

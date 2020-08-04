@@ -28,6 +28,7 @@ export class GoalDetailComponent implements OnInit {
   page = 'goalTargeting';
   goalTargeingData;
   expandMetaData = false;
+  goalSummary;
 
   @ViewChild('title', { static: false }) title: ElementRef;
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) { }
@@ -48,6 +49,7 @@ export class GoalDetailComponent implements OnInit {
       });
 
       this.getGoalTargetingData();
+      this.getSummaryData();
   }
 
   onExpandDeliveryStatus(event) {
@@ -117,4 +119,19 @@ export class GoalDetailComponent implements OnInit {
 
     return width;
   }
+  getSummaryData() {
+    this.service.getGoalDetailSummary(this.goalId)
+      .subscribe((result: any) => {
+        if (result) {
+          this.goalSummary = result;
+        }
+      })
+  }
+  
+  valueChangeDetect(event) {
+    if (event) {
+      this.getSummaryData();
+    }
+  }
+ 
 }
