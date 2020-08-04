@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, HostListener } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../custom-forms/base-input-field';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
@@ -25,6 +25,11 @@ export class ReportsDownloadComponent implements OnInit {
   reportGenerationURL: string;
   reportGenerationView: string;
 
+  startHistory = 0;
+  searchHistoryText = '';
+  shareWithOpenID: number;
+  apiCall = false;
+
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private snackbarService: SnackbarService) {
@@ -33,8 +38,10 @@ export class ReportsDownloadComponent implements OnInit {
 
   ngOnInit() {
     this.reportTypeForm.controls['reportType'].valueChanges.subscribe((value) => {
-      this.reportFilterForm = this.fieldCS.toFormGroup([]);
-      this.swtichReport(value.name);
+      if (value) {
+        this.reportFilterForm = this.fieldCS.toFormGroup([]);
+        this.swtichReport(value.name);
+      }
     });
   }
 
@@ -62,24 +69,23 @@ export class ReportsDownloadComponent implements OnInit {
     });
   }
 
-  getHistory() {
-    this.reportHistory = [
-      {
-        "reportType" : "Sales Revenue Report",
-        "dateRange" : "01 NOV'19 - 02 NOV'19",
-        "alias": "Sachin Test Report"
-      },
-      {
-        "reportType" : "Sales Revenue Report",
-        "dateRange" : "01 NOV'19 - 02 NOV'19",
-        "alias": "Sachin Test Report"
-      },
-      {
-        "reportType" : "Sales Revenue Report",
-        "dateRange" : "01 NOV'19 - 02 NOV'19",
-        "alias": "Sachin Test Report"
+  getHistory(params = {}) {
+    params['limit'] = 15;
+    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author';
+    if (!this.apiCall) {
+      this.apiCall = true;
+      if (this.startHistory !== null) {
+        this.api.getReportsJob('report_history', params).subscribe(result => {
+          this.apiCall = false;
+          if (result.length > 0) {
+            this.reportHistory = this.reportHistory.concat(result);
+            this.startHistory += 15;
+          } else {
+            this.startHistory = null;
+          }
+        });
       }
-    ]
+    }
   }
 
   close() {
@@ -87,16 +93,16 @@ export class ReportsDownloadComponent implements OnInit {
   }
 
   openPane() {
-    this.snackbarService.add({
-      msg: 'Report is Generating',
-      html: '<span class="icon2-download"></span><span class="d-color t-12">Report is Generating</span>',
-      action: {
-        text: 'close',
-        onClick: () => this.openPane()
-      },
-      timeout: 5000
-    });
     this.closePane.emit(true);
+  }
+
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('report-history-scroll');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+      this.getHistory({'start': this.startHistory });
+    }
   }
 
   onSubmit() {
@@ -109,10 +115,20 @@ export class ReportsDownloadComponent implements OnInit {
         if (data.length == 2) {
           reportParams['startDate'] = data[0];
           reportParams['endDate'] = data[1];
+          params['date_range'] =  {'start_date': data[0], 'end_date': data[1]};
         } else {
           reportParams['startDate'] = data[0];
           reportParams['endDate'] = data[0];
+          params['date_range'] =  {'start_date': data[0], 'end_date': data[0]};
         }
+      }
+      if (formData && formData['startDate']) {
+        reportParams['startDate'] = formData['startDate'];
+        params['date_range'] =  { 'start_date': formData['startDate'] };
+      }
+      if (formData && formData['endDate']) {
+        reportParams['endDate'] = formData['endDate'];
+        params['date_range'] =  { 'end_date': formData['endDate'] };
       }
       if (formData && formData['advertiser']) {
         reportParams['advertiserId'] = formData['advertiser']['id'];
@@ -133,15 +149,27 @@ export class ReportsDownloadComponent implements OnInit {
         reportParams['fileTypeId'] = formData['fileType']['id'];
       }
       if (formData && formData['name']) {
-        reportParams['name'] = formData['name'];
-        params['name'] = formData['name'];
+        reportParams['alias'] = formData['name'];
+        params['alias'] = formData['name'];
+      }
+      if (formData && formData['sharedUser']) {
+        const share_with = formData['sharedUser'].map(el => el.id);
+        reportParams['share_with'] = share_with;
+      }
+      if (this.reportTypeForm.controls['reportType']) {
+        const reportType = this.reportTypeForm.controls['reportType'].value;
+        reportParams['name'] = reportType['name'];
+        params['name'] = reportType['name'];
       }
 
-      
+
       params['parameters'] = reportParams;
       params['url'] = this.reportGenerationURL;
       params['view'] = this.reportGenerationView;
+      console.log(params);
       this.api.postReportDownload({'report_parameters' : params}).subscribe(() => {
+        // this.reportTypeForm.reset();
+        this.reportFilterForm.reset();
         this.close();
         const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
         this.snackbarService.add({
@@ -150,7 +178,7 @@ export class ReportsDownloadComponent implements OnInit {
           action: {
             text: 'close'
           },
-          timeout: 5000
+          timeout: 2500
         });
       });
     }

@@ -270,6 +270,10 @@ export class ApiService {
     }
 
     postReportDownload(jsonRequest): Observable<any> {
-      return this.http.post<any>(this.config.reportDownload, jsonRequest, {headers: this.headers});
+      return this.http.post<any>(this.config.reportsJob + 'generate_report/', jsonRequest, {headers: this.headers});
+    }
+
+    getReportsJob(url, params = {}): Observable<any> {
+      return this.http.get<any>(this.config.reportsJob + url + '/?' + this.toQueryParams(params), {headers: this.headers});
     }
 }

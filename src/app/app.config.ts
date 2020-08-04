@@ -45,5 +45,5 @@ export class AppConfig {
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly campaignSummary = this.gethost() + 'core/campaign/';
-    public readonly reportDownload = this.gethost() + 'reports/report_job/generate_report/';
+    public readonly reportsJob = this.gethost() + 'reports/report_job/';
 }

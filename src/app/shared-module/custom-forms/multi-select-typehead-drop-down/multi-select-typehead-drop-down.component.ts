@@ -91,9 +91,11 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   isSelect(id) {
-    const index = this.valueDropDown.findIndex(v => v.id === id);
-    if(index > -1) {
-      return true;
+    if (id) {
+      const index = this.valueDropDown.findIndex(v => v.id === id);
+      if(index > -1) {
+        return true;
+      }
     }
     return false;
   }

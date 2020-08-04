@@ -15,7 +15,8 @@ export class DateRangePickerComponent implements AfterViewInit {
   @Input() preselect: any;
   @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
   @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
-  today = subDays(new Date(), 7).toString().concat(new Date().toString());
+  today = new Date();
+  tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
 
 
   bsConfig: Partial<BsDatepickerConfig>;
@@ -67,5 +68,13 @@ export class DateRangePickerComponent implements AfterViewInit {
       value = event[0].toISOString().split('T')[0] + "," + event[1].toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
+  }
+
+  getDateValue() {
+    if (this.form.controls[this.fields.key]) {
+      return this.form.controls[this.fields.key].value;
+    } else {
+      return this.tempDate;
+    }
   }
 }

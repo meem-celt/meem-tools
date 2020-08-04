@@ -53,6 +53,7 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
+import { ShareWithComponent } from './reports-download/share-with/share-with.component';
 
 
 
@@ -99,7 +100,8 @@ import { RadioComponent } from './custom-forms/radio/radio.component';
     NumberFormatPipe,
     ReportsDownloadComponent,
     ComboFormDatepickerComponent,
-    RadioComponent
+    RadioComponent,
+    ShareWithComponent
   ],
   imports: [
     CommonModule,

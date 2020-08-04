@@ -64,6 +64,10 @@
 }
 
 
+.primary-blue-color, .bpb-color {
+    color: $primary-blue !important;
+}
+
 
 // header with 500 
 .header-26, .h-26{
@@ -222,5 +226,9 @@
 
 .opacity-8, .op8 {
     opacity: 0.8;
+}
+
+.opacity-5, .op5 {
+    opacity: 0.5;
 }
 
