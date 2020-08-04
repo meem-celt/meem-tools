@@ -10,6 +10,7 @@ import { FillRateWidgetComponent } from './fill-rate-widget/fill-rate-widget.com
 import { InventoryWidgetComponent } from './inventory-widget/inventory-widget.component';
 import { RevenueProgressChartComponent } from './revenue-progress-chart/revenue-progress-chart.component';
 import { RevenuePipelineChartComponent } from './revenue-pipeline-chart/revenue-pipeline-chart.component';
+import { DateTogglerComponent } from './date-toggler/date-toggler.component';
 
 import { ChartistModule } from 'ng-chartist';
 
@@ -26,7 +27,8 @@ import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizont
     InventoryWidgetComponent,
     RevenueProgressChartComponent,
     RevenuePipelineChartComponent,
-    TopHorizontalChartComponent
+    TopHorizontalChartComponent,
+    DateTogglerComponent
   ],
   imports: [
     DashboardRoutingModule,

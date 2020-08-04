@@ -123,7 +123,15 @@
                 width: 10px;
                 border-radius: 2px;
                 margin: 2px 4px;
+            }
+            .pipeline {
+                background-color: $purpley;
+            }
+            .booked {
                 background-color: $live-green;
+            }
+            .target {
+                background-color: $gainsboro;
             }
         }
     }

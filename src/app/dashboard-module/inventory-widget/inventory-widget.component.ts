@@ -6,6 +6,9 @@ import {
 } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
+import { PrefrencesService } from '../../_services/preferences.service';
+
+import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
   selector: 'app-inventory-widget',
@@ -16,6 +19,7 @@ export class InventoryWidgetComponent implements OnInit {
 
   type: ChartType = 'Pie';
   resultArrived: boolean = false;
+  currencyFormat: string;
 
   inventory__sum = 0;
   unfilled__sum = 0;
@@ -41,17 +45,15 @@ export class InventoryWidgetComponent implements OnInit {
     donutWidth: 12,
     donutSolid: true,
     plugins: [
-      ChartistFillDonut({
-        items: [
-          {
-            content: '<h3 class="w-color">' + this.total__sum + '</h3>'
-          }]
-      })
+
     ],
   };
 
-  constructor(private apiService: ApiService) {
+  constructor(private apiService: ApiService, private preference: PrefrencesService) {
     this.getData();
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
   }
 
   getData() {
@@ -66,6 +68,23 @@ export class InventoryWidgetComponent implements OnInit {
       this.inventory__sum = result.inventory__sum;
       this.unfilled__sum = result.unfilled__sum;
       this.total__sum = this.inventory__sum + this.unfilled__sum;
+
+      /* Number Formatting */
+      let max_currency = Math.max.apply(null, [this.inventory__sum, this.unfilled__sum, this.total__sum]);
+      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+      this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+
+      /* Set the middle text */
+      let centerText = ChartistFillDonut({
+        items: [
+          {
+            content: '<h5 class="t-20 w-color">' + this.total__sum + '</h5>'
+          }]
+      })
+      this.inventoryWidgetOptions.plugins.push(centerText);
+
       this.resultArrived = true;
     })
   }

@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
+import { PrefrencesService } from '../../_services/preferences.service';
+
+import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
   selector: 'app-number-widget',
@@ -19,6 +22,7 @@ export class NumberWidgetComponent implements OnInit {
 
   selectedMetric = this.dropdownMetrics[2];
   resultArrived: boolean = false;
+  currencyFormat: string;
 
   params = {
     'report_parameters': {
@@ -34,14 +38,17 @@ export class NumberWidgetComponent implements OnInit {
   selectedMetricRevenue = 0;
   pipelineRevenue = 0;
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService, private preference: PrefrencesService) {
+    this.getData();
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
+  }
 
   ngOnInit() {
-    this.getData();
   }
 
   changeDateRange(isYearly) {
-    console.log(isYearly, 'aaaa');
     if (isYearly) {
       this.params.report_parameters.time_dimension = 'year';
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
@@ -68,6 +75,10 @@ export class NumberWidgetComponent implements OnInit {
       this.resultArrived = true;
       this.selectedMetricRevenue = result[0][this.selectedMetric.value + '__sum'];
       this.pipelineRevenue = result[0].pipeline__sum;
+      let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
+      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+      this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
     })
   }
 
