@@ -15,12 +15,11 @@ export class NumberWidgetComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Targeted', value: 'target' },
-    { label: 'Sales Booked', value: 'salesBooked' },
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
 
-  selectedMetric = this.dropdownMetrics[2];
+  selectedMetric = this.dropdownMetrics[1];
   resultArrived: boolean = false;
   currencyFormat: string;
 

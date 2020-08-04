@@ -26,6 +26,7 @@
                 </div>
                 <div *ngIf="barData.target == barData.pipeline" class="target-delivered" [style.width.%]="barData.pipeline"
                     style="z-index: 10;"></div>
+                <div class="projection" [style.width.%]="barData.projection"></div>
                 <div class="booked" [style.width.%]="barData.booked"></div>
             </div>
             <div class="chart-labels row w-color t-12">
@@ -37,15 +38,15 @@
                 </div>
                 <div class="col-3 d-flex">
                     <span class="chart-indicator pipeline"></span>
-                    30% of Pipeline
+                    Pipeline
                     <br>
                     {{ resultData.pipeline__sum }}
                 </div>
                 <div class="col-3 d-flex">
-                    <span class="chart-indicator pipeline"></span>
-                    Pipeline
+                    <span class="chart-indicator projection"></span>
+                    Projection
                     <br>
-                    {{ resultData.pipeline__sum }}
+                    {{ resultData.projection__sum }}
                 </div>
                 <div class="col-3 d-flex">
                     <span class="chart-indicator target"></span>

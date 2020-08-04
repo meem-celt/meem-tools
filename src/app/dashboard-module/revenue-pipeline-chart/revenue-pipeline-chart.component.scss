@@ -16,6 +16,7 @@
     .pipeline-chart-wrapper {
         flex-grow: 1;
         .pipeline-number-wrapper {
+            border-bottom-left-radius: 6px;
             padding: 24px 16px;
             background-color: $dashboard-progress-widget-border;
             .flex-wrapper {
@@ -25,6 +26,9 @@
             .big-number {
                 font-size: 40px;;
             }
+        }
+        .col-10 {
+            border-bottom-right-radius: 6px;
         }
         .progress_chart_wrapper {
             margin: 36px 32px 20px 26px;
@@ -53,6 +57,22 @@
                     border-right: 1px solid $navbar_bg;
                     width: 4px;
                     background-color: $purpley;
+        
+                }
+            }
+            .projection {
+                position: absolute;
+                height: 100%;
+                &::after {
+                    content: '';
+                    position: absolute;
+                    height: 100%;
+                    right: 0;
+                    border-radius: 1px;
+                    border-left: 1px solid $navbar_bg;
+                    border-right: 1px solid $navbar_bg;
+                    width: 4px;
+                    background-color: $orange-peel;
         
                 }
             }
@@ -126,6 +146,9 @@
             }
             .pipeline {
                 background-color: $purpley;
+            }
+            .projection {
+                background-color: $orange-peel;
             }
             .booked {
                 background-color: $live-green;

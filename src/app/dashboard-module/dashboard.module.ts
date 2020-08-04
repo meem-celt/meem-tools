@@ -11,11 +11,13 @@ import { InventoryWidgetComponent } from './inventory-widget/inventory-widget.co
 import { RevenueProgressChartComponent } from './revenue-progress-chart/revenue-progress-chart.component';
 import { RevenuePipelineChartComponent } from './revenue-pipeline-chart/revenue-pipeline-chart.component';
 import { DateTogglerComponent } from './date-toggler/date-toggler.component';
+import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizontal-chart.component';
+import { DashboardDropdownComponent } from './dashboard-dropdown/dashboard-dropdown.component';
 
 import { ChartistModule } from 'ng-chartist';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 
 import { DashboardRoutingModule } from './dashboard-routing.module';
-import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizontal-chart.component';
 
 @NgModule({
   declarations: [
@@ -28,12 +30,14 @@ import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizont
     RevenueProgressChartComponent,
     RevenuePipelineChartComponent,
     TopHorizontalChartComponent,
-    DateTogglerComponent
+    DateTogglerComponent,
+    DashboardDropdownComponent
   ],
   imports: [
     DashboardRoutingModule,
     ChartistModule,
-    CommonModule
+    CommonModule,
+    BsDropdownModule.forRoot()
   ]
 })
 export class DashboardModule { }

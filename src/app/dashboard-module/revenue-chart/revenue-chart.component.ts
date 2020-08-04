@@ -5,6 +5,7 @@ import {
   ILineChartOptions,
 } from 'chartist';
 import { ChartType } from 'ng-chartist';
+import { NumberFormat } from '../../_utility/NumberFormat';
 import ChartistTooltip from 'chartist-plugin-tooltips-updated';
 
 @Component({
@@ -20,7 +21,7 @@ export class RevenueChartComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Targeted', value: 'target' },
-    { label: 'Pipeline', value: 'pipeline'},
+    { label: 'Pipeline', value: 'pipeline' },
     { label: 'Sales Booked', value: 'salesBooked' },
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
@@ -46,7 +47,7 @@ export class RevenueChartComponent implements OnInit {
     }
   }
 
-  revenueGraphData: IChartistData = { series: [], labels: []};
+  revenueGraphData: IChartistData = { series: [], labels: [] };
   revenueGraphOptions: ILineChartOptions = {
     height: '338px',
     width: '100%',
@@ -58,7 +59,7 @@ export class RevenueChartComponent implements OnInit {
     ],
     axisX: {
       showGrid: false,
-      labelInterpolationFnc: function(value, index, label) {
+      labelInterpolationFnc: function (value, index, label) {
         return value.split(' ')[0];
       }
     },
@@ -83,9 +84,19 @@ export class RevenueChartComponent implements OnInit {
       result = result.slice(0, 10);
       this.revenueGraphData.labels = result.map(x => x.advertiser__name).sort();
       let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
-      this.revenueGraphData.series = [revenueGraphList]
+      this.revenueGraphData.series = [revenueGraphList];
+
+      /* Chart Ticks */
+      let max = Math.max.apply(null, revenueGraphList);
+      max = NumberFormat.nFormatter(max, 2, 'en-US');
+      this.revenueGraphData.series = [revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', max.si)) })];
+      this.revenueGraphOptions.axisY = {
+        labelInterpolationFnc: function (value, index, label) {
+          return value.toString() + max.symbol;
+        }
+      }
     })
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 }

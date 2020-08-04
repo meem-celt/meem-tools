@@ -18,7 +18,8 @@ export class RevenuePipelineChartComponent implements OnInit {
   barData = {
     'target': 0,
     'booked': 0,
-    'pipeline': 0
+    'pipeline': 0,
+    'projection': 0
   }
 
   params = {
@@ -48,7 +49,8 @@ export class RevenuePipelineChartComponent implements OnInit {
     const data = {
       'target': this.resultData['target__sum'],
       'booked': this.resultData['bookedRevenue__sum'],
-      'pipeline': this.resultData['pipeline__sum']
+      'pipeline': this.resultData['pipeline__sum'],
+      'projection': this.resultData['projection__sum']
     }
     let max = 0;
     for (let d in data) {
@@ -60,6 +62,7 @@ export class RevenuePipelineChartComponent implements OnInit {
       this.barData.target = Math.round((Number(data.target) / max) * 100);
       this.barData.pipeline = Math.round((Number(data.pipeline) / max) * 100);
       this.barData.booked = Math.round((Number(data.booked) / max) * 100);
+      this.barData.projection = Math.round((Number(data.projection) / max) * 100);
     }
   }
 
@@ -70,6 +73,8 @@ export class RevenuePipelineChartComponent implements OnInit {
       this.getWidth();
       let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
       max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+      this.resultData['projection__sum'] = this.resultData['bookedRevenue__sum'] + (0.5 * this.resultData['pipeline__sum']);
+      this.resultData['projection__sum'] = Number(NumberFormat.nFormatter(this.resultData['projection__sum'], 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
       this.resultData['pipeline__sum'] = Number(NumberFormat.nFormatter(this.resultData['pipeline__sum'], 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
       this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
       this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;

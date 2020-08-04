@@ -6,12 +6,14 @@
     border-radius: 13px;
     background-color: $toggler-bg;
     .option {
+        cursor: pointer;
+        color: $gainsboro;
         width: 57px;
         height: 18px;
         text-align: center;
         padding: 4px 0;
         &.active {
-            color: $gainsboro;
+            color: white;
             border-radius: 13px;
             margin: 1px;
             background-color: $toggler-active-bg;
