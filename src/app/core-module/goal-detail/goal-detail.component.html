@@ -67,7 +67,7 @@
         <!-- <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs> -->
       </div>
       <div class="col-3 mt-5 p-0 scrollClass rounded">
-        <app-goal-summary [id]="goalId" [change]="counter" [header]="header" class="d-flex" setRelativeHeight></app-goal-summary>
+        <app-goal-summary  [change]="counter" [header]="header" [goalSummary] = "goalSummary"  class="d-flex" setRelativeHeight></app-goal-summary>
       </div>
     </div>
   </div>
