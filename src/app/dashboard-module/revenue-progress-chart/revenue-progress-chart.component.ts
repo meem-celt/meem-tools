@@ -21,6 +21,10 @@ export class RevenueProgressChartComponent implements OnInit {
     'delivered': 0
   }
 
+  dropdownOptions = [
+    { value: 'all', label: 'All' }
+  ]
+
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.getData();
     this.preference.getPreferences().subscribe(result => {

@@ -22,6 +22,10 @@ export class RevenuePipelineChartComponent implements OnInit {
     'projection': 0
   }
 
+  dropdownOptions = [
+    { value: 'pipeline', label: 'Pipeline' }
+  ]
+
   params = {
     "report_parameters": {
       "date_range": {

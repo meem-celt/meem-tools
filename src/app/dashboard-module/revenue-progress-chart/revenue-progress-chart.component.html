@@ -2,8 +2,7 @@
   <div class="row options-row m-0">
     <div class="col">
       <span class="pw-color sbh-14">Revenue:</span>
-      <span class="l-color t-14 ml-1">All</span>
-      <span class="l-color icon2-chevron-down ml-1 mt-1"></span>
+      <app-dashboard-dropdown [dropdownOptions]="dropdownOptions" [defaultOption]="dropdownOptions[0]"></app-dashboard-dropdown>
     </div>
     <div class="col d-flex justify-content-end">
       <app-date-toggler></app-date-toggler>

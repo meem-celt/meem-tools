@@ -70,11 +70,11 @@ export class InventoryWidgetComponent implements OnInit {
       this.total__sum = this.inventory__sum + this.unfilled__sum;
 
       /* Number Formatting */
-      let max_currency = Math.max.apply(null, [this.inventory__sum, this.unfilled__sum, this.total__sum]);
-      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-      this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
-      this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
-      this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      let max = Math.max.apply(null, [this.inventory__sum, this.unfilled__sum, this.total__sum]);
+      max = NumberFormat.nFormatter(max, 2, 'en-US');
+      this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, 'en-US', max.si)) + max.symbol;
+      this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, 'en-US', max.si)) + max.symbol;
+      this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, 'en-US', max.si)) + max.symbol;
 
       /* Set the middle text */
       let centerText = ChartistFillDonut({
