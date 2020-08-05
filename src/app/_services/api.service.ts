@@ -276,4 +276,8 @@ export class ApiService {
     getReportsJob(url, params = {}): Observable<any> {
       return this.http.get<any>(this.config.reportsJob + url + '/?' + this.toQueryParams(params), {headers: this.headers});
     }
+
+    putReportsJob(url, jsondata) {
+      return this.http.put<any>(this.config.reportsJob + url, jsondata, {headers: this.headers});
+    }
 }

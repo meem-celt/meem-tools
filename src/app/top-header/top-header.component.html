@@ -43,5 +43,5 @@
         </div>
     </div>
 </section>
-<app-reports-download (closePane)="reportPane=$event;" class="side-pane" 
+<app-reports-download (closePane)="reportPane=$event;" class="side-pane" *ngIf="reportPane"
     [ngClass]="reportPane ? 'edit-side-pane-open' : 'edit-side-pane-close d-none'"></app-reports-download>

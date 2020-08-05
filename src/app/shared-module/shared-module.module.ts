@@ -54,6 +54,7 @@ import { ReportsDownloadComponent } from './reports-download/reports-download.co
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
+import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.directive';
 
 
 
@@ -101,7 +102,8 @@ import { ShareWithComponent } from './reports-download/share-with/share-with.com
     ReportsDownloadComponent,
     ComboFormDatepickerComponent,
     RadioComponent,
-    ShareWithComponent
+    ShareWithComponent,
+    FocusOnShowDirective
   ],
   imports: [
     CommonModule,
@@ -127,6 +129,7 @@ import { ShareWithComponent } from './reports-download/share-with/share-with.com
     FormatCurrencyPipe,
     BackdropDirective,
     ReportsDownloadComponent,
+    FocusOnShowDirective
   ],
   providers: [
     FormatNumberPipe,

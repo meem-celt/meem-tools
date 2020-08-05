@@ -71,7 +71,7 @@ export class ReportsDownloadComponent implements OnInit {
 
   getHistory(params = {}) {
     params['limit'] = 15;
-    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author';
+    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author,share_with';
     if (!this.apiCall) {
       this.apiCall = true;
       if (this.startHistory !== null) {

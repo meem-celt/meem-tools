@@ -6,7 +6,7 @@
     <div class="pane-tabs">
         <div class="mx-3 mt-4 t-12 pb-2 l-color d-flex justify-content-start">
             <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1">Generate Report</span>
-            <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;getHistory({'start': startHistory});">Revenue History</span>
+            <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;reportHistory=[];shareWithOpenID=null;getHistory({'start': 0});">Revenue History</span>
             <!-- <span class="ml-4 cursor" [ngClass]="tab===3 ? 'active': ''" (click)="tab=3">Report Template</span> -->
         </div>
     </div>
@@ -29,7 +29,7 @@
         </form>
     </div>
 
-    <div *ngIf="tab === 2" style="overflow-y: scroll; overflow-x: hidden; height: calc(100% - 130px);" (scroll)="scroll()">
+    <div *ngIf="tab === 2" (scroll)="scroll()">
         <div class="m-3">
             <div class="input-group inside">
                 <div class="input-group-prepend">
@@ -40,7 +40,7 @@
                 <input class="form-control" type="text" placeholder="Search for a report" (input)="searchHistoryText=$event.target.value;">
             </div>
         </div>
-        <ul class="history-tab" id="report-history-scroll">
+        <ul class="history-tab" id="report-history-scroll" style="overflow-y: scroll; overflow-x: hidden;">
             <li *ngFor="let history of reportHistory | filter:searchHistoryText">
                 <div class="d-flex justify-content-between align-items-center mx-3" style="min-height: 70px;">
                     <div class="d-flex flex-column w-75">
@@ -65,7 +65,8 @@
                             <span class="icon2-download ic-16 cursor" (click)="downloadReport()"></span>
                             <span class="ml-3 icon2-sync ic-16 cursor" (click)="shareWithOpenID=history.id"></span>
                         </div>
-                        <app-share-with *ngIf="history.id===shareWithOpenID" ></app-share-with>
+                        <app-share-with *ngIf="history.id===shareWithOpenID" [id]="history.id" 
+                                [persons]="history.share_with" (mouseleave)="shareWithOpenID=null"></app-share-with>
                     </div>
                 </div>
             </li>

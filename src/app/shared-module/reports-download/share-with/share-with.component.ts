@@ -12,8 +12,8 @@ import { debounceTime } from 'rxjs/operators';
 export class ShareWithComponent {
   private subject: Subject<any> = new Subject();
   @Input() id;
+  @Input() persons;
   salesPerson = [];
-  valueDropDown = [];
   next = 0;
   searchTextValue = '';
 
@@ -22,6 +22,7 @@ export class ShareWithComponent {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.salesPerson = [];
       this.next = 0;
+      this.searchTextValue = searchTextValue;
       this.getData();
     });
   }
@@ -45,29 +46,31 @@ export class ShareWithComponent {
   }
 
   isSelect(id) {
-    const index = this.valueDropDown.findIndex(el => el.id===id);
-    if (index === -1) {
-      return false;
-    } else {
-      return true;
+    if (id !== null && this.persons) {
+      const index = this.persons.findIndex(el => el.id === id);
+      if (index === -1) {
+        return false;
+      } else {
+        return true;
+      }
     }
   }
 
   setValue(option) {
     if (option) {
-      const index = this.valueDropDown.findIndex(el => el.id===option.id);
+      const index = this.persons.findIndex(el => el.id === option.id);
       if (index === -1) {
-        this.valueDropDown.push(option);
+        this.persons.push(option);
       } else {
-        this.valueDropDown.splice(index, 1);
+        this.persons.splice(index, 1);
       }
     }
   }
 
   delete(id) {
-    const index = this.valueDropDown.findIndex(el => el.id===id);
+    const index = this.persons.findIndex(el => el.id === id);
     if (index > -1) {
-      this.valueDropDown.splice(index, 1);
+      this.persons.splice(index, 1);
     }
   }
 
@@ -79,10 +82,15 @@ export class ShareWithComponent {
   scroll() {
     let obj = document.getElementById('report-shareWith-scroll');
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
-      console.log("End");
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && objScrollHeight !== 0) {
       this.getData();
     }
+  }
+
+  updateShareWith() {
+    this.api.putReportsJob(this.id.toString() +'/addShareWith/', {'share_with': this.persons.map(el=>el.id)}).subscribe(result => {
+      // console.log(this.persons);
+    });
   }
 
 }
