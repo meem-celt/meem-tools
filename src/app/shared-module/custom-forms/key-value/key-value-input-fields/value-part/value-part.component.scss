@@ -54,12 +54,11 @@ background-color: transparent;
 }
 
 .form-control {
-height: 35.5px;
+  height: 32px;
 }
 
 #textarea{
 border:solid 1px #A2A7BE;
-min-height: 30px;
 }
 
 .text {
@@ -69,10 +68,10 @@ min-height: 30px;
 .tag {
   background-color: $licorice;
   height: max-content;
-  padding: 4px 8px;
+  padding: 5px 8px;
   border-radius: 2px;
   .text { 
-    font-size: 10px;
+    font-size: 12px;
     font-family: 'Roboto';
     color: $logan;
   }

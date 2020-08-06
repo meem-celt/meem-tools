@@ -2,8 +2,6 @@ import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
-import { th } from 'date-fns/locale';
-
 @Component({
   selector: 'app-key-value',
   templateUrl: './key-value.component.html',

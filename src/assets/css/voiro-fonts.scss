@@ -209,14 +209,17 @@
 }
 
 .text-spacing-6, .ts6 {
-    letter-spacing: 0.67px;
+  letter-spacing: 0.67px;
 }
 
 .text-spacing-8, .ts8 {
-    letter-spacing: 0.84px;
+  letter-spacing: 0.84px;
 }
 
 .font-italic, .f-italic {
-    font-style: italic;
+  font-style: italic;
 }
 
+.input-field, .i-field {
+   min-height: 40px;
+}

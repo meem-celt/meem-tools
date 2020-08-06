@@ -30,31 +30,20 @@ export class TimePickerComponent implements OnInit {
       if( timeValue !== 'EXCLUDE') {
         this.setTime(timeValue);
       } else {
-        if(this.fields.key === 'startTime') {
-          this.setHours(0);
-          this.setMinutes(0);
-        } else {
-          this.setHours(0);
-          this.setMinutes(15);
-        }
+        this.setHours(0);
+        this.setMinutes(0);
         this.disable = true;
         this.form.disable();
       }
     } else {
-      if(this.fields.key === 'startTime') {
-        this.setHours(0);
-        this.setMinutes(0);
-      } else {
-        this.setHours(0);
-        this.setMinutes(15);
-      }
+     this.setHours(0);
+     this.setMinutes(0);
      this.disable = true;
      this.form.controls[this.fields.key].setValue('EXCLUDE');
      this.form.controls['days'].setValue([]);
      this.cdr.detectChanges();
      
-     this.form.disable();
-     
+     this.form.disable();     
      }
     
 }
@@ -72,13 +61,8 @@ export class TimePickerComponent implements OnInit {
       if(result !== 'Invalid Date') {
         if(result === 'EXCLUDE') {
           this.disable = true;
-          if(this.fields.key === 'startTime') {
-            this.setHours(0);
-            this.setMinutes(0);
-          } else {
-            this.setHours(0);
-            this.setMinutes(15);
-          }
+          this.setHours(0);
+          this.setMinutes(0);
         } else {
           this.disable = false;
         }

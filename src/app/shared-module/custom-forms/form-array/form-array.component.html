@@ -1,4 +1,4 @@
-<div *ngIf="formArrayName != 'keyValueTargeting' && formArrayName != 'dayPartTargeting'">
+<div *ngIf="formArrayName != 'keyValueTargeting' && formArrayName != 'dayPartTargeting' && formArrayName != 'videoPositionTargeting'">
     <form [formGroup]="form">
         <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
             <div [formGroupName]="i">
@@ -29,5 +29,11 @@
             (dayTimeValues)="getDayTimeValues($event)" (timeZoneValues)="getTimeZoneValue($event)"
             (isInvalid)="isDayPartFormValid($event)">
         </app-day-part>
+    </form>
+</div>
+<div *ngIf="formArrayName == 'videoPositionTargeting'">
+    <form [formGroup]="form">
+        <app-video-position [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup">
+        </app-video-position>
     </form>
 </div>
