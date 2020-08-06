@@ -39,6 +39,10 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { SnackbarModule } from './snackbar/snackbar.module';
+import { AngularFireMessagingModule } from '@angular/fire/messaging';
+import { AngularFireModule } from '@angular/fire';
+import { environment } from 'src/environments/environment';
+import { MessagingService } from './_services/messaging.service';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -68,6 +72,8 @@ import { SnackbarModule } from './snackbar/snackbar.module';
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
+    AngularFireMessagingModule,
+    AngularFireModule.initializeApp(environment.firebase),
   ],
   providers: [
     ApiService,
@@ -81,7 +87,8 @@ import { SnackbarModule } from './snackbar/snackbar.module';
     // { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     FieldControlService,
     FormatDatePipe,
-    TruncatePipe
+    TruncatePipe,
+    MessagingService,
   ],
   bootstrap: [
     AppComponent
