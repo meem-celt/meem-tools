@@ -9,10 +9,10 @@
         </span>
     </div>
     <div class="row">
-        <div *ngIf="datepickerOption.value !== 'inlast'" class="col-12">
-            <app-date-range-picker [hidden]="hideDatepicker" *ngIf="daterange" [preselect]="date_range_value"
+        <div class="col-12">
+            <app-date-range-picker *ngIf="daterange" [preselect]="date_range_value"
                 [fields]="fields" [form]="form"></app-date-range-picker>
-            <app-single-date-picker [hidden]="hideDatepicker" *ngIf="!daterange" [preselect]="date_value"
+            <app-single-date-picker *ngIf="!daterange" [preselect]="date_value"
                 [fields]="fields" [form]="form"></app-single-date-picker>
         </div>
     </div>

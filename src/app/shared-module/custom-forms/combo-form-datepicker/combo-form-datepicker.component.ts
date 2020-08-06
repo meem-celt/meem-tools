@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormGroup } from '@angular/forms';
 import { toDate, startOfWeek, startOfMonth, startOfYear } from 'date-fns';
