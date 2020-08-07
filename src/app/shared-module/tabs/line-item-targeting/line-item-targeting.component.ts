@@ -380,5 +380,15 @@ export class LineItemTargetingComponent implements OnChanges {
     });
   }
 
-
+  isTrackerAndUrl(formFields) {
+    if(formFields) {
+      let found = false;
+      formFields.forEach(field => {
+        if(field.key === 'trackerOption') {
+           found = true;
+        }
+      });
+      return found;
+    }
+  }
 }
