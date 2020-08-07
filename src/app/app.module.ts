@@ -13,7 +13,6 @@ import { DataShareService } from './_services/dataShare.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
-import { ErrorInterceptor } from './_helper/error.interceptor';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -43,6 +42,7 @@ import { AngularFireMessagingModule } from '@angular/fire/messaging';
 import { AngularFireModule } from '@angular/fire';
 import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
+import { NotiticationShare } from './_services/notitificationShare.service';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -89,6 +89,7 @@ import { MessagingService } from './_services/messaging.service';
     FormatDatePipe,
     TruncatePipe,
     MessagingService,
+    NotiticationShare
   ],
   bootstrap: [
     AppComponent

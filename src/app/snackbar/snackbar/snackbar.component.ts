@@ -23,9 +23,9 @@ export class SnackbarComponent {
   @Output() public onClear: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   snacks: Array<{
-    id: string, msg: string, timeout?: number, iconClass?:string, html?: string, color?: string, background?: string, customClass?: any, action?: {
+    id: string, msg: string, timeout?: number, iconClass?:string, html?: string, color?: string, background?: string, customClass?: any, action?: Array<{
       text: string, onClick?: Function, color?: string
-    }, onAdd?: Function, onRemove?: Function, timeoutObj?: any
+    }>, onAdd?: Function, onRemove?: Function, timeoutObj?: any
   }> = [];
 
   constructor(private snackbarService: SnackbarService) {

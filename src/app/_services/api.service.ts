@@ -280,4 +280,12 @@ export class ApiService {
     putReportsJob(url, jsondata) {
       return this.http.put<any>(this.config.reportsJob + url, jsondata, {headers: this.headers});
     }
+
+    registerFCM(jsondata) {
+      return this.http.post(this.config.notificationsDevices, jsondata, {headers: this.headers});
+    }
+
+    putNotification(url = '', jsondata = {}) {
+      return this.http.put(this.config.notifications + url, jsondata, {headers: this.headers});
+    }
 }

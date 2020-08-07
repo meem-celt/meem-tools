@@ -166,7 +166,6 @@ export class ReportsDownloadComponent implements OnInit {
       params['parameters'] = reportParams;
       params['url'] = this.reportGenerationURL;
       params['view'] = this.reportGenerationView;
-      console.log(params);
       this.api.postReportDownload({'report_parameters' : params}).subscribe(() => {
         // this.reportTypeForm.reset();
         this.reportFilterForm.reset();
@@ -175,9 +174,9 @@ export class ReportsDownloadComponent implements OnInit {
         this.snackbarService.add({
           msg: 'Report is Generating',
           html: spinner + '<span class="ml-2 d-color sbh-14">Generating Report</span><span class="t-14 l-color">' + params['name'] + '</span>',
-          action: {
+          action: [{
             text: 'close'
-          },
+          }],
           timeout: 2500
         });
       });

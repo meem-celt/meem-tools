@@ -1,6 +1,9 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
 import { Router } from '@angular/router';
+import { NotiticationShare } from '../_services/notitificationShare.service';
+import { ApiService } from '../_services/api.service';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-top-header',
@@ -16,7 +19,11 @@ export class TopHeaderComponent implements OnInit {
   title: string;
   reportPane = false;
 
-  constructor(private dataShare: DataShareService, private router: Router) { }
+  constructor(private dataShare: DataShareService,
+    private router: Router,
+    private notificationShare: NotiticationShare,
+    private api: ApiService,
+    private snackbarService: SnackbarService) { }
 
   ngOnInit() {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
@@ -24,6 +31,10 @@ export class TopHeaderComponent implements OnInit {
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       this.title = result;
+    });
+
+    this.notificationShare.getReports().subscribe(value => {
+      this.reportsNotification(value);
     });
   }
 
@@ -38,5 +49,53 @@ export class TopHeaderComponent implements OnInit {
   }
   toggleEdit() {
     this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
+  }
+
+//   body: ""
+// content_type: "reportjob"
+// message: "XaxisReport"
+// notification_id: "28"
+// objId: "88"
+// report_id: "88"
+// title: ""
+// type: "reportjob"
+
+  reportsNotification(data) {
+    if (data) {
+      const markRead = {
+        "id": data['notification_id']
+      };
+      this.api.putNotification('notificationData/markAllRead/?' + this.api.toQueryParams(markRead)).subscribe();
+      const report = {
+        'fields': 'id,name,alias,start_date,end_date,report_file'
+      };
+      this.snackbarService.clear();
+      console.log(data);
+      this.api.getReportsJob(data['report_id'], report).subscribe(result => {
+        this.snackbarService.add({
+          msg: 'Report Ready',
+          html: '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report ready for download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>',
+          action: [
+            {
+              text: "Close",
+              onClick: () => {
+                this.snackbarService.clear();  
+              }
+            },
+            {
+            text: 'Download',
+            color: '#228cff',
+            onClick: ()=> {
+              let a = document.createElement("a");
+              document.body.appendChild(a);
+              a.href = result['report_file'];
+              a.click();
+              document.body.removeChild(a);
+              this.snackbarService.clear();
+            }
+          }],
+        });
+      });
+  }
   }
 }
