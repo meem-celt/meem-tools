@@ -12,6 +12,13 @@
         .col {
             padding: 16px;
         }
+        .expand-btn {
+            margin-left: 1rem;
+            font-size: 16px;
+            &:before {
+                color: $light-gray;
+            }
+        }
     }
     .chart-wrapper {
         padding: 16px;

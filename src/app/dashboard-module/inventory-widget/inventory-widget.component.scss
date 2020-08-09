@@ -25,6 +25,13 @@
             cursor: pointer;
             background-color: $patten-blue;
         }
+        .expand-btn {
+            margin-left: 1rem;
+            font-size: 16px;
+            &:before {
+                color: $light-gray;
+            }
+        }
     }
     .oval {
         height: 8px;
