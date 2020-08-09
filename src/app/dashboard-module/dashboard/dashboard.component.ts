@@ -10,11 +10,19 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   }
 })
 export class DashboardComponent implements OnInit {
-  sticky = false;
+  sticky:boolean = false;
+  expand: boolean = false;
+  expandedComponent = '';
   title = 'Dashboard';
 
   constructor(private dataShare: DataShareService) {
     this.dataShare.setStickyHeaderTitle(this.title);
+  }
+
+  handleExpandDashboardGraph(event) {
+    console.log(event, 'aaa');
+    this.expand = event.expand;
+    this.expandedComponent = event.component;
   }
 
   ngOnInit() {

@@ -6,7 +6,6 @@ import {
 } from 'chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { ChartType } from 'ng-chartist';
-import ChartistTooltip from 'chartist-plugin-tooltips-updated';
 
 @Component({
   selector: 'app-top-horizontal-chart',
@@ -52,11 +51,6 @@ export class TopHorizontalChartComponent implements OnInit {
     horizontalBars: true,
     height: '338px',
     width: '100%',
-    plugins: [
-      ChartistTooltip({
-        appendToBody: true
-      })
-    ],
     axisY: {
       offset: 70,
       showGrid: true,
@@ -67,12 +61,28 @@ export class TopHorizontalChartComponent implements OnInit {
   };
 
   constructor(private apiService: ApiService) {
+    this.changeDateRange(false);
     this.getData();
   }
 
   changeMetric(value) {
     this.selectedMetric = value;
     this.params.report_parameters.metrics = [this.selectedMetric.value];
+    this.getData();
+  }
+
+  changeDateRange(isYearly) {
+    let tzoffset = (new Date()).getTimezoneOffset() * 60000;
+    
+    if (isYearly) {
+      this.params.report_parameters.time_dimension = 'year';
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+    } else {
+      this.params.report_parameters.time_dimension = 'monthly';
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date((new Date().getFullYear(), new Date().getUTCMonth(), 1) - tzoffset).toISOString().split('T')[0];
+    }
     this.getData();
   }
 

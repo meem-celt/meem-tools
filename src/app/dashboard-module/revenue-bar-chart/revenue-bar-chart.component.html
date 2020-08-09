@@ -1,14 +1,14 @@
-<div class="revenue-chart l-color">
+<div *ngIf="!expand" class="revenue-chart l-color" [ngClass]="dashboardExpand ? 'full-height' : ''">
     <div class="row options-row m-0">
         <div class="col">
             <span class="pw-color sbh-14">Revenue:</span>
             <span class="l-gray t-14 ml-1">Booked</span>
-            <span class="l-gray icon2-chevron-down ml-1 mt-1"></span>
         </div>
         <div class="col d-flex justify-content-end">
             <span class="l-gray icon2-calendar"></span>
             <span class="l-gray t-12 ml-2">Year</span>
             <span class="l-gray icon2-chevron-down ml-1"></span>
+            <a><span class="expand-btn" (click)="toggleExpand()" [ngClass]="dashboardExpand ? 'icon-collapse' : 'icon-expand'"></span></a>
         </div>
     </div>
     <div class="dashboard-chart-wrapper" *ngIf="resultArrived">

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, Input, EventEmitter } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import {
   IChartistData,
@@ -6,7 +6,6 @@ import {
 } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
-import ChartistTooltip from 'chartist-plugin-tooltips-updated';
 
 @Component({
   selector: 'app-revenue-chart',
@@ -18,6 +17,9 @@ export class RevenueChartComponent implements OnInit {
   type: ChartType = 'Line';
   resultArrived: boolean = false;
 
+  @Input() public dashboardExpand: boolean;
+  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Targeted', value: 'target' },
@@ -27,21 +29,21 @@ export class RevenueChartComponent implements OnInit {
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
 
-  selectedMetric = this.dropdownMetrics[4];
+  expand: boolean = false;
+  selectedMetric = this.dropdownMetrics[3];
   params = {
     'report_parameters': {
-      'time_dimension': 'year',
+      'time_dimension': 'monthly',
       'date_range': {
         'start_date': '2020-01-01',
-        'end_date': '2020-07-28'
+        'end_date': '2020-08-09'
       },
       'dimensions': [
-        'advertiser__name'
       ],
       'metrics': [this.selectedMetric.value],
       'order_by': [
         {
-          'field_name': 'year'
+          'field_name': 'month'
         }
       ]
     }
@@ -52,21 +54,27 @@ export class RevenueChartComponent implements OnInit {
     height: '338px',
     width: '100%',
     lineSmooth: false,
-    plugins: [
-      ChartistTooltip({
-        appendToBody: true
-      })
-    ],
     axisX: {
       showGrid: false,
-      labelInterpolationFnc: function (value, index, label) {
-        return value.split(' ')[0];
+      labelInterpolationFnc: function(value, index, label) {
+        const date = new Date(value.toString());
+        return new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
       }
     },
   };
 
   constructor(private apiService: ApiService) {
     this.getData();
+  }
+
+  toggleExpand() {
+    this.expand = this.dashboardExpand;
+    if (this.expand) {
+      this.expand = false;
+    } else {
+      this.expand = true;
+    }
+    this.expandDashboardGraph.emit({ component: 'revenue-chart', expand: this.expand });
   }
 
   changeMetric(value) {
@@ -82,7 +90,7 @@ export class RevenueChartComponent implements OnInit {
     this.apiService.getDashboardMetrics(this.params).subscribe(result => {
       this.resultArrived = true;
       result = result.slice(0, 10);
-      this.revenueGraphData.labels = result.map(x => x.advertiser__name).sort();
+      this.revenueGraphData.labels = result.map(x => x.monthly).sort();
       let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
       this.revenueGraphData.series = [revenueGraphList];
 
@@ -94,6 +102,11 @@ export class RevenueChartComponent implements OnInit {
         labelInterpolationFnc: function (value, index, label) {
           return value.toString() + max.symbol;
         }
+      }
+      if (this.dashboardExpand) {
+        this.revenueGraphOptions.height = '628px';
+      } else {
+        this.revenueGraphOptions.height = '338px';
       }
     })
   }

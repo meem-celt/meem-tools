@@ -50,10 +50,24 @@ export class InventoryWidgetComponent implements OnInit {
   };
 
   constructor(private apiService: ApiService, private preference: PrefrencesService) {
+    this.changeDateRange(false);
     this.getData();
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+  }
+
+  changeDateRange(isYearly) {
+    let tzoffset = (new Date()).getTimezoneOffset() * 60000;
+    
+    if (isYearly) {
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+    } else {
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date((new Date().getFullYear(), new Date().getUTCMonth(), 1) - tzoffset).toISOString().split('T')[0];
+    }
+    this.getData();
   }
 
   getData() {

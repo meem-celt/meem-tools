@@ -1,12 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import {
   IChartistData,
   IBarChartOptions,
 } from 'chartist';
 import { ChartType } from 'ng-chartist';
+import ChartistTooltip from 'chartist-plugin-tooltips';
 import { NumberFormat } from '../../_utility/NumberFormat';
-import ChartistTooltip from 'chartist-plugin-tooltips-updated';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -26,6 +26,11 @@ export class RevenueBarChartComponent implements OnInit {
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
+
+  @Input() public dashboardExpand: boolean;
+  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+
+  expand: boolean = this.dashboardExpand;
 
   selectedMetric = this.dropdownMetrics[4];
   params = {
@@ -57,6 +62,9 @@ export class RevenueBarChartComponent implements OnInit {
         return value.split(' ')[0];
       }
     },
+    plugins: [
+      ChartistTooltip()
+    ]
   };
 
   constructor(private apiService: ApiService) {
@@ -67,6 +75,16 @@ export class RevenueBarChartComponent implements OnInit {
     this.selectedMetric = value;
     this.params.report_parameters.metrics = [this.selectedMetric.value];
     this.getData();
+  }
+
+  toggleExpand() {
+    this.expand = this.dashboardExpand;
+    if (this.expand) {
+      this.expand = false;
+    } else {
+      this.expand = true;
+    }
+    this.expandDashboardGraph.emit({ component: 'revenue-bar-chart', expand: this.expand })
   }
 
   getData() {
@@ -88,12 +106,11 @@ export class RevenueBarChartComponent implements OnInit {
           return value.toString() + max.symbol;
         }
       }
-      this.revenueGraphOptions.plugins = [
-        ChartistTooltip({
-          appendToBody: true,
-          class: 'w-color'
-        })
-      ]
+      if (this.dashboardExpand) {
+        this.revenueGraphOptions.height = '628px';
+      } else {
+        this.revenueGraphOptions.height = '338px';
+      }
     })
   }
 

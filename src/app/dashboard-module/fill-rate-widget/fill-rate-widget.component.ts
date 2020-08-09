@@ -23,21 +23,22 @@ export class FillRateWidgetComponent implements OnInit {
   constructor(private apiService: ApiService) {}
 
   ngOnInit() {
+    this.changeDateRange(false);
     this.getData();
   }
 
-  // changeDateRange(isYearly) {
-  //   if (isYearly) {
-  //     this.params.report_parameters.time_dimension = 'year';
-  //     this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-  //     this.params.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
-  //   } else {
-  //     this.params.report_parameters.time_dimension = 'monthly';
-  //     this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-  //     this.params.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), new Date().getUTCMonth(), 1).toISOString().split('T')[0];
-  //   }
-  //   this.getData();
-  // }
+  changeDateRange(isYearly) {
+    let tzoffset = (new Date()).getTimezoneOffset() * 60000;
+    
+    if (isYearly) {
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+    } else {
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date((new Date().getFullYear(), new Date().getUTCMonth(), 1) - tzoffset).toISOString().split('T')[0];
+    }
+    this.getData();
+  }
 
   getData() {
     this.resultArrived = false;
