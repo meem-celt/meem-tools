@@ -23,14 +23,12 @@ export class RevenueChartComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Targeted', value: 'target' },
-    { label: 'Pipeline', value: 'pipeline' },
-    { label: 'Sales Booked', value: 'salesBooked' },
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
 
   expand: boolean = false;
-  selectedMetric = this.dropdownMetrics[3];
+  selectedMetric = this.dropdownMetrics[1];
   params = {
     'report_parameters': {
       'time_dimension': 'monthly',

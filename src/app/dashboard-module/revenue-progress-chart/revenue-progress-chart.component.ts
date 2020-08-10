@@ -3,7 +3,6 @@ import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 
-import { Notch } from '../../top-header/notch/notch';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
@@ -13,12 +12,22 @@ import { NumberFormat } from '../../_utility/NumberFormat';
 })
 export class RevenueProgressChartComponent implements OnInit {
 
-  resultData: Notch;
+  resultData = {};
   currencyFormat: string;
   barData = {
     'target': 0,
     'booked': 0,
     'delivered': 0
+  }
+  params = {
+    'report_parameters': {
+      'time_dimension': 'monthly',
+      'date_range': {
+        'start_date': '2020-07-01',
+        'end_date': '2020-07-28'
+      },
+      'metrics': ['target','bookedRevenue','deliveredRevenue', 'pipeline'],
+    }
   }
 
   constructor(private service: ApiService, private preference: PrefrencesService) {
@@ -30,9 +39,9 @@ export class RevenueProgressChartComponent implements OnInit {
 
   getWidth() {
     const data = {
-      'target': this.resultData.target,
-      'booked': this.resultData.booked_revenue,
-      'delivered': this.resultData.delivered_revenue
+      'target': this.resultData['target__sum'],
+      'booked': this.resultData['bookedRevenue__sum'],
+      'delivered': this.resultData['deliveredRevenue__sum']
     }
     let max = 0;
     for (let d in data) {
@@ -48,14 +57,14 @@ export class RevenueProgressChartComponent implements OnInit {
   }
 
   getData() {
-    this.service.getNotchData().subscribe((result) => {
-      this.resultData = result;
+    this.service.getDashboardMetrics(this.params).subscribe((result) => {
+      this.resultData = result[0];
       this.getWidth();
-      let max_currency = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
+      let max_currency = Math.max.apply(null, [this.resultData['deliveredRevenue__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
       max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-      this.resultData.delivered_revenue = Number(NumberFormat.nFormatter(this.resultData.delivered_revenue, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
-      this.resultData.booked_revenue = Number(NumberFormat.nFormatter(this.resultData.booked_revenue, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
-      this.resultData.target = Number(NumberFormat.nFormatter(this.resultData.target, 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.resultData['deliveredRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['deliveredRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
+      this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + max_currency.symbol;
     })
   }
 

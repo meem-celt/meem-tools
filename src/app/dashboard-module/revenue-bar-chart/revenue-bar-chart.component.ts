@@ -4,8 +4,8 @@ import {
   IChartistData,
   IBarChartOptions,
 } from 'chartist';
-import { ChartType } from 'ng-chartist';
-import ChartistTooltip from 'chartist-plugin-tooltips';
+import * as Chartist from 'chartist';
+import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
@@ -21,8 +21,6 @@ export class RevenueBarChartComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Targeted', value: 'target' },
-    { label: 'Pipeline', value: 'pipeline' },
-    { label: 'Sales Booked', value: 'salesBooked' },
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
@@ -32,7 +30,7 @@ export class RevenueBarChartComponent implements OnInit {
 
   expand: boolean = this.dashboardExpand;
 
-  selectedMetric = this.dropdownMetrics[4];
+  selectedMetric = this.dropdownMetrics[1];
   params = {
     'report_parameters': {
       'time_dimension': 'year',
@@ -62,10 +60,24 @@ export class RevenueBarChartComponent implements OnInit {
         return value.split(' ')[0];
       }
     },
-    plugins: [
-      ChartistTooltip()
-    ]
+    plugins: []
   };
+
+  revenueGraphEvents: ChartEvent = {
+    draw: (data) => {
+      if (data.type === 'bar') {
+        data.group.append(new Chartist.Svg('rect', {
+          x: data.x2 - 11,
+          y: data.y2 - 5,
+          height: 15,
+          width: 22,
+          rx: 4,
+          ry: 4,
+          fill: ''
+        }, 'ct-bar-top'));
+      }
+    }
+  }
 
   constructor(private apiService: ApiService) {
     this.getData();

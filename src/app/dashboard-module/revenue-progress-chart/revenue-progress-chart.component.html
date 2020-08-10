@@ -20,15 +20,15 @@
   <div *ngIf="resultData" class="results-container d-flex flex-column mt-1">
     <div class="row m-0">
       <div class="col-6 t-10 delivered">Delivered</div>
-      <div class="col-6 t-12 w-color text-right">{{ resultData.delivered_revenue }}</div>
+      <div class="col-6 t-12 w-color text-right">{{ resultData.deliveredRevenue__sum }}</div>
     </div>
     <div class="row m-0">
       <div class="col-6 t-10 booked">Booked</div>
-      <div class="col-6 t-12 w-color text-right">{{ resultData.booked_revenue }}</div>
+      <div class="col-6 t-12 w-color text-right">{{ resultData.bookedRevenue__sum }}</div>
     </div>
     <div class="row m-0">
       <div class="col-6 t-10 target">Target</div>
-      <div class="col-6 t-12 w-color text-right">{{ resultData.target }}</div>
+      <div class="col-6 t-12 w-color text-right">{{ resultData.target__sum }}</div>
     </div>
   </div>
 </div>

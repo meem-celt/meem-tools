@@ -2,7 +2,7 @@
     <div class="row options-row m-0">
         <div class="col">
             <span class="pw-color sbh-14">Revenue:</span>
-            <span class="l-gray t-14 ml-1">Booked</span>
+            <app-dashboard-dropdown [dropdownOptions]="dropdownMetrics" [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
         </div>
         <div class="col d-flex justify-content-end">
             <span class="l-gray icon2-calendar"></span>

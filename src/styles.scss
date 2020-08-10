@@ -2259,6 +2259,9 @@ main::after {
 		stroke: #444968;
 		stroke-dasharray: 3px;
 	}
+	.ct-bar-top {
+		fill: $live-green;
+	}
     .ct-label {
 		font-size: 10px;
 		font-weight: normal;
