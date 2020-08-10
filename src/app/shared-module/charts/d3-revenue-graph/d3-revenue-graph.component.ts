@@ -83,7 +83,7 @@ export class D3RevenueGraphComponent implements OnChanges {
         html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + " " + currenyFormat + '</div></div>';
         html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + " " + currenyFormat + '</div></div>';
         html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + " " + currenyFormat + '</div></div>';
-        tooltip.style('opacity', 1).html(html);
+        tooltip.html(html);
       }
     }
 
@@ -92,11 +92,11 @@ export class D3RevenueGraphComponent implements OnChanges {
       var coordinates = d3.mouse(this);
       var x = coordinates[0] + 40;
       var y = coordinates[1] - 30;
-      tooltip.style("top", y + "px").style("left", x + "px");
+      tooltip.transition().delay(200).style('opacity', 1).style("top", y + "px").style("left", x + "px");
     }
 
     function tooltipOnMouseLeave(d, i) {
-      tooltip.style('opacity', '0');
+      tooltip.transition().delay(200).style('opacity', 0);
     }
 
     function rounded_rect(x, y, w, h, r, tl, tr, bl, br) {

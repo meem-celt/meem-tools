@@ -5,6 +5,7 @@ import { NotiticationShare } from './notitificationShare.service';
 import { ApiService } from './api.service';
 @Injectable()
 export class MessagingService {
+  currentToken = null;
 
   currentMessage = new BehaviorSubject(null);
   constructor(private angularFireMessaging: AngularFireMessaging,
@@ -21,12 +22,20 @@ export class MessagingService {
     this.angularFireMessaging.requestToken.subscribe(
       (token) => {
         console.log(token);
+        this.currentToken = token;
         this.registerDevice(token);
       },
       (err) => {
         console.error('Unable to get permission to notify.', err);
       }
     );
+  }
+
+  removeDevice() {
+    if (this.currentToken !== null) {
+      this.angularFireMessaging.deleteToken(this.currentToken);
+      this.api.deleteFCM(this.currentToken).subscribe();
+    }
   }
 
   registerDevice(token) {

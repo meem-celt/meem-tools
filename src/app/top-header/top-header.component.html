@@ -19,7 +19,8 @@
                     </li>
                     <li>
                         <a tooltip="Reports" placement="bottom"  class="cursor" container="body" (click)="reportPane=!reportPane;">
-                            <span class="icon2-report ic-20 cg-color"></span>
+                            <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
+                            
                         </a>
                     </li>
                     <li>
@@ -43,5 +44,5 @@
         </div>
     </div>
 </section>
-<app-reports-download (closePane)="reportPane=$event;" class="side-pane" *ngIf="reportPane"
+<app-reports-download (closePane)="reportPane=$event;isNotificationRead();" class="side-pane" *ngIf="reportPane"
     [ngClass]="reportPane ? 'edit-side-pane-open' : 'edit-side-pane-close d-none'"></app-reports-download>

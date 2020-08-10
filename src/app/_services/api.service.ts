@@ -285,7 +285,16 @@ export class ApiService {
       return this.http.post(this.config.notificationsDevices, jsondata, {headers: this.headers});
     }
 
+    deleteFCM(id) {
+      const params = {'is_active': false, 'registration_id': id};
+      return this.http.post(this.config.notifications + 'changeDeviceStatus/', params, {headers: this.headers});
+    }
+
     putNotification(url = '', jsondata = {}) {
       return this.http.put(this.config.notifications + url, jsondata, {headers: this.headers});
+    }
+
+    getNotification(url = '') {
+      return this.http.get(this.config.notifications + url, {headers: this.headers});
     }
 }

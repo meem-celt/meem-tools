@@ -30,6 +30,7 @@ export class AppComponent {
           this.isLoginPage = true;
         } else {
           this.isLoginPage = false;
+          this.callFCMService();
         }
         setTimeout(() => {
           this.loaded = true;
@@ -41,11 +42,12 @@ export class AppComponent {
         this.modalService.hide(1);
       }
     });
-    if (!this.isLoginPage) {
-      this.messagingService.requestPermission();
-      this.messagingService.receiveMessage();
-      this.message = this.messagingService.currentMessage;
-    }
+  }
+
+  callFCMService() {
+    this.messagingService.requestPermission();
+    this.messagingService.receiveMessage();
+    this.message = this.messagingService.currentMessage;
   }
 
 

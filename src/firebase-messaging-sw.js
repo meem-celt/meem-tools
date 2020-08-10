@@ -26,12 +26,11 @@ messaging.setBackgroundMessageHandler(function (payload) {
 
   console.log('[firebase-messaging-sw.js] Received background message ', payload);
   // Customize notification here
-  var notificationTitle = payload.data.title; //or payload.notification or whatever your payload is
+  var notificationTitle = payload.data.customTitle; //payload.data.title; //or payload.notification or whatever your payload is
   var notificationOptions = {
-    body: payload.data.body,
-    icon: payload.data.icon,
-    data: { url: payload.data.click_action }, //the url which we gonna use later
-    actions: [{ action: "open_url", title: "Read Now" }]
+    body: payload.data.message,
+    icon: "https://firebasestorage.googleapis.com/v0/b/fcm-on-web.appspot.com/o/icons8-notification-96(1).png",
+    data: payload.data, //the url which we gonna use later
   };
 
   return self.registration.showNotification(notificationTitle,
@@ -39,16 +38,26 @@ messaging.setBackgroundMessageHandler(function (payload) {
 });
 
 self.addEventListener('notificationclick', function (event) {
-  url = 'http://127.0.0.1:4200/core/leadSummary?notification=report';
-  console.log(event);
+  var url = event.target.location.origin + '/';
+  var data = event.notification.data;
+  if (data && data.content_type) {
+    if (data.content_type === 'reportjob') {
+      url += 'core/leadSummary/?'
+    }
+    url += 'notificationType='.concat(data.content_type);
+  }
+  if (data && data.notification_id) {
+    url += '&notificationId='.concat(data.notification_id);
+  }
+  if (data && data['objId']) {
+    url += '&objId='.concat(data.objId);
+  }
   event.waitUntil(
     clients.matchAll({ type: 'window' }).then(windowClients => {
       // Check if there is already a window/tab open with the target URL
-      console.log(windowClients);
       for (var i = 0; i < windowClients.length; i++) {
         var client = windowClients[i];
         // If so, just focus it.
-        console.log(client.url);
         if (client.url === url && 'focus' in client) {
           return client.focus();
         }
@@ -60,16 +69,3 @@ self.addEventListener('notificationclick', function (event) {
     })
   );
 });
-
-
-//   switch (event.action) {
-//     case 'open_url':
-//       // clients.openWindow(event.notification.data.url); //which we got from above
-//       clients.openWindow("http://127.0.0.1:4200/core/leadSummary?notification=report"); //which we got from above
-//       break;
-//     case 'any_other_action':
-//       clients.openWindow("https://www.example.com");
-//       break;
-//   }
-// }
-//   , false);

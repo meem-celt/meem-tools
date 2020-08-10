@@ -96,6 +96,11 @@ export class ReportsDownloadComponent implements OnInit {
     this.closePane.emit(true);
   }
 
+  markReportsRead() {
+    const params = { 'content_type__model' : 'reportjob'};
+    this.api.putNotification('notificationData/markAllRead/?'.concat(this.api.toQueryParams(params))).subscribe();
+  }
+
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('report-history-scroll');
@@ -103,6 +108,19 @@ export class ReportsDownloadComponent implements OnInit {
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
       this.getHistory({'start': this.startHistory });
     }
+  }
+
+  downloadReport(id) {
+    const report = {
+      'fields': 'id,name,report_file'
+    };
+    this.api.getReportsJob(id, report).subscribe(result => {
+      let a = document.createElement("a");
+      document.body.appendChild(a);
+      a.href = result['report_file'];
+      a.click();
+      document.body.removeChild(a);
+    });
   }
 
   onSubmit() {

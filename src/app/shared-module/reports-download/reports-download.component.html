@@ -6,7 +6,8 @@
     <div class="pane-tabs">
         <div class="mx-3 mt-4 t-12 pb-2 l-color d-flex justify-content-start">
             <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1">Generate Report</span>
-            <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;reportHistory=[];shareWithOpenID=null;getHistory({'start': 0});">Reports History</span>
+            <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" 
+                (click)="tab=2;reportHistory=[];shareWithOpenID=null;getHistory({'start': 0});markReportsRead();">Reports History</span>
             <!-- <span class="ml-4 cursor" [ngClass]="tab===3 ? 'active': ''" (click)="tab=3">Report Template</span> -->
         </div>
     </div>
@@ -62,7 +63,7 @@
                             <span class="mt-3">{{ history.time_updated }}</span>
                         </div>
                         <div class="action-icon">
-                            <span class="icon2-download ic-16 cursor" (click)="downloadReport()"></span>
+                            <span class="icon2-download ic-16 cursor" (click)="downloadReport(history.id)"></span>
                             <span class="ml-3 icon2-sync ic-16 cursor" (click)="shareWithOpenID=history.id"></span>
                         </div>
                         <app-share-with *ngIf="history.id===shareWithOpenID" [id]="history.id" 
