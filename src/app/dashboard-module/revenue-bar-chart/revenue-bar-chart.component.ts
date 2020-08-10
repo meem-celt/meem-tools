@@ -65,6 +65,12 @@ export class RevenueBarChartComponent implements OnInit {
 
   revenueGraphEvents: ChartEvent = {
     draw: (data) => {
+      /* Set lower line to solid dash */
+      let lower_line = Array.from(document.querySelectorAll('.revenue-bar-chart .ct-grid.ct-vertical') as NodeListOf<any>)[0];
+      if (lower_line) {
+        lower_line.style.strokeDasharray = '0';
+        lower_line.style.opacity = '1'
+      }
       if (data.type === 'bar') {
         data.group.append(new Chartist.Svg('rect', {
           x: data.x2 - 11,

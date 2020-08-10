@@ -12,6 +12,6 @@
         </div>
     </div>
     <div class="dashboard-chart-wrapper" *ngIf="resultArrived">
-        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"></x-chartist>
+        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions" [events]="revenueGraphEvents"></x-chartist>
     </div>
 </div>

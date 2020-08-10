@@ -4,7 +4,7 @@ import {
   IChartistData,
   ILineChartOptions,
 } from 'chartist';
-import { ChartType } from 'ng-chartist';
+import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
@@ -48,18 +48,30 @@ export class RevenueChartComponent implements OnInit {
   }
 
   revenueGraphData: IChartistData = { series: [], labels: [] };
+  
   revenueGraphOptions: ILineChartOptions = {
     height: '338px',
     width: '100%',
     lineSmooth: false,
     axisX: {
       showGrid: false,
-      labelInterpolationFnc: function(value, index, label) {
+      labelInterpolationFnc: function (value, index, label) {
         const date = new Date(value.toString());
         return new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
       }
     },
   };
+
+  revenueGraphEvents: ChartEvent = {
+    draw: () => {
+      /* Set lower line to solid dash */
+      let lower_line = Array.from(document.querySelectorAll('.revenue-chart .ct-grid.ct-vertical') as NodeListOf<any>)[0];
+      if (lower_line) {
+        lower_line.style.strokeDasharray = '0';
+        lower_line.style.opacity = '1'
+      }
+    }
+  }
 
   constructor(private apiService: ApiService) {
     this.getData();
