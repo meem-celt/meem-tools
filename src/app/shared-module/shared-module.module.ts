@@ -64,6 +64,10 @@ import { KeyPartComponent } from './custom-forms/key-value/key-value-input-field
 import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
+import { VideoPositionInputFieldsComponent } from './custom-forms/video-position/video-position-input-fields/video-position-input-fields.component';
+import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
+import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 
 import { NumberFormatPipe } from 'src/app/_pipes/numberformat/number-format.pipe';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
@@ -119,7 +123,11 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
     DayPartSelectDaysComponent,
     KeyValueInputFieldsComponent,
     KeyPartComponent,
-    ValuePartComponent
+    ValuePartComponent,
+    VideoPositionComponent,
+    VideoPositionInputFieldsComponent,
+    VideoPositionSelectPodComponent,
+    MultiselectDropdownPositionComponent
   ],
   imports: [
     CommonModule,

@@ -5,19 +5,19 @@
         <div class="add-on rounded" (click)="show = !show" #valueFeildArea>
             <input type="text" [placeholder]="fields.placeHolder" class="form-control"
                 *ngIf="valueDropDown.length == 0">
-            <div class="input-group-btn d-flex flex-wrap" *ngIf="valueDropDown.length > 0">
-                <span class="tag badge badge-pill badge-primary pt-1 pb-1 pl-2 pr-2 m-1 "
+            <div class="input-group-btn d-flex flex-wrap input-field" *ngIf="valueDropDown.length > 0">
+                <span class="tag badge badge-pill badge-primary m-2 "
                     *ngFor="let val of textareaTags">
                     <span class="text">{{ val.name}}</span>
                     <a (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span
                             class="icon-cross text"></span></a>
                 </span>
-                <span class="more-text sbh-14 pb-color cursor" *ngIf="valueDropDown.length - textareaTags.length > 0">
+                <span class="more-text sbh-14 pb-color cursor m-1" *ngIf="valueDropDown.length - textareaTags.length > 0">
                     + {{ valueDropDown.length - textareaTags.length }} more
                 </span>
             </div>
         </div>
-        <div class="col dropdown-content d-flex my-2" *ngIf="show && options">
+        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options">
             <div class="col-5 border-right">
                 <div class="input-group inside mb-2 mt-3">
                     <div class="input-group-prepend">

@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
   <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
   <div clickOutside (clickOutside)="refreshDropdownData()">
-    <div class="input-group add-on" (click)="show = !show">
+    <div class="input-group add-on input-field" (click)="show = !show">
       <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()"
         [placeholder]="fields.placeHolder" readonly="readonly"
         [ngClass]="{'placeHolder': fields.placeHolder === getValue()}">
