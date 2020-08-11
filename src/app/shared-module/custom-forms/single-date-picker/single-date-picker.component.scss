@@ -4,16 +4,8 @@
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
     border: solid 1px $light-gray;
-    border-left: none !important;
-    background-color: $white-color;
-}
-
-.calendar-icon {
-    filter: invert(10%);
-}
-
-.calendar-icon:hover {
-    filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+    // border-left: none !important;
+    background-color: $patten-blue;
 }
 
 /* remove border between controls */
@@ -25,21 +17,13 @@
 }
 
 .input-focus-blue {
-    border: 1px solid #228cff;
+    border: 1px solid $primary-blue;
 }
 
 .form-control {
     border-right: none !important;
     height: unset;
     font-size: 12px;
-}
-
-.control-label {
-    visibility: hidden;
-}
-
-.control-label {
-    visibility: hidden;
 }
 
 ::ng-deep .bs-datepicker-container{

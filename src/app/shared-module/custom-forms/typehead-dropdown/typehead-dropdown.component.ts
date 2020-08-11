@@ -1,6 +1,8 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpErrorResponse } from '@angular/common/http';
+
 @Component({
   selector: 'app-typehead-dropdown',
   templateUrl: './typehead-dropdown.component.html',
@@ -11,12 +13,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   @Input() form: FormGroup;
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   show = false;
-  options: any;
+  options: any = [];
 
   valueDropDown: {};
   searchText: string = '';
-  @Output() keyChange = new EventEmitter();
   disableForm = false;
+  next = 0;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -54,26 +56,17 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
       }
     }
-    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (this.form.status === 'DISABLED') {
-        this.disableForm = true;
-        this.valueDropDown = '';
-      } else {
-        this.disableForm = false;
-      }
-
-      if (this.fields.key === 'positionType') {
-        const positionSelected = this.valueDropDown['name'];
-        this.form['positionSelected'] = positionSelected;
-        if (!this.form['_parent']['positionSelectedId']) {
-          this.form['_parent']['positionSelectedId'] = [this.valueDropDown['name']];
-        } else {
-          if (!this.form['_parent']['positionSelectedId'].includes(this.valueDropDown['name'])) {
-            this.form['_parent']['positionSelectedId'].push(this.valueDropDown['name']);
-          }
-        }
-      }
-    });
+    if (!this.fields.url && this.fields.options) {
+      this.options = this.fields.options;
+    }
+    if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
+      this.form.controls[this.fields.metaData['filterByKey']].valueChanges.subscribe((value) => {
+        this.next = 0;
+        let param = {};
+        param[this.fields.metaData['filterField']] = value.id; 
+        this.getData(param);
+      });
+    }
     this.cdr.detectChanges();
   }
 
@@ -125,75 +118,66 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
 
   getValue() {
-    if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] && this.form['positionSelected'] !== 'MIDROLL') {
-      this.valueDropDown = { 'index': 0, 'name': 'Any' };
-      this.form.controls[this.fields.key].setValue((this.valueDropDown['index']).toString());
-      this.disableForm = true;
-    } else if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] === 'MIDROLL') {
-      this.disableForm = false;
-      if (!this.form['_parent']['Midroll']) {
-        if (this.form.value.midrollIndex) {
-          this.form['_parent']['Midroll'] = [this.form.value.midrollIndex];
-        }
-      } else {
-        if (this.form.value.midrollIndex && !this.form['_parent']['Midroll'].includes(this.form.value.midrollIndex)) {
-          this.form['_parent']['Midroll'].push(this.form.value.midrollIndex);
-        }
-      }
-
-    }
-
-    if (this.valueDropDown) {
+    if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'];
     } else {
       return this.fields.placeHolder;
     }
   }
 
-  getData() {
-    let params = {};
-    if (this.searchText) {
+  getData(params = {}) {
+    if (this.next == null) {
+      return;
+    }
+    params['start'] = this.next;
+    if(this.searchText) {
       params['search'] = this.searchText;
     }
     this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
-      this.options = result.results;
-      if (this.fields.key === 'midrollIndex') {
-        if (this.options) {
-          let obj = this.options.find(o => o.index.toString() === this.form.controls[this.fields.key].value);
-          if (obj) {
-            if (!this.valueDropDown) {
-              this.valueDropDown = { 'name': obj.name };
-            } else {
-              this.valueDropDown['name'] = obj.name;
-            }
-          }
-        }
+      this.options = this.options.concat(result.results);
+    });
+
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      if (result['previous'] == null) {
+        this.options = result['results'];
+      } else {
+        this.options = this.options.concat(result['results']);
+      }
+      if (result['next'] !== null) {
+        this.next += 10;
+      } else {
+        this.next = null;
+      }
+    }, (error: HttpErrorResponse) => {
+      if (error.status === 400) {
+        this.options = [];
+        this.next = null;
       }
     });
   }
 
   search(search) {
     this.searchText = search;
-    this.getData();
+    if (this.fields.url) {
+      this.getData();
+    }
   }
 
   setValue(value) {
-    if (this.fields.key === 'midrollIndex') {
-      this.valueDropDown = value;
-      this.form.controls[this.fields.key].setValue((value.index).toString());
-      if (this.form['_parent']['Midroll'] && !this.form['_parent']['Midroll'].includes(value.index.toString())) {
-        this.form['_parent']['Midroll'].push(value.index.toString());
-      }
-    } else {
+    if (value !== this.valueDropDown){
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
     }
     this.show = !this.show;
   }
 
-  refreshDropdownData() {
-    this.show = false;
-    this.search(' ');
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('typehead-dropdown-scroller');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+      this.getData();
+    }
   }
 
 }

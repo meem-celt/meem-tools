@@ -65,6 +65,17 @@
 .background-hawkes-blue, .hb-color {
     background-color: $hawkes-blue;
 }
+.background-cove-gray-color, .bcg-color {
+    background-color: $cove-gray !important;
+}
+
+.background-primary-blue-color, .bpb-color {
+    background-color: $primary-blue !important;
+}
+
+.background-live-green {
+    background-color: $live-green !important;
+}
 
 .submit-button, .sb-button {
     background-color: #1e90ff;
@@ -234,3 +245,8 @@
 .input-field, .i-field {
    min-height: 40px;
 }
+
+.opacity-5, .op5 {
+    opacity: 0.5;
+}
+

@@ -1,0 +1,34 @@
+<div class="col dropdown-content d-flex my-2">
+    <div class="col-6 pl-0 border-right">
+        <div class="input-group inside mb-2 mt-3">
+            <div class="input-group-prepend">
+                <span class="input-group-text">
+                    <i class="icon icon-search"></i>
+                </span>
+            </div>
+            <input class="form-control t-10 pl-0" type="text" placeholder="Search for User"
+                (input)="search($event.target.value)" appPrefixFocus>
+        </div>
+        <div class="mb-2" style="height:200px; overflow-y: auto;" id="report-shareWith-scroll" (scroll)="scroll()">
+            <div class="custom-control custom-checkbox my-2 ml-1 d-flex" [ngClass]="isSelect(option.id)? 'active-background':''"  *ngFor="let option of salesPerson; let i = index;">
+                <input class="custom-control-input cursor" type="checkbox" id="item{{option.id}}"
+                    (change)="setValue(option)" [checked]="isSelect(option.id)">
+                <label class="align-items-center d-flex cursor custom-control-label t-12" [ngClass]="isSelect(option.id)? 'pb-color':'d-color'" for="item{{option.id}}">
+                    {{option.name}}
+                </label>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block submit-button sbh-14 w-color my-3" (click)="updateShareWith()">
+            Share With
+        </button>
+    </div>
+    <div class="col-6 my-3" >
+        <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ persons ? persons.length : 0 }})</div>
+        <div style="height: 260px; overflow-y: auto;">
+            <span class="tag d-inline-flex justify-content-between align-items-center m-1" *ngFor="let val of persons">
+                <span class="t-10 pw-color text-uppercase p-2">{{ val.name}}</span>
+                <a (click)="$event.preventDefault();delete(val.id);" class="cursor mx-2 pw-color" style="font-size: 8px;"><span class="icon2-cross"></span></a>
+            </span>
+        </div>
+    </div>
+</div>

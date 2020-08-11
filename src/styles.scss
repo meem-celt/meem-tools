@@ -688,7 +688,7 @@ main {
 					&:hover {
 						span {
 							&::before {
-								color: $nav_menu_item_hover;
+								color: $white-color;
 							}
 						}
 					}
@@ -2317,4 +2317,8 @@ main::after {
 	z-index: 2001;
 	opacity: 1;
 	background-color: white;
+}
+
+.text-primary {
+	color: $primary-blue !important;
 }

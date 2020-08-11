@@ -17,4 +17,9 @@ export class VideoPositionComponent implements OnInit {
   ngOnInit() {
   }
 
+  deleteItem(index) { }
+
+  addItem() { }
+
+
 }
