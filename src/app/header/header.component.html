@@ -39,8 +39,8 @@
             <span class="icon-mention"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true">
-          <a dropdownToggle tooltip="Tools" placement="right">
+        <li class="dropdown" dropdown [isAnimated]="true" #dropdownTools="bs-dropdown">
+          <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click">
             <span class="icon-tool"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right top">
@@ -60,8 +60,8 @@
             <span class="icon-pinboard"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true">
-          <a dropdownToggle tooltip="Settings" placement="right">
+        <li class="dropdown" dropdown [isAnimated]="true" #dropdownSettings="bs-dropdown">
+          <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click">
             <span class="icon-settings"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right bottom">
@@ -87,8 +87,8 @@
             <span class="icon-support"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true">
-          <a dropdownToggle   data-toggle="tooltip" title="User Name" >
+        <li class="dropdown" dropdown [isAnimated]="true" #dropdownProfile="bs-dropdown">
+          <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click">
             <img src="/assets/images/avatar.svg" alt="avatar">
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-container-right">
