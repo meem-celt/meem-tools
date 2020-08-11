@@ -38,11 +38,12 @@ messaging.setBackgroundMessageHandler(function (payload) {
 });
 
 self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
   var url = event.target.location.origin + '/';
   var data = event.notification.data;
   if (data && data.content_type) {
     if (data.content_type === 'reportjob') {
-      url += 'core/leadSummary/?'
+      url += 'core/leadSummary?'
     }
     url += 'notificationType='.concat(data.content_type);
   }

@@ -55,6 +55,8 @@ import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepick
 import { RadioComponent } from './custom-forms/radio/radio.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
 import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.directive';
+import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
+import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
 
 
 
@@ -103,7 +105,9 @@ import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.d
     ComboFormDatepickerComponent,
     RadioComponent,
     ShareWithComponent,
-    FocusOnShowDirective
+    FocusOnShowDirective,
+    ContextualReportsComponent,
+    GlobalReportsComponent
   ],
   imports: [
     CommonModule,

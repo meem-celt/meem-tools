@@ -1,6 +1,13 @@
 {
     "short_name": "Voiro",
-    "name": "Voiro Phoenix",
-    "start_url": "/?utm_source=homescreen",
-    "gcm_sender_id": "129485828959"
+    "name": "VoiroPhoenix",
+    "start_url": "/",
+    "gcm_sender_id": "129485828959",
+    "background_color": "#fff",
+    "theme_color": "#fff",
+    "icons": [
+        {
+            "src": "assets/images/voiro_logo_bottom.png"
+        }
+    ]
 }
