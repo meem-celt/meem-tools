@@ -77,8 +77,8 @@ export class RevenueBarChartComponent implements OnInit {
           y: data.y2 - 5,
           height: 15,
           width: 22,
-          rx: 4,
-          ry: 4,
+          rx: 2,
+          ry: 2,
           fill: ''
         }, 'ct-bar-top'));
       }

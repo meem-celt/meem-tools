@@ -20,7 +20,6 @@ export class DashboardComponent implements OnInit {
   }
 
   handleExpandDashboardGraph(event) {
-    console.log(event, 'aaa');
     this.expand = event.expand;
     this.expandedComponent = event.component;
   }
