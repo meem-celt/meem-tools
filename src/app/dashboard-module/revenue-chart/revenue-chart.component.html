@@ -11,6 +11,9 @@
             <a (click)="toggleExpand()"><span class="expand-btn" [ngClass]="dashboardExpand ? 'icon-collapse' : 'icon-expand'"></span></a>
         </div>
     </div>
+    <div class="row options-row m-0">
+        
+    </div>
     <div class="dashboard-chart-wrapper" *ngIf="resultArrived">
         <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions" [events]="revenueGraphEvents"></x-chartist>
     </div>
