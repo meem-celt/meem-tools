@@ -36,8 +36,9 @@ export class FieldControlService {
     let group: any = {};
 
     fields.forEach(field => {
-      group[field.key] = field.required ? new FormControl(field.value || '', Validators.required)
-        : new FormControl(field.value || '');
+      const value = {value: field.value, disabled: field.disabled};
+      group[field.key] = field.required ? new FormControl(value || '', Validators.required)
+        : new FormControl(value || '');
     });
     return new FormGroup(group);
   }
@@ -51,7 +52,8 @@ export class FieldControlService {
 
   toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
-      let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+      const value = {value: field.value, disabled: field.disabled};
+      let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
       formGroup.addControl(field.key, control);
     });
     return formGroup;
@@ -120,6 +122,20 @@ export class FieldControlService {
         fields.push(control);
     });
     return fields;
+  }
+
+  populateValuesToFormFields(formFields, values) {
+    formFields.forEach(field => {
+      field['value'] = values[field['key']];
+    });
+    return formFields;
+  }
+
+  setDisabledState(formFields, flag) {
+    formFields.forEach(field => {
+      field['disabled'] = flag;
+    });
+    return formFields;
   }
 
   populateFormData(formFields: any[], leadFormData: any = {}) {

@@ -1,31 +1,17 @@
 <div class="pane-tabs">
     <div class="mx-3 mt-4 t-12 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1">Generate Report</span>
+        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1;reportIDPreShow=undefined">Generate Report</span>
         <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;">Reports History</span>
         <!-- <span class="ml-4 cursor" [ngClass]="tab===3 ? 'active': ''" (click)="tab=3">Report Template</span> -->
     </div>
 </div>
 
 <div class="px-3" *ngIf="tab === 1" style="overflow-y: scroll; overflow-x: hidden; height: calc(100% - 140px);">
-    <form [formGroup]="reportTypeForm" class="mt-4">
-        <app-input-fields *ngFor="let field of dropdownField" [fields]="field" [form]="reportTypeForm"></app-input-fields>
-    </form>
-
-    <hr class="my-4">
-
-    <form [formGroup]="reportFilterForm" class="mt-4" *ngIf="reportFields && reportFields.length > 0">
-        <app-input-fields *ngFor="let field of reportFields" [fields]="field" [form]="reportFilterForm"></app-input-fields>
-        <footer class="footer">
-            <div class="d-flex justify-content-end">
-                <!-- <button type="button" [disabled]="!reportFilterForm.valid" class="btn btn-link btn-lg">Save as template</button> -->
-                <button type="button" class="btn btn-primary btn-block btn-md" (click)="onSubmit()" [disabled]="!reportFilterForm.valid">Generate Report</button>
-            </div>
-        </footer>
-    </form>
+    <app-report-form (close)="closePane($event)" [id]="reportIDPreShow"></app-report-form>
 </div>
 
 <div *ngIf="tab === 2" >
-    <app-reports-history></app-reports-history>
+    <app-reports-history (openInformationID)="showInformation($event)"></app-reports-history>
 </div>
 
 <div *ngIf="tab === 3">

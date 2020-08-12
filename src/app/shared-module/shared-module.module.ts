@@ -58,6 +58,7 @@ import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.d
 import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
 import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
 import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
+import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 
 
 
@@ -109,7 +110,8 @@ import { ReportsHistoryComponent } from './reports-download/reports-history/repo
     FocusOnShowDirective,
     ContextualReportsComponent,
     GlobalReportsComponent,
-    ReportsHistoryComponent
+    ReportsHistoryComponent,
+    ReportFormComponent
   ],
   imports: [
     CommonModule,

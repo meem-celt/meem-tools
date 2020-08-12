@@ -25,7 +25,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.search('');
-    if (this.form.controls[this.fields.key].value.hasOwnProperty("id") 
+    if ( this.form.controls[this.fields.key].value 
+          && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
           && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
     }

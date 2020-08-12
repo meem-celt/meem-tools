@@ -9,7 +9,7 @@
     </div>
 </div>
 <ul class="history-tab" id="report-history-scroll" style="overflow-y: scroll; overflow-x: hidden; height: calc(100vh - 180px);" (scroll)="scroll()">
-    <li *ngFor="let history of reportHistory | filter:searchHistoryText">
+    <li *ngFor="let history of reportHistory | filter:searchHistoryText" [ngClass]="history.is_global_report? 'cursor': ''" (click)="openInformation(history)">
         <div class="d-flex justify-content-between align-items-center mx-3" style="min-height: 70px;">
             <div class="d-flex flex-column w-75">
                 <span class="sbh-14 d-color" appEllipses>

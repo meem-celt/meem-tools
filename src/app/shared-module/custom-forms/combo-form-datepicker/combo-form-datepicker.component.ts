@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormGroup } from '@angular/forms';
 import { toDate, startOfWeek, startOfMonth, startOfYear } from 'date-fns';
@@ -8,7 +8,7 @@ import { toDate, startOfWeek, startOfMonth, startOfYear } from 'date-fns';
   templateUrl: './combo-form-datepicker.component.html',
   styleUrls: ['./combo-form-datepicker.component.scss']
 })
-export class ComboFormDatepickerComponent {
+export class ComboFormDatepickerComponent implements AfterViewInit {
 
   @Input() fields: any;
   @Input() form: FormGroup;
@@ -29,7 +29,20 @@ export class ComboFormDatepickerComponent {
 
   datepickerOption = this.datepickerOptions[0];
 
-  constructor(private dataShare: DataShareService) { 
+  constructor(private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { 
+  }
+
+  ngAfterViewInit() {
+    if (this.fields.value) {
+      this.datepickerOption = this.datepickerOptions[this.datepickerOptions.findIndex(el => el.value == 'custom')];
+      const value = this.fields.value.split(",");
+      if (value.length == 2) {
+        this.daterange = true;
+        this.date_range_value = [new Date(value[0]), new Date(value[1])];
+        this.cdr.detectChanges();
+      }
+    }
   }
 
 

@@ -4,7 +4,7 @@
       type="hidden"
       [formControlName]="fields.key"/>
     <label class="control-label" [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
-    <div class="input-group add-on">
+    <div class="input-group add-on" *ngIf="!fields.disabled">
         <input
           class="form-control"
           [ngClass]="datepickerOpen ? 'input-focus-blue' : ''"
@@ -26,5 +26,14 @@
             </button>
         </div>
     </div>
+
+    <div class="input-group add-on" *ngIf="fields.disabled">
+        <input type="text" class="form-control" value="{{ getDateValue() | dateRangeFormat }}" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key">
+      <div class="input-group-btn">
+          <button class="btn btn-default">
+              <span class="icon2-calendar icon-size-16 d-color"></span>
+          </button>
+      </div>
+  </div>
 </div>
 

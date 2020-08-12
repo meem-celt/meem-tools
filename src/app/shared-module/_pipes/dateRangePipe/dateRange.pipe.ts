@@ -10,7 +10,7 @@ export class DateRangePipe implements PipeTransform {
     if (value) {
       let dates = [];
       value = value.split(',');
-      if (value.length == 2) {
+      if (value.length == 2 || value.length == 1) {
         value.forEach(date => {
           if (new Date(date)) {
             dates.push(format(new Date(date), "dd MMM").concat(" '", format(new Date(date), "yy")));

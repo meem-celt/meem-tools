@@ -1,12 +1,15 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
     <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
-    <div class="input-group add-on" (click)="show = !show">
+    <div class="input-group add-on" (click)="show = !show" *ngIf="!fields.disabled">
         <input class="form-control" [id]="fields.key" [value]="getValue()" [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">
         <div class="input-group-btn">
             <button class="btn btn-default">
                 <span class="dropdown-icon icon-size-8"></span>
             </button>
         </div>
+    </div>
+    <div class="form-group" *ngIf="fields.disabled">
+        <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key">
     </div>
     <div class="col-12 dropdown-content" *ngIf="show">
         <div class="input-group inside">

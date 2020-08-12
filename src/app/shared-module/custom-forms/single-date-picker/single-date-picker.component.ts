@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -16,9 +16,11 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;
+  inputValue: string = new Date().toISOString().split('T')[0];
 
   constructor(private dataShare: DataShareService,
-    private _bsDatePicker: BsDatepickerConfig) {
+    private _bsDatePicker: BsDatepickerConfig,
+    private cdr: ChangeDetectorRef) {
       this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
       this._bsDatePicker.containerClass = 'theme-default';
       this._bsDatePicker.isAnimated = true;
@@ -28,11 +30,16 @@ export class SingleDatePickerComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.fields["queryOperator"] = "";
+    if (this.fields.value && this.fields.value.split(',').length == 1) {
+      const value = new Date(new Date(this.fields.value).getTime() - new Date(this.fields.value).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      this.inputValue = value;
+    }
+    this.form.controls[this.fields.key].setValue(this.inputValue);
+    this.cdr.detectChanges();
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
         this.singleDatePickerRef.nativeElement.value=null
-
       }
     });
   }
@@ -41,6 +48,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
     let value = null;
     if (changes && changes.preselect) {
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      
       this.form.controls[this.fields.key].setValue(value);
     }
   }
