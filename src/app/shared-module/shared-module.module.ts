@@ -64,6 +64,7 @@ import { VideoPositionComponent } from './custom-forms/video-position/video-posi
 import { VideoPositionInputFieldsComponent } from './custom-forms/video-position/video-position-input-fields/video-position-input-fields.component';
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
+import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
 
 
 @NgModule({
@@ -114,7 +115,8 @@ import { MultiselectDropdownPositionComponent } from './custom-forms/video-posit
     VideoPositionComponent,
     VideoPositionInputFieldsComponent,
     VideoPositionSelectPodComponent,
-    MultiselectDropdownPositionComponent
+    MultiselectDropdownPositionComponent,
+    SelectTimeZoneComponent
   ],
   imports: [
     CommonModule,
