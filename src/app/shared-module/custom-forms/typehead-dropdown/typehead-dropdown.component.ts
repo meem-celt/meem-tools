@@ -1,6 +1,8 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpErrorResponse } from '@angular/common/http';
+
 @Component({
   selector: 'app-typehead-dropdown',
   templateUrl: './typehead-dropdown.component.html',
@@ -11,9 +13,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   @Input() form: FormGroup;
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   show = false;
-  options: any;
+  options: any = [];
   valueDropDown: {};
   searchText: string = '';
+  next = 0;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -30,6 +33,17 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
       }
     }
+    if (!this.fields.url && this.fields.options) {
+      this.options = this.fields.options;
+    }
+    if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
+      this.form.controls[this.fields.metaData['filterByKey']].valueChanges.subscribe((value) => {
+        this.next = 0;
+        let param = {};
+        param[this.fields.metaData['filterField']] = value.id; 
+        this.getData(param);
+      });
+    }
     this.cdr.detectChanges();
   }
 
@@ -43,37 +57,66 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
 
   getValue() {
-    if (this.valueDropDown) {
+    if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'];
     } else {
       return this.fields.placeHolder;
     }
   }
 
-  getData() {
-    let params = {};
-    if (this.searchText) {
+  getData(params = {}) {
+    if (this.next == null) {
+      return;
+    }
+    params['start'] = this.next;
+    if(this.searchText) {
       params['search'] = this.searchText;
     }
     this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
-      this.options = result.results;
+      this.options = this.options.concat(result.results);
+    });
+
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      if (result['previous'] == null) {
+        this.options = result['results'];
+      } else {
+        this.options = this.options.concat(result['results']);
+      }
+      if (result['next'] !== null) {
+        this.next += 10;
+      } else {
+        this.next = null;
+      }
+    }, (error: HttpErrorResponse) => {
+      if (error.status === 400) {
+        this.options = [];
+        this.next = null;
+      }
     });
   }
 
   search(search) {
     this.searchText = search;
-    this.getData();
+    if (this.fields.url) {
+      this.getData();
+    }
   }
 
   setValue(value) {
+    if (value !== this.valueDropDown){
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
       this.show = !this.show;
+    }
   }
 
-  refreshDropdownData() {
-    this.show = false;
-    this.search(' ');
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('typehead-dropdown-scroller');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+      this.getData();
+    }
   }
 
 }

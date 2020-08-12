@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 ::ng-deep section.quick-header {
     width: calc(100% - 80px);
     float: right;
@@ -11,7 +13,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: white;
+    color: $white-color;
     margin-bottom: 16px;
     margin: 0 -40px;
     padding: 0 40px;
@@ -23,7 +25,7 @@
 
     // transition: all 0.3s ease-in;
     &.sticky {
-        background-image: radial-gradient(circle at 100% 100%, #2b2e43, #181a27) !important;
+        background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
         // background-size: 100vh 100vh;r
         box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
 
@@ -43,16 +45,16 @@
 }
 
 .live-now {
-    color: #19d27e;
+    color: $live-green;
     text-decoration: none;
     &:hover {
-        color: #19d27e;
+        color: $live-green;
         &::after {
             position: absolute;
             bottom: 8px;
             width: calc(100% - 24px);
             height: 1px;
-            border: 1px dotted #19d27e;
+            border: 1px dotted $live-green;
             content: "";
             left: 0;
             right: 0;
@@ -63,4 +65,19 @@
 
 .sticky-title {
     margin-bottom: 7px;
+}
+
+.edit-side-pane-open {
+    width: 30%;
+}
+
+.edit-side-pane-close {
+    width: 0;
+}
+
+.icon2-report {
+    .badge-round {
+        top: 14px !important;
+        right: 7px !important;
+    }
 }

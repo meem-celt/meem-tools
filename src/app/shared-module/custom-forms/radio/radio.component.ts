@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, HostListener, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -7,30 +7,32 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './radio.component.html',
   styleUrls: ['./radio.component.scss']
 })
-export class RadioComponent implements OnInit {
+export class RadioComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  data: any;
-  checkedValue;
 
-  constructor(private service: ApiService) { }
+  options: any[];
 
-  ngOnInit() {
-    this.getData();
+  constructor(private service: ApiService) {
   }
 
-  getData() {
-    this.service.getTypeHeadSearch(this.fields['url']).subscribe((result) => {
-      this.data = result.results;
-      if (this.form.controls[this.fields.key].value) {
-        this.checkedValue = this.form.controls[this.fields.key].value;
+  ngAfterViewInit() {
+    this.getOptions();
+  }
+
+  getOptions() {
+    this.service.getBaseURL(this.fields.url).subscribe(result => {
+      this.options = result['results'];
+      if (this.fields.metaData['defaultValue']) {
+        const option = this.options.filter(el => el.name === this.fields.metaData['defaultValue']);
+        if (option.length > 0) {
+          this.form.controls[this.fields.key].setValue(option[0]);
+        }
       }
     });
   }
 
-  onItemChange(value) {
-    this.form.controls[this.fields.key].setValue(value);
-    this.checkedValue = this.form.controls[this.fields.key].value;
+  setValue(option) {
+    this.form.controls[this.fields.key].setValue(option);
   }
-
 }

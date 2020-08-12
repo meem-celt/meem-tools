@@ -46,7 +46,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (7 * 10) - 10);
       this.valueDropDown.forEach(el => {
-        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 8);
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 32;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
           if (el.hasOwnProperty("name")) {
@@ -197,9 +197,11 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   isSelect(id) {
-    const index = this.valueDropDown.findIndex(v => v.id === id);
-    if (index > -1) {
-      return true;
+    if (id) {
+      const index = this.valueDropDown.findIndex(v => v.id === id);
+      if(index > -1) {
+        return true;
+      }
     }
     return false;
   }

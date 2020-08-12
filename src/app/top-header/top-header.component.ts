@@ -1,7 +1,10 @@
 import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
-import { Router } from '@angular/router';
-import { hasOwnProp } from 'ngx-bootstrap/chronos/utils/type-checks';
+import { Router, ActivatedRoute } from '@angular/router';
+import { NotiticationShare } from '../_services/notitificationShare.service';
+import { ApiService } from '../_services/api.service';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-top-header',
@@ -19,8 +22,16 @@ export class TopHeaderComponent implements OnInit {
   tooltip: HTMLElement;
   offset = 10;
   toolTipText: string;
+  reportPane = false;
+  reportRead = true;
 
-  constructor(private dataShare: DataShareService, private router: Router, private renderer : Renderer2) { }
+  constructor(private dataShare: DataShareService,
+    private router: Router,
+    private renderer : Renderer2,
+    private notificationShare: NotiticationShare,
+    private api: ApiService,
+    private snackbarService: SnackbarService,
+    private route: ActivatedRoute) { }
 
   ngOnInit() {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
@@ -35,6 +46,27 @@ export class TopHeaderComponent implements OnInit {
         this.toolTipText = result;
       }
     });
+
+    this.notificationShare.getReports().subscribe(value => {
+      this.reportsNotification(value);
+      this.isNotificationRead();
+    });
+    this.isNotificationRead();
+    this.route.queryParams.subscribe(params => {
+      if (params['notificationType'] && params['notificationId'] && params['objId']) {
+        if (params['notificationType'] === 'reportjob') {
+          const data = {
+            'id': params['notificationId'],
+            'object_id': params['objId']
+          }
+          this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(data))).subscribe(result => {
+            if (result > 0) {
+              this.reportsNotification(data);
+            }
+          });
+        }
+      }
+  });
   }
 
   @HostListener("window:scroll", [])
@@ -129,4 +161,60 @@ export class TopHeaderComponent implements OnInit {
     this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
   }
 
+  isNotificationRead(params = {}) {
+    params['content_type__model'] = 'reportjob';
+    params['readStatus'] = 'unread';
+    
+    this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(params))).subscribe(result => {
+      this.reportRead = !Boolean(result);
+    });
+  }
+
+  reportsNotification(data) {
+    console.log(data);
+    if (data) {
+      const markRead = {
+        "id": data['notification_id'],
+        "content_type__model": "reportjob"
+      };
+      this.api.putNotification('notificationData/markAllRead/?' + this.api.toQueryParams(markRead)).subscribe();
+      const report = {
+        'fields': 'id,name,alias,start_date,end_date,report_file,author'
+      };
+      this.snackbarService.clear();
+      this.api.getReportsJob(data['report_id'], report).subscribe(result => {
+        let html;
+        if (result['author'].toLowerCase() == 'you') {
+          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report ready for download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
+        } else {
+          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report is shared with you and ready to download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
+        }
+        this.snackbarService.add({
+          msg: 'Report Ready',
+          html: html,
+          action: [
+            {
+              text: "Close",
+              onClick: () => {
+                this.snackbarService.clear();  
+              }
+            },
+            {
+            text: 'Download',
+            color: '#228cff',
+            onClick: ()=> {
+              let a = document.createElement("a");
+              document.body.appendChild(a);
+              a.href = result['report_file'];
+              a.click();
+              document.body.removeChild(a);
+              this.isNotificationRead();
+              this.snackbarService.clear();
+            }
+          }],
+          timeout: 5000
+        });
+      });
+  }
+  }
 }

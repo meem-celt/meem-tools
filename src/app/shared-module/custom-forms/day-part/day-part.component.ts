@@ -131,7 +131,7 @@ export class DayPartComponent implements OnInit {
     } else {
       this.deadLockErrorMessage = 'Please resolve the deadlock error first';
       this.snackBar.add({'msg':'Please resolve the deadlock error first',
-      'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon2-warning'});
+      'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'});
     }
   }
 
@@ -152,7 +152,7 @@ export class DayPartComponent implements OnInit {
       if(this.excludeTimeIdArr[formIndex].errorMessage && this.excludeTimeIdArr[formIndex].errorMessage !== ''  ) {
         this.deadLockErrorMessage = 'Please resolve the deadlock error first';
         this.snackBar.add({'msg':'Please resolve the deadlock error first',
-        'action': {'text' : 'Dismiss',color: '#6C7499'},'color': '#2F325A;','iconClass': 'icon2-warning'});
+        'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'});
       } else {
         this.removeItem(index,formIndex);
         this.snackBar.clear();
@@ -548,7 +548,7 @@ export class DayPartComponent implements OnInit {
   setSnackBAr(msg) {
     if (msg !== '') {
       this.snackBar.add({
-        'msg': msg,'timeout': 2000, 'action': { 'text': 'Dismiss', color: '#6C7499' }, 'color': '#2F325A;', 'iconClass': 'icon2-warning'
+        'msg': msg,'timeout': 2000, 'action': [{ 'text': 'Dismiss', color: '#6C7499' }], 'color': '#2F325A;', 'iconClass': 'icon2-warning'
       });
     }
   }
