@@ -55,7 +55,7 @@ body {
 	// background: #DFDFE6;
 	// background: $body_bg;
 	// background: radial-gradient(circle, rgba(131, 58, 180, 1) 0%, rgba(253, 29, 29, 1) 50%, rgba(252, 176, 69, 1) 100%) !important;
-	background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
+	// background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
 	position: relative;
@@ -2271,10 +2271,25 @@ main::after {
 		letter-spacing: normal;
         color: #6c7499;
 	}
-	.ct-point,
-	.ct-line {
-		stroke: $live-green;
-		stroke-width: 4px;
+	.ct-chart .ct-label.ct-horizontal {
+		text-anchor: middle;
+	}
+	.ct-chart-line {
+		.ct-series-a .ct-point,
+		.ct-series-a .ct-line{
+			stroke-width: 4px;
+			stroke: $live-green;
+		}
+		.ct-series-b .ct-point,
+		.ct-series-b .ct-line{
+			stroke-width: 4px;
+			stroke: $purpley;
+		}
+		.ct-series-c .ct-point,
+		.ct-series-c .ct-line{
+			stroke-width: 4px;
+			stroke: $barbie-pink;
+		}
 	}
 	.ct-bar {
 		stroke: $live-green;

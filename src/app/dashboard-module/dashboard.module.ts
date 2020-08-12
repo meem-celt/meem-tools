@@ -1,8 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 /* Dashboard Components */
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
 import { RevenueBarChartComponent } from './revenue-bar-chart/revenue-bar-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
@@ -15,13 +17,14 @@ import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizont
 import { DashboardDropdownComponent } from './dashboard-dropdown/dashboard-dropdown.component';
 
 import { ChartistModule } from 'ng-chartist';
+import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
-
 import { DashboardRoutingModule } from './dashboard-routing.module';
 
 @NgModule({
   declarations: [
     DashboardComponent, 
+    MultiSelectCheckboxDropdownSmallComponent,
     RevenueChartComponent,
     RevenueBarChartComponent,
     NumberWidgetComponent,
@@ -34,10 +37,17 @@ import { DashboardRoutingModule } from './dashboard-routing.module';
     DashboardDropdownComponent
   ],
   imports: [
+    SharedModuleModule,
     DashboardRoutingModule,
     ChartistModule,
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     BsDropdownModule.forRoot()
+  ],
+  exports: [
+    FormsModule,
+    ReactiveFormsModule
   ]
 })
 export class DashboardModule { }
