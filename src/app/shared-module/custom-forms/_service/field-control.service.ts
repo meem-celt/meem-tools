@@ -92,7 +92,7 @@ export class FieldControlService {
       case (InputFieldConfig.dropdown):
         control = new SimpleDropdownField(field);
         break;
-      case (InputFieldConfig.radioButton):
+      case (InputFieldConfig.radio):
         control = new RadioField(field);
         break;  
       case (InputFieldConfig.multiSelectCheckboxOption):
