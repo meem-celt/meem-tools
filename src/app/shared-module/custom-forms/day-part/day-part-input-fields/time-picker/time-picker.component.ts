@@ -114,6 +114,30 @@ export class TimePickerComponent implements OnInit {
     } else if(value  == '00') {
       this.hours = '00';
     }
+    this.setFormValue(value);
+  }
+
+  setHourOnkeyPressed(value) {
+    let hours = parseInt(value);
+    if (hours >= 0 && hours < 24) {
+      this.hours = value;
+    } else if (hours >= 24) {
+      this.hours = '23';
+    }
+    this.setFormValue(value);
+  }
+
+  setMinutes(value) {
+    this.minutes = (value == 0) ? '00' : value.toString();
+    if(this.form.controls[this.fields.key].value !== 'EXCLUDE') {
+      let time: Date = new Date();
+      time.setHours(parseInt(this.hours));
+      time.setMinutes(parseInt(this.minutes));
+      this.form.controls[this.fields.key].setValue(time);
+    }
+  }
+ 
+  setFormValue(value) {
     if(this.form.controls[this.fields.key].value !== 'EXCLUDE') {
       let time: Date = new Date();
       if(value > 12 && value < 24) {
@@ -121,17 +145,6 @@ export class TimePickerComponent implements OnInit {
       } else {
         time.setHours(parseInt(this.hours));
       }
-      time.setMinutes(parseInt(this.minutes));
-      this.form.controls[this.fields.key].setValue(time);
-    }
-  }
-
-  setMinutes(value) {
-    this.minutes = (value == 0) ? '00' : value.toString();
-
-    if(this.form.controls[this.fields.key].value !== 'EXCLUDE') {
-      let time: Date = new Date();
-      time.setHours(parseInt(this.hours));
       time.setMinutes(parseInt(this.minutes));
       this.form.controls[this.fields.key].setValue(time);
     }

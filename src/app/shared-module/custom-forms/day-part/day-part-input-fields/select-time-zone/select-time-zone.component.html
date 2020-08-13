@@ -1,19 +1,14 @@
-<!-- <div [formGroup]="form" class="form-group" #dropDown >
-    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
-    <div class="d-flex justify-content-start">
-        <div class="radio mr-3" *ngFor="let option of options;let i=index;">
-            <input class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option.value ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option.value)">
-            <label class="radio-label cursor t-12 d-color" [attr.for]="fields.key + i">{{ option.name | titlecase}} </label>
-        </div>
-    </div>
-  </div> -->
-  <div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
+<div [formGroup]="form" class="form-group ml-3">
+    <label class="mb-0 text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
     <br>
     <div class="d-flex justify-content-start">
-        <div class="radio mr-3" *ngFor="let option of options;let i=index;">
-            <input class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option)">
-            <label class="radio-label cursor t-12 d-color" [attr.for]="fields.key + i">{{ option.name }} </label>
+        <div class="radio mr-3 mt-2" *ngFor="let option of options;let i=index;">
+            <input class="form-control" [id]="fields.key + i"
+                [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option.name ? true : false : false"
+                [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio"
+                (click)="setValue(option.name)">
+            <label class="radio-label cursor t-12 d-color" [attr.for]="fields.key + i">{{ option.value}}
+            </label>
         </div>
     </div>
 </div>

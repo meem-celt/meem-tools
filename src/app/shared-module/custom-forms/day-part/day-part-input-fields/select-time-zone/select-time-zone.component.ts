@@ -21,10 +21,13 @@ export class SelectTimeZoneComponent implements OnInit {
   getData() {
     this.service.getTypeHeadSearch(this.fields['url']).subscribe((result) => {
       this.options = result.results;
-      if (this.fields.metaData['name']) {
-        this.options.map(el => {
-          el.value = el.name;
-          el.name =  el.name.concat("'s" + this.fields.metaData['name'])});
+      if (this.fields.metaData && this.fields.metaData.length > 0) {
+        this.options.filter(o => this.fields.metaData.filter(({ name, timeZone }) => {
+          if (o.name === name) {
+            o['value'] = timeZone;
+          }
+        }
+        ));
       }
     });
   }
