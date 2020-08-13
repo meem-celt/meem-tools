@@ -4,7 +4,7 @@
     <div class="d-flex flex-row mt-2 rounded time-picker" [ngClass]="{'disable': form.status === 'DISABLED' }">
         <input type="text" id="hour" name="lname"
             oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" autocomplete="off"
-            maxlength="2" style="height: 25px;" (input)="setHours($event.target.value)" [value]='hours'
+            maxlength="2" style="height: 25px;" (input)="setHourOnkeyPressed($event.target.value)" [value]='hours'
             [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }">
         <span>:</span>
         <input type="text" id="minutes" name="lname" autocomplete="off" maxlength="2" style="height: 25px;"

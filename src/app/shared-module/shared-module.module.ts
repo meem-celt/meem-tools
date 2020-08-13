@@ -76,7 +76,7 @@ import { ShareWithComponent } from './reports-download/share-with/share-with.com
 import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.directive';
 import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
 import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
-
+import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
 
 
 @NgModule({
@@ -142,6 +142,7 @@ import { GlobalReportsComponent } from './reports-download/global-reports/global
     FocusOnShowDirective,
     ContextualReportsComponent,
     GlobalReportsComponent
+    SelectTimeZoneComponent
   ],
   imports: [
     CommonModule,
