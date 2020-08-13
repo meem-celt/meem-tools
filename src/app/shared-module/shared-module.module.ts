@@ -141,7 +141,7 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
     ShareWithComponent,
     FocusOnShowDirective,
     ContextualReportsComponent,
-    GlobalReportsComponent
+    GlobalReportsComponent,
     SelectTimeZoneComponent
   ],
   imports: [
