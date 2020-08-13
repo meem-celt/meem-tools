@@ -2,7 +2,7 @@ import { BaseInputField } from '../base-input-field';
 
 
 export class RadioField extends BaseInputField<string> {
-  controlType = 'radioButton';
+  controlType = 'radio';
   options: {key: string, value: string}[] = [];
 
   constructor(options: {} = {}) {
