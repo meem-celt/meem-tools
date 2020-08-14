@@ -46,7 +46,9 @@ export class TopHeaderComponent implements OnInit {
         if (params['notificationType'] === 'reportjob') {
           const data = {
             'id': params['notificationId'],
-            'object_id': params['objId']
+            'report_id': params['objId'],
+            'object_id': params['objId'],
+            'readStatus': 'unread'
           }
           this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(data))).subscribe(result => {
             if (result > 0) {
@@ -81,13 +83,16 @@ export class TopHeaderComponent implements OnInit {
   }
 
   reportsNotification(data) {
-    console.log(data);
     if (data) {
       const markRead = {
         "id": data['notification_id'],
         "content_type__model": "reportjob"
       };
-      this.api.putNotification('notificationData/markAllRead/?' + this.api.toQueryParams(markRead)).subscribe();
+      this.api.putNotification('notificationData/markAllRead/?' + this.api.toQueryParams(markRead)).subscribe(result => {
+        if (result) {
+          this.reportRead = true;
+        }
+      });
       const report = {
         'fields': 'id,name,alias,start_date,end_date,report_file,author'
       };

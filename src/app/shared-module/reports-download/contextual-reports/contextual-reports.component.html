@@ -7,11 +7,11 @@
 <div class="pane-tabs mt-3">
     <div class="mx-3 mt-4 t-12 pb-2 l-color d-flex justify-content-start">
         <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1;reportIDPreShow=undefined">Generate Report</span>
-        <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;">Reports History</span>
+        <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;markReportsRead();">Reports History</span>
     </div>
 </div>
 
-<div class="px-3" *ngIf="tab === 1" style="overflow-y: scroll; overflow-x: hidden; height: calc(100% - 140px);">
+<div class="px-3" *ngIf="tab === 1" style="overflow-y: scroll; overflow-x: hidden; height: calc(100% - 180px);">
     <app-report-form (close)="closePane($event)" [id]="reportIDPreShow" [parameters]="parameters"></app-report-form>
 </div>
 

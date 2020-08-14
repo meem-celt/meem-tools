@@ -32,7 +32,7 @@ export class ShareWithComponent {
       params['start'] = this.next;
       params['search'] = this.searchTextValue;
       params['ordering'] = "user__username";
-      this.api.getTypeHeadSearch('core/salesPerson/?fields=id,name&' + this.api.toQueryParams(params)).subscribe(result => {
+      this.api.getTypeHeadSearch('core/users/?fields=id,name&' + this.api.toQueryParams(params)).subscribe(result => {
         if (result.results.length > 0) {
           this.salesPerson = this.salesPerson.concat(result.results);
         }

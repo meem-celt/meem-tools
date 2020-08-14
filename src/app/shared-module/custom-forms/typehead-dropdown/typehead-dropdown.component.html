@@ -1,10 +1,10 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6">{{ fields.label }}</label>
     <div class="input-group add-on" (click)="show = !show" *ngIf="!fields.disabled">
         <input class="form-control" [id]="fields.key" [value]="getValue()" [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">
         <div class="input-group-btn">
             <button class="btn btn-default">
-                <span class="dropdown-icon icon-size-8"></span>
+                <span class="icon2-dropdown ic-20"></span>
             </button>
         </div>
     </div>
@@ -14,7 +14,7 @@
     <div class="col-12 dropdown-content" *ngIf="show">
         <div class="input-group inside">
             <div class="input-group-prepend">
-                <span class="input-group-text" id="basic-addon1">
+                <span class="input-group-text" id="basic-addon1" style="border-right: none;">
                     <i class="icon icon-search"></i>
                 </span>
             </div>

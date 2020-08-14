@@ -59,6 +59,7 @@ import { ContextualReportsComponent } from './reports-download/contextual-report
 import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
 import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
+import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
 
 
 
@@ -111,7 +112,8 @@ import { ReportFormComponent } from './reports-download/report-form/report-form.
     ContextualReportsComponent,
     GlobalReportsComponent,
     ReportsHistoryComponent,
-    ReportFormComponent
+    ReportFormComponent,
+    DropdownDirectionDirective
   ],
   imports: [
     CommonModule,
@@ -137,7 +139,8 @@ import { ReportFormComponent } from './reports-download/report-form/report-form.
     FormatCurrencyPipe,
     BackdropDirective,
     ReportsDownloadComponent,
-    FocusOnShowDirective
+    FocusOnShowDirective,
+    DropdownDirectionDirective
   ],
   providers: [
     FormatNumberPipe,

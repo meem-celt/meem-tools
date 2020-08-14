@@ -2016,7 +2016,7 @@ label {
 	background-color: transparent;
     border-radius: 6px;
     border: solid 1px #838baa;
-	height: unset;
+	height: 40px;
 }
 
 
@@ -2340,4 +2340,8 @@ main::after {
 
 .text-primary {
 	color: $primary-blue !important;
+}
+
+.form-control:disabled, .form-control[readonly] {
+	background: #EEEFF6;
 }

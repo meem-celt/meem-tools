@@ -15,8 +15,9 @@
   background-color: $white-color;
   z-index: 1;
   overflow-y: auto;
+  min-width: 400px;
   max-width: 80%;
-  left: 3vw;
+  right: -4.5rem;
 }
 
 .input-group {
@@ -37,7 +38,6 @@
 }
 
 .tag {
-    background: #303448;
     border-radius: 2px;
 }
 

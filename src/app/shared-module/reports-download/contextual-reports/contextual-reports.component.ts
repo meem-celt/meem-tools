@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../custom-forms/base-input-field';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-contextual-reports',
@@ -22,7 +23,8 @@ export class ContextualReportsComponent implements OnChanges {
   tab = 1;
   reportIDPreShow: number;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService,
+    private api: ApiService) {
   }
 
 
@@ -61,5 +63,10 @@ export class ContextualReportsComponent implements OnChanges {
 
   closePane(event) {
     this.close.emit(event);
+  }
+
+  markReportsRead() {
+    const params = { 'content_type__model': 'reportjob' };
+    this.api.putNotification('notificationData/markAllRead/?'.concat(this.api.toQueryParams(params))).subscribe();
   }
 }
