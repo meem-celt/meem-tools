@@ -7,9 +7,11 @@
         </div>
         <div class="col d-flex justify-content-end">
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
+            <a (click)="toggleExpand()"><span class="expand-btn"
+                [ngClass]="dashboardExpand ? 'icon-collapse' : 'icon-expand'"></span></a>
         </div>
     </div>
     <div class="dashboard-chart-wrapper rounded" *ngIf="resultArrived">
-        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"></x-chartist>
+        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions" [events]="revenueGraphEvents"></x-chartist>
     </div>
 </div>

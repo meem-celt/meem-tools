@@ -1,5 +1,5 @@
-import { BaseInputField } from '../base-input-field';
-import { InputFieldConfig } from  '../../_config/input-field.config';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
+import { InputFieldConfig } from  '../../shared-module/_config/input-field.config';
 
 
 export class MultiSelectCheckboxDropdownSmallField extends BaseInputField<string> {

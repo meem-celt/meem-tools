@@ -19,6 +19,7 @@ export class FillRateWidgetComponent implements OnInit {
     }
   }
   fillRate = 0;
+  updatedTimeStamp = new Date();
 
   constructor(private apiService: ApiService) {}
 
@@ -44,8 +45,13 @@ export class FillRateWidgetComponent implements OnInit {
     this.resultArrived = false;
     this.fillRate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
-      this.resultArrived = true;
       this.fillRate = result.fillRate__sum;
+    })
+    
+    // Get Fill Rate Updated Timestamp
+    this.apiService.getFillRateUpdatedTime().subscribe(result => {
+      this.resultArrived = true;
+      this.updatedTimeStamp = new Date(result.results[0].modified_date);
     })
   }
 

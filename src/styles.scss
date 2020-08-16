@@ -2259,9 +2259,6 @@ main::after {
 		stroke: #444968;
 		stroke-dasharray: 3px;
 	}
-	.ct-bar-top {
-		fill: $live-green;
-	}
     .ct-label {
 		font-size: 10px;
 		font-weight: normal;
@@ -2269,7 +2266,10 @@ main::after {
 		font-style: normal;
 		line-height: normal;
 		letter-spacing: normal;
-        color: #6c7499;
+		color: #6c7499;
+	}
+	.ct-label.ct-vertical.ct-start {
+		width: 32px !important;
 	}
 	.ct-chart .ct-label.ct-horizontal {
 		text-anchor: middle;
@@ -2291,9 +2291,28 @@ main::after {
 			stroke: $barbie-pink;
 		}
 	}
-	.ct-bar {
-		stroke: $live-green;
-		stroke-width: 22px;
+	.ct-chart-bar {
+		.ct-series-a .ct-bar {
+			stroke: $live-green;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $live-green;
+		}
+		.ct-series-b .ct-bar {
+			stroke: $purpley;
+			stroke-width: 22px;
+		}
+		.ct-series-b .ct-bar-top {
+			fill: $purpley;
+		}
+		.ct-series-c .ct-bar {
+			stroke: $barbie-pink;
+			stroke-width: 22px;
+		}
+		.ct-series-c .ct-bar-top {
+			fill: $barbie-pink;
+		}
 	}
 	.ct-chart-donut {
 		.ct-series-a .ct-slice-donut-solid {
@@ -2303,6 +2322,22 @@ main::after {
 			fill: $barbie-pink;
 		}
 	}
+}
+
+.horizontal-chart-indicator-wrapper {
+	display: inline-flex;
+}
+
+.horizontal-chart-indicator {
+    margin: 22px 4px;
+}
+
+.horizontal-chart-oval {
+	border-radius: 50%;
+	background-color: red;
+	height: 30px;
+	width: 30px;
+	margin: 12px 4px;
 }
 
 .search-modal {

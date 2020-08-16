@@ -273,8 +273,16 @@ export class ApiService {
       return this.http.post<any>(this.config.salesPersonMetric, params, {headers: this.headers})
     }
 
+    getLimitedDashboardMetrics(params, limit): Observable<any> {
+      return this.http.post<any>(this.config.salesPersonMetric + '?limit=' + limit, params, {headers: this.headers})
+    }
+
     getFillRateMetrics(params): Observable<any> {
       return this.http.post<any>(this.config.independentMetrics, params, {headers: this.headers})
+    }
+
+    getFillRateUpdatedTime(): Observable<any> {
+      return this.http.get<any>(this.config.fillRateMetric + '?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
     }
 
     getInventoryWidgetMetrics(params): Observable<any> {

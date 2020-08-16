@@ -21,9 +21,9 @@ export class InventoryWidgetComponent implements OnInit {
   resultArrived: boolean = false;
   currencyFormat: string;
 
-  inventory__sum = 0;
-  unfilled__sum = 0;
-  total__sum = 0;
+  inventory__sum = '';
+  unfilled__sum = '';
+  total__sum = '';
   params = {
     'report_parameters': {
       'date_range': {
@@ -86,9 +86,9 @@ export class InventoryWidgetComponent implements OnInit {
       /* Number Formatting */
       let max = Math.max.apply(null, [this.inventory__sum, this.unfilled__sum, this.total__sum]);
       max = NumberFormat.nFormatter(max, 2, 'en-US');
-      this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, 'en-US', max.si)) + max.symbol;
-      this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, 'en-US', max.si)) + max.symbol;
-      this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, 'en-US', max.si)) + max.symbol;
+      this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+      this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+      this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
 
       /* Set the middle text */
       let centerText = ChartistFillDonut({

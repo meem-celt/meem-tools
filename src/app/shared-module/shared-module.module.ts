@@ -107,6 +107,7 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     TabsComponent,
     FilterComponent,
     InputFieldsComponent,
+    MultiSelectCheckboxDropdownSmallComponent,
     FormatNumberPipe,
     FormArrayComponent,
     EllipsesDirective,

@@ -1,9 +1,9 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
-  selector: 'app-multi-select-checkbox-dropdown-small',
+  selector: 'app-multi-select-checkbox-dropdown-small-db',
   templateUrl: './multi-select-checkbox-dropdown-small.component.html',
   styleUrls: ['./multi-select-checkbox-dropdown-small.component.scss']
 })
@@ -17,6 +17,12 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   firstOption: Options;
   maxCheckAble: number;
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
+
+  // ngOnChanges(changes: SimpleChanges) {
+  //   this.firstOption = changes.fields.currentValue.options;
+  //   this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+  //   this.getData();
+  // }
 
   ngAfterViewInit() {
     // this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
@@ -38,8 +44,14 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       this.isChecked(0);
       let currentYear = new Date().getFullYear();
       this.options = [];
-      for (let i = 1; i <= 5; i++) {
-        this.options.push({ 'id': i, 'name': String(currentYear - i), 'value': currentYear - i });        
+      if (this.fields.key === 'year-bar') {
+        for (let i = 11; i <= 15; i++) {
+          this.options.push({ 'id': i, 'name': String(currentYear - i + 10), 'value': currentYear - i + 10 });        
+        }
+      } else {
+        for (let i = 1; i <= 5; i++) {
+          this.options.push({ 'id': i, 'name': String(currentYear - i), 'value': currentYear - i });        
+        }
       }
       this.options.splice(0, 0, this.firstOption);
       this.cdr.detectChanges();
