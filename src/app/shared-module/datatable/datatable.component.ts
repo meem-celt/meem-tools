@@ -242,7 +242,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
         }
-
+        this.loaded = true;
         this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.hoverIcons = result.hoverIcons;
@@ -271,7 +271,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
         this.fetch(this.offset);
         this.lastColumn();
-        this.loaded = true;
       }
     });
   }

@@ -21,7 +21,7 @@
       </div>
     </div>
   </div>
-  <div class="search-results">
+  <div class="search-results loadingAnim">
     <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >
       <div class="col-8">
         <div class="row">

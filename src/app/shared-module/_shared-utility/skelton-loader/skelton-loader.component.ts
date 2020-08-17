@@ -12,7 +12,7 @@ export class SkeltonLoaderComponent {
   @Input() left;
   @Input() top;
   @Input() bottom;
-  @Input() class;
+  @Input() mClass;
   @Input() backgroundColor;
   @Input() backgroundAnimationColor;
   constructor() { }
@@ -31,7 +31,7 @@ export class SkeltonLoaderComponent {
   }
 
   getClasses() {
-    let classDiv = [this.class ? this.class : '', this.backgroundAnimationColor === '#22263C' ? 'top' : 'bottom'];
+    let classDiv = [this.mClass ? this.mClass : '', this.backgroundAnimationColor === '#22263C' ? 'top' : 'bottom'];
     return classDiv;
   }
 
