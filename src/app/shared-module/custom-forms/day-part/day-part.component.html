@@ -1,6 +1,6 @@
 <form [formGroup]="timeZoneForm">
   <div *ngFor="let field of formFields" class="disable"> 
-    <div *ngIf="timeZoneForm && field.key == 'timeZone'" class="mb-n4">
+    <div *ngIf="timeZoneForm && field.key == 'timeZone'" class="mb-n5">
       <app-day-part-input-fields class="col-4" [fields]="field" [form]="timeZoneForm">
       </app-day-part-input-fields>
     </div>

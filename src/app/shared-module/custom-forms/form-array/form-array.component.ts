@@ -26,7 +26,7 @@ export class FormArrayComponent implements AfterViewInit {
   @Output() isDayPartTargetingValid = new EventEmitter();
 
 
-  constructor(private fieldCS: FieldControlService, private fb: FormBuilder) {
+  constructor(private fieldCS: FieldControlService) {
 
   }
 
@@ -53,13 +53,6 @@ export class FormArrayComponent implements AfterViewInit {
 
   deleteItem(index) {
     this.array = this.form.get(this.formArrayName) as FormArray;
-    if (this.array.controls[index].value['positionType'] && this.array.controls[index].value['positionType'].name === 'MIDROLL') {
-      let midrollIndex = this.array.controls[index].value['midrollIndex'];
-      if (midrollIndex) {
-        let indexValue = this.array['Midroll'].indexOf(midrollIndex);
-        this.array['Midroll'].splice(indexValue, 1);
-      }
-    }
     this.array.removeAt(index)
   }
 

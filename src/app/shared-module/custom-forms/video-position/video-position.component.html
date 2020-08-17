@@ -2,8 +2,10 @@
     <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
         <div [formGroupName]="i">
             <div class="row d-flex">
-                <app-video-position-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a">
-                </app-video-position-input-fields>
+                <div *ngFor="let field of formFields" [ngClass]="field.key == 'podPositions' ? 'col-4' : 'col-3'" >
+                    <app-video-position-input-fields [fields]="field" [form]="a">
+                    </app-video-position-input-fields>
+                </div>
                 <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
                     <span class="cross-icon icon-size-12 mr-2 mt-5"></span>
                 </a>
