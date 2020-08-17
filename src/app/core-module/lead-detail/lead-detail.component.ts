@@ -7,11 +7,13 @@ import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
     selector: 'app-lead-detail',
     templateUrl: './lead-detail.component.html',
     styleUrls: ['./lead-detail.component.scss'],
+    animations: [titleLoadingAnimation],
     host: {
       class:'row mx-0 col flex-column align-content-center'
   }
@@ -33,6 +35,8 @@ export class LeadDetailComponent implements OnInit {
     expandTableView=false;
     page: string;
     lineItemClickId: number;
+    loaded = false;
+    metaDataLoaded = false;
     
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -68,12 +72,14 @@ export class LeadDetailComponent implements OnInit {
     getMetaData(){
       this.service.getLeadMetadata(this.id).subscribe(result => {
         this.data_dict = result;
+        this.metaDataLoaded = true;
         this.count = Object.keys(this.data_dict).length;
       });
     }
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
             this.data = result;
+            this.loaded = true;
             this.dataShare.setStickyHeaderTitle(this.data.name.value);
             if(!result.leadOptions.value){
               this.data.leadOptions.value = "";

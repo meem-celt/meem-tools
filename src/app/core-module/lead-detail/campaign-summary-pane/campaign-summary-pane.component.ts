@@ -1,11 +1,13 @@
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { ApiService } from '../../../_services/api.service'
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 
 @Component({
   selector: 'app-campaign-summary-pane',
   templateUrl: './campaign-summary-pane.component.html',
-  styleUrls: ['./campaign-summary-pane.component.scss']
+  styleUrls: ['./campaign-summary-pane.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class CampaignSummaryPaneComponent implements OnChanges {
   @Input() id: number;
@@ -14,6 +16,7 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   count=0;
   searchText: string="";
   searchInput = false;
+  loaded = false;
   constructor(private service: ApiService) { }
   
   ngOnChanges(changes: SimpleChanges) {
@@ -43,6 +46,7 @@ export class CampaignSummaryPaneComponent implements OnChanges {
           }
         }
         this.data = result;
+        this.loaded = true;
       });
   }
 

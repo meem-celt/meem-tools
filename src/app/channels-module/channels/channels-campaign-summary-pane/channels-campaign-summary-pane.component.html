@@ -14,7 +14,8 @@
                 (keyup)="onKeyUp($event)">
             </span>
             <span *ngIf="searchShowable">
-              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon-search sg-color ic-20 pl-0"></span></a>
+              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
+                  class="icon-search sg-color ic-20 pl-0"></span></a>
             </span>
           </span>
         </div>
@@ -22,7 +23,8 @@
     </div>
   </div>
   <div class="search-results loadingAnim">
-    <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >
+    <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText"
+      [routerLink]="['/core/campaignDetail/', item.id]">
       <div class="col-8">
         <div class="row">
           <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>
@@ -45,5 +47,4 @@
       </div>
     </div>
   </div>
- </div>
- 
+</div>
