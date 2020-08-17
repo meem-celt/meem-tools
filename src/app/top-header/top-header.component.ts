@@ -102,10 +102,10 @@ export class TopHeaderComponent implements OnInit {
         if (result['author'].toLowerCase() == 'you') {
           html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report ready for download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
         } else {
-          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report is shared with you and ready to download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
+          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ml-3"></span>';
         }
         this.snackbarService.add({
-          msg: 'Report Ready',
+          msg: 'Report ready for download',
           html: html,
           action: [
             {
