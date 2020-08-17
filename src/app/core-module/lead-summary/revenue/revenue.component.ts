@@ -2,11 +2,13 @@ import { Component, Output, EventEmitter } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { subMonths } from 'date-fns';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-revenue',
   templateUrl: './revenue.component.html',
-  styleUrls: ['./revenue.component.scss']
+  styleUrls: ['./revenue.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueComponent {
   @Output() public expandGraph = new EventEmitter<boolean>();
@@ -24,12 +26,17 @@ export class RevenueComponent {
   dropdownField: BaseInputField<any>[];
   activeTarget: string;
   emptyString = '';
+  loaded = false;
 
   constructor() {
     this.targetBy.valueChanges.subscribe(result => {
       this.target(result);
     });
     this.targetBy.setValue('overall');
+  }
+
+  ngAfterViewInit() {
+     this.loaded = true;
   }
 
   toggleExpand() {

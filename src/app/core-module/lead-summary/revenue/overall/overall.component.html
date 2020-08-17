@@ -1,5 +1,6 @@
 
 <h5 class="t-12 pw-color pt-3 text-capitalize">Overall revenue</h5>
-<div class="w-100 h-100" #myDiv>
+<app-skelton-loader *ngIf="!loaded" height = "205" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div class="w-100 h-100" #myDiv *ngIf="loaded">
     <d3-revenue-graph [data]="data" [nextDate]="nextMidDate" [prevDate]="previousMidDate" (action)="loadData($event)"></d3-revenue-graph>
 </div>

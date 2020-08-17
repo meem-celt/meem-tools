@@ -2,11 +2,13 @@ import { Component, OnInit, Input, ViewChild, ElementRef, OnChanges, SimpleChang
 import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { RevenueGraphData } from '../revenue.component';
 import { ApiService } from 'src/app/_services/api.service';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-overall',
   templateUrl: './overall.component.html',
-  styleUrls: ['./overall.component.scss']
+  styleUrls: ['./overall.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class OverallComponent implements OnChanges {
   @Input() expand: boolean;
@@ -17,6 +19,7 @@ export class OverallComponent implements OnChanges {
   previousMidDate = subMonths(new Date(), 7);
   nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);;
   previousAction: String;
+  loaded = false;
 
 
   constructor(private api: ApiService) {
@@ -101,5 +104,6 @@ export class OverallComponent implements OnChanges {
       temp.push(t);
     }
     this.data = temp.reverse();
+    this.loaded = true;
   }
 }

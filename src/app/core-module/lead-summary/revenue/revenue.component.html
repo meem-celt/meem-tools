@@ -1,5 +1,6 @@
-<div class="h-100 rounded bg-color p-3">
-    <div class="d-flex justify-content-between mb-3">
+<app-skelton-loader *ngIf="!loaded" height = "305" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div class="h-100 rounded bg-color p-3" *ngIf = 'loaded' @top-half>
+    <div class="d-flex justify-content-between mb-3 loadingAnim">
         <div class="t-14 pw-color text-capitalize">
             Revenue Summary
         </div>
@@ -22,7 +23,7 @@
         </div>
     </div>
     <hr>
-    <div class="d-flex">
+    <div class="d-flex loadingAnim">
         <div class="flex-column d-flex justify-content-between pr-3">
             <div class="sbh-10 text-uppercase ts6 targeted-by-text mt-3">Target by</div>
             <div class="radio">
