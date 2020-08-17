@@ -3,11 +3,13 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
+import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-tabs',
   templateUrl: './tabs.component.html',
-  styleUrls: ['./tabs.component.scss']
+  styleUrls: ['./tabs.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() id;
@@ -24,6 +26,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   rowCount = {};
   minDigit: number = 2;
   urlId: String;
+  loaded = false;
 
 
   constructor(private service: ApiService,
@@ -53,6 +56,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
         this.data = result[0].tab;
+        this.loaded = true;
         this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);

@@ -80,7 +80,7 @@ import { ReportsHistoryComponent } from './reports-download/reports-history/repo
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
 import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
-
+import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 
 
 @NgModule({
@@ -149,7 +149,8 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
     ReportsHistoryComponent,
     ReportFormComponent,
     DropdownDirectionDirective,
-    SelectTimeZoneComponent
+    SelectTimeZoneComponent,
+    SkeltonLoaderComponent
   ],
   imports: [
     CommonModule,
@@ -180,7 +181,8 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
     SetRelativeHeightDirective,
     ReportsDownloadComponent,
     FocusOnShowDirective,
-    DropdownDirectionDirective
+    DropdownDirectionDirective,
+    SkeltonLoaderComponent
   ],
   providers: [
     FormatNumberPipe,

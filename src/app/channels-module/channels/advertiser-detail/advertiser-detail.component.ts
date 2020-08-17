@@ -29,6 +29,9 @@ export class AdvertiserDetailComponent implements OnInit {
   tagCount;
   expand = false;
   @ViewChild('title', { static: false }) title: ElementRef;
+  advertiserLoaded = false;
+  revenueLoaded = false;
+  summaryLoaded = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -64,6 +67,7 @@ export class AdvertiserDetailComponent implements OnInit {
         }
         this.end = this.count > 3 ? 5 : 2;
       });
+      this.advertiserLoaded = true;
       this.changeDetector.detectChanges();
       if(this.advertiser) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.advertiser.name});
@@ -77,6 +81,7 @@ export class AdvertiserDetailComponent implements OnInit {
   getAdvertiserRevenueData() {
     this.service.getChannelsAdvertiserDetailById(this.id).subscribe(result => {
       this.revenueData = result;
+      this.revenueLoaded = true;
     });
   }
   
@@ -85,6 +90,7 @@ export class AdvertiserDetailComponent implements OnInit {
     this.filters['lead__advertiser'] = this.id;
     this.service.getCampaignSummary(this.filters).subscribe(result => {
       this.advertiserSummaryData = result;
+      this.summaryLoaded = true;
     });
   }
 
