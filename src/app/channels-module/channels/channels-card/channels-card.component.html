@@ -1,7 +1,7 @@
-<div class="card rounded p-0 h-100" *ngIf="data">
-    <div class="text-capitalize t-14 pw-color p-3">{{ name }}</div>
+<div class="card rounded p-0 h-100" *ngIf="data" @top-half>
+    <div class="text-capitalize t-14 pw-color p-3 loadingAnim">{{ name }}</div>
     <hr>
-    <div class="d-flex flex-grow-1">
+    <div class="d-flex flex-grow-1 loadingAnim">
         <div class="col-4 left">
             <div class="d-flex flex-column  justify-content-center">
                 <span class="t-12 pw-color">{{ data.total_count }}</span>

@@ -1,9 +1,11 @@
 import { Component, Input, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-channels-card',
   templateUrl: './channels-card.component.html',
-  styleUrls: ['./channels-card.component.scss']
+  styleUrls: ['./channels-card.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class ChannelsCardComponent implements OnChanges {
   @Input() data;

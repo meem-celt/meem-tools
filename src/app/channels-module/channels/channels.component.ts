@@ -2,14 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-channels',
   templateUrl: './channels.component.html',
-  styleUrls: ['./channels.component.scss'],
-  animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
+  styleUrls: ['./channels.component.scss']
 })
 export class ChannelsComponent {
   title = 'Channels';
@@ -20,6 +18,9 @@ export class ChannelsComponent {
   advertisers: any;
   agency: any;
   brands: any;
+  advertiserLoaded = false;
+  brandLoaded = false;
+  agencyLoaded = false;
 
   constructor(private dataShare: DataShareService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
@@ -40,18 +41,21 @@ export class ChannelsComponent {
   getAdvertiser() {
     this.api.getChannelsAdvertiser().subscribe(result => {
       this.advertisers = result;
+      this.advertiserLoaded = true;
     });
   }
 
   getBrand() {
     this.api.getChannelsBrand().subscribe(result => {
       this.brands = result;
+      this.brandLoaded = true;
     });
   }
 
   getAgency() {
     this.api.getChannelsAgency().subscribe(result => {
       this.agency = result;
+      this.agencyLoaded = true;
     });
   }
 
