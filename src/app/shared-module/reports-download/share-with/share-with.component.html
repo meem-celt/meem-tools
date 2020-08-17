@@ -1,4 +1,4 @@
-<div class="col dropdown-content d-flex my-2">
+<div class="col dropdown-content d-flex my-2" dropdownDirection>
     <div class="col-6 pl-0 border-right">
         <div class="input-group inside mb-2 mt-3">
             <div class="input-group-prepend">
@@ -18,16 +18,16 @@
                 </label>
             </div>
         </div>
-        <button type="button" class="btn btn-primary btn-block submit-button sbh-14 w-color my-3" (click)="updateShareWith()">
+        <button type="button" class="btn btn-primary btn-block submit-button sbh-14 w-color my-3" (click)="$event.stopPropagation();updateShareWith()">
             Share With
         </button>
     </div>
     <div class="col-6 my-3" >
         <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ persons ? persons.length : 0 }})</div>
         <div style="height: 260px; overflow-y: auto;">
-            <span class="tag d-inline-flex justify-content-between align-items-center m-1" *ngFor="let val of persons">
-                <span class="t-10 pw-color text-uppercase p-2">{{ val.name}}</span>
-                <a (click)="$event.preventDefault();delete(val.id);" class="cursor mx-2 pw-color" style="font-size: 8px;"><span class="icon2-cross"></span></a>
+            <span class="tag d-inline-flex justify-content-between align-items-center m-1 bpw-color" *ngFor="let val of persons">
+                <span class="t-10 d-color text-uppercase p-2">{{ val.name}}</span>
+                <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);show=true;" class="cursor mx-2 d-color" style="font-size: 8px;"><span class="icon2-cross"></span></a>
             </span>
         </div>
     </div>

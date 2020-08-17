@@ -99,7 +99,7 @@ export class LoginComponent implements OnInit {
         this.authService.login(data).subscribe((result) => {
           this.messagingService.requestPermission();
           this.messagingService.receiveMessage();
-          this.router.navigate([this.returnUrl]);
+          this.router.navigateByUrl(this.returnUrl);
         }, (error) => {
           console.log(error, 'err');
           if ('error_description' in error.error) {

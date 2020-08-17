@@ -76,6 +76,9 @@ import { ShareWithComponent } from './reports-download/share-with/share-with.com
 import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.directive';
 import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
 import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
+import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
+import { ReportFormComponent } from './reports-download/report-form/report-form.component';
+import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
 
 
 
@@ -141,7 +144,10 @@ import { GlobalReportsComponent } from './reports-download/global-reports/global
     ShareWithComponent,
     FocusOnShowDirective,
     ContextualReportsComponent,
-    GlobalReportsComponent
+    GlobalReportsComponent,
+    ReportsHistoryComponent,
+    ReportFormComponent,
+    DropdownDirectionDirective
   ],
   imports: [
     CommonModule,
@@ -171,7 +177,8 @@ import { GlobalReportsComponent } from './reports-download/global-reports/global
     NumberFormatPipe,
     SetRelativeHeightDirective,
     ReportsDownloadComponent,
-    FocusOnShowDirective
+    FocusOnShowDirective,
+    DropdownDirectionDirective
   ],
   providers: [
     FormatNumberPipe,

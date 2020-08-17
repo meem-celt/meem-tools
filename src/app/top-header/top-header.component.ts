@@ -57,7 +57,9 @@ export class TopHeaderComponent implements OnInit {
         if (params['notificationType'] === 'reportjob') {
           const data = {
             'id': params['notificationId'],
-            'object_id': params['objId']
+            'report_id': params['objId'],
+            'object_id': params['objId'],
+            'readStatus': 'unread'
           }
           this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(data))).subscribe(result => {
             if (result > 0) {
@@ -171,13 +173,16 @@ export class TopHeaderComponent implements OnInit {
   }
 
   reportsNotification(data) {
-    console.log(data);
     if (data) {
       const markRead = {
         "id": data['notification_id'],
         "content_type__model": "reportjob"
       };
-      this.api.putNotification('notificationData/markAllRead/?' + this.api.toQueryParams(markRead)).subscribe();
+      this.api.putNotification('notificationData/markAllRead/?' + this.api.toQueryParams(markRead)).subscribe(result => {
+        if (result) {
+          this.reportRead = true;
+        }
+      });
       const report = {
         'fields': 'id,name,alias,start_date,end_date,report_file,author'
       };
@@ -187,10 +192,10 @@ export class TopHeaderComponent implements OnInit {
         if (result['author'].toLowerCase() == 'you') {
           html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report ready for download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
         } else {
-          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report is shared with you and ready to download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
+          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ml-3"></span>';
         }
         this.snackbarService.add({
-          msg: 'Report Ready',
+          msg: 'Report ready for download',
           html: html,
           action: [
             {

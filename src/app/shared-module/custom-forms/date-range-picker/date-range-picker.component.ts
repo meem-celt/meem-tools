@@ -51,7 +51,9 @@ export class DateRangePickerComponent implements AfterViewInit {
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
-      this.datepicker.hide();
+      if (this.datepicker) {
+        this.datepicker.hide();
+      }
     });
   }
 
