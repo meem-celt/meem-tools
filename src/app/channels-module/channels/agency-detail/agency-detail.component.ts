@@ -28,6 +28,9 @@ export class AgencyDetailComponent implements OnInit {
   tagCount;
   expand = false;
   @ViewChild('title', { static: false }) title: ElementRef;
+  agencyLoaded = false;
+  revenueLoaded = false;
+  summaryLoaded = false;
 
  
   constructor(private route: ActivatedRoute, private service: ApiService,
@@ -65,6 +68,7 @@ export class AgencyDetailComponent implements OnInit {
         }
         this.end = this.count > 3 ? 5 : 2;
       });
+      this.agencyLoaded = true;
       this.changeDetector.detectChanges();
       if(this.agency) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.agency.name});
@@ -78,6 +82,7 @@ export class AgencyDetailComponent implements OnInit {
   getAgencyRevenueData() {
     this.service.getChannelsAgencyDetailById(this.id).subscribe(result => {
       this.revenueData = result;
+      this.revenueLoaded = true;
     });
   }
 
@@ -86,6 +91,7 @@ export class AgencyDetailComponent implements OnInit {
     this.filters['lead__agency'] = this.id;
     this.service.getCampaignSummary(this.filters).subscribe(result => {
       this.agencySummaryData = result;
+      this.summaryLoaded = true;
     });
   }
 

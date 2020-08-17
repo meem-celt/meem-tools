@@ -28,6 +28,9 @@ export class BrandDetailComponent implements OnInit {
   tagCount;
   expand = false;
   @ViewChild('title', { static: false }) title: ElementRef;
+  brandLoaded = false;
+  revenueLoaded = false;
+  summaryLoaded = false;
 
 
   constructor(private route: ActivatedRoute, private service: ApiService,
@@ -68,6 +71,7 @@ export class BrandDetailComponent implements OnInit {
         }
         this.end = this.count > 3 ? 5 : 2;
       });
+      this.brandLoaded = true;
       this.changeDetector.detectChanges();
       if(this.brand) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
@@ -80,6 +84,7 @@ export class BrandDetailComponent implements OnInit {
   getBrandRevenueData() {
     this.service.getChannelsBrandDetailById(this.id).subscribe(result => {
       this.revenueData = result;
+      this.revenueLoaded = true;
     });
   }
 
@@ -88,6 +93,7 @@ export class BrandDetailComponent implements OnInit {
     this.filters['lead__brand'] = this.id;
     this.service.getCampaignSummary(this.filters).subscribe(result => {
       this.brandSummaryData = result;
+      this.summaryLoaded = true;
     });
   }
 
