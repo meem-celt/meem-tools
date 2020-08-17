@@ -137,3 +137,8 @@
 .cursor {
   cursor: pointer;
 }
+
+.cursor-disabled{
+  cursor: not-allowed !important;     
+}
+ 
