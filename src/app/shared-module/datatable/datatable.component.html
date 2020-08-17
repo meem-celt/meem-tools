@@ -35,7 +35,7 @@
         <app-skelton-loader  height="465"  backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
      </div>
     <div class="row" *ngIf='loaded'>
-        <div class="col" >
+        <div class="col loadingAnim" >
             <ngx-datatable  #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
                 [selected]="selected" (activate)="onActivate($event)"  (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"

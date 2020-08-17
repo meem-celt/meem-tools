@@ -215,6 +215,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
         }
+        this.loaded = true;
         this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.isCheckable = result.isCheckBox;
@@ -232,7 +233,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         this.fetch(this.offset);
         this.lastColumn();
-        this.loaded = true;
       }
     });
   }

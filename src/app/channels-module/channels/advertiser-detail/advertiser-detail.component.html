@@ -58,7 +58,7 @@
         <div class="col-5 p-0" *ngIf="advertiserMetaData && !expandRevenue">
           <app-skelton-loader *ngIf="!advertiserLoaded" height="80" backgroundColor='#2E3146' bottom = '0'  backgroundAnimationColor='#22263C'>
           </app-skelton-loader>
-          <app-skelton-loader *ngIf="!advertiserLoaded" height="150" backgroundColor='#2E3146' bottom  = '0' mTop = '16'  backgroundAnimationColor='#22263C'>
+          <app-skelton-loader *ngIf="!advertiserLoaded" height="150" backgroundColor='#2E3146' bottom  = '0' top = '16'  backgroundAnimationColor='#22263C'>
           </app-skelton-loader>
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="advertiserLoaded" @top-half>
             <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim"
@@ -87,10 +87,8 @@
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
           <app-skelton-loader *ngIf="!revenueLoaded" height="245" backgroundColor='#2E3146' bottom = '0' mClass="ml-3" backgroundAnimationColor='#22263C'>
           </app-skelton-loader>
-          <div class="loadingAnim" *ngIf = 'revenueLoaded'>
           <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
-            (expandGraph)="expandRevenue = $event"  ></app-channels-revenue>
-        </div>
+            (expandGraph)="expandRevenue = $event"  *ngIf = 'revenueLoaded' ></app-channels-revenue>
       </div>
       </div>
     </div>
