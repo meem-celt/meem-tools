@@ -48,9 +48,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
     let value = null;
     if (changes && changes.preselect) {
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      
       this.form.controls[this.fields.key].setValue(value);
     }
+    this.cdr.detectChanges();
   }
 
   onValueChange(event) {

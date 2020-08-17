@@ -44,9 +44,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   calculateTagsShowAble() {
     if (this.textArea.nativeElement) {
-      const textareaWidth = (this.textArea.nativeElement.clientWidth - (7 * 10) - 10);
+      const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
-        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 32;
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 44;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
           if (el.hasOwnProperty("name")) {
