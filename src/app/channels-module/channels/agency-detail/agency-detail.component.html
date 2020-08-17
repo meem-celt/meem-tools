@@ -5,9 +5,9 @@
         <div class="col-6">
           <div class="t-10" style="color: #8990ad">Agency</div>
           <div class="d-flex align-items-center" *ngIf="!agencyLoaded">
-            <app-skelton-loader *ngIf="!agencyLoaded" width='30' height="30" circle = 'true'  backgroundColor='#2E3146'  backgroundAnimationColor='#22263C'>
+            <app-skelton-loader *ngIf="!agencyLoaded" width="30" height="30" circle="true" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
             </app-skelton-loader>
-            <app-skelton-loader *ngIf="!agencyLoaded" width='600' height="30" backgroundColor='#2E3146'  backgroundAnimationColor='#22263C'>
+            <app-skelton-loader *ngIf="!agencyLoaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
             </app-skelton-loader>
           </div>
           <div class="d-flex align-items-center loadingAnim" *ngIf="agency && agencyLoaded">
@@ -23,7 +23,7 @@
               <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
             </div>
           </div>
-          <app-skelton-loader *ngIf="!agencyLoaded" width="300" height="30" backgroundColor='#2E3146'  bottom='0'  backgroundAnimationColor='#22263C'>
+          <app-skelton-loader *ngIf="!agencyLoaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <div class="d-flex align-items-center text-nowrap pb-2 loadingAnim" *ngIf="agency && agencyLoaded">
             <div class="d-flex align-items-center" *ngIf="agency && agency.tags">
@@ -55,9 +55,9 @@
       </div>
       <div class="row mx-0">
         <div class="col-5 p-0" *ngIf="!expandRevenue">
-          <app-skelton-loader *ngIf="!loaded" height="80" backgroundColor='#2E3146' bottom = '0'  backgroundAnimationColor='#22263C'>
+          <app-skelton-loader *ngIf="!agencyLoaded" height="80" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
           </app-skelton-loader>
-          <app-skelton-loader *ngIf="!loaded" height="150" backgroundColor='#2E3146' bottom  = '0' top = '16'  backgroundAnimationColor='#22263C'>
+          <app-skelton-loader *ngIf="!agencyLoaded" height="150" backgroundColor="#2E3146" bottom="0" top="16" backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="agencyMetaData && agencyLoaded" @top-half>
             <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim" *ngFor="let data of agencyMetaData">
@@ -83,7 +83,7 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-          <app-skelton-loader *ngIf="!revenueLoaded" height="245" backgroundColor='#2E3146' bottom = '0' mClass="ml-3" backgroundAnimationColor='#22263C'>
+          <app-skelton-loader *ngIf="!revenueLoaded" height="245" backgroundColor="#2E3146" bottom="0" mClass="ml-3" backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <div class="loadingAnim" *ngIf="revenueLoaded">
             <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
@@ -97,7 +97,7 @@
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
-        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
         <app-channels-campaign-summary-pane *ngIf="summaryLoaded" [data]="agencySummaryData" [filters] = "filters" ></app-channels-campaign-summary-pane>
       </div>
     </div>
