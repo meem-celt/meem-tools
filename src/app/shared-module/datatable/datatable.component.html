@@ -1,5 +1,7 @@
 <div class="d-inline-flex float-right justify-content-end p-0 filters">
-    <span *ngIf="selected.length==0">
+    <app-skelton-loader *ngIf="!loaded" width='100' height="30" backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
+    </app-skelton-loader>
+    <span *ngIf="selected.length==0 && loaded">
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch(page)"></app-filter>
         </span>
@@ -21,15 +23,18 @@
         </span>
     </span>
 
-    <span *ngIf="selected.length > 0" class="mr-2">
+    <span *ngIf="selected.length > 0  && loaded" class="mr-2">
         <a class="table-archive-btn" (click)="bulkAction('archive')">
             <span class="archive-icon "></span>
         </a>
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 </div>
-<div class="datatable">
-    <div class="row">
+<div class="datatable" @bottom-half>
+    <div  class="loadingAnim" *ngIf="!loaded">
+        <app-skelton-loader  height="465"  backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+     </div>
+    <div class="row" *ngIf='loaded'>
         <div class="col" >
             <ngx-datatable  #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap" [count]="count"
                 [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="60" rowHeight="auto"
@@ -108,12 +113,13 @@
         </div>
     </div>
 </div>
-<div class="empty-state row mx-0 justify-content-center align-items-center mb-5" *ngIf="rows.length  == 0">
+<div class="empty-state row mx-0 justify-content-center align-items-center"
+    *ngIf="rows.length  == 0 && !loadingIndicator && loaded" @bottom-half>
     <div *ngIf="getDictCount(this.filters) === 0;then emptyState else emptySearch"></div>
 
     <ng-template #emptyState>
         <img src="/assets/images/empty-state.svg" class="p-3">
-        <div class="text p-3 w-25">
+        <div class="text p-3 w-25 loadingAnim">
             <span class="sbh-20 d-color">Get Started!</span>
             <span class="message t-12 d-color mt-2">Set the ball rolling by creating new leads</span>
             <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create Lead</button>
@@ -121,12 +127,25 @@
     </ng-template>
     <ng-template #emptySearch>
         <img src="/assets/images/search-empty-state.svg" class="p-3">
-        <div class="text p-3 w-25">
+        <div class="text p-3 w-25 loadingAnim">
             <span class="sbh-20 d-color">No results found!</span>
-            <span class="message t-12 d-color mt-2">Looks like there are no entries matching your keyword, Retry using another keyword</span>
+            <span class="message t-12 d-color mt-2">Looks like there are no entries matching your keyword, Retry
+                using another keyword</span>
         </div>
     </ng-template>
 </div>
 
+<div class="empty-state row mx-0 justify-content-center align-items-center" *ngIf="loadingIndicator && loaded" @bottom-half>
+    <div class="d-flex flex-column justify-content-center  align-items-center loadingAnim">
+        <div class="spinner-border" style="width: 3rem; height: 3rem;color: #228CFF;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <div class="d-flex flex-column justify-content-center  align-items-center mt-5">
+            <span class="sbh-20 d-color">Finding your {{ footerTitle }}</span>
+            <span class="message t-12 d-color mt-2">This might take a few moments to fetch the {{ footerTitle }}.</span>
+            <span class="message t-12 d-color mt-2">Please stay connected.</span>
+        </div>
+    </div>
+</div>
 
 <app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>

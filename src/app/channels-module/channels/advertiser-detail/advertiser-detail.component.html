@@ -2,9 +2,15 @@
   <div class="row col flex-column p-0 mr-0">
     <div class="top-half w-100 p-0" *ngIf="!expandTableView">
       <div class="caption row" @title>
-        <div class="col-6 loadingAnim">
+        <div class="col-6">
           <div class="t-10" style="color: #8990ad">Advertiser</div>
-          <div class="d-flex align-items-center" *ngIf=advertiser>
+          <div class="d-flex align-items-center" *ngIf="!advertiserLoaded">
+            <app-skelton-loader *ngIf="!advertiserLoaded" width='30' height="30" circle = 'true'  backgroundColor='#2E3146'  backgroundAnimationColor='#22263C'>
+            </app-skelton-loader>
+            <app-skelton-loader *ngIf="!advertiserLoaded" width='600' height="30" backgroundColor='#2E3146'  backgroundAnimationColor='#22263C'>
+            </app-skelton-loader>
+          </div>
+          <div class="d-flex align-items-center loadingAnim" *ngIf= 'advertiser && advertiserLoaded'>
             <img class="oval rounded-circle" [src]="advertiser.logoImage" *ngIf="advertiser.logoImage">
             <div
               class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
@@ -18,7 +24,9 @@
               <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
             </div>
           </div>
-          <div class="d-flex align-items-center text-nowrap pb-2" *ngIf="advertiser">
+          <app-skelton-loader *ngIf="!advertiserLoaded" width='300' height="30" backgroundColor='#2E3146'  bottom='0'  backgroundAnimationColor='#22263C'>
+          </app-skelton-loader>
+          <div class="d-flex align-items-center text-nowrap pb-2 loadingAnim" *ngIf="advertiser && advertiserLoaded">
             <div class="d-flex align-items-center" *ngIf="advertiser && advertiser.tags">
               <div class="py-1 px-2 tag-options m-1 align-items-center"
                 *ngFor="let option of advertiser.tags | slice:0:tagEnd">{{ option.name }}</div>
@@ -46,10 +54,14 @@
           </div>
         </div>
       </div>
-      <div class="row mx-0" @top-half>
-        <div class="col-5 p-0 loadingAnim" *ngIf="advertiserMetaData && !expandRevenue">
-          <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap">
-            <span class="rectangle d-flex flex-column justify-content-center p-3"
+      <div class="row mx-0" >
+        <div class="col-5 p-0" *ngIf="advertiserMetaData && !expandRevenue">
+          <app-skelton-loader *ngIf="!advertiserLoaded" height="80" backgroundColor='#2E3146' bottom = '0'  backgroundAnimationColor='#22263C'>
+          </app-skelton-loader>
+          <app-skelton-loader *ngIf="!advertiserLoaded" height="150" backgroundColor='#2E3146' bottom  = '0' mTop = '16'  backgroundAnimationColor='#22263C'>
+          </app-skelton-loader>
+          <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="advertiserLoaded" @top-half>
+            <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim"
               *ngFor="let data of advertiserMetaData">
               <div class="d-flex pw-color text-nowrap text-12 mb-2"
                 *ngIf="data.value && data.value!='0'" appEllipses>
@@ -59,12 +71,12 @@
                 -</div>
               <div class="d-flex sbh-10 text-uppercase l-color">{{data.name}}</div>
             </span>
-            <span class="rectangle test-box d-flex justify-content-around" *ngFor="let item of [].constructor(count <= end? end-count + 1:0); let i = index">
+            <span class="rectangle test-box d-flex justify-content-around loadingAnim" *ngFor="let item of [].constructor(count <= end? end-count + 1:0); let i = index">
               <div class="d-flex pb-2 m-4"></div>
             </span>
           </div>
-          <div class="row mx-0">
-            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded" [style.height.px]= "end > 3 ? '65' : '150'">
+          <div class="row mx-0" *ngIf="advertiserLoaded" @top-half>
+            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim" [style.height.px]= "end > 3 ? '65' : '150'">
               <button class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="icon2-performance m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto"> Performance Record</span>
@@ -72,19 +84,24 @@
             </div>
           </div>
         </div>
-        <div class="col-7 p-0 loadingAnim" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
+        <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
+          <app-skelton-loader *ngIf="!revenueLoaded" height="245" backgroundColor='#2E3146' bottom = '0' mClass="ml-3" backgroundAnimationColor='#22263C'>
+          </app-skelton-loader>
+          <div class="loadingAnim" *ngIf = 'revenueLoaded'>
           <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
-            (expandGraph)="expandRevenue = $event"></app-channels-revenue>
+            (expandGraph)="expandRevenue = $event"  ></app-channels-revenue>
         </div>
       </div>
-    </div>
-    <div class="row mx-0 bottom-half" @bottom-half>
-      <div class="mt-3 pl-0 loadingAnim" [ngClass]="expandTableView? 'col-12': 'col-9'">
-        <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
-      <div class="col-3 mt-5 p-0 loadingAnim" *ngIf="!expandTableView">
-        <app-channels-campaign-summary-pane [data]="advertiserSummaryData" [filters] = "filters" ></app-channels-campaign-summary-pane>
+    </div>
+    <div class="row mx-0 bottom-half">
+      <div class="mt-3 pl-0 " [ngClass]="expandTableView? 'col-12': 'col-9'">
+          <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)" ></app-tabs>
+      </div>
+      <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
+        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+        <app-channels-campaign-summary-pane *ngIf="summaryLoaded" [data]="advertiserSummaryData" [filters] = "filters" ></app-channels-campaign-summary-pane>
       </div>
     </div>
   </div>
-</div>
+ </div>

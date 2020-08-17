@@ -3,11 +3,13 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-channels-campaign-summary-pane',
   templateUrl: './channels-campaign-summary-pane.component.html',
-  styleUrls: ['./channels-campaign-summary-pane.component.scss']
+  styleUrls: ['./channels-campaign-summary-pane.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class ChannelsCampaignSummaryPaneComponent{
   @Input() data;

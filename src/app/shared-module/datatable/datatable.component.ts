@@ -12,12 +12,14 @@ import { ConfirmDialogComponent } from '../dailog/confirm-dialog/confirm-dialog.
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
+import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 
 
 @Component({
   selector: 'app-datatable',
   templateUrl: './datatable.component.html',
-  styleUrls: ['./datatable.component.scss']
+  styleUrls: ['./datatable.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
@@ -73,6 +75,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   dialogData = new ConfirmDialog();
 
   urlId: string;
+  loaded = false;
 
 
   constructor(private service: ApiService,
@@ -229,6 +232,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         this.fetch(this.offset);
         this.lastColumn();
+        this.loaded = true;
       }
     });
   }

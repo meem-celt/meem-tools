@@ -2,11 +2,13 @@ import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges } from
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
+import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-tabs',
   templateUrl: './tabs.component.html',
-  styleUrls: ['./tabs.component.scss']
+  styleUrls: ['./tabs.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class TabsComponent implements OnChanges {
   @Input() id;
@@ -22,6 +24,7 @@ export class TabsComponent implements OnChanges {
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
+  loaded = false;
 
 
   constructor(private service: ApiService, private dataShare: DataShareService) {
@@ -69,6 +72,7 @@ export class TabsComponent implements OnChanges {
       }
       this.service.getTabCount(element.countEndPoint).subscribe(result => {
         if (result.toString().length > this.minDigit) {
+          this.loaded = true;
           this.minDigit = result.toString().length;
           for (const key in this.rowCount) {
             if (this.rowCount.hasOwnProperty(key)) {
