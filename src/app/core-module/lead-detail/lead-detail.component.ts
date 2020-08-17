@@ -90,13 +90,13 @@ export class LeadDetailComponent implements OnInit {
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
           this.data = result;
+          this.loaded = true;
           this.leadOptionsCount = result.leadOptions.length;
           this.changeDetector.detectChanges();
           if (this.data) {
             this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name });
             this.data = result;
             this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
-            this.loaded = true;
             if(!result.leadOptions.value){
               this.data.leadOptions.value = "";
             }
