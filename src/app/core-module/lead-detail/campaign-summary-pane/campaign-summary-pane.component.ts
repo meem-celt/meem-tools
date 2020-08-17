@@ -2,12 +2,14 @@ import { Component, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from '../../../_services/api.service'
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 
 @Component({
   selector: 'app-campaign-summary-pane',
   templateUrl: './campaign-summary-pane.component.html',
-  styleUrls: ['./campaign-summary-pane.component.scss']
+  styleUrls: ['./campaign-summary-pane.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class CampaignSummaryPaneComponent implements OnChanges {
   @Input() id: number;
@@ -20,9 +22,8 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   searchText: string="";
   searchInput = false;
   searchShowable: boolean =  true;
-
   private subject: Subject<any> = new Subject();
-
+  loaded = false;
   constructor(private service: ApiService) { }
   
   ngOnInit() {
@@ -47,6 +48,7 @@ export class CampaignSummaryPaneComponent implements OnChanges {
 
     this.service.getCampaignSummary(this.filters).subscribe(result => {
       this.data = result;
+      this.loaded = true;
       this.count = this.data.length;
     });
   }

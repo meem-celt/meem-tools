@@ -20,9 +20,12 @@
         </div>
         <div class="col-8 mb-2" style="min-height: 200px;">
             <div class="sbh-10 cg-color text-uppercase mt-3 ts6">Top {{ name }} - {{ currentDate | date: "MMM" }}</div>
-            <div *ngFor="let d of data.result" class="my-4 d-flex align-items-center" style="cursor: pointer;" [routerLink]="['/channels', link, d.id]">
+            <div *ngFor="let d of data.result" class="my-4 d-flex align-items-center" style="cursor: pointer;"
+                [routerLink]="['/channels', link, d.id]">
                 <img class="oval rounded-circle" [src]="d.logo" *ngIf="d.logo && d.logo !== ''">
-                <span class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" [style.background-color]="d.background_color" *ngIf="d.logo === ''">{{ d.name | slice: 0:1 }}</span>
+                <span
+                    class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
+                    [style.background-color]="d.background_color" *ngIf="d.logo === ''">{{ d.name | slice: 0:1 }}</span>
                 <span class="t-12 pw-color ml-2">{{ d.name }}</span>
             </div>
         </div>
