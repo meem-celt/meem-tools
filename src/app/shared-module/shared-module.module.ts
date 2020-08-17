@@ -79,8 +79,8 @@ import { GlobalReportsComponent } from './reports-download/global-reports/global
 import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
-
 import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
+
 
 
 @NgModule({
@@ -148,7 +148,7 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
     GlobalReportsComponent,
     ReportsHistoryComponent,
     ReportFormComponent,
-    DropdownDirectionDirective
+    DropdownDirectionDirective,
     SelectTimeZoneComponent
   ],
   imports: [
