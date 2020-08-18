@@ -64,7 +64,7 @@
       <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData"
        *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'">
       </app-goal-metadata>
-      <app-goal-delivery-status class="col-6 pr-0" *ngIf="!expandDeliveryStatus && metaData && metaDataLoaded" (expandEvent)="onExpandDeliveryStatus($event)"
+      <app-goal-delivery-status class="col-6 pr-0" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandDeliveryStatus($event)"
         [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">
       </app-goal-delivery-status>
     </div>
