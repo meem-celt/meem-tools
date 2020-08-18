@@ -1,9 +1,11 @@
 import { Component, Input, OnChanges, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-metadata',
   templateUrl: './goal-metadata.component.html',
-  styleUrls: ['./goal-metadata.component.scss']
+  styleUrls: ['./goal-metadata.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class GoalMetadataComponent implements OnChanges {
   @Output() public expandEvent = new EventEmitter<Boolean>();
