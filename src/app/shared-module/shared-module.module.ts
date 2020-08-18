@@ -65,6 +65,7 @@ import { VideoPositionInputFieldsComponent } from './custom-forms/video-position
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
+import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 
 
 @NgModule({
@@ -116,7 +117,8 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
     VideoPositionInputFieldsComponent,
     VideoPositionSelectPodComponent,
     MultiselectDropdownPositionComponent,
-    SelectTimeZoneComponent
+    SelectTimeZoneComponent,
+    SkeltonLoaderComponent
   ],
   imports: [
     CommonModule,
@@ -137,7 +139,8 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
     EllipsesDirective,
     D3RevenueGraphComponent,
     FilterPipe,
-    ClickOutsideDirective
+    ClickOutsideDirective,
+    SkeltonLoaderComponent
   ],
   providers: [
     FormatNumberPipe,
