@@ -7,7 +7,10 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-channels',
   templateUrl: './channels.component.html',
-  styleUrls: ['./channels.component.scss']
+  styleUrls: ['./channels.component.scss'],
+  host: {
+    class:'row col mx-0 flex-column align-content-center'
+  }
 })
 export class ChannelsComponent {
   title = 'Channels';
