@@ -26,12 +26,24 @@
             </div>
             <div class="action mr-4">
                 <div class="d-flex flex-column justify-content-end align-items-end meta t-10 d-color" [ngClass]="history.id===shareWithOpenID? 'd-none' : 'meta'">
-                    <span>{{ history.author }}</span>
-                    <span class="mt-3">{{ history.time_updated }}</span>
+                    <span *ngIf="history.report_status === 'completed'">
+                        <span class="icon2-check green-background rounded-circle"></span>
+                        <span class="d-color ml-2 op1">Ready</span>
+                    </span>
+                    <span *ngIf="history.report_status === 'generating'">
+                        <span class="spinner-border text-primary ic-10" role="status"><span class="sr-only">Loading...</span></span>
+                        <span class="d-color ml-2 op1">Generating</span>
+                    </span>
+                    <span *ngIf="history.report_status === 'failed'">
+                        <span class="icon2-pending red-background rounded-circle"></span>
+                        <span class="d-color ml-2 op1">Failed</span>
+                    </span>
+                    <span class="mt-1 op5">{{ history.author }}</span>
+                    <span class="mt-1 op5">{{ history.time_updated }}</span>
                 </div>
                 <div [ngClass]="history.id===shareWithOpenID? '' : 'action-icon'">
                     <span *ngIf="history.author == 'You'" class="icon2-info ic-16 cursor" (click)="$event.stopPropagation();openInformation(history);"></span>
-                    <span class="icon2-download ic-16 cursor ml-3" (click)="$event.stopPropagation();downloadReport(history.id);"></span>
+                    <span *ngIf="history.report_status === 'completed'" class="icon2-download ic-16 cursor ml-3" (click)="$event.stopPropagation();downloadReport(history.id);"></span>
                     <span *ngIf="history.author == 'You'" class="ml-3 icon2-share ic-20 cursor" (click)="$event.stopPropagation();shareWithOpenID=history.id"></span>
                 </div>
                 <app-share-with *ngIf="history.id===shareWithOpenID" [id]="history.id" 

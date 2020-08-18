@@ -11,9 +11,6 @@
             display: block;
             opacity: 0.5;
         }
-        span {
-            color: $cove-gray;
-        }
         span:hover {
             color: $primary-blue;
         }
@@ -56,3 +53,22 @@
         border: unset;
     }
 }
+
+.green-background {
+    color: $white-color !important;
+    background-color: $live-green;
+    padding: 2px;
+}
+
+.red-background {
+    background-color: $failed;
+    &::before {
+        color: $white-color !important;
+    }
+}
+
+.spinner-border {
+    border: 2px solid $primary-blue;
+    border-right-color: transparent;
+}
+
