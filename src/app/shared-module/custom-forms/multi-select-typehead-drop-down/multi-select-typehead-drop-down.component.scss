@@ -63,14 +63,14 @@
 
 
 .tag {
-  background-color: $licorice;
+  background-color: $pale-white-color;
   height: max-content;
   padding: 5px 8px;
   border-radius: 2px;
   .text { 
     font-size: 12px;
     font-family: 'Roboto';
-    color: $logan;
+    color: $dark-gray;
   }
   .table-delete-btn:hover {
     cursor: pointer;

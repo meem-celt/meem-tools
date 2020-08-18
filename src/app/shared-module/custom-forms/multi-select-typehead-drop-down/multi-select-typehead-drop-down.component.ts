@@ -14,7 +14,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   @ViewChild('textArea', { static: false }) textArea: ElementRef;
   show = false;
-  options;
+  options = [];
   searchText: string = '';
 
   valueDropDown = [];
@@ -23,6 +23,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   params = {};
   isMetaDataId = false;
   metaData = [];
+  next = 0;
+
   @Output() dayChange = new EventEmitter();
   @Output() dayRemove = new EventEmitter();
   dropDownOpen = false;
@@ -143,20 +145,30 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           }
         }
       }
-    this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-      this.options = result.results;
-      if (this.isMetaDataId && this.data) {
-        let filterIdsArr = [];
-        this.metaData.map(id => {
-          let res = result.results.find(o => o.id === id);
-          filterIdsArr.push(res[this.fields.metaData.param]);
+      if (this.next !== null) {
+        this.params['start'] = this.next;
+        this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+          if (result.results.length > 0) {
+            this.options = this.options.concat(result.results);
+            if (this.isMetaDataId && this.data) {
+              let filterIdsArr = [];
+              this.metaData.map(id => {
+                let res = result.results.find(o => o.id === id);
+                filterIdsArr.push(res[this.fields.metaData.param]);
+              });
+              this.data.includeControlValues = filterIdsArr;
+              this.data.existingValue = 'true';
+              this.isMetaDataId = false;
+              this.valueChange.emit(this.data);
+            }
+          }
+          if (result['next'] !== null) {
+            this.next += 10;
+          } else {
+            this.next = null;
+          }
         });
-        this.data.includeControlValues = filterIdsArr;
-        this.data.existingValue = 'true';
-        this.isMetaDataId = false;
-        this.valueChange.emit(this.data);
       }
-    });
   }
 
   search(search) {
@@ -164,6 +176,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (!this.searchText) {
       this.params['search'] = '';
     }
+    this.next = 0;
     this.getData();
   }
 
@@ -231,5 +244,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   refreshDropdownData() {
     // this.show = false;
     // this.search(' ');
+  }
+
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('multi-select-typehead-scroll');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && objScrollHeight !== 0) {
+      this.getData();
+    }
   }
 }
