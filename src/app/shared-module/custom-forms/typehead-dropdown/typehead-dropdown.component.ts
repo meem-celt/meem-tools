@@ -18,6 +18,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   valueDropDown: {};
   searchText: string = '';
   next = 0;
+  initial_state = true;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -98,6 +99,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValue(value) {
+    this.initial_state = false;
     if (value !== this.valueDropDown){
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);

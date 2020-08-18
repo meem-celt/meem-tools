@@ -30,7 +30,7 @@ export class ReportsHistoryComponent {
 
   getHistory(params = {}) {
     params['limit'] = 15;
-    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report';
+    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status';
     if (!this.apiCall) {
       this.apiCall = true;
       if (this.startHistory !== null) {
@@ -66,5 +66,4 @@ export class ReportsHistoryComponent {
       this.openInformationID.emit(history.id);
     }
   }
-
 }

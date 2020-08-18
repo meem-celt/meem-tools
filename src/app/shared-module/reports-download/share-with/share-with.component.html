@@ -6,7 +6,7 @@
                     <i class="icon icon-search"></i>
                 </span>
             </div>
-            <input class="form-control t-10 pl-0" type="text" placeholder="Search for User"
+            <input class="form-control t-10 pl-0" type="text" placeholder="Search"
                 (input)="search($event.target.value)" appPrefixFocus>
         </div>
         <div class="mb-2" style="height:200px; overflow-y: auto;" id="report-shareWith-scroll" (scroll)="scroll()">
@@ -19,11 +19,11 @@
             </div>
         </div>
         <button type="button" class="btn btn-primary btn-block submit-button sbh-14 w-color my-3" (click)="$event.stopPropagation();updateShareWith()">
-            Share With
+            Share
         </button>
     </div>
     <div class="col-6 my-3" >
-        <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ persons ? persons.length : 0 }})</div>
+        <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected People ({{ persons ? persons.length : 0 }})</div>
         <div style="height: 260px; overflow-y: auto;">
             <span class="tag d-inline-flex justify-content-between align-items-center m-1 bpw-color" *ngFor="let val of persons">
                 <span class="t-10 d-color text-uppercase p-2">{{ val.name}}</span>
