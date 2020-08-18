@@ -6,7 +6,7 @@
             <span class="l-color icon2-chevron-down ml-1 mt-1"></span>
         </div>
         <div class="col d-flex justify-content-end">
-            <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
+            <app-date-toggler [default]="true" (isYearly)="changeDateRange($event)"></app-date-toggler>
             <a (click)="toggleExpand()"><span class="expand-btn"
                     [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
         </div>

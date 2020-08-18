@@ -64,7 +64,11 @@ export class RevenueBarChartComponent implements OnInit {
         {
           'field_name': 'year'
         }
-      ]
+      ],
+      'pagination': {
+        'limit': 6,
+        'offset': 0
+      }
     }
   }
 
@@ -76,8 +80,10 @@ export class RevenueBarChartComponent implements OnInit {
     axisX: {
       showGrid: false,
       labelInterpolationFnc: function (value, index, label) {
-        if (value)
-          return value.split(' ')[0];
+        if (value.length > 8)
+          return value.substring(0, 8).concat('...', value.substring(value.length - 3, value.length));
+        else 
+          return value
       }
     }
   };
@@ -137,8 +143,7 @@ export class RevenueBarChartComponent implements OnInit {
   resetFilters() {
     this.selectedMetric = this.dropdownMetrics[1];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
-
-    this.changeDimension(this.dimensionFilterOptions[0]);
+    this.defaultParams.report_parameters.pagination.offset = 0;
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-bar',
@@ -151,12 +156,24 @@ export class RevenueBarChartComponent implements OnInit {
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year-bar'].setValue([{ 'id': 10, 'name': '2020 (This year)', 'value': 2020 }]); 
-    this.selectedDrilldown = '';
+    this.selectedDrilldown = 'All';
+    this.changeDimension(this.dimensionFilterOptions[0]);
+  }
+
+
+  actionPerformed(dir) {
+    if (dir === 'l') {
+      this.defaultParams.report_parameters.pagination.offset -= 1;
+    } else {
+      this.defaultParams.report_parameters.pagination.offset += 1;      
+    }
+    this.changeDateRange();
   }
 
   changeDateRange() {
     this.dateRangeBarOpen = false;
     this.resultArrived = false;
+
     // Clear out all series data. 
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
@@ -168,6 +185,8 @@ export class RevenueBarChartComponent implements OnInit {
     }
 
     let selectedYears = this.filterForm.controls['year-bar'].value;
+
+    console.log(selectedYears, 'aaa', this.filterForm.controls['year-bar'].value);
 
     // Make defaultParams for each of the years and call the API.
     selectedYears.forEach(year => {
@@ -270,7 +289,7 @@ export class RevenueBarChartComponent implements OnInit {
 
   getData(params, passedYear) {
     this.apiService.getLimitedDashboardMetrics(params, 10).subscribe(result => {
-      result = result.slice(0, 5);
+      // result = result.slice(0, 5);
 
       /* If this is the first graph, add labels */
       let newGraphLabels = [];

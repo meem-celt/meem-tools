@@ -30,7 +30,7 @@ export class TopHorizontalChartComponent implements OnInit {
       'time_dimension': 'year',
       'date_range': {
         'start_date': '2020-01-01',
-        'end_date': '2020-07-28'
+        'end_date': '2020-08-18'
       },
       'dimensions': [
         'advertiser__name'
@@ -78,14 +78,14 @@ export class TopHorizontalChartComponent implements OnInit {
         data.group.elem('text', {
           x: data.x1 + 24,
           y: ((data.y1 + data.y2) / 2) + 3,
-          style: 'text-anchor: middle;fill: #2f325a; font-size: 10; font-weight: 500'
+          style: 'text-anchor: middle;fill: #fff; font-size: 10; font-weight: 500'
         }).text((data.value.x || data.value.y) + this.max.symbol);
       }
     }
   }
 
   constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {
-    this.changeDateRange(false);
+    this.changeDateRange(true);
   }
 
   getDropdownOptions() {
@@ -131,7 +131,7 @@ export class TopHorizontalChartComponent implements OnInit {
     }
     this.resultArrived = false;
     this.expandDashboardGraph.emit({ component: 'top-horizontal-chart', expand: this.expand });
-    this.changeDateRange(false);
+    this.changeDateRange(true);
   }
 
   changeDateRange(isYearly) {
@@ -161,7 +161,7 @@ export class TopHorizontalChartComponent implements OnInit {
       this.revenueGraphData[index].labels = [];
 
       let newGraphLabels = [];
-      result = result.slice(0, 5);
+      result = result.sort((a,b) => a['deliveredRevenue__sum'] - b['deliveredRevenue__sum']).slice(0, 5);
 
       /* If this is the first graph, add labels */
       if (this.revenueGraphData[index].series.length === 0) {
@@ -174,7 +174,7 @@ export class TopHorizontalChartComponent implements OnInit {
         }
       } 
       
-      let revenueGraphList = result.map(x => x['deliveredRevenue__sum']).sort();
+      let revenueGraphList = result.map(x => x['deliveredRevenue__sum']);
 
       /* Chart Ticks */
       this.max = Math.max.apply(null, revenueGraphList);

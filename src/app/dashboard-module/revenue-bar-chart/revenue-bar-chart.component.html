@@ -49,7 +49,7 @@
                 </form>
             </div>
         </div>
-        <div class="col-3 offset-2 t-14 my-3 d-flex justify-content-end">
+        <div [ngClass]="filterField[1] ? 'col-2' : 'col-3 offset-2'" class="t-14 my-3 d-flex justify-content-end">
             <div class="series-indicators bd-color">
                 <span class="t-10 cg-color indicator-wrapper" *ngFor="let series of revenueGraphData.series; let i = index">
                     <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}" class="indicator"></span>
@@ -62,7 +62,13 @@
         </div>
     </div>
     <div class="dashboard-chart-wrapper" *ngIf="resultArrived">
+        <a class="graph-prev" (click)="actionPerformed('l')">
+            <span class="icon-chevron-left"></span>
+        </a>
         <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
-            [events]="revenueGraphEvents"></x-chartist>
+        [events]="revenueGraphEvents"></x-chartist>
+        <a class="graph-next" (click)="actionPerformed('r')">
+            <span class="icon-chevron-right"></span>
+        </a>
     </div>
 </div>

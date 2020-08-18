@@ -52,6 +52,21 @@
         padding: 16px;
         flex-grow: 1;
     }
+    .graph-prev {
+        cursor: pointer;
+        position: absolute;
+        bottom: 25px;
+        left: 90px;
+        font-size: 18px;
+    }
+    
+    .graph-next {
+        cursor: pointer;
+        position: absolute;
+        bottom: 25px;
+        right: 50px;
+        font-size: 18px;
+    }
 }
 
 .display-dropdown {

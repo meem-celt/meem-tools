@@ -123,7 +123,7 @@ export class RevenueChartComponent implements OnInit {
     this.changeDateRange();
     this.expandDashboardGraph.emit({ component: 'revenue-chart', expand: this.expand });
   }
-
+  
   // Reset All Filters
   resetFilters() {
     this.changeMetric(this.dropdownMetrics[1]);

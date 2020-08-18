@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 
 @Component({
   selector: 'app-date-toggler',
@@ -7,11 +7,10 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 })
 export class DateTogglerComponent implements OnInit {
 
-  yearly = false;
+  @Input() public default: boolean;
   @Output() public isYearly = new EventEmitter<boolean>();
+  yearly = false;
 
-  constructor() {
-  }
 
   isYearlyTrue(value) {
     this.yearly = value;
@@ -19,6 +18,9 @@ export class DateTogglerComponent implements OnInit {
   }
 
   ngOnInit() {
+    if (this.default) {
+      this.yearly = this.default;
+    }
   }
 
 }
