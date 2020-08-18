@@ -57,6 +57,7 @@ import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 
 import { TimePickerComponent } from './custom-forms/time-picker/time-picker.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
+import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 
 
 @NgModule({
@@ -101,7 +102,8 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
-    TimePickerComponent
+    TimePickerComponent,
+    SkeltonLoaderComponent
   ],
   imports: [
     CommonModule,
