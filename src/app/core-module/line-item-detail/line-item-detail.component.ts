@@ -7,11 +7,13 @@ import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-line-item-detail',
   templateUrl: './line-item-detail.component.html',
   styleUrls: ['./line-item-detail.component.scss'],
+  animations: [titleLoadingAnimation],
   host: {
     class: 'row mx-0 col flex-column align-content-center'
   }
@@ -36,6 +38,8 @@ export class LineItemDetailComponent {
   page: string;
   counter = 1;
   @ViewChild('title', { static: false }) title: ElementRef;
+  loaded = false;
+  metaDataLoaded = false;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -76,6 +80,7 @@ export class LineItemDetailComponent {
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
+      this.loaded = true;
       if(this.data.lineItemOptions) {
         this.liOptionsCount = result.lineItemOptions.split(", ").length;
         this.data.lineItemOptions = result.lineItemOptions.split(", ");
@@ -90,6 +95,7 @@ export class LineItemDetailComponent {
   getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
+      this.metaDataLoaded = true;
       this.count = Object.keys(this.data_dict).length;
     });
   }

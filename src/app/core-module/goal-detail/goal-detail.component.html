@@ -1,9 +1,11 @@
 <div class="container-fluid pr-0">
   <div class="row col flex-column p-0 mr-0" >
     <div class="top-half p-0 w-100">
-      <div class="caption row">
+      <div class="caption row" @title>
         <div class="col-6 h-100">
-          <div class="d-flex align-items-center" *ngIf="leadData && goalDetails">
+          <app-skelton-loader *ngIf="!loaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
+          </app-skelton-loader>
+          <div class="d-flex align-items-center loadingAnim" *ngIf="leadData && goalDetails && loaded">
             <div><span class="icon2-goals icon-size-20"></span></div>
             <div class="p-1 ml-1 h-24 w-color text-nowrap  overflow-hidden header" appEllipses #title> {{ goalDetails.name }}</div>
             <div class="p-1 ml-3 id-box t-10 text-center">{{ goalDetails.id }}</div>
@@ -14,7 +16,9 @@
               <div class="px-1 t-12 live font-weight-bold" *ngIf="state.name ===  'Live'">LIVE</div>
             </div>
           </div>
-          <div class="d-flex align-items-center text-nowrap pb-3" *ngIf="leadData && goalDetails">
+          <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
+          </app-skelton-loader>
+          <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="leadData && goalDetails && loaded">
             <div class="t-14 ship-clove-color *ngIf = 'leadData.advertiser && leadData.advertiser.name' "> {{ leadData.advertiser.name }}</div>
             <div class="t-14 ship-clove-color pl-1" *ngIf="leadData.brand && leadData.brand.name"> -
               {{ leadData.brand.name }}</div>
@@ -35,7 +39,7 @@
             </div>
           </div>
         </div>
-        <div class="col-6 hover-options">
+        <div class="col-6 hover-options loadingAnim">
           <div class="d-flex flex-row justify-content-end align-items-center pb-3">
             <div class="mr-4 pt-2"><a href="Javascript:;"><span
                   class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
@@ -52,9 +56,10 @@
           </div>
         </div>
       </div>
-      <div class="row mr-0 " *ngIf= "metaData">
+      <div class="row mr-0">
+        <app-skelton-loader class="col-6 mx-0" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
         <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData" [count]="count" [lineItemId]="lineItemId"
-          [campainId]="campainId" *ngIf="!expandDeliveryStatus" [ngClass]="expandDeliveryStatus? 'col-0': 'col-6'">
+          [campainId]="campainId" *ngIf="!expandDeliveryStatus && metaData && metaDataLoaded" [ngClass]="expandDeliveryStatus? 'col-0': 'col-6'">
         </app-goal-metadata>
         <app-goal-delivery-status class="col-6 
           pr-0" (expandEvent)="onExpandDeliveryStatus($event)" [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">

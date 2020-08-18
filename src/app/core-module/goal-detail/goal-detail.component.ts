@@ -3,11 +3,13 @@ import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute } from '@angular/router';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-detail',
   templateUrl: './goal-detail.component.html',
-  styleUrls: ['./goal-detail.component.scss']
+  styleUrls: ['./goal-detail.component.scss'],
+  animations: [titleLoadingAnimation],
 })
 export class GoalDetailComponent implements OnInit {
   goalDetails;
@@ -25,6 +27,8 @@ export class GoalDetailComponent implements OnInit {
   expand = false;
   expandTableView = false;
   @ViewChild('title', { static: false }) title: ElementRef;
+  loaded = false;
+  metaDataLoaded = false;
   constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService,  private changeDetector : ChangeDetectorRef) { }
 
   ngOnInit() {
@@ -52,6 +56,7 @@ export class GoalDetailComponent implements OnInit {
   getData() {
     this.service.getLeadCaptionData(this.campainId).subscribe(result => {
       this. leadData = result;
+      this.loaded = true;
       this.leadOptionsCount = result.leadOptions.length;
       this.changeDetector.detectChanges();
         if (this.leadData) {
