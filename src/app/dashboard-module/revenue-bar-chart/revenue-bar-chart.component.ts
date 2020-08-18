@@ -1,0 +1,322 @@
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
+import { ApiService } from '../../_services/api.service';
+import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
+import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import {
+  IBarChartOptions,
+} from 'chartist';
+import * as Chartist from 'chartist';
+import { ChartType, ChartEvent } from 'ng-chartist';
+import { NumberFormat } from '../../_utility/NumberFormat';
+
+@Component({
+  selector: 'app-revenue-bar-chart',
+  templateUrl: './revenue-bar-chart.component.html',
+  styleUrls: ['./revenue-bar-chart.component.scss']
+})
+export class RevenueBarChartComponent implements OnInit {
+
+  type: ChartType = 'Bar';
+  resultArrived: boolean = false;
+
+  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+
+  /* Dropdown Metric Options */
+  dropdownMetrics = [
+    { label: 'Targeted', value: 'target' },
+    { label: 'Booked', value: 'bookedRevenue' },
+    { label: 'Delivered', value: 'deliveredRevenue' }
+  ]
+  selectedMetric = this.dropdownMetrics[1];
+  selectedYear = '2020 (This year)';
+
+  /* Filter Form */
+  dateRangeBarOpen = false;
+  drilldownOpen = false;
+  filterForm: FormGroup;
+  filterField: BaseInputField<any>[];
+
+  /* Dimension Filter Options */
+  dimensionFilterOptions = [
+    { label: 'Advertiser', value: 'advertiser__name'},
+    { label: 'Brand', value: 'brand__name' },
+    { label: 'Agency', value: 'agency__name' },
+    { label: 'Sales Person', value: 'salesPerson__user__username' }
+  ]
+  selectedDimension = this.dimensionFilterOptions[0];
+  selectedDrilldown = '';
+
+  expand: boolean = false;
+  defaultParams = {
+    'report_parameters': {
+      'time_dimension': 'year',
+      'date_range': {
+        'start_date': '2020-01-01',
+        'end_date': '2020-07-28'
+      },
+      'dimensions': ['advertiser__name'],
+      'dimension_filters': [],
+      'metrics': [this.selectedMetric.value],
+      'order_by': [
+        {
+          'field_name': 'year'
+        }
+      ],
+      'pagination': {
+        'limit': 6,
+        'offset': 0
+      }
+    }
+  }
+
+  revenueGraphData = { series: [], labels: [] };
+  revenueGraphOptions: IBarChartOptions = {
+    height: '298px',
+    width: '100%',
+    seriesBarDistance: 25,
+    axisX: {
+      showGrid: false,
+      labelInterpolationFnc: function (value, index, label) {
+        if (value.length > 8)
+          return value.substring(0, 8).concat('...', value.substring(value.length - 3, value.length));
+        else 
+          return value
+      }
+    }
+  };
+
+  revenueGraphEvents: ChartEvent = {
+    draw: (data) => {
+      /* Set lower line to solid dash */
+      let lower_line = Array.from(document.querySelectorAll('.revenue-bar-chart .ct-grid.ct-vertical') as NodeListOf<any>)[0];
+      if (lower_line) {
+        lower_line.style.strokeDasharray = '0';
+        lower_line.style.opacity = '1'
+      }
+      if (data.type === 'bar') {
+        data.group.append(new Chartist.Svg('rect', {
+          x: data.x2 - 11,
+          y: data.y2 - 5,
+          height: 15,
+          width: 22,
+          rx: 2,
+          ry: 2,
+          fill: ''
+        }, 'ct-bar-top'));
+      }
+    }
+  }
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef) {
+    this.filterField = [
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'year-bar',
+        label: 'YEAR',
+        url: '',
+        placeHolder: 'Select Year',
+        maxCheckAble: '3',
+        options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
+      })
+    ];
+    this.filterForm = this.fieldCS.toFormGroup(this.filterField);
+    this.filterForm.controls['year-bar'].setValue([{ 'id': 10, 'name': '2020 (This year)', 'value': 2020 }]);
+    this.changeDateRange();
+  }
+
+  toggleExpand() {
+    if (this.expand) {
+      this.expand = false;
+      this.revenueGraphOptions.height = '298px';
+    } else {
+      this.expand = true;
+      this.revenueGraphOptions.height = '598px';
+    }
+    this.resultArrived = false;
+    this.changeDateRange();
+    this.expandDashboardGraph.emit({ component: 'revenue-bar-chart', expand: this.expand });
+  }
+
+  // Reset All Filters
+  resetFilters() {
+    this.selectedMetric = this.dropdownMetrics[1];
+    this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
+    this.defaultParams.report_parameters.pagination.offset = 0;
+    this.filterField = [
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'year-bar',
+        label: 'YEAR',
+        url: '',
+        placeHolder: 'Select Year',
+        maxCheckAble: '3',
+        options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
+      })
+    ];
+    this.filterForm = this.fieldCS.toFormGroup(this.filterField);
+    this.filterForm.controls['year-bar'].setValue([{ 'id': 10, 'name': '2020 (This year)', 'value': 2020 }]); 
+    this.selectedDrilldown = 'All';
+    this.changeDimension(this.dimensionFilterOptions[0]);
+  }
+
+
+  actionPerformed(dir) {
+    if (dir === 'l') {
+      this.defaultParams.report_parameters.pagination.offset -= 1;
+    } else {
+      this.defaultParams.report_parameters.pagination.offset += 1;      
+    }
+    this.changeDateRange();
+  }
+
+  changeDateRange() {
+    this.dateRangeBarOpen = false;
+    this.resultArrived = false;
+
+    // Clear out all series data. 
+    this.revenueGraphData.series = [];
+    this.revenueGraphData.labels = [];
+
+    if (this.filterForm.controls['year-bar'].value.length > 1) {
+      this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years selected';
+    } else {
+      this.selectedYear = this.filterForm.controls['year-bar'].value[0].name;
+    }
+
+    let selectedYears = this.filterForm.controls['year-bar'].value;
+
+    console.log(selectedYears, 'aaa', this.filterForm.controls['year-bar'].value);
+
+    // Make defaultParams for each of the years and call the API.
+    selectedYears.forEach(year => {
+      let params = Object.assign({}, this.defaultParams);
+
+      /* Check if the year is prior to current year */
+      let currentYear = new Date().getFullYear();
+
+      if (year.value < currentYear) {
+        params.report_parameters.date_range.start_date = year.value + '-01-01';
+        params.report_parameters.date_range.end_date = year.value + '-12-31';
+      } else {
+        let today = new Date();
+        params.report_parameters.date_range.start_date = year.value + '-01-01';
+        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      }
+      this.getData(params, year);
+    })
+  }
+
+  changeMetric(value) {
+    this.selectedMetric = value;
+    this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
+    this.changeDateRange();
+  }
+
+  updateFilterField(newFilter) {
+    let currentYearValue = this.filterForm.controls['year-bar'].value;
+
+    this.filterField.push(
+      new MultiSelectCheckboxDropdownSmallFieldSharedModule({
+        key: 'name',
+        label: 'name',
+        url: `core/${newFilter}/?fields=id,name&`,
+        placeHolder: `Select ${newFilter}`,
+        options: { 'id': 0, 'name': 'All' }
+      })
+    )
+    this.filterForm = this.fieldCS.toFormGroup(this.filterField);
+    this.filterForm.controls['year-bar'].setValue(currentYearValue);
+    this.filterForm.controls['name'].setValue([{ 'id': 0, 'name': 'All'}])
+    this.cdr.detectChanges();
+  }
+
+  changeDimension(value) {
+    this.selectedDimension = value;
+
+    if (value !== '') {
+      this.defaultParams.report_parameters.dimensions = [this.selectedDimension.value];
+    } else {
+      this.defaultParams.report_parameters.dimensions = [];
+    }
+    // Reset the filter fields.
+    this.filterField = [
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'year-bar',
+        label: 'YEAR',
+        url: '',
+        placeHolder: 'Select Year',
+        maxCheckAble: '3',
+        options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
+      })
+    ];    
+    
+    this.updateFilterField(this.selectedDimension.value);
+    this.changeDrilldownOptions();
+  }
+
+  changeDrilldownOptions() {
+    this.drilldownOpen = false;
+    let dimensionFilters = [];
+
+    if (this.filterForm.controls['name'].value.length > 1) {
+      this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.value + 's selected';
+    } else {
+      this.selectedDrilldown = this.filterForm.controls['name'].value[0].name;
+    }
+
+    if (this.selectedDrilldown !== 'All') {
+      this.filterForm.controls['name'].value.forEach(val => {
+        let filter = {
+          'field': this.selectedDimension.value + '__id',
+          'value': val.id,
+          'operator_string': '=',
+          'include': true
+        }
+        dimensionFilters.push(filter);
+      })
+  
+      this.defaultParams.report_parameters.dimension_filters = [
+        {
+          'filters': dimensionFilters,
+          'operator_string': 'or'
+        }
+      ]
+    }
+
+    this.changeDateRange();
+  }
+
+  getData(params, passedYear) {
+    this.apiService.getLimitedDashboardMetrics(params, 10).subscribe(result => {
+      // result = result.slice(0, 5);
+
+      /* If this is the first graph, add labels */
+      let newGraphLabels = [];
+      if (this.revenueGraphData.series.length === 0) {      
+        newGraphLabels = result.map(x => x[this.selectedDimension.value]).sort();
+        this.revenueGraphData.labels = newGraphLabels;
+      }
+
+      let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
+
+      /* Chart Ticks */
+      let max = Math.max.apply(null, revenueGraphList);
+      max = NumberFormat.nFormatter(max, 2, 'en-US');
+
+      this.revenueGraphData.series.push({"name": passedYear.value, "data": revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', max.si)) })});
+      this.revenueGraphOptions.axisY = {
+        labelInterpolationFnc: function (value, index, label) {
+          return value.toString() + ' ' + max.symbol;
+        }
+      }
+      setTimeout(() => {
+        this.revenueGraphData.series.sort((a,b) => b.name - a.name);
+        this.resultArrived = true;
+        this.cdr.detectChanges();
+      }, 1000);
+    })
+  }
+
+  ngOnInit() {}
+}

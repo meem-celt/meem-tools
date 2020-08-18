@@ -167,6 +167,7 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     TabsComponent,
     FilterComponent,
     InputFieldsComponent,
+    MultiSelectCheckboxDropdownSmallComponent,
     FormatNumberPipe,
     FilterComponent,
     FormArrayComponent,

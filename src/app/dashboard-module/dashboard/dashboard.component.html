@@ -1,0 +1,80 @@
+<div id="dashboard-wrapper" class="container-fluid row col mx-0 flex-column p-0">
+    <div class="row">
+        <div class="col-1 h-24 pw-color title-header">
+            {{title}}
+        </div>
+        <div class="col-6 t-12 l-color font-italic revenue-disclaimer">
+            All revenues are in INR
+        </div>
+        <div class="col-5 justify-content-end t-14 l-color quick-links">
+            <div class="row">
+                <div class="col">
+                    Jump to:
+                    <span class="icon-Leads3x quick-link-icon"></span>
+                    Leads
+                </div>
+                <div class="col-2">
+                    <span class="icon2-line-item quick-link-icon"></span>
+                    Line Items
+                </div>
+                <div class="col-2">
+                    <span class="icon2-flag quick-link-icon"></span>
+                    Campaigns
+                </div>
+                <div class="col-2">
+                    <span class="icon2-goals quick-link-icon"></span>
+                    Goals
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="scroll-container">
+        <div class="row">
+            <div *ngIf="expand ? expandedComponent === 'revenue-chart' ? true : false : true" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'col-12' : 'col-6'">
+                <app-revenue-chart
+                    (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart>
+            </div>
+            <div *ngIf="!expand" class="col-6">
+                <div class="row">
+                    <div class="col-6">
+                        <app-number-widget></app-number-widget>
+                    </div>
+                    <div class="col-6">
+                        <app-revenue-progress-chart></app-revenue-progress-chart>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <app-revenue-pipeline-chart></app-revenue-pipeline-chart>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div *ngIf="expand ? expandedComponent === 'revenue-bar-chart' ? true : false : true" [ngClass]="expand && expandedComponent === 'revenue-bar-chart' ? 'col-12' : 'col-6'">
+                <app-revenue-bar-chart
+                    (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-bar-chart>
+            </div>
+            <div [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'col-12' : 'col-6'">
+                <div class="row">
+                    <div *ngIf="!expand" class="col-6">
+                        <div class="row">
+                            <div class="col-12">
+                                <app-fill-rate-widget></app-fill-rate-widget>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <app-inventory-widget></app-inventory-widget>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="expand ? expandedComponent === 'top-horizontal-chart' ? true : false : true" [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'col-12' : 'col-6'">
+                        <app-top-horizontal-chart
+                            (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-top-horizontal-chart>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
