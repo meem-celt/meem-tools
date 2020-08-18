@@ -4,11 +4,13 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-campaign-detail',
   templateUrl: './campaign-detail.component.html',
   styleUrls: ['./campaign-detail.component.scss'],
+  animations: [titleLoadingAnimation],
   host: {
     class: 'row mx-0 px-0 col flex-column align-content-center'
   }
@@ -25,6 +27,8 @@ export class CampaignDetailComponent implements AfterViewInit {
   expandMetaData = false;
   expandDeliveryStatus = false;
   count = 0;
+  loaded = false;
+  metaDataLoaded = false;
 
   constructor(private route: ActivatedRoute,
     private service: ApiService,
@@ -51,6 +55,7 @@ export class CampaignDetailComponent implements AfterViewInit {
     params['depth'] = 2;
     this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
       this.data = result;
+      this.loaded = true;
     });
   }
 
@@ -58,6 +63,7 @@ export class CampaignDetailComponent implements AfterViewInit {
     const url = this.id.toString().concat('/get_meta/');
     this.service.getCampaign(url).subscribe(result => {
       this.metaData = result;
+      this.metaDataLoaded = true;
       this.count = this.metaData.length;
     });
   }

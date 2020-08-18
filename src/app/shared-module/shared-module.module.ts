@@ -125,7 +125,8 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
-    FormatCurrencyPipe
+    FormatCurrencyPipe,
+    SkeltonLoaderComponent
   ],
   providers: [
     FormatNumberPipe,
