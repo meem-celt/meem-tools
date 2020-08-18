@@ -1,0 +1,17 @@
+<div class="number-widget">
+    <div class="row options-row m-0">
+        <div class="col">
+            <span class="pw-color sbh-14">Revenue:</span>
+            <app-dashboard-dropdown [dropdownOptions]="dropdownMetrics" [defaultOption]="dropdownMetrics[1]" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
+        </div>
+        <div class="col d-flex justify-content-end">
+            <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
+        </div>
+    </div>
+    <div class="number-row row m-0">
+        <span class="revenue-number">{{ selectedMetricRevenue }}</span>
+    </div>
+    <div class="footer-row rounded row m-0 l-color t-12">
+        <span class="w-color">{{ pipelineRevenue }} &nbsp;</span>in pipeline.
+    </div>
+</div>
