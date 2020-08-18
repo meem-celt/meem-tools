@@ -2,11 +2,13 @@ import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, Even
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-line-item-targeting',
   templateUrl: './line-item-targeting.component.html',
-  styleUrls: ['./line-item-targeting.component.scss']
+  styleUrls: ['./line-item-targeting.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class LineItemTargetingComponent implements OnChanges {
   @Output() public lineItemDetailsChange = new EventEmitter<boolean>();
@@ -24,6 +26,7 @@ export class LineItemTargetingComponent implements OnChanges {
   formValues: {} = {};
   tempCount = 0;
   @Input() lineItemDetails: any;
+  loaded = false;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -52,6 +55,7 @@ export class LineItemTargetingComponent implements OnChanges {
   getActivePreset() {
     this.service.getLineItemActivePresetType().subscribe(result => {
       this.activePresetType = result;
+      this.loaded = true;
       this.getFormValues();
       const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
       let lastItem = presets.length;

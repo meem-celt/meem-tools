@@ -1,5 +1,6 @@
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0">
-    <div class="col-2 p-0 border-right">
+<app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+    <div class="col-2 p-0 border-right loadingAnim">
         <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
@@ -9,7 +10,7 @@
             </div>
         </div>
     </div>
-    <div class="col-10 p-0" *ngIf="form">
+    <div class="col-10 p-0 loadingAnim" *ngIf="form">
         <div class="p-3">
             <div class="t-14 d-color">
                 Edit Frequency Cap

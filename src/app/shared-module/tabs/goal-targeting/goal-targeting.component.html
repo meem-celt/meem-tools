@@ -1,5 +1,6 @@
-<div id="goal-targeting-wrapper" class="white-background row rounded m-0">
-    <div class="col-3 p-0 border-right">
+<app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div id="goal-targeting-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+    <div class="col-3 p-0 border-right loadingAnim">
         <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
@@ -13,7 +14,7 @@
             </div>
         </div>
     </div>
-    <div class="col-9 p-0" [style.visibility]="formLoaded ? 'visible' : 'hidden'">
+    <div class="col-9 p-0 loadingAnim" [style.visibility]="formLoaded ? 'visible' : 'hidden'">
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
             <div class="px-3 pt-3 pb-2">
                 <div class="t-14 d-color">

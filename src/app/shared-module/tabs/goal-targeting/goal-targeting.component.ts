@@ -4,11 +4,13 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import * as uuid from 'uuid';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-targeting',
   templateUrl: './goal-targeting.component.html',
-  styleUrls: ['./goal-targeting.component.scss']
+  styleUrls: ['./goal-targeting.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class GoalTargetingComponent {
   @Output() public goalDetailsChange = new EventEmitter<boolean>();
@@ -35,6 +37,7 @@ export class GoalTargetingComponent {
   timeZoneValue;
   times: Date = new Date();
   isInvalid = false;
+  loaded = false;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: FormBuilder,
@@ -70,6 +73,7 @@ export class GoalTargetingComponent {
   getActivePreset() {
     this.service.getGoalItemActivePresetType().subscribe(result => {
       this.activePresetType = result;
+      this.loaded = true;
       this.getFormValues();
       const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
       let lastItem = presets.length;
