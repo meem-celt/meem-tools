@@ -1,5 +1,6 @@
-<div class="outer-rectangle w-100 h-100 rounded">
-  <div class="col d-flex justify-content-between p-3">
+<app-skelton-loader *ngIf="!loaded" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div class="outer-rectangle w-100 h-100 rounded" *ngIf="loaded" @top-half>
+  <div class="col d-flex justify-content-between p-3 loadingAnim">
     <span class="t-14 w-color text-capitalize">Goal Delivery Status</span>
     <span>
       <span class="states-header mr-3 p-1 pl-4">
@@ -13,13 +14,13 @@
     </span>
   </div>
   <div class="divider-line"></div>
-  <div class="info-widget mx-4 mt-2 mb-2 d-flex align-items-center justify-content-center flex-column "
+  <div class="info-widget mx-4 mt-2 mb-2 d-flex align-items-center justify-content-center flex-column loadingAnim"
     style="border:1px solid" [style.border]="getStateBorder()">
     <div class="sbh-40 text-white ">{{deliveryData['progress'] | number:'1.0-0'}}%</div>
     <div class="sbh-10" style="color: #8990ad;" appEllipses>{{deliveryData['name']}}</div>
   </div>
   <div class="divider-line"></div>
-  <div class="d-flex justify-content-between align-items-center p-3 float-right"
+  <div class="d-flex justify-content-between align-items-center p-3 float-right loadingAnim"
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
     <div class="p-delivered text-nowrap sbh-10 pr-2">
       D: {{ deliveryData['deliveredRevenue'] | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
