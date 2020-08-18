@@ -1,4 +1,4 @@
-<div class="revenue-chart d-flex l-color">
+<div class="revenue-chart d-flex" [ngClass]="expand ? 'full-height': ''">
     <div class="row options-row m-0">
         <div class="col">
             <span class="pw-color sbh-14">Revenue:</span>
@@ -6,17 +6,17 @@
                 (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
         </div>
         <div class="col d-flex justify-content-end">
-            <span class="l-gray icon2-calendar"></span>
-            <span class="l-gray t-12 ml-2">Year</span>
-            <span class="l-gray icon2-chevron-down ml-1"></span>
+            <span class="l-color icon2-calendar"></span>
+            <span class="l-color t-12 ml-2">Year</span>
+            <span class="l-color icon2-chevron-down ml-1"></span>
             <a (click)="toggleExpand()"><span class="expand-btn"
-                    [ngClass]="dashboardExpand ? 'icon-collapse' : 'icon-expand'"></span></a>
+                    [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
         </div>
     </div>
     <div class="row options-row m-0 ">
         <!-- Date Range Dropdown -->
         <div class="dropdown col-3 py-3" clickOutside (clickOutside)="dateRangeOpen = false">
-            <span class="l-gray icon2-calendar mt-1"></span>
+            <span class="l-color icon2-calendar mt-1"></span>
             <div style="display: inline-block;width: 120px" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
             <span class="cursor" [ngClass]="dateRangeOpen ? 'chevron-up' : 'chevron-down'"
                 (click)="dateRangeOpen = !dateRangeOpen"></span>
@@ -49,14 +49,16 @@
                 </form>
             </div>
         </div>
-        <div class="col-3 offset-2 t-14 my-3 d-flex justify-content-end series-indicators bd-color">
-            <span class="t-10 cg-color indicator-wrapper" *ngFor="let series of revenueGraphData.series; let i = index">
-                <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}" class="indicator"></span>
-                {{series.name}}
-            </span>
+        <div class="col-3 offset-2 t-14 my-3 d-flex justify-content-end">
+            <div class="series-indicators bd-color">
+                <span class="t-10 cg-color indicator-wrapper" *ngFor="let series of revenueGraphData.series; let i = index">
+                    <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}" class="indicator"></span>
+                    {{series.name}}
+                </span>
+            </div>
         </div>
         <div class="col-1 py-3 mt-1 d-flex justify-content-end">
-            <a style="cursor: pointer" (click)="resetFilters()" class="t-12">Reset</a>
+            <a style="cursor: pointer;color:#228cff;opacity: 0.5;" (click)="resetFilters()" class="t-12">Reset</a>
         </div>
     </div>
     <div class="dashboard-chart-wrapper" *ngIf="resultArrived">

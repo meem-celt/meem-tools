@@ -2322,6 +2322,29 @@ main::after {
 			fill: $barbie-pink;
 		}
 	}
+	.bar-series-a {
+		.ct-series-a .ct-bar {
+			stroke: $live-green;
+			stroke-width: 22px;
+		}
+	}
+	.bar-series-b {
+		.ct-series-a .ct-bar {
+			stroke: $purpley;
+			stroke-width: 22px;
+		}
+	}
+	.bar-series-c {
+		.ct-series-a .ct-bar {
+			stroke: $barbie-pink;
+			stroke-width: 22px;
+		}
+	}
+}
+
+.expanded-wrapper {
+	display: inline-flex;
+	margin: 25px 0;
 }
 
 .horizontal-chart-indicator-wrapper {

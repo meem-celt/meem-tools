@@ -1,7 +1,6 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import {
-  IChartistData,
   IBarChartOptions,
 } from 'chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
@@ -18,20 +17,15 @@ export class TopHorizontalChartComponent implements OnInit {
   type: ChartType = 'Bar';
   resultArrived: boolean = false;
   max: any;
+  selectedOptions = [
+    { label: '2020 (This year)', value: 2020 },
+    { label: '2019', value: 2019 },
+    { label: '2018', value: 2018 }
+  ];
 
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
 
-  /* Dropdown Metric Options */
-  dropdownMetrics = [
-    { label: 'Targeted', value: 'target' },
-    { label: 'Pipeline', value: 'pipeline' },
-    { label: 'Sales Booked', value: 'salesBooked' },
-    { label: 'Booked', value: 'bookedRevenue' },
-    { label: 'Delivered', value: 'deliveredRevenue' }
-  ]
-
-  selectedMetric = this.dropdownMetrics[4];
-  params = {
+  defaultParams = {
     'report_parameters': {
       'time_dimension': 'year',
       'date_range': {
@@ -41,7 +35,7 @@ export class TopHorizontalChartComponent implements OnInit {
       'dimensions': [
         'advertiser__name'
       ],
-      'metrics': [this.selectedMetric.value],
+      'metrics': ['deliveredRevenue'],
       'order_by': [
         {
           'field_name': 'year'
@@ -51,17 +45,19 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   expand: boolean = false;
-  revenueGraphData: IChartistData = { series: [], labels: [] };
+  revenueGraphData = [{series: [], labels: []}, {series: [], labels: []}, {series: [], labels: []}];
   revenueGraphOptions: IBarChartOptions = {
     horizontalBars: true,
-    height: '328px',
+    height: '358px',
     width: '100%',
     axisY: {
       offset: 120,
       showGrid: false,
       labelInterpolationFnc: (value, index, label) => {
         let color = this.getRandomColor();
-        return '<div class="horizontal-chart-indicator-wrapper"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style="background-color:' + color + '">' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 8).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>'
+        let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
+
+        return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style="background-color:' + color + '">' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 8).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>'
       }
     },
     plugins: [
@@ -88,60 +84,103 @@ export class TopHorizontalChartComponent implements OnInit {
     }
   }
 
-  constructor(private apiService: ApiService) {
+  constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {
     this.changeDateRange(false);
-    this.getData();
+  }
+
+  getDropdownOptions() {
+    let options = [];
+    let currentYear = new Date().getFullYear();
+    options.push({ 'label': String(currentYear) + ' (This year)', 'value': currentYear })
+    for (let i = 1; i <= 5; i++) {
+      options.push({ 'label': String(currentYear - i), 'value': currentYear - i });
+    }
+    return options.filter(item => !this.selectedOptions.includes(item));
+  }
+
+  changeYear(value, index) {
+    this.selectedOptions[index] = value;
+    this.getSeriesData(index);
+  }
+
+  getSeriesData(index) {
+    // Make defaultParams for each of the years and call the API.
+    let params = Object.assign({}, this.defaultParams);
+
+    /* Check if the year is prior to current year */
+    let currentYear = new Date().getFullYear();
+
+    if (this.selectedOptions[index].value < currentYear) {
+      params.report_parameters.date_range.start_date = this.selectedOptions[index].value + '-01-01';
+      params.report_parameters.date_range.end_date = this.selectedOptions[index].value + '-12-31';
+    } else {
+      let today = new Date();
+      params.report_parameters.date_range.start_date = this.selectedOptions[index].value + '-01-01';
+      params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+    }
+    this.getData(params, this.selectedOptions[index].value, index);
   }
 
   toggleExpand() {
     if (this.expand) {
       this.expand = false;
-      this.revenueGraphOptions.height = '328px';
+      this.revenueGraphOptions.height = '358px';
     } else {
       this.expand = true;
       this.revenueGraphOptions.height = '598px';
     }
     this.resultArrived = false;
     this.expandDashboardGraph.emit({ component: 'top-horizontal-chart', expand: this.expand });
-    this.getData();
-  }
-
-  changeMetric(value) {
-    this.selectedMetric = value;
-    this.params.report_parameters.metrics = [this.selectedMetric.value];
-    this.getData();
+    this.changeDateRange(false);
   }
 
   changeDateRange(isYearly) {
     let tzoffset = (new Date()).getTimezoneOffset() * 60000;
 
     if (isYearly) {
-      this.params.report_parameters.time_dimension = 'year';
-      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+      this.defaultParams.report_parameters.time_dimension = 'year';
+      this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.defaultParams.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
     } else {
-      this.params.report_parameters.time_dimension = 'monthly';
-      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date((new Date().getFullYear(), new Date().getUTCMonth(), 1) - tzoffset).toISOString().split('T')[0];
+      this.defaultParams.report_parameters.time_dimension = 'monthly';
+      this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.defaultParams.report_parameters.date_range.start_date = new Date((new Date().getFullYear(), new Date().getUTCMonth(), 1) - tzoffset).toISOString().split('T')[0];
     }
-    this.getData();
+  
+    this.selectedOptions.forEach((item, index) => {
+      this.revenueGraphData[index].series = [];
+      this.revenueGraphData[index].labels = [];
+      this.getSeriesData(index);
+    })
   }
 
-  getData() {
-    this.resultArrived = false;
-    this.revenueGraphData.series = [];
-    this.revenueGraphData.labels = [];
-    this.apiService.getDashboardMetrics(this.params).subscribe(result => {
-      this.resultArrived = true;
+  getData(passedParams, passedYear, index) {
+    this.apiService.getDashboardMetrics(passedParams).subscribe(result => {
+
+      this.revenueGraphData[index].series = [];
+      this.revenueGraphData[index].labels = [];
+
+      let newGraphLabels = [];
       result = result.slice(0, 5);
-      this.revenueGraphData.labels = result.map(x => x.advertiser__name).sort();
-      let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']).sort();
+
+      /* If this is the first graph, add labels */
+      if (this.revenueGraphData[index].series.length === 0) {
+        newGraphLabels = result.map(x => x.advertiser__name);
+        this.revenueGraphData[index].labels = newGraphLabels;
+      } else {
+        newGraphLabels = result.map(x => x.advertiser__name);
+        if (newGraphLabels.length > this.revenueGraphData[index].labels.length) {
+          this.revenueGraphData[index].labels = newGraphLabels;
+        }
+      } 
+      
+      let revenueGraphList = result.map(x => x['deliveredRevenue__sum']).sort();
 
       /* Chart Ticks */
       this.max = Math.max.apply(null, revenueGraphList);
       this.max = NumberFormat.nFormatter(this.max, 2, 'en-US');
-      this.revenueGraphData.series = [revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', this.max.si)) })]
-
+      this.revenueGraphData[index].series.push({name: passedYear, data: revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', this.max.si)) })});
+      
       this.revenueGraphOptions.axisX = {
         showGrid: true,
         showLabel: true,
@@ -149,6 +188,11 @@ export class TopHorizontalChartComponent implements OnInit {
           return '<span class="ct-label">' + value.toString() + this.max.symbol + "</span>";
         }
       }
+
+      setTimeout(() => {
+        this.resultArrived = true;
+        this.cdr.detectChanges();
+      }, 1000);
     })
   }
 
