@@ -1,11 +1,13 @@
 import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-summary',
   templateUrl: './goal-summary.component.html',
-  styleUrls: ['./goal-summary.component.scss']
+  styleUrls: ['./goal-summary.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class GoalSummaryComponent {
   goalDetails = {};
@@ -16,6 +18,7 @@ export class GoalSummaryComponent {
   @Input() goalSummary;
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
+  loaded = false;
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) { }
@@ -41,6 +44,12 @@ export class GoalSummaryComponent {
     this.isOpenStates[i] = isOpen;
   }
 
+  ngAfterViewInit() {
+    setTimeout(res => {
+      this.loaded = true;
+    }, 2000);
+  }
+ 
   getFrequencyTable(frequencytableDetails) {
     //Creates a display format for the frequencytable
     let frequencyTableHTML = "";

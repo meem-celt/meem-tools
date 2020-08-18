@@ -1,8 +1,9 @@
-<div id="summary-pane-wrapper" class="w-100 rounded bg-white" style="overflow-y: auto;">
+<app-skelton-loader *ngIf="!loaded" height="460" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div id="summary-pane-wrapper" class="w-100 rounded bg-white" style="overflow-y: auto;"  *ngIf="loaded" @bottom-half>
   <div *ngIf="header" class="py-3 pl-1 border-bottom">
     <span class="ml-2 t-14 d-color">{{header}}</span>
   </div>
-  <div class="overflow-auto">
+  <div class="overflow-auto loadingAnim">
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
         <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">

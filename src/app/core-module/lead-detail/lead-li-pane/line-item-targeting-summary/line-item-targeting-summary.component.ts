@@ -1,11 +1,13 @@
 import { Component, Input, HostListener, SimpleChanges, OnChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-line-item-targeting-summary',
   templateUrl: './line-item-targeting-summary.component.html',
-  styleUrls: ['./line-item-targeting-summary.component.scss']
+  styleUrls: ['./line-item-targeting-summary.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class LineItemTargetingSummaryComponent implements OnChanges {
   lineItemDetails: any;
@@ -15,6 +17,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   @Input() header="";
   @Input() id: number;
   @Input() change: number;
+  loaded = false;
 
   constructor(
     private service: ApiService,
@@ -41,6 +44,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           for (let i = 0; i < this.table.length; i++){
             this.isOpenStates[i] = true;
           }
+          this.loaded = true;
         }
       })
   }
