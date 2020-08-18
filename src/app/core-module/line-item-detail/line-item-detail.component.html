@@ -49,7 +49,7 @@
 
     
     <div class="row col px-0 mx-0 h-100">
-      <app-skelton-loader class="col-6 mx-0" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
+      <app-skelton-loader class="col-6 pl-0" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
       <metadata [data_dict]="data_dict" class="row col mx-0 pl-0" *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
         <delivery-status class="row col mx-0 " *ngIf="!expandMetaData" [id]="id" [param]="'lineID'" (expandEvent)="onExpandDeliveryStatus($event)"
