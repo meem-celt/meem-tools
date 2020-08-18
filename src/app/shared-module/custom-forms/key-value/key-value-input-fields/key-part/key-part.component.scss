@@ -59,25 +59,25 @@
 }
 
 .form-control[readonly] {
-background-color: transparent;
+  background-color: transparent;
 }
 
 .form-control {
-height: unset;
-color: $navbar_bg !important;  
+  height: unset;
+  color: $navbar_bg !important;
 }
 
 ::placeholder {
-color: $cove-gray !important;
+  color: $cove-gray !important;
 }
 
 .inside .form-control {
-border-left: none;
+  border-left: none;
 }
 
 .input-group-text {
-background-color: transparent;
-border: solid 1px #8990ad;
+  background-color: transparent;
+  border: solid 1px #8990ad;
 }
 
 .add-on {
@@ -90,21 +90,17 @@ border: solid 1px #8990ad;
 }
 
 label {
-color: $slate-gray-title;
+  color: $slate-gray-title;
 }
 
 .form-control {
-height: unset;
-color: $navbar_bg !important;
-// background-color: #e9eaef !important;  
+  height: unset;
+  color: $navbar_bg !important;
+  // background-color: #e9eaef !important;  
 }
 
 .placeHolder {
-color: $cove-gray !important;
-}
-
-.input-group-btn {
-//background-color: #e9eaef !important; 
+  color: $cove-gray !important;
 }
 
 .input-group-prepend {
