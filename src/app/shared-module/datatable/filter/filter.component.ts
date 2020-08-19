@@ -14,9 +14,9 @@ export class FilterComponent implements OnChanges {
   @Input() filters;
   @Input() tableId;
   @Input() uiElement;
-  @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
-  @ViewChild('subMenuFilter', {static: false}) subMenuFilter: ElementRef;
-  @ViewChild('iconTarget', {static: false}) iconTarget;
+  @ViewChild('dataTableFilterDropDownDiv') dataTableFilterDropDownDiv: ElementRef;
+  @ViewChild('subMenuFilter') subMenuFilter: ElementRef;
+  @ViewChild('iconTarget') iconTarget;
 
   show = false;
 

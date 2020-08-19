@@ -35,7 +35,7 @@ export class LeadDetailComponent implements OnInit {
     page: string;
     lineItemClickId: number;
     
-    @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
+    @ViewChild('leadOptions') leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
         private router: Router,
         private service: ApiService,

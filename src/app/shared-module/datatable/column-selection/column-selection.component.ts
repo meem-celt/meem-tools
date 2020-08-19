@@ -11,8 +11,8 @@ export class ColumnSelectionComponent implements OnChanges {
   @Input() public minSelectionAllowed;
   @Input() public maxSelectionAllowed;
   @Output() public changeSelectionColumn = new EventEmitter<any>();
-  @ViewChild('columnSelectionTarget', {static: false}) columnSelectionTarget;
-  @ViewChild('iconTarget', {static: false}) iconTarget;
+  @ViewChild('columnSelectionTarget') columnSelectionTarget;
+  @ViewChild('iconTarget') iconTarget;
   
   columnSelection = false;
   columns: any;

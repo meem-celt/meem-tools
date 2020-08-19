@@ -10,8 +10,8 @@ import { ApiService } from 'src/app/_services/api.service';
 export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
-  @ViewChild('scrollMe', {static: false}) private myScrollContainer: ElementRef;
+  @ViewChild('dropDown') dropDown: ElementRef;
+  @ViewChild('scrollMe') private myScrollContainer: ElementRef;
 
   // options: any[] = [];
 

@@ -12,8 +12,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
   midLength: Number;
 
   @Input() public deliveryData: any;
-  @ViewChild('widgetsContent1', { read: ElementRef, static: false }) public widgetsContent1: ElementRef<any>;
-  @ViewChild('widgetsContent2', { read: ElementRef, static: false }) public widgetsContent2: ElementRef<any>;
+  @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
+  @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
   constructor(private router:Router) {
   }
   ngAfterViewInit() {

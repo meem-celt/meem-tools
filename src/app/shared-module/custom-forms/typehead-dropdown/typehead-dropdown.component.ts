@@ -11,7 +11,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class TypeheadDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
+  @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
 

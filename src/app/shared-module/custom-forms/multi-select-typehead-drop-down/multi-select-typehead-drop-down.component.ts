@@ -12,7 +12,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   @Input() fields: any;
   @Input() form: FormGroup;
-  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
+  @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any;
   searchText: string = '';
