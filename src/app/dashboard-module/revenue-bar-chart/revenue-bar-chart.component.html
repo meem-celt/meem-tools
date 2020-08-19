@@ -15,12 +15,12 @@
     </div>
     <div class="row options-row m-0 ">
         <!-- Date Range Dropdown -->
-        <div class="dropdown col-3 py-3" clickOutside (clickOutside)="dateRangeOpen = false">
+        <div class="dropdown col-3 py-3" clickOutside (clickOutside)="dateRangeBarOpen = false">
             <span class="l-color icon2-calendar mt-1"></span>
             <div style="display: inline-block;width: 120px" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
-            <span class="cursor" [ngClass]="dateRangeOpen ? 'chevron-up' : 'chevron-down'"
-                (click)="dateRangeOpen = !dateRangeOpen"></span>
-            <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeOpen ? 'display-dropdown':''">
+            <span class="cursor" [ngClass]="dateRangeBarOpen ? 'chevron-up' : 'chevron-down'"
+                (click)="dateRangeBarOpen = !dateRangeBarOpen"></span>
+            <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeBarOpen ? 'display-dropdown':''">
                 <form [formGroup]="filterForm">
                     <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small-db>
