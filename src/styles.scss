@@ -55,7 +55,7 @@ body {
 	// background: #DFDFE6;
 	// background: $body_bg;
 	// background: radial-gradient(circle, rgba(131, 58, 180, 1) 0%, rgba(253, 29, 29, 1) 50%, rgba(252, 176, 69, 1) 100%) !important;
-	background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
+	// background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
 	position: relative;
@@ -2241,6 +2241,136 @@ main::after {
 			stroke-width: 4px;
 		}
 	}
+}
+
+.dashboard-chart-wrapper {
+	padding: 16px;
+	display: block;
+	flex-grow: 1;
+    .ct-grid {
+		opacity: 0.3;
+		stroke-width: 1px;
+		stroke: #444968;
+		stroke-dasharray: 3px;
+	}
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #6c7499;
+	}
+	.ct-label.ct-vertical.ct-start {
+		width: 32px !important;
+	}
+	.ct-chart .ct-label.ct-horizontal {
+		text-anchor: middle;
+	}
+	.ct-chart-line {
+		.ct-series-a .ct-point,
+		.ct-series-a .ct-line{
+			stroke-width: 4px;
+			stroke: $live-green;
+		}
+		.ct-series-b .ct-point,
+		.ct-series-b .ct-line{
+			stroke-width: 4px;
+			stroke: $purpley;
+		}
+		.ct-series-c .ct-point,
+		.ct-series-c .ct-line{
+			stroke-width: 4px;
+			stroke: $barbie-pink;
+		}
+	}
+	.ct-chart-bar {
+		.ct-series-a .ct-bar {
+			stroke: $live-green;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $live-green;
+		}
+		.ct-series-b .ct-bar {
+			stroke: $purpley;
+			stroke-width: 22px;
+		}
+		.ct-series-b .ct-bar-top {
+			fill: $purpley;
+		}
+		.ct-series-c .ct-bar {
+			stroke: $barbie-pink;
+			stroke-width: 22px;
+		}
+		.ct-series-c .ct-bar-top {
+			fill: $barbie-pink;
+		}
+	}
+	.ct-chart-donut {
+		.ct-series-a .ct-slice-donut-solid {
+			fill: $purpley;
+		}
+		.ct-series-b .ct-slice-donut-solid {
+			fill: $barbie-pink;
+		}
+	}
+	.bar-series-a {
+		.ct-series-a .ct-bar {
+			stroke: $live-green;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $live-green;	
+		}
+	}
+	.bar-series-b {
+		.ct-series-a .ct-bar {
+			stroke: $purpley;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $purpley;	
+		}
+	}
+	.bar-series-c {
+		.ct-series-a .ct-bar {
+			stroke: $gray;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $gray;	
+		}
+	}
+}
+
+.expanded-wrapper {
+	display: inline-flex;
+	margin: 25px 0;
+}
+
+.horizontal-chart-indicator-wrapper {
+	display: inline-flex;
+}
+
+.horizontal-chart-indicator {
+    margin: 22px 4px;
+}
+
+.horizontal-chart-oval {
+	border-radius: 50%;
+	background-color: red;
+	height: 30px;
+	width: 30px;
+	margin: 12px 4px;
+}
+
+.search-modal {
+	min-width: 610px;
+	max-width: 610px;
+	max-height: 500px;
+	margin-top: 25vh;
 }
 
 .rounded {

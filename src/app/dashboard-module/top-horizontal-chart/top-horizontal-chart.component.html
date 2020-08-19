@@ -1,0 +1,49 @@
+<div class="top-horizontal-chart d-flex" [ngClass]="expand ? 'full-height': ''">
+    <div class="row options-row m-0">
+        <div class="col">
+            <span class="pw-color sbh-14">Top:</span>
+            <span class="l-color t-14 ml-1">Brand</span>
+            <span class="l-color icon2-chevron-down ml-1 mt-1"></span>
+        </div>
+        <div class="col d-flex justify-content-end">
+            <app-date-toggler [default]="true" (isYearly)="changeDateRange($event)"></app-date-toggler>
+            <a (click)="toggleExpand()"><span class="expand-btn"
+                    [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
+        </div>
+    </div>
+    <div *ngIf="expand" class="row options-row m-0">
+        <div class="col-2 py-3">
+            <span class="l-color icon2-calendar"></span>
+            <app-dashboard-dropdown [dropdownOptions]="getDropdownOptions()" [defaultOption]="this.selectedOptions[0]"
+                (optionChanged)="changeYear($event, 0)"></app-dashboard-dropdown>
+        </div>
+        <div class="col-2 py-3">
+            <span class="l-color icon2-calendar"></span>
+            <app-dashboard-dropdown [dropdownOptions]="getDropdownOptions()" [defaultOption]="this.selectedOptions[1]"
+                (optionChanged)="changeYear($event, 1)"></app-dashboard-dropdown>
+        </div>
+        <div class="col-2 py-3">
+            <span class="l-color icon2-calendar"></span>
+            <app-dashboard-dropdown [dropdownOptions]="getDropdownOptions()" [defaultOption]="this.selectedOptions[2]"
+                (optionChanged)="changeYear($event, 2)"></app-dashboard-dropdown>
+        </div>
+    </div>
+    <div class="dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
+        <div *ngIf="expand" class="row h-100">
+            <div *ngFor="let chart of revenueGraphData; let i=index" class="col-4" style="border-right: 1px solid #1a1c2a">
+                <div class="series-indicators bd-color">
+                    <span class="t-10 cg-color indicator-wrapper">
+                        <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}" class="indicator"></span>
+                        {{chart.series[0].name}}
+                    </span>
+                </div>
+                <x-chartist [ngClass]="{'bar-series-a' : i===0, 'bar-series-b': i===1, 'bar-series-c': i===2}" [type]="type" [data]="chart" [options]="revenueGraphOptions"
+                [events]="revenueGraphEvents"></x-chartist>
+            </div>
+        </div>
+        <div *ngIf="!expand" class="row h-100">
+            <x-chartist [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphOptions"
+            [events]="revenueGraphEvents"></x-chartist>
+        </div>
+    </div>
+</div>

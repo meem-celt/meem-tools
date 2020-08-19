@@ -48,6 +48,7 @@ export class LineItemTargetingComponent implements OnChanges {
   setActiveTabOnload() {
     setTimeout(() => {
       this.onTabSelect('frequencytable');
+      this.loaded = true;
     }, 1000);
   }
 
@@ -55,7 +56,6 @@ export class LineItemTargetingComponent implements OnChanges {
   getActivePreset() {
     this.service.getLineItemActivePresetType().subscribe(result => {
       this.activePresetType = result;
-      this.loaded = true;
       this.getFormValues();
       const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
       let lastItem = presets.length;

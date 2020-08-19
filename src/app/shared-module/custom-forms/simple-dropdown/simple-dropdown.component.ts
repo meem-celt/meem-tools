@@ -15,7 +15,7 @@ export class SimpleDropdownComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    if(this.form.controls[this.fields.key].value === ''){
+    if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value){
       this.form.controls[this.fields.key].setValue('IS');
     }
   }

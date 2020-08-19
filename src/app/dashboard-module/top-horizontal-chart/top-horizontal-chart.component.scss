@@ -1,0 +1,61 @@
+@import 'voiro-color';
+
+.top-horizontal-chart {
+    height: 416px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 12px 0;
+    background-color: $dashboard-widget-bg;
+    border-radius: 4px;
+    .options-row {
+        height: 50px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col {
+            padding: 16px;
+        }
+        .expand-btn {
+            cursor: pointer;
+            margin-left: 1rem;
+            font-size: 16px;
+            &:before {
+                color: $light-gray;
+            }
+        }
+    }
+    .horizontal-chart-wrapper {
+        flex-grow: 1;
+    }
+    .series-indicators {
+        margin: 10px 0 0 10px;
+        width: fit-content;
+        padding: 0 10px;
+        background-color: #1f2232;
+        border-radius: 25px;
+    }
+    .indicator-wrapper {
+        margin: 0 5px;
+    }
+    .indicator {
+        width: 8px;
+        height: 4px;
+        border-radius: 2px;
+        margin-right: 3px;
+        display: inline-block;
+        top: -1px;
+        position: relative;
+    }
+    .chart-series-a {
+        background-color: $live-green;
+    }
+    .chart-series-b {
+        background-color: $purpley;
+    }
+    .chart-series-c {
+        background-color: $light-gray;
+    }
+}
+
+.full-height {
+    height: 720px;
+}

@@ -11,6 +11,9 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
   templateUrl: './goal-detail.component.html',
   styleUrls: ['./goal-detail.component.scss'],
   animations: [titleLoadingAnimation],
+  host: {
+    class:'row mx-0 col flex-column align-content-center'
+ } 
 })
 export class GoalDetailComponent implements OnInit {
   goalDetails;

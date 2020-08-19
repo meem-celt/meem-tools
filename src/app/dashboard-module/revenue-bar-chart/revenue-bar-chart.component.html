@@ -1,0 +1,74 @@
+<div class="revenue-bar-chart d-flex" [ngClass]="expand ? 'full-height': ''">
+    <div class="row options-row m-0">
+        <div class="col">
+            <span class="pw-color sbh-14">Revenue:</span>
+            <app-dashboard-dropdown [dropdownOptions]="dropdownMetrics" [defaultOption]="selectedMetric"
+                (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
+        </div>
+        <div class="col d-flex justify-content-end">
+            <span class="l-color icon2-calendar"></span>
+            <span class="l-color t-12 ml-2">Year</span>
+            <span class="l-color icon2-chevron-down ml-1"></span>
+            <a (click)="toggleExpand()"><span class="expand-btn"
+                    [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
+        </div>
+    </div>
+    <div class="row options-row m-0 ">
+        <!-- Date Range Dropdown -->
+        <div class="dropdown col-3 py-3" clickOutside (clickOutside)="dateRangeBarOpen = false">
+            <span class="l-color icon2-calendar mt-1"></span>
+            <div style="display: inline-block;width: 120px" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
+            <span class="cursor" [ngClass]="dateRangeBarOpen ? 'chevron-up' : 'chevron-down'"
+                (click)="dateRangeBarOpen = !dateRangeBarOpen"></span>
+            <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeBarOpen ? 'display-dropdown':''">
+                <form [formGroup]="filterForm">
+                    <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
+                    </app-multi-select-checkbox-dropdown-small-db>
+                    <button (click)="changeDateRange()"
+                        class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-3 py-3 d-flex justify-content-end">
+            <!-- Dimension Dropdown -->
+            <img _ngcontent-bve-c1="" alt="dimension" src="/assets/images/DimensionIcon.svg">
+            <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
+                (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
+        </div>
+        <!-- Drilldown -->
+        <div *ngIf="filterField[1]" class="dropdown col-3 py-3">
+            <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
+            <span class="cursor" [ngClass]="drilldownOpen ? 'chevron-up' : 'chevron-down'"
+                (click)="drilldownOpen = !drilldownOpen"></span>
+            <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
+                <form [formGroup]="filterForm">
+                    <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">
+                    </app-multi-select-checkbox-dropdown-small>
+                    <button (click)="changeDrilldownOptions()"
+                        class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
+                </form>
+            </div>
+        </div>
+        <div [ngClass]="filterField[1] ? 'col-2' : 'col-3 offset-2'" class="t-14 my-3 d-flex justify-content-end">
+            <div class="series-indicators bd-color">
+                <span class="t-10 cg-color indicator-wrapper" *ngFor="let series of revenueGraphData.series; let i = index">
+                    <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}" class="indicator"></span>
+                    {{series.name}}
+                </span>
+            </div>
+        </div>
+        <div class="col-1 py-3 mt-1 d-flex justify-content-end">
+            <a style="cursor: pointer;color:#228cff;opacity: 0.5;" (click)="resetFilters()" class="t-12">Reset</a>
+        </div>
+    </div>
+    <div class="dashboard-chart-wrapper" *ngIf="resultArrived">
+        <a class="graph-prev" (click)="actionPerformed('l')">
+            <span class="icon-chevron-left"></span>
+        </a>
+        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+        [events]="revenueGraphEvents"></x-chartist>
+        <a class="graph-next" (click)="actionPerformed('r')">
+            <span class="icon-chevron-right"></span>
+        </a>
+    </div>
+</div>
