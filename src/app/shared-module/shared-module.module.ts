@@ -60,6 +60,8 @@ import { GlobalReportsComponent } from './reports-download/global-reports/global
 import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
+import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
+import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 
 
 
@@ -113,7 +115,9 @@ import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropd
     GlobalReportsComponent,
     ReportsHistoryComponent,
     ReportFormComponent,
-    DropdownDirectionDirective
+    DropdownDirectionDirective,
+    MonthPickerComponent,
+    MonthRangePickerComponent
   ],
   imports: [
     CommonModule,

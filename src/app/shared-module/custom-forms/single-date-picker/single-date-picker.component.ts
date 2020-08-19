@@ -17,15 +17,17 @@ export class SingleDatePickerComponent implements AfterViewInit {
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;
   inputValue: string = new Date().toISOString().split('T')[0];
+  dateValue: any;
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
       this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
-      this._bsDatePicker.containerClass = 'theme-default';
       this._bsDatePicker.isAnimated = true;
       this._bsDatePicker.adaptivePosition = true;
       this._bsDatePicker.showWeekNumbers = false;
+      this._bsDatePicker.minMode = 'day';
+      this._bsDatePicker.containerClass = 'theme-default single-date-picker-text'
   }
 
   ngAfterViewInit() {
@@ -47,8 +49,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
   ngOnChanges(changes) {
     let value = null;
     if (changes && changes.preselect) {
+      this.dateValue = changes.preselect.currentValue;
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      
       this.form.controls[this.fields.key].setValue(value);
     }
   }

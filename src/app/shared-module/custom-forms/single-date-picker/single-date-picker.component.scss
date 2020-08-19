@@ -28,8 +28,8 @@
 
 ::ng-deep .bs-datepicker-container{
     padding: 0;
-    box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
-    background-color: $white-color;
+    // box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
+    // background-color: $white-color;
 }
 
 ::ng-deep .theme-default .bs-datepicker-head {
@@ -81,7 +81,28 @@
     padding: 0 8px;
 }
 
-::ng-deep .bs-calendar-container:before {
+// ::ng-deep .bs-calendar-container:before {
+//     font-size: 14px;
+//     font-weight: 500;
+//     border-radius: 4px;
+//     font-stretch: normal;
+//     font-style: normal;
+//     letter-spacing: normal;
+//     color: $dark-gray;
+//     padding: 1em;
+//     line-height: 4em;
+//     content: "Select Start Date";
+// }
+
+::ng-deep .bs-datepicker .bs-media-container {
+    border-top: 1px solid $white-lilac;
+}
+
+::ng-deep .single-date-picker-text {
+    display: grid;
+}
+
+::ng-deep .single-date-picker-text::before {
     font-size: 14px;
     font-weight: 500;
     border-radius: 4px;
@@ -89,11 +110,7 @@
     font-style: normal;
     letter-spacing: normal;
     color: $dark-gray;
-    padding: 1em;
+    padding-left: 1em;
     line-height: 4em;
-    content: "Select Start Date";
-}
-
-::ng-deep .bs-datepicker .bs-media-container {
-    border-top: 1px solid $white-lilac;
+    content: "Select Date";
 }

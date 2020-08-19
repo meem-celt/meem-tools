@@ -14,4 +14,6 @@ export namespace InputFieldConfig {
     export const comboDatepicker: string = 'comboDatepicker';
     export const comboFormDatepicker: string = 'comboFormDatepicker';
     export const radio: string = 'radio';
+    export const monthPicker: string = 'monthPicker';
+    export const monthRangePicker: string = 'monthRangePicker';
 }
