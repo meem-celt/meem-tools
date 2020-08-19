@@ -3,11 +3,13 @@ import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { __core_private_testing_placeholder__ } from '@angular/core/testing';
 import { KeyValue } from '@angular/common';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-delivery-status',
   templateUrl: './goal-delivery-status.component.html',
-  styleUrls: ['./goal-delivery-status.component.scss']
+  styleUrls: ['./goal-delivery-status.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class GoalDeliveryStatusComponent implements OnInit {
 
@@ -18,10 +20,12 @@ export class GoalDeliveryStatusComponent implements OnInit {
   originalOrder = (): number => {return 0;}
   expandDeliveryStatus: Boolean;
   width = "60%";
+  loaded = false;
   ngOnInit() {
     const goalId = this.router.url.split('goalDetail/')[1];
     this.service.getGoalStateDataById(goalId)
       .subscribe((result: any) => {
+        this.loaded = true;
         this.deliveryData['name'] = result.name;
         this.deliveryData['progress'] = result.progress;
         this.deliveryData['bookedRevenue'] = result.bookedRevenue;
