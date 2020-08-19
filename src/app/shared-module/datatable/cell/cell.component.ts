@@ -6,7 +6,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, E
   styleUrls: ['./cell.component.scss']
 })
 export class CellComponent implements AfterViewChecked {
-  @ViewChild('cell', { static: false }) cell: ElementRef;
+  @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;

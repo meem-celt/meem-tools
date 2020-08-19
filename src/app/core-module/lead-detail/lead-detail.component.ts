@@ -42,7 +42,7 @@ export class LeadDetailComponent implements OnInit {
     loaded = false;
     metaDataLoaded = false;
     
-    @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
+    @ViewChild('leadOptions') leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
         private router: Router,
         private service: ApiService,

@@ -1,4 +1,4 @@
-import { Directive, Input, ElementRef, Renderer, OnInit, ViewChild, Renderer2, HostListener } from '@angular/core';
+import { Directive, Input, ElementRef, Renderer2, HostListener } from '@angular/core';
 
 @Directive({
   selector: '[breadcrumbCollapse]'

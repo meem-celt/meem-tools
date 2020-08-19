@@ -27,8 +27,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public rowCount = new EventEmitter<number>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
-  @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
-  @ViewChild('dialog', {static: false}) confirmDialog: ConfirmDialogComponent;
+  @ViewChild(DatatableComponent) table: DatatableComponent;
+  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
   columns: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();

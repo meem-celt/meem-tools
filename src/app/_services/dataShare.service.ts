@@ -1,6 +1,8 @@
 import { BehaviorSubject } from "rxjs";
 import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { Injectable } from "@angular/core";
 
+@Injectable()
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });

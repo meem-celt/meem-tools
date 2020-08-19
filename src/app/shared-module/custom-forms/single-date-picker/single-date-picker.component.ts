@@ -13,7 +13,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
-  @ViewChild('singleDatePicker', {"static":false}) singleDatePickerRef: ElementRef;
+  @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;
   inputValue: string = new Date().toISOString().split('T')[0];

@@ -1,6 +1,6 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
-import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerConfig, BsDaterangepickerDirective, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays  from 'date-fns/subDays';
 
@@ -13,8 +13,8 @@ export class DateRangePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
-  @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
-  @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
+  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
 

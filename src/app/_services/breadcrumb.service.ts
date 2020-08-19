@@ -1,6 +1,8 @@
 import { BehaviorSubject } from "rxjs";
 import { Breadcrumb } from '../breadcrumb/breadcrumb';
+import { Injectable } from "@angular/core";
 
+@Injectable()
 export class BreadcrumbService {
     private breadcrumbStates = new BehaviorSubject<Breadcrumb[]>([]);
 

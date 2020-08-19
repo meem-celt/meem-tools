@@ -11,8 +11,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Output() valueChange = new EventEmitter();
-  @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
-  @ViewChild('textArea', { static: false }) textArea: ElementRef;
+  @ViewChild('dropDown') dropDown: ElementRef;
+  @ViewChild('textArea') textArea: ElementRef;
   show = false;
   options = [];
   searchText: string = '';

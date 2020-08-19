@@ -12,7 +12,7 @@ import { SnackbarService } from './service/snackbar.service';
   providers: [SnackbarService]
 })
 export class SnackbarModule {
-  static forRoot(): ModuleWithProviders {
+  static forRoot(): ModuleWithProviders<SnackbarModule> {
     return {
       ngModule: SnackbarModule,
       providers: [SnackbarService]
