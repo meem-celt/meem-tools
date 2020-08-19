@@ -12,7 +12,11 @@ import { NumberFormat } from '../../_utility/NumberFormat';
 })
 export class RevenueProgressChartComponent implements OnInit {
 
-  resultData = {};
+  resultData = {
+    'bookedRevenue__sum': '',
+    'deliveredRevenue__sum': '',
+    'target__sum': ''
+  };
   currencyFormat: string;
   barData = {
     'target': 0,
