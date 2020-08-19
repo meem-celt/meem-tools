@@ -47,10 +47,10 @@ import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
-import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
-import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
-import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
-import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
+// import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
+// import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
+// import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+// import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
 
 
 
@@ -91,10 +91,10 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     ClickOutsideDirective,
     SkeltonLoaderComponent,
     SetRelativeHeightDirective,
-    FormatCurrencyPipe,
-    ComboDatepickerComponent,
-    DateRangePipe,
-    NumberFormatPipe
+    // FormatCurrencyPipe,
+    // ComboDatepickerComponent,
+    // DateRangePipe,
+    // NumberFormatPipe
   ],
   imports: [
     CommonModule,
@@ -117,7 +117,7 @@ import { NumberFormatPipe } from '../_pipes/numberFormat/number-format.pipe';
     ClickOutsideDirective,
     SkeltonLoaderComponent,
     SetRelativeHeightDirective,
-    FormatCurrencyPipe
+    // FormatCurrencyPipe
   ],
   providers: [
     FormatNumberPipe,
