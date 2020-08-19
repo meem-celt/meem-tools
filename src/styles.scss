@@ -2321,17 +2321,26 @@ main::after {
 			stroke: $live-green;
 			stroke-width: 22px;
 		}
+		.ct-series-a .ct-bar-top {
+			fill: $live-green;	
+		}
 	}
 	.bar-series-b {
 		.ct-series-a .ct-bar {
 			stroke: $purpley;
 			stroke-width: 22px;
 		}
+		.ct-series-a .ct-bar-top {
+			fill: $purpley;	
+		}
 	}
 	.bar-series-c {
 		.ct-series-a .ct-bar {
 			stroke: $gray;
 			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $gray;	
 		}
 	}
 }
