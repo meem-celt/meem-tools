@@ -30,9 +30,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
           && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.initial_state = false;
     } else {
       if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
+        this.initial_state = false;
       }
     }
     if (!this.fields.url && this.fields.options) {
