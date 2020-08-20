@@ -147,7 +147,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         } else {
           reportParams['startDate'] = data[0];
           reportParams['endDate'] = data[0];
-          params['1_date_range'] = { 'start_date': data[0], 'end_date': data[0] };
+          params['date_range'] = { 'start_date': data[0], 'end_date': data[0] };
         }
       }
       if (formData && formData['startDate']) {
@@ -157,7 +157,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
       if (formData && formData['startMonth']) {
         const val = formData['startMonth'];
         reportParams['startDate'] = val;
-        params['2_date_range'] = { 'start_date': val };
+        params['date_range'] = { 'start_date': val };
       }
       if (formData && formData['endDate']) {
         reportParams['endDate'] = formData['endDate'];
@@ -166,7 +166,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
       if (formData && formData['endMonth']) {
         const val = formData['endMonth'];
         reportParams['endDate'] = val;
-        params['3_date_range'] = { 'end_date': val };
+        params['date_range'] = { 'end_date': val };
       }
       if (formData && formData['advertiser']) {
         reportParams['advertiserId'] = formData['advertiser']['id'];
