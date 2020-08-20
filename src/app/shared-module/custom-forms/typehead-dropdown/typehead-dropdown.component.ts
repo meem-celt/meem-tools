@@ -24,7 +24,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.getData();
+    // this.getData();
     this.search('');
     if ( this.form.controls[this.fields.key].value 
           && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
@@ -76,10 +76,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if(this.searchText) {
       params['search'] = this.searchText;
     }
-    this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
-      this.options = this.options.concat(result.results);
-    });
-
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
       if (result['previous'] == null) {
         this.options = result['results'];
