@@ -1,6 +1,6 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
-import { BsDatepickerConfig, BsDaterangepickerDirective, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays  from 'date-fns/subDays';
 
@@ -21,10 +21,11 @@ export class DateRangePickerComponent implements AfterViewInit {
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) {
     this.bsConfig = Object.assign({},
       {
-        containerClass: 'theme-default',
+        containerClass: 'theme-default date-range-picker-text',
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
@@ -55,6 +56,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
     });
+    this.cdr.detectChanges();
   }
 
   ngOnChanges(changes) {
