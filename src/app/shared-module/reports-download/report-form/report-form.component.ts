@@ -211,7 +211,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
       }
 
       if (this.page === 'campaignDetail') {
+        reportParams['campaign'] = this.id;
         reportParams['campaignId'] = this.id;
+        reportParams['campid'] = this.id;
+        reportParams['camp_id'] = this.id;
       }
 
 

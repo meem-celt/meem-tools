@@ -97,8 +97,7 @@ export class ReportsHistoryComponent {
       this.checked.forEach(id => {
         const index = this.reportHistory.findIndex(el => el.id === id);
         this.reportHistory.splice(index, 1);
-        const i = this.checked.indexOf(id);
-        this.checked.splice(index, 1);
+        this.checked = [];
       });
     });
   }
