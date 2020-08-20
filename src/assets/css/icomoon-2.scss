@@ -1,10 +1,10 @@
   @font-face {
     font-family: 'icomoon';
-    src:  url('/assets/fonts/icomoon-2/icomoon.eot?1ng12m');
-    src:  url('/assets/fonts/icomoon-2/icomoon.eot?1ng12m#iefix') format('embedded-opentype'),
-      url('/assets/fonts/icomoon-2/icomoon.ttf?1ng12m') format('truetype'),
-      url('/assets/fonts/icomoon-2/icomoon.woff?1ng12m') format('woff'),
-      url('/assets/fonts/icomoon-2/icomoon.svg?1ng12m#icomoon') format('svg');
+    src:  url('/assets/fonts/icomoon-2/icomoon.eot?avtdsy');
+    src:  url('/assets/fonts/icomoon-2/icomoon.eot?avtdsy#iefix') format('embedded-opentype'),
+      url('/assets/fonts/icomoon-2/icomoon.ttf?avtdsy') format('truetype'),
+      url('/assets/fonts/icomoon-2/icomoon.woff?avtdsy') format('woff'),
+      url('/assets/fonts/icomoon-2/icomoon.svg?avtdsy#icomoon') format('svg');
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -24,6 +24,41 @@
     -moz-osx-font-smoothing: grayscale;
   }
   
+  .icon2-global:before {
+    content: "\e870";
+  }
+  .icon2-loading .path1:before {
+    content: "\e868";
+    color: rgb(223, 223, 230);
+  }
+  .icon2-loading .path2:before {
+    content: "\e869";
+    margin-left: -1em;
+    color: rgb(34, 140, 255);
+  }
+  .icon2-ready .path1:before {
+    content: "\e866";
+    color: rgb(25, 210, 126);
+  }
+  .icon2-ready .path2:before {
+    content: "\e867";
+    margin-left: -1em;
+    color: rgb(255, 255, 255);
+  }
+  .icon2-failed .path1:before {
+    content: "\e863";
+    color: rgb(253, 15, 54);
+  }
+  .icon2-failed .path2:before {
+    content: "\e864";
+    margin-left: -1em;
+    color: rgb(255, 255, 255);
+  }
+  .icon2-failed .path3:before {
+    content: "\e865";
+    margin-left: -1em;
+    color: rgb(255, 255, 255);
+  }
   .icon2-share:before {
     content: "\e862";
   }
@@ -76,9 +111,6 @@
   .icon2-pending:before {
     content: "\e852";
     color: #ff9800;
-  }
-  .icon2-info:before {
-    content: "\e852";
   }
   .icon2-pending-pushed:before {
     content: "\e853";

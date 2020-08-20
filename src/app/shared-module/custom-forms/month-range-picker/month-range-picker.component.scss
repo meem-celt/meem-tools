@@ -31,6 +31,7 @@
 
 ::ng-deep .theme-default .bs-datepicker-body table td span.selected {
     background-color: $light-primary-blue;
+    font-weight: 500;
 }
 
 ::ng-deep .bs-datepicker-body {
@@ -123,6 +124,8 @@
 ::ng-deep .bs-datepicker-body table.months td span {
     padding-top: 9px;
     padding-bottom: 9px;
+    padding-left: 6px;
+    padding-right: 7px;
 }
 
 ::ng-deep .month-range-picker-text {
