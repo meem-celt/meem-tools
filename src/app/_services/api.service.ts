@@ -300,6 +300,10 @@ export class ApiService {
       return this.http.put<any>(this.config.reportsJob + url, jsondata, {headers: this.headers});
     }
 
+    deleteReportsJob(url) {
+      return this.http.delete<any>(this.config.reportsJob + url, {headers: this.headers});
+    }
+
     registerFCM(jsondata) {
       return this.http.post(this.config.notificationsDevices, jsondata, {headers: this.headers});
     }

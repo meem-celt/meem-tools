@@ -8,43 +8,70 @@
         <input class="form-control" type="text" placeholder="Search for a report" (input)="searchHistoryText=$event.target.value;" appPrefixFocus>
     </div>
 </div>
+<div *ngIf="checked.length > 0" class="d-flex align-items-center justify-content-between m-3">
+    <div class="sbh-12 l-color">Selected Reports ({{ checked.length }})</div>
+    <div class="d-flex align-items-center">
+        <span class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();bulkDelete();"></span>
+        <span class="ml-2 t-12 l-color">Delete</span>
+    </div>
+</div>
 <ul class="history-tab" id="report-history-scroll" style="overflow-y: scroll; overflow-x: hidden; height: calc(100vh - 180px);" (scroll)="scroll()">
-    <li *ngFor="let history of reportHistory | filter:searchHistoryText" (mouseleave)="shareWithOpenID=null;">
+    <li *ngFor="let history of reportHistory| filter:searchHistoryText;let i=index;" (mouseleave)="shareWithOpenID=null;" 
+            [ngClass]="history.is_global_report && history.author === 'You' ? 'cursor' : ''" (click)="openInformation(history)">
         <div class="d-flex justify-content-between align-items-center mx-3" style="min-height: 70px;">
-            <div class="d-flex flex-column w-75">
-                <span class="sbh-14 d-color" appEllipses>
-                    {{ history.name }} 
-                    <span *ngIf="history.alias"> | </span>
-                    {{ history.alias }}
-                </span>
-                <span class="t-10 d-color mt-2" style="opacity: 0.5;">
-                    <span *ngIf="history.start_date && history.end_date"> Date Range | </span>
-                    <span *ngIf="history.start_date">{{ history.start_date | date: "dd MMM '''yy" }}</span>
-                    <span *ngIf="history.start_date && history.end_date"> - </span>
-                    <span *ngIf="history.end_date">{{ history.end_date | date: "dd MMM '''yy" }}</span>
-                </span>
+            <div class="d-flex align-items-center">
+                <div [ngClass]="checked.length==0 ? 'action': ''" style="width: 30px;">
+                    <span *ngIf="history.report_meta.type === 'global'" class="icon2-global cg-color" [ngClass]="checked.length==0 ? 'meta': 'd-none'" style="font-size: 24px;"></span>
+                    <span *ngIf="history.report_meta.type === 'lead'" class="icon2-leads cg-color ic-20" [ngClass]="checked.length==0 ? 'meta': 'd-none'"></span>
+                    <span *ngIf="history.report_meta.type === 'campaign'" class="icon2-campaign cg-color ic-20" [ngClass]="checked.length==0 ? 'meta': 'd-none'"></span>
+                    <div [ngClass]="checked.length==0 ? 'action-icon': 'd-block'">
+                        <div class="custom-control custom-checkbox mr-sm-2" (click)="$event.stopPropagation();">
+                            <input type="checkbox" class="custom-control-input" (change)="$event.stopPropagation();check(history.id)" 
+                                [checked]="isChecked(history.id)" [id]="i">
+                            <label class="custom-control-label" [for]="i"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column" style="margin-left: 10px;">
+                    <span class="sbh-14 d-color" appEllipses>
+                        {{ history.name }} 
+                        <span *ngIf="history.alias"> | </span>
+                        {{ history.alias }}
+                    </span>
+                    <span class="t-10 d-color mt-2" style="opacity: 0.5;">
+                        <span *ngIf="history.report_meta.id" class="text-uppercase sbh-10">{{ history.report_meta.type }}</span>
+                        <span *ngIf="history.report_meta.id" class="text-uppercase"> | {{ history.report_meta.id }} |</span>
+                        <span *ngIf="history.report_meta.name" class="text-uppercase"> {{ history.report_meta.name }}</span>
+                    </span>
+                    <span class="t-10 d-color mt-2" style="opacity: 0.5;">
+                        <span *ngIf="history.start_date && history.end_date"> Date Range | </span>
+                        <span *ngIf="history.start_date">{{ history.start_date | date: "dd MMM '''yy" }}</span>
+                        <span *ngIf="history.start_date && history.end_date"> - </span>
+                        <span *ngIf="history.end_date">{{ history.end_date | date: "dd MMM '''yy" }}</span>
+                    </span>
+                </div>
             </div>
             <div class="action mr-4">
                 <div class="d-flex flex-column justify-content-end align-items-end meta t-10 d-color" [ngClass]="history.id===shareWithOpenID? 'd-none' : 'meta'">
-                    <span *ngIf="history.report_status === 'completed'">
-                        <span class="icon2-check green-background rounded-circle"></span>
+                    <span *ngIf="history.report_status === 'completed'" class="d-flex align-items-center">
+                        <span class="icon2-ready" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span></span>
                         <span class="d-color ml-2 op1">Ready</span>
                     </span>
-                    <span *ngIf="history.report_status === 'generating'">
+                    <span *ngIf="history.report_status === 'generating'" class="d-flex align-items-center">
                         <span class="spinner-border text-primary ic-10" role="status"><span class="sr-only">Loading...</span></span>
                         <span class="d-color ml-2 op1">Generating</span>
                     </span>
-                    <span *ngIf="history.report_status === 'failed'">
-                        <span class="icon2-pending red-background rounded-circle"></span>
+                    <span *ngIf="history.report_status === 'failed'" class="d-flex align-items-center">
+                        <span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
                         <span class="d-color ml-2 op1">Failed</span>
                     </span>
                     <span class="mt-1 op5">{{ history.author }}</span>
                     <span class="mt-1 op5">{{ history.time_updated }}</span>
                 </div>
                 <div [ngClass]="history.id===shareWithOpenID? '' : 'action-icon'">
-                    <span *ngIf="history.author == 'You'" class="icon2-info ic-16 cursor" (click)="$event.stopPropagation();openInformation(history);"></span>
+                    <span *ngIf="history.author == 'You'" class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();delete(history.id);"></span>
                     <span *ngIf="history.report_status === 'completed'" class="icon2-download ic-16 cursor ml-3" (click)="$event.stopPropagation();downloadReport(history.id);"></span>
-                    <span *ngIf="history.author == 'You'" class="ml-3 icon2-share ic-20 cursor" (click)="$event.stopPropagation();shareWithOpenID=history.id"></span>
+                    <span *ngIf="history.author == 'You' && history.report_status === 'completed'" class="ml-3 icon2-share ic-20 cursor" (click)="$event.stopPropagation();shareWithOpenID=history.id"></span>
                 </div>
                 <app-share-with *ngIf="history.id===shareWithOpenID" [id]="history.id" 
                         [persons]="history.share_with" style="position: relative;" ></app-share-with>

@@ -21,7 +21,7 @@ export class MessagingService {
   requestPermission() {
     this.angularFireMessaging.requestToken.subscribe(
       (token) => {
-        console.log(token);
+        // console.log(token);
         this.currentToken = token;
         this.registerDevice(token);
       },
@@ -50,7 +50,7 @@ export class MessagingService {
   receiveMessage() {
     this.angularFireMessaging.messages.subscribe(
       (payload) => {
-        console.log("new message received. ", payload);
+        // console.log("new message received. ", payload);
         // this.currentMessage.next(payload);
         this.notification(payload['data']);
       })

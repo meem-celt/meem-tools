@@ -15,6 +15,8 @@ export class ReportsHistoryComponent {
   shareWithOpenID: number;
   apiCall = false;
 
+  checked = [];
+
   constructor(private api: ApiService) {
     this.getHistory({ 'start': 0 });
   }
@@ -30,7 +32,7 @@ export class ReportsHistoryComponent {
 
   getHistory(params = {}) {
     params['limit'] = 15;
-    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status';
+    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta';
     if (!this.apiCall) {
       this.apiCall = true;
       if (this.startHistory !== null) {
@@ -62,8 +64,41 @@ export class ReportsHistoryComponent {
   }
 
   openInformation(history) {
-    if (history.is_global_report) {
-      this.openInformationID.emit(history.id);
+    this.openInformationID.emit(history.id);
+  }
+
+  delete(id) {
+    this.api.deleteReportsJob(id.toString().concat("/")).subscribe(() => {
+      const index = this.reportHistory.findIndex(el => el.id === id);
+      this.reportHistory.splice(index, 1);
+      const i = this.checked.indexOf(id);
+      this.checked.splice(index, 1);
+    });
+  }
+
+  check(id) {
+    if (this.checked.includes(id)) {
+      const index = this.checked.indexOf(id);
+      this.checked.splice(index, 1);
+    } else {
+      this.checked.push(id);
     }
+  }
+
+  isChecked(id) {
+    if(this.checked.includes(id)) {
+      return true;
+    }
+    return false;
+  }
+
+  bulkDelete() {
+    this.api.deleteReportsJob('bulk_delete/?ids=' + this.checked.join(",")).subscribe(() => {
+      this.checked.forEach(id => {
+        const index = this.reportHistory.findIndex(el => el.id === id);
+        this.reportHistory.splice(index, 1);
+        this.checked = [];
+      });
+    });
   }
 }

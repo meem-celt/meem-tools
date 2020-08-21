@@ -81,6 +81,9 @@ import { ReportFormComponent } from './reports-download/report-form/report-form.
 import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
 import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
+import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
+import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
+
 
 
 @NgModule({
@@ -150,7 +153,9 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     ReportFormComponent,
     DropdownDirectionDirective,
     SelectTimeZoneComponent,
-    SkeltonLoaderComponent
+    SkeltonLoaderComponent,
+    MonthPickerComponent,
+    MonthRangePickerComponent,
   ],
   imports: [
     CommonModule,

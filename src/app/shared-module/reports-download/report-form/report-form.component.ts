@@ -138,13 +138,35 @@ export class ReportFormComponent implements OnInit, OnChanges {
           params['date_range'] = { 'start_date': data[0], 'end_date': data[0] };
         }
       }
+      if (formData && formData['monthRange']) {
+        const data = formData['monthRange'].split(',');
+        if (data.length == 2) {
+          reportParams['startDate'] = data[0];
+          reportParams['endDate'] = data[1];
+          params['date_range'] = { 'start_date': data[0], 'end_date': data[1] };
+        } else {
+          reportParams['startDate'] = data[0];
+          reportParams['endDate'] = data[0];
+          params['date_range'] = { 'start_date': data[0], 'end_date': data[0] };
+        }
+      }
       if (formData && formData['startDate']) {
         reportParams['startDate'] = formData['startDate'];
         params['date_range'] = { 'start_date': formData['startDate'] };
       }
+      if (formData && formData['startMonth']) {
+        const val = formData['startMonth'];
+        reportParams['startDate'] = val;
+        params['date_range'] = { 'start_date': val };
+      }
       if (formData && formData['endDate']) {
         reportParams['endDate'] = formData['endDate'];
         params['date_range'] = { 'end_date': formData['endDate'] };
+      }
+      if (formData && formData['endMonth']) {
+        const val = formData['endMonth'];
+        reportParams['endDate'] = val;
+        params['date_range'] = { 'end_date': val };
       }
       if (formData && formData['advertiser']) {
         reportParams['advertiserId'] = formData['advertiser']['id'];
@@ -172,6 +194,12 @@ export class ReportFormComponent implements OnInit, OnChanges {
         const share_with = formData['sharedUser'].map(el => el.id);
         reportParams['share_with'] = share_with;
       }
+
+      if (formData && formData['sharedUser']) {
+        const share_with = formData['sharedUser'].map(el => el.id);
+        reportParams['share_with'] = share_with;
+      }
+
       if (this.reportTypeForm.controls['reportType']) {
         const reportType = this.reportTypeForm.controls['reportType'].value;
         reportParams['name'] = reportType['name'];
@@ -183,7 +211,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
       }
 
       if (this.page === 'campaignDetail') {
+        reportParams['campaign'] = this.id;
         reportParams['campaignId'] = this.id;
+        reportParams['campid'] = this.id;
+        reportParams['camp_id'] = this.id;
       }
 
 

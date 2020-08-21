@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="form-group" *ngIf="fields.disabled">
-        <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key">
+        <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key" [placeholder]="fields.placeHolder" disabled>
     </div>
     <div class="col-12 dropdown-content" *ngIf="show">
         <div class="input-group inside">

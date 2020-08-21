@@ -29,7 +29,11 @@ export class FormatCurrencyPipe implements PipeTransform {
       });
       return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
     } else {
-      return this.currencyPrefix.concat(' ', "0");
+      if (number == '') {
+        return this.currencyPrefix.concat(' ', "");
+      } else {
+        return this.currencyPrefix.concat(' ', "0");
+      }
     }
   }
 

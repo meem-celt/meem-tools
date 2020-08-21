@@ -9,7 +9,6 @@
         }
         .meta {
             display: block;
-            opacity: 0.5;
         }
         span:hover {
             color: $primary-blue;
@@ -45,7 +44,7 @@
         border: unset;
         &::placeholder {
             color: $slate-gray !important;
-            font-size: 10px;
+            font-size: 12px;
         }
     }
     .input-group-text {
