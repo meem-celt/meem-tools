@@ -1,5 +1,6 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-delivery-cards',
@@ -14,7 +15,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
   @Input() public deliveryData: any;
   @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
-  constructor(private router:Router) {
+  constructor(private router:Router,
+    private dataShare: DataShareService) {
   }
   ngAfterViewInit() {
     //Called after ngAfterContentInit when the component's view has been initialized. Applies to components only.
@@ -52,6 +54,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
 
   navigateGoalDetail(goal){
     event.stopPropagation();
-    this.router.navigate(['core/goalDetail/'+goal.id]);
+    // this.router.navigate(['core/goalDetail/'+goal.id]);
+
+    this.dataShare.toggleGoalPane({'isOpened': true, 'id': goal.id, 'activeURL': this.router.url});
   }
 }
