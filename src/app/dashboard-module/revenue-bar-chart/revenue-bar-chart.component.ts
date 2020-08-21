@@ -9,7 +9,6 @@ import {
   IBarChartOptions,
 } from 'chartist';
 import * as Chartist from 'chartist';
-import ChartistTooltip from 'chartist-plugin-tooltips-updated';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
@@ -89,11 +88,7 @@ export class RevenueBarChartComponent implements OnInit {
         else
           return value
       }
-    },
-    plugins: [ChartistTooltip({
-      class: 'w-color t-14',
-      anchorToPoint: false
-    })]
+    }
   };
 
   revenueGraphEvents: ChartEvent = {

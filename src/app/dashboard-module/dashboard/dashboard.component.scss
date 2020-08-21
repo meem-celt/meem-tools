@@ -1,13 +1,20 @@
 @import 'voiro-color';
 
 #dashboard-wrapper {
+    .title-header {
+        padding-left: 15px;
+        width: 150px;
+    }
     .revenue-disclaimer {
         margin-top: 12px;
     }
     .quick-links {
         margin-top: 10px;
-        .col-2,
-        .col {
+        .col-3 {
+            text-align: right;
+        }
+        .item-col {
+            width: 150px;
             text-align: right;
         }
         .quick-link-icon {

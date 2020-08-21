@@ -41,7 +41,7 @@
               "src/styles.scss"
             ],
             "scripts": [
-              "./node_modules/chartist-plugins-tooltip-updated/dist/chartist-plugin-tooltip.js"
+              "./node_modules/chartist-plugin-tooltips-updated/dist/chartist-plugin-tooltip.js"
             ]
           },
           "configurations": {
