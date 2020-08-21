@@ -18,16 +18,16 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   maxCheckAble: number;
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
-  // ngOnChanges(changes: SimpleChanges) {
-  //   this.firstOption = changes.fields.currentValue.options;
-  //   this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
-  //   this.getData();
-  // }
+  ngOnChanges(changes: SimpleChanges) {
+    this.firstOption = changes.fields.currentValue.options;
+    this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+    this.getData();
+  }
 
   ngAfterViewInit() {
     // this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
     this.firstOption = this.fields.options;
-    this.maxCheckAble = this.fields.maxCheckable;
+    this.maxCheckAble = this.fields.maxCheckAble;
     this.getData();
   }
 
@@ -63,27 +63,29 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   isChecked(id) {
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length <= this.maxCheckAble) {
       const data = this.form.controls[this.fields.key].value;
       if(data.findIndex(x => x.id === id) !== -1) {
         return true;
       }
+      return false;
     }
-    return false;
   }
 
   setValue(opt: Options) {
     let data: Options[] = [];
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      data = this.form.controls[this.fields.key].value;
+    if (this.form.controls[this.fields.key].value.length <= this.maxCheckAble) {
+      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+        data = this.form.controls[this.fields.key].value;
+      }
+      let index = data.findIndex(x => x.id === opt.id);
+      if(index === -1) {
+        data.push(opt);
+      } else {
+        data.splice(index, 1);
+      }
+      this.form.controls[this.fields.key].setValue(data);
     }
-    let index = data.findIndex(x => x.id === opt.id);
-    if(index === -1) {
-      data.push(opt);
-    } else {
-      data.splice(index, 1);
-    }
-    this.form.controls[this.fields.key].setValue(data);
   }
 }
 

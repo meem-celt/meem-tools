@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Input, SimpleChanges, AfterViewInit } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -17,6 +17,13 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   firstOption: Options;
   maxCheckAble: number;
   constructor(private service: ApiService) { }
+
+
+  ngOnChanges(changes: SimpleChanges) {
+    this.firstOption = changes.fields.currentValue.options;
+    this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+    this.getData();
+  }
 
   ngAfterViewInit() {
     this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
@@ -39,9 +46,9 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
     this.getData({'search': text});
   }
 
-  isChecked(id) {
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      const data = this.form.controls[this.fields.key].value;
+  isChecked(id, form) {
+    if (form.controls[this.fields.key] && form.controls[this.fields.key].value) {
+      const data = form.controls[this.fields.key].value;
       if(data.findIndex(x => x.id === id) !== -1) {
         return true;
       }
@@ -57,10 +64,10 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
     return data;
   }
 
-  setValue(opt: Options) {
+  setValue(opt: Options, form) {
     let data: Options[] = [];
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      data = this.form.controls[this.fields.key].value;
+    if (form.controls[this.fields.key] && form.controls[this.fields.key].value) {
+      data = form.controls[this.fields.key].value;
     }
     if (opt.id === this.firstOption['id']) {
       data = [];
@@ -74,7 +81,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         data.splice(index, 1);
       }
     }
-    this.form.controls[this.fields.key].setValue(data);
+    form.controls[this.fields.key].setValue(data);
   }
 }
 

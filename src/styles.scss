@@ -2269,15 +2269,24 @@ main::after {
 		text-anchor: middle;
 	}
 	.ct-chart-line {
+		.ct-series-a .ct-area {
+			fill: $live-green
+		}
 		.ct-series-a .ct-point,
 		.ct-series-a .ct-line{
 			stroke-width: 4px;
 			stroke: $live-green;
 		}
+		.ct-series-b .ct-area {
+			fill: $purpley;
+		}
 		.ct-series-b .ct-point,
 		.ct-series-b .ct-line{
 			stroke-width: 4px;
 			stroke: $purpley;
+		}
+		.ct-series-c .ct-area {
+			fill: $barbie-pink;
 		}
 		.ct-series-c .ct-point,
 		.ct-series-c .ct-line{
@@ -2343,6 +2352,40 @@ main::after {
 			fill: $gray;	
 		}
 	}
+}
+
+// Dashboard Tooltip
+.db-tooltip {
+	position: absolute;
+	background-color: #11131e;
+	border-radius: 6px;
+	padding: 16px;
+	width: 84px;
+	height: 67px;
+	font-size: 12px;
+	color: $white-color;
+}
+
+.db-tooltip-text-class {
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: 0.6px;
+	color: #707493;
+}
+
+
+.ct-point{
+	r: 3 !important;
+	fill-opacity: 1!important;
+	stroke-width: 1px !important;
+	transition: all 0.2s linear;
+}
+
+.ct-point:hover{
+	r: 7;
+	stroke-opacity: 1;
+	stroke-width: 4px !important;
+	fill: white;
 }
 
 .expanded-wrapper {

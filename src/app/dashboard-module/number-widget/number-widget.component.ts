@@ -54,11 +54,11 @@ export class NumberWidgetComponent implements OnInit {
     if (isYearly) {
       this.params.report_parameters.time_dimension = 'year';
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), 0, 1).getTime() - tzoffset).toISOString().split('T')[0];
     } else {
       this.params.report_parameters.time_dimension = 'monthly';
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date((new Date().getFullYear(), new Date().getUTCMonth(), 1) - tzoffset).toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), new Date().getUTCMonth(), 1).getTime() - tzoffset).toISOString().split('T')[0];
     }
     this.getData();
   }

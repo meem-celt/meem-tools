@@ -52,13 +52,16 @@ export class TopHorizontalChartComponent implements OnInit {
     height: '358px',
     width: '100%',
     axisY: {
-      offset: 120,
+      offset: 200,
       showGrid: false,
       labelInterpolationFnc: (value, index, label) => {
         let color = this.getRandomColor();
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
-        return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style="background-color:' + color + '">' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 8).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>'
+        if (value.length > 30)
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style="background-color:' + color + '">' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 15).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+        else 
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style="background-color:' + color + '">' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
       }
     },
     plugins: [

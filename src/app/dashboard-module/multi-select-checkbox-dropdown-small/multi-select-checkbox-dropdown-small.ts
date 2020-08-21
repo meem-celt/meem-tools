@@ -5,11 +5,11 @@ import { InputFieldConfig } from  '../../shared-module/_config/input-field.confi
 export class MultiSelectCheckboxDropdownSmallField extends BaseInputField<string> {
   controlType = InputFieldConfig.multiSelectCheckboxDropdownSmall;
   options: {key: string, value: string}[] = [];
-  maxCheckable: number = 1000;
+  maxCheckAble: number = 1000;
 
   constructor(options: {} = {}) {
     super(options);
-    this.options = options['maxCheckable'];
+    this.maxCheckAble = options['maxCheckAble'];
     this.options = options['options'];
   }
 }

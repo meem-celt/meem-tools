@@ -321,10 +321,6 @@ export class ApiService {
       return this.http.post<any>(this.config.salesPersonMetric, params, {headers: this.headers})
     }
 
-    getLimitedDashboardMetrics(params, limit): Observable<any> {
-      return this.http.post<any>(this.config.salesPersonMetric + '?limit=' + limit, params, {headers: this.headers})
-    }
-
     getFillRateMetrics(params): Observable<any> {
       return this.http.post<any>(this.config.independentMetrics, params, {headers: this.headers})
     }
