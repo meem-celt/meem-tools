@@ -13,6 +13,7 @@ export class LeadGoalPaneComponent implements AfterViewInit {
   goal: any;
   meta: any;
   goalSummaryCount = 0;
+  goalSummary;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -21,6 +22,7 @@ export class LeadGoalPaneComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getMeta();
     this.getBaseData();
+    this.getTargetingData();
   }
 
   closeNav() {
@@ -43,5 +45,13 @@ export class LeadGoalPaneComponent implements AfterViewInit {
   navigateToGoalDetail() {
     this.router.navigateByUrl('core/goalDetail/' + this.id);
   }
-
+ 
+  getTargetingData() {
+    this.service.getGoalDetailSummary(this.id)
+      .subscribe((result: any) => {
+        if (result) {
+          this.goalSummary = result;
+        }
+      })
+  }
 }

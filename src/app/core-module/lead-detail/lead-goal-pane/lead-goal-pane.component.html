@@ -42,7 +42,7 @@
       </div>
     </div>
     <div class="h-100">
-          <app-goal-summary [id]="id" (goalTabCount)="goalSummaryCount=$event;"></app-goal-summary>
+          <app-goal-summary [goalSummary] = "goalSummary" (goalTabCount)="goalSummaryCount=$event;"></app-goal-summary>
     </div>
     <footer>
       <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();navigateToGoalDetail();">View in
