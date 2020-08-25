@@ -92,11 +92,11 @@ export class D3RevenueGraphComponent implements OnChanges {
       var coordinates = d3.mouse(this);
       var x = coordinates[0] + 40;
       var y = coordinates[1] - 30;
-      tooltip.transition().style('opacity', 1).style("top", y + "px").style("left", x + "px");
+      tooltip.transition().delay(200).style('opacity', 1).style("top", y + "px").style("left", x + "px");
     }
 
     function tooltipOnMouseLeave(d, i) {
-      tooltip.transition().style('opacity', 0);
+      tooltip.transition().delay(200).style('opacity', 0);
     }
 
     function rounded_rect(x, y, w, h, r, tl, tr, bl, br) {
@@ -179,7 +179,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
       const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
       el.querySelector('text').innerHTML = valYPoint + " " + currenyFormat;
-      el.querySelector('text').style.fill = '#D8D8D8';
+      el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", (innerWidth).toString(), " 0");
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "1, 3").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
     });

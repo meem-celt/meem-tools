@@ -1,4 +1,5 @@
 <header class="h-100">
+  <div>
   <div class="site-logo-wrapper col">
     <img src="/assets/images/voiro_logo.svg" alt="Voiro logo" />
   </div>
@@ -25,23 +26,23 @@
       <ul class="main-navigation" >
         <li>
           <a tooltip="Create new" containerClass="text-nowrap" placement="right">
-            <span class="icon-create"></span>
+            <span class="icon-create fs-20"></span>
           </a>
         </li>
         <li>
           <a tooltip="Search" placement="right" (click)="openSearch()">
-            <span class="icon-search" style="color: #676976;"></span>
+            <span class="icon-search fs-20" style="color: #676976;"></span>
           </a>
         </li>
         <li>
           <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right">
             <span class="badge-round p-0"></span>
-            <span class="icon-mention"></span>
+            <span class="icon-mention fs-20 "></span>
           </a>
         </li>
         <li class="dropdown" dropdown [isAnimated]="false" #dropdownTools="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click">
-            <span class="icon-tool"></span>
+            <span class="icon-tool fs-20"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right top">
             <div class="sbh-14 d-color p-3">Tools</div>
@@ -57,12 +58,12 @@
       <ul class="main-navigation">
         <li>
           <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right">
-            <span class="icon-pinboard"></span>
+            <span class="icon-pinboard fs-20"></span>
           </a>
         </li>
         <li class="dropdown" dropdown [isAnimated]="false" #dropdownSettings="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click">
-            <span class="icon-settings"></span>
+            <span class="icon-settings fs-20"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right bottom">
             <div class="sbh-14 d-color p-3">Settings</div>
@@ -82,7 +83,7 @@
         </li>
         <li>
           <a tooltip="Support" placement="right">
-            <span class="icon-support"></span>
+            <span class="icon-support fs-20"></span>
           </a>
         </li>
         <li class="dropdown" dropdown [isAnimated]="false" #dropdownProfile="bs-dropdown">
@@ -107,8 +108,11 @@
       </ul>
     </div>
   </nav>
-  <div class="divider"></div>
-  <img src="/assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
+</div>
+  <div>
+    <div class="divider"></div>
+    <img src="/assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
+  </div>
   <!-- <div class="bootom-logo-wrapper">
   </div> -->
 </header>

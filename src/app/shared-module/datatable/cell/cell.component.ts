@@ -37,6 +37,11 @@ export class CellComponent implements AfterViewChecked {
       this.updateText();
     }
   }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.isUpdated = false;
+  }
 ​
   reCalculateEndAction() {
     this.endAction = false;
