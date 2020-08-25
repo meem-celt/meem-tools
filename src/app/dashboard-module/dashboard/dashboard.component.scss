@@ -10,11 +10,11 @@
     }
     .quick-links {
         margin-top: 10px;
-        .col-3 {
-            text-align: right;
+        .row {
+            justify-content: flex-end;
         }
         .item-col {
-            width: 150px;
+            width: 120px;
             text-align: right;
         }
         .quick-link-icon {

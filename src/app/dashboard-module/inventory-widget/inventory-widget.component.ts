@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import {
   IChartistData,
@@ -13,12 +14,14 @@ import { NumberFormat } from '../../_utility/NumberFormat';
 @Component({
   selector: 'app-inventory-widget',
   templateUrl: './inventory-widget.component.html',
-  styleUrls: ['./inventory-widget.component.scss']
+  styleUrls: ['./inventory-widget.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class InventoryWidgetComponent implements OnInit {
 
   type: ChartType = 'Pie';
   resultArrived: boolean = false;
+  initialLoad: boolean = false;
   currencyFormat: string;
 
   inventory__sum = '';
@@ -100,6 +103,7 @@ export class InventoryWidgetComponent implements OnInit {
       this.inventoryWidgetOptions.plugins.push(centerText);
 
       this.resultArrived = true;
+      this.initialLoad = true;
     })
   }
 

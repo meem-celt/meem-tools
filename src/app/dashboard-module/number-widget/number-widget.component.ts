@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
-
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
   selector: 'app-number-widget',
   templateUrl: './number-widget.component.html',
-  styleUrls: ['./number-widget.component.scss']
+  styleUrls: ['./number-widget.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class NumberWidgetComponent implements OnInit {
 
@@ -20,7 +21,7 @@ export class NumberWidgetComponent implements OnInit {
   ]
 
   selectedMetric = this.dropdownMetrics[1];
-  resultArrived: boolean = false;
+  initialLoad: boolean = false;
   currencyFormat: string;
 
   params = {
@@ -70,11 +71,10 @@ export class NumberWidgetComponent implements OnInit {
   }
 
   getData() {
-    this.resultArrived = false;
     this.selectedMetricRevenue = '';
     this.pipelineRevenue = '';
     this.apiService.getDashboardMetrics(this.params).subscribe(result => {
-      this.resultArrived = true;
+      this.initialLoad = true;
       this.selectedMetricRevenue = result[0][this.selectedMetric.value + '__sum'];
       this.pipelineRevenue = result[0].pipeline__sum;
       let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);

@@ -9,8 +9,8 @@
   </div>
   <div class="overflow-auto" style="height: 150px;">
     <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" *ngFor="let opt of options" >
-      <input type="checkbox" class="custom-control-input" [id]="opt.id" (change)="setValue(opt)" [checked]="isChecked(opt.id)">
-      <label class="custom-control-label t-12 d-color" [for]="opt.id">{{opt.name}}</label>
+      <input type="checkbox" class="custom-control-input" [id]="opt.id+fields.key" (change)="setValue(opt, $event);" [checked]="isChecked(opt.id)">
+      <label class="custom-control-label t-12 d-color" [for]="opt.id+fields.key">{{opt.name}}</label>
     </div>
   </div>
 </div>

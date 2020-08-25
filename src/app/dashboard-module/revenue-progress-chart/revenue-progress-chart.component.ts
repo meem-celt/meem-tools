@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
-
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
   selector: 'app-revenue-progress-chart',
   templateUrl: './revenue-progress-chart.component.html',
-  styleUrls: ['./revenue-progress-chart.component.scss']
+  styleUrls: ['./revenue-progress-chart.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueProgressChartComponent implements OnInit {
 
@@ -17,6 +17,7 @@ export class RevenueProgressChartComponent implements OnInit {
     'bookedRevenue__sum': '',
     'target__sum': ''
   };
+  initialLoad: boolean = false;
   currencyFormat: string;
   barData = {
     'target': 0,
@@ -78,6 +79,7 @@ export class RevenueProgressChartComponent implements OnInit {
 
   getData() {
     this.service.getDashboardMetrics(this.params).subscribe((result) => {
+      this.initialLoad = true;
       this.resultData = result[0];
       this.getWidth();
       let max_currency = Math.max.apply(null, [this.resultData['deliveredRevenue__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);

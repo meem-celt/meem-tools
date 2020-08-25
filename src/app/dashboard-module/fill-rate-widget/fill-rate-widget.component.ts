@@ -1,13 +1,16 @@
 import { Component, OnInit } from '@angular/core';
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 
 @Component({
   selector: 'app-fill-rate-widget',
   templateUrl: './fill-rate-widget.component.html',
-  styleUrls: ['./fill-rate-widget.component.scss']
+  styleUrls: ['./fill-rate-widget.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class FillRateWidgetComponent implements OnInit {
   resultArrived: boolean = false;
+  initialLoad: boolean = false;
 
   params = {
     'report_parameters': {
@@ -51,6 +54,7 @@ export class FillRateWidgetComponent implements OnInit {
     // Get Fill Rate Updated Timestamp
     this.apiService.getFillRateUpdatedTime().subscribe(result => {
       this.resultArrived = true;
+      this.initialLoad = true;
       this.updatedTimeStamp = new Date(result.results[0].modified_date);
     })
   }

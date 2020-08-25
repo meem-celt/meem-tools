@@ -1,17 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
-
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
   selector: 'app-revenue-pipeline-chart',
   templateUrl: './revenue-pipeline-chart.component.html',
-  styleUrls: ['./revenue-pipeline-chart.component.scss']
+  styleUrls: ['./revenue-pipeline-chart.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenuePipelineChartComponent implements OnInit {
 
-  resultArrived: boolean = false;
+  initialLoad: boolean = false;
   resultData = {
     'projection__sum': '',
     'pipeline__sum': '',
@@ -74,6 +75,7 @@ export class RevenuePipelineChartComponent implements OnInit {
 
   getData() {
     this.service.getDashboardMetrics(this.params).subscribe((result) => {
+      this.initialLoad = true;
       this.resultData = result;
       this.getWidth();
       let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);

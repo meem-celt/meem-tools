@@ -1,5 +1,6 @@
-<div class="revenue-pipeline-chart d-flex">
-    <div class="row options-row m-0">
+<app-skelton-loader *ngIf="!initialLoad" height = "196" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div *ngIf="initialLoad" class="revenue-pipeline-chart d-flex" @top-half>
+    <div class="loadingAnim row options-row m-0">
         <div class="col">
             <span class="pw-color sbh-14">Revenue:</span>
             <span class="l-color t-14 ml-1">Pipeline</span>
@@ -8,7 +9,7 @@
             {{ today | date: "dd MMM '''yy" }}
         </div>
     </div>
-    <div class="pipeline-chart-wrapper row m-0">
+    <div class="loadingAnim pipeline-chart-wrapper row m-0">
         <div class="col-2 pipeline-number-wrapper w-color d-flex">
             <div class="flex-wrapper">
                 <span class="big-number w-color">{{ resultData.pipeline__sum }}</span>

@@ -2294,12 +2294,12 @@ main::after {
 			stroke: $purpley;
 		}
 		.ct-series-c .ct-area {
-			fill: $barbie-pink;
+			fill: $light-gray;
 		}
 		.ct-series-c .ct-point,
 		.ct-series-c .ct-line{
 			stroke-width: 4px;
-			stroke: $barbie-pink;
+			stroke: $light-gray;
 		}
 	}
 	.ct-chart-bar {
@@ -2318,11 +2318,11 @@ main::after {
 			fill: $purpley;
 		}
 		.ct-series-c .ct-bar {
-			stroke: $barbie-pink;
+			stroke: $light-gray;
 			stroke-width: 22px;
 		}
 		.ct-series-c .ct-bar-top {
-			fill: $barbie-pink;
+			fill: $light-gray;
 		}
 	}
 	.ct-chart-donut {
@@ -2353,17 +2353,18 @@ main::after {
 	}
 	.bar-series-c {
 		.ct-series-a .ct-bar {
-			stroke: $gray;
+			stroke: $light-gray;
 			stroke-width: 22px;
 		}
 		.ct-series-a .ct-bar-top {
-			fill: $gray;	
+			fill: $light-gray;	
 		}
 	}
 }
 
 // Dashboard Tooltip
 .db-tooltip {
+	visibility: hidden;
 	position: absolute;
 	background-color: #11131e;
 	border-radius: 6px;
@@ -2382,18 +2383,18 @@ main::after {
 }
 
 
-.ct-point{
+.ct-custom-point {
 	r: 3 !important;
 	fill-opacity: 1!important;
 	stroke-width: 1px !important;
 	transition: all 0.2s linear;
 }
 
-.ct-point:hover{
-	r: 7;
+.ct-custom-point:hover {
+	r: 5 !important;
 	stroke-opacity: 1;
 	stroke-width: 4px !important;
-	fill: white;
+	stroke: $white-color !important;
 }
 
 .expanded-wrapper {
@@ -2506,4 +2507,8 @@ main::after {
 
 .form-control:disabled, .form-control[readonly] {
 	background: #EEEFF6;
+}
+
+.my-12 {
+	margin: 12px 0;
 }

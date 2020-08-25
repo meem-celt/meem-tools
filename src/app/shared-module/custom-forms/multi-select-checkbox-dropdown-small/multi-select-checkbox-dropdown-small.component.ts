@@ -1,5 +1,5 @@
 import { Component, Input, SimpleChanges, AfterViewInit } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -26,9 +26,9 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   ngAfterViewInit() {
-    this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
+    this.form.controls[this.fields.key].setValue([{ 'id': 0, 'name': 'All' }]);
     this.firstOption = this.fields.options;
-    this.maxCheckAble = this.fields.maxCheckable;
+    this.maxCheckAble = this.fields.maxCheckAble;
     this.getData();
   }
 
@@ -43,13 +43,13 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   search(text) {
-    this.getData({'search': text});
+    this.getData({ 'search': text });
   }
 
-  isChecked(id, form) {
-    if (form.controls[this.fields.key] && form.controls[this.fields.key].value) {
-      const data = form.controls[this.fields.key].value;
-      if(data.findIndex(x => x.id === id) !== -1) {
+  isChecked(id) {
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      const data = this.form.controls[this.fields.key].value;
+      if (data.findIndex(x => x.id === id) !== -1) {
         return true;
       }
     }
@@ -58,30 +58,43 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 
   removeFirstData(data) {
     let index = data.findIndex(x => x.id === this.firstOption.id);
-    if(index !== -1) {
+    if (index !== -1) {
       data.splice(index, 1);
     }
     return data;
   }
 
-  setValue(opt: Options, form) {
+  setValue(opt: Options, event) {
     let data: Options[] = [];
-    if (form.controls[this.fields.key] && form.controls[this.fields.key].value) {
-      data = form.controls[this.fields.key].value;
-    }
-    if (opt.id === this.firstOption['id']) {
-      data = [];
-      data.push(opt);
-    } else {
-      data = this.removeFirstData(data);
-      let index = data.findIndex(x => x.id === opt.id);
-      if(index === -1) {
+    if (event.target.checked) {
+      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+        data = this.form.controls[this.fields.key].value;
+      }
+      if (opt.id === this.firstOption['id']) {
+        data = [];
         data.push(opt);
+        this.form.controls[this.fields.key].setValue(data);
       } else {
-        data.splice(index, 1);
+        data = this.removeFirstData(data);
+        if (data.length < this.maxCheckAble) {
+          data.push(opt);
+          this.form.controls[this.fields.key].setValue(data);
+        } else {
+          data.splice(0, 1);
+          data.push(opt);
+          this.form.controls[this.fields.key].setValue(data);
+        }
+      }
+    } else {
+      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+        data = this.form.controls[this.fields.key].value;
+        let index = data.findIndex(x => x.id === opt.id);
+        if (index > -1) {
+          data.splice(index, 1);
+        }
+        this.form.controls[this.fields.key].setValue(data);
       }
     }
-    form.controls[this.fields.key].setValue(data);
   }
 }
 
