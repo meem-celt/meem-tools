@@ -7,8 +7,8 @@
 }
 
 app-info {
-    min-width: calc(50% - 220px);
-    max-width: calc(50% - 220px);
+    min-width: calc(50% - 216px);
+    max-width: calc(50% - 216px);
 }
 
 app-today {
@@ -17,6 +17,6 @@ app-today {
 }
 
 .expand {
-    min-width: calc(80% + 84px);
-    max-width: calc(80% + 84px);
+    min-width: calc(100% - 200px);
+    max-width: calc(100% - 200px);
 }
