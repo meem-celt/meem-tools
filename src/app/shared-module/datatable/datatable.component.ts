@@ -292,14 +292,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.page = 1;
     }
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit).subscribe((result) => {
-      this.count = result['recordsTotal'];
-      this.rows = [...result['results']];
-      this.loadingIndicator = false;
-      this.outputRowCount();
-      this.getExpandSwapData();
-    });
-    this.table.recalculate();
+    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
+      .subscribe((result) => {
+        this.count = result['recordsTotal'];
+        this.rows = [...result['results']];
+        this.loadingIndicator = false;
+        this.outputRowCount();
+        this.getExpandSwapData();
+      });
+      if (this.table) {
+        this.table.recalculate();
+      }
   }
 
   getExpandSwapData() {

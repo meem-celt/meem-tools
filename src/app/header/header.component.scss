@@ -1,5 +1,10 @@
 @import 'voiro-color';
 
+.client-logo {
+    width: 48px;
+    height: 48px;
+}
+
 .menu-container-right {
     left: 60px !important;
     right: auto !important;
@@ -78,8 +83,8 @@ hr {
 
 .site-logo-wrapper {
     img {
-        max-width: 40px;
-        min-width: 40px;
+        max-width: 48px;
+        min-width: 48px;
     }
 }
 

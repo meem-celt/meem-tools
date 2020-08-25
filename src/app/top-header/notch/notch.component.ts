@@ -165,7 +165,7 @@ export class NotchComponent {
       
       this.hoverGraphOptions.axisY = {
         labelInterpolationFnc: function(value) {
-          return value.toString() + max.symbol;
+          return value.toString() + ' ' + max.symbol;
         },
         type: FixedScaleAxis,
         ticks: ticks,

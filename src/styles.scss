@@ -25,6 +25,10 @@ $info_color:#37defc;
 $progress_bar:#37defc;
 $gray: #838baa;
 
+//screen-ratio for non responsive 
+$screen_width: 1366px;
+$screen_height: 768px;
+
 // material checkbox
 $md-checkbox-checked-color:$nav_menu_item_hover;
 $md-checkbox-border-color: #C7C7CC;
@@ -61,7 +65,8 @@ body {
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
-	min-width: 1200px;
+	min-width: $screen_width;
+	min-height: $screen_height;
 	// min-height: 100vh;
 	&::after {
 		position: absolute;
@@ -148,16 +153,17 @@ span.badge-round-front {
 
 header {
 	width: 70px;
-	height: 100vh;
+	min-height: $screen_height;
+	// height: 100vh;
 	background-color: $navbar_bg;
 	float: left;
 	padding: 16px;
 	position: fixed;
 	left: 0;
 	top: 0;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
+	// display: flex;
+	// flex-direction: column;
+	// justify-content: space-between;
 	z-index: 111;
 
 	.site-logo-wrapper {
@@ -260,13 +266,14 @@ header {
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					font-size: 2.5vh;
+					font-size: 1.5rem;
 					position: relative;
 					border: 2px solid transparent;
 					border-radius: 50%;
 
 					span {
-						padding: 0.7vh;
+						font-size: 16px;
+						padding: 12px;
 					}
 
 					&.active {
@@ -392,6 +399,7 @@ main {
 	padding-top: 90px;
 
 	section.quick-header {
+		min-width: calc(#{$screen_width} - 70px);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -402,7 +410,7 @@ main {
 		position: fixed;
 		width: calc(100% - 70px);
 		top: 0;
-		z-index: 44;
+		z-index: 999;
 		padding-bottom: 10px;
 
 		// transition: all 0.3s ease-in;
