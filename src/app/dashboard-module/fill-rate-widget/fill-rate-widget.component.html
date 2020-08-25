@@ -1,0 +1,17 @@
+<app-skelton-loader *ngIf="!initialLoad" height = "196" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div @top-half *ngIf="initialLoad" class="number-widget">
+    <div class="loadingAnim row options-row m-0">
+        <div class="col">
+            <span class="pw-color sbh-14">Fill Rate</span>
+        </div>
+        <div class="col d-flex justify-content-end">
+            <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
+        </div>
+    </div>
+    <div class="number-row loadingAnim row m-0">
+        <span class="revenue-number">{{ fillRate }}%</span>
+    </div>
+    <div class="footer-row rounded loadingAnim row m-0 l-color t-12">
+        Updated at {{ updatedTimeStamp | date: 'h:mma' | lowercase }}
+    </div>
+</div>

@@ -1,0 +1,111 @@
+import { Component, OnInit } from '@angular/core';
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
+import { ApiService } from '../../_services/api.service';
+import {
+  IChartistData,
+  IPieChartOptions,
+} from 'chartist';
+import { ChartType } from 'ng-chartist';
+import ChartistFillDonut from 'chartist-plugin-fill-donut';
+import { PrefrencesService } from '../../_services/preferences.service';
+
+import { NumberFormat } from '../../_utility/NumberFormat';
+
+@Component({
+  selector: 'app-inventory-widget',
+  templateUrl: './inventory-widget.component.html',
+  styleUrls: ['./inventory-widget.component.scss'],
+  animations: [topHalfLoadingAnimation]
+})
+export class InventoryWidgetComponent implements OnInit {
+
+  type: ChartType = 'Pie';
+  resultArrived: boolean = false;
+  initialLoad: boolean = false;
+  currencyFormat: string;
+
+  inventory__sum = '';
+  unfilled__sum = '';
+  total__sum = '';
+  params = {
+    'report_parameters': {
+      'date_range': {
+        'start_date': '2020-07-01',
+        'end_date': '2020-07-28'
+      },
+      'metrics': [
+        'inventory',
+        'unfilled'
+      ]
+    }
+  }
+
+  inventoryWidgetData: IChartistData = { series: [], labels: [] };
+  inventoryWidgetOptions: IPieChartOptions = {
+    showLabel: false,
+    donut: true,
+    height: '114px',
+    donutWidth: 12,
+    donutSolid: true,
+    plugins: [
+
+    ],
+  };
+
+  constructor(private apiService: ApiService, private preference: PrefrencesService) {
+    this.changeDateRange(false);
+    this.getData();
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
+  }
+
+  changeDateRange(isYearly) {
+    let tzoffset = new Date().getTimezoneOffset() * 60000;
+    
+    if (isYearly) {
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), 0, 1).getTime() - tzoffset).toISOString().split('T')[0];
+    } else {
+      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), new Date().getUTCMonth(), 1).getTime() - tzoffset).toISOString().split('T')[0];
+    }
+    this.getData();
+  }
+
+  getData() {
+    this.resultArrived = false;
+    this.inventoryWidgetData.series = [];
+    this.inventoryWidgetData.labels = [];
+    this.apiService.getInventoryWidgetMetrics(this.params).subscribe(result => {
+      this.inventoryWidgetData.series = [
+        { 'name': 'filled inventory', data: result.inventory__sum },
+        { 'name': 'unfilled inventory', data: result.unfilled__sum }
+      ]
+      this.inventory__sum = result.inventory__sum;
+      this.unfilled__sum = result.unfilled__sum;
+      this.total__sum = this.inventory__sum + this.unfilled__sum;
+
+      /* Number Formatting */
+      let max = Math.max.apply(null, [this.inventory__sum, this.unfilled__sum, this.total__sum]);
+      max = NumberFormat.nFormatter(max, 2, 'en-US');
+      this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+      this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+      this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+
+      /* Set the middle text */
+      let centerText = ChartistFillDonut({
+        items: [
+          {
+            content: '<h5 class="t-20 w-color">' + this.total__sum + '</h5>'
+          }]
+      })
+      this.inventoryWidgetOptions.plugins.push(centerText);
+
+      this.resultArrived = true;
+      this.initialLoad = true;
+    })
+  }
+
+  ngOnInit() { }
+}

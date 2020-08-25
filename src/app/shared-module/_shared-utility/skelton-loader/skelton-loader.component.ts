@@ -1,0 +1,34 @@
+import { Component, OnInit, Input } from '@angular/core';
+@Component({
+  selector: 'app-skelton-loader',
+  templateUrl: './skelton-loader.component.html',
+  styleUrls: ['./skelton-loader.component.scss']
+})
+export class SkeltonLoaderComponent {
+  @Input() width;
+  @Input() height;
+  @Input() circle: boolean;
+  @Input() left;
+  @Input() top;
+  @Input() bottom;
+  @Input() mClass;
+  @Input() backgroundColor;
+  @Input() backgroundAnimationColor;
+  constructor() { }
+  getMyStyles() {
+    const myStyles = {
+      'width.px': this.width ? this.width : '',
+      'height.px': this.height ? this.height : '',
+      'border-radius': this.circle ? '50%' : '',
+      'margin-left.px': this.left ? this.left : '',
+      'margin-top.px': this.top ? this.top : '',
+      'margin-bottom.px': this.bottom ? this.bottom : '',
+      'background-color': this.backgroundColor ? this.backgroundColor : '#fff',
+    };
+    return myStyles;
+  }
+  getClasses() {
+    let classDiv = [this.mClass ? this.mClass : '', this.backgroundAnimationColor === '#22263C' ? 'top' : 'bottom'];
+    return classDiv;
+  }
+}

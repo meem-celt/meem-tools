@@ -145,7 +145,7 @@ export class ApiService {
     }
 
     getDatatableFilters(id): Observable<any> {
-      return this.http.get<any>(this.config.dataTableFiltersData + '?fields=id,name,field_config&depth=2&dataTables=' + id, {headers: this.headers});
+      return this.http.get<any>(this.config.dataTableFiltersData + '?fields=id,name,field_config&depth=2&dataTables=' + id.dataTables, {headers: this.headers});
     }
 
     getTabConfiguration(pageName): Observable<Tabs> {
@@ -267,5 +267,21 @@ export class ApiService {
 
     getBrandSummary(id): Observable<any> {
       return this.http.get<any>(this.config.channelsSummaryPane + '?lead__brand=' + id, {headers: this.headers});
+    }
+
+    getDashboardMetrics(params): Observable<any> {
+      return this.http.post<any>(this.config.salesPersonMetric, params, {headers: this.headers})
+    }
+
+    getFillRateMetrics(params): Observable<any> {
+      return this.http.post<any>(this.config.independentMetrics, params, {headers: this.headers})
+    }
+
+    getFillRateUpdatedTime(): Observable<any> {
+      return this.http.get<any>(this.config.fillRateMetric + '?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
+    }
+
+    getInventoryWidgetMetrics(params): Observable<any> {
+      return this.http.post<any>(this.config.dailyMetrics, params, {headers: this.headers})
     }
 }

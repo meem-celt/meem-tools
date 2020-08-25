@@ -1,0 +1,60 @@
+<app-skelton-loader *ngIf="!initialLoad" height = "196" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div *ngIf="initialLoad" class="revenue-pipeline-chart d-flex" @top-half>
+    <div class="loadingAnim row options-row m-0">
+        <div class="col">
+            <span class="pw-color sbh-14">Revenue:</span>
+            <span class="l-color t-14 ml-1">Pipeline</span>
+        </div>
+        <div class="col d-flex l-color justify-content-end">
+            {{ today | date: "dd MMM '''yy" }}
+        </div>
+    </div>
+    <div class="loadingAnim pipeline-chart-wrapper row m-0">
+        <div class="col-2 pipeline-number-wrapper w-color d-flex">
+            <div class="flex-wrapper">
+                <span class="big-number w-color">{{ resultData.pipeline__sum }}</span>
+                <span class="sbh-10 l-color text-uppercase">Pipeline</span>
+            </div>
+        </div>
+        <div class="col-10">
+            <div *ngIf="barData" class="progress_chart_wrapper">
+                <div *ngIf="barData.target != barData.pipeline" class="target" [style.width.%]="barData.target"
+                    style="z-index: 11;">
+                </div>
+                <div *ngIf="barData.target != barData.pipeline" class="pipeline" [style.width.%]="barData.pipeline"
+                    style="z-index: 10;">
+                </div>
+                <div *ngIf="barData.target == barData.pipeline" class="target-delivered" [style.width.%]="barData.pipeline"
+                    style="z-index: 10;"></div>
+                <div class="projection" [style.width.%]="barData.projection"></div>
+                <div class="booked" [style.width.%]="barData.booked"></div>
+            </div>
+            <div class="chart-labels row w-color t-12">
+                <div class="col-3 d-flex">
+                    <span class="chart-indicator booked"></span>
+                    Booked
+                    <br>
+                    {{ resultData.bookedRevenue__sum }}
+                </div>
+                <div class="col-3 d-flex">
+                    <span class="chart-indicator pipeline"></span>
+                    Pipeline
+                    <br>
+                    {{ resultData.pipeline__sum }}
+                </div>
+                <div class="col-3 d-flex">
+                    <span class="chart-indicator projection"></span>
+                    Projection
+                    <br>
+                    {{ resultData.projection__sum }}
+                </div>
+                <div class="col-3 d-flex">
+                    <span class="chart-indicator target"></span>
+                    Target
+                    <br>
+                    {{ resultData.target__sum }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

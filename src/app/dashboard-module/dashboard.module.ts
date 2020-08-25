@@ -1,0 +1,53 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+
+/* Dashboard Components */
+import { DashboardComponent } from './dashboard/dashboard.component';
+import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
+import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
+import { RevenueBarChartComponent } from './revenue-bar-chart/revenue-bar-chart.component';
+import { NumberWidgetComponent } from './number-widget/number-widget.component';
+import { FillRateWidgetComponent } from './fill-rate-widget/fill-rate-widget.component';
+import { InventoryWidgetComponent } from './inventory-widget/inventory-widget.component';
+import { RevenueProgressChartComponent } from './revenue-progress-chart/revenue-progress-chart.component';
+import { RevenuePipelineChartComponent } from './revenue-pipeline-chart/revenue-pipeline-chart.component';
+import { DateTogglerComponent } from './date-toggler/date-toggler.component';
+import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizontal-chart.component';
+import { DashboardDropdownComponent } from './dashboard-dropdown/dashboard-dropdown.component';
+
+import { ChartistModule } from 'ng-chartist';
+import { SharedModuleModule } from '../shared-module/shared-module.module';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { DashboardRoutingModule } from './dashboard-routing.module';
+
+@NgModule({
+  declarations: [
+    DashboardComponent, 
+    MultiSelectCheckboxDropdownSmallComponent,
+    RevenueChartComponent,
+    RevenueBarChartComponent,
+    NumberWidgetComponent,
+    FillRateWidgetComponent,
+    InventoryWidgetComponent,
+    RevenueProgressChartComponent,
+    RevenuePipelineChartComponent,
+    TopHorizontalChartComponent,
+    DateTogglerComponent,
+    DashboardDropdownComponent
+  ],
+  imports: [
+    SharedModuleModule,
+    DashboardRoutingModule,
+    ChartistModule,
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    BsDropdownModule.forRoot()
+  ],
+  exports: [
+    FormsModule,
+    ReactiveFormsModule
+  ]
+})
+export class DashboardModule { }

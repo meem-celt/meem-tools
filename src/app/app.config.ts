@@ -1,6 +1,8 @@
 import { environment } from '../environments/environment';
+import { Injectable } from "@angular/core";
 
 
+@Injectable()
 export class AppConfig {
 
     gethost() {
@@ -43,6 +45,9 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
+    public readonly independentMetrics = this.gethost() + 'core/independentMetrics/metrics/';
+    public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly campaignSummary = this.gethost() + 'core/campaign/';
 }
