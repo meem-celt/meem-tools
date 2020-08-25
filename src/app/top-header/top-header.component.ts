@@ -4,7 +4,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { NotiticationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-top-header',

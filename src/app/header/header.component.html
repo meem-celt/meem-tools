@@ -1,4 +1,4 @@
-<header>
+<header class="h-100">
   <div class="site-logo-wrapper col">
     <img src="/assets/images/voiro_logo.svg" alt="Voiro logo" />
   </div>
@@ -6,7 +6,7 @@
     <div class="top-nav">
       <ul class="main-navigation pinned-links">
         <li>
-          <a tooltip="Dashboard" containerClass="text-nowrap" placement="right" routerLink="/dashboard"  routerLinkActive="active">            
+          <a tooltip="Dashboard" containerClass="text-nowrap"  placement="right" triggers="hover" routerLink="/dashboard"  routerLinkActive="active">            
             <span class="icon-dashboard"></span>
           </a>
         </li>
@@ -39,7 +39,7 @@
             <span class="icon-mention"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true" #dropdownTools="bs-dropdown">
+        <li class="dropdown" dropdown [isAnimated]="false" #dropdownTools="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click">
             <span class="icon-tool"></span>
           </a>
@@ -60,15 +60,13 @@
             <span class="icon-pinboard"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true" #dropdownSettings="bs-dropdown">
+        <li class="dropdown" dropdown [isAnimated]="false" #dropdownSettings="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click">
             <span class="icon-settings"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right bottom">
             <div class="sbh-14 d-color p-3">Settings</div>
-            <!-- <li role="menuitem" (mouseenter)="dpinner.hide()"><a class="dropdown-item" href="#">Action</a></li>
-            <li role="menuitem" (mouseenter)="dpinner.hide()"><a class="dropdown-item" href="#">Another action</a></li> -->
-            <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="true" placement="right" container="body" #dpinner="bs-dropdown">
+            <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="false" placement="right" container="body" #dpinner="bs-dropdown">
               <a class="dropdown-item px-2 py-0" dropdownToggle data-toggle="tooltip" title="test">
                 <div class="d-flex justify-content-between align-items-center w-100">
                   <span>Admin</span>
@@ -87,7 +85,7 @@
             <span class="icon-support"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true" #dropdownProfile="bs-dropdown">
+        <li class="dropdown" dropdown [isAnimated]="false" #dropdownProfile="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click">
             <img src="/assets/images/avatar.svg" alt="avatar">
           </a>
@@ -110,7 +108,7 @@
     </div>
   </nav>
   <div class="divider"></div>
-  <div class="bootom-logo-wrapper">
-    <img src="/assets/images/voiro_logo_bottom.png" alt="voiro logo"/>
-  </div>
+  <img src="/assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
+  <!-- <div class="bootom-logo-wrapper">
+  </div> -->
 </header>

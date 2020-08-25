@@ -22,6 +22,7 @@ export class CellComponent implements AfterViewChecked {
   offset = 10;
   text: string;
   truncatedText: string;
+  isUpdated = false;
 ​
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
@@ -32,7 +33,9 @@ export class CellComponent implements AfterViewChecked {
        this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
     this.reCalculateEndAction();
-    this.updateText();
+    if (!this.isUpdated) {
+      this.updateText();
+    }
   }
 ​
   reCalculateEndAction() {
@@ -53,17 +56,17 @@ export class CellComponent implements AfterViewChecked {
   }
 ​
   updateText() {
-    if (this.cellColumn.columnType === 'rawText') {
+    const parentWidth = this.cell.nativeElement.offsetWidth;
+    if (this.cellColumn.columnType === 'rawText' && parentWidth !== 0) {
       this.text = this.cellValue;
       let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
       let element = document.createElement('canvas');
       let context = element.getContext("2d");
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
-​
       const textLength = this.text.toString().length;
-      const parentWidth = this.cell.nativeElement.offsetWidth;
       if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
+        // console.log(textLength, parentWidth, wordLength, this.cell);
         let length = Math.round((parentWidth)/6 - 10) - 3;
         this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
@@ -71,6 +74,7 @@ export class CellComponent implements AfterViewChecked {
         this.cell.nativeElement.innerHTML = this.text;
         this.truncatedText = undefined;
       }
+      this.isUpdated = true;
     }
   }
 ​
@@ -95,7 +99,7 @@ export class CellComponent implements AfterViewChecked {
 ​
   hide() {
     this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    window.setTimeout(() => {
+    window.setTimeout(() => { 
       this.renderer.removeChild(document.body, this.tooltip);
       this.tooltip = null;
     }, 500);

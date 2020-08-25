@@ -4,9 +4,9 @@
             {{ title }}
         </div>
         <div class="row mx-0 lead-row" >
-            <app-info class="col-4 pl-0" *ngIf="!expandRevenue"></app-info>
-            <app-revenue (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'col-10' : 'col-6'"></app-revenue>
-            <app-today class="col-2 pr-0"></app-today>
+            <app-info style="margin-right: 16px;" [ngClass]="expandRevenue ? 'd-none' : 'd-block pr-0'"></app-info>
+            <app-revenue style="margin-right: 16px;" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'expand' : 'col-6 px-0'"></app-revenue>
+            <app-today></app-today>
         </div>
     </div>
     <div class="bottom-half mx-0 col p-0 mt-3">

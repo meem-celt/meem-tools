@@ -149,7 +149,7 @@
             <span class="sr-only">Loading...</span>
         </div>
         <div class="d-flex flex-column justify-content-center  align-items-center mt-5">
-            <span class="sbh-20 d-color">Finding your {{ footerTitle }}</span>
+            <span class="sbh-20 d-color">{{ getDictCount(this.filters) === 0 ? 'Loading': 'Finding'}} your {{ footerTitle }}</span>
             <span class="message t-12 d-color mt-2">This might take a few moments to fetch the {{ footerTitle }}.</span>
             <span class="message t-12 d-color mt-2">Please stay connected.</span>
         </div>

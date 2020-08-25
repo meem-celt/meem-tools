@@ -305,7 +305,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.outputRowCount();
         this.getExpandSwapData();
       });
-    this.table.recalculate();
+      if (this.table) {
+        this.table.recalculate();
+      }
   }
 
   getExpandSwapData() {

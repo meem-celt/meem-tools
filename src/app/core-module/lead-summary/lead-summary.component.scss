@@ -1,7 +1,22 @@
 .lead-row {
-    .col2,.col-4,.col-6,.col-10 {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
+    // .col2,.col-4,.col-6,.col-10 {
+    //     padding-left: 12px;
+    //     padding-right: 12px;
+    // }
     max-height: 305px;
+}
+
+app-info {
+    min-width: calc(50% - 220px);
+    max-width: calc(50% - 220px);
+}
+
+app-today {
+    min-width: 180px;
+    max-width: 180px;
+}
+
+.expand {
+    min-width: calc(80% + 84px);
+    max-width: calc(80% + 84px);
 }

@@ -27,11 +27,11 @@
 
   .icon2-chevron-down:before {
     content: "\e831";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-chevron-up:before {
     content: "\e82e";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-dropdown:before {
     content: "\e822";
@@ -39,58 +39,58 @@
   }
   .icon2-line-item:before {
     content: "\e843";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-agency:before {
     content: "\e844";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-brand:before {
     content: "\e845";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-check:before {
     content: "\e846";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-advertiser:before {
     content: "\e841";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-pushed:before {
     content: "\e842";
   }
   .icon2-user:before {
     content: "\e801";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-tool:before {
     content: "\e802";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-sync:before {
     content: "\e803";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-support:before {
     content: "\e804";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-shield:before {
     content: "\e805";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-settings:before {
     content: "\e806";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-search:before {
     content: "\e807";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-ro-doc:before {
     content: "\e808";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-profile .path1:before {
     content: "\e80a";
@@ -108,11 +108,11 @@
   }
   .icon2-pinboard:before {
     content: "\e80d";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-performance:before {
     content: "\e80e";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-pending-pushed:before {
     content: "\e80f";
@@ -126,7 +126,7 @@
   }
   .icon2-modify:before {
     content: "\e812";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-minus-circle .path1:before {
     content: "\e813";
@@ -139,127 +139,127 @@
   }
   .icon2-mention:before {
     content: "\e815";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-lock:before {
     content: "\e816";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-link:before {
     content: "\e817";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-leads:before {
     content: "\e819";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-group:before {
     content: "\e81a";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-goals:before {
     content: "\e81b";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-filter:before {
     content: "\e81c";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-expand:before {
     content: "\e81d";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-edit:before {
     content: "\e81e";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-duplicate:before {
     content: "\e81f";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-dropdown-right:before {
     content: "\e820";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-dropdown-open:before {
     content: "\e821";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-drilldown:before {
     content: "\e823";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-download:before {
     content: "\e924";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-delete:before {
     content: "\e825";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-dashboard:before {
     content: "\e826";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-cross:before {
     content: "\e827";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-compare:before {
     content: "\e828";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-comment:before {
     content: "\e829";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-collapse:before {
     content: "\e82a";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-close-circle:before {
     content: "\e82b";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-clock:before {
     content: "\e82c";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-chip:before {
     content: "\e82d";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-chevron-right:before {
     content: "\e82f";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-chevron-left:before {
     content: "\e830";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-channels:before {
     content: "\e832";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-change-history:before {
     content: "\e833";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-calendar:before {
     content: "\e834";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-auto-create:before {
     content: "\e835";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-archive:before {
     content: "\e836";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-attachment:before {
     content: "\e837";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }
   .icon2-approve:before {
     content: "\e838";
@@ -280,5 +280,5 @@
   }
   .icon2-add:before {
     content: "\e800";
-    color: #e5e7ef;
+    color: #D8D8D8;
   }

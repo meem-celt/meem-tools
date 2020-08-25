@@ -139,7 +139,7 @@ export class RevenueGraphService {
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
       el.querySelector('text').innerHTML += currenyFormat;
-      el.querySelector('text').style.fill = '#e5e7ef';
+      el.querySelector('text').style.fill = '#D8D8D8';
       const d = "M5 ".concat("0 l", innerWidth.toString(), " 0");
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "2,5").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat(paddingLeft.toString(), ", ").concat(translateY.toString(), ")"));
     });
