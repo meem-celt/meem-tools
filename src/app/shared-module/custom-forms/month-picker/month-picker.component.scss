@@ -106,6 +106,10 @@
     border-right: none !important;
     // height: unset;
     font-size: 12px;
+    &::placeholder {
+        color: $slate-gray !important;
+        font-size: 12px;
+    }
 }
 
 ::ng-deep .bs-datepicker-head button.current {

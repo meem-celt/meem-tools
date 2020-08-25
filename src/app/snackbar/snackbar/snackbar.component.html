@@ -1,4 +1,4 @@
-<div class="snackbars bottom-center">
+<div class="snackbars bottom-center" [ngClass]="snacks.length > 0 ? 'd-block': 'd-none'">
     <div *ngFor="let snackbar of snacks" class="snack rounded">
         <div class="sbh-14 d-color d-flex align-items-center" *ngIf="!snackbar.html">
             <span [ngClass]="snackbar.iconClass || ''" class="mr-2"></span>
