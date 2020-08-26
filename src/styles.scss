@@ -1610,7 +1610,7 @@ a#all_table_next {
 	}
 
 	input[type="radio"]+label {
-		color: #797c8c;
+		color: $slate-gray;
 	}
 
 	input[type="radio"]:checked+label {

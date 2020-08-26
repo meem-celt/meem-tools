@@ -35,7 +35,7 @@ export class SalesPersonComponent implements OnChanges {
         key: 'username',
         label: 'USERNAME',
         url: 'core/salesPerson/?fields=id,name&',
-        placeHolder: 'Select Sales person',
+        placeHolder: 'Select SalesPerson',
         options: {'id': 0, 'name': 'All'}
       })
     ];

@@ -100,6 +100,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.searchValue = searchTextValue.target.value;
       this.searchFilter(searchTextValue);
     });
+    this.loadingIndicator = true;
+
   }
 
   ngAfterViewInit() {
@@ -120,6 +122,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.tableConfig();
       this.resetTable();
       this.cdr.detectChanges();
+      this.loadingIndicator = true;
     }
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;

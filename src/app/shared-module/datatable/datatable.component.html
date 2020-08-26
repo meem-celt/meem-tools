@@ -42,8 +42,8 @@
                     [selectAllRowsOnPage]="false" [limit]="limit" [scrollbarH]="scrollBarHorizontal"
                     [sortType]="'multi'" [rowIdentity]="getId" (select)="onSelect($event)">
 
-                    <!-- Checkbox Start -->
-                    <ngx-datatable-column [minWidth]="'40'" [maxWidth]="'40'" *ngIf="isCheckable">
+                <!-- Checkbox Start -->
+                <ngx-datatable-column [minWidth]="'40'" [maxWidth]="'40'" *ngIf="isCheckable" [resizeable]="false">
 
                         <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                             ngx-datatable-header-template>
@@ -147,7 +147,7 @@
             <span class="sr-only">Loading...</span>
         </div>
         <div class="d-flex flex-column justify-content-center  align-items-center mt-5">
-            <span class="sbh-20 d-color">{{ getDictCount(this.filters) === 0 ? 'Loading': 'Finding'}} your {{ footerTitle }}</span>
+            <span class="sbh-20 d-color">{{ getDictCount(this.filters) === 0 ? 'Fetching': 'Finding'}} your {{ footerTitle }}</span>
             <span class="message t-12 d-color mt-2">This might take a few moments to fetch the {{ footerTitle }}.</span>
             <span class="message t-12 d-color mt-2">Please stay connected.</span>
         </div>
