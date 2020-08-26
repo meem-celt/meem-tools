@@ -91,11 +91,19 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       if (data.type === 'bar') {
-        data.group.elem('text', {
-          x: data.x1 + 24,
-          y: ((data.y1 + data.y2) / 2) + 3,
-          style: 'text-anchor: middle;fill: #fff; font-size: 10; font-weight: 500'
-        }).text((data.value.x || data.value.y) + this.max_currency.symbol);
+        if (data.series.name.id === 0) {
+          data.group.elem('text', {
+            x: data.x1 + 24,
+            y: ((data.y1 + data.y2) / 2) + 3,
+            style: 'text-anchor: start;fill: #2f325a; font-size: 10; font-weight: 500'
+          }).text((data.value.x || data.value.y) + this.max_currency.symbol);
+        } else {
+          data.group.elem('text', {
+            x: data.x1 + 24,
+            y: ((data.y1 + data.y2) / 2) + 3,
+            style: 'text-anchor: start;fill: #fff; font-size: 10; font-weight: 500'
+          }).text((data.value.x || data.value.y) + this.max_currency.symbol);
+        }
 
         // Rounded bars
         data.group.append(new Chartist.Svg('rect', {
