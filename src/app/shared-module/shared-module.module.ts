@@ -177,6 +177,7 @@ import { MonthRangePickerComponent } from './custom-forms/month-range-picker/mon
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
+    MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,

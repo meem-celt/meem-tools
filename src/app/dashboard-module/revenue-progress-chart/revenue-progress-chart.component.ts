@@ -53,7 +53,7 @@ export class RevenueProgressChartComponent implements OnInit {
     } else {
       this.params.report_parameters.time_dimension = 'monthly';
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), new Date().getUTCMonth(), 1).getTime() - tzoffset).toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), 3, 1).getTime() - tzoffset).toISOString().split('T')[0];
     }
     this.getData();
   }

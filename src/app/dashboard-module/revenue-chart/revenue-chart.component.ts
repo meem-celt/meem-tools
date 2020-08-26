@@ -36,18 +36,27 @@ export class RevenueChartComponent implements OnInit {
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
+
+  /* Dimension Filter Options */
+  dimensionFilterOptions = [
+    {label: 'None', value: '', filterValue: ''},
+    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name' },
+    {label: 'Brand', value: 'brand', filterValue: 'brand' },
+    {label: 'Agency', value: 'agency', filterValue: 'agency__name' },
+    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username' }
+  ];
+
   selectedMetric = this.dropdownMetrics[1];
   selectedYear = '2020 (This year)';
   currencyFormat: string;
 
   /* Filter Form */
   dateRangeOpen = false;
-  dimensionOpen = false;
   drilldownOpen = false;
   filterForm: FormGroup;
   filterField: BaseInputField<any>[];
 
-  selectedDimension = 'None';
+  selectedDimension = this.dimensionFilterOptions[0];
   selectedDrilldown = '';
 
   expand: boolean = false;
@@ -156,19 +165,10 @@ export class RevenueChartComponent implements OnInit {
         placeHolder: 'Select Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
-      }),
-      new MultiSelectCheckboxDropdownSmallField({
-        key: 'dimension',
-        label: 'DIMENSION',
-        url: '',
-        placeHolder: '',
-        maxCheckAble: 1,
-        options: { 'id': 0, 'name': 'None', 'value': '' }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': '2020 (This year)', 'value': 2020 }]);
-    this.filterForm.controls['dimension'].setValue([{ 'id': 0, 'name': 'None', 'value': '' }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -191,6 +191,7 @@ export class RevenueChartComponent implements OnInit {
   // Reset All Filters
   resetFilters() {
     this.selectedMetric = this.dropdownMetrics[1];
+    this.selectedDimension = this.dimensionFilterOptions[0];
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
     this.filterField = [
@@ -201,21 +202,12 @@ export class RevenueChartComponent implements OnInit {
         placeHolder: 'Select Year',
         maxCheckAble: 3,
         options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
-      }),
-      new MultiSelectCheckboxDropdownSmallField({
-        key: 'dimension',
-        label: 'DIMENSION',
-        url: '',
-        placeHolder: '',
-        maxCheckAble: 1,
-        options: {'id': 0, 'name': 'None', 'value': ''}
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': '2020 (This year)', 'value': 2020 }]);
-    this.filterForm.controls['dimension'].setValue([{ 'id': 0, 'name': 'None', 'value': '' }]);
     this.selectedDrilldown = 'All';
-    this.changeDimension();
+    this.changeDimension(this.selectedDimension);
   }
 
   changeDateRange() {
@@ -260,31 +252,28 @@ export class RevenueChartComponent implements OnInit {
 
   updateFilterField(newFilter) {
     let currentYearValue = this.filterForm.controls['year'].value;
-    let currentDimension = this.filterForm.controls['dimension'].value;
 
     this.filterField.push(
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'name',
         label: 'name',
         url: `core/${newFilter}/?fields=id,name&`,
-        placeHolder: `Select ${newFilter}`,
+        placeHolder: `Select ${this.selectedDimension.label}`,
         maxCheckAble: 3,
         options: { 'id': 0, 'name': 'All' }
       })
     )
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year'].setValue(currentYearValue);
-    this.filterForm.controls['dimension'].setValue(currentDimension);
     this.filterForm.controls['name'].setValue([{ 'id': 0, 'name': 'All' }]);
     this.cdr.detectChanges();
   }
 
-  changeDimension() {
-    this.dimensionOpen = false;
-    this.selectedDimension = this.filterForm.controls['dimension'].value[0].name;
+  changeDimension(value) {
+    this.selectedDimension = value;
 
-    if (this.filterForm.controls['dimension'].value[0].value !== '') {
-      this.defaultParams.report_parameters.dimensions = [this.filterForm.controls['dimension'].value[0].value];
+    if (this.selectedDimension.value !== '') {
+      this.defaultParams.report_parameters.dimensions = [this.selectedDimension.value];
     } else {
       this.defaultParams.report_parameters.dimensions = [];
     }
@@ -298,19 +287,11 @@ export class RevenueChartComponent implements OnInit {
         placeHolder: 'Select Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
-      }),
-      new MultiSelectCheckboxDropdownSmallField({
-        key: 'dimension',
-        label: 'DIMENSION',
-        url: '',
-        placeHolder: '',
-        maxCheckAble: 1,
-        options: {'id': 0, 'name': 'None', 'value': ''}
       })
     ];
 
-    if (this.selectedDimension !== 'None') {
-      this.updateFilterField(this.filterForm.controls['dimension'].value[0].value);
+    if (this.selectedDimension.value !== '') {
+      this.updateFilterField(this.selectedDimension.value);
       this.changeDrilldownOptions();
     } else {
       this.changeDateRange();
@@ -342,7 +323,7 @@ export class RevenueChartComponent implements OnInit {
     let dimensionFilters = [];
 
     if (this.filterForm.controls['name'].value.length > 1) {
-      this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.filterForm.controls['dimension'].value[0].name + 's selected';
+      this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.label + 's selected';
     } else {
       this.selectedDrilldown = this.filterForm.controls['name'].value[0].name;
     }
@@ -350,7 +331,7 @@ export class RevenueChartComponent implements OnInit {
     if (this.selectedDrilldown !== 'All') {
       this.filterForm.controls['name'].value.forEach(val => {
         let filter = {
-          'field': this.filterForm.controls['dimension'].value[0].value + '__id',
+          'field': this.selectedDimension.value + '__id',
           'value': val.id,
           'operator_string': '=',
           'include': true
