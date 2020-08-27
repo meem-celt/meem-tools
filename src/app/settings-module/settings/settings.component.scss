@@ -1,0 +1,15 @@
+@import 'voiro-color';
+
+#settings-wrapper {
+    .title-header {
+        padding-left: 15px;
+        width: 150px;
+    }
+    .settings-container {
+        height: 720px;
+        background: $white-color;
+        .left-pane {
+            border-right: 1px solid #e2e3eb;
+        }
+    }
+}
