@@ -139,5 +139,8 @@
       }
     }
   },
-  "defaultProject": "voiro-frontend"
+  "defaultProject": "voiro-frontend",
+  "cli": {
+    "analytics": "a3b1d255-bec4-4f7f-8b39-7c62739cc8ff"
+  }
 }
