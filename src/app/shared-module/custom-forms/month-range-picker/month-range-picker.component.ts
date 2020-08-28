@@ -31,7 +31,8 @@ export class MonthRangePickerComponent implements AfterViewInit {
         adaptivePosition: true,
         showWeekNumbers: false,
         monthLabel: 'MMM',
-        minMode: this.minMode
+        minMode: this.minMode,
+        isAnimated: true
       });
   }
 

@@ -67,9 +67,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     maxForY = (formattedData['maxValue'] * 1.10).toFixed(2);
 
     // maxForY = (Math.ceil((maxForY - 2) / 2) * 2 + 2) ;
+    let ticksCount = 5;
     maxForY = Math.ceil(maxForY);
     if (maxForY == 0.00 || maxForY < 5) {
-      maxForY = 5;
+      // maxForY = 5;
+      ticksCount = Math.round(maxForY);
     }
     const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().split('.')[0].length : 2;
 
@@ -92,11 +94,13 @@ export class D3RevenueGraphComponent implements OnChanges {
       var coordinates = d3.mouse(this);
       var x = coordinates[0] + 40;
       var y = coordinates[1] - 30;
-      tooltip.transition().delay(200).style('opacity', 1).style("top", y + "px").style("left", x + "px");
+      if (!d.label.includes('empty')) {
+        tooltip.style('opacity', 1).style("top", y + "px").style("left", x + "px");
+      }
     }
 
     function tooltipOnMouseLeave(d, i) {
-      tooltip.transition().delay(200).style('opacity', 0);
+      tooltip.style('opacity', 0);
     }
 
     function rounded_rect(x, y, w, h, r, tl, tr, bl, br) {
@@ -171,15 +175,19 @@ export class D3RevenueGraphComponent implements OnChanges {
     
     // y-axis
     const leftAxis = "".concat(paddingLeft.toString(), ",", paddingTop.toString());
-    g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(5));
+    g.append("g").attr('transform', "translate(".concat(leftAxis, ")")).attr('class', 'y-axis t-10 pw-color').call(d3.axisLeft(yScale).ticks(ticksCount));
     
     d3.select('.y-axis').selectAll('.tick').nodes().forEach(function (el, index) {
       var str = el.getAttribute('transform');
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
-      const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
-      el.querySelector('text').innerHTML = valYPoint + " " + currenyFormat;
-      el.querySelector('text').style.fill = '#e5e7ef';
+      if (parseInt(el.querySelector('text').innerHTML) !== 0) {
+        const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
+        el.querySelector('text').innerHTML = valYPoint + " " + currenyFormat;
+        el.querySelector('text').style.fill = '#e5e7ef';
+      } else {
+          el.querySelector('text').innerHTML = "";
+      }
       const d = "M5 ".concat("0 l", (innerWidth).toString(), " 0");
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "1, 3").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
     });

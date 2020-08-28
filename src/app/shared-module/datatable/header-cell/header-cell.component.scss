@@ -20,4 +20,7 @@
             color: $dark-gray;
         }
     }
+    &::before {
+        color: $light-gray;
+    }
 }

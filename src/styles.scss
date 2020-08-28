@@ -66,7 +66,7 @@ body {
 	opacity: 1;
 	transition: 1s opacity;
 	min-width: $screen_width;
-	min-height: $screen_height;
+	// min-height: $screen_height;
 	// min-height: 100vh;
 	&::after {
 		position: absolute;
@@ -1604,7 +1604,7 @@ a#all_table_next {
 	}
 
 	input[type="radio"]+label {
-		color: #797c8c;
+		color: $slate-gray;
 	}
 
 	input[type="radio"]:checked+label {

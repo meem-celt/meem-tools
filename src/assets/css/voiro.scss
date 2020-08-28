@@ -108,6 +108,7 @@
 
 .ng-tooltip-show {
   opacity: 1;
+  transition: opacity  0s linear 300ms;
 }
 
 .modal-content {
