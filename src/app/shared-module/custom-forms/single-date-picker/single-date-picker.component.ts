@@ -2,6 +2,7 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorR
 import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-single-date-picker',
@@ -18,6 +19,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
   datepickerOpen: boolean = false;
   inputValue: string = new Date().toISOString().split('T')[0];
   dateValue: any;
+
+  disabledValue: string;
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
@@ -44,6 +47,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
         this.singleDatePickerRef.nativeElement.value=null
       }
     });
+    if (this.fields.disabled) {
+      this.setDisabledValue();
+    }
   }
 
   ngOnChanges(changes) {
@@ -69,5 +75,11 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.datepickerOpen = true;
     }
     this.dataShare.toggleIsDirectiveClose(event);
+  }
+
+  setDisabledValue() {
+    if (this.form.controls[this.fields.key]) {
+      this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+    }
   }
 }

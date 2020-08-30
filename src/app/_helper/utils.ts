@@ -1,3 +1,5 @@
+import { format } from 'date-fns';
+
 export class Utility {
     static validURL(str) {
         const pattern = new RegExp('^(https?:\\/\\/)?'+ // protocol
@@ -15,4 +17,38 @@ export class Utility {
                         '#FC4DC5'];
         return colors[Math.floor(Math.random() * colors.length)];
     }
+
+    static dateFormatting(date) {
+        if (date) {
+            let dates = [];
+            date = date.split(',');
+            if (date.length == 2 || date.length == 1) {
+              date.forEach(date => {
+                if (new Date(date)) {
+                  dates.push(format(new Date(date), "dd MMM").concat(" '", format(new Date(date), "yy")));
+                }
+              });
+              return dates.join(" - ")
+            } else {
+              return null;
+            }
+          }
+    }
+
+    static monthFormatting(date) {
+      if (date) {
+          let dates = [];
+          date = date.split(',');
+          if (date.length == 2 || date.length == 1) {
+            date.forEach(date => {
+              if (new Date(date)) {
+                dates.push(format(new Date(date), "MMM").concat(" '", format(new Date(date), "yy")));
+              }
+            });
+            return dates.join(" - ")
+          } else {
+            return null;
+          }
+        }
+  }
 }

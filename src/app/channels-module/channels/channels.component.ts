@@ -6,7 +6,10 @@ import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'app-channels',
   templateUrl: './channels.component.html',
-  styleUrls: ['./channels.component.scss']
+  styleUrls: ['./channels.component.scss'],
+  host: {
+    class:'container-fluid p-0'
+  }
 })
 export class ChannelsComponent {
   title = 'Channels';

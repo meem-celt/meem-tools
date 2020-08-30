@@ -70,6 +70,9 @@ export class D3RevenueGraphComponent implements OnChanges {
     let ticksCount = 5;
     maxForY = Math.ceil(maxForY);
     if (maxForY == 0.00 || maxForY < 5) {
+      if (maxForY == 0.00 || maxForY == 0) {
+        maxForY = 2;
+      }
       // maxForY = 5;
       ticksCount = Math.round(maxForY);
     }

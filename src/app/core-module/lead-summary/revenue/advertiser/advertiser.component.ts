@@ -37,7 +37,8 @@ export class AdvertiserComponent implements OnChanges {
         label: 'USERNAME',
         url: 'core/advertiser/?fields=id,name&',
         placeHolder: 'Select Advertiser',
-        options: { 'id': 0, 'name': 'All' }
+        options: { 'id': 0, 'name': 'All' },
+        maxCheckAble: 1000
       })
     ];
     this.dropDownForm = this.fieldCS.toFormGroup(this.dropdownField);

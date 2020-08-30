@@ -152,7 +152,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   onKeyUp(searchTextValue: string) {
-    this.subject.next(searchTextValue)
+    this.subject.next(searchTextValue);
   }
   searchFilter(event) {
     const val = event.target.value.toLowerCase();

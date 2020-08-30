@@ -1,7 +1,7 @@
 <div class="datepicker">
     <div class="dropdown d-flex align-items-center justify-content-center">
         <div class="d-flex justify-content-between align-items-center cursor h-100 w-100"
-            (click)="showDropDown = !showDropDown">
+            (click)="showDropDown = !showDropDown" (clickOutside)="showDropDown = false">
             <div class="d-flex mr-2 t-12 d-color">
                 <span class="text-nowrap">{{ datepickerOption['label'] }}</span>
             </div>

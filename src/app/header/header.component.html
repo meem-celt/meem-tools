@@ -22,10 +22,13 @@
           </a>
         </li>
       </ul>
-      <hr class="ml-2 mr-2">
+    </div>
+    <hr>
+    <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" 
+            (mouseleave)="isScrollabled=false" [ngClass]="isScrollabled ? 'scroller': ''">
       <ul class="main-navigation" >
         <li>
-          <a tooltip="Create new" containerClass="text-nowrap" placement="right">
+          <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" containerClass="text-nowrap" placement="right"  >
             <span class="icon-create fs-20"></span>
           </a>
         </li>
@@ -35,13 +38,14 @@
           </a>
         </li>
         <li>
-          <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right">
+          <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
             <span class="badge-round p-0"></span>
             <span class="icon-mention fs-20 "></span>
           </a>
         </li>
         <li class="dropdown" dropdown [isAnimated]="false" #dropdownTools="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click">
+          <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
+                    container="body" [adaptivePosition]="false" delay="500">
             <span class="icon-tool fs-20"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right top">
@@ -53,16 +57,16 @@
           </ul>
         </li>
       </ul>
-    </div>
-    <div class="bottom-nav">
+    
       <ul class="main-navigation">
         <li>
-          <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right">
+          <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
             <span class="icon-pinboard fs-20"></span>
           </a>
         </li>
         <li class="dropdown" dropdown [isAnimated]="false" #dropdownSettings="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click">
+          <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
+                  container="body" [adaptivePosition]="false" delay="500">
             <span class="icon-settings fs-20"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right bottom">
@@ -82,12 +86,13 @@
           </ul>
         </li>
         <li>
-          <a tooltip="Support" placement="right">
+          <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500">
             <span class="icon-support fs-20"></span>
           </a>
         </li>
         <li class="dropdown" dropdown [isAnimated]="false" #dropdownProfile="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click">
+          <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
+                  container="body" [adaptivePosition]="false" delay="500">
             <img src="/assets/images/avatar.svg" alt="avatar">
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-container-right">
@@ -109,8 +114,8 @@
     </div>
   </nav>
 </div>
-  <div>
-    <div class="divider"></div>
+  <div class="top-shadow">
+    <div class="divider "></div>
     <img src="/assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
   </div>
   <!-- <div class="bootom-logo-wrapper">
