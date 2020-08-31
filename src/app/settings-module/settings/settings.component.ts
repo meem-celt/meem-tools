@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeImageModalComponent } from '../change-image-modal/change-image-modal.component';
 
 @Component({
   selector: 'app-settings',
@@ -9,12 +10,16 @@ import { Component, OnInit } from '@angular/core';
   }
 })
 export class SettingsComponent implements OnInit {
-
+  @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
   title = 'Settings';
 
   constructor() { }
 
   ngOnInit(): void {
+  }
+
+  openChangeModal() {
+    this.changeImageModal.openModal();
   }
 
 }
