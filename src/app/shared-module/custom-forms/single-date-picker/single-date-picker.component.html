@@ -2,12 +2,12 @@
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
   <label class="control-label" [attr.for]="fields.key"
     [ngClass]="fields.showLabel && !preselect ? 'd-block' : 'd-none'">{{fields.label}}</label>
-  <div class="input-group add-on" *ngIf="!fields.disabled">
-    <input class="form-control" [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" [placeholder]="fields.placeHolder"
+  <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
+    <input class="form-control h-100" [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" [placeholder]="fields.placeHolder"
       type="text" [id]="fields.key" bsDatepicker value="{{ inputValue | dateRangeFormat }}" [(bsValue)]="dateValue"
       [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
-      (bsValueChange)="onValueChange($event)" #singleDatePicker autocomplete="off"/>
-    <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center">
+      (bsValueChange)="onValueChange($event)" #singleDatePicker #dp="bsDatepicker" autocomplete="off"/>
+    <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center h-100">
       <button class="btn btn-default" (click)="singleDatePicker.click()">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>

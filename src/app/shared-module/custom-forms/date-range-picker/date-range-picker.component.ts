@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -11,18 +11,21 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./date-range-picker.component.scss']
 })
 export class DateRangePickerComponent implements AfterViewInit {
+  @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
+  @Input() datepickerOpen: boolean = false;
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
 
   bsConfig: Partial<BsDatepickerConfig>;
-  datepickerOpen: boolean = false;
+  
 
   disabledValue: string;
+  setHeight: string = 'h40';
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
@@ -41,12 +44,14 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.datepickerOpen = false;
     if (!event) {
       this.datepickerOpen = true;
+      this.isOpened.next(this.datepickerOpen);
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
 
   ngAfterViewInit() {
+    this.getHeight();
     this.fields["queryOperator"] = "__range";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
@@ -68,6 +73,21 @@ export class DateRangePickerComponent implements AfterViewInit {
   ngOnChanges(changes) {
     if (changes && changes.preselect) {
       this.form.controls[this.fields.key].setValue(changes.preselect.currentValue[0].toISOString().split('T')[0] + "," + changes.preselect.currentValue[1].toISOString().split('T')[0]);
+    }
+    if (changes && changes.datepickerOpen) {
+      this.datepickerOpen = changes.datepickerOpen.currentValue;
+      if (this.datepickerOpen) {
+        this.datepicker.show();
+      } else {
+        this.datepicker.hide();
+      }
+    }
+    this.cdr.detectChanges();
+  }
+
+  getHeight() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
+      this.setHeight = this.fields.metaData['fieldHeight'];
     }
   }
 

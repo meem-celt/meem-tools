@@ -120,3 +120,16 @@
 .cursor {
   cursor: pointer;
 }
+
+.cursor-disabled{
+  cursor: not-allowed !important;     
+}
+ 
+
+.h32 {
+  height: 32px !important;
+}
+
+.h40 {
+  height: 40px !important;
+}

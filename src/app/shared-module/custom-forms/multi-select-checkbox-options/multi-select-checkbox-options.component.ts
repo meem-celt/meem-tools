@@ -16,13 +16,21 @@ export class MultiSelectCheckboxOptionsComponent implements AfterViewInit {
   options: any[];
   firstOption: Options;
   maxCheckAble: number;
+  height: string = '';
   constructor(private service: ApiService) { }
 
   ngAfterViewInit() {
     this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
     this.firstOption = this.fields.options;
     this.maxCheckAble = this.fields.maxCheckable;
+    this.getHeight();
     this.getData();
+  }
+
+  getHeight() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
+      this.height = this.fields.metaData['fieldHeight'];
+    }
   }
 
   getData(params = {}) {

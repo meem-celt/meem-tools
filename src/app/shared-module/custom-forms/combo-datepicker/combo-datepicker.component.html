@@ -45,12 +45,12 @@
             </div>
         </div>
     </div>
-    <div class="row mt-2">
+    <div class="row mt-4">
         <div *ngIf="datepickerOption.value !== 'inlast'" class="col-12">
             <app-date-range-picker [hidden]="hideDatepicker" *ngIf="daterange" [preselect]="date_range_value"
-                [fields]="fields" [form]="form"></app-date-range-picker>
+                [fields]="fields" [form]="form" (isOpened)="showDropDown=!$event;" [datepickerOpen]="!showDropDown"></app-date-range-picker>
             <app-single-date-picker [hidden]="hideDatepicker" *ngIf="!daterange" [preselect]="date_value"
-                [fields]="fields" [form]="form"></app-single-date-picker>
+                [fields]="fields" [form]="form" (isOpened)="showDropDown=!$event;" [datepickerOpen]="!showDropDown"></app-single-date-picker>
         </div>
     </div>
 </div>
