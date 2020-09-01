@@ -113,6 +113,10 @@
     border-bottom-right-radius: 6px;
  }
 
+ ::ng-deep .datatable-header-inner {
+     height: 100%;
+ }
+
 
 
 .empty-state {
