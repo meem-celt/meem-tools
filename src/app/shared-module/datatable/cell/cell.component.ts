@@ -29,7 +29,6 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     private renderer: Renderer2) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    console.log(changes.changed);
     if (changes.changed) {
       this.isUpdated = false;
     }
