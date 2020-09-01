@@ -2167,8 +2167,8 @@ app-tabs {
 .bottom-half::after {
 	position: absolute;
     min-width: 150%;
-    height: calc(100%);
-    bottom: -100px;
+    height: calc(var(--datatableHeight));
+    bottom: -50px;
     background-color: #dfdfe6;
     content: "";
     left: -25%;
