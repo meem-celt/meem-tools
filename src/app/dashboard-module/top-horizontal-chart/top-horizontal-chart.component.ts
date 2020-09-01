@@ -64,7 +64,7 @@ export class TopHorizontalChartComponent implements OnInit {
     height: '358px',
     width: '100%',
     axisY: {
-      offset: 200,
+      offset: 170,
       showGrid: false,
       labelInterpolationFnc: (value, index, label) => {
         let color = this.getRandomColor();
