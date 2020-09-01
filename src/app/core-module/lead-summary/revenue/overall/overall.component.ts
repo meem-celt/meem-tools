@@ -14,6 +14,7 @@ export class OverallComponent implements OnChanges {
   @Input() expand: boolean;
 
   data: RevenueGraphData[];
+  today = new Date();
   currentMonth = true;
   currentMidDate = new Date();
   previousMidDate = subMonths(new Date(), 7);
@@ -34,7 +35,6 @@ export class OverallComponent implements OnChanges {
   }
 
   loadData(event) {
-    console.log(event);
     const date = event.date;
     this.previousAction = event.action;
     this.nextMidDate = addMonths(date, this.expand ? 14 : 7);
