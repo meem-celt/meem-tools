@@ -89,8 +89,10 @@ export class RevenueChartComponent implements OnInit {
       showGrid: false,
       labelOffset: { x: -8 },
       labelInterpolationFnc: function (value, index, label) {
-        const date = new Date(value.toString());
-        return new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
+        if (value) {
+          const date = new Date(value.toString());
+          return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date);
+        }
       }
     },
     plugins: [ChartistTooltip({
@@ -361,10 +363,10 @@ export class RevenueChartComponent implements OnInit {
       let newGraphLabels = [];
       /* If this is the first graph, add labels */
       if (this.revenueGraphData.series.length === 0) {
-        newGraphLabels = result.map(x => x.monthly.split('-')[1] + '-' + x.monthly.split('-')[2]).sort();
+        newGraphLabels = result.map(x => x.monthly).sort();
         this.revenueGraphData.labels = newGraphLabels;
       } else {
-        newGraphLabels = result.map(x => x.monthly.split('-')[1] + '-' + x.monthly.split('-')[2]).sort();
+        newGraphLabels = result.map(x => x.monthly).sort();
         if (newGraphLabels.length > this.revenueGraphData.labels.length) {
           this.revenueGraphData.labels = newGraphLabels;
         }
