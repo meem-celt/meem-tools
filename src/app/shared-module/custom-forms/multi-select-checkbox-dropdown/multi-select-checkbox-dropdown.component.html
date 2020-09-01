@@ -11,9 +11,9 @@
   </div>
   <div #scrollMe (scroll)="onScroll($event)"  class="overflow-auto text-12 d-color scrollable-menu p-2">
     <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
-      <input class="custom-control-input" type="checkbox" id="item{{option.id}}"
+      <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
-      <label class="align-items-center d-flex custom-control-label t-12 d-color" for="item{{option.id}}">
+      <label class="align-items-center d-flex custom-control-label t-12 d-color" for="item{{option.id}}{{fields.key}}">
         {{option.name}}
       </label>
     </div>

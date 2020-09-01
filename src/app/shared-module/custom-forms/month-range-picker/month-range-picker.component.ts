@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
 import { subDays, endOfMonth } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-month-range-picker',
@@ -21,6 +22,8 @@ export class MonthRangePickerComponent implements AfterViewInit {
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;
   minMode: BsDatepickerViewMode = 'month';
+
+  disabledValue: string;
 
   constructor(private dataShare: DataShareService) {
     this.bsConfig = Object.assign({},
@@ -58,6 +61,9 @@ export class MonthRangePickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
     });
+    if (this.fields.disabled) {
+      this.setDisabledValue();
+    }
   }
 
   ngOnChanges(changes) {
@@ -79,6 +85,12 @@ export class MonthRangePickerComponent implements AfterViewInit {
       return this.form.controls[this.fields.key].value;
     } else {
       return this.tempDate;
+    }
+  }
+
+  setDisabledValue() {
+    if (this.form.controls[this.fields.key]) {
+      this.disabledValue = Utility.monthFormatting(this.form.controls[this.fields.key].value);
     }
   }
 

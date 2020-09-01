@@ -37,7 +37,8 @@ export class AgencyComponent implements OnChanges {
         label: 'USERNAME',
         url: 'core/agency/?fields=id,name&',
         placeHolder: 'Select Agency',
-        options: { 'id': 0, 'name': 'All' }
+        options: { 'id': 0, 'name': 'All' },
+        maxCheckAble: 1000
       })
     ];
     this.dropDownForm = this.fieldCS.toFormGroup(this.dropdownField);

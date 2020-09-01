@@ -8,7 +8,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
   templateUrl: './lead-summary.component.html',
   styleUrls: ['./lead-summary.component.scss'],
   host: {
-      class:'row col mx-0 flex-column align-content-center'
+      class:'container-fluid p-0'
   }
 })
 export class LeadSummaryComponent {

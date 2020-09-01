@@ -16,7 +16,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
     styleUrls: ['./lead-detail.component.scss'],
     animations: [titleLoadingAnimation],
     host: {
-      class:'row mx-0 col flex-column align-content-center'
+      class:'container-fluid p-0'
   }
 })
 

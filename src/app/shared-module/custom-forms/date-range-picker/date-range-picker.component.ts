@@ -1,8 +1,9 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays  from 'date-fns/subDays';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -20,6 +21,8 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;
+
+  disabledValue: string;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
@@ -56,6 +59,9 @@ export class DateRangePickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
     });
+    if (this.fields.disabled) {
+      this.setDisabledValue();
+    }
     this.cdr.detectChanges();
   }
 
@@ -78,6 +84,12 @@ export class DateRangePickerComponent implements AfterViewInit {
       return this.form.controls[this.fields.key].value;
     } else {
       return this.tempDate;
+    }
+  }
+
+  setDisabledValue() {
+    if (this.form.controls[this.fields.key]) {
+      this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
   }
 }

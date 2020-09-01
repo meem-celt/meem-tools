@@ -36,7 +36,8 @@ export class SalesPersonComponent implements OnChanges {
         label: 'USERNAME',
         url: 'core/salesPerson/?fields=id,name&',
         placeHolder: 'Select Salesperson',
-        options: { 'id': 0, 'name': 'All' }
+        options: { 'id': 0, 'name': 'All' },
+        maxCheckAble: 1000
       })
     ];
     this.dropDownForm = this.fieldCS.toFormGroup(this.dropdownField);

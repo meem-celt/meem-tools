@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { AuthenticationService } from '../_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -11,6 +11,8 @@ import { MessagingService } from '../_services/messaging.service';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent {
+  @ViewChild('scrollElement') scrollElement: ElementRef;
+  isScrollabled = false;
 
   constructor(private authService: AuthenticationService,
     private router: Router,
@@ -25,5 +27,12 @@ export class HeaderComponent {
 
   openSearch() {
     this.modalService.show(BasicComponent, { class: 'modal-lg modal-dialog-centered rounded'});
+  }
+
+  isScrollAbled() {
+    this.isScrollabled = false;
+    if (this.scrollElement.nativeElement.clientHeight < this.scrollElement.nativeElement.scrollHeight) {
+      this.isScrollabled = true;
+    }
   }
 }

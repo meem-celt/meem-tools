@@ -2,6 +2,7 @@ import { Component, Input, AfterViewInit, SimpleChanges, ChangeDetectorRef } fro
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-month-picker',
@@ -16,6 +17,8 @@ export class MonthPickerComponent implements AfterViewInit {
   datepickerOpen: boolean = false;
   inputValue: string = new Date().toISOString().split('T')[0];
   minMode: BsDatepickerViewMode = 'month';
+
+  disabledValue: string;
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
@@ -36,6 +39,9 @@ export class MonthPickerComponent implements AfterViewInit {
       this.inputValue = value;
     }
     this.form.controls[this.fields.key].setValue(this.inputValue);
+    if (this.fields.disabled) {
+      this.setDisabledValue();
+    }
     this.cdr.detectChanges();
   }
 
@@ -61,6 +67,12 @@ export class MonthPickerComponent implements AfterViewInit {
       this.datepickerOpen = true;
     }
     this.dataShare.toggleIsDirectiveClose(event);
+  }
+
+  setDisabledValue() {
+    if (this.form.controls[this.fields.key]) {
+      this.disabledValue = Utility.monthFormatting(this.form.controls[this.fields.key].value);
+    }
   }
 
 }

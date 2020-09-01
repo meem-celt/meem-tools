@@ -74,6 +74,9 @@
 hr {
     height: 2px; 
     background: #1d1f2e;
+    // margin-top: 24px;
+    // margin-bottom: 24px;
+    width: 48px;
 }
 .divider {
     margin-left: -15px;
@@ -138,4 +141,19 @@ li {
 
 .fs-20 {
     font-size: 20px;
+}
+
+.bottom-nav {
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.scroller {
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+    left: 6px;
+    width: calc(100% - 6px);
 }
