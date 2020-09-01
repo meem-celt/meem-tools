@@ -89,7 +89,7 @@
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <app-cell [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
                             [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnKey"
-                            [endCellColumn]="lastColumnFieldType" [cellColumn]="column"></app-cell>
+                            [endCellColumn]="lastColumnFieldType" [cellColumn]="column" [changed]="rows"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
