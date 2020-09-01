@@ -1,6 +1,6 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
-import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -11,16 +11,21 @@ import { Utility } from 'src/app/_helper/utils';
 })
 
 export class SingleDatePickerComponent implements AfterViewInit {
+  @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
+  @Input() datepickerOpen: boolean = false;
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   bsConfig: Partial<BsDatepickerConfig>;
-  datepickerOpen: boolean = false;
+  
   inputValue: string = new Date().toISOString().split('T')[0];
   dateValue: any;
 
   disabledValue: string;
+  setHeight: string = 'h40';
+
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
@@ -34,6 +39,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
+    this.getHeight();
     this.fields["queryOperator"] = "";
     if (this.fields.value && this.fields.value.split(',').length == 1) {
       const value = new Date(new Date(this.fields.value).getTime() - new Date(this.fields.value).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
@@ -59,7 +65,20 @@ export class SingleDatePickerComponent implements AfterViewInit {
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       this.form.controls[this.fields.key].setValue(value);
     }
-    this.cdr.detectChanges();
+    if (changes && changes.datepickerOpen && this.datepicker) {
+      this.datepickerOpen = changes.datepickerOpen.currentValue;
+      if (this.datepickerOpen) {
+        this.datepicker.show();
+      } else {
+        this.datepicker.hide();
+      }
+    }
+  }
+
+  getHeight() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
+      this.setHeight = this.fields.metaData['fieldHeight'];
+    }
   }
 
   onValueChange(event) {
@@ -74,6 +93,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
     this.datepickerOpen = false;
     if (!event) {
       this.datepickerOpen = true;
+      this.isOpened.next(this.datepickerOpen);
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }

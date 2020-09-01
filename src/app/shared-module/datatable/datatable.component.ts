@@ -299,6 +299,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (offset === 0) {
       this.page = 1;
     }
+    this.rows = [];
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
     this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
       .subscribe((result) => {

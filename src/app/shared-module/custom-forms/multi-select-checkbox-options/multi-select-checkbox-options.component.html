@@ -1,11 +1,11 @@
 <div [formGroup]="form" class="dropdown form-group">
-    <div class="input-group inside">
-      <div class="input-group-prepend">
+    <div class="input-group inside" [ngClass]="height">
+      <div class="input-group-prepend h-100">
         <span class="input-group-text">
           <i class="icon icon-search"></i>
         </span>
       </div>
-      <input class="form-control" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
+      <input class="form-control h-100" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
     </div>
     <div class="overflow-auto" style="height: 150px;">
       <div class="custom-control custom-checkbox mr-sm-2 dropdown-options mt-2 mb-2" *ngFor="let opt of options" >
