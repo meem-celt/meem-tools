@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges } from '@angular/core';
+​
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements AfterViewChecked {
+export class CellComponent implements AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
@@ -15,6 +16,7 @@ export class CellComponent implements AfterViewChecked {
   @Input() cellColumn: any;
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
+  @Input() changed: any;
 ​
   endAction: boolean;
   tooltip: HTMLElement;
@@ -26,13 +28,20 @@ export class CellComponent implements AfterViewChecked {
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
 
+  ngOnChanges(changes: SimpleChanges) {
+    console.log(changes.changed);
+    if (changes.changed) {
+      this.isUpdated = false;
+    }
+  }
+
   ngAfterViewChecked() {
     if (this.cellColumn.value!== null && this.cellColumn.value 
           && typeof(this.cellColumn.value) === 'string') {
        this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
     this.reCalculateEndAction();
-    if (!this.isUpdated) {
+    if (!this.isUpdated && this.cellColumn.columnType === 'rawText') {
       this.updateText();
     }
   }
@@ -61,7 +70,8 @@ export class CellComponent implements AfterViewChecked {
 ​
   updateText() {
     const parentWidth = this.cell.nativeElement.offsetWidth;
-    if (this.cellColumn.columnType === 'rawText' && parentWidth !== 0) {
+    this.cell.nativeElement.innerHTML = this.cellValue;
+    if (parentWidth !== 0) {
       this.text = this.cellValue;
       let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
       let element = document.createElement('canvas');
@@ -76,6 +86,7 @@ export class CellComponent implements AfterViewChecked {
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
       } else {
         this.cell.nativeElement.innerHTML = this.text;
+        // this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.text);
         this.truncatedText = undefined;
       }
       this.isUpdated = true;
