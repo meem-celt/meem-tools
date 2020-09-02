@@ -1,6 +1,7 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { type } from 'jquery';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown',
@@ -24,10 +25,12 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   
   searchTerm: string = '';
   offset: number = 0;
+  setHeight: string = 'h40';
 
   constructor(private service: ApiService) { }
 
   ngAfterViewInit() {
+    this.getHeight();
     this.getData();
     this.fields["queryOperator"] = "__in"
 
@@ -45,9 +48,15 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     });
   }
 
+  getHeight() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
+      this.setHeight = this.fields.metaData['fieldHeight'];
+    }
+  }
+
   search(search, onScroll = false) {
     this.searchTerm = search;
-    this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
+    this.service.getTypeHeadSearch(this.fields.url + '&search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
       if (onScroll) {
         this.options.push.apply(this.options, [...result.results]);
       } else {

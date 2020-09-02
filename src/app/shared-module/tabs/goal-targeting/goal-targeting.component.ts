@@ -45,6 +45,8 @@ export class GoalTargetingComponent {
     private cdr : ChangeDetectorRef) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
+    document.documentElement.style.setProperty('--datatableHeight', '90%');
+    document.documentElement.style.setProperty('--datatableBottom', '-50px');
   }
 
   ngOnInit() {
