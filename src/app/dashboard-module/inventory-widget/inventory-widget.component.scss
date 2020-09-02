@@ -10,7 +10,7 @@
     .options-row {
         height: 50px;
         border-bottom: 1px solid $dashboard-row-border;
-        .col {
+        .col-6 {
             padding: 16px;
         }
         .dropdown-toggle {
@@ -32,6 +32,9 @@
                 color: $light-gray;
             }
         }
+    }
+    .t-9 {
+        font-size: 9px !important;
     }
     .oval {
         height: 8px;

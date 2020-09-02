@@ -1,10 +1,10 @@
 <app-skelton-loader *ngIf="!initialLoad" height = "196" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div @top-half *ngIf="initialLoad" class="inventory-widget">  
     <div class="loadingAnim row options-row m-0">
-        <div class="col">
+        <div class="col-6">
             <span class="pw-color sbh-14">Inventory</span>
         </div>
-        <div class="col d-flex justify-content-end">
+        <div class="col-6 d-flex justify-content-end">
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
         </div>
     </div>
@@ -17,13 +17,13 @@
                 <div class="row m-0 t-14 w-color">
                     <span class="ml-3">{{inventory__sum}}</span>
                 </div>
-                <div class="row m-0 sub-text l-color text-uppercase pt-1">
+                <div class="row m-0 sub-text t-9 l-color text-uppercase pt-1">
                     <span class="oval purpley mr-2"></span>Filled Inventory
                 </div>
                 <div class="row m-0 t-14 w-color pt-3">
                     <span class="ml-3">{{unfilled__sum}}</span>
                 </div>
-                <div class="row m-0 sub-text l-color pt-1 text-uppercase">
+                <div class="row m-0 sub-text t-9 l-color pt-1 text-uppercase">
                     <span class="barbie-pink oval mr-2"></span>Unfilled Inventory
                 </div>
             </div>

@@ -10,7 +10,7 @@ import {
   ILineChartOptions,
 } from 'chartist';
 import * as Chartist from 'chartist';
-import ChartistTooltip from 'chartist-plugin-tooltips-updated';
+import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
@@ -89,8 +89,10 @@ export class RevenueChartComponent implements OnInit {
       showGrid: false,
       labelOffset: { x: -8 },
       labelInterpolationFnc: function (value, index, label) {
-        const date = new Date(value.toString());
-        return new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
+        if (value) {
+          const date = new Date(value.toString());
+          return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date);
+        }
       }
     },
     plugins: [ChartistTooltip({
@@ -326,6 +328,9 @@ export class RevenueChartComponent implements OnInit {
       this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.label + 's selected';
     } else {
       this.selectedDrilldown = this.filterForm.controls['name'].value[0].name;
+      if (this.selectedDrilldown.length > 15) {
+        this.selectedDrilldown = this.selectedDrilldown.substring(0, 10).concat('...', this.selectedDrilldown.substring(this.selectedDrilldown.length - 3, this.selectedDrilldown.length))
+      }
     }
 
     if (this.selectedDrilldown !== 'All') {
@@ -361,10 +366,10 @@ export class RevenueChartComponent implements OnInit {
       let newGraphLabels = [];
       /* If this is the first graph, add labels */
       if (this.revenueGraphData.series.length === 0) {
-        newGraphLabels = result.map(x => x.monthly.split('-')[1] + '-' + x.monthly.split('-')[2]).sort();
+        newGraphLabels = result.map(x => x.monthly).sort();
         this.revenueGraphData.labels = newGraphLabels;
       } else {
-        newGraphLabels = result.map(x => x.monthly.split('-')[1] + '-' + x.monthly.split('-')[2]).sort();
+        newGraphLabels = result.map(x => x.monthly).sort();
         if (newGraphLabels.length > this.revenueGraphData.labels.length) {
           this.revenueGraphData.labels = newGraphLabels;
         }
@@ -391,7 +396,11 @@ export class RevenueChartComponent implements OnInit {
       })
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value, index, label) => {
-          return value.toString() + ' ' + this.max_currency.symbol;
+          let str_value = value.toString();
+          if (str_value.length > 4) {
+            str_value = str_value.substring(0, str_value.length - 1); 
+          }
+          return str_value + ' ' + this.max_currency.symbol;
         }
       }
       setTimeout(() => {

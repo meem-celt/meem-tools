@@ -1,11 +1,11 @@
 <app-skelton-loader *ngIf="!initialLoad" height = "420" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div @top-half *ngIf="initialLoad" class="top-horizontal-chart d-flex" [ngClass]="expand ? 'full-height': ''">
     <div class="loadingAnim row options-row m-0">
-        <div class="col">
+        <div class="col-6">
             <span class="pw-color sbh-14">Top:</span>
             <span class="l-color t-12 ml-1">Brand</span>
         </div>
-        <div class="col d-flex justify-content-end">
+        <div class="col-6 d-flex justify-content-end">
             <app-date-toggler [default]="true" (isYearly)="changeDateRange()"></app-date-toggler>
             <a (click)="toggleExpand()"><span class="expand-btn"
                     [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
