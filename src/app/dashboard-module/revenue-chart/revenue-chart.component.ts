@@ -10,7 +10,7 @@ import {
   ILineChartOptions,
 } from 'chartist';
 import * as Chartist from 'chartist';
-import ChartistTooltip from 'chartist-plugin-tooltips-updated';
+import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';

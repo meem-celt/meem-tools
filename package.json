@@ -26,7 +26,6 @@
     "chartist": "^0.11.4",
     "chartist-plugin-fill-donut": "^0.1.4",
     "chartist-plugin-htmllabels": "^0.4.0",
-    "chartist-plugin-tooltips-updated": "^0.1.3",
     "date-fns": "^2.12.0",
     "enhanced-resolve": "^3.3.0",
     "jquery": "^3.5.1",
