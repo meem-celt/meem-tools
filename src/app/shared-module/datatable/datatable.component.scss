@@ -131,7 +131,32 @@
         opacity: 0.5;
         line-height: 1.58;
     }
+
+    &::after {
+        content: "";
+        min-height: 100px;
+    }
 }
+
+.empty-state-loader {
+    z-index: 10;
+    .text {
+        display: grid;
+    }
+    background-color: $white-color;
+    min-height: calc(var(--height));
+    border-radius: 0 0 6px 6px;
+    .message {
+        opacity: 0.5;
+        line-height: 1.58;
+    }
+    &::after {
+        content: "";
+        min-height: 100px;
+    }
+}
+
+
 
 
 .filters {
