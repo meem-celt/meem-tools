@@ -32,6 +32,11 @@ import { OverallComponent } from './lead-summary/revenue/overall/overall.compone
 import { SalesPersonComponent } from './lead-summary/revenue/sales-person/sales-person.component';
 import { AdvertiserComponent } from './lead-summary/revenue/advertiser/advertiser.component';
 import { AgencyComponent } from './lead-summary/revenue/agency/agency.component';
+import { RevenueReconcilationPaneComponent } from './lead-detail/revenue-reconcilation-pane/revenue-reconcilation-pane.component';
+import { RevenueReconcilationEditPaneComponent } from './lead-detail/revenue-reconcilation-edit-pane/revenue-reconcilation-edit-pane.component';
+import { RevenueReconComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon.component';
+import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
+import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 
 
 @NgModule({
@@ -59,7 +64,12 @@ import { AgencyComponent } from './lead-summary/revenue/agency/agency.component'
     OverallComponent,
     SalesPersonComponent,
     AdvertiserComponent,
-    AgencyComponent
+    AgencyComponent,
+    RevenueReconcilationPaneComponent,
+    RevenueReconcilationEditPaneComponent,
+    RevenueReconComponent,
+    RevenueReconInfoComponent,
+    ReconHistoryComponent
   ],
   imports: [
     CommonModule,

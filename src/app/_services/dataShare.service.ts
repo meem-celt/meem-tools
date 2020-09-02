@@ -13,6 +13,8 @@ export class DataShareService {
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     public dropDownData =  new BehaviorSubject<{}>({});
+    private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
+    private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -195,5 +197,22 @@ export class DataShareService {
             }
         }
         return temp.reverse();
+    }
+
+    toggleRevenueReconcilationPane(state) {
+        this.revenueReconcilationPane.next(state);
+    }
+
+    getRevenueReconcilationPane() {
+        return this.revenueReconcilationPane.asObservable();
+    }
+
+    toggleRevenueReconcilationEditPane(state) {
+        this.revenueReconcilationEditPane.next(state);
+    }
+
+
+    getRevenueReconcilationEditPane() {
+        return this.revenueReconcilationEditPane.asObservable();
     }
 }    

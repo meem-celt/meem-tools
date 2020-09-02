@@ -111,6 +111,10 @@ export class ApiService {
       return this.http.get<GoalStateObject>(this.config.goalDetail + id + '.json?depth=2', {headers: this.headers});
     }
 
+    getgoalMetadata(id): Observable<any> {
+      return this.http.get<any>(this.config.goalDetail + id + '/get_meta/', {headers: this.headers});
+    }
+
     getGoalStateDataById(id): Observable<GoalStateObject> {
       return this.http.get<GoalStateObject>(this.config.goalDetail + id + '/getGoalStateData.json', {headers: this.headers});
     }

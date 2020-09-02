@@ -33,6 +33,14 @@ export class LeadDetailComponent implements OnInit {
     expandTableView=false;
     page: string;
     lineItemClickId: number;
+    goalClickId: number;
+    @ViewChild('title', { static: false }) title: ElementRef;
+    loaded = false;
+    revenueReconcilationToggle: boolean;
+    revenueReconcilationEditToggle: boolean;
+    leadDetailInfo: any;
+    contextualPageName: string;
+    goalClickName :String;
     
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -53,6 +61,20 @@ export class LeadDetailComponent implements OnInit {
           if (this.router.url === result['activeURL']) {
             this.lineItemPaneToggle = result['isOpened'];
             this.lineItemClickId = result['id'];
+          }
+        });
+        this.dataShare.getRevenueReconcilationPane().subscribe(result => {
+          if (this.router.url === result['activeURL']) {
+             this.revenueReconcilationToggle = result['isOpened'];
+          }
+        });
+        this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
+          if (this.router.url === result['activeURL']) {
+             this.revenueReconcilationEditToggle = result['isOpened'];
+             this.goalClickName = result['name'];
+          }
+          if(result['id']) {
+            this.goalClickId = result['id'].toString();
           }
         });
         this.page = DatatableConfig.LEAD_DETAILS;
@@ -81,6 +103,7 @@ export class LeadDetailComponent implements OnInit {
             else{
               this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
             }
+            this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
             this.leadOptionsCount = result.leadOptions.value.length;
         });
     }
@@ -145,5 +168,9 @@ export class LeadDetailComponent implements OnInit {
     }
     expandView() {
       this.expand = !this.expand;
+    }
+
+    toggleRevenueReconcilation() {
+      this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
     }
 }

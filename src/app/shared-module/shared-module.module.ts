@@ -66,6 +66,8 @@ import { VideoPositionSelectPodComponent } from './custom-forms/video-position/v
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
+import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 
 
 @NgModule({
@@ -118,7 +120,8 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     VideoPositionSelectPodComponent,
     MultiselectDropdownPositionComponent,
     SelectTimeZoneComponent,
-    SkeltonLoaderComponent
+    SkeltonLoaderComponent,
+    RevenueReconGoalLevelComponent
   ],
   imports: [
     CommonModule,
@@ -129,7 +132,8 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     FormsModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
-    SnackbarModule
+    SnackbarModule,
+    AccordionModule.forRoot() 
   ],
   exports: [
     TabsComponent,
@@ -140,7 +144,8 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
-    SkeltonLoaderComponent
+    SkeltonLoaderComponent,
+    RevenueReconGoalLevelComponent
   ],
   providers: [
     FormatNumberPipe,

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -27,7 +27,16 @@ export class GoalDetailComponent implements OnInit {
   expandTableView = false;
   page = 'goalTargeting';
   goalTargeingData;
-  constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService) { }
+  revenueReconcilationToggle: boolean;
+  goalDetailInfo: any;
+  contextualPageName: string;
+  constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService, private router: Router) { 
+    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+         this.revenueReconcilationToggle = result['isOpened'];
+      }
+    });
+  }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -68,6 +77,7 @@ export class GoalDetailComponent implements OnInit {
   getData() {
     this.service.getLeadCaptionData(this.campainId).subscribe(result => {
       this.lineItemData = result;
+      this.goalDetailInfo = { 'page': 'goalDetail', 'id': this.goalId };
       if (!result.leadOptions.value) {
         this.lineItemData.leadOptions.value = "";
       }
@@ -86,5 +96,9 @@ export class GoalDetailComponent implements OnInit {
   
   toggleView($event) {
 
+  }
+
+  toggleRevenueReconcilation() {
+    this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
   }
 }
