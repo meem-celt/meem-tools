@@ -6,11 +6,11 @@ export interface DailyInventoryAndImpression {
 
 export class Notch {
        new_campaigns: number;
-       delivered_revenue: number;
-       booked_revenue: number;
-       target: number;
-       impressions: number;
-       inventory: number;
+       delivered_revenue: number | string;
+       booked_revenue: number | string;
+       target: number | string;
+       impressions: number | string;
+       inventory: number | string;
        fill_rate: number;
        daily_inventory_and_impressions: DailyInventoryAndImpression[];
    }

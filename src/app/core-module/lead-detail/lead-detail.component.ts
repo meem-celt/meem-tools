@@ -2,6 +2,7 @@ import { Component, OnInit, Input, ViewChild, ElementRef, HostListener } from '@
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
+import { BreadcrumbService } from '../../_services/breadcrumb.service'; 
 import { DataShareService } from '../../_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
@@ -43,6 +44,7 @@ export class LeadDetailComponent implements OnInit {
         private router: Router,
         private service: ApiService,
         private dataShare: DataShareService,
+        private breadcrumbService: BreadcrumbService,
         private datePipe: FormatDatePipe,
         private numberPipe: FormatNumberPipe,
         private truncatePipe: TruncatePipe) {
@@ -81,6 +83,7 @@ export class LeadDetailComponent implements OnInit {
             this.data = result;
             this.loaded = true;
             this.dataShare.setStickyHeaderTitle(this.data.name.value);
+            this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name.value, url: this.router.url })
             if(!result.leadOptions.value){
               this.data.leadOptions.value = "";
             }

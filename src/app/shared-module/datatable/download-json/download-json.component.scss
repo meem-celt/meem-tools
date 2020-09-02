@@ -1,5 +1,10 @@
+@import 'voiro-fonts';
+@import 'voiro-color';
+
 .input-group-label {
+    color: $slate-gray-title;
     letter-spacing: 0.6px;
+    margin-bottom: 12px;
 }
 
 .radio input[type=radio]:checked + label {
@@ -7,6 +12,34 @@
 }
 a {
     cursor: pointer;
+}
+
+.df-container {
+    margin-top: 14px;
+    .form-control {
+        border: solid 1px #6c7499;
+        padding: 13px 8px;
+    }
+    .form-control::-webkit-input-placeholder {
+        color: #838baa !important;
+        opacity: 1;
+    }
+}
+
+.download-button {
+    border-radius: 6px;
+    background-color: #54a0ff;
+    border-color: #54a0ff;
+}
+
+.download-options-append {
+    .btn {
+        font-size: 14px;
+        font-weight: 500;
+    }
+    .btn:hover {
+        color: #ffffff;
+    }
 }
 
 .dropdown-divider {

@@ -2,6 +2,7 @@ import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener } 
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
+import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
@@ -32,13 +33,14 @@ export class LineItemDetailComponent {
   data_dict: {};
   header = "Line Item Targeting Summary";
   formData: any;
-  lineItemDetails: any;
+  lineItemDetails: any = {};
   page: string;
   counter = 1;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
+    private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private datePipe: FormatDatePipe,
     private numberPipe: FormatNumberPipe,
@@ -69,12 +71,13 @@ export class LineItemDetailComponent {
       if (results && results.lineItemDetails) {
         this.lineItemDetails = results.lineItemDetails;
       }
-    })
+    });
   }
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.dataShare.setStickyHeaderTitle(this.data.name.value);
+      this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name.value, url: this.router.url })
       this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
     });
   }

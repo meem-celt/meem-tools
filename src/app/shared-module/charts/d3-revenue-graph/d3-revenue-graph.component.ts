@@ -1,5 +1,7 @@
-import { Component, OnInit, OnChanges, Input, Output, SimpleChanges, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnChanges, Input, Output, SimpleChanges, EventEmitter, HostListener } from '@angular/core';
 import { isSameMonth } from 'date-fns';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 declare let d3: any;
 
@@ -16,7 +18,14 @@ export class D3RevenueGraphComponent implements OnChanges {
   @Input() hightlight: boolean = false;
   @Output() public action = new EventEmitter<{ 'action': string, 'date': Date | number }>();
 
-  constructor() { }
+  currencyFormat: string;
+
+  constructor(private preference: PrefrencesService) {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue !== undefined) {
       this.drawChart(changes.data.currentValue);
@@ -58,11 +67,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     maxForY = (formattedData['maxValue'] * 1.10).toFixed(2);
 
     // maxForY = (Math.ceil((maxForY - 2) / 2) * 2 + 2) ;
-    if (maxForY == 0.00) {
+    maxForY = Math.ceil(maxForY);
+    if (maxForY == 0.00 || maxForY < 5) {
       maxForY = 5;
     }
-    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().length : 2;
-    
+    const minYDigitLength = maxForY.toString().length > 1 ? maxForY.toString().split('.')[0].length : 2;
 
     d3.select('#revenue_chart').append('div').attr('class', 'chart_tooltip');
 
@@ -71,9 +80,9 @@ export class D3RevenueGraphComponent implements OnChanges {
     function createToolTip(d, i) {
       if (!d.label.includes('empty')) {
         let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
-        html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + currenyFormat + '</div></div>';
-        html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + currenyFormat + '</div></div>';
-        html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + " " + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + " " + currenyFormat + '</div></div>';
+        html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + " " + currenyFormat + '</div></div>';
         tooltip.style('opacity', 1).html(html);
       }
     }
@@ -169,7 +178,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
       const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
-      el.querySelector('text').innerHTML = valYPoint + currenyFormat;
+      el.querySelector('text').innerHTML = valYPoint + " " + currenyFormat;
       el.querySelector('text').style.fill = '#e5e7ef';
       const d = "M5 ".concat("0 l", (innerWidth).toString(), " 0");
       g.append('path').attr('class', 'scale-lines').attr('stroke-width', 1).attr('stroke-dasharray', "1, 3").attr('stroke', '#383b52').attr('d', d).attr('transform', "translate(".concat((paddingLeft).toString(), ", ").concat((translateY).toString(), ")"));
@@ -188,7 +197,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     }
 
     //background - bar
-    g.selectAll(".temp-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
+    g.selectAll(".temp-graph").data(data).enter().append("path").attr('class', 'temp-graph').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft;
       var width = innerWidth / data.length;
       var y = paddingTop;
@@ -205,13 +214,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     g.selectAll(".bar-graph").data(data).enter().append("path").attr('class', 'bar-graph').attr("d", function (d, i) {
       var max = d3.max([d.booked, d.target, d.delivered]);
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(max);
+      var y = yScale(max) + (paddingTop);
       var height = innerHeight - yScale(max);
       if (height == 0) {
-        height = 3;
-        y = (innerHeight+paddingTop) - 3
-      } else {
-        height += paddingTop;
+        height = 2;
+        y = (innerHeight+paddingTop) - 2;
       }
       return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
@@ -224,13 +231,11 @@ export class D3RevenueGraphComponent implements OnChanges {
     //deliverd
     g.selectAll(".bar").data(data).enter().append("path").attr('class', 'bar').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.delivered);
+      var y = yScale(d.delivered)  + (paddingTop);
       var height = innerHeight - yScale(d.delivered);
       if (height == 0) {
-        height = 3;
-        y = (innerHeight+paddingTop) - 3
-      } else {
-        height += paddingTop;
+        height = 2;
+        y = (innerHeight+paddingTop) - 2;
       }
       return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
     })
@@ -249,7 +254,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // target marker
     g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.target);
+      var y = yScale(d.target) + (paddingTop);
       var height = d.target > 0 ? 3 : 0;
       return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
     })
@@ -270,7 +275,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     // booked marker
     g.selectAll(".booked-marker").data(data).enter().append("path").attr('class', 'booked-marker').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.booked);
+      var y = yScale(d.booked)  + (paddingTop);
       var height = d.booked > 0 ? 3 : 0;
       return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
     })
@@ -329,6 +334,12 @@ export class D3RevenueGraphComponent implements OnChanges {
         D3Common.mouseLeave(index);
         D3Common.onEnter(currentMonth);
       });
+      d3.selectAll('.temp-graph').on('mouseenter', function (d, index) {
+        D3Common.onEnter(index);
+      }).on('mouseleave', function (d, index) {
+        D3Common.mouseLeave(index);
+        D3Common.onEnter(currentMonth);
+      });
     }
   }
 
@@ -336,53 +347,19 @@ export class D3RevenueGraphComponent implements OnChanges {
     this.action.emit({ action: string, date: date });
   }
 
-
-
-
-  nFormatter(num, digits, si = null) {
-    let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
-    if (si === null) {
-      si = [
-        { value: 1, symbol: "" },
-        { value: 1E3, symbol: "k" },
-        { value: 1E6, symbol: "M" },
-        { value: 1E9, symbol: "G" },
-        { value: 1E12, symbol: "T" },
-        { value: 1E15, symbol: "P" },
-        { value: 1E18, symbol: "E" }
-      ];
-      let i;
-      for (i = si.length - 1; i > 0; i--) {
-        if (num >= si[i].value) {
-          break;
-        }
-      }
-      return {
-        'si': si[i],
-        'value': (num / si[i].value).toFixed(digits).replace(rx, "$1"),
-        'symbol': si[i].symbol
-      }
-      // return (num / si[i].value).toFixed(digits).replace(rx, "$1") + si[i].symbol;
-    } else {
-      return (num / si.value).toFixed(digits).replace(rx, "$1");
-    }
-  }
-
   formatNumber(maxVal, data, digits = 2) {
-    let baseFormat = this.nFormatter(maxVal, digits);
+    let baseFormat = NumberFormat.nFormatter(maxVal, digits, this.currencyFormat);
     let temp = [];
     data.forEach(d => {
       let t = {};
       t['label'] = d['label'];
-      t['target'] = this.nFormatter(d['target'], digits, baseFormat['si']);
-      t['booked'] = this.nFormatter(d['booked'], digits, baseFormat['si']);
-      t['delivered'] = this.nFormatter(d['delivered'], digits, baseFormat['si']);
+      t['target'] = NumberFormat.nFormatter(d['target'], digits, this.currencyFormat, baseFormat['si']);
+      t['booked'] = NumberFormat.nFormatter(d['booked'], digits, this.currencyFormat, baseFormat['si']);
+      t['delivered'] = NumberFormat.nFormatter(d['delivered'], digits, this.currencyFormat, baseFormat['si']);
       temp.push(t)
     });
-
     return { 'data': temp, 'currenyFormat': baseFormat['si'].symbol, 'maxValue': baseFormat['value'] };
   }
-
 }
 
 class D3Common {

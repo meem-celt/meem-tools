@@ -26,6 +26,7 @@ export class RevenueComponent {
   dropdownField: BaseInputField<any>[];
   activeTarget: string;
   loaded = false;
+  emptyString = '';
 
   constructor() {
     this.targetBy.valueChanges.subscribe(result => {

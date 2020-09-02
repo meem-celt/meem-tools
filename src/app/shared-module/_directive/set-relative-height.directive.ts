@@ -6,9 +6,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class SetRelativeHeightDirective {
   constructor(private _elementRef: ElementRef, private dataShare: DataShareService) {
-    // this.dataShare.getTabChanged().subscribe(result => {
-    //   this.setRelativeHeight();
-    // })
+    this.dataShare.getTabChanged().subscribe(result => {
+      this.setRelativeHeight();
+    })
   }
 
   ngAfterViewInit() {

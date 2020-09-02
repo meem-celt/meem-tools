@@ -27,27 +27,10 @@ export class InfoComponent implements OnInit {
         for (var key in this.data[keys]) {
           if (this.data[keys].hasOwnProperty(key)) {
             let temp = this.data[keys][key];
-            if (this.minDigit < temp.toString().length) {
-              this.minDigit = parseInt(temp.toString().length);
-              this.updateValue();
-            } else {
-              this.data[keys][key] = (temp).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
-            }
+            this.data[keys][key] = (temp).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false});
           }
         }
       }
     });
   }
-
-  updateValue() {
-    for (var keys in this.data) {
-      for (var key in this.data[keys]) {
-        if (this.data[keys].hasOwnProperty(key)) {
-          let temp = parseInt(this.data[keys][key]);
-          this.data[keys][key] = (temp).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
-        }
-      }
-    }
-  }
-
 }

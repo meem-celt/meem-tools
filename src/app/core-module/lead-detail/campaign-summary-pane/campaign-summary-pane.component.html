@@ -3,9 +3,10 @@
   <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
     <div class="sbh-14 d-color p-3 pb-3 ml-1">Campaigns({{ count }})</div>
     <div class="pt-2 "><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search"
-            (input)="searchText=$event.target.value"></div>
+        (input)="searchText=$event.target.value"></div>
     <div class="pt-3 mr-3"><a href="Javascript:;" (click)="searchShowHide($event)"> <span class="icon-search-16"
-                [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a></div>
+          [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a>
+    </div>
   </div>
   <div class="search-results loadingAnim">
     <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >

@@ -1,8 +1,9 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-tabs',
@@ -10,7 +11,7 @@ import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimat
   styleUrls: ['./tabs.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TabsComponent implements OnChanges {
+export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() id;
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public pageName;
@@ -25,9 +26,16 @@ export class TabsComponent implements OnChanges {
   rowCount = {};
   minDigit: number = 2;
   loaded = false;
+  urlId: String;
 
 
-  constructor(private service: ApiService, private dataShare: DataShareService) {
+  constructor(private service: ApiService,
+    private dataShare: DataShareService,
+    private route: ActivatedRoute) {
+  }
+
+  ngAfterViewInit() {
+    this.urlId = this.route.snapshot.paramMap.get("id");
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -41,6 +49,7 @@ export class TabsComponent implements OnChanges {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.activeConfig = activeTab.dataConfig;
+    this.dataShare.setTabChanged(true);
   }
   
   getData(page_name) {
@@ -61,7 +70,7 @@ export class TabsComponent implements OnChanges {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = (event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+    this.rowCount[this.active] = event; //(event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
   }
 
   getTabCount() {
@@ -70,19 +79,15 @@ export class TabsComponent implements OnChanges {
         element.id = this.id;
         element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
       }
-      this.service.getTabCount(element.countEndPoint).subscribe(result => {
-        if (result.toString().length > this.minDigit) {
-          this.loaded = true;
-          this.minDigit = result.toString().length;
-          for (const key in this.rowCount) {
-            if (this.rowCount.hasOwnProperty(key)) {
-              this.rowCount[key] = (parseInt(this.rowCount[key])).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
-            }
-          }
-        } else {
-          this.rowCount[element.name] = (parseInt(result)).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
+      if(element.countEndPoint) {
+        let url = element.countEndPoint;
+        if(this.urlId) {
+          url += this.urlId;
         }
-      });
+        this.service.getTabCount(url).subscribe(result => {
+          this.rowCount[element.name] = (parseInt(result))
+        });
+      }
     });
   }
 

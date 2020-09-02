@@ -7,7 +7,7 @@
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body {
-    min-height: var(--height);
+    min-height: calc(var(--height) + 15px);
     border-bottom-left-radius: 6px;
     border-bottom-right-radius: 6px;
 }
@@ -104,9 +104,9 @@
     .text {
         display: grid;
     }
-    min-height: var(--height);
     background-color: $white-color;
-     border-radius: 0 0 6px 6px;
+    min-height: calc(var(--height) + 15px);
+    border-radius: 0 0 6px 6px;
     .message {
         opacity: 0.5;
         line-height: 1.58;
