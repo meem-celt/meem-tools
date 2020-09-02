@@ -18,7 +18,7 @@
                 <span class="text-uppercase sbh-10 cg-color text-nowrap mt-2 ts6">Newly Added</span>
             </div>
         </div>
-        <div class="col-8 mb-2">
+        <div class="col-8 mb-2" style="min-height: 200px;">
             <div class="sbh-10 cg-color text-uppercase mt-3 ts6">Top {{ name }} - {{ currentDate | date: "MMM" }}</div>
             <div *ngFor="let d of data.result" class="my-4 d-flex align-items-center" style="cursor: pointer;"
                 [routerLink]="['/channels', link, d.id]">

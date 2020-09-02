@@ -102,4 +102,3 @@ export class AdvertiserDetailComponent implements OnInit {
     this.expand = !this.expand;
   }
 }
-
