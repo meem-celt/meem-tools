@@ -328,6 +328,9 @@ export class RevenueChartComponent implements OnInit {
       this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.label + 's selected';
     } else {
       this.selectedDrilldown = this.filterForm.controls['name'].value[0].name;
+      if (this.selectedDrilldown.length > 15) {
+        this.selectedDrilldown = this.selectedDrilldown.substring(0, 10).concat('...', this.selectedDrilldown.substring(this.selectedDrilldown.length - 3, this.selectedDrilldown.length))
+      }
     }
 
     if (this.selectedDrilldown !== 'All') {
@@ -393,7 +396,11 @@ export class RevenueChartComponent implements OnInit {
       })
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value, index, label) => {
-          return value.toString() + ' ' + this.max_currency.symbol;
+          let str_value = value.toString();
+          if (str_value.length > 4) {
+            str_value = str_value.substring(0, str_value.length - 1); 
+          }
+          return str_value + ' ' + this.max_currency.symbol;
         }
       }
       setTimeout(() => {
