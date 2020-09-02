@@ -307,6 +307,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (this.table) {
         this.table.recalculate();
       }
+      if (this.rows.length === 0) {
+        this.setEmptyState();
+      } else {
+        this.toggleMinHeight();
+      }
   }
 
   getExpandSwapData() {
@@ -388,6 +393,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   toggleMinHeight() {
     document.documentElement.style.setProperty('--height', this.expand ? '820px' : '410px');
     document.documentElement.style.setProperty('--datatableHeight', this.expand ? '95%' : '90%');
+    document.documentElement.style.setProperty('--datatableBottom', '-50px');
+  }
+
+  setEmptyState() {
+    document.documentElement.style.setProperty('--datatableHeight', '100%');
+    document.documentElement.style.setProperty('--datatableBottom', '-120px');
   }
 
   getEndActionUrl(): string {

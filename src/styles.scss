@@ -2168,7 +2168,7 @@ app-tabs {
 	position: absolute;
     min-width: 150%;
     height: calc(var(--datatableHeight));
-    bottom: -50px;
+    bottom: var(--datatableBottom);
     background-color: #dfdfe6;
     content: "";
     left: -25%;
@@ -2187,7 +2187,8 @@ main::after {
 	line-height: normal;
 	letter-spacing: normal;
 	color: #414869;
-	margin-top: 10px;
+	margin-top: 12px;
+	margin-bottom: 12px;
 }
 
 .tooltip.show {
