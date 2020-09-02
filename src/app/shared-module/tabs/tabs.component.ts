@@ -25,13 +25,13 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
-  loaded = false;
   urlId: String;
+  loaded = false;
 
 
   constructor(private service: ApiService,
-    private dataShare: DataShareService,
-    private route: ActivatedRoute) {
+      private dataShare: DataShareService,
+      private route: ActivatedRoute) {
   }
 
   ngAfterViewInit() {
@@ -56,6 +56,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
         this.data = result[0].tab;
+        this.loaded = true;
         this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);
@@ -70,7 +71,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = event; //(event).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
+    this.rowCount[this.active] = event;
   }
 
   getTabCount() {
