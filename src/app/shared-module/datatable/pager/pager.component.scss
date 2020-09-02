@@ -1,63 +1,7 @@
 @import 'voiro-color';
 
-$font-size: 10px;
-
-.letter-spacing {
-  letter-spacing: 0.8px;
-}
-
-.page-item {
-  cursor: pointer;
-  min-width: 34px;
-  justify-content: center;
-  display: flex;
-}
-
-.page-item.disabled .page-link, .page-link {
-  border: none;
-  background-color: transparent;
-  font-size: $font-size;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: 0.8px;
-  color: $mild-gray;
-}
-
-.page-item.active .page-link, .page-link {
-  border: none;
-  background-color: transparent;
-  border-radius: 3px;
-  font-size: $font-size;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: 0.8px;
+.active {
   color: $white-color;
-  text-align: center;
   background-color: $primary-blue;
-}
-
-.page-item .page-link, .page-link {
-  border: none;
-  background-color: transparent;
-  height: 16px;
-  // width: 16px;
-  font-size: $font-size;
-  font-weight: normal;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: normal;
-  letter-spacing: 0.8px;
-  color: $dark-gray;
-}
-
-.icon {
-  font-size: 10px;
-}
-
-.page-link {
-  padding: 0.25em;
+  border-radius: 3px;
 }

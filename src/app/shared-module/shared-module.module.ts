@@ -62,6 +62,7 @@ import { ReportFormComponent } from './reports-download/report-form/report-form.
 import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 
 
@@ -126,6 +127,7 @@ import { MonthRangePickerComponent } from './custom-forms/month-range-picker/mon
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    TooltipModule.forRoot()
   ],
   exports: [
     TabsComponent,
