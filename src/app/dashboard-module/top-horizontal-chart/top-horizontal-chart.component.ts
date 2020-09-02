@@ -67,13 +67,13 @@ export class TopHorizontalChartComponent implements OnInit {
       offset: 170,
       showGrid: false,
       labelInterpolationFnc: (value, index, label) => {
-        let color = this.getRandomColor();
+        let returnedStyle = this.getOvalStyle(value.charCodeAt(0) % 3);
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
         if (value.length > 30)
-          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style="background-color:' + color + '">' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 15).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 15).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
         else 
-          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style="background-color:' + color + '">' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
       }
     },
     plugins: [
@@ -232,11 +232,13 @@ getData(passedParams, passedYear, index) {
   })
 }
 
-getRandomColor() {
-  let colors = ['#FF5252', '#FF9800', '#FCD740',
-    '#37DEFC', '#7B40FF',
-    '#FC4DC5'];
-  return colors[Math.floor(Math.random() * colors.length)];
+getOvalStyle(value) {
+  let colors = [
+    "background-color:#ff9800;color:#4d2e00",
+    "background-color:#37defc;color:#11434c",
+    "background-color:#ff5252;color:#ffffff",
+  ];
+  return colors[value]
 }
 
 ngOnInit() { }
