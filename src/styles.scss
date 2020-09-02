@@ -4,6 +4,7 @@
 @import '~@swimlane/ngx-datatable/assets/icons.css';
 
 @import 'icomoon';
+@import 'icomoon-2';
 @import 'voiro';
 @import 'bootstrap-overide';
 // Fonts
@@ -1553,8 +1554,8 @@ a#all_table_next {
 				width: 12px;
 				height: 12px;
 				position: relative;
-				top: 4px;
-				margin-right: 1em;
+				top: 1px;
+				margin-right: 0.5em;
 				vertical-align: top;
 				cursor: pointer;
 				text-align: center;
@@ -1844,31 +1845,7 @@ i.icon.negotiation {
 
 // Datatable cell status for the PIPE
 .cell-status {
-	.icon {
-		font-size: 16px;
-	}
-    .icon-title {
-        font-family: 'Roboto';
-		font-size: 12px;
-		font-weight: normal;
-		font-stretch: normal;
-		font-style: normal;
-		line-height: normal;
-		letter-spacing: normal;
-		color: #2f325a;
-        margin-bottom: 0;
-        padding-bottom: 0;
-    }
-    .small-text {
-        font-family: 'Roboto';
-        font-size: 10px;
-        font-weight: normal;
-        font-stretch: normal;
-        font-style: normal;
-        line-height: normal;
-        letter-spacing: normal;
-        color: #8990ad;
-    }
+	width: 100%;
 }
 
 .type-icon {
@@ -1877,10 +1854,6 @@ i.icon.negotiation {
 
 //   progressbar
 .progress {
-	width: 100%;
-	height: 4px;
-	background-color: #e9e9eb;
-
 	.progress-bar {
 		background-color: $info_color;
 	}
@@ -1893,20 +1866,6 @@ i.icon.negotiation {
 	padding-top: 4px;
 	width: 100%;
 
-	.label {
-		font-size: 10px;
-		font-weight: normal;
-		font-stretch: normal;
-		font-style: normal;
-		line-height: normal;
-		letter-spacing: normal;
-		color: #2f325a;
-	}
-
-	.small-text {
-		padding-left: 0 !important;
-		margin-top: 0 !important;
-	}
 }
 
 .icon-status{
@@ -2094,10 +2053,10 @@ label {
 ::-webkit-scrollbar-thumb {
     -webkit-box-shadow: inset 0 0 2px rgba(90,90,90,0.7);
     width: 6px;
-    height: 243px;
+    height: 10px;
     opacity: 0.5;
     border-radius: 4px;
-    background-color: #6c7499;
+    background-color: #c8c8cf;
 }
 
 
@@ -2290,6 +2249,13 @@ main::after {
 	}
 }
 
+.search-modal {
+	min-width: 610px;
+	max-width: 610px;
+	max-height: 500px;
+	margin-top: 25vh;
+}
+
 .rounded {
 	border-radius: 6px !important;
 }
@@ -2331,4 +2297,43 @@ main::after {
 // All page top half title header margin bottom
 .title-header {
 	margin-bottom: 26px;
+}
+
+.search-modal {
+	min-width: 610px;
+	max-width: 610px;
+	max-height: 500px;
+	margin-top: 25vh;
+}
+
+.myClass {
+    cursor: pointer;
+}
+.search-modal {
+	min-width: 610px;
+	max-width: 610px;
+	max-height: 500px;
+	margin-top: 25vh;
+}
+
+.backdrop {
+	position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: black;
+    opacity: 0.5;
+    z-index: 2000;
+}
+
+.pane-container {
+	position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+	z-index: 2001;
+	opacity: 1;
+	background-color: white;
 }

@@ -1,0 +1,12 @@
+.crumb {
+    display: flex;
+    white-space: nowrap;
+    background: none;
+    padding: 0;
+    margin: 0;
+    .link-wrapper:last-of-type {
+        span {
+            color: #ffffff !important;
+        }
+    }
+}

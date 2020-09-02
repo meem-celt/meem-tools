@@ -1,4 +1,4 @@
-@import './assets/css/voiro-color.scss';
+@import './voiro-color.scss';
 
 
 // Color attribute 
@@ -23,6 +23,10 @@
 }
 .cove-gray-color, .cg-color {
     color: $cove-gray !important;
+}
+
+.primary-blue-color, .pb-color {
+    color: $primary-blue !important;
 }
 
 .slate-gray-color, .sg-color {
@@ -214,5 +218,9 @@
 
 .font-italic, .f-italic {
     font-style: italic;
+}
+
+.opacity-8, .op8 {
+    opacity: 0.8;
 }
 

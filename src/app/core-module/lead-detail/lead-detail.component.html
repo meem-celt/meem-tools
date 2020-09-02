@@ -55,11 +55,11 @@
     <div class="mt-3" [ngClass]="expandTableView? 'col-12': 'col-9'">
       <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>
-    <div class="col-3 mt-5 p-0" *ngIf="!expandTableView">
+    <div class="col-3 mt-3 p-0" *ngIf="!expandTableView">
       <app-campaign-summary-pane [id]="id" [param]="'leadID'"></app-campaign-summary-pane>
     </div>
   </div>
-  <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+  <div *ngIf="lineItemPaneToggle" class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
   </div>
   <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">

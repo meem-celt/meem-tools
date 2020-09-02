@@ -3,7 +3,7 @@
     <br>
     <span class="tag badge badge-pill badge-primary" *ngFor="let val of badges">
         <span class="text">{{ val.name }}</span>
-        <a (click)="delete(val.id)" class="text">x</a>
+        <a (click)="delete(val.id)" class="text cursor">x</a>
     </span>
     <br>
     <div class="dropdown"  #dropDown>
@@ -17,7 +17,7 @@
                     </button>
                 </div>
             </div>
-            <option class="dropdown-options t-12 d-color" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
+            <option class="dropdown-options t-12 d-color cursor" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
         </div>
     </div>
 </div>
