@@ -1,11 +1,30 @@
-<nav aria-label="Page navigation example">
-    <ul class="pagination justify-content-end">
-        <li class="page-item" *ngIf="canPrevious()">
-            <a  (click)="prevPage()" style="font-weight: 500;" class="page-link" tabindex="-1"><i class="icon icon-chevron-left"></i>PREV</a>
-        </li>
-        <li class="page-item"  *ngFor="let pg of pages" [class.active]="pg.number === page"><a class="page-link" (click)="selectPage(pg.number)">{{ convertMinDigits(pg.text) }}</a></li>
-        <li class="page-item" *ngIf="canNext()">
-            <a class="page-link" style="font-weight: 500;"  (click)="nextPage()">NEXT<i class="icon icon-chevron-right"></i></a>
-        </li>
-    </ul>
-</nav>
+<div class="d-flex align-items-center justify-content-end">
+    <span class="sbh-10 d-color ls8 p-1 cursor d-flex align-items-center" (click)="selectPage(page - jumpSize)" [ngClass]="canJumpleft() ? 'd-color cursor' : 'sg-color cursor-disabled'">
+        <i class="icon2-chevrondoubleleft ic-16"></i>
+    </span>
+    <span class="sbh-10 d-color ls8 mr-3 p-1 d-flex align-items-center" (click)="prevPage()" [ngClass]="canPrevious() ? 'd-color  cursor' : 'sg-color cursor-disabled'">
+        <i class="icon icon-chevron-left ic-16"></i>PREV
+    </span>
+    <span class="t-10 ls8 mx-2 p-1 cursor" *ngIf="showFirstPage()" (click)="selectPage(1)">
+        01
+    </span>
+    <span class="t-10 ls-8 d-color mx-2 p-1" *ngIf="showFirstPage()">
+        ...
+    </span>
+    <span class="t-10 ls8 mx-2 p-1 cursor" [ngClass]="pg.number === page ? 'active' : 'd-color'" *ngFor="let pg of pages" (click)="selectPage(pg.number)">
+        {{ convertMinDigits(pg.text) }}
+    </span>
+    <span class="t-10 ls-8 d-color mx-2 p-1" *ngIf="showLastPage()">
+        ...
+    </span>
+    <span class="t-10 ls8 mx-2 p-1 cursor" *ngIf="showLastPage()" (click)="selectPage(lastPage())">
+        {{ lastPage() }}
+    </span>
+    <span class="sbh-10 d-color ls8 ml-3 p-1 cursor d-flex align-items-center" (click)="nextPage()" [ngClass]="canNext() ? 'd-color cursor' : 'sg-color cursor-disabled'">
+        NEXT
+        <i class="icon icon-chevron-right ic-16"></i>
+    </span>
+    <span container="body" [adaptivePosition]="false" delay="200" placement="top" tooltip="Jump {{ jumpSize }} pages" class="sbh-10 d-color ls8 pl-1 py-1 cursor d-flex align-items-center" (click)="selectPage(page + jumpSize)" [ngClass]="canJumpRight() ? 'd-color cursor' : 'sg-color cursor-disabled'">
+        <i class="icon2-chevrondoubleright ic-16"></i>
+    </span>
+</div>
