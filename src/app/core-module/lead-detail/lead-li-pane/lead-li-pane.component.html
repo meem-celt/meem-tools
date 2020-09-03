@@ -29,7 +29,7 @@
         <span class="cursor">Creatives</span>
       </div>
     </div>
-    <div *ngIf="loadTargeting" class="h-100">
+    <div *ngIf="loadTargeting" style="height: calc(100% - 300px);">
       <app-line-item-targeting-summary [id]="id" (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary>
     </div>
     <footer>
