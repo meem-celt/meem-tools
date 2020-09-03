@@ -5,3 +5,9 @@
   background-color: $primary-blue;
   border-radius: 3px;
 }
+
+.icon {
+  &::before {
+    color: $dark-gray;
+  }
+}
