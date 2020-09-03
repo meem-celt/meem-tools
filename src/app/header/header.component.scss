@@ -102,12 +102,12 @@ li {
 }
 
 .menu-right {
-    left: 48px !important;
+    left: 32px !important;
     right: auto !important;
     border: none;   
     box-shadow: 0 10px 24px 0 rgba(32, 32, 35, 0.3);
     &.top {
-        top: 0 !important;
+        top: -24px !important;
         bottom: auto !important;
     }
     &.bottom {
