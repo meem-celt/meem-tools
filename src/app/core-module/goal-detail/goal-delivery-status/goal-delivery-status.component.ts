@@ -15,7 +15,8 @@ export class GoalDeliveryStatusComponent implements OnInit {
   constructor(private service: ApiService, private router: Router) { }
   @Output() public expandEvent = new EventEmitter<Boolean>();
   deliveryData = {};
-  stateData = { "On Track": '#97979', "Over Performing": '#ffd740', "At Risk": '#ff5252' }
+  stateData = { "On Track": '#97979', "Over Performing": '#ffd740', "At Risk": '#ff5252' };
+  originalOrder = (): number => {return 0;}
   expandDeliveryStatus: Boolean;
   width = "60%";
   loaded = false;
@@ -43,8 +44,8 @@ export class GoalDeliveryStatusComponent implements OnInit {
   getStateBorder() {
     if (Object.keys(this.deliveryData).includes('At Risk')) {
       return '1px solid #ff5252';
-    } else if (Object.keys(this.deliveryData).includes('On Track')) {
-      return '1px solid #97979'
+    }  else if (Object.keys(this.deliveryData).includes('On Track')) {
+      return '1px solid #1f2232'
     } else if (Object.keys(this.deliveryData).includes('Over Performing')) {
       return '1px solid #ffd740'
     }

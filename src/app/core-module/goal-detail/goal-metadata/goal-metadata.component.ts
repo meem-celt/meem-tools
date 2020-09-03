@@ -1,6 +1,4 @@
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
-import { Router } from '@angular/router';
+import { Component, Input, OnChanges, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -9,15 +7,49 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
   styleUrls: ['./goal-metadata.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class GoalMetadataComponent implements OnInit {
-  @Input() metaData = {};
+export class GoalMetadataComponent implements OnChanges {
+  @Output() public expandEvent = new EventEmitter<Boolean>();
+  @Output() public elementCount = new EventEmitter<number>();
+  @Input() metaData;
   @Input() count;
-  @Input() lineItemId;
-  @Input() campainId;
   end = 11;
-  constructor() { }
+  expandMetaData = false;
 
-  ngOnInit() {
-   document.documentElement.style.setProperty('--cards-columns-count', '4');
+  constructor() {
+      document.documentElement.style.setProperty('--cards-columns-count', '4');
+    }
+
+  ngOnChanges(change: SimpleChanges) {
+    if (change.metaData.currentValue) {
+      this.metaData = change.metaData.currentValue;
+      this.count = this.metaData.length;
+    }
+  }
+
+  expandView(event) {
+    this.expandMetaData = !this.expandMetaData;
+    if (!this.expandMetaData) {
+      document.documentElement.style.setProperty('--cards-columns-count', '4');
+    }
+    this.expandEvent.emit(this.expandMetaData);
+    this.elementCount.emit(this.count);
+    if (this.metaData) {
+      if (this.expandMetaData) {
+        if (this.count >= 12 && this.count <= 14) {
+          this.end = 14;
+        }
+        else if (this.count >= 15 && this.count <= 17) {
+          this.end = 17;
+        }
+        else if (this.count >= 18 && this.count <= 20) {
+          this.end = 20;
+        }
+        else if (this.count >= 21 && this.count <= 23) {
+          this.end = 23;
+        }
+      } else {
+        this.end = 11;
+      }
+    }
   }
 }

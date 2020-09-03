@@ -120,6 +120,7 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     NumberFormatPipe,
     FormatCurrencyPipe,
     BackdropDirective,
+    SkeltonLoaderComponent
   ],
   providers: [
     FormatNumberPipe,

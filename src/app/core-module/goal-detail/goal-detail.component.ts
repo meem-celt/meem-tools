@@ -3,8 +3,8 @@ import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-detail',
@@ -17,7 +17,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 })
 export class GoalDetailComponent implements OnInit {
   goalDetails;
-  metaData = {};
+  metaData = [];
   count;
   expandDeliveryStatus = false;
   goalId;
@@ -30,10 +30,15 @@ export class GoalDetailComponent implements OnInit {
   leadOptionsCount: number;
   expand = false;
   expandTableView = false;
+  page = 'goalTargeting';
+  goalTargeingData;
+  expandMetaData = false;
+  goalSummary;
+
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
-  constructor(private service: ApiService, private route: ActivatedRoute, private datePipe: FormatDatePipe, private dataShare: DataShareService,  private changeDetector : ChangeDetectorRef) { }
+  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -42,17 +47,22 @@ export class GoalDetailComponent implements OnInit {
     this.service.getGoalDeliveryDataById(this.goalId)
       .subscribe((result: any) => {
         this.goalDetails = result;
+        this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
         this.campainId = result.campaign.id;
         this.getData();
+        this.getMetaData(this.goalId);
         this.counter = '1';
-        this.header = 'Summary';
-        this.count = Object.keys(this.metaData).length;
+        this.header = 'Goal Targeting Summary';
       });
+
+      this.getGoalTargetingData();
+      this.getSummaryData();
   }
 
   onExpandDeliveryStatus(event) {
     this.expandDeliveryStatus = event;
   }
+
   expandView() {
     this.expand = !this.expand;
   }
@@ -68,4 +78,69 @@ export class GoalDetailComponent implements OnInit {
         }
     });
   }
+
+  getGoalTargetingData() {
+    this.service.getGoalTargetingData(this.goalId).subscribe(result => {
+      this.goalTargeingData = result;
+    });
+  }
+  
+  toggleView($event) {
+  }
+
+  getMetaData(id) {
+    this.service.getgoalMetadata(id).subscribe(result => {
+      this.metaData = result;
+      this.metaDataLoaded = true;
+      this.count = Object.keys(this.metaData).length;
+    },
+    error => {this.metaData= [];
+      this.count = 0;
+    });
+  }
+
+  setElementCount(count) {
+    this.count = count;
+  }
+
+  onExpandMetadata(event) {
+    this.expandMetaData = event;
+  }
+
+  calculateMetadataTableWidth() {
+    let width = '';
+    if (this.count >= 12 && this.count <= 14) {
+      document.documentElement.style.setProperty('--cards-columns-count', '5');
+      width = 'col-8';
+    }
+    else if (this.count >= 15 && this.count <= 17) {
+      document.documentElement.style.setProperty('--cards-columns-count', '6');
+      width = 'col-9';
+    }
+    else if (this.count >= 18 && this.count <= 20) {
+      document.documentElement.style.setProperty('--cards-columns-count', '7');
+      width = 'col-10';
+    }
+    else if (this.count >= 21 && this.count <= 23) {
+      document.documentElement.style.setProperty('--cards-columns-count', '8');
+      width = 'col-12';
+    }
+
+    return width;
+  }
+  getSummaryData() {
+    this.service.getGoalDetailSummary(this.goalId)
+      .subscribe((result: any) => {
+        if (result) {
+          this.goalSummary = result;
+        }
+      })
+  }
+  
+  valueChangeDetect(event) {
+    if (event) {
+      this.getSummaryData();
+    }
+  }
+ 
 }
