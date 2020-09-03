@@ -50,6 +50,7 @@ import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
+import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 
 
 
@@ -93,7 +94,8 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
-    NumberFormatPipe
+    NumberFormatPipe,
+    SkeltonLoaderComponent
   ],
   imports: [
     CommonModule,
