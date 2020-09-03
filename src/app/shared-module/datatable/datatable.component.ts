@@ -25,9 +25,10 @@ import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimat
 export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
+  @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
-  @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
-  @ViewChild('dialog', {static: false}) confirmDialog: ConfirmDialogComponent;
+  @ViewChild(DatatableComponent) table: DatatableComponent;
+  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
   columns: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
@@ -82,8 +83,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   urlId: string;
   loaded = false;
-
-
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -106,6 +105,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.searchValue = searchTextValue.target.value;
       this.searchFilter(searchTextValue);
     });
+    this.loadingIndicator = true;
+
   }
 
   ngAfterViewInit() {
@@ -115,6 +116,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.urlId = params["id"];
         this.tableConfig();
         this.resetTable();
+        this.setEmptyState();
         this.cdr.detectChanges();
       }
     });
@@ -125,7 +127,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
       this.resetTable();
+      this.setEmptyState();
       this.cdr.detectChanges();
+      this.loadingIndicator = true;
     }
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
@@ -155,8 +159,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   onKeyUp(searchTextValue: string) {
-    this.subject.next(searchTextValue)
+    this.subject.next(searchTextValue);
   }
+  
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -261,7 +266,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.columnSelectionAble = result.columnSelection;
         this.uiElement = result.ui_element.name;
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-        
         // Logic to make sure meta column is always the last column
         let meta_column = this.columns.find(column => column.columnType === 'meta');
 
@@ -297,15 +301,25 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (offset === 0) {
       this.page = 1;
     }
+    this.rows = [];
+    this.setEmptyState();
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit).subscribe((result) => {
-      this.count = result['recordsTotal'];
-      this.rows = [...result['results']];
-      this.loadingIndicator = false;
-      this.outputRowCount();
-      this.getExpandSwapData();
-    });
-    this.table.recalculate();
+    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
+      .subscribe((result) => {
+        this.count = result['recordsTotal'];
+        this.rows = [...result['results']];
+        this.loadingIndicator = false;
+        this.outputRowCount();
+        this.getExpandSwapData();
+        if (this.rows.length === 0) {
+          this.setEmptyState();
+        } else {
+          this.toggleMinHeight();
+        }
+      });
+      if (this.table) {
+        this.table.recalculate();
+      }
   }
 
   getExpandSwapData() {
@@ -385,7 +399,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   toggleMinHeight() {
-    document.documentElement.style.setProperty('--height', this.expand ? '700px' : '410px');
+    document.documentElement.style.setProperty('--height', this.expand ? '820px' : '410px');
+    document.documentElement.style.setProperty('--datatableHeight', this.expand ? '100%' : '95%');
+    document.documentElement.style.setProperty('--datatableBottom', '-60px');
+  }
+
+  setEmptyState() {
+    document.documentElement.style.setProperty('--datatableHeight', '100%');
+    document.documentElement.style.setProperty('--datatableBottom', '-90px');
   }
 
   getEndActionUrl(): string {
@@ -488,7 +509,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             }
             break;
           case (DatatableConfig.LEAD_DETAILS):
-            this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            if (this.footerTitle.toLowerCase().includes('goal')) {
+              this.dataShare.toggleGoalPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            } else {
+              this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            }
             break;
         }
       }
