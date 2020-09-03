@@ -147,6 +147,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.offset = 0;
     this.rows = [];
     this.count = 0;
+    this.dataTableTitle = '';
+    this.footerTitle = '';
   }
 
   getIds(array) {
@@ -382,6 +384,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
     // this.fetch(this.offset);
+    this.table.recalculate();
+    this.table.recalculateColumns();
     this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
