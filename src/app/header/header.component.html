@@ -7,12 +7,12 @@
     <div class="top-nav">
       <ul class="main-navigation pinned-links">
         <li>
-          <a tooltip="Dashboard" containerClass="text-nowrap" routerLink="/dashboard" placement="right" routerLinkActive="active">
+          <a tooltip="Dashboard" containerClass="text-nowrap" triggers="hover" routerLink="/dashboard" placement="right" routerLinkActive="active">
             <span class="icon-dashboard"></span>
           </a>
         </li>
         <li>
-          <a tooltip="Lead list" placement="right" triggers="hover" containerClass="text-nowrap" routerLink='/core/leadSummary' routerLinkActive="active">
+          <a tooltip="Lead list" placement="right" triggers="hover" containerClass="text-nowrap" routerLink='/core' routerLinkActive="active">
             <span class="icon-Leads3x"></span>
           </a>
         </li>
@@ -43,7 +43,7 @@
             <span class="icon-mention fs-20 "></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="false" #dropdownTools="bs-dropdown">
+        <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
                     container="body" [adaptivePosition]="false" delay="500">
             <span class="icon-tool fs-20"></span>
@@ -64,7 +64,7 @@
             <span class="icon-pinboard fs-20"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="false" #dropdownSettings="bs-dropdown">
+        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownSettings="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
                   container="body" [adaptivePosition]="false" delay="500">
             <span class="icon-settings fs-20"></span>
@@ -74,7 +74,7 @@
             <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="false" placement="right" container="body" #dpinner="bs-dropdown">
               <a class="dropdown-item px-2 py-0" dropdownToggle data-toggle="tooltip" title="test">
                 <div class="d-flex justify-content-between align-items-center w-100">
-                  <span>Admin</span>
+                  <span class="mx-2 py-2">Admin</span>
                   <span class="icon-chevron-right"></span>
                 </div>
               </a>
@@ -90,7 +90,7 @@
             <span class="icon-support fs-20"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="false" #dropdownProfile="bs-dropdown">
+        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownProfile="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
                   container="body" [adaptivePosition]="false" delay="500">
             <img src="/assets/images/avatar.svg" alt="avatar">

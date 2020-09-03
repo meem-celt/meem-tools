@@ -131,8 +131,12 @@
         opacity: 0.5;
         line-height: 1.58;
     }
-}
 
+    &::after {
+        content: "";
+        min-height: 100px;
+    }
+}
 
 .filters {
     span {

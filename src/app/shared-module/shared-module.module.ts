@@ -83,6 +83,7 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 
 
@@ -166,7 +167,8 @@ import { MonthRangePickerComponent } from './custom-forms/month-range-picker/mon
     FormsModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
-    SnackbarModule
+    SnackbarModule,
+    TooltipModule.forRoot()
   ],
   exports: [
     TabsComponent,

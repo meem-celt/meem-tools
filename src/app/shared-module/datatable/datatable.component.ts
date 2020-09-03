@@ -116,6 +116,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.urlId = params["id"];
         this.tableConfig();
         this.resetTable();
+        this.setEmptyState();
         this.cdr.detectChanges();
       }
     });
@@ -126,6 +127,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
       this.resetTable();
+      this.setEmptyState();
       this.cdr.detectChanges();
       this.loadingIndicator = true;
     }
@@ -300,6 +302,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.page = 1;
     }
     this.rows = [];
+    this.setEmptyState();
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
     this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
       .subscribe((result) => {
@@ -308,14 +311,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.loadingIndicator = false;
         this.outputRowCount();
         this.getExpandSwapData();
+        if (this.rows.length === 0) {
+          this.setEmptyState();
+        } else {
+          this.toggleMinHeight();
+        }
       });
       if (this.table) {
         this.table.recalculate();
-      }
-      if (this.rows.length === 0) {
-        this.setEmptyState();
-      } else {
-        this.toggleMinHeight();
       }
   }
 
@@ -397,13 +400,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   toggleMinHeight() {
     document.documentElement.style.setProperty('--height', this.expand ? '820px' : '410px');
-    document.documentElement.style.setProperty('--datatableHeight', this.expand ? '95%' : '90%');
-    document.documentElement.style.setProperty('--datatableBottom', '-50px');
+    document.documentElement.style.setProperty('--datatableHeight', this.expand ? '100%' : '95%');
+    document.documentElement.style.setProperty('--datatableBottom', '-60px');
   }
 
   setEmptyState() {
     document.documentElement.style.setProperty('--datatableHeight', '100%');
-    document.documentElement.style.setProperty('--datatableBottom', '-120px');
+    document.documentElement.style.setProperty('--datatableBottom', '-90px');
   }
 
   getEndActionUrl(): string {
