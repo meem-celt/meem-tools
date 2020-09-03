@@ -1,19 +1,22 @@
 .lead-row {
-    .col2,.col-4,.col-6,.col-10 {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
+    // .col2,.col-4,.col-6,.col-10 {
+    //     padding-left: 12px;
+    //     padding-right: 12px;
+    // }
+    max-height: 305px;
+}
+
+app-info {
+    min-width: calc(50% - 216px);
+    max-width: calc(50% - 216px);
 }
 
 app-today {
-    min-width: 160px;
-    max-width: 160px;
+    min-width: 180px;
+    max-width: 180px;
 }
 
-.lead-row {
-    .col2,.col-4,.col-6,.col-10 {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
-    max-height: 305px;
+.expand {
+    min-width: calc(100% - 200px);
+    max-width: calc(100% - 200px);
 }

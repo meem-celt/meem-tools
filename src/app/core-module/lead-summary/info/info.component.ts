@@ -11,7 +11,6 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
 })
 export class InfoComponent implements OnInit {
   data: Info;
-  minDigit = 1;
   loaded = false;
   constructor(private service: ApiService) { }
 

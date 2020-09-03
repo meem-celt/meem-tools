@@ -88,9 +88,9 @@ export class LeadPaneComponent implements OnInit {
         this.snackbarService.add({
           iconClass: 'icon-approved',
           msg: 'Lead created successfully',
-          action: {
+          action: [{
             text: 'close'
-          },
+          }],
           timeout: 5000
         });
         this.form.reset();

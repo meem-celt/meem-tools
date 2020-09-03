@@ -8,7 +8,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
   templateUrl: './lead-summary.component.html',
   styleUrls: ['./lead-summary.component.scss'],
   host: {
-      class:'row col mx-0 flex-column align-content-center'
+      class:'container-fluid p-0'
   }
 })
 export class LeadSummaryComponent {
@@ -23,7 +23,7 @@ export class LeadSummaryComponent {
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.dataShare.setStickyHeaderTitle(this.title);
-    this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url })
+    this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
     if (this.router.url === '/core/leadSummary') {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {

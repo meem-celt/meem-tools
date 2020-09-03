@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, ElementRef, OnChanges, SimpleChange, SimpleChanges } from '@angular/core';
-import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, isBefore, isAfter } from 'date-fns';
 import { RevenueGraphData } from '../revenue.component';
 import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -14,6 +14,7 @@ export class OverallComponent implements OnChanges {
   @Input() expand: boolean;
 
   data: RevenueGraphData[];
+  today = new Date();
   currentMonth = true;
   currentMidDate = new Date();
   previousMidDate = subMonths(new Date(), 7);
@@ -52,10 +53,11 @@ export class OverallComponent implements OnChanges {
 
   overallGraph(date) {
     this.currentMidDate = date;
+    const dateRange = this.getOverallDates(date);
     let params = {
       "report_parameters": {
         'time_dimension': "monthly",
-        "date_range": this.getOverallDates(date),
+        "date_range": dateRange,
         "metrics": [
           "bookedRevenue",
           "deliveredRevenue",
@@ -71,6 +73,20 @@ export class OverallComponent implements OnChanges {
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
       let temp = [];
+      if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())) {
+        this.nextMidDate = null;
+      }
+      if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))) {
+        this.previousMidDate = null;
+      }
+      if (result.length == 0) {
+        if (!this.previousAction || this.previousAction == 'right') {
+          this.nextMidDate = null;
+        }
+        if (this.previousAction == 'left') {
+          this.previousMidDate = null;
+        }
+      }
       result.forEach(element => {
         const date = new Date(element.monthly);
         const t = {
