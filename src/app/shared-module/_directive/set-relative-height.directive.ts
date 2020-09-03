@@ -12,6 +12,7 @@ export class SetRelativeHeightDirective {
   }
 
   ngAfterViewInit() {
+      this._elementRef.nativeElement.style.height = "440px";
   }
 
   setRelativeHeight() {
