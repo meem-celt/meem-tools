@@ -16,7 +16,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
   styleUrls: ['./line-item-detail.component.scss'],
   animations: [titleLoadingAnimation],
   host: {
-    class: 'row mx-0 col flex-column align-content-center'
+    class: 'container-fluid p-0'
   }
 })
 export class LineItemDetailComponent {
@@ -92,6 +92,8 @@ export class LineItemDetailComponent {
       if(this.data) {
         this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name});
       }
+      this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })
+      this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
     });
   }
   getMetaData() {
@@ -99,6 +101,8 @@ export class LineItemDetailComponent {
       this.data_dict = result;
       this.metaDataLoaded = true;
       this.count = Object.keys(this.data_dict).length;
+    },
+    error => {this.data_dict= [];
     });
   }
 
