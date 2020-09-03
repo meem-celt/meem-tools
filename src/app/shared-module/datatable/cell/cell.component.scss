@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 .end-action-buttons {
     display: none;
 }
@@ -10,10 +12,18 @@
     display: block;
 }
 
+
+.regular-icon {
+    filter: invert(100%); 
+}
+
 .end-action-buttons a {
     margin: 5px;
     text-decoration: none;
     cursor: pointer;
+    &:hover {
+        color: $primary-blue;
+    }
 }
 
 .type-icon, .icon, .end-action-buttons  {
@@ -29,6 +39,18 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     width: 100%;
+}
+
+.meta-column-icons {
+    display: inline-block;
+    .meta-column-text {
+        margin: 5px 0;
+        font-size: 10px;
+    }
+    .meta-column-icon {
+        margin: 0 5px;
+        font-size: 1rem;
+    }
 }
 
 

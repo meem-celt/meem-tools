@@ -6,10 +6,10 @@
       </button>
     </div>
     <input type="hidden" [formControlName]="fields.key" />
-    <input class="form-control pl-0" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
+    <input class="form-control pl-0 t-10 sg-color" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
       (input)="search($event.target.value)" />
   </div>
-  <div class="overflow-auto text-12 d-color scrollable-menu p-2">
+  <div #scrollMe (scroll)="onScroll($event)"  class="overflow-auto text-12 d-color scrollable-menu p-2">
     <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
       <input class="custom-control-input" type="checkbox" id="item{{option.id}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">

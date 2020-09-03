@@ -11,8 +11,10 @@ export class DataShareService {
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
+    private tabChanged = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     public dropDownData =  new BehaviorSubject<{}>({});
+    private globalSearchToggle = new BehaviorSubject<boolean>(true);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -53,6 +55,14 @@ export class DataShareService {
 
     toggleLineItemPane(state) {
         this.lineItemPane.next(state);
+    }
+
+    setTabChanged(status) {
+        this.tabChanged.next(status);
+    }
+
+    getTabChanged() {
+        return this.tabChanged.asObservable();
     }
 
     getLineItemPane() {
@@ -97,6 +107,14 @@ export class DataShareService {
 
     getDropDownData() {
         return this.dropDownData.asObservable();
+    }
+        
+    toggleGlobalSearch(state) {
+        this.globalSearchToggle.next(state);
+    }
+
+    getToggleGlobalSearch() {
+        return this.globalSearchToggle.asObservable();
     }
 
     getCurrentMonthAndYear() {

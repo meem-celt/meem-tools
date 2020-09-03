@@ -5,7 +5,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 
-
 import { CommonDatatableComponent } from './datatable/datatable.component';
 import { CellComponent } from './datatable/cell/cell.component';
 import { PagerComponent } from './datatable/pager/pager.component';
@@ -44,6 +43,7 @@ import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-d
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
 import { DayPartComponent } from './custom-forms/day-part/day-part.component';
+import { BreadcrumbCollapseDirective } from './_directive/breadcrumb-collapse.directive';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
@@ -66,6 +66,13 @@ import { VideoPositionSelectPodComponent } from './custom-forms/video-position/v
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
+import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
+import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
+import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
+import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
+import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
+
 
 
 @NgModule({
@@ -102,6 +109,7 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
+    BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
     FilterPipe,
@@ -118,7 +126,13 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     VideoPositionSelectPodComponent,
     MultiselectDropdownPositionComponent,
     SelectTimeZoneComponent,
-    SkeltonLoaderComponent
+    SkeltonLoaderComponent,
+    BackdropDirective,
+    SetRelativeHeightDirective,
+    FormatCurrencyPipe,
+    ComboDatepickerComponent,
+    DateRangePipe,
+    NumberFormatPipe
   ],
   imports: [
     CommonModule,
@@ -133,14 +147,20 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
   ],
   exports: [
     TabsComponent,
+    FilterComponent,
     InputFieldsComponent,
     FormatNumberPipe,
     FormArrayComponent,
     EllipsesDirective,
+    BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
-    SkeltonLoaderComponent
+    SkeltonLoaderComponent,
+    SetRelativeHeightDirective,
+    NumberFormatPipe,
+    FormatCurrencyPipe,
+    BackdropDirective,
   ],
   providers: [
     FormatNumberPipe,

@@ -1,79 +1,77 @@
-  <div class="quick-graph-details" *ngIf="resultData">
-    <div class="details-wrapper">
-      <div class="col row flex-column justify-content-between mr-3">
-        <div class="t-12 w-color">{{ resultData.new_campaigns }}</div>
-        <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap mt-2">new campaign</div>
-      </div>
-      <div class="col row flex-column justify-content-between mr-3">
-        <div class="progress_chart_wrapper">
-          <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target" style="z-index: 11;"></div>
-          <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;"></div>
-          <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked" style="z-index: 10;"></div>
-          <div class="delivered" [style.width.%]="barData.delivered"></div>
-        </div>
-        <div class="d-flex justify-content-between mt-2">
-          <div class="info_label">
-            <div class="delivered t-10 text-uppercase">D:
-              {{ resultData.delivered_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
-            </div>
-          </div>
-          <div class="booked_label">
-            <div class="booked t-10 text-uppercase">B:
-              {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
-            </div>
-          </div>
-          <div class="target_label ">
-            <div class="target t-10 text-uppercase">T:
-              {{ resultData.target | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class=" flex-column align-content-around mr-3 cursor d-flex justify-content-between" (mouseenter)="isTooltip = true"
-        (mouseleave)="isTooltip = false">
-        <div class="point-graphs inv_graph d-flex justify-content-between" style="pointer-events: none;">
-          <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">INV</span>
-          <div class="sbh-10 inv_graph">
-            <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
-          </div>
-        </div>
-        <div class="point-graphs imp_graph d-flex justify-content-between">
-          <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">IMP</span>
-          <div class="sbh-10 imp_graph">
-            <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
-          </div>
-        </div>
-        <div class="position-absolute mt-3 pt-3" *ngIf="isTooltip">
-          <div class="graph-tooltip position-fixed"></div>
-          <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed">
-            <div class="py-2 d-flex justify-content-between">
-              <div class="d-flex flex-column inventory align-items-start">
-                <span
-                  class="sbh-14 w-color">{{ resultData.inventory | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
-                <span class="t-10 text-uppercase">Inventory</span>
-              </div>
-              <div class="d-flex flex-column impression align-items-end">
-                <span
-                  class="sbh-14 w-color">{{ resultData.impressions | formatNumber: "": {'suffix':true, 'suffixForm': 'short', 'style': 'decimal'} }}</span>
-                <span class="t-10 text-uppercase">Impression</span>
-              </div>
-            </div>
-            <div class="hover-graph mr-3">
-              <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events"></x-chartist>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col row flex-column justify-content-between mr-3">
-        <div class="t-12 w-color">{{ resultData.fill_rate }} %</div>
-        <div class="cg-color sbh-10 text-uppercase text-nowrap mt-2">Fill Rate</div>
-      </div>
-      <div class="col row flex-column justify-content-between">
-        <div class="t-12 w-color text-nowrap">
-          {{ resultData.booked_revenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
-        </div>
-        <div class="cg-color sbh-10 text-uppercase mt-2">Revenue</div>
-      </div>
-  
+<div class="quick-graph-details d-flex" *ngIf="resultData">
+  <div class="d-flex flex-column justify-content-between mr-3">
+    <div class="t-12 w-color">{{ resultData.new_campaigns }}</div>
+    <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap">new campaign</div>
+  </div>
+  <div class="d-flex flex-column justify-content-between mr-3">
+    <div class="progress_chart_wrapper">
+      <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
+        style="z-index: 11;"></div>
+      <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
+        style="z-index: 10;"></div>
+      <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
+        style="z-index: 10;"></div>
+      <div class="delivered" [style.width.%]="barData.delivered"></div>
     </div>
+    <div class="d-flex justify-content-between">
+      <div class="info_label">
+        <div class="delivered t-10 text-uppercase">D:
+          {{ resultData.delivered_revenue | formatCurrency }}
+        </div>
+      </div>
+      <div class="booked_label">
+        <div class="booked t-10 text-uppercase">B:
+          {{ resultData.booked_revenue | formatCurrency }}
+        </div>
+      </div>
+      <div class="target_label ">
+        <div class="target t-10 text-uppercase">T:
+          {{ resultData.target | formatCurrency }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex flex-column justify-content-between details-wrapper mr-3 " (mouseenter)="isTooltip = true" (mouseleave)="isTooltip = false">
+    <div class="point-graphs inv_graph d-flex justify-content-between" style="pointer-events: none;">
+      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">INV</span>
+      <div class="sbh-10 inv_graph">
+        <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
+      </div>
+    </div>
+    <div class="point-graphs imp_graph d-flex justify-content-between">
+      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">IMP</span>
+      <div class="sbh-10 imp_graph">
+        <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
+      </div>
+    </div>
+    <div class="position-absolute mt-3 pt-3" *ngIf="isTooltip">
+      <div class="graph-tooltip position-fixed"></div>
+      <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed">
+        <div class="py-2 d-flex justify-content-between">
+          <div class="d-flex flex-column inventory align-items-start">
+            <span class="sbh-14 w-color">{{ resultData.inventory }}</span>
+            <span class="t-10 text-uppercase">Inventory</span>
+          </div>
+          <div class="d-flex flex-column impression align-items-end">
+            <span class="sbh-14 w-color">{{ resultData.impressions }}</span>
+            <span class="t-10 text-uppercase">Impression</span>
+          </div>
+        </div>
+        <div class="hover-graph">
+          <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events">
+          </x-chartist>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex flex-column justify-content-between mr-3">
+    <div class="t-12 w-color">{{ resultData.fill_rate }} %</div>
+    <div class="cg-color sbh-10 text-uppercase text-nowrap">Fill Rate</div>
+  </div>
+  <div class="d-flex flex-column justify-content-between">
+    <div class="t-12 w-color text-nowrap">
+      {{ resultData.booked_revenue | formatCurrency }}
+    </div>
+    <div class="cg-color sbh-10 text-uppercase">Revenue</div>
+  </div>
   </div>

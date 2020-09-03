@@ -1,13 +1,17 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, ɵCodegenComponentFactoryResolver } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ActivatedRoute } from '@angular/router';
+import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
+import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-tabs',
   templateUrl: './tabs.component.html',
-  styleUrls: ['./tabs.component.scss']
+  styleUrls: ['./tabs.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
-export class TabsComponent implements OnChanges {
+export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() id;
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public pageName;
@@ -21,9 +25,17 @@ export class TabsComponent implements OnChanges {
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
+  urlId: String;
+  loaded = false;
 
 
-  constructor(private service: ApiService, private dataShare: DataShareService) {
+  constructor(private service: ApiService,
+      private dataShare: DataShareService,
+      private route: ActivatedRoute) {
+  }
+
+  ngAfterViewInit() {
+    this.urlId = this.route.snapshot.paramMap.get("id");
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -37,12 +49,14 @@ export class TabsComponent implements OnChanges {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.activeConfig = activeTab.dataConfig;
+    this.dataShare.setTabChanged(true);
   }
-
+  
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
         this.data = result[0].tab;
+        this.loaded = true;
         this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);
@@ -57,30 +71,24 @@ export class TabsComponent implements OnChanges {
   }
 
   updateCount(event) {
-    this.rowCount[this.active] = (event).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
+    this.rowCount[this.active] = event;
   }
 
   getTabCount() {
     this.data.forEach(element => {
       if (this.id) {
         element.id = this.id;
-        if (element.name === 'Active Leads') {
-          const dateRange = this.dataShare.getDateRangeForActiveLeads(new Date()).start_date.concat(',' + this.dataShare.getDateRangeForActiveLeads(new Date()).end_date);
-          element.countEndPoint = element.countEndPoint.concat(element.id + "&dateRange=" + dateRange + "&status__name!=Lost");
-        }
+        element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
       }
-      this.service.getTabCount(element.countEndPoint).subscribe(result => {
-        if (result.toString().length > this.minDigit) {
-          this.minDigit = result.toString().length;
-          for (const key in this.rowCount) {
-            if (this.rowCount.hasOwnProperty(key)) {
-              this.rowCount[key] = (parseInt(this.rowCount[key])).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
-            }
-          }
-        } else {
-          this.rowCount[element.name] = (parseInt(result)).toLocaleString('en-US', { minimumIntegerDigits: this.minDigit, useGrouping: false });
+      if(element.countEndPoint) {
+        let url = element.countEndPoint;
+        if(this.urlId) {
+          url += this.urlId;
         }
-      });
+        this.service.getTabCount(url).subscribe(result => {
+          this.rowCount[element.name] = (parseInt(result))
+        });
+      }
     });
   }
 

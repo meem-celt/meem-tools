@@ -31,13 +31,15 @@ export class LineItemTargetingComponent implements OnChanges {
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: FormBuilder) {
-    this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
+    this.form = this.fieldCS.toFormGroup([]);
   }
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (this.lineItemDetails && !this.formLoaded) {
+    if(changes.lineItemDetails && changes.lineItemDetails.currentValue !== undefined) {
+      this.form = this.fieldCS.toFormGroup([]);
+      this.lineItemDetails = changes.lineItemDetails.currentValue;
       this.getActivePreset();
       this.formLoaded = true;
       this.setActiveTabOnload();
@@ -60,7 +62,7 @@ export class LineItemTargetingComponent implements OnChanges {
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
         if (preset) {
-          this.getFormConfiguration(preset, !--lastItem ? true : false);
+          this.getFormConfiguration(preset, i == lastItem-1 ? true : false);
         }
       }
     });
@@ -73,9 +75,10 @@ export class LineItemTargetingComponent implements OnChanges {
           this.allFormConfigurations[form_name] = result.results;
           this.loadForm(form_name);
         }
-        if (isLastForm) {
-          this.onTabSelect('frequencytable');
-        }
+        // if (isLastForm) {
+        //   console.log(form_name);
+        //   this.onTabSelect('frequencytable');
+        // }
       });
     }
   }
@@ -249,52 +252,38 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   isFormLoaded(formName) {
-    return this.form.controls[formName];
+    if (this.form.controls.hasOwnProperty(formName)) {
+      return this.form.controls[formName];
+    }
   }
 
   getCount(formName) {
     if (formName === 'geo') {
       let included = 0, excluded = 0;
       if (this.form.controls.hasOwnProperty('geoincluded')) {
-        included = this.form.controls['geoincluded'] ? this.form.controls['geoincluded'].value.length : 0;
+        included = this.form.controls['geoincluded'].value ? this.form.controls['geoincluded'].value.length : 0;
       }
       if (this.form.controls.hasOwnProperty('geoexcluded')) {
-        excluded = this.form.controls['geoexcluded'] ? this.form.controls['geoexcluded'].value.length : 0;
+        excluded = this.form.controls['geoexcluded'].value ? this.form.controls['geoexcluded'].value.length : 0;
       }
       return "(".concat(included.toString(), ") (", excluded.toString(), ")");
     } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
-      return "(" + this.form.controls['age'].value.length + ")  (" + this.form.controls['gender'].value.length + ")";
+      const age = this.form.controls['age'].value ? this.form.controls['age'].value.length : 0;
+      const gender = this.form.controls['gender'].value ? this.form.controls['gender'].value.length : 0;
+      return "(" + age.toString() + ")  (" + gender.toString() + ")";
     } if (formName === 'frequencytable') {
       return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
     } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
-      let content_title_include = 0;
-      let content_title_exclude = 0;
-      if (this.form.controls['content_title_include'].value !== '') {
-        content_title_include = this.form.controls['content_title_include'] ? this.form.controls['content_title_include'].value.length : 0;
-      }
-      if (this.form.controls['content_title_exclude'].value !== '') {
-        content_title_exclude = this.form.controls['content_title_exclude'] ? this.form.controls['content_title_exclude'].value.length : 0;
-      }
+      let content_title_include = this.form.controls['content_title_include'].value ? this.form.controls['content_title_include'].value.length : 0;
+      let content_title_exclude = this.form.controls['content_title_exclude'].value ? this.form.controls['content_title_exclude'].value.length : 0;
       return "(" + content_title_include.toString() + ")  (" + content_title_exclude.toString() + ")";
     } if(formName === 'sbu' && this.form.controls.hasOwnProperty('sbu_include') && this.form.controls.hasOwnProperty('sbu_exclude')) {
-      let sbu_include = 0;
-      let sbu_exclude = 0;
-      if (this.form.controls['sbu_include'].value !== '') {
-        sbu_include = this.form.controls['sbu_include'] ? this.form.controls['sbu_include'].value.length : 0;
-      }
-      if (this.form.controls['sbu_exclude'].value !== '') {
-        sbu_exclude = this.form.controls['sbu_exclude'] ? this.form.controls['sbu_exclude'].value.length : 0;
-      }
+      let sbu_include = this.form.controls['sbu_include'].value ? this.form.controls['sbu_include'].value.length : 0;
+      let sbu_exclude = this.form.controls['sbu_exclude'].value ? this.form.controls['sbu_exclude'].value.length : 0;
       return "(" + sbu_include.toString() + ")  (" + sbu_exclude.toString() + ")";
     } if(formName === 'language' && this.form.controls.hasOwnProperty('content_language_include') && this.form.controls.hasOwnProperty('content_language_exclude')) {
-      let content_language_include = 0;
-      let content_language_exclude = 0;
-      if (this.form.controls['content_language_include'].value !== '') {
-        content_language_include = this.form.controls['content_language_include'] ? this.form.controls['content_language_include'].value.length : 0;
-      }
-      if (this.form.controls['content_language_exclude'].value !== '') {
-        content_language_exclude = this.form.controls['content_language_exclude'] ? this.form.controls['content_language_exclude'].value.length : 0;
-      }
+      let content_language_include = this.form.controls['content_language_include'].value ? this.form.controls['content_language_include'].value.length : 0;
+      let content_language_exclude = this.form.controls['content_language_exclude'].value ? this.form.controls['content_language_exclude'].value.length : 0;
       return "(" + content_language_include.toString() + ")  (" + content_language_exclude.toString() + ")";
     } else {
       return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
@@ -305,7 +294,6 @@ export class LineItemTargetingComponent implements OnChanges {
     let submissionData = {};
     let data = {};
     Object.assign(data, this.form.value);
-    console.log(data);
     // included
     let t = [];
     
@@ -334,7 +322,6 @@ export class LineItemTargetingComponent implements OnChanges {
 
     if(data.hasOwnProperty('content_language_include') && data['content_language_include'] !== '') {
       data['content_language_include'].forEach(ele => {
-        console.log(ele);
         t.push(ele['id']);
       });
     }
@@ -360,7 +347,6 @@ export class LineItemTargetingComponent implements OnChanges {
     }
     if(data.hasOwnProperty('content_language_exclude') && data['content_language_exclude'] !== '') {
       data['content_language_exclude'].forEach(ele => {
-        console.log(ele);
         t.push(ele['id']);
       });
     }

@@ -13,6 +13,7 @@ export class FilterComponent implements OnChanges {
   @Output() public reloadDatatable = new EventEmitter<number>();
   @Input() filters;
   @Input() tableId;
+  @Input() uiElement;
   @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
   @ViewChild('subMenuFilter', {static: false}) subMenuFilter: ElementRef;
   @ViewChild('iconTarget', {static: false}) iconTarget;
@@ -38,9 +39,16 @@ export class FilterComponent implements OnChanges {
   }
   
   ngOnChanges(changes: SimpleChanges) {
+    this.form = this.fieldCS.toFormGroup([]);
     if (changes.tableId && changes.tableId.currentValue !== undefined) {
+      this.uiElement = '';
       this.tableId = changes.tableId.currentValue;
-      this.form = this.fieldCS.toFormGroup([]);
+      this.populate_datatable_filters();
+    }
+    if (changes.uiElement && changes.uiElement.currentValue !== undefined) {
+      this.tableId = '';
+      this.uiElement = changes.uiElement.currentValue;
+      this.filterInput = false;
       this.populate_datatable_filters();
     }
   }
@@ -60,15 +68,23 @@ export class FilterComponent implements OnChanges {
   }
 
   populate_datatable_filters(){
-    this.service.getDatatableFilters(this.tableId).subscribe((result) => {
-      this.datatable_filters = result['results'];
-      this.initialize_field();
-    });
+    if (this.uiElement) {
+      this.service.getDatatableFilters({'uiElement__name': this.uiElement}).subscribe((result) => {
+        this.datatable_filters = result['results'];
+        this.initialize_field();
+      });      
+    } else {
+      this.service.getDatatableFilters({'dataTables' : this.tableId}).subscribe((result) => {
+        this.datatable_filters = result['results'];
+        this.initialize_field();
+      });
+    }
   }
 
   filterShowHide(event) {
     this.filterInput = !this.filterInput;
     this.closeAll();
+
   }
 
   getKey(datatable_filter, i){
@@ -87,6 +103,10 @@ export class FilterComponent implements OnChanges {
     this.appliedDataTableSubFilter[i] = true;
     this.appliedDataTableSubFilterKeySet.add(key);
     this.reloadDatatable.emit(0);
+    
+    // Close All Filters
+    this.closeAll();
+    this.filterShowHide(true);
   }
 
   clear_datatable_sub_filter($event, datatable_filter, i) {

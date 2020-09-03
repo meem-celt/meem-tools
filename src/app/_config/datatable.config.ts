@@ -4,6 +4,7 @@ export namespace DatatableConfig {
     export const LEAD_DETAILS: string = 'leadDetail';
     export const LINE_ITEM_DETAIL: string = 'lineItemDetail';
     export const ARCHIVE: string = 'archive';
+    export const UNARCHIVE: string = 'unarchive';
     export const DELETE: string = 'delete';
     export const DUPLICATE: string = 'duplicate';
     export const COMMENT: string = 'comment';
@@ -13,7 +14,15 @@ export namespace DatatableConfig {
     export const BRAND: string = 'brand';
     export const DATATABLE_LINK_ACTION: {} = {
         'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
-        'leadDetail': { 'type': LEAD_DETAILS, 'url': '' },
+        'leadDetail':
+            {
+                'line items' : { 'type': LEAD_DETAILS, 'url': '' },
+                'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
+            },
+        'lineItemDetail': 
+            {
+                'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
+            },
         'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } }
     };
 }
