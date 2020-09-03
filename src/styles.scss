@@ -2166,12 +2166,12 @@ app-tabs {
   
 .bottom-half::after {
 	position: absolute;
-    min-width: 150%;
+    min-width: var(--bottomHalfWidth);
     height: calc(var(--datatableHeight));
     bottom: var(--datatableBottom);
     background-color: #dfdfe6;
     content: "";
-    left: -25%;
+    left: var(--bottomHalfLeft);
     z-index: -1;
 }
 

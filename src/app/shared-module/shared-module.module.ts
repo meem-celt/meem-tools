@@ -63,6 +63,7 @@ import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropd
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 
 
 
@@ -118,7 +119,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     ReportFormComponent,
     DropdownDirectionDirective,
     MonthPickerComponent,
-    MonthRangePickerComponent
+    MonthRangePickerComponent,
+    BottomHalfDirective,
   ],
   imports: [
     CommonModule,
