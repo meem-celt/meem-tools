@@ -1,10 +1,8 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half w-100 p-0" *ngIf="!expandTableView">
-    <div class="caption row" @title>
+    <div class="caption row" *ngIf="data">
       <div class="col-6" >
-        <app-skelton-loader *ngIf="!loaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
-        </app-skelton-loader> 
-        <div class="d-flex align-items-center loadingAnim" *ngIf="data && loaded">
+        <div class="d-flex align-items-center">
           <div ><img src="/assets/images/icons/leads.png"></div>
           <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-50" appEllipses> {{ data.name.value }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
@@ -12,9 +10,7 @@
           <i class="live_badge ml-3" *ngIf="data.state.value.includes('Live')"></i>
           <div class="px-1 t-13 live" *ngIf="data.state.value.includes('Live')">LIVE</div>
         </div>
-        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
-        </app-skelton-loader> 
-        <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="data && loaded">
+        <div class="d-flex align-items-center text-nowrap pb-3">
           <div class="t-14 l-color"> {{ data.advertiser.value }}</div>
           <div class="t-14 l-color" *ngIf="data.brand.value"> - {{ data.brand.value }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions.value">
@@ -33,7 +29,7 @@
           </div>
         </div>
       </div>
-      <div class="col-6 hover-options loadingAnim">
+      <div class="col-6 hover-options">
         <div class="d-flex flex-row justify-content-end align-items-center pb-3">
           <div class="mr-4 pt-2"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval"></span></a></div>
           <div class="mr-4">
@@ -46,8 +42,7 @@
       </div>
     </div>
     <div class="row col p-0 mr-0">
-      <app-skelton-loader class="col-6 mx-0" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-      <metadata [data_dict]="data_dict" class="row col mx-0"  *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+      <metadata [data_dict]="data_dict" class="row col mx-0"  *ngIf="!expandDeliveryStatus" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
         <delivery-status class="pr-0" *ngIf="!expandMetaData" [id]="id" [param]="'leadID'" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>

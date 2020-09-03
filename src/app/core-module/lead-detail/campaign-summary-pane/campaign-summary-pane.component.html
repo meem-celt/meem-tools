@@ -1,6 +1,5 @@
-<app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div class="bw-color rounded" style="height: calc(40vh + 38px);" id="result_panel" *ngIf="loaded" @bottom-half>
-  <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
+<div setRelativeHeight class="bw-color rounded d-flex" id="result_panel">
+  <div class="row d-flex justify-content-between top-header m-0">
     <div class="sbh-14 d-color p-3 pb-3 ml-1">Campaigns({{ count }})</div>
     <div class="pt-2 "><input class="material-text-field" *ngIf="searchInput" type="text" placeholder="search"
         (input)="searchText=$event.target.value"></div>
@@ -8,28 +7,18 @@
           [style.color]="searchInput ? '#FFFFFF' : '#C7C7CC'"></span></a>
     </div>
   </div>
-  <div class="search-results loadingAnim">
-    <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >
+  <div class="row m-0 scroll d-flex">
+    <div class="card-summary col-12 p-1 m-3 d-flex justify-content-between align-items-center"
+      *ngFor="let item of data | filter:searchText">
       <div class="col-8">
-        <div class="row">
-          <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>
-            {{ item.name }}
-          </div>
-        </div>
-        <div class="row">
-          <div class="col display-id text-10 mg-color ellipsis-wrap">
-            {{ item.id }}
-          </div>
-        </div>
+        <p class="t-12 d-color ellipsis-wrap pt-2 w-75" appEllipses>{{ item.name }}</p>
+        <p class="display-id text-10 mg-color ellipsis-wrap">{{item.id}}</p>
       </div>
       <div class="col-4">
-        <div class="row">
-          <div class="state-pill sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center"
-            [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">
-            {{ item.state }}
-          </div>
-        </div>
+        <p class="p-1 sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center"
+          style="border-radius: 25px;" [style.background-color]="getBackGroundColor(item)"
+          [style.color]="getTextColor(item)">{{ item.state }}</p>
       </div>
     </div>
   </div>
- </div>
+</div>
