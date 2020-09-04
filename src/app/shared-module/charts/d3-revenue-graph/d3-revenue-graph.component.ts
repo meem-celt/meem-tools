@@ -207,6 +207,27 @@ export class D3RevenueGraphComponent implements OnChanges {
       startXTrans = (barSpace - barWidth) / 2;
     }
 
+    svg.append("svg:defs").append("svg:marker")
+      .attr("id", "right-triangle")
+      .attr("refX", 10)
+      .attr("refY", 1)
+      .attr("markerWidth", 40)
+      .attr("markerHeight", 20)
+      .append("path")
+      .attr("d", "M 6 3 0 6 0 0 0 0")
+      .style("fill", "#19d27e");
+
+    svg.append("svg:defs").append("svg:marker")
+      .attr("id", "left-triangle")
+      .attr("refX", -32)
+      .attr("refY", 1)
+      .attr("markerWidth", 40)
+      .attr("markerHeight", 20)
+      .append("path")
+      .attr("d", "M 0 3 6 6 6 0 6 0")
+      .style("fill", "#e9e9eb");
+
+
     //background - bar
     g.selectAll(".temp-graph").data(data).enter().append("path").attr('class', 'temp-graph').attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft;
@@ -263,11 +284,17 @@ export class D3RevenueGraphComponent implements OnChanges {
     grad.append("stop").attr("offset", "50%").style("stop-color", "#19d27e");
 
     // target marker
-    g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker').attr("d", function (d, i) {
+    g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker')
+    .attr("marker-end", function(d, i) {
+      if (d.target > 0) {
+        return "url(#left-triangle)";
+      }
+    })
+    .attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
       var y = yScale(d.target) + (paddingTop);
-      var height = d.target > 0 ? 3 : 0;
-      return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
+      var height = d.target > 0 ? 5 : 0;
+      return rounded_rect(x - 0.5, y, barWidth + 1, height, 2, false, false, false, false);
     })
       .attr("fill", function(d, i) {
         if (d.target == d.booked) {
@@ -284,17 +311,23 @@ export class D3RevenueGraphComponent implements OnChanges {
       .on('mouseout', tooltipOnMouseLeave);
 
     // booked marker
-    g.selectAll(".booked-marker").data(data).enter().append("path").attr('class', 'booked-marker').attr("d", function (d, i) {
-      var x = xScale(d.label) + paddingLeft + startXTrans;
-      var y = yScale(d.booked)  + (paddingTop);
-      var height = d.booked > 0 ? 3 : 0;
-      return rounded_rect(x - 1, y, barWidth + 2, height, 2, true, true, true, true);
-    })
+    g.selectAll(".booked-marker").data(data).enter().append("path").attr('class', 'booked-marker')
+      .attr("d", function (d, i) {
+        var x = xScale(d.label) + paddingLeft + startXTrans;
+        var y = yScale(d.booked)  + (paddingTop);
+        var height = d.booked > 0 ? 5 : 0;
+        return rounded_rect(x - 0.5, y, barWidth + 1, height, 2, false, false, false, false);
+      })
       .attr("fill", function(d, i) {
         if (d.target == d.booked) {
           return "url(#grad)"
         } else {
           return "#19d27e" 
+        }
+      })
+      .attr("marker-end", function(d, i) {
+        if (d.booked > 0) {
+          return "url(#right-triangle)";
         }
       })
       .attr("stroke", "#2E3146")

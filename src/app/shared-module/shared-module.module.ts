@@ -84,6 +84,7 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 
 
 
@@ -157,6 +158,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     SkeltonLoaderComponent,
     MonthPickerComponent,
     MonthRangePickerComponent,
+    BottomHalfDirective,
   ],
   imports: [
     CommonModule,
@@ -191,7 +193,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     ReportsDownloadComponent,
     FocusOnShowDirective,
     DropdownDirectionDirective,
-    SkeltonLoaderComponent
+    SkeltonLoaderComponent,
+    BottomHalfDirective
   ],
   providers: [
     FormatNumberPipe,
