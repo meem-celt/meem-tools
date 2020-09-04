@@ -32,7 +32,7 @@ export class RevenueChartComponent implements OnInit {
 
   /* Dropdown Metric Options */
   dropdownMetrics = [
-    { label: 'Targeted', value: 'target' },
+    { label: 'Target', value: 'target' },
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
