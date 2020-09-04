@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges, AfterViewInit } from '@angular/core';
+import { Component, Input, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -18,7 +18,8 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   maxCheckAble: number;
   height: string = '';
 
-  constructor(private service: ApiService) { }
+  constructor(private service: ApiService,
+    private cdr: ChangeDetectorRef) { }
 
 
   ngOnChanges(changes: SimpleChanges) {
@@ -38,6 +39,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.height = this.fields.metaData['fieldHeight'];
+      this.cdr.detectChanges();
     }
   }
 
