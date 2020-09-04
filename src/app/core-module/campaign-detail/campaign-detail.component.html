@@ -69,7 +69,7 @@
                 [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
         </div>
     </div>
-    <div class="bottom-half row col p-0 ">
+    <div class="bottom-half row col p-0" appBottomHalf>
         <app-tabs class="col pr-0" [pageName]="page" (expandTable)="expandTableView=$event;"></app-tabs>
   </div>
 </div>
