@@ -61,16 +61,16 @@
       <app-skelton-loader class="col-6 pl-0" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
       <metadata [data_dict]="data_dict" class="row col mx-0 pl-0" *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
-        <delivery-status class="row col mx-0 " *ngIf="!expandMetaData" [id]="id" [param]="'lineID'" (expandEvent)="onExpandDeliveryStatus($event)"
+        <delivery-status class="row col mx-0" *ngIf="!expandMetaData" [id]="id" [param]="'lineID'" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
     </div>
   </div>
 
-  <div class="bottom-half col-12 row p-0 pb-5" appBottomHalf>
-    <div class="col-9 mx-0 mt-3">
+  <div class="bottom-half d-flex w-100 pb-5 pr-3" appBottomHalf>
+    <div class="col-9 mx-0 mt-3 pl-0">
       <app-tabs class="" [pageName]="page" [displayData]="lineItemDetails" (displayDataChange)="valueChangeDetect($event)"></app-tabs>
     </div>
-    <div class="col-3 mx-0 mt-5 p-0 scrollClass rounded h-100">
+    <div class="col-3 mx-0 mt-5 pl-0 py-0 scrollClass rounded h-100">
       <app-line-item-targeting-summary [id]="id" [change]="counter" [header]="header" class="d-flex"></app-line-item-targeting-summary>
     </div>
   </div>

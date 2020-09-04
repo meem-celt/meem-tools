@@ -4,26 +4,27 @@ import { Directive, AfterViewChecked, Input } from '@angular/core';
   selector: '[appBottomHalf]'
 })
 export class BottomHalfDirective implements AfterViewChecked {
-  @Input() extraLeft = 6;
+  @Input() extraLeft = 0;
 
   constructor() { }
 
   ngAfterViewChecked() {
     const bottomHalf = document.getElementsByClassName("bottom-half");
-    if (bottomHalf.length > 0) {
+    const body = document.getElementsByTagName("body");
+    if (bottomHalf.length > 0 && body.length > 0) {
       const sideNavSide = 70;
+      const bottomHalfBound = bottomHalf[0].getBoundingClientRect();
+      const bodyWidth = body[0].getBoundingClientRect().width - sideNavSide;
       let width = 0;
-      let buffer = 0;
       let left = 0;
-      if (window.innerWidth > 1366) {
-        width = window.innerWidth;
-        width = width - sideNavSide;
-        left = bottomHalf[0].getBoundingClientRect().left - sideNavSide + this.extraLeft;
+
+      if (bodyWidth > 1366 - sideNavSide) {
+        width = bodyWidth;
       } else {
         width = 1366 - sideNavSide;
-        buffer = -7;
-        left = ((width - bottomHalf[0].clientWidth) / 2) + buffer;
       }
+      left = ((bodyWidth - bottomHalfBound.width) / 2);
+      
       document.documentElement.style.setProperty('--bottomHalfWidth', width.toString().concat('px'));
       document.documentElement.style.setProperty('--bottomHalfLeft', '-'.concat(left.toString(), 'px'));
       const height = bottomHalf[0].getBoundingClientRect().height - 30;
