@@ -193,7 +193,8 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     ReportsDownloadComponent,
     FocusOnShowDirective,
     DropdownDirectionDirective,
-    SkeltonLoaderComponent
+    SkeltonLoaderComponent,
+    BottomHalfDirective
   ],
   providers: [
     FormatNumberPipe,
