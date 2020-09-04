@@ -64,14 +64,14 @@ export class TopHorizontalChartComponent implements OnInit {
     height: '358px',
     width: '100%',
     axisY: {
-      offset: 170,
+      offset: 175,
       showGrid: false,
       labelInterpolationFnc: (value, index, label) => {
         let returnedStyle = this.getOvalStyle(value.charCodeAt(0) % 3);
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
         if (value.length > 30)
-          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 15).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 14).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
         else 
           return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
       }
