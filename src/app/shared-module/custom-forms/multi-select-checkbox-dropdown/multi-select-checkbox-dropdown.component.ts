@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { type } from 'jquery';
@@ -27,7 +27,8 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   offset: number = 0;
   setHeight: string = 'h40';
 
-  constructor(private service: ApiService) { }
+  constructor(private service: ApiService,
+    private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.getHeight();
@@ -51,6 +52,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];
+      this.cdr.detectChanges();
     }
   }
 

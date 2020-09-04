@@ -31,10 +31,10 @@ export class BottomHalfDirective implements AfterViewChecked {
       const height = bottomHalf[0].getBoundingClientRect().height - 30;
       document.documentElement.style.setProperty('--datatableHeight', height.toString().concat('px'));
       if (bottomHalf[0].getBoundingClientRect().height <= 500) {
-        const bottom = Math.round(height * 0.17);
+        const bottom = Math.round(height * 0.20);
         document.documentElement.style.setProperty('--datatableBottom', '-'.concat(bottom.toString(), 'px'));
-      } else if (bottomHalf[0].getBoundingClientRect().height <= 550) {
-        const bottom = Math.round(height * 0.15);
+      } else if (bottomHalf[0].getBoundingClientRect().height <= 540) {
+        const bottom = Math.round(height * 0.20);
         document.documentElement.style.setProperty('--datatableBottom', '-'.concat(bottom.toString(), 'px'));
       } else {
         const bottom = Math.round(height * 0.12);

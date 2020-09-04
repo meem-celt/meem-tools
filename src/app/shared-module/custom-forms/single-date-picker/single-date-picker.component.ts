@@ -78,6 +78,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];
+      this.cdr.detectChanges();
     }
   }
 
