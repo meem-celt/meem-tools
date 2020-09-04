@@ -148,7 +148,8 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     BackdropDirective,
     ReportsDownloadComponent,
     FocusOnShowDirective,
-    DropdownDirectionDirective
+    DropdownDirectionDirective,
+    BottomHalfDirective
   ],
   providers: [
     FormatNumberPipe,
