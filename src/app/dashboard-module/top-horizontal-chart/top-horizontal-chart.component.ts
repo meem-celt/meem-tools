@@ -95,13 +95,13 @@ export class TopHorizontalChartComponent implements OnInit {
           data.group.elem('text', {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: start;fill: #2f325a; font-size: 10; font-weight: 500'
+            style: 'text-anchor: start;fill: #2f325a; font-size: 10px; font-weight: 500'
           }).text((data.value.x || data.value.y) + this.max_currency.symbol);
         } else {
           data.group.elem('text', {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: start;fill: #fff; font-size: 10; font-weight: 500'
+            style: 'text-anchor: start;fill: #fff; font-size: 10px; font-weight: 500'
           }).text((data.value.x || data.value.y) + this.max_currency.symbol);
         }
 
