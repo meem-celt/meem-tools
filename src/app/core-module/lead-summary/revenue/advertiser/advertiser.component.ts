@@ -34,6 +34,16 @@ export class AdvertiserComponent implements OnChanges {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private preference: PrefrencesService) {
+    this.createNewForm();
+    this.preference.getPreferences().subscribe(val => {
+      const index = val.findIndex(el => el['name'] === 'initial_data_date');
+      if (index > -1) {
+        this.initial_date = new Date(val[index]['value']);
+      }
+    });
+  }
+
+  createNewForm() {
     this.dropdownField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'username',
@@ -44,14 +54,8 @@ export class AdvertiserComponent implements OnChanges {
         maxCheckAble: 1000
       })
     ];
+    this.username = 'All';
     this.dropDownForm = this.fieldCS.toFormGroup(this.dropdownField);
-    // this.loadSalesPerson();
-    this.preference.getPreferences().subscribe(val => {
-      const index = val.findIndex(el => el['name'] === 'initial_data_date');
-      if (index > -1) {
-        this.initial_date = new Date(val[index]['value']);
-      }
-    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -114,10 +118,12 @@ export class AdvertiserComponent implements OnChanges {
   updateName() {
     this.currentMidDate = this.offset;
     const data = this.dropDownForm.controls['username'].value;
-    if (data.length > 1) {
-      this.username = 'Multiple';
-    } else {
-      this.username = this.getName(data[0].name);
+    if (data) {
+      if (data.length > 1) {
+        this.username = 'Multiple';
+      } else {
+        this.username = this.getName(data[0].name);
+      }
     }
   }
 
@@ -135,6 +141,12 @@ export class AdvertiserComponent implements OnChanges {
     } else {
       this.callSalesPersonAPI(this.currentMidDate)
     }
+  }
+
+  reset() {
+    this.createNewForm();
+    this.setCurrentDate();
+    this.loadSalesPerson();
   }
 
   finalDataToGraph(data) {
