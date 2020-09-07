@@ -19,6 +19,7 @@ export class TopHeaderComponent implements OnInit {
   tooltip: HTMLElement;
   offset = 10;
   toolTipText: string;
+  icon;
 
   constructor(private dataShare: DataShareService, private router: Router, private renderer : Renderer2) { }
 
@@ -33,6 +34,9 @@ export class TopHeaderComponent implements OnInit {
       } else {
         this.title = result;
         this.toolTipText = result;
+      }
+      if (result.hasOwnProperty('icon')) {
+        this.icon = result['icon'];
       }
     });
   }

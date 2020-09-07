@@ -4,7 +4,7 @@
     <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns({{ count }})</div>
     <div class="col text-right">
       <div class="row">
-        <div class="col float-right">
+        <div class="col float-right px-0">
           <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getData(id)"></app-filter>
         </div>
         <div [ngClass]="searchInput ? 'col-8' : 'col-2'" class="float-right">

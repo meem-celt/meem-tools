@@ -94,7 +94,7 @@ export class LeadDetailComponent implements OnInit {
           this.leadOptionsCount = result.leadOptions.length;
           this.changeDetector.detectChanges();
           if (this.data) {
-            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name });
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'leads.png'});
             this.data = result;
             this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
             if(!result.leadOptions.value){
@@ -103,7 +103,6 @@ export class LeadDetailComponent implements OnInit {
             else{
               this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
             }
-            this.leadOptionsCount = result.leadOptions.value.length;
         }
       })
     }
