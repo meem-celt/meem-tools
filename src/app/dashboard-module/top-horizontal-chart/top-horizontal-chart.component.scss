@@ -46,13 +46,16 @@
         position: relative;
     }
     .chart-series-a {
-        background-color: $live-green;
+        font-weight: 500;
+        color: $live-green;
     }
     .chart-series-b {
-        background-color: $purpley;
+        font-weight: 500;
+        color: $purpley;
     }
     .chart-series-c {
-        background-color: $light-gray;
+        font-weight: 500;
+        color: $light-gray;
     }
 }
 

@@ -1,4 +1,5 @@
-<app-skelton-loader *ngIf="!initialLoad" height = "420" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
+    backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div @top-half *ngIf="initialLoad" class="top-horizontal-chart d-flex" [ngClass]="expand ? 'full-height': ''">
     <div class="loadingAnim row options-row m-0">
         <div class="col-6">
@@ -34,9 +35,9 @@
                 style="border-right: 1px solid #1a1c2a">
                 <div class="series-indicators bd-color">
                     <span class="t-10 cg-color indicator-wrapper">
-                        <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}"
-                            class="indicator"></span>
-                        {{chart.series[0].name.name}}
+                        <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}">
+                            {{chart.series[0].name.name}}
+                        </span>
                     </span>
                 </div>
                 <x-chartist [ngClass]="{'bar-series-a' : i===0, 'bar-series-b': i===1, 'bar-series-c': i===2}"

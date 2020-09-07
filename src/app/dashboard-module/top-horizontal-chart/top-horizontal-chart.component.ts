@@ -30,7 +30,7 @@ export class TopHorizontalChartComponent implements OnInit {
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
 
 
-  selectedYear = '2020 (This year)';
+  selectedYear = '2020';
   currencyFormat: string;
 
   /* Filter Form */
@@ -127,12 +127,12 @@ constructor(private apiService: ApiService, private fieldCS: FieldControlService
       url: '',
       placeHolder: 'Select Year',
       maxCheckAble: 3,
-      options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
+      options: { 'id': 0, 'name': '2020', 'value': 2020 }
     })
   ];
   this.filterForm = this.fieldCS.toFormGroup(this.filterField);
   this.filterForm.controls['year-top-brand'].setValue([
-    { 'id': 0, 'name': '2020 (This year)', 'value': 2020 },
+    { 'id': 0, 'name': '2020', 'value': 2020 },
     { 'id': 1, 'name': '2019', 'value': 2019 },
     { 'id': 2, 'name': '2018', 'value': 2018 }
   ]);

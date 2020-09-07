@@ -10,13 +10,13 @@
         </div>
     </div>
     <div class="loadingAnim pipeline-chart-wrapper row m-0">
-        <div class="col-2 pipeline-number-wrapper w-color d-flex">
+        <div class="col-3 pipeline-number-wrapper w-color d-flex">
             <div class="flex-wrapper">
                 <span class="big-number w-color">{{ resultData.pipeline__sum }}</span>
-                <span class="sbh-10 l-color text-uppercase">Pipeline</span>
+                <span class="sbh-10 l-color text-uppercase ts6">Pipeline</span>
             </div>
         </div>
-        <div class="col-10">
+        <div class="col-9">
             <div *ngIf="barData" class="progress_chart_wrapper">
                 <div *ngIf="barData.target != barData.pipeline" class="target" [style.width.%]="barData.target"
                     style="z-index: 11;">
