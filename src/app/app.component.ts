@@ -24,7 +24,7 @@ export class AppComponent {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
         if(event['url'] === '/') {
-          this.router.navigateByUrl('core/leadSummary');
+          this.router.navigateByUrl('core');
         }
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;

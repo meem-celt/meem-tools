@@ -6,6 +6,7 @@ import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-sales-person',
@@ -28,8 +29,11 @@ export class SalesPersonComponent implements OnChanges {
   previousAction: String;
   offset = 0;
 
+  initial_date = new Date('01-01-2016');
+
   constructor(private api: ApiService,
-    private fieldCS: FieldControlService) {
+    private fieldCS: FieldControlService,
+    private preference: PrefrencesService) {
     this.dropdownField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'username',
@@ -42,6 +46,12 @@ export class SalesPersonComponent implements OnChanges {
     ];
     this.dropDownForm = this.fieldCS.toFormGroup(this.dropdownField);
     // this.loadSalesPerson();
+    this.preference.getPreferences().subscribe(val => {
+      const index = val.findIndex(el => el['name'] === 'initial_data_date');
+      if (index > -1) {
+        this.initial_date = new Date(val[index]['value']);
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -137,7 +147,8 @@ export class SalesPersonComponent implements OnChanges {
             label: i.toString() + "empty",
             target: 0,
             booked: 0,
-            delivered: 0
+            delivered: 0,
+            isEmpty: true
           };
           data.push(t);
         }
@@ -159,7 +170,8 @@ export class SalesPersonComponent implements OnChanges {
           label: format(date, "MMM '''").concat(format(date, 'yy')),
           target: element ? element.target : 0,
           booked: element ? element.booked : 0,
-          delivered: element ? element.delivered : 0
+          delivered: element ? element.delivered : 0,
+          isEmpty: element == null ? true : false
         }
         temp.push(t);
       }
@@ -318,21 +330,32 @@ export class SalesPersonComponent implements OnChanges {
         temp.push(t);
       });
 
-      if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())) {
-        this.nextMidDate = null;
-      }
-      if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))) {
-        this.previousMidDate = null;
-      }
-      if (result.length == 0) {
-        if (!this.previousAction || this.previousAction == 'right') {
+      this.finalDataToGraph(temp);
+      this.setPaginations(dateRange, result.length);
+    });
+  }
+
+  setPaginations(dateRange, length) {
+    if (length == 0) {
+      if (!this.previousAction || this.previousAction == 'right' || this.nextMidDate == null || this.nextMidDate == undefined) {
+        if (this.data[0] && isAfter(new Date(this.data[0]['month']), new Date())) {
           this.nextMidDate = null;
         }
-        if (this.previousAction == 'left') {
-          this.previousMidDate = null;
-        }
       }
-      this.finalDataToGraph(temp);
-    });
+      if (this.previousAction == 'left' && this.data[this.data.length - 1] 
+            && this.data[this.data.length - 1]['isEmpty'] && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
+        this.previousMidDate = null;
+      }
+    } else {
+      if (this.data[0] && this.data[0]['isEmpty'] && isSameMonth(new Date(dateRange['end_date']), new Date(this.data[0]['month'])) 
+            && isAfter(new Date(this.data[0]['month']), new Date())) {
+        this.nextMidDate = null;
+      }
+
+      if (this.data[this.data.length - 1] && isAfter(this.initial_date, new Date(this.data[this.data.length - 1]['month'])) 
+            && this.data[this.data.length - 1]['isEmpty']) {
+          this.previousMidDate = null;
+      }
+    }
   }
 }
