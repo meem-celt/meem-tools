@@ -129,7 +129,6 @@ export class NotchComponent {
 
   getData() {
     this.service.getNotchData().subscribe((result) => {
-      result = {"new_campaigns": 0, "delivered_revenue": 235392641, "booked_revenue": 238681165, "target": 238768312, "impressions": 26665293, "inventory": 39374200, "fill_rate": 0, "daily_inventory_and_impressions": [{"day": "2020-08-29", "impressions__sum": 37750, "inventory__sum": 71577}, {"day": "2020-08-30", "impressions__sum": 25383, "inventory__sum": 36432}, {"day": "2020-08-31", "impressions__sum": 70298, "inventory__sum": 148376}, {"day": "2020-09-01", "impressions__sum": 153869, "inventory__sum": 159063}, {"day": "2020-09-02", "impressions__sum": 95453, "inventory__sum": 105335}, {"day": "2020-09-03", "impressions__sum": 153103, "inventory__sum": 164362}, {"day": "2020-09-04", "impressions__sum": 95553, "inventory__sum": 152184}]}
       this.resultData = result;
       this.getWidth();
       let max_curreny = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
@@ -190,10 +189,5 @@ export class NotchComponent {
     }, 500);
     this.isTooltip = true;
   }
-
-  removeLoader() {
-    this.isTooltip = false;
-    this.loaded = false
-  }   
 }
 
