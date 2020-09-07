@@ -10,12 +10,11 @@
         <div class="col d-flex justify-content-end">
             <span class="l-color icon2-calendar"></span>
             <span class="l-color t-12 ml-2">Year</span>
-            <span class="l-color icon2-chevron-down ml-1"></span>
             <a (click)="toggleExpand()"><span class="expand-btn"
                     [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
         </div>
     </div>
-    <div class="loadingAnim row options-row m-0 ">
+    <div class="loadingAnim row options-row">
         <!-- Date Range Dropdown -->
         <div class="dropdown col-3 d-flex align-items-center py-3" clickOutside
             (clickOutside)="dateRangeBarOpen = false">

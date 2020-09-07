@@ -32,18 +32,18 @@ export class RevenueChartComponent implements OnInit {
 
   /* Dropdown Metric Options */
   dropdownMetrics = [
-    { label: 'Targeted', value: 'target' },
+    { label: 'Target', value: 'target' },
     { label: 'Booked', value: 'bookedRevenue' },
     { label: 'Delivered', value: 'deliveredRevenue' }
   ]
 
   /* Dimension Filter Options */
   dimensionFilterOptions = [
-    {label: 'None', value: '', filterValue: ''},
-    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name' },
-    {label: 'Brand', value: 'brand', filterValue: 'brand' },
-    {label: 'Agency', value: 'agency', filterValue: 'agency__name' },
-    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username' }
+    {label: 'None', value: '', filterValue: '', pluralForm: ''},
+    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers'},
+    {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands'},
+    {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies'},
+    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'sales persons'}
   ];
 
   selectedMetric = this.dropdownMetrics[1];
@@ -220,7 +220,7 @@ export class RevenueChartComponent implements OnInit {
     this.revenueGraphData.labels = [];
 
     if (this.filterForm.controls['year'].value.length > 1) {
-      this.selectedYear = this.filterForm.controls['year'].value.length + ' years selected';
+      this.selectedYear = this.filterForm.controls['year'].value.length + ' years';
     } else {
       this.selectedYear = this.filterForm.controls['year'].value[0].name;
     }
@@ -325,7 +325,7 @@ export class RevenueChartComponent implements OnInit {
     let dimensionFilters = [];
 
     if (this.filterForm.controls['name'].value.length > 1) {
-      this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.label + 's selected';
+      this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.pluralForm;
     } else {
       this.selectedDrilldown = this.filterForm.controls['name'].value[0].name;
       if (this.selectedDrilldown.length > 15) {

@@ -9,20 +9,19 @@
         <div class="col d-flex justify-content-end">
             <span class="l-color icon2-calendar"></span>
             <span class="l-color t-12 ml-2">Year</span>
-            <span class="l-color icon2-chevron-down ml-1"></span>
             <a (click)="toggleExpand()"><span class="expand-btn"
                     [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
         </div>
     </div>
     <form [formGroup]="filterForm">
-        <div class="loadingAnim row options-row m-0 ">
+        <div class="loadingAnim row options-row">
             <!-- Date Range Dropdown -->
             <div class="dropdown col-3 d-flex align-items-center py-3" clickOutside
                 (clickOutside)="dateRangeOpen = false">
                 <span class="l-color icon2-calendar"></span>
                 <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">
                     {{ selectedYear }}</div>
-                <span class="cursor" [ngClass]="dateRangeOpen ? 'chevron-up' : 'chevron-down'"
+                <span class="cursor chevron" [ngClass]="dateRangeOpen ? 'chevron-up' : 'chevron-down'"
                     (click)="dateRangeOpen = !dateRangeOpen"></span>
                 <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeOpen ? 'display-dropdown':''">
                     <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
@@ -40,7 +39,7 @@
             <!-- Drilldown -->
             <div *ngIf="filterField[1]" class="dropdown col-3 py-3">
                 <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
-                <span class="cursor" [ngClass]="drilldownOpen ? 'chevron-up' : 'chevron-down'"
+                <span class="cursor chevron" [ngClass]="drilldownOpen ? 'chevron-up' : 'chevron-down'"
                     (click)="drilldownOpen = !drilldownOpen"></span>
                 <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">

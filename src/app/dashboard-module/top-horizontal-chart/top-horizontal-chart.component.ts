@@ -30,7 +30,7 @@ export class TopHorizontalChartComponent implements OnInit {
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
 
 
-  selectedYear = '2020 (This year)';
+  selectedYear = '2020';
   currencyFormat: string;
 
   /* Filter Form */
@@ -64,14 +64,14 @@ export class TopHorizontalChartComponent implements OnInit {
     height: '358px',
     width: '100%',
     axisY: {
-      offset: 170,
+      offset: 175,
       showGrid: false,
       labelInterpolationFnc: (value, index, label) => {
         let returnedStyle = this.getOvalStyle(value.charCodeAt(0) % 3);
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
         if (value.length > 30)
-          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 15).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 14).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
         else 
           return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
       }
@@ -127,12 +127,12 @@ constructor(private apiService: ApiService, private fieldCS: FieldControlService
       url: '',
       placeHolder: 'Select Year',
       maxCheckAble: 3,
-      options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
+      options: { 'id': 0, 'name': '2020', 'value': 2020 }
     })
   ];
   this.filterForm = this.fieldCS.toFormGroup(this.filterField);
   this.filterForm.controls['year-top-brand'].setValue([
-    { 'id': 0, 'name': '2020 (This year)', 'value': 2020 },
+    { 'id': 0, 'name': '2020', 'value': 2020 },
     { 'id': 1, 'name': '2019', 'value': 2019 },
     { 'id': 2, 'name': '2018', 'value': 2018 }
   ]);

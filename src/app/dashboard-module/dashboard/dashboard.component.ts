@@ -26,5 +26,12 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
   }
+  
+  ngOnDestroy() {
+    const tooltip = document.getElementsByClassName("chartist-tooltip db-tooltip");
+    for (let i = 0; i < tooltip.length; i++) {
+      tooltip[i].remove();
+    }
+  }
 
 }
