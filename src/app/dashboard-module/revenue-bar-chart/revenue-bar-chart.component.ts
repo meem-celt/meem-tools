@@ -37,10 +37,10 @@ export class RevenueBarChartComponent implements OnInit {
 
   /* Dimension Filter Options */
   dimensionFilterOptions = [
-    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name' },
-    {label: 'Brand', value: 'brand', filterValue: 'brand' },
-    {label: 'Agency', value: 'agency', filterValue: 'agency__name' },
-    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username' }
+    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' } ,
+    {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
+    {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
+    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'sales persons'}
   ];
 
   selectedMetric = this.dropdownMetrics[1];
@@ -85,7 +85,7 @@ export class RevenueBarChartComponent implements OnInit {
     width: '100%',
     seriesBarDistance: 25,
     axisX: {
-      showGrid: false,
+      showGrid: true,
       labelInterpolationFnc: function (value, index, label) {
         if (value === null) {
           return ''
@@ -126,7 +126,7 @@ export class RevenueBarChartComponent implements OnInit {
         key: 'year-bar',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -165,7 +165,7 @@ export class RevenueBarChartComponent implements OnInit {
         key: 'year-bar',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       }),
@@ -201,7 +201,7 @@ export class RevenueBarChartComponent implements OnInit {
     this.revenueGraphData.labels = [];
 
     if (this.filterForm.controls['year-bar'].value.length > 1) {
-      this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years selected';
+      this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years';
     } else {
       this.selectedYear = this.filterForm.controls['year-bar'].value[0].name;
     }
@@ -241,7 +241,7 @@ export class RevenueBarChartComponent implements OnInit {
         key: 'name-bar',
         label: 'name',
         url: `core/${newFilter}/?fields=id,name&`,
-        placeHolder: `Select ${this.selectedDimension.label}`,
+        placeHolder: `Search ${this.selectedDimension.label}`,
         maxCheckAble: 3,
         options: { 'id': 0, 'name': 'All' }
       })
@@ -267,7 +267,7 @@ export class RevenueBarChartComponent implements OnInit {
         key: 'year-bar',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -286,7 +286,7 @@ export class RevenueBarChartComponent implements OnInit {
     let dimensionFilters = [];
 
     if (this.filterForm.controls['name-bar'].value.length > 1) {
-      this.selectedDrilldown = this.filterForm.controls['name-bar'].value.length + ' ' + this.selectedDimension.label + 's selected';
+      this.selectedDrilldown = this.filterForm.controls['name-bar'].value.length + ' ' + this.selectedDimension.pluralForm;
     } else {
       this.selectedDrilldown = this.filterForm.controls['name-bar'].value[0].name;
       if (this.selectedDrilldown.length > 15) {

@@ -127,7 +127,7 @@ export class TopHorizontalChartComponent implements OnInit {
         key: 'year-top-brand',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020', 'value': 2020 }
       })

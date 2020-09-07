@@ -164,7 +164,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -201,7 +201,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -260,7 +260,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'name',
         label: 'name',
         url: `core/${newFilter}/?fields=id,name&`,
-        placeHolder: `Select ${this.selectedDimension.label}`,
+        placeHolder: `Search ${this.selectedDimension.label}`,
         maxCheckAble: 3,
         options: { 'id': 0, 'name': 'All' }
       })
@@ -286,7 +286,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
