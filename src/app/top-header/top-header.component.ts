@@ -23,6 +23,7 @@ export class TopHeaderComponent implements OnInit {
   toolTipText: string;
   reportPane = false;
   reportRead = true;
+  icon;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -43,6 +44,9 @@ export class TopHeaderComponent implements OnInit {
       } else {
         this.title = result;
         this.toolTipText = result;
+      }
+      if (result.hasOwnProperty('icon')) {
+        this.icon = result['icon'];
       }
     });
 
