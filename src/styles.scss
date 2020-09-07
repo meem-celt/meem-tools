@@ -2276,6 +2276,8 @@ main::after {
 		text-anchor: middle;
 	}
 	.ct-chart-line {
+		stroke-linejoin: round;
+		stroke-linecap: round;
 		.ct-series-a .ct-area {
 			fill: $live-green
 		}

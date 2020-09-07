@@ -86,7 +86,7 @@ export class RevenueChartComponent implements OnInit {
     width: '100%',
     lineSmooth: false,
     axisX: {
-      showGrid: false,
+      showGrid: true,
       labelOffset: { x: -8 },
       labelInterpolationFnc: function (value, index, label) {
         if (value) {
