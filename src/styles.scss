@@ -455,7 +455,7 @@ main {
 	}
 
 	.quick-graph-details {
-		max-width: 652px;
+		min-width: 652px;
 		width: 100%;
 		min-height: 64px;
 		border-radius: 0 0 8px 8px;
@@ -1569,8 +1569,8 @@ a#all_table_next {
 			+.radio-label {
 				&:before {
 					background-color: $color1;
-					box-shadow: inset 0 0 0 4px $color2;
-					border: 0px solid $nav_menu_item_hover;
+					box-shadow: inset 0 0 0 3px $white-color;
+					border: 4px solid $nav_menu_item_hover;
 				}
 			}
 		}
@@ -2258,9 +2258,10 @@ main::after {
 	flex-grow: 1;
     .ct-grid {
 		opacity: 0.3;
-		stroke-width: 1px;
+		stroke-width: 2px;
+		stroke-linecap: round;
 		stroke: #444968;
-		stroke-dasharray: 3px;
+		stroke-dasharray: 1, 8;
 	}
     .ct-label {
 		font-size: 10px;
@@ -2334,7 +2335,7 @@ main::after {
 			fill: $barbie-pink;
 		}
 	}
-	.bar-series-a {
+	.bar-series-0 {
 		.ct-series-a .ct-bar {
 			stroke: $live-green;
 			stroke-width: 22px;
@@ -2343,7 +2344,7 @@ main::after {
 			fill: $live-green;	
 		}
 	}
-	.bar-series-b {
+	.bar-series-1 {
 		.ct-series-a .ct-bar {
 			stroke: $purpley;
 			stroke-width: 22px;
@@ -2352,7 +2353,7 @@ main::after {
 			fill: $purpley;	
 		}
 	}
-	.bar-series-c {
+	.bar-series-2 {
 		.ct-series-a .ct-bar {
 			stroke: $light-gray;
 			stroke-width: 22px;
@@ -2400,15 +2401,15 @@ main::after {
 
 .expanded-wrapper {
 	display: inline-flex;
-	margin: 25px 0;
 }
 
 .horizontal-chart-indicator-wrapper {
 	display: inline-flex;
+	margin: 4px 0;
 }
 
 .horizontal-chart-indicator {
-    margin: 25px 5px;
+    margin: 22px 4px;
 }
 
 .horizontal-chart-oval {
@@ -2416,7 +2417,7 @@ main::after {
 	background-color: red;
 	height: 24px;
 	width: 24px;
-	margin: 18px 6px;
+	margin: 15px 5px;
 }
 
 .search-modal {

@@ -64,14 +64,13 @@ export class TopHorizontalChartComponent implements OnInit {
     height: '358px',
     width: '100%',
     axisY: {
-      offset: 175,
       showGrid: false,
       labelInterpolationFnc: (value, index, label) => {
         let returnedStyle = this.getOvalStyle(value.charCodeAt(0) % 3);
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
         if (value.length > 30)
-          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 14).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
         else 
           return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
       }
@@ -83,11 +82,14 @@ export class TopHorizontalChartComponent implements OnInit {
   revenueGraphEvents: ChartEvent = {
     draw: (data) => {
       /* Set lower line to solid dash */
-      let left_line = Array.from(document.querySelectorAll('.top-horizontal-chart .ct-grid.ct-horizontal') as NodeListOf<any>)[0];
-      if (left_line) {
-        left_line.style.stroke = '#1a1c2a';
-        left_line.style.strokeDasharray = '0';
-        left_line.style.opacity = '1'
+
+      for (let i = 0; i < this.revenueGraphData.length; i++) {
+        let left_line = Array.from(document.querySelectorAll(`.top-horizontal-chart .bar-series-${i} .ct-grid.ct-horizontal`) as NodeListOf<any>)[0];
+        if (left_line) {
+          left_line.style.stroke = '#1a1c2a';
+          left_line.style.strokeDasharray = '0';
+          left_line.style.opacity = '1'
+        }
       }
 
       if (data.type === 'bar') {
@@ -95,13 +97,13 @@ export class TopHorizontalChartComponent implements OnInit {
           data.group.elem('text', {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: start;fill: #2f325a; font-size: 10px; font-weight: 500'
+            style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
           }).text((data.value.x || data.value.y) + this.max_currency.symbol);
         } else {
           data.group.elem('text', {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: start;fill: #fff; font-size: 10px; font-weight: 500'
+            style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
           }).text((data.value.x || data.value.y) + this.max_currency.symbol);
         }
 
@@ -162,7 +164,7 @@ changeDateRange() {
   this.revenueGraphData = [{ series: [], labels: [] }, { series: [], labels: [] }, { series: [], labels: [] }];
 
   if (this.filterForm.controls['year-top-brand'].value.length > 1) {
-    this.selectedYear = this.filterForm.controls['year-top-brand'].value.length + ' years selected';
+    this.selectedYear = this.filterForm.controls['year-top-brand'].value.length + ' years';
   } else {
     this.selectedYear = this.filterForm.controls['year-top-brand'].value[0].name;
   }
@@ -195,7 +197,12 @@ getData(passedParams, passedYear, index) {
     this.revenueGraphData[index].labels = [];
     
     let newGraphLabels = [];
-    result = result.sort((a, b) => a['deliveredRevenue__sum'] - b['deliveredRevenue__sum']).slice(0, 5);
+
+    if (this.expand) {
+      result = result.sort((a, b) => a['deliveredRevenue__sum'] - b['deliveredRevenue__sum']).slice(0, 10);
+    } else {
+      result = result.sort((a, b) => a['deliveredRevenue__sum'] - b['deliveredRevenue__sum']).slice(0, 5);
+    }
 
     /* If this is the first graph, add labels */
     if (this.revenueGraphData[index]['series'].length === 0) {
@@ -222,6 +229,12 @@ getData(passedParams, passedYear, index) {
       labelInterpolationFnc: (value) => {
         return '<span class="ct-label">' + value.toString() + this.max_currency.symbol + "</span>";
       }
+    }
+    
+    if (this.expand) {
+      this.revenueGraphOptions.axisY.offset = 250;
+    } else {
+      this.revenueGraphOptions.axisY.offset = 200;
     }
 
     setTimeout(() => {
