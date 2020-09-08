@@ -8,7 +8,7 @@
           <div ><img src="/assets/images/icons/leads.png"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
-          <div class="p-1 ml-3 t-10 delivered-box" *ngIf="data.deliveredRevenue > 0">D</div>
+          <div class="p-1 ml-3 t-10 delivered-box">D</div>
           <div class="d-flex" *ngFor = "let state of data.object_state">
             <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
             <div class="px-1 t-12 live font-weight-bold"  *ngIf="state.name ===  'Live'" >LIVE</div>
@@ -59,10 +59,10 @@
     </div>
     <div class="row col p-0 mr-0">
       <app-skelton-loader class="col-6 mx-0" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-      <metadata [data_dict]="data_dict" class="row col mx-0"  *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
-          [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
-        <delivery-status class="pr-0" *ngIf="!expandMetaData" [id]="id" [param]="'leadID'" (expandEvent)="onExpandDeliveryStatus($event)"
-          [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
+      <metadata [data_dict]="data_dict" class="row col-6 mx-0"  *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+      [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'"></metadata>
+      <delivery-status class="pr-0" *ngIf="!expandMetaData" [id]="id" [param]="'leadID'" (expandEvent)="onExpandDeliveryStatus($event)"
+      [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'"></delivery-status>
     </div>
   </div>
 

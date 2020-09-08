@@ -15,6 +15,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
   @Input() public deliveryData: any;
   @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
+  rightScrollEnds = false;
+  leftScrollEnds = true; 
   constructor(private router:Router,
     private dataShare: DataShareService) {
   }
@@ -45,11 +47,21 @@ export class DeliveryCardsComponent implements AfterViewInit {
   scrollRight() {
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft + 150), behavior: 'smooth' });
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft + 150), behavior: 'smooth' });
+    if (this.widgetsContent1.nativeElement.offsetWidth + this.widgetsContent1.nativeElement.scrollLeft >= this.widgetsContent1.nativeElement.scrollWidth) {
+      this.rightScrollEnds = true;
+    } else {
+      this.leftScrollEnds = false;
+    }
   }
 
   scrollLeft() {
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft - 150), behavior: 'smooth' });
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft - 150), behavior: 'smooth' });
+    if (this.widgetsContent1.nativeElement.scrollLeft === 0) {
+      this.leftScrollEnds = true;
+    } else {
+      this.rightScrollEnds = false;
+    }
   }
 
   navigateGoalDetail(goal){
