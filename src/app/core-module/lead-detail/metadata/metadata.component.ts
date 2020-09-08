@@ -28,19 +28,13 @@ export class LeadMetadataComponent implements OnChanges{
                 private datePipe: FormatDatePipe,
                 private numberPipe: FormatNumberPipe,
                 private truncatePipe: TruncatePipe,
-                private changeDetector : ChangeDetectorRef,
-                private renderer: Renderer2) {
+                private changeDetector : ChangeDetectorRef) {
                   document.documentElement.style.setProperty('--cards-columns-count', '4');
     }
     ngOnChanges(changes: SimpleChanges) {
       if(this.data_dict){
         this.count = Object.keys(this.data_dict).length;
         this.changeDetector.detectChanges();
-        this.data_dict.forEach(data => {
-          if(data.name === 'Associations') {
-            this.renderer.addClass(this.icon.nativeElement, data.value[0]);
-          }
-        });
       }
     }
 
