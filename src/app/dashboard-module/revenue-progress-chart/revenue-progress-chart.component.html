@@ -18,7 +18,7 @@
       style="z-index: 10;"></div>
     <div class="delivered" [style.width.%]="barData.delivered"></div>
   </div>
-  <div *ngIf="resultData" class="loadingAnim results-container d-flex flex-column mt-1">
+  <div *ngIf="resultData" class="loadingAnim results-container d-flex flex-column">
     <div class="row m-0">
       <div class="col-6 t-10 delivered">Delivered</div>
       <div class="col-6 t-12 w-color text-right">{{ resultData.deliveredRevenue__sum }}</div>

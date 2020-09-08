@@ -273,6 +273,7 @@ export class RevenueChartComponent implements OnInit {
 
   changeDimension(value) {
     this.selectedDimension = value;
+    this.defaultParams.report_parameters.dimension_filters = [];
 
     if (this.selectedDimension.value !== '') {
       this.defaultParams.report_parameters.dimensions = [this.selectedDimension.value];
