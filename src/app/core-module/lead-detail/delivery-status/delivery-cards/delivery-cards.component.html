@@ -24,7 +24,9 @@
     </div>
   </div>
   <div class="row mx-0 scroller d-flex align-items-center justify-content-center">
-    <div class="h-50 pt-4 px-1 w-100 icon" (click)="scrollRight()"><i class="icon-chevron-right"></i></div>
-    <div class="h-50 pt-4 px-1 w-100 divider-line icon" (click)="scrollLeft()"><i class="icon-chevron-left"></i></div>
+    <div class="h-50 pt-4 px-1 w-100 icon" (click)="scrollRight()"><i class="icon-chevron-right"
+        [style.opacity]="!rightScrollEnds ? 0.8 : 0.3"></i></div>
+    <div class="h-50 pt-4 px-1 w-100 divider-line icon" (click)="scrollLeft()"><i class="icon-chevron-left"
+        [style.opacity]="!leftScrollEnds ? 0.8 : 0.3"></i></div>
   </div>
 </div>

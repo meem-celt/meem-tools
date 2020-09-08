@@ -30,6 +30,7 @@ export class LeadMetadataComponent implements OnChanges{
                 private truncatePipe: TruncatePipe,
                 private changeDetector : ChangeDetectorRef,
                 private renderer: Renderer2) {
+                  document.documentElement.style.setProperty('--cards-columns-count', '4');
     }
     ngOnChanges(changes: SimpleChanges) {
       if(this.data_dict){

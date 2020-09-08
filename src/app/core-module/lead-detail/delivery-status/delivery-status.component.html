@@ -4,7 +4,7 @@
     <span class="t-14 w-color text-capitalize">Goal Delivery Status</span>
     <span>
       <span class="states-header mr-3 p-1 pl-4">
-        <span class="t-10 l-color mr-2" *ngFor="let data of stateData | keyvalue : originalOrder">
+        <span class="t-10 header mr-2 ts-6" *ngFor="let data of stateData | keyvalue : originalOrder">
           <span class="bullet-icon" [style.color]="getStateColor(data)"></span>
           {{data.key}} ({{data.value}})
         </span>
