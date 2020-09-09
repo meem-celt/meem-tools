@@ -1,11 +1,10 @@
 import { Component, OnChanges, SimpleChanges, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { RevenueGraphData } from '../revenue.component';
-import { subMonths, format, startOfMonth, endOfMonth, addMonths, isValid, eachMonthOfInterval, isSameMonth, isSameYear, isBefore, isAfter } from 'date-fns';
+import { subMonths, format, startOfMonth, endOfMonth, addMonths, eachMonthOfInterval, isSameMonth, isSameYear, isBefore, isAfter } from 'date-fns';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
@@ -18,8 +17,9 @@ export class SalesPersonComponent implements OnChanges {
 
   dropDownOpen = false;
   username = 'All';
-  dropDownForm: FormGroup;
+  dropDownForm: FormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
+  fieldControllerName = 'salesPerson';
 
   data: RevenueGraphData[];
   currentMonth = false;
@@ -45,18 +45,12 @@ export class SalesPersonComponent implements OnChanges {
   }
 
   createNewForm() {
-    this.dropdownField = [
-      new MultiSelectCheckboxDropdownSmallField({
-        key: 'username',
-        label: 'USERNAME',
-        url: 'core/salesPerson/?fields=id,name&',
-        placeHolder: 'Select Salesperson',
-        options: { 'id': 0, 'name': 'All' },
-        maxCheckAble: 1000
-      })
-    ];
-    this.username = 'All';
-    this.dropDownForm = this.fieldCS.toFormGroup(this.dropdownField);
+    this.api.getFormGroupConfiguration('salesPersonRevenueGraph').subscribe(result=> {
+      if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
+        this.dropdownField = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
+        this.dropDownForm = this.fieldCS.toExistingGroup(this.dropDownForm, this.dropdownField);
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -118,7 +112,7 @@ export class SalesPersonComponent implements OnChanges {
 
   updateName() {
     this.currentMidDate = this.offset;
-    const data = this.dropDownForm.controls['username'].value;
+    const data = this.dropDownForm.controls[this.fieldControllerName].value;
     if (data.length > 1) {
       this.username = 'Multiple';
     } else {
@@ -216,8 +210,8 @@ export class SalesPersonComponent implements OnChanges {
   }
 
   getSalePersonDimensionFilter(params) {
-    if (this.dropDownForm.controls['username'] && this.dropDownForm.controls['username'].value) {
-      let val = this.dropDownForm.controls['username'].value;
+    if (this.dropDownForm.controls[this.fieldControllerName] && this.dropDownForm.controls[this.fieldControllerName].value) {
+      let val = this.dropDownForm.controls[this.fieldControllerName].value;
       if (val.findIndex(x => x.id === 0) === -1) {
         let temp = val.map(el => el.id);
         if (temp.length > 0) {
