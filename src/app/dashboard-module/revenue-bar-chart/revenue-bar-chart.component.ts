@@ -109,8 +109,8 @@ export class RevenueBarChartComponent implements OnInit {
       if (data.type === 'bar') {
         data.group.append(new Chartist.Svg('rect', {
           x: data.x2 - 11,
-          y: data.y2 - 5,
-          height: 15,
+          y: data.y2 - 2,
+          height: 5,
           width: 22,
           rx: 2,
           ry: 2,
