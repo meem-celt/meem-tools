@@ -14,7 +14,7 @@
 }
 
 .name-perc{
-  color: $light-gray;
+  color: $cove-gray;
   padding-left: 0.3em;
   overflow: hidden;
 }
@@ -24,7 +24,7 @@
   max-width: 120px;
   // height: 4em;
   // display: inline-block;
-  border-radius: 6px;
+  border-radius: 4px;
   background-color: $midnight-express;
   margin: 0.3em;
 }
@@ -44,4 +44,12 @@
 
 .icon {
   cursor: pointer;
+}
+
+.icon-chevron-right::before {
+  color: white !important;
+}
+   
+.icon-chevron-left::before {
+  color: white !important;
 }

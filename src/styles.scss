@@ -1561,7 +1561,6 @@ a#all_table_next {
 				vertical-align: top;
 				cursor: pointer;
 				text-align: center;
-				transition: all 250ms ease;
 			}
 		}
 
@@ -1569,8 +1568,8 @@ a#all_table_next {
 			+.radio-label {
 				&:before {
 					background-color: $color1;
-					box-shadow: inset 0 0 0 3px $color2;
-					border: 1px solid $nav_menu_item_hover;
+					box-shadow: inset 0 0 0 3px $white-color;
+					border: 4px solid $nav_menu_item_hover;
 				}
 			}
 		}

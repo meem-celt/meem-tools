@@ -33,8 +33,6 @@ export class LineItemTargetingComponent implements OnChanges {
     private fb: FormBuilder) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
-    document.documentElement.style.setProperty('--datatableHeight', '100%');
-    document.documentElement.style.setProperty('--datatableBottom', '-100px');
   }
 
 

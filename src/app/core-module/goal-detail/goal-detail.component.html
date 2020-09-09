@@ -61,10 +61,10 @@
     </div>
     <div class="row col p-0 mr-0">
       <app-skelton-loader class="col-6 mx-0" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-      <app-goal-metadata class="row col-6 mx-0" [metaData]="metaData"
-       *ngIf="!expandDeliveryStatus && metaData && metaDataLoaded" (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'">
-      </app-goal-metadata>
-      <app-goal-delivery-status class="col-6 pr-0" *ngIf="!expandDeliveryStatus" (expandEvent)="onExpandDeliveryStatus($event)"
+      <metadata [data_dict]="metaData" class="row col-6 mx-0" *ngIf="!expandDeliveryStatus && metaDataLoaded && metaData"
+        (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'col-6'">
+      </metadata>
+      <app-goal-delivery-status class="pr-0" (expandEvent)="onExpandDeliveryStatus($event)" *ngIf="!expandMetaData"
         [ngClass]="expandDeliveryStatus? 'col-12' : 'col-6'">
       </app-goal-delivery-status>
     </div>
