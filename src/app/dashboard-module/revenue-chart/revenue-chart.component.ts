@@ -43,7 +43,7 @@ export class RevenueChartComponent implements OnInit {
     {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers'},
     {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands'},
     {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies'},
-    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'sales persons'}
+    {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
   ];
 
   selectedMetric = this.dropdownMetrics[1];
@@ -86,7 +86,7 @@ export class RevenueChartComponent implements OnInit {
     width: '100%',
     lineSmooth: false,
     axisX: {
-      showGrid: false,
+      showGrid: true,
       labelOffset: { x: -8 },
       labelInterpolationFnc: function (value, index, label) {
         if (value) {
@@ -164,7 +164,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -201,7 +201,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -260,7 +260,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'name',
         label: 'name',
         url: `core/${newFilter}/?fields=id,name&`,
-        placeHolder: `Select ${this.selectedDimension.label}`,
+        placeHolder: `Search ${this.selectedDimension.label}`,
         maxCheckAble: 3,
         options: { 'id': 0, 'name': 'All' }
       })
@@ -273,6 +273,7 @@ export class RevenueChartComponent implements OnInit {
 
   changeDimension(value) {
     this.selectedDimension = value;
+    this.defaultParams.report_parameters.dimension_filters = [];
 
     if (this.selectedDimension.value !== '') {
       this.defaultParams.report_parameters.dimensions = [this.selectedDimension.value];
@@ -286,7 +287,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Select Year',
+        placeHolder: 'Search Year',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })

@@ -8,14 +8,16 @@
     .option {
         cursor: pointer;
         color: $light-gray;
-        width: 57px;
+        width: 54px;
         height: 18px;
         text-align: center;
         padding: 4px 0;
+        margin: 2px;
         &.active {
             color: white;
+            height: 16px;
             border-radius: 13px;
-            margin: 1px;
+            padding: 3px 0;
             background-color: $toggler-active-bg;
         }
     }

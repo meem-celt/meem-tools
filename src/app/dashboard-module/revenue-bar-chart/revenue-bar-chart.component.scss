@@ -10,8 +10,11 @@
         height: 50px;
         margin: 0 24px;
         border-bottom: 1px solid $dashboard-row-border;
-        .col {
+        .col-6 {
             padding: 16px;
+        }
+        .dr-col {
+            width: 180px;
         }
         .expand-btn {
             cursor: pointer;

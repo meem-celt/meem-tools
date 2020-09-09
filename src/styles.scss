@@ -2257,11 +2257,13 @@ main::after {
 	display: block;
 	flex-grow: 1;
     .ct-grid {
-		opacity: 0.3;
-		stroke-width: 2px;
+		stroke-width: 1px;
 		stroke-linecap: round;
 		stroke: #444968;
 		stroke-dasharray: 1, 8;
+	}
+	.ct-grid.ct-horizontal {
+		opacity: 0.3;
 	}
     .ct-label {
 		font-size: 10px;
@@ -2279,6 +2281,8 @@ main::after {
 		text-anchor: middle;
 	}
 	.ct-chart-line {
+		stroke-linejoin: round;
+		stroke-linecap: round;
 		.ct-series-a .ct-area {
 			fill: $live-green
 		}
