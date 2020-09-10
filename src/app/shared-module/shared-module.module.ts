@@ -85,7 +85,8 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
-
+import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 
 
 @NgModule({
@@ -159,6 +160,7 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
+    RevenueReconGoalLevelComponent
   ],
   imports: [
     CommonModule,
@@ -170,7 +172,8 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,
-    TooltipModule.forRoot()
+    TooltipModule.forRoot(),
+    AccordionModule.forRoot() 
   ],
   exports: [
     TabsComponent,
@@ -194,7 +197,9 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     FocusOnShowDirective,
     DropdownDirectionDirective,
     SkeltonLoaderComponent,
-    BottomHalfDirective
+    BottomHalfDirective,
+    SkeltonLoaderComponent,
+    RevenueReconGoalLevelComponent
   ],
   providers: [
     FormatNumberPipe,

@@ -34,6 +34,11 @@ import { AdvertiserComponent } from './lead-summary/revenue/advertiser/advertise
 import { AgencyComponent } from './lead-summary/revenue/agency/agency.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
+import { RevenueReconcilationPaneComponent } from './lead-detail/revenue-reconcilation-pane/revenue-reconcilation-pane.component';
+import { RevenueReconcilationEditPaneComponent } from './lead-detail/revenue-reconcilation-edit-pane/revenue-reconcilation-edit-pane.component';
+import { RevenueReconComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon.component';
+import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
+import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 
 
 @NgModule({
@@ -63,7 +68,12 @@ import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pa
     AdvertiserComponent,
     AgencyComponent,
     CampaignDetailComponent,
-    LeadGoalPaneComponent
+    LeadGoalPaneComponent,
+    RevenueReconcilationPaneComponent,
+    RevenueReconcilationEditPaneComponent,
+    RevenueReconComponent,
+    RevenueReconInfoComponent,
+    ReconHistoryComponent
   ],
   imports: [
     CommonModule,

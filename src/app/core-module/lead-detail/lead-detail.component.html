@@ -39,10 +39,10 @@
         <div class="d-flex flex-row justify-content-end align-items-center pb-3">
           <div class="mr-4"><a href="Javascript:;"><span class="rounded-circle  pin-board-icon icon-size-16 oval align-middle"></span></a>
           </div>
-          <div class="mr-4">
+          <div class="mr-4" (click)="toggleRevenueReconcilation()">
             <a href="Javascript:;" class="text-12 text-icon"><span
-                class="download-icon icon-size-16 mr-2 align-middle"></span>
-              <span class="align-middle">Download</span>
+                class="icon-equalizer icon-size-16 mr-2 align-middle"></span>
+              <span class="align-middle">Reconcile Revenue</span>
             </a>
           </div>
           <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
@@ -83,5 +83,16 @@
 
   <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+
+  <div *ngIf="revenueReconcilationToggle" class="side-pane"
+    [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;" [parameters]="leadDetailInfo"
+      [reconTab]="reconTab"></app-revenue-reconcilation-pane>
+  </div>
+  
+  <div *ngIf="revenueReconcilationEditToggle" class="side-pane"
+    [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+    <app-revenue-reconcilation-edit-pane [name]="goalClickName" [goalId]="goalClickId" [reconEditTab]="reconEditTab">
+    </app-revenue-reconcilation-edit-pane>
   </div>
 </div>
