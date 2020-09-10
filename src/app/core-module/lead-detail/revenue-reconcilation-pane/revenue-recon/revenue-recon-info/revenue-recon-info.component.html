@@ -1,47 +1,47 @@
 <div *ngIf = "deliveryData.length > 0">
-    <div class="row d-flex justify-content-between m-3 align-items-center">
-    <div class="t-14" style="color:  #2F325A;">Goals({{ count }})</div>
-    <div class="col text-right">
-      <div class="row">
-        <div class="col float-right">
-          <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData()"></app-filter>
-        </div>
-        <div [ngClass]="searchInput ? 'col-' : 'col-1'" class="float-right">
-          <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
-            class="d-inline-flex pl-0">
-            <span>
-              <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
-                (keyup)="onKeyUp($event)">
-            </span>
-            <span *ngIf="searchShowable">
-              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
-                  class="icon-search sg-color ic-20 pl-0"></span></a>
-            </span>
+  <div class="row d-flex justify-content-between m-3 align-items-center">
+  <div class="t-14 rhino-color">Goals({{ count }})</div>
+  <div class="col text-right">
+    <div class="row">
+      <div class="col float-right">
+        <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData()"></app-filter>
+      </div>
+      <div [ngClass]="searchInput ? 'col-' : 'col-1'" class="float-right">
+        <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
+          class="d-inline-flex pl-0">
+          <span>
+            <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
+              (keyup)="onKeyUp($event)">
           </span>
-        </div>
+          <span *ngIf="searchShowable">
+            <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
+                class="icon-search sg-color ic-20 pl-0"></span></a>
+          </span>
+        </span>
       </div>
     </div>
   </div>
-    <div  class="mx-n3" style="overflow-y: scroll; overflow-x: hidden; max-height:60vh">
-    <div class="row d-flex flex-row pl-5 pr-4 align-items-center" (click) = "onClick(data.id, data.name)"
-     *ngFor = "let data of deliveryData | filter:searchText;let i=index"  [style.background-color]="i%2 == 0 ? '#F8F9FF' : '#FFFFFF'" style="height: 65px;">
-      <div class="mr-2 mt-3"><span class="icon2-goals icon-size-20"></span></div>
-      <div class="row d-flex flex-column mx-2 mt-3 w-50">
-      <div class="t-14" style="color: #2F325A" appEllipses>{{data.name}}</div>
-      <div class="sbh-10" style="color: #2F325A;"> {{ data.id }} | NOT RECONCILED</div>
-      </div>
-      <div class="mr-4 mt-3" style="width: 25%;">
-      <div class="progress-bar">
-          <div class="progress" [style.width]="getPercentage(data.deliveredRevenue, data.bookedRevenue)"></div>
-      </div>
-      <div class="progress-label">
-          <div class="t-10 d-color">70 CR</div>
-          <div class="t-10 d-color">100 CR</div>
-      </div>
-      </div>
-      <div class="t-10 mt-3 pt-3 mx-2" style="color: #2F325A;;">
-          7 hrs ago
-      </div>
+</div>
+  <div  class="mx-n3" style="overflow-y: scroll; overflow-x: hidden; max-height:60vh">
+  <div class="row d-flex flex-row pl-5 pr-4 align-items-center" (click) = "onClick(data.id, data.name)"
+   *ngFor = "let data of deliveryData | filter:searchText;let i=index"  [style.background-color]="i%2 == 0 ? '#F8F9FF' : '#FFFFFF'" style="height: 65px;">
+    <div class="mr-2 mt-3"><span class="icon2-goals icon-size-20"></span></div>
+    <div class="row d-flex flex-column mx-2 mt-3 w-50">
+    <div class="t-14 rhino-color" appEllipses>{{data.name}}</div>
+    <div class="sbh-10 rhino-color"> {{ data.id }} | NOT RECONCILED</div>
+    </div>
+    <div class="mr-4 mt-3" style="width: 25%;">
+    <div class="progress-bar">
+        <div class="progress" [style.width]="getPercentage(data.deliveredRevenue, data.bookedRevenue)"></div>
+    </div>
+    <div class="progress-label">
+        <div class="t-10 d-color">70 CR</div>
+        <div class="t-10 d-color">100 CR</div>
+    </div>
+    </div>
+    <div class="t-10 mt-3 pt-3 mx-2 rhino-color">
+        7 hrs ago
     </div>
   </div>
-  </div>
+</div>
+</div>

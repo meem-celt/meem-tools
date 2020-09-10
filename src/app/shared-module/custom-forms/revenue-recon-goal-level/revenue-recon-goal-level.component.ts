@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
-import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';

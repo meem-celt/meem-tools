@@ -41,6 +41,8 @@ export class LeadDetailComponent implements OnInit {
     leadDetailInfo: any;
     contextualPageName: string;
     goalClickName :String;
+    reconEditTab;
+    reconTab;
     
     @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -66,12 +68,14 @@ export class LeadDetailComponent implements OnInit {
         this.dataShare.getRevenueReconcilationPane().subscribe(result => {
           if (this.router.url === result['activeURL']) {
              this.revenueReconcilationToggle = result['isOpened'];
+             this.reconTab = result['tab'];
           }
         });
         this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
           if (this.router.url === result['activeURL']) {
              this.revenueReconcilationEditToggle = result['isOpened'];
              this.goalClickName = result['name'];
+             this.reconEditTab = result['tab'];
           }
           if(result['id']) {
             this.goalClickId = result['id'].toString();

@@ -1,20 +1,37 @@
-<div class="mx-4">
-    <table class="col mt-2">
+<div class="mx-4" *ngIf = "contextName === 'Goal'">
+    <table class="col mt-2" >
         <thead>
-            <tr class="row main-row mx-0 my-3 border rounded" style="background-color: #DADCE6;;">
-                <th scope="row" class="col-3 sbh-10 p-2">USER</th>
-                <th scope="row" class="col-3 sbh-10 p-2">ACTION</th>
-                <th scope="row" class="col-3 sbh-10 p-2">WHAT CHANGED</th>
-                <th scope="row" class="col-3 sbh-10 p-2">DETAILS</th>
-            </tr>
+          <tr class="row main-row ml-0 mr-4 my-3 border rounded" >
+            <th scope="row" class="col-3 sbh-10 px-2 py-3">USER</th>
+            <th scope="row" class="col-2 sbh-10 px-2 py-3">ACTION</th>
+            <th scope="row" class="col-4 sbh-10 px-2 py-3">WHAT CHANGED</th>
+            <th scope="row" class="col-3 sbh-10 px-2 py-3">DETAILS</th>
+          </tr>
         </thead>
         <tbody>
-            <tr class="row mx-0">
-                <td class="col-3 sbh-10 px-2" style="color: #2F325A;"> Voiro System</td>
-                <td class="col-3 sbh-10 px-2" style="color: #9798AC;"> UPDATED</td>
-                <td class="col-3 sbh-10 px-2" style="color: #2F325A;"> RECONCINLED REVENUE</td>
-                <td class="col-3 sbh-10 px-2 " style="color: #9798AC;">TO 5000</td>
-            </tr>
+            <tr class="row ml-0 mr-4">
+            <td class="col-3 sbh-10 px-2 rhino-color"> Voiro System</td>
+            <td class="col-2 sbh-10 px-2 manatee-color"> UPDATED</td>
+            <td class="col-4 sbh-10 px-2 rhino-color"> RECONCINLED REVENUE</td>
+            <td class="col-3 sbh-10 px-2 manatee-color">TO 5000</td>
+        </tr>
         </tbody>
-    </table>
-</div>
+      </table>
+    </div> 
+    
+    <div class="mx-4" *ngIf = "contextName === 'Lead'">
+      <table class="col mt-2" >
+          <thead>
+            <tr class="row main-row ml-0 mr-4 my-3 border rounded" >
+              <th scope="row" class="col-6 sbh-10 px-2 py-3">GOAL</th>
+              <th scope="row" class="col-6 sbh-10 px-2 py-3">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+              <tr class="row ml-0 mr-4" (click) = "goalReconHistory('2178')">
+              <td class="col-6 sbh-10 px-2 rhino-color"> Voiro System</td>
+              <td class="col-6 sbh-10 px-2 manatee-color"> UPDATED</td>
+          </tr>
+          </tbody>
+        </table>
+      </div> 

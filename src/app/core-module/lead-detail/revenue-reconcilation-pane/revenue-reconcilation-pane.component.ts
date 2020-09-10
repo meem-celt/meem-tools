@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, SimpleChanges, Output, EventEmitter, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
@@ -12,6 +12,8 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   @Output() public name = new EventEmitter<string>();
   @Output() public close = new EventEmitter<boolean>();
   @Input() parameters;
+  @Input() reconEditTab;
+  @Input() reconTab;
   id: number;
   page: string;
   data: any;
@@ -23,7 +25,7 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   goalName;
   leadPageName;
   constructor(private api: ApiService,
-    private dataShare: DataShareService, private router: Router, ) { }
+    private dataShare: DataShareService, private router: Router,) { }
 
   ngOnInit(): void {
   }
@@ -32,8 +34,15 @@ export class RevenueReconcilationPaneComponent implements OnInit {
     if (changes.parameters && changes.parameters.currentValue) {
       this.id = changes.parameters.currentValue['id'];
       this.page = changes.parameters.currentValue['page'];
-      this.editLevel = changes.parameters.currentValue['editLevel'];
+      this.editLevel  = changes.parameters.currentValue['editLevel'];
       this.goalName = changes.parameters.currentValue['goalName'];
+      
+      if(changes.reconEditTab && changes.reconEditTab.currentValue) {
+        this.tab = parseInt(changes.reconEditTab.currentValue);
+      }
+      if(changes.reconTab && changes.reconTab.currentValue) {
+        this.tab = parseInt(changes.reconTab.currentValue);
+      }
       this.getData();
     }
   }
@@ -49,18 +58,18 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   }
 
   titleData() {
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+    this.dataShare.getStickyHeaderTitle().subscribe(result=> {
       const name = this.goalName ? this.goalName : result['tooltipText']; // result['tooltipText']
       this.leadPageName = result['tooltipText'];;
-      this.data = { 'id': this.id, 'name': name };
+      this.data = {'id': this.id, 'name': name };
       this.name.emit(name);
     });
-  }
+  } 
 
   closeNav() {
-    if (this.editLevel && this.editLevel === 'leadPage') {
+    if(this.editLevel && this.editLevel === 'leadPage') {
       this.dataShare.toggleRevenueReconcilationEditPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
-      this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': null });
+      this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': null, 'tab': this.tab });
     } else {
       this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
     }

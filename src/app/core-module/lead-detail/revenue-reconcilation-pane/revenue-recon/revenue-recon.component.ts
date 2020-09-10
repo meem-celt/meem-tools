@@ -1,9 +1,9 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
-import { Subject } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
+import { Subject } from 'rxjs/internal/Subject';
 import { debounceTime } from 'rxjs/operators';
+import { constructor, data } from 'jquery';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-revenue-recon',

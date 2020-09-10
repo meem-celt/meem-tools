@@ -68,13 +68,13 @@
   </div>
   <div *ngIf="revenueReconcilationToggle" class="side-pane"
     [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;" [parameters]="leadDetailInfo">
-    </app-revenue-reconcilation-pane>
+    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;" [parameters]="leadDetailInfo"
+      [reconTab]="reconTab"></app-revenue-reconcilation-pane>
   </div>
   
   <div *ngIf="revenueReconcilationEditToggle" class="side-pane"
     [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-revenue-reconcilation-edit-pane [name]="goalClickName" [goalId]="goalClickId">
+    <app-revenue-reconcilation-edit-pane [name]="goalClickName" [goalId]="goalClickId" [reconEditTab]="reconEditTab">
     </app-revenue-reconcilation-edit-pane>
   </div>
 </div>

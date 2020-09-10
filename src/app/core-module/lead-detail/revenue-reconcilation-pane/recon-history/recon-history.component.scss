@@ -1,10 +1,13 @@
- 
 @import 'voiro-color';
-th {
-  color: #707493;
+ th {
+   color: $slate-gray-title;
+ }
+
+ .revenue {
+  border-radius: 6px;;
+  color:  #9798AC;
 }
 
-.revenue {
- border-radius: 6px;;
- color:  #9798AC;
+.main-row {
+  background-color: $hawkes-blue;
 }

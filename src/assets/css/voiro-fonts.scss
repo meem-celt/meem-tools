@@ -59,6 +59,10 @@
     background-color: $hawkes-blue;
 }
 
+.background-mirage-color, .bm-color {
+    background-color: $mirage-color !important;
+}
+
 .submit-button, .sb-button {
     background-color: #1e90ff;
     border-color: #1e90ff;
@@ -231,4 +235,12 @@
 
 .input-field, .i-field {
    min-height: 40px;
+}
+
+.manatee-color, .mn-color {
+    color : #9798AC;
+}
+
+.rhino-color, .rg-color {
+    color: #2F325A;
 }
