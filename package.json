@@ -28,7 +28,7 @@
     "enhanced-resolve": "^3.3.0",
     "ng-chartist": "^4.1.0",
     "ngx-bootstrap": "^5.6.2",
-    "ngx-file-drop": "^9.0.1",
+    "ngx-file-drop": "^8.0.8",
     "ngx-image-cropper": "^3.2.1",
     "rxjs": "~6.4.0",
     "tslib": "^1.13.0",

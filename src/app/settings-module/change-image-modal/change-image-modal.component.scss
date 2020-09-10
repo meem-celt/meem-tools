@@ -29,4 +29,8 @@
             padding: 8px 16px;
         }
     }
+    .custom-control-label::after,
+    .custom-control-label::before {
+        top: 0;
+    }
 }

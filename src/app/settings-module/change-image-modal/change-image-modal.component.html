@@ -28,12 +28,12 @@
               >
               </image-cropper>
           </div>
-          <div class="modal-footer">
-              <div class="col p-0 t-12 danger-color">
-                  <span class="icon icon-delete"></span>
-                  Remove Current Image
+          <div class="modal-footer row m-0">
+              <div class="col-5 p-0 t-12 custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="default" [checked]="true">
+                <label class="custom-control-label t-12 d-color" for="default" >Display default logo</label>
               </div>
-              <div class="col p-0 text-right">
+              <div class="col-6 p-0 text-right">
                   <button (click)="closeModal()" class="btn cancel-btn sbh-14">Cancel</button>
                   <button class="btn btn-primary save-btn ml-2 sbh-14">Save Changes</button>
               </div>
