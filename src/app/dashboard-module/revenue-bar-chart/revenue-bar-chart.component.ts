@@ -40,7 +40,7 @@ export class RevenueBarChartComponent implements OnInit {
     {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' } ,
     {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
     {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
-    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'sales persons'}
+    {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
   ];
 
   selectedMetric = this.dropdownMetrics[1];

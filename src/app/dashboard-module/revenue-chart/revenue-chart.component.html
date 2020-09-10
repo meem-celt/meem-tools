@@ -16,7 +16,9 @@
     <form [formGroup]="filterForm">
         <div class="loadingAnim row options-row">
             <!-- Date Range Dropdown -->
-            <div class="dropdown dr-col align-items-center py-3 p-0" clickOutside
+            <div
+                [ngClass]="selectedYear.includes('This year') ? 'dr-col' : 'dr-col-sm'" 
+                class="dropdown align-items-center py-3 p-0" clickOutside
                 (clickOutside)="dateRangeOpen = false">
                 <span class="l-color icon2-calendar"></span>
                 <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">

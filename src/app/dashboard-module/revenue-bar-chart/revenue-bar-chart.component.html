@@ -17,10 +17,11 @@
     <div class="loadingAnim row options-row">
         <!-- Date Range Dropdown -->
         <div
-            class="dropdown dr-col align-items-center py-3 p-0" clickOutside (clickOutside)="dateRangeBarOpen = false">
+            [ngClass]="selectedYear.includes('This year') ? 'dr-col' : 'dr-col-sm'" 
+            class="dropdown align-items-center py-3 p-0" clickOutside (clickOutside)="dateRangeBarOpen = false">
             <span class="l-color icon2-calendar"></span>
             <div style="display: inline-block;" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
-            <span class="cursor" [ngClass]="dateRangeBarOpen ? 'chevron-up' : 'chevron-down'"
+            <span class="cursor chevron" [ngClass]="dateRangeBarOpen ? 'chevron-up' : 'chevron-down'"
                 (click)="dateRangeBarOpen = !dateRangeBarOpen"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeBarOpen ? 'display-dropdown':''">
                 <form [formGroup]="filterForm">
@@ -40,7 +41,7 @@
         <!-- Drilldown -->
         <div *ngIf="filterField[1]" class="dropdown dr-col py-3 p-0 text-nowrap">
             <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
-            <span class="cursor" [ngClass]="drilldownOpen ? 'chevron-up' : 'chevron-down'"
+            <span class="cursor chevron" [ngClass]="drilldownOpen ? 'chevron-up' : 'chevron-down'"
                 (click)="drilldownOpen = !drilldownOpen"></span>
             <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
                 <form [formGroup]="filterForm">
