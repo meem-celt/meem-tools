@@ -1526,6 +1526,47 @@ a#all_table_next {
 }
 
 
+// Buttons and button states
+.link-btn {
+	cursor: pointer;
+	color: #228cff !important;
+	font-weight: 500;
+	line-height: 1.15;
+	&:hover {
+		text-decoration: underline !important;
+	}
+	& :disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+}
+
+.btn-primary {
+	background-color: #228cff !important;
+	border-radius: 4px !important;
+	cursor: pointer;
+	&:hover {
+		background-color: #0069db !important;
+	}
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.4;
+	}
+}
+
+.btn-secondary {
+	background-color: none !important;
+	border: 1px solid #228CFF;
+	border-radius: 4px !important;
+	cursor: pointer;
+	&:hover {
+		background: rgba(34, 140, 255, 0.1) !important;
+	}
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.4;
+	}
+}
 
 //  material radio button
 
