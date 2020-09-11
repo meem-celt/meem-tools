@@ -16,7 +16,9 @@
     <form [formGroup]="filterForm">
         <div class="loadingAnim row options-row">
             <!-- Date Range Dropdown -->
-            <div class="dropdown dr-col align-items-center py-3 p-0" clickOutside
+            <div
+                [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'" 
+                class="dropdown align-items-center py-3" clickOutside
                 (clickOutside)="dateRangeOpen = false">
                 <span class="l-color icon2-calendar"></span>
                 <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">
@@ -32,14 +34,14 @@
             </div>
             <!-- Dimension Dropdown -->
             <div
-                class="dropdown dr-col align-items-center py-3 p-0 t-12">
+                class="dropdown dr-col align-items-center py-3 t-12">
                 <img alt="dimension" src="/assets/images/DimensionIcon.svg">
                 <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
                 (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>            
             </div>
             <!-- Drilldown -->
             <div *ngIf="filterField[1]" 
-                class="dropdown dr-col py-3 p-0 text-nowrap">
+                class="dropdown dr-col py-3 text-nowrap">
                 <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
                 <span class="cursor chevron" [ngClass]="drilldownOpen ? 'chevron-up' : 'chevron-down'"
                     (click)="drilldownOpen = !drilldownOpen"></span>
@@ -50,8 +52,9 @@
                         class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
                 </div>
             </div>
-            <div
-                class="t-14 my-3 ml-auto d-flex justify-content-end p-0">
+            <div class="d-flex ml-auto">
+                <div
+                class="t-14 my-3 d-flex justify-content-end p-0">
                 <div class="series-indicators bd-color">
                     <span class="t-10 cg-color indicator-wrapper"
                         *ngFor="let series of revenueGraphData.series; let i = index">
@@ -62,7 +65,8 @@
                 </div>
             </div>
             <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
-                <a style="cursor: pointer;color:#228cff;opacity: 0.5;" (click)="resetFilters()" class="t-12">Reset</a>
+                <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
+            </div>
             </div>
         </div>
     </form>
