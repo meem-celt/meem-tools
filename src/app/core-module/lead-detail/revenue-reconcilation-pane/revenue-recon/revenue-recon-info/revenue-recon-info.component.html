@@ -23,7 +23,7 @@
   </div>
 </div>
   <div  class="mx-n3" style="overflow-y: scroll; overflow-x: hidden; max-height:60vh">
-  <div class="row d-flex flex-row pl-5 pr-4 align-items-center" (click) = "onClick(data.id, data.name)"
+  <div class="row d-flex flex-row pl-5 pr-4 align-items-center cursor" (click) = "onClick(data.id, data.name)"
    *ngFor = "let data of deliveryData | filter:searchText;let i=index"  [style.background-color]="i%2 == 0 ? '#F8F9FF' : '#FFFFFF'" style="height: 65px;">
     <div class="mr-2 mt-3"><span class="icon2-goals icon-size-20"></span></div>
     <div class="row d-flex flex-column mx-2 mt-3 w-50">

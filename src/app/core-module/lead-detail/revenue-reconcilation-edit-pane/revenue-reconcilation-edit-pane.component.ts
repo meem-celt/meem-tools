@@ -10,6 +10,7 @@ export class RevenueReconcilationEditPaneComponent implements OnInit {
   contextualPageName: string;
   @Input() name;
   @Input() goalId;
+  @Input() reconEditTab;
   constructor() { }
 
   ngOnInit(): void {
