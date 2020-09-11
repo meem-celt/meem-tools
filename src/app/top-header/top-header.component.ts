@@ -1,6 +1,6 @@
 import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
-import { Router } from '@angular/router';
+import { Router, NavigationStart } from '@angular/router';
 import { hasOwnProp } from 'ngx-bootstrap/chronos/utils/type-checks';
 
 @Component({
@@ -21,7 +21,13 @@ export class TopHeaderComponent implements OnInit {
   toolTipText: string;
   icon;
 
-  constructor(private dataShare: DataShareService, private router: Router, private renderer : Renderer2) { }
+  constructor(private dataShare: DataShareService, private router: Router, private renderer : Renderer2) { 
+    router.events.forEach((event) => {
+      if (event instanceof NavigationStart) {
+        this.icon = '';
+      }
+    });
+  }
 
   ngOnInit() {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
