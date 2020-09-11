@@ -106,7 +106,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       tooltip.style('opacity', 0);
     }
 
-    function rounded_rect(x, y, w, h, r, tl, tr, bl, br) {
+    function rounded_rect(x, y, w, h, r, tl, tr, bl, br, right, left) {
       var retval;
       retval  = "M" + (x + r) + "," + y;
       retval += "h" + (w - 2*r);
@@ -122,7 +122,27 @@ export class D3RevenueGraphComponent implements OnChanges {
       if (tl) { retval += "a" + r + "," + r + " 0 0 1 " + r + "," + -r; }
       else { retval += "v" + -r; retval += "h" + r; }
       retval += "z";
-      return retval;
+      let tri = "";
+      let p = 0;
+      if (h != 0) {
+        p = 6;
+      }
+      if (right) {
+        tri = "M";
+        tri += (x).toString() + " " + (y + (h/2)).toString() + " ";
+        tri += (x-p).toString() + "," + (y + p).toString() + " ";
+        tri += (x-p).toString() + "," + (y - (p/2)).toString() + " ";
+        tri += "z";
+      } 
+      if (left) {
+        tri = "M";
+        tri += (x + w).toString() + " " + (y + (h/2)).toString() + " ";
+        tri += (x + w + p).toString() + "," + (y+p).toString() + " ";
+        tri += (x + w + p).toString() + "," + (y - (p/2)).toString() + " ";
+        tri += "z";
+      }
+      
+      return retval + tri;
     }
 
     const viewBox = "0 0 ".concat(width.toString(), " ").concat(height.toString(), " "); // view box rec size
@@ -207,25 +227,25 @@ export class D3RevenueGraphComponent implements OnChanges {
       startXTrans = (barSpace - barWidth) / 2;
     }
 
-    svg.append("svg:defs").append("svg:marker")
-      .attr("id", "right-triangle")
-      .attr("refX", 10)
-      .attr("refY", 1)
-      .attr("markerWidth", 40)
-      .attr("markerHeight", 20)
-      .append("path")
-      .attr("d", "M 6 3 0 6 0 0 0 0")
-      .style("fill", "#19d27e");
+    // svg.append("svg:defs").append("svg:marker")
+    //   .attr("id", "right-triangle")
+    //   .attr("refX", 10)
+    //   .attr("refY", 1)
+    //   .attr("markerWidth", 40)
+    //   .attr("markerHeight", 20)
+    //   .append("path")
+    //   .attr("d", "M 6 3 0 6 0 0 0 0")
+    //   .style("fill", "#19d27e");
 
-    svg.append("svg:defs").append("svg:marker")
-      .attr("id", "left-triangle")
-      .attr("refX", -32)
-      .attr("refY", 1)
-      .attr("markerWidth", 40)
-      .attr("markerHeight", 20)
-      .append("path")
-      .attr("d", "M 0 3 6 6 6 0 6 0")
-      .style("fill", "#e9e9eb");
+    // svg.append("svg:defs").append("svg:marker")
+    //   .attr("id", "left-triangle")
+    //   // .attr("refX", -32)
+    //   // .attr("refY", 1)
+    //   .attr("markerWidth", 40)
+    //   .attr("markerHeight", 20)
+    //   .append("path")
+    //   .attr("d", "M 0 3 6 6 6 0 6 0")
+    //   .style("fill", "#e9e9eb");
 
 
     //background - bar
@@ -235,7 +255,7 @@ export class D3RevenueGraphComponent implements OnChanges {
       var y = paddingTop;
       var height = innerHeight;
       
-      return rounded_rect(x, y, width, height, 2, true, true, false, false);
+      return rounded_rect(x, y, width, height, 2, true, true, false, false, false, false);
     })
       .attr("fill-opacity", "0")
       .attr("transform", "translate(0, 0)")
@@ -252,7 +272,7 @@ export class D3RevenueGraphComponent implements OnChanges {
         height = 2;
         y = (innerHeight+paddingTop) - 2;
       }
-      return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
+      return rounded_rect(x, y, barWidth, height, 2, true, true, false, false, false, false);
     })
       .attr("fill", "#3a3e58")
       .attr("transform", "translate(0, 0)")
@@ -269,7 +289,7 @@ export class D3RevenueGraphComponent implements OnChanges {
         height = 2;
         y = (innerHeight+paddingTop) - 2;
       }
-      return rounded_rect(x, y, barWidth, height, 2, true, true, false, false);
+      return rounded_rect(x, y, barWidth, height, 2, true, true, false, false, false, false);
     })
       .attr("fill", "#37defc")
       .attr("transform", "translate(0, 0)")
@@ -285,16 +305,16 @@ export class D3RevenueGraphComponent implements OnChanges {
 
     // target marker
     g.selectAll(".target-marker").data(data).enter().append("path").attr('class', 'target-marker')
-    .attr("marker-end", function(d, i) {
-      if (d.target > 0) {
-        return "url(#left-triangle)";
-      }
-    })
+    // .attr("marker-end", function(d, i) {
+    //   if (d.target > 0) {
+    //     return "url(#left-triangle)";
+    //   }
+    // })
     .attr("d", function (d, i) {
       var x = xScale(d.label) + paddingLeft + startXTrans;
       var y = yScale(d.target) + (paddingTop);
       var height = d.target > 0 ? 5 : 0;
-      return rounded_rect(x - 0.5, y, barWidth + 1, height, 2, false, false, false, false);
+      return rounded_rect(x - 0.5, y, barWidth + 1, height, 2, false, false, false, false, false, true);
     })
       .attr("fill", function(d, i) {
         if (d.target == d.booked) {
@@ -316,7 +336,7 @@ export class D3RevenueGraphComponent implements OnChanges {
         var x = xScale(d.label) + paddingLeft + startXTrans;
         var y = yScale(d.booked)  + (paddingTop);
         var height = d.booked > 0 ? 5 : 0;
-        return rounded_rect(x - 0.5, y, barWidth + 1, height, 2, false, false, false, false);
+        return rounded_rect(x - 0.5, y, barWidth + 1, height, 2, false, false, false, false, true, false);
       })
       .attr("fill", function(d, i) {
         if (d.target == d.booked) {
@@ -325,11 +345,11 @@ export class D3RevenueGraphComponent implements OnChanges {
           return "#19d27e" 
         }
       })
-      .attr("marker-end", function(d, i) {
-        if (d.booked > 0) {
-          return "url(#right-triangle)";
-        }
-      })
+      // .attr("marker-end", function(d, i) {
+      //   if (d.booked > 0) {
+      //     return "url(#right-triangle)";
+      //   }
+      // })
       .attr("stroke", "#2E3146")
       .attr("stroke-width", "1px")
       .attr("stroke-linejoin", "round")
