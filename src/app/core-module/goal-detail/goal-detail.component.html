@@ -76,7 +76,7 @@
           style="margin-top: 50px;"></app-goal-summary>
 
   <div *ngIf="revenueReconcilationToggle" class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-revenue-reconcilation-pane (close)="close()" (name)="contextualPageName=$event;"
+    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
     [parameters]="goalDetailInfo"></app-revenue-reconcilation-pane>
   </div>
 </div>

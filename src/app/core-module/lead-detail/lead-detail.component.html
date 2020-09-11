@@ -83,6 +83,7 @@
 
   <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+  </div> 
 
   <div *ngIf="revenueReconcilationToggle" class="side-pane"
     [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
