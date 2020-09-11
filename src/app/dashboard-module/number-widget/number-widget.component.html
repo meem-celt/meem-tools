@@ -3,7 +3,7 @@
     <div class="loadingAnim row options-row m-0">
         <div class="col-6 text-nowrap">
             <span class="pw-color sbh-14">Revenue:</span>
-            <app-dashboard-dropdown [dropdownOptions]="dropdownMetrics" [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
+            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownMetrics" [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
         </div>
         <div class="col-6 d-flex justify-content-end">
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>

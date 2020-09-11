@@ -8,6 +8,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 export class DashboardDropdownComponent implements OnInit {
 
   @Input() public dropdownOptions = [];
+  @Input() public dashboardLarge: boolean = false;
   @Input() public defaultOption = {'label': ''};
   @Output() public optionChanged = new EventEmitter<{}>();
 
