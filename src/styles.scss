@@ -60,6 +60,9 @@ body {
 	// background: $body_bg;
 	// background: radial-gradient(circle, rgba(131, 58, 180, 1) 0%, rgba(253, 29, 29, 1) 50%, rgba(252, 176, 69, 1) 100%) !important;
 	background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
+	background-size: 100vw var(--backgroundImageHeight);
+	background-repeat: no-repeat;
+	background-color: #dfdfe6;
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
 	position: relative;
@@ -2163,16 +2166,16 @@ app-tabs {
   }
   
   
-.bottom-half::after {
-	position: absolute;
-    min-width: var(--bottomHalfWidth);
-    height: calc(var(--datatableHeight));
-    bottom: var(--datatableBottom);
-    background-color: #dfdfe6;
-    content: "";
-    left: var(--bottomHalfLeft);
-    z-index: -1;
-}
+// .bottom-half::after {
+// 	position: absolute;
+//     min-width: var(--bottomHalfWidth);
+//     height: calc(var(--datatableHeight));
+//     bottom: var(--datatableBottom);
+//     background-color: #dfdfe6;
+//     content: "";
+//     left: var(--bottomHalfLeft);
+//     z-index: -1;
+// }
 
 main::after {
 	// content: "Powered by Voiro";
