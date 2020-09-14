@@ -129,14 +129,14 @@ export class D3RevenueGraphComponent implements OnChanges {
       }
       if (right) {
         tri = "M";
-        tri += (x).toString() + " " + (y + (h/2)).toString() + " ";
+        tri += (x).toString() + " " + (y + (p/3)).toString() + " ";
         tri += (x-p).toString() + "," + (y + p).toString() + " ";
         tri += (x-p).toString() + "," + (y - (p/2)).toString() + " ";
         tri += "z";
       } 
       if (left) {
         tri = "M";
-        tri += (x + w).toString() + " " + (y + (h/2)).toString() + " ";
+        tri += (x + w).toString() + " " + (y + (p/3)).toString() + " ";
         tri += (x + w + p).toString() + "," + (y+p).toString() + " ";
         tri += (x + w + p).toString() + "," + (y - (p/2)).toString() + " ";
         tri += "z";
