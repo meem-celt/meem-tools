@@ -60,7 +60,7 @@ body {
 	// background: $body_bg;
 	// background: radial-gradient(circle, rgba(131, 58, 180, 1) 0%, rgba(253, 29, 29, 1) 50%, rgba(252, 176, 69, 1) 100%) !important;
 	background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
-	background-size: 100vw var(--backgroundImageHeight);
+	background-size: 100% var(--backgroundImageHeight);
 	background-repeat: no-repeat;
 	background-color: #dfdfe6;
 	font-family: 'Roboto', sans-serif;

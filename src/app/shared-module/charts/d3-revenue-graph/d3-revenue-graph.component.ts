@@ -162,8 +162,6 @@ export class D3RevenueGraphComponent implements OnChanges {
     const transtop = paddingLeft.toString() + ", "  + (paddingTop).toString();;
     g.append('rect').attr('class', 'scale-lines-top').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transtop, ")"));
 
-    const transBottom = paddingLeft.toString() + "," + (innerHeight + paddingTop).toString();
-    g.append('rect').attr('class', 'scale-lines-bottom').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
 
     const transleft = (paddingLeft) .toString() + ","  + (paddingTop).toString();
     g.append('rect').attr('class', 'scale-lines-left').attr('fill', '#383b52').attr('width', 1).attr('height', innerHeight).attr('transform', "translate(".concat(transleft, ")"));
@@ -356,7 +354,12 @@ export class D3RevenueGraphComponent implements OnChanges {
       .attr("transform", "translate(0, 0)")
       .on('mousemove', tooltipOnMouseMove)
       .on('mouseout', tooltipOnMouseLeave);
-    
+
+    const transBottom = paddingLeft.toString() + "," + (innerHeight + paddingTop).toString();
+    g.append('rect').attr('class', 'scale-lines-bottom').attr('fill', '#383b52').attr('width', innerWidth).attr('height', 1).attr('transform', "translate(".concat(transBottom, ")"));
+      
+    const bottom = (paddingLeft).toString() + "," + (innerHeight + paddingTop + 1).toString();
+    g.append('rect').attr('class', 'scale-lines-bottom').attr('fill', '#2E3146').attr('width', innerWidth).attr('height', 4).attr('transform', "translate(".concat(bottom, ")"));
     
     d3.selectAll('.domain, .tick line').nodes().forEach(element => {
       element.style.display = 'none';

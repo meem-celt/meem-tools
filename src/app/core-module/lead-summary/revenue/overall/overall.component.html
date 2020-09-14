@@ -1,7 +1,7 @@
 
-<div class="d-flex align-items-center justify-content-between">
-    <h5 class="t-12 pw-color pt-3 text-capitalize">Overall revenue</h5>
-    <span class="pb-color t-12 cursor" (click)="overallGraph(today)">Reset</span>
+<div class="d-flex align-items-center justify-content-between mt-2">
+    <div class="t-12 pw-color text-capitalize">Overall revenue</div>
+    <div class="pb-color t-12 cursor" (click)="overallGraph(today)">Reset</div>
 </div>
 <div class="w-100 h-100" #myDiv>
     <d3-revenue-graph [data]="data" [nextDate]="nextMidDate" [prevDate]="previousMidDate" (action)="loadData($event)"></d3-revenue-graph>
