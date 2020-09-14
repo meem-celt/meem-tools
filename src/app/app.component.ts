@@ -28,12 +28,6 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
         }
-        if (event.url.includes('/dashboard')) {
-          document.getElementsByTagName('body')[0].style.removeProperty('background-image');
-          document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
-        } else {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#2b2e43,#181a27)';
-        }
         setTimeout(() => {
           this.loaded = true;
         }, 200);

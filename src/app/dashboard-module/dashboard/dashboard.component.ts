@@ -6,11 +6,11 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   host: {
-    class:'container-fluid p-0'
+    class: 'container-fluid p-0'
   }
 })
 export class DashboardComponent implements OnInit {
-  sticky:boolean = false;
+  sticky: boolean = false;
   expand: boolean = false;
   expandedComponent = '';
   title = 'Dashboard';
@@ -25,13 +25,15 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit() {
+    document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
+    document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
   }
-  
+
   ngOnDestroy() {
     const tooltip = document.getElementsByClassName("chartist-tooltip db-tooltip");
     for (let i = 0; i < tooltip.length; i++) {
       tooltip[i].remove();
     }
+    document.getElementsByTagName('body')[0].style.backgroundColor = '#dfdfe6';
   }
-
 }
