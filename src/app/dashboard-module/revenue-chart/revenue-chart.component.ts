@@ -106,6 +106,7 @@ export class RevenueChartComponent implements OnInit {
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
           document.querySelector<HTMLElement>('.db-tooltip').style.width = '84px';
           document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
+          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '16px';
           return y + ' ' + this.max_currency.symbol + '<br><span class="db-tooltip-text-class">REVENUE</span>';
         } else {
           // Toggle visibility of all tooltips.
@@ -116,6 +117,7 @@ export class RevenueChartComponent implements OnInit {
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
           document.querySelector<HTMLElement>('.db-tooltip').style.width = '0';
           document.querySelector<HTMLElement>('.db-tooltip').style.height = '0';
+          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
         }
       }
     })]
