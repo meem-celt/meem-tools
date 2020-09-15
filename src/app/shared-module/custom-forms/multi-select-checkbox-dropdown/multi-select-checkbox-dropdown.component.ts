@@ -73,45 +73,56 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   }
 
   checkIfAlreadySelected(object_id) {
-    const selectedItems = this.form.controls[this.fields.key].value;
-    if (selectedItems && selectedItems.length > 0 && selectedItems.findIndex(el => el["id"] == object_id) !== -1) {
-      return true;
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      const selectedItems = this.form.controls[this.fields.key].value;
+      if (selectedItems && selectedItems.length > 0 && selectedItems.findIndex(el => el["id"] == object_id) !== -1) {
+        return true;
+      }
+      return false;
     }
-    return false;
   };
 
   updateSelection(event, object_id) {
-    let values = this.form.controls[this.fields.key].value;
-    if (values.length > 0) {
-      const isAll = this.options.filter(el => el["name"].toLowerCase() == 'all');
-      if (isAll.length > 0 && object_id == isAll[0]["id"] && event.target.checked) {
-        values = isAll;
-      } else {
-        if (isAll.length > 0 && object_id != isAll[0]["id"]) {
-          const index = values.findIndex(el => el["id"] == isAll[0]["id"]);
-          if (index > -1) {
-            values.splice(index, 1);
+    let values = [];
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      values = this.form.controls[this.fields.key].value;
+      if (values.length > 0) {
+        const isAll = this.options.filter(el => el["name"].toLowerCase() == 'all');
+        if (isAll.length > 0 && object_id == isAll[0]["id"] && event.target.checked) {
+          values = isAll;
+        } else {
+          if (isAll.length > 0 && object_id != isAll[0]["id"]) {
+            const index = values.findIndex(el => el["id"] == isAll[0]["id"]);
+            if (index > -1) {
+              values.splice(index, 1);
+            }
+          }
+          if (event.target.checked) {
+            const index = this.options.findIndex(el => el["id"] == object_id);
+            if (index > -1) {
+              values.push(this.options[index]);
+            }
+          } else {
+            const index = values.findIndex(el => el["id"] == object_id);
+            if (index > -1) {
+              values.splice(index, 1);
+            }
           }
         }
-        if (event.target.checked) {
-          const index = this.options.findIndex(el => el["id"] == object_id);
-          if (index > -1) {
-            values.push(this.options[index]);
-          }
-        } else {
-          const index = values.findIndex(el => el["id"] == object_id);
-          if (index > -1) {
-            values.splice(index, 1);
-          }
+      } else {
+        const index = this.options.findIndex(el => el["id"] == object_id);
+        if (index > -1) {
+          values = [this.options[index]];
         }
       }
     } else {
       const index = this.options.findIndex(el => el["id"] == object_id);
       if (index > -1) {
-        values = [this.options[index]];
+        values.push(this.options[index]);
       }
+      this.form.controls[this.fields.key].setValue(values);
     }
-    this.form.controls[this.fields.key].setValue(values);
+    
   };
 
   // Lazyload Callback

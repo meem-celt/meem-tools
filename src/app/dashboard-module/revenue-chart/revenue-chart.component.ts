@@ -60,6 +60,7 @@ export class RevenueChartComponent implements OnInit {
   selectedDrilldown = '';
 
   expand: boolean = false;
+  resultEmpty: boolean = false;
   defaultParams = {
     'report_parameters': {
       'time_dimension': 'monthly',
@@ -104,6 +105,9 @@ export class RevenueChartComponent implements OnInit {
         if (y) {
           tooltips[index].style.visibility = 'visible'; 
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
+          document.querySelector<HTMLElement>('.db-tooltip').style.width = '84px';
+          document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
+          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '16px';
           return y + ' ' + this.max_currency.symbol + '<br><span class="db-tooltip-text-class">REVENUE</span>';
         } else {
           // Toggle visibility of all tooltips.
@@ -112,6 +116,9 @@ export class RevenueChartComponent implements OnInit {
             tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
           }
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
+          document.querySelector<HTMLElement>('.db-tooltip').style.width = '0';
+          document.querySelector<HTMLElement>('.db-tooltip').style.height = '0';
+          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
         }
       }
     })]
@@ -357,7 +364,13 @@ export class RevenueChartComponent implements OnInit {
   }
 
   getData(passedParams, passedYear) {
-    this.apiService.getDashboardMetrics(passedParams).subscribe(result => {
+    this.apiService.getDashboardMetrics(passedParams).subscribe(result => { 
+
+      if (result.length === 0) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+      }
 
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {

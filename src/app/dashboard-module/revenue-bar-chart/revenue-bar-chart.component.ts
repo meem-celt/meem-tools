@@ -40,7 +40,7 @@ export class RevenueBarChartComponent implements OnInit {
     {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' } ,
     {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
     {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
-    {label: 'Sales Person', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'sales persons'}
+    {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
   ];
 
   selectedMetric = this.dropdownMetrics[1];
@@ -57,6 +57,7 @@ export class RevenueBarChartComponent implements OnInit {
   selectedDrilldown = '';
 
   expand: boolean = false;
+  resultEmpty: boolean = false;
   defaultParams = {
     'report_parameters': {
       'time_dimension': 'year',
@@ -318,6 +319,13 @@ export class RevenueBarChartComponent implements OnInit {
 
   getData(params, passedYear) {
     this.apiService.getDashboardMetrics(params).subscribe(result => {
+
+      if (result.length === 0) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+      }
+
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
 
