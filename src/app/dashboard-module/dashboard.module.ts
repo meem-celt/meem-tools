@@ -20,6 +20,7 @@ import { ChartistModule } from 'ng-chartist';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { DashboardRoutingModule } from './dashboard-routing.module';
+import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.component';
 
 @NgModule({
   declarations: [
@@ -34,7 +35,8 @@ import { DashboardRoutingModule } from './dashboard-routing.module';
     RevenuePipelineChartComponent,
     TopHorizontalChartComponent,
     DateTogglerComponent,
-    DashboardDropdownComponent
+    DashboardDropdownComponent,
+    DashboardEmptyComponent
   ],
   imports: [
     SharedModuleModule,

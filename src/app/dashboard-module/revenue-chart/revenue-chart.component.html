@@ -71,7 +71,8 @@
         </div>
     </form>
     <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
-        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+        <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
+        <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
             [events]="revenueGraphEvents"></x-chartist>
     </div>
 </div>

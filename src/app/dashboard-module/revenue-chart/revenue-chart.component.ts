@@ -60,6 +60,7 @@ export class RevenueChartComponent implements OnInit {
   selectedDrilldown = '';
 
   expand: boolean = false;
+  resultEmpty: boolean = false;
   defaultParams = {
     'report_parameters': {
       'time_dimension': 'monthly',
@@ -363,7 +364,13 @@ export class RevenueChartComponent implements OnInit {
   }
 
   getData(passedParams, passedYear) {
-    this.apiService.getDashboardMetrics(passedParams).subscribe(result => {
+    this.apiService.getDashboardMetrics(passedParams).subscribe(result => { 
+
+      if (result.length === 0) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+      }
 
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {

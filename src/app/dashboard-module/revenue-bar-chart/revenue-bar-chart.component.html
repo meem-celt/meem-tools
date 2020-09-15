@@ -70,12 +70,13 @@
         </div>
     </div>
     <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
-        <a class="graph-prev" (click)="actionPerformed('l')">
+        <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
+        <a *ngIf="!resultEmpty" class="graph-prev" (click)="actionPerformed('l')">
             <span class="icon-chevron-left"></span>
         </a>
-        <x-chartist [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+        <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
             [events]="revenueGraphEvents"></x-chartist>
-        <a class="graph-next" (click)="actionPerformed('r')">
+        <a class="graph-next" *ngIf="!resultEmpty" (click)="actionPerformed('r')">
             <span class="icon-chevron-right"></span>
         </a>
     </div>

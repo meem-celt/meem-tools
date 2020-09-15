@@ -35,21 +35,23 @@
         <div *ngIf="expand" class="row h-100">
             <div *ngFor="let chart of revenueGraphData; let i=index" class="col-4"
                 style="border-right: 1px solid #1a1c2a">
-                <div *ngIf="chart && chart.series[0]" class="series-indicators">
+                <div *ngIf="!resultEmpty[i]" class="series-indicators">
                     <span class="t-12 cg-color indicator-wrapper">
                         <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}">
                             {{chart.series[0].name.name}}
                         </span>
                     </span>
                 </div>
-                <x-chartist *ngIf="chart && chart.series[0]"  [ngClass]="{'bar-series-0' : i===0, 'bar-series-1': i===1, 'bar-series-2': i===2}"
+                <x-chartist *ngIf="!resultEmpty[i]"  [ngClass]="{'bar-series-0' : i===0, 'bar-series-1': i===1, 'bar-series-2': i===2}"
                     [type]="type" [data]="chart" [options]="revenueGraphOptions" [events]="revenueGraphEvents">
                 </x-chartist>
+                <app-dashboard-empty *ngIf="resultEmpty[i]"></app-dashboard-empty>
             </div>
         </div>
         <div *ngIf="!expand" class="row h-100">
-            <x-chartist class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphOptions"
+            <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphOptions"
                 [events]="revenueGraphEvents"></x-chartist>
+            <app-dashboard-empty *ngIf="resultEmpty[0]"></app-dashboard-empty>
         </div>
     </div>
 </div>
