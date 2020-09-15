@@ -13,7 +13,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   styleUrls: ['./sales-person.component.scss']
 })
 export class SalesPersonComponent implements OnChanges {
-  @Input() expand: boolean;
+  @Input() expand: boolean = false;
 
   dropDownOpen = false;
   username = 'All';
@@ -111,7 +111,7 @@ export class SalesPersonComponent implements OnChanges {
   }
 
   updateName() {
-    this.currentMidDate = this.offset;
+    // this.currentMidDate = this.offset;
     const data = this.dropDownForm.controls[this.fieldControllerName].value;
     if (data.length > 1) {
       this.username = 'Multiple';
@@ -139,7 +139,10 @@ export class SalesPersonComponent implements OnChanges {
   reset() {
     this.createNewForm();
     this.setCurrentDate();
-    this.loadSalesPerson();
+    setTimeout(() => {
+      this.loadSalesPerson();
+      this.updateName();
+    }, 500);
   }
 
   finalDataToGraph(data) {
