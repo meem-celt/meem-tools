@@ -57,6 +57,7 @@ export class RevenueBarChartComponent implements OnInit {
   selectedDrilldown = '';
 
   expand: boolean = false;
+  resultEmpty: boolean = false;
   defaultParams = {
     'report_parameters': {
       'time_dimension': 'year',
@@ -318,6 +319,13 @@ export class RevenueBarChartComponent implements OnInit {
 
   getData(params, passedYear) {
     this.apiService.getDashboardMetrics(params).subscribe(result => {
+
+      if (result.length === 0) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+      }
+
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
 

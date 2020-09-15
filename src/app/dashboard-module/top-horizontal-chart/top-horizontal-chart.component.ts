@@ -58,6 +58,7 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   expand: boolean = false;
+  resultEmpty = [false, false, false];
   revenueGraphData = [{ series: [], labels: [] }, { series: [], labels: [] }, { series: [], labels: [] }];
   revenueGraphOptions: IBarChartOptions = {
     horizontalBars: true,
@@ -202,6 +203,12 @@ export class TopHorizontalChartComponent implements OnInit {
 
   getData(passedParams, passedYear, index) {
     this.apiService.getDashboardMetrics(passedParams).subscribe(result => {
+
+      if (result.length === 0) {
+        this.resultEmpty[index] = true;
+      } else {
+        this.resultEmpty[index] = false;
+      }
 
       this.revenueGraphData[index].series = [];
       this.revenueGraphData[index].labels = [];
