@@ -14,7 +14,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 })
 export class AgencyComponent implements OnChanges {
 
-  @Input() expand: boolean;
+  @Input() expand: boolean = false;
 
   dropDownOpen = false;
   username = 'All';
@@ -110,7 +110,7 @@ export class AgencyComponent implements OnChanges {
   }
 
   updateName() {
-    this.currentMidDate = this.offset;
+    // this.currentMidDate = this.offset;
     const data = this.dropDownForm.controls[this.fieldControllerName].value;
     if (data.length > 1) {
       this.username = 'Multiple';
@@ -138,7 +138,10 @@ export class AgencyComponent implements OnChanges {
   reset() {
     this.createNewForm();
     this.setCurrentDate();
-    this.loadSalesPerson();
+    setTimeout(() => {
+      this.loadSalesPerson();
+      this.updateName();
+    }, 500);
   }
 
 
