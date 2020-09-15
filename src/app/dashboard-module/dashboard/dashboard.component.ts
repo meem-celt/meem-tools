@@ -27,6 +27,8 @@ export class DashboardComponent implements OnInit {
   ngOnInit() {
     document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
     document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
+    document.getElementById('footer-text').classList.remove('d-color');
+    document.getElementById('footer-text').classList.add('l-color');
   }
 
   ngOnDestroy() {
@@ -35,5 +37,7 @@ export class DashboardComponent implements OnInit {
       tooltip[i].remove();
     }
     document.getElementsByTagName('body')[0].style.backgroundColor = '#dfdfe6';
+    document.getElementById('footer-text').classList.remove('l-color');
+    document.getElementById('footer-text').classList.add('d-color');
   }
 }
