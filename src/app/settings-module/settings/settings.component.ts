@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
 import { ChangeImageModalComponent } from '../change-image-modal/change-image-modal.component';
 
 @Component({
@@ -11,11 +12,20 @@ import { ChangeImageModalComponent } from '../change-image-modal/change-image-mo
 })
 export class SettingsComponent implements OnInit {
   @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
+  logo: any;
   title = 'Settings';
 
-  constructor() { }
+  constructor(private apiService: ApiService) {
+  }
 
   ngOnInit(): void {
+    this.getUserDetails();
+  }
+
+  getUserDetails() {
+    this.apiService.getUserProfileDetails().subscribe(result => {
+      this.logo = result.logo;
+    })
   }
 
   openChangeModal() {

@@ -41,7 +41,7 @@
                 <!-- Image Container Row -->
                 <div class="row mt-3">
                     <div class="col">
-                        <img class="logo-wrapper" src="/assets/images/voiro_logo.svg" alt="Voiro logo" />
+                        <img class="logo-wrapper" [src]="logo" alt="Org Logo" />
                     </div>
                 </div>
                 <div class="row mt-3">
@@ -54,4 +54,4 @@
     </div>
 </div>
 
-<app-change-image-modal #changeImageModal></app-change-image-modal>
+<app-change-image-modal #changeImageModal (imageChanged)="getUserDetails()"></app-change-image-modal>

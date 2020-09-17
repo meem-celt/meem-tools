@@ -1,7 +1,8 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
-import { ImageCroppedEvent } from 'ngx-image-cropper';
+import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-change-image-modal',
@@ -12,10 +13,15 @@ export class ChangeImageModalComponent {
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   newImage: any;
+  image64: any;
   files: NgxFileDropEntry[] = [];
 
-  @ViewChild('changeImageModal', {static: true}) changeImageModal;
-  constructor(private modalService: BsModalService) { }
+	@Output() public imageChanged = new EventEmitter<Boolean>();
+  @ViewChild('changeImageModal', { static: true }) changeImageModal;
+  constructor(
+    private apiService: ApiService,
+    private modalService: BsModalService
+  ) { }
 
   dropped(files: NgxFileDropEntry[]) {
     this.fileDropped = true;
@@ -36,17 +42,32 @@ export class ChangeImageModalComponent {
   }
 
   imageCropped(event: ImageCroppedEvent) {
-    console.log(event.base64);
+    this.image64 = event.base64;
+  }
+
+  reuploadImage() {
+    this.fileDropped = false;
+    this.newImage = null;
   }
 
   closeModal() {
-    this.fileDropped = false;
-    this.newImage = null;
     this.modalRef.hide();
+    this.reuploadImage();
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.changeImageModal, {class: 'modal-dialog-centered modal-md'});
+    this.modalRef = this.modalService.show(this.changeImageModal, { class: 'modal-dialog-centered modal-md' });
   }
 
+  uploadImage() {
+    let logo = new File([base64ToFile(this.image64)], 'New-Logo.png');
+
+    let form = new FormData();
+    form.append('logo', logo, 'New-logo.png');
+
+    this.apiService.uploadOrgLogo(form).subscribe(result => {
+      this.closeModal();
+      this.imageChanged.emit(true);
+    })
+  }
 }
