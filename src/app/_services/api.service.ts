@@ -274,7 +274,7 @@ export class ApiService {
   }
 
   editUserProfile(data): Observable<any> {
-    return this.http.put<any>(this.config.users + '/edit_profile/', data, { headers: this.headers });
+    return this.http.put<any>(this.config.users + 'edit_profile/', data, { headers: new HttpHeaders() });
   }
 
   uploadOrgLogo(data): Observable<any> {
