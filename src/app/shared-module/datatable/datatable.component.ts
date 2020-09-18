@@ -23,6 +23,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
   @Input() public dataTableId: number;
+  @Input() public footerTitle: string = 'Total';
   @ViewChild(DatatableComponent) table: DatatableComponent;
   @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
@@ -62,7 +63,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
-  footerTitle: string = 'Total';
   hiddenFields: string;
   dataTableTitle: string;
 
