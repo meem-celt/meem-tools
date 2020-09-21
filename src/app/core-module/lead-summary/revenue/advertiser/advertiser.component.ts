@@ -77,6 +77,17 @@ export class AdvertiserComponent implements OnChanges {
     this.loadSalesPerson();
   }
 
+  toggle(event) {
+    this.currentMonth = event;
+    if (this.currentMonth) {
+      this.offset=0;
+      this.toggleORload();
+    } else {
+      this.setCurrentDate();
+      this.toggleORload();
+    }
+  }
+
   monthWise() {
     if (Number(this.currentMidDate) >= 0 && Number(this.currentMidDate) <= 100) {
       this.currentMidDate = startOfMonth(new Date());
