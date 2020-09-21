@@ -1,6 +1,7 @@
 @import 'voiro-color';
 
 .card {
+    border: none;
     background-color: $valhalla;
     .left {
         border-right: 1px solid $midnight-express;
