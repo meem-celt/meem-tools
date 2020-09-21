@@ -1,21 +1,27 @@
 @import 'voiro-color';
 
 .card {
+    height: 272px;
     border: none;
     background-color: $valhalla;
     .left {
-        border-right: 1px solid $midnight-express;
+        border-right: 1px solid $border-color;
         div {
             height: calc(100%/3);
         }
+        .number-col {
+            padding: 16px;
+            border-bottom: 1px solid $border-color;
+            .text-uppercase {
+                letter-spacing: 0.6px;
+                margin-top: 4px;
+            }
+        }
     }
-}
-
-hr {
-    border:none;
-    margin: 0 -15px 0 -15px;
-    background-color: $midnight-express;
-    height: 1px;
+    .card-header {
+        padding: 16px;
+        border-bottom: 1px solid $border-color;
+    }
 }
 
 .oval {

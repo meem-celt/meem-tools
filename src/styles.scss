@@ -1993,6 +1993,9 @@ i.icon.negotiation {
 	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
+.b-none {
+	border: none !important;
+}
 
 .side-pane-open {
 	width: 30%;
