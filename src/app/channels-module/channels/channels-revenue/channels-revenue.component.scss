@@ -7,8 +7,9 @@
   }
 
   .rectangle { 
+    padding: 16px;
     background-color: $valhalla;
-    min-height: 80px;
+    flex-grow: 1;
     margin: 1px;
   }
 
@@ -25,6 +26,9 @@
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
     border: 1px solid;
+    .summary-card-header {
+      padding: 12px;
+    }
   }
 
   .divider-line {
@@ -54,10 +58,13 @@ a {
 
 .legends {
   background-color: $valhalla-dark;
+  height: 24px;
+  padding: 7px 14px;
   color: #6c7499;
-  border-radius: 25px;
+  border-radius: 14px;
   .legend {
       position: relative;
+      vertical-align: initial;
       &::before {
           position: absolute;
           width: 8px;
