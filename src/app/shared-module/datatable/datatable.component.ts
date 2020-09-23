@@ -78,6 +78,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   private subject: Subject<any> = new Subject();
 
   urlId: string;
+  loaded = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -247,7 +248,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
-
+        this.loaded = true;
         this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.hoverIcons = result.hoverIcons;

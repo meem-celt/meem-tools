@@ -30,7 +30,8 @@ export class TopHeaderComponent implements OnInit {
     private notificationShare: NotiticationShare,
     private api: ApiService,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private renderer: Renderer2) {
       router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';
