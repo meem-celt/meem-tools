@@ -3,7 +3,7 @@
     <div class="caption row" *ngIf="data">
       <div class="col-6" >
         <div class="d-flex align-items-center">
-          <div ><img src="/assets/images/icons/leads.png"></div>
+          <div ><img src="./assets/images/icons/leads.png"></div>
           <div class="p-1 h-24 w-color text-nowrap  overflow-hidden w-50" appEllipses> {{ data.name.value }}</div>
           <div class="p-1 id-box" *ngIf="id">{{ id }}</div>
           <div class="p-1 ml-3 delivered-box" *ngIf="data.delivered.value > 0">D</div>

@@ -124,7 +124,7 @@
     <div *ngIf="getDictCount(this.filters) === 0;then emptyState else emptySearch"></div>
 
     <ng-template #emptyState>
-        <img src="/assets/images/empty-state.svg" class="p-3">
+        <img src="./assets/images/empty-state.svg" class="p-3">
         <div class="text p-3 w-25">
             <span class="sbh-20 d-color">Get Started!</span>
             <span class="message t-12 d-color mt-2">Set the ball rolling by creating new leads</span>
@@ -132,7 +132,7 @@
         </div>
     </ng-template>
     <ng-template #emptySearch>
-        <img src="/assets/images/search-empty-state.svg" class="p-3">
+        <img src="./assets/images/search-empty-state.svg" class="p-3">
         <div class="text p-3 w-25">
             <span class="sbh-20 d-color">No results found!</span>
             <span class="message t-12 d-color mt-2">Looks like there are no entries matching your keyword, Retry

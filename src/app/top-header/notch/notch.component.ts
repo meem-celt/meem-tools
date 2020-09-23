@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   IChartistAnimationOptions,
   IChartistData,
@@ -139,10 +139,11 @@ export class NotchComponent {
       this.resultData.inventory = Number(NumberFormat.nFormatter(this.resultData.inventory, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
       this.resultData.impressions = Number(NumberFormat.nFormatter(this.resultData.impressions, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
 
-
-      this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
-      var impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
-      var invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
+      if (result['daily_inventory_and_impressions'].length > 0) {
+        this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
+        var impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
+        var invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
+      }
 
 
       let ticks= [0];
