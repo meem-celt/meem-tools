@@ -1,0 +1,4 @@
+<div class="revenue-border-radius-toggle p-1 d-flex align-items-center" style="background-color: #27253A;">
+    <span [ngClass]="thisMonth ? 'cursor op5' : 'b-c revenue-border-radius-toggle py-1'" (click)="toggle(false)" class="px-3 t-10 w-color">Month-wise</span>
+    <span [ngClass]="thisMonth ? 'revenue-border-radius-toggle py-1 b-c' : 'cursor op5 '" (click)="toggle(true)" class="t-10 px-3 w-color">This month</span>
+</div>

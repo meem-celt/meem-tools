@@ -110,6 +110,17 @@ export class SalesPersonComponent implements OnChanges {
     return name;
   }
 
+  toggle(event) {
+    this.currentMonth = event;
+    if (this.currentMonth) {
+      this.offset=0;
+      this.toggleORload();
+    } else {
+      this.setCurrentDate();
+      this.toggleORload();
+    }
+  }
+
   updateName() {
     // this.currentMidDate = this.offset;
     const data = this.dropDownForm.controls[this.fieldControllerName].value;
