@@ -1541,6 +1541,47 @@ a#all_table_next {
 }
 
 
+// Buttons and button states
+.link-btn {
+	cursor: pointer;
+	color: #228cff !important;
+	font-weight: 500;
+	line-height: 1.15;
+	&:hover {
+		text-decoration: underline !important;
+	}
+	& :disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+}
+
+.btn-primary {
+	background-color: #228cff !important;
+	border-radius: 4px !important;
+	cursor: pointer;
+	&:hover {
+		background-color: #0069db !important;
+	}
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.4;
+	}
+}
+
+.btn-secondary {
+	background-color: none !important;
+	border: 1px solid #228CFF;
+	border-radius: 4px !important;
+	cursor: pointer;
+	&:hover {
+		background: rgba(34, 140, 255, 0.1) !important;
+	}
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.4;
+	}
+}
 
 //  material radio button
 
@@ -2264,6 +2305,178 @@ main::after {
 	}
 }
 
+.dashboard-chart-wrapper {
+	padding: 16px;
+	display: block;
+	flex-grow: 1;
+    .ct-grid {
+		stroke-width: 1px;
+		stroke-linecap: round;
+		stroke: #444968;
+		stroke-dasharray: 1, 8;
+	}
+	.ct-grid.ct-horizontal {
+		opacity: 0.3;
+	}
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #6c7499;
+	}
+	.ct-label.ct-vertical.ct-start {
+		width: 32px !important;
+	}
+	.ct-chart .ct-label.ct-horizontal {
+		text-anchor: middle;
+	}
+	.ct-chart-line {
+		stroke-linejoin: round;
+		stroke-linecap: round;
+		.ct-series-a .ct-area {
+			fill: $live-green
+		}
+		.ct-series-a .ct-point,
+		.ct-series-a .ct-line{
+			stroke-width: 4px;
+			stroke: $live-green;
+		}
+		.ct-series-b .ct-area {
+			fill: $purpley;
+		}
+		.ct-series-b .ct-point,
+		.ct-series-b .ct-line{
+			stroke-width: 4px;
+			stroke: $purpley;
+		}
+		.ct-series-c .ct-area {
+			fill: $light-gray;
+		}
+		.ct-series-c .ct-point,
+		.ct-series-c .ct-line{
+			stroke-width: 4px;
+			stroke: $light-gray;
+		}
+	}
+	.ct-chart-bar {
+		.ct-series-a .ct-bar {
+			stroke: $live-green;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $live-green;
+		}
+		.ct-series-b .ct-bar {
+			stroke: $purpley;
+			stroke-width: 22px;
+		}
+		.ct-series-b .ct-bar-top {
+			fill: $purpley;
+		}
+		.ct-series-c .ct-bar {
+			stroke: $light-gray;
+			stroke-width: 22px;
+		}
+		.ct-series-c .ct-bar-top {
+			fill: $light-gray;
+		}
+	}
+	.ct-chart-donut {
+		.ct-series-a .ct-slice-donut-solid {
+			fill: $purpley;
+		}
+		.ct-series-b .ct-slice-donut-solid {
+			fill: $barbie-pink;
+		}
+	}
+	.bar-series-0 {
+		.ct-series-a .ct-bar {
+			stroke: $live-green;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $live-green;	
+		}
+	}
+	.bar-series-1 {
+		.ct-series-a .ct-bar {
+			stroke: $purpley;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $purpley;	
+		}
+	}
+	.bar-series-2 {
+		.ct-series-a .ct-bar {
+			stroke: $light-gray;
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: $light-gray;	
+		}
+	}
+}
+
+// Dashboard Tooltip
+.db-tooltip {
+	visibility: hidden;
+	position: absolute;
+	background-color: #11131e;
+	border-radius: 6px;
+	padding: 0;
+	width: 0;
+	height: 0;
+	font-size: 12px;
+	color: $white-color;
+}
+
+.db-tooltip-text-class {
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: 0.6px;
+	color: #707493;
+}
+
+
+.ct-custom-point {
+	r: 3 !important;
+	fill-opacity: 1!important;
+	stroke-width: 1px !important;
+	transition: all 0.2s linear;
+}
+
+.ct-custom-point:hover {
+	r: 5 !important;
+	stroke-opacity: 1;
+	stroke-width: 4px !important;
+	stroke: $white-color !important;
+}
+
+.expanded-wrapper {
+	display: inline-flex;
+}
+
+.horizontal-chart-indicator-wrapper {
+	display: inline-flex;
+	margin: 4px 0;
+}
+
+.horizontal-chart-indicator {
+    margin: 22px 4px;
+}
+
+.horizontal-chart-oval {
+	border-radius: 50%;
+	background-color: red;
+	height: 24px;
+	width: 24px;
+	margin: 15px 5px;
+}
+
 .search-modal {
 	min-width: 610px;
 	max-width: 610px;
@@ -2353,6 +2566,9 @@ main::after {
 	background-color: white;
 }
 
+.my-12 {
+	margin: 12px 0;
+}
 .text-primary {
 	color: $primary-blue !important;
 }

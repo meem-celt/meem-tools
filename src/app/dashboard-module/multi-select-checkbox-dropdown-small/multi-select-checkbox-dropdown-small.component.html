@@ -1,0 +1,16 @@
+<div [formGroup]="form" class="dropdown form-group">
+  <div class="input-group inside">
+    <div class="input-group-prepend">
+      <span class="input-group-text">
+        <i class="icon icon-search"></i>
+      </span>
+    </div>
+    <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
+  </div>
+  <div class="overflow-auto" style="height: 150px;">
+    <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" *ngFor="let opt of options" >
+      <input type="checkbox" class="custom-control-input" [id]="opt.id+fields.key" (change)="setValue(opt, $event);" [checked]="isChecked(opt.id)">
+      <label class="custom-control-label t-12 d-color" [for]="opt.id+fields.key">{{opt.name}}</label>
+    </div>
+  </div>
+</div>

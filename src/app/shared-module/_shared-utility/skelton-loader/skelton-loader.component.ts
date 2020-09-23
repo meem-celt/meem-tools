@@ -1,5 +1,4 @@
 import { Component, OnInit, Input } from '@angular/core';
-
 @Component({
   selector: 'app-skelton-loader',
   templateUrl: './skelton-loader.component.html',

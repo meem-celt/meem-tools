@@ -138,6 +138,7 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
     FormatNumberPipe,
     FormArrayComponent,
     EllipsesDirective,
+    MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,

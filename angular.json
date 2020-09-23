@@ -40,7 +40,9 @@
               "node_modules/chartist/dist/chartist.css",
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts":[
+              "src/assets/js/chartist-plugin-tooltip.js"
+            ]
           },
           "configurations": {
             "production": {
@@ -141,5 +143,8 @@
       }
     }
   },
-  "defaultProject": "voiro-frontend"
+  "defaultProject": "voiro-frontend",
+  "cli": {
+    "analytics": "bcb1bb9b-60f2-4550-8c3b-9e4fa2c44b05"
+  }
 }
