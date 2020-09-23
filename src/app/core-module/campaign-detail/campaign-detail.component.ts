@@ -45,7 +45,7 @@ export class CampaignDetailComponent {
     ngAfterViewInit() {
         setTimeout(() => {
             this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name });
-            this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url });
+            this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
         }, 500);
     }
 
