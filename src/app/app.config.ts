@@ -1,6 +1,8 @@
 import { environment } from '../environments/environment';
+import { Injectable } from "@angular/core";
 
 
+@Injectable()
 export class AppConfig {
 
     gethost() {
@@ -47,4 +49,7 @@ export class AppConfig {
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly campaignSummary = this.gethost() + 'core/campaign/';
+    public readonly reportsJob = this.gethost() + 'reports/report_job/';
+    public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
+    public readonly notifications = this.gethost() + 'notifications/';
 }

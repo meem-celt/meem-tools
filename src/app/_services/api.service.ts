@@ -281,6 +281,39 @@ export class ApiService {
       return this.http.get<any>(this.config.channelsSummaryPane + '?lead__brand=' + id, {headers: this.headers});
     }
 
+    postReportDownload(jsonRequest): Observable<any> {
+      return this.http.post<any>(this.config.reportsJob + 'generate_report/', jsonRequest, {headers: this.headers});
+    }
+
+    getReportsJob(url, params = {}): Observable<any> {
+      return this.http.get<any>(this.config.reportsJob + url + '/?' + this.toQueryParams(params), {headers: this.headers});
+    }
+
+    putReportsJob(url, jsondata) {
+      return this.http.put<any>(this.config.reportsJob + url, jsondata, {headers: this.headers});
+    }
+
+    deleteReportsJob(url) {
+      return this.http.delete<any>(this.config.reportsJob + url, {headers: this.headers});
+    }
+
+    registerFCM(jsondata) {
+      return this.http.post(this.config.notificationsDevices, jsondata, {headers: this.headers});
+    }
+
+    deleteFCM(id) {
+      const params = {'is_active': false, 'registration_id': id};
+      return this.http.post(this.config.notifications + 'changeDeviceStatus/', params, {headers: this.headers});
+    }
+
+    putNotification(url = '', jsondata = {}) {
+      return this.http.put(this.config.notifications + url, jsondata, {headers: this.headers});
+    }
+
+    getNotification(url = '') {
+      return this.http.get(this.config.notifications + url, {headers: this.headers});
+    }
+
     getGoalTargetingData(id): Observable<any> {
       return this.http.get<any>(this.config.targeting + 'getTargeting/?campaign_ad_target_id=' + id, {headers: this.headers});
     }

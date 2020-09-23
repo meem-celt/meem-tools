@@ -10,7 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class TagsComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @ViewChild('dropDown', {static: false}) dropDown: ElementRef;
+  @ViewChild('dropDown') dropDown: ElementRef;
 
   options: any[];
   badges: any[] = [];

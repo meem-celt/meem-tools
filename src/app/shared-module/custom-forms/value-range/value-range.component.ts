@@ -10,8 +10,8 @@ export class ValueRangeComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  @ViewChild('start', {static: false}) start: ElementRef;
-  @ViewChild('end', {static: false}) end: ElementRef;
+  @ViewChild('start') start: ElementRef;
+  @ViewChild('end') end: ElementRef;
   
   constructor() {
   }

@@ -25,6 +25,14 @@
     color: $cove-gray !important;
 }
 
+.slate-gray-color, .sg-color {
+    color: $slate-gray !important;
+}
+
+.slate-gray-title-color, .sgt-color {
+    color: $slate-gray-title !important;
+}
+
 .primary-blue-color, .pb-color {
     color: $primary-blue !important;
 }
@@ -56,13 +64,24 @@
 }
 
 .background-pale-white-color, .bpw-color {
-    background-color: $pale-white-color;
+    background-color: $pale-white-background-color;
 }
 
 .background-slate-gray-color, .bsg-color {
     background-color: $slate-gray !important;
 }
 
+.background-cove-gray-color, .bcg-color {
+    background-color: $cove-gray !important;
+}
+
+.background-primary-blue-color, .bpb-color {
+    background-color: $primary-blue !important;
+}
+
+.background-live-green {
+    background-color: $live-green !important;
+}
 
 
 // header with 500 
@@ -222,6 +241,10 @@
 
 .opacity-8, .op8 {
     opacity: 0.8;
+}
+
+.opacity-5, .op5 {
+    opacity: 0.5;
 }
 
 .w-54 {

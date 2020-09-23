@@ -1,6 +1,6 @@
 <div class="row flex-column col h-100 px-0 m-0"  *ngIf="data">
     <div class="col card rounded mb-3">
-        <div class="row mx-0 p-0 mt-2 mb-2">
+        <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
             <span class="icon icon-campaigns"></span><span class="t-14 pw-color ml-2 text-capitalize">Campaigns</span>
         </div>
         <div class="row ">
@@ -10,24 +10,24 @@
             </div>
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today }}</span>
-                <span class="sbh-10 mt-2 cg-color" appEllipses>ENDING TODAY</span>
+                <span class="sbh-10 mt-2 sgt-color" appEllipses>ENDING TODAY</span>
             </div>
             <div class="col-4">
                 <span class="t-18 pw-color"> {{ data.campaign_summary.live }}</span>
-                <span class="sbh-10 mt-2 cg-color">LIVE <i class="live_badge"></i></span>
+                <span class="sbh-10 mt-2 sgt-color">LIVE <i class="live_badge"></i></span>
             </div>
         </div>
     </div>
 
     <div class="col card rounded mb-3">
-        <div class="row mx-0 p-0 mt-2 mb-2">
+        <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
             <span class="icon icon-Leads3x"></span>
-            <span class="t-14 pw-color ml-2 text-capitalize">lead</span>
+            <span class="t-14 pw-color ml-2 text-capitalize">leads</span>
         </div>
         <div class="row ">
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.lead_summary.approved }}</span>
-                <span class="sbh-10 mt-2 cg-color" appEllipses>APPROVED</span>
+                <span class="sbh-10 mt-2 sgt-color" appEllipses>APPROVED</span>
             </div>
             <div class="col-4 warning vertical-line-end">
                 <span class="t-18"> {{ data.lead_summary.pending_approval }}</span>
@@ -35,24 +35,24 @@
             </div>
             <div class="col-4">
                 <span class="t-18 pw-color"> {{ data.lead_summary.live }}</span>
-                <span class="sbh-10 mt-2 cg-color">LIVE <i class="live_badge"></i></span>
+                <span class="sbh-10 mt-2 sgt-color">LIVE <i class="live_badge"></i></span>
             </div>
         </div>
     </div>
 
     <div class="col card rounded">
-        <div class="row mx-0 p-0 mt-2 mb-2">
+        <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
             <span class="icon icon-custom"></span>
             <span class="t-14 pw-color ml-2 text-capitalize">custom</span>
         </div>
         <div class="row ">
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.custom_summary.advertisers }}</span>
-                <span class="sbh-10 mt-2 cg-color" appEllipses>AT RISK</span>
+                <span class="sbh-10 mt-2 sgt-color" appEllipses>AT RISK</span>
         </div>
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.custom_summary.campaigns }}</span>
-                <span class="sbh-10 mt-2 cg-color" appEllipses>ENDING TODAY</span>
+                <span class="sbh-10 mt-2 sgt-color" appEllipses>ENDING TODAY</span>
             </div>
             <div class="col-4 info">
                 <span class="t-18"> {{ data.custom_summary.leads }}</span>
