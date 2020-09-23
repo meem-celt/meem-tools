@@ -81,6 +81,20 @@ export class OverallComponent implements OnChanges {
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
       let temp = [];
+      if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())) {
+        this.nextMidDate = null;
+      }
+      if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))) {
+        this.previousMidDate = null;
+      }
+      if (result.length == 0) {
+        if (!this.previousAction || this.previousAction == 'right') {
+          this.nextMidDate = null;
+        }
+        if (this.previousAction == 'left') {
+          this.previousMidDate = null;
+        }
+      }
       result.forEach(element => {
         const date = new Date(element.monthly);
         const t = {

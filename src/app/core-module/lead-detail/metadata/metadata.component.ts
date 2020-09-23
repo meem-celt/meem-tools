@@ -3,13 +3,11 @@ import { ApiService } from '../../../_services/api.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
-import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
     selector: 'metadata',
     templateUrl: './metadata.component.html',
-    styleUrls: ['./metadata.component.scss'],
-    animations: [topHalfLoadingAnimation]
+    styleUrls: ['./metadata.component.scss']
 })
 
 export class LeadMetadataComponent implements OnChanges{

@@ -1,21 +1,18 @@
-<div class="card rounded p-0 h-100" *ngIf="data" @top-half>
-    <div class="text-capitalize t-14 pw-color p-3 loadingAnim">{{ name }}</div>
-    <hr>
+<div class="card rounded p-0" *ngIf="data" @top-half>
+    <div class="text-capitalize t-14 pw-color card-header loadingAnim">{{ name }}</div>
     <div class="d-flex flex-grow-1 loadingAnim">
-        <div class="col-4 left">
-            <div class="d-flex flex-column  justify-content-center">
+        <div class="col-4 left p-0">
+            <div class="d-flex flex-column number-col">
                 <span class="t-12 pw-color">{{ data.total_count }}</span>
-                <span class="text-uppercase sbh-10 cg-color text-nowrap mt-2 ts6">Total {{ name }}</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap">Total {{ name }}</span>
             </div>
-            <hr>
-            <div class="d-flex flex-column justify-content-center">
+            <div class="d-flex flex-column number-col">
                 <span class="t-12 pw-color">{{ data.active }}</span>
-                <span class="text-uppercase sbh-10 cg-color text-nowrap mt-2 ts6">Active {{ name }}</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap">Active {{ name }}</span>
             </div>
-            <hr>
-            <div class="d-flex flex-column justify-content-center">
+            <div class="d-flex flex-column number-col b-none">
                 <span class="t-12 pw-color">{{ data.new_added }}</span>
-                <span class="text-uppercase sbh-10 cg-color text-nowrap mt-2 ts6">Newly Added</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap">Newly Added</span>
             </div>
         </div>
         <div class="col-8 mb-2">

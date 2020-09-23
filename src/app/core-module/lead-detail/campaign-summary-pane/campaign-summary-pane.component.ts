@@ -2,14 +2,12 @@ import { Component, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from '../../../_services/api.service'
-import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 
 @Component({
   selector: 'app-campaign-summary-pane',
   templateUrl: './campaign-summary-pane.component.html',
-  styleUrls: ['./campaign-summary-pane.component.scss'],
-  animations: [bottomHalfLoadingAnimation]
+  styleUrls: ['./campaign-summary-pane.component.scss']
 })
 export class CampaignSummaryPaneComponent implements OnChanges {
   @Input() id: number;

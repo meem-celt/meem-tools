@@ -51,7 +51,6 @@ hr {
 .oval {
   width: 24px;
   height: 24px;
-  border: solid 1px $light-gray;
   padding: 3px;
 }
 
@@ -148,4 +147,8 @@ hr {
 
 .icon2-performance {
   color: $light-gray;
+}
+
+.right-col-bh {
+  width: 280px;
 }

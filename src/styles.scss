@@ -1442,6 +1442,8 @@ a#all_table_next {
 
 // material checkbox
 .md-checkbox {
+	height: 16px;
+	width: 16px;
 	position: relative;
 	// margin: $md-checkbox-margin;
 	text-align: left;
@@ -2038,6 +2040,9 @@ i.icon.negotiation {
 	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
+.b-none {
+	border: none !important;
+}
 
 .side-pane-open {
 	width: 30%;
