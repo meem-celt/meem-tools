@@ -482,7 +482,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             }
             break;
           case (DatatableConfig.LEAD_DETAILS):
-            this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            if (this.footerTitle.toLowerCase().includes('goal')) {
+              this.dataShare.toggleGoalPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            } else {
+              this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            }
             break;
         }
       }
