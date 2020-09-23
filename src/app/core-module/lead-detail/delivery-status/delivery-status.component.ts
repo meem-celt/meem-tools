@@ -1,11 +1,14 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
+import { KeyValue } from '@angular/common';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
 	selector: 'delivery-status',
 	templateUrl: './delivery-status.component.html',
-	styleUrls: ['./delivery-status.component.scss']
+	styleUrls: ['./delivery-status.component.scss'],
+	animations: [topHalfLoadingAnimation]
 })
 
 export class DeliveryStatusComponent implements OnChanges {
@@ -13,11 +16,13 @@ export class DeliveryStatusComponent implements OnChanges {
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	deliveryData: JSON;
-	stateData = {"At Risk": 0, "Over Performing": 0, "On Track": 0}
+	stateData = {"On Track": 0, "Over Performing": 0, "At Risk": 0};
+	originalOrder = (): number => {return 0;}
 	bookedRevenue = 0;
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;
 	width = "60%";
+	loaded = false;
 	constructor(private service: ApiService) {
 	}
 
@@ -55,6 +60,7 @@ export class DeliveryStatusComponent implements OnChanges {
 
 				}
 				this.deliveryData = result;
+				this.loaded = true;
 		});
 	}
 
