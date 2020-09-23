@@ -1,0 +1,17 @@
+@import 'voiro-color';
+
+.top-half:hover{
+  .lead-hover-options{
+    display: block;
+  }
+}
+.lead-hover-options{
+  display: none;
+}
+
+.oval {
+  width: 24px;
+  height: 24px;
+  border: solid 1px $light-gray;
+  padding: 3px;
+}

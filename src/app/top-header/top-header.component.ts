@@ -1,6 +1,6 @@
 import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { NotiticationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
@@ -31,7 +31,13 @@ export class TopHeaderComponent implements OnInit {
     private notificationShare: NotiticationShare,
     private api: ApiService,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute) { }
+    private route: ActivatedRoute) {
+      router.events.forEach((event) => {
+        if (event instanceof NavigationStart) {
+          this.icon = '';
+        }
+      });
+    }
 
   ngOnInit() {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {

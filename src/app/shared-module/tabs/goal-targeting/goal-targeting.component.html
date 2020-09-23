@@ -4,7 +4,7 @@
         <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
-            class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+            class="p-3 cursor" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
             <div class="d-flex justify-content-between">
                 <span class="t-12 text-nowrap"
                     [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}
