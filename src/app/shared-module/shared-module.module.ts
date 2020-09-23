@@ -49,7 +49,6 @@ import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
-import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
@@ -64,6 +63,7 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
+import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 
 
 
@@ -107,7 +107,6 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
-    NumberFormatPipe,
     ReportsDownloadComponent,
     ComboFormDatepickerComponent,
     RadioComponent,
@@ -121,6 +120,7 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
+    SkeltonLoaderComponent
   ],
   imports: [
     CommonModule,
@@ -143,13 +143,13 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     FilterPipe,
     ClickOutsideDirective,
     SetRelativeHeightDirective,
-    NumberFormatPipe,
     FormatCurrencyPipe,
     BackdropDirective,
     ReportsDownloadComponent,
     FocusOnShowDirective,
     DropdownDirectionDirective,
-    BottomHalfDirective
+    BottomHalfDirective,
+    SkeltonLoaderComponent
   ],
   providers: [
     FormatNumberPipe,

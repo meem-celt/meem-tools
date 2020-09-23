@@ -15,7 +15,7 @@
 }
 
 .white-color, .w-color {
-    color: $white-color;
+    color: $gainsboro;
 }
 
 .pale-white-color, .pw-color {
@@ -39,6 +39,10 @@
 
 .slate-gray-color, .sg-color {
     color: $slate-gray !important;
+}
+
+.ship-clove-color, .sc-color {
+    color: $ship-cove !important;
 }
 
 
@@ -243,3 +247,16 @@
     opacity: 0.5;
 }
 
+.w-54 {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-width: 54%;
+    max-width: 54%;
+}
+
+.w-46 {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-width: 46%;
+    max-width: 46%;
+}

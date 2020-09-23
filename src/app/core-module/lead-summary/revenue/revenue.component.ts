@@ -24,6 +24,7 @@ export class RevenueComponent {
   dropdownField: BaseInputField<any>[];
   activeTarget: string;
   emptyString = '';
+  loaded = false;
 
   constructor(private cdr: ChangeDetectorRef) {
     this.targetBy.valueChanges.subscribe(result => {
@@ -32,6 +33,12 @@ export class RevenueComponent {
     this.targetBy.setValue('overall');
   }
 
+  ngAfterViewInit() {
+    setTimeout(res => {
+      this.loaded = true
+    }, 500);
+  }
+    
   toggleExpand() {
     this.expand = !this.expand;
     this.expandGraph.emit(this.expand);

@@ -1,9 +1,10 @@
-<div class="h-100 rounded bg-color p-3">
-    <div class="d-flex justify-content-between mb-3">
+<app-skelton-loader *ngIf="!loaded" height = "305" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div class="h-100 rounded bg-color p-3" *ngIf = 'loaded' @top-half>
+    <div class="d-flex justify-content-between mb-3 loadingAnim">
         <div class="t-14 pw-color text-capitalize">
             Revenue Summary
         </div>
-        <div class="d-flex">
+        <div class="d-flex flex-row justify-content-between align-items-center">
             <div class="legends bd-color t-10 cg-color mr-3 p-1 pl-3 pr-3 ">
                 <span class="mr-3 f-italic ts6">*Units In {{ emptyString | formatCurrency }}</span>
 

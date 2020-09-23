@@ -42,3 +42,21 @@
   );
   -webkit-font-smoothing: antialiased;
 }
+
+.icon {
+  font-size: 20px;
+  color:#228cff;
+}
+
+.btn-link {
+  color: $primary-blue !important;
+  text-decoration: none;
+}
+
+.icon-chevron-right:before {
+  color: $primary-blue !important;
+}
+
+.icon-chevron-left:before {
+  color: $primary-blue !important;
+}

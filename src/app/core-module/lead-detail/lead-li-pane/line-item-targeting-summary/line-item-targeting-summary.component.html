@@ -1,3 +1,4 @@
+<app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div class="w-100 bg-white"  *ngIf="loaded && !header" @bottom-half>
   <div class="overflow-auto loadingAnim h-100">
     <accordion *ngFor="let element of table; let i = index;">

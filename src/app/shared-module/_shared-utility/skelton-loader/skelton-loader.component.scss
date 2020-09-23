@@ -1,0 +1,32 @@
+.loader {
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    margin-bottom: 4px;
+   }
+  .loader::after {
+    display: block;
+    content: '';
+    position: absolute;
+    width: 300%;
+    height: 100%;
+    animation: loading 1s infinite;
+    transform: translateY(0%);
+  }
+
+  .top::after {
+    background: linear-gradient(-45deg, transparent, #22263C, transparent);
+  }
+
+  .bottom::after {
+    background: linear-gradient(-45deg, transparent, #E5E7EF, transparent);
+  }
+
+  @keyframes loading {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
