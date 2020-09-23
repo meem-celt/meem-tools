@@ -18,6 +18,7 @@ export class AppConfig {
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
 
+    public readonly core = this.gethost() + 'core';
     public readonly todaySection = this.gethost() + 'core/today-section-data/';
     public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
@@ -55,4 +56,5 @@ export class AppConfig {
     public readonly reportsJob = this.gethost() + 'reports/report_job/';
     public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
     public readonly notifications = this.gethost() + 'notifications/';
+    public readonly users = this.gethost() + 'core/users/';
 }

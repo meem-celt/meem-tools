@@ -4,6 +4,9 @@ import { NgModule } from '@angular/core';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { ImageCropperModule } from 'ngx-image-cropper';
+
 // Services and helper
 import { ApiService } from './_services/api.service';
 import { PrefrencesService } from './_services/preferences.service';
@@ -43,6 +46,7 @@ import { AngularFireModule } from '@angular/fire';
 import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotiticationShare } from './_services/notitificationShare.service';
+import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -56,12 +60,15 @@ import { NotiticationShare } from './_services/notitificationShare.service';
     FormatDatePipe,
     TruncatePipe,
     BreadcrumbComponent,
+    ChangeProfileModalComponent,
     // FormatNumberPipe
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
+    NgxFileDropModule,
+    ImageCropperModule,
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
@@ -96,6 +103,7 @@ import { NotiticationShare } from './_services/notitificationShare.service';
     AppComponent
   ],
   exports: [
+    SharedModuleModule,
     ReactiveFormsModule,
   ]
 })

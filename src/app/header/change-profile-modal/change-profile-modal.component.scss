@@ -1,0 +1,40 @@
+@import 'voiro-color';
+
+.change-profile-modal {
+    box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
+    border-radius: 6px;
+    .header {
+        padding: 24px 20px 16px 24px;
+        display: flex;
+        flex: 1 1 auto;
+        justify-content: space-between;
+        .close {
+            position: relative;
+            bottom: 2px;
+            color: $gainsboro;
+            opacity: 1;
+        }
+        border-bottom: 1px solid #e2e3eb;
+    }
+    #img-preview {
+        height: 250px;
+        width: 100%;
+    }
+    .modal-footer {
+        padding: 16px 24px;
+        .cancel-btn {
+            color: $primary-blue;
+        }
+        .save-btn {
+            padding: 8px 16px;
+        }
+    }
+    .custom-control-label::after,
+    .custom-control-label::before {
+        top: 0;
+    }
+    .img-preview-thumbnail {
+        height: 48px;
+        width: 48px;
+    }
+}

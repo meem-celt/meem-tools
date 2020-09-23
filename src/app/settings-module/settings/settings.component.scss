@@ -1,0 +1,44 @@
+@import 'voiro-color';
+
+#settings-wrapper {
+    .title-header {
+        padding-left: 15px;
+        width: 150px;
+    }
+    .settings-container {
+        height: 720px;
+        background: $white-color;
+        .left-pane {
+            border-right: 1px solid #e2e3eb;
+            .option-col {
+                padding: 12px 14px 12px 32px;
+            }
+            .active {
+                background-color: $option-white;
+            }
+        }
+        .right-pane {
+            padding: 24px 16px;
+            .settings-subtext {
+                padding: 6px 0;
+                color: $pale-gray;
+            }
+            .logo-wrapper {
+                height: 320px;
+                width: 320px;
+                border: 1px solid $pale-white-color;
+            }
+            .change-image-btn {
+                width: 320px;
+                border-radius: 6px;
+                border: 1px solid $primary-blue;
+                color: $primary-blue;
+                padding: 12px;
+                &:hover {
+                    background-color: $primary-blue;
+                    color: $white-color;
+                }
+            }
+        }
+    }
+}

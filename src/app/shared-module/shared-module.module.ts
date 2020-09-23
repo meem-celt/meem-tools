@@ -5,6 +5,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { ImageCropperModule } from 'ngx-image-cropper';
 
 import { CommonDatatableComponent } from './datatable/datatable.component';
 import { CellComponent } from './datatable/cell/cell.component';
@@ -164,6 +166,8 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
     CommonModule,
     NgxDatatableModule,
     ReactiveFormsModule,
+    NgxFileDropModule,
+    ImageCropperModule,
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,

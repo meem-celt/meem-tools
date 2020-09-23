@@ -14,6 +14,10 @@
     color: $light-gray !important;
 }
 
+.pb-color {
+    color: $primary-blue !important;
+}
+
 .white-color, .w-color {
     color: $gainsboro;
 }
@@ -39,6 +43,10 @@
 
 .ship-clove-color, .sc-color {
     color: $ship-cove !important;
+}
+
+.danger-color {
+    color: $danger_color !important;
 }
 
 
@@ -203,7 +211,14 @@
     line-height: normal;
     letter-spacing: normal;
 }
-
+.text-8, .t-8{
+    font-size: 8px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
 .text, .text-16, .t-16 {
     font-size: 16px;
     font-weight: normal;

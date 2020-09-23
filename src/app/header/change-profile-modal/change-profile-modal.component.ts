@@ -1,0 +1,70 @@
+import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
+import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'app-change-profile-modal',
+  templateUrl: './change-profile-modal.component.html',
+  styleUrls: ['./change-profile-modal.component.scss']
+})
+export class ChangeProfileModalComponent {
+  modalRef: BsModalRef;
+  fileDropped: boolean = false;
+  newImage: any;
+  image64: any;
+  files: NgxFileDropEntry[] = [];
+
+	@Output() public imageChanged = new EventEmitter<Boolean>();
+  @ViewChild('changeProfileModal', { static: true }) changeProfileModal;
+  constructor(
+    private apiService: ApiService,
+    private modalService: BsModalService
+  ) { }
+
+  dropped(files: NgxFileDropEntry[]) {
+    this.fileDropped = true;
+    this.files = files;
+    for (const droppedFile of files) {
+      if (droppedFile.fileEntry.isFile) {
+        const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
+        fileEntry.file((file: File) => {
+          let reader = new FileReader();
+          this.newImage = file;
+          reader.readAsDataURL(file);
+        })
+      }
+    }
+  }
+
+  imageCropped(event: ImageCroppedEvent) {
+    this.image64 = event.base64;
+  }
+
+  reuploadImage() {
+    this.fileDropped = false;
+    this.newImage = null;
+  }
+
+  closeModal() {
+    this.modalRef.hide();
+    this.reuploadImage();
+  }
+
+  openModal() {
+    this.modalRef = this.modalService.show(this.changeProfileModal, { class: 'modal-dialog-centered modal-md' });
+  }
+
+  uploadImage() {
+    let display_picture = new File([base64ToFile(this.image64)], 'New_Display_Picture.png');
+
+    let form = new FormData();
+    form.append('display_picture', display_picture, 'New_Display_Picture.png');
+
+    this.apiService.editUserProfile(form).subscribe(result => {
+      this.closeModal();
+      this.imageChanged.emit(true);
+    })
+  }
+}
