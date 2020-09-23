@@ -80,12 +80,12 @@
                 <img class="rounded-circle" [src]="displayPicture" alt="Display Picture" width="70px"/>
                 <span (click)="openChangeModal()" class="pencil-icon"></span>
               </span>
-              <span class="username pt-3">Veronica Lodha</span>
-              <span class="identifier">OPS Manger</span>
+              <span class="username ">Veronica Lodha</span>
+              <span class="identifier">OPS Manager</span>
             </div>
-            <div class="logout-container p-4">
-              <button class="btn btn-outline-primary btn-lg" (click)="logout()">Logout</button>
-              <button type="button" class="btn btn-link btn-md">Reset password</button>
+            <div class="logout-container">
+              <button class="btn logout-btn" (click)="logout()">Logout</button>
+              <button type="button" class="btn reset-btn">Reset password</button>
             </div>
           </ul>
         </li>
