@@ -1,17 +1,22 @@
 <div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text" #cell>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat }}</span>
+    <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency }}</span>
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM '''yy"}}</span>
+    <span *ngIf="cellColumn.columnType==='datetime'" [ngClass]="endAction ? 'end-date' : ''">
+        <div>{{ cellValue | date: "dd MMM '''yy"}}</div>
+        <div class="t-10 l-color">{{ cellValue |  date: "hh:mm"}}</div>
+    </span>
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>
     <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML"></span>
     <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure }}</span>
     <span *ngIf="cellColumn.columnType==='length'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ cellValue.length }}</span>
     <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
-            <span [ngClass]="!icon.active ? 'inactive-icon' : ''" class="meta-column-icon {{icon.icon}}"></span>
+            <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
             <span class="meta-column-text" *ngIf="icon.text">{{ icon.text }}</span>   
         </div>     
     </span>
-
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
             <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]" (click)="actionEmitter($event, icon.action)"><span [ngClass]="icon.icon"></span></a>

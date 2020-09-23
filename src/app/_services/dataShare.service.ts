@@ -1,6 +1,8 @@
 import { BehaviorSubject } from "rxjs";
 import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { Injectable } from "@angular/core";
 
+@Injectable()
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
@@ -10,8 +12,12 @@ export class DataShareService {
     private stickyHeaderTitle = new BehaviorSubject<string>('');
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
+    private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
+    private tabChanged = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
+    private globalSearchToggle = new BehaviorSubject<boolean>(true);
+    public dropDownData =  new BehaviorSubject<{}>({});
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -54,8 +60,24 @@ export class DataShareService {
         this.lineItemPane.next(state);
     }
 
+    setTabChanged(status) {
+        this.tabChanged.next(status);
+    }
+
+    getTabChanged() {
+        return this.tabChanged.asObservable();
+    }
+
     getLineItemPane() {
         return this.lineItemPane.asObservable();
+    }
+
+    toggleGoalPane(state) {
+        this.goalPane.next(state);
+    }
+
+    getGoalPane() {
+        return this.goalPane.asObservable();
     }
 
     toggleCloseDatePicker(state) {
@@ -88,6 +110,22 @@ export class DataShareService {
 
     getToggleReloadDatatable() {
         return this.reloadDatatable.asObservable();
+    }
+
+    toggleGlobalSearch(state) {
+        this.globalSearchToggle.next(state);
+    }
+
+    getToggleGlobalSearch() {
+        return this.globalSearchToggle.asObservable();
+    }
+        
+    setDropdownData(data) {
+        this.dropDownData.next(data);
+    }
+
+    getDropDownData() {
+        return this.dropDownData.asObservable();
     }
 
     getCurrentMonthAndYear() {
@@ -170,7 +208,7 @@ export class DataShareService {
             "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
     }
-
+    
     getRevenueData(data, btwDate) {
         let temp = []
         const monthsBtw = eachMonthOfInterval({ 'start': new Date(btwDate['start_date']), 'end': new Date(btwDate['end_date']) });
@@ -180,9 +218,9 @@ export class DataShareService {
             });
             const element = val !== -1 ? data[val] : null;
             const date = new Date(monthsBtw[index]);
-            if(element) {
-                element.label = format(date, "MMM '''").concat(format(date, 'yy'));
-                temp.push(element);
+            if(element){
+              element.label = format(date, "MMM '''").concat(format(date, 'yy'));
+              temp.push(element);
             }
         }
         return temp.reverse();

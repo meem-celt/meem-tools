@@ -7,12 +7,11 @@ import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
 
 
-
 const routes: Routes = [
   {path: 'leadSummary', component: LeadSummaryComponent },
   {path: 'leadDetail/:id', component: LeadDetailComponent },
   {path: 'lineItemDetail/:id', component: LineItemDetailComponent },
-  {path: 'goalDetail/:id', component: GoalDetailComponent },
+  {path: 'goalDetail/:id', component: GoalDetailComponent},
   {path: 'campaignDetail/:id', component: CampaignDetailComponent },
   {path: '**', redirectTo: 'login'}
 ];

@@ -1,12 +1,9 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { LineItemMetaData } from 'src/app/_models/lineItem';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
-import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
-// import { LineItemDetails } from 'src/app/_models/lineItemDetail';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-lead-li-pane',
@@ -19,24 +16,26 @@ export class LeadLIPaneComponent implements OnChanges {
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
-  lineItemMeta: JSON;
-  data_dict: {};
-  count: number;
+  lineItemMetadata: any;
+  lineItemCount: number;
+  currencyFormat: string;
+  
 
   constructor(
     private dataShare: DataShareService,
     private router: Router,
     private service: ApiService,
-    private datePipe: FormatDatePipe,
-    private numberPipe: FormatNumberPipe,
-    private truncatePipe: TruncatePipe,
-    private route: ActivatedRoute
+    private preference: PrefrencesService
   ) {
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
       }
     });
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
+    
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -48,20 +47,16 @@ export class LeadLIPaneComponent implements OnChanges {
 
   loadData() {
     this.loadTargeting = true;
-    this.service.getLineItemMetadata(this.id)
-      .subscribe((result: any) => {
-        if (result) {
+    this.service.getLineItem(this.id, '?fields=id,name').subscribe((result: any) => {
+      if (result) {
         this.lineItemdata = result;
-        }
-      })
-
-    this.service.getLeadLineItemPaneMetadataDetail(this.id)
-      .subscribe((meta: any) => {
-        if (meta) {
-          this.data_dict = meta;
-          this.count = Object.keys(this.data_dict).length;
-        }
-      })
+      }
+    });
+    this.service.getLineItemMetadata(this.id).subscribe((result: any) => {
+      if (result) {
+        this.lineItemMetadata = result;
+      }
+    });
   }
 
   loadTargetingComponent(){
@@ -75,27 +70,4 @@ export class LeadLIPaneComponent implements OnChanges {
   navigateLineItemDetail() {
     this.router.navigateByUrl('core/lineItemDetail/' + this.lineItemdata.id);
   }
-
-  getValue(dict) {
-      let value = ''
-      switch (dict["pipe"]) {
-        case('formatDate'):
-          let pipe = new FormatDatePipe();
-          value = this.datePipe.transform(dict["value"]);
-          break;
-        case('formatNumber'):
-          value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency'});
-          break;
-        case('truncate'):
-          value = this.truncatePipe.transform(dict["value"], 30, '...');
-          break;
-
-        default:
-          value = dict["value"]
-          break;
-      }
-      return value;
-  }
-
-
 }

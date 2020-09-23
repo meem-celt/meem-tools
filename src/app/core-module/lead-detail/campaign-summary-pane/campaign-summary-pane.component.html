@@ -1,9 +1,10 @@
-<div class="bw-color rounded" id="result_panel">
-  <div class="row d-flex justify-content-between top-header m-0">
+<app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div class="bw-color rounded h-100" id="result_panel" *ngIf="loaded" @bottom-half>
+  <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
     <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns({{ count }})</div>
     <div class="col text-right">
       <div class="row">
-        <div class="col float-right">
+        <div class="col float-right px-0">
           <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getData(id)"></app-filter>
         </div>
         <div [ngClass]="searchInput ? 'col-8' : 'col-2'" class="float-right">
@@ -21,7 +22,7 @@
       </div>
     </div>
   </div>
-  <div class="search-results">
+  <div class="search-results loadingAnim">
     <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >
       <div class="col-8">
         <div class="row">

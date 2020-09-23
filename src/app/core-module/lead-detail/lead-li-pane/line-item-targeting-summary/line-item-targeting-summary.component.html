@@ -1,16 +1,20 @@
-<div class="container white-container pl-0">
-  <div *ngIf="header" class="pt-3 pl-1 pb-3">
-    <span class="sbh-14 d-color">{{header}}</span>
-  </div>
-  <accordion  *ngFor="let element of table; let i = index;">
-      <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
-          <button class="btn btn-link btn-block clearfix pl-1 mb-0 pb-3 pt-0" accordion-heading type="button">
-              <div class="float-left t-12 pl-0 d-color">{{element.displayName}}</div>
-              <span class="float-right pull-right">
-                  <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
-              </span>
-            </button>
-          <span [innerHTML]="element.table"></span>
-      </accordion-group>
-  </accordion>
+<app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div setRelativeHeight class="w-100 bg-white"  *ngIf="loaded" @bottom-half>
+ <div *ngIf="header" class="py-3 pl-1" style="border-bottom: 1px solid #e2e4ec">
+   <span class="ml-2 sbh-14 d-color" >{{header}}</span>
+ </div>
+ <div class="overflow-auto loadingAnim" [style.height]="header ? 'calc(100% - 50px)' : '100%'">
+   <accordion *ngFor="let element of table; let i = index;">
+     <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
+       <button class="btn w-100 mx-0 mb-1 d-flex justify-content-between align-items-center" [ngClass]="header ? '' : 'px-0'" accordion-heading type="button">
+         <div class="float-left d-color" [ngClass]="header ? 'sbh-12' : 't-12'">{{element.displayName}}</div>
+         <span class="float-right pull-right">
+           <span [ngClass]="isOpenStates[i] ? 'chevron-up' : 'chevron-down'"></span>
+         </span>
+       </button>
+       <span *ngIf="!header" [innerHTML]="element.table"></span>
+        <div *ngIf="header" class="ml-3" [innerHTML]="element.table"></div>
+     </accordion-group>
+   </accordion>
+ </div>
 </div>

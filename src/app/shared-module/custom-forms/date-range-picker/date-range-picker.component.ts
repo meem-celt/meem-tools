@@ -2,6 +2,7 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, HostListener } 
 import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { subDays } from 'date-fns';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -14,6 +15,8 @@ export class DateRangePickerComponent implements AfterViewInit {
   @Input() preselect: any;
   @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
   @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
+  today = subDays(new Date(), 7).toString().concat(new Date().toString());
+
 
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;

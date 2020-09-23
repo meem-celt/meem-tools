@@ -2,9 +2,9 @@ $dark-gray: #2f325a;
 $mild-gray: #676976;
 $light-gray: #838baa;
 $cove-gray: #8990ad;
-$very-light-gray: #cccccc;
 $slate-gray: #6C7499;
 $slate-gray-title: #707493;
+$very-light-gray: #cccccc;
 $white-color: #ffffff;
 $pale-white-color: #e5e7ef;
 $live-green: #19d27e;
@@ -29,19 +29,24 @@ $midnight-express: #1f2232;
 $gun-powder: #494c60;
 $valhalla: #2E3146;
 $valhalla-dark: #292B40;
+$valhalla-light:#2a2e43;
 $ghost: #bdbec4;
 $ghost-white: #f8f9ff;
 $titan-white: #dfdfe6;
 $bright-gray: #525563;
 $link-water: #D5D6DE;
 $prussian-blue: #023263;
-$gulf-blue: #3C425E;
+$gulf-blue: #3c425e;
 $licorice: #303448;
 $blue-zodiac: #41455C;
 $logan: #A2A7BE;
 $patten-blue: #f2f4fa;
 $columbia-blue: #A6D1FF;
+$ng-custom-tooltip: #282a36;
+$ng-custom-tooltip-text: #f8f8f2;
+$global-search-placeholder-color: #939cc5;
 $black-russian: #1f2131;
+$ship-cove: #828ba9;
 $ng-custom-tooltip: #282a36;
 $ng-custom-tooltip-text: #f8f8f2;
 $global-search-placeholder-color: #939cc5;
@@ -49,7 +54,6 @@ $global-search-placeholder-color: #939cc5;
 :root {
     --blue: $primary-blue;
 }
-
 
 // material checkbox
 $md-checkbox-checked-color: $primary-blue;

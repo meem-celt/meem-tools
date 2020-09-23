@@ -3,7 +3,7 @@
         <div class="top-quick-details">
             <div class="today-date">
                 <p id="date" class="date pw-color text-nowrap">{{ dateString | date: "dd MMM '''yy" }}</p>
-                <span class="day sbh-10 cg-color text-uppercase">Today</span>
+                <breadcrumb></breadcrumb>
             </div>
             <app-notch></app-notch>
             <div class="top-quick-links">
@@ -33,8 +33,12 @@
                 </ul>
             </div>
         </div>
-        <div class="h-24 pg-color mt-2 title sticky-title" [style.display]="sticky ? 'block' : 'none'">
-            {{ title }}
+        <div class="w-50 d-flex flex-row">
+            <div class="mt-2 pt-1 mr-2" *ngIf = "icon" [style.display]="sticky ? 'block' : 'none'"><img src="/assets/images/icons/{{icon}}"></div>
+            <div class="h-24 pw-color mt-2 title sticky-title w-50 text-nowrap" style="margin-top: 8px;"
+                [style.display]="sticky ? 'block' : 'none'" #titleRef>
+                {{ title }}
+            </div>
         </div>
     </div>
 </section>

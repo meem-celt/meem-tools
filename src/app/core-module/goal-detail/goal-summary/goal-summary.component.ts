@@ -1,51 +1,34 @@
-import { Component, OnInit, Input, HostListener, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-summary',
   templateUrl: './goal-summary.component.html',
-  styleUrls: ['./goal-summary.component.scss']
+  styleUrls: ['./goal-summary.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class GoalSummaryComponent {
-  lineItemDetails: any;
-  activePresets: JSON;
+  goalDetails = {};
   table: Array<{}>;
   isOpenStates = {};
   @Input() header = "";
-  @Input() id: number;
   @Input() change: number;
+  @Output() public goalTabCount = new EventEmitter<number>();
+  @Input() goalSummary;
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
+  loaded = false;
   constructor(private service: ApiService,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
+
 
   ngOnChanges(changes: SimpleChanges) {
-    this.service.getGoalSummaryData(this.id).subscribe(result => {
-      if (result.frequencyCap && (Object.keys(result.frequencyCap).length !== 0)) {
-        this.summaryData.push({ displayName: "Frequency Cap", key: "frequencytable", 'included': { 'timeUnit': result.frequencyCap } });
-      } else if (result.geoTargetingDetail && (Object.keys(result.geoTargetingDetail).length !== 0)) {
-        this.summaryData.push({ displayName: "Geography", key: "geo", 'included': result.geoTargetingDetail });
-      }
-      this.getSummaryPaneData(this.activePresetType, this.summaryData);
-      for (let i = 0; i < this.table.length; i++) {
-        this.isOpenStates[i] = true;
-      }
-    });
-  }
-
-  getData() {
-    this.service.getLineItemDetails(this.id)
-      .subscribe((result: any) => {
-        if (result) {
-          this.lineItemDetails = result.lineItemDetails;
-          this.activePresets = result.activePresetType;
-          this.getSummaryPaneData(this.activePresets, this.lineItemDetails);
-          for (let i = 0; i < this.table.length; i++) {
-            this.isOpenStates[i] = true;
-          }
-        }
-      })
+    if (changes.goalSummary && changes.goalSummary.currentValue !== undefined) {
+      this.getSummaryPaneData(changes.goalSummary.currentValue);
+    }
   }
 
   @HostListener('click')
@@ -62,158 +45,256 @@ export class GoalSummaryComponent {
     this.isOpenStates[i] = isOpen;
   }
 
+  ngAfterViewInit() {
+    setTimeout(res => {
+      this.loaded = true;
+    }, 2000);
+  }
+ 
   getFrequencyTable(frequencytableDetails) {
     //Creates a display format for the frequencytable
-    var frequencyTableHTML = "";
-    var frequencySelected = [];
-    if (frequencytableDetails.included) {
-      frequencytableDetails.included.timeUnit.forEach(element => {
-        var frequencyString = ""
-        frequencyString = element;
-        frequencySelected.push(frequencyString);
-      });
+    let frequencyTableHTML = "";
+    let frequencySelected = [];
+    frequencytableDetails.forEach(element => {
+      let frequencyString = ""
+      frequencyString = element.impressions + " per " + element.timeUnit;
+      frequencySelected.push(frequencyString);
+    });
+    if (frequencySelected.length > 0) {
+      frequencyTableHTML += `
+      <div class="d-flex">
+        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
+        <div class="t-12 d-color op8 overflow-auto">${frequencySelected.join(", ")} </div>
+      <div>
+      `;
     }
-    frequencyTableHTML += `<table class="table table-borderless">`;
-    frequencyTableHTML += `<tbody>`;
-    frequencyTableHTML += `<tr>`;
-    frequencyTableHTML += `<td class="sbh-10 tr-title">CAP</td>`;
-    frequencyTableHTML += `<td class="text-12">${frequencySelected.join(", ")}</td>`;
-    frequencyTableHTML += `</tr>`;
-    frequencyTableHTML += `</tbody>`;
-    frequencyTableHTML += `</table>`;
     return frequencyTableHTML;
   }
 
-
-
-  getGeoTableData(geoTableDetails) {
-    var geoTableHTML = "";
-    var includedPreset = geoTableDetails.included[0];
-    var excludedPreset = geoTableDetails.excluded[0];
-    var cityStr = "";
-    var state = "";
-    var others = "";
-    var tempList = []
-
-    if (includedPreset) {
-      tempList = []
-      if (includedPreset.city && includedPreset.city.length > 0) {
-        includedPreset.city.forEach(element => {
-          tempList.push(element.name)
-        });
-        cityStr += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
-      }
-      if (includedPreset.state && includedPreset.state.length > 0) {
-        tempList = []
-        includedPreset.state.forEach(element => {
-          tempList.push(element.name)
-        });
-        state += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
-      }
-      if (includedPreset.others && includedPreset.others.length > 0) {
-        tempList = []
-        includedPreset.others.forEach(element => {
-          tempList.push(element.name)
-        });
-        others += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
-      }
-    }
-    if (excludedPreset) {
-      if (excludedPreset.city && excludedPreset.city.length > 0) {
-        tempList = []
-        excludedPreset.city.forEach(element => {
-          tempList.push(element.name)
-        });
-        cityStr += ` | <span class="text-12 text-danger">${tempList.join(", ")}</span>`
-      }
-      if (excludedPreset.state && excludedPreset.state.length > 0) {
-        tempList = []
-        excludedPreset.state.forEach(element => {
-          tempList.push(element.name)
-        });
-        state += ` | <span class="text-12 text-danger">, ${tempList.join(", ")}</span>`
-      }
-      if (excludedPreset.others && excludedPreset.others.length > 0) {
-        tempList = []
-        excludedPreset.others.forEach(element => {
-          tempList.push(element.name)
-        });
-        others += ` | <span class="text-12 text-danger">, ${tempList.join(", ")}</span>`
-      }
-    }
-
-    if (cityStr || state || others) {
-      geoTableHTML += `<table class="table table-borderless">`;
-      geoTableHTML += `<tbody>`;
-      if (cityStr) {
-        geoTableHTML += `<tr>`
-        geoTableHTML += `<td class="sbh-12 tr-title">CITY</td>`;
-        geoTableHTML += `<td>${cityStr}</td>`;
-        geoTableHTML += `</tr>`
-
-      }
-      if (state) {
-        geoTableHTML += `<tr>`
-        geoTableHTML += `<td class="sbh-12 tr-title">STATE</td>`;
-        geoTableHTML += `<td>${state}</td>`;
-        geoTableHTML += `</tr>`
-      }
-      if (others) {
-        geoTableHTML += `<tr>`
-        geoTableHTML += `<td class="sbh-12 tr-title">OTHERS</td>`;
-        geoTableHTML += `<td>${others}</td>`;
-        geoTableHTML += `</tr>`
-      }
-      geoTableHTML += `</tbody>`;
-      geoTableHTML += `</table>`;
-    }
-    return geoTableHTML;
-  }
-
-  getGenericPresetTableData(presetDetails, included = true, excluded = true, sendTableBody = false) {
-    presetDetails.displayName = presetDetails.displayName.toLocaleUpperCase()
-    var tableContruct = ""
-    var tableContructBody = ""
+  getGenericPresetTableData(presetName, presetDetails, included = true, excluded = true, sendTableBody = false) {
+    presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
+    let tableContruct = ""
+    let tableContructBody = ""
     if (included && excluded) {
-      var includedPreset = presetDetails.included;
-      var excludedPreset = presetDetails.excluded;
+      let includedPreset;
+      let excludedPreset;
+      let allowedPreset;
+      let deniedPreset;
+      let allowedAdUnits;
+      let deniedAdUnits;
+      let allowedPlacements;
+      let videoPositions;
+      let keyValue;
+      let dayPart;
+      for (let key in presetDetails) {
+        if (key.includes('included')) {
+          includedPreset = presetDetails[key];
+        } else if (key.includes('excluded')) {
+          excludedPreset = presetDetails[key];
+        } else if (key === 'allowedAdUnits') {
+          allowedAdUnits = presetDetails[key];
+        } else if (key === 'allowedPlacements') {
+          allowedPlacements = presetDetails[key];
+        } else if (key === 'deniedAdUnits') {
+          deniedAdUnits = presetDetails[key];
+        } else if (key.includes('allowed')) {
+          allowedPreset = presetDetails[key];
+        } else if (key.includes('denied')) {
+          deniedPreset = presetDetails[key];
+        } else if (key.includes('targetedPositions')) {
+          videoPositions = presetDetails[key];
+        } else if (Array.isArray(presetDetails)) {
+          if (presetName == "keyValueTargeting") {
+            keyValue = presetDetails;
+          }
+        } else if (key.includes('timeZone')) {
+          dayPart = presetDetails.dayParts;
+        }
+      }
       if (includedPreset) {
-        var presetList = []
+        let presetList = []
         includedPreset.forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">INCLUDED</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
       if (excludedPreset) {
-        var presetList = []
+        let presetList = []
         excludedPreset.forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">EXCLUDED</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+        }
+      }
+      if (allowedAdUnits) {
+        let presetList = []
+        allowedAdUnits.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+        }
+      }
+      if (deniedAdUnits) {
+        let presetList = []
+        deniedAdUnits.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+        }
+      }
+      if (allowedPlacements) {
+        let presetList = []
+        allowedPlacements.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+        }
+      }
+      if (allowedPreset) {
+        let presetList = []
+        allowedPreset.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+        }
+      }
+      if (deniedPreset) {
+        let presetList = []
+        deniedPreset.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+        }
+      }
+      if (videoPositions) {
+        let presetList = []
+        videoPositions.forEach(element => {
+          let podPositions = element.podPositions;
+          let positionType = element.positionType.name;
+          podPositions.forEach(position => {
+            presetList.push(positionType.toLowerCase() + ' is ' + position.name);
+          });
+        });
+        if (presetList && presetList.length > 0) {
+          let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">TARGETING</div>
+              <div class="t-12 d-color op8 overflow-auto text-capitalize">${videoPosText} </div>
+            </div>`;
+        }
+      }
+      if (keyValue) {
+        let presetList = [];
+        let lastItem = keyValue.length;
+        keyValue.forEach((keyValuePair, index) => {
+          let sectionList = [];
+          if (Array.isArray(keyValuePair)) {
+            keyValuePair.map((el) => {
+              let key = el.key.name;
+              let relation = el.operator === 'IS_NOT' ? 'is not' : 'is';
+              el.values.forEach(value => {
+                let text = key + ' ' + relation + ' ' + value.name;
+                sectionList.push(text);
+              });
+            });
+            if (lastItem !== index + 1 && lastItem > 1) {
+              sectionList.push('(OR)');
+            }
+          }
+          presetList.push(sectionList);
+        });
+        if (presetList && presetList.length > 0) {
+          presetList.map((preset, index) => {
+            let section = 'Section ' + (index + 1);
+            let keyValueText = (preset.join(', ')).split(", ").join(",<br/>");
+            tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>
+              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize">${keyValueText} </div>
+            </div>`;
+          });
+        }
+      }
+      if (dayPart) {
+        let presetList = [];
+        dayPart.forEach(value => {
+          let data = [];
+          let text = value.startTime !== 'EXCLUDE' ? value.startTime + ' - ' + value.endTime : '(Exclude)';
+          let days = '';
+          data.push(text);
+          value.days.map((el, index) => {
+            days = (value.days.length === index + 1) ? days.concat(el.name.toLowerCase()) : days.concat(el.name.toLowerCase() + ', ');
+          });
+          data.push(days);
+          presetList.push(data);
+        });
+        if (presetList && presetList.length > 0) {
+          presetList.map((preset, index) => {
+            let targeting = 'Targeting ' + (index + 1);
+            let timeText = preset[0];
+            let dayPartText = preset[1];
+            tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title"> ${targeting} </div>
+              <div class = "d-flex flex-column">
+              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
+              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${dayPartText} </div>
+              </div>
+            </div>`;
+          });
         }
       }
     }
     else if (included && (excluded == false)) {
-      var includedPreset = presetDetails.included;
+      let includedPreset = presetDetails.included;
       if (includedPreset) {
-        var presetList = []
+        let presetList = []
         includedPreset.forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          tableContructBody += `<tr>`;
-          tableContructBody += `<td class="sbh-12 tr-title">${presetDetails.displayName}</td>`;
-          tableContructBody += `<td class="text-12">${presetList.join(", ")}</td>`;
-          tableContructBody += `</tr>`;
+          tableContructBody += `
+            <div class="d-flex">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
         }
       }
     }
@@ -230,79 +311,32 @@ export class GoalSummaryComponent {
     return tableContruct;
   }
 
-  getSummaryPaneData(activePresetType, lineItemDetails) {
-    var tempActivePresetType = new Set(activePresetType)
+  getSummaryPaneData(goalDetails) {
     this.table = [];
-    var inactiveTargeting = []
-    lineItemDetails.forEach(element => {
-      if (tempActivePresetType && tempActivePresetType.has(element.key)) {
-        if (element.key == "frequencytable") {
-          var frequencyTable = this.getFrequencyTable(element);
-
-          if (frequencyTable) {
-            this.table.push({
-              "table": frequencyTable,
-              "code": element.key,
-              "displayName": element.displayName
-            });
-            tempActivePresetType.delete(element.key)
-          }
-        }
-        else if (element.key == "geo") {
-          var temp = this.getGeoTableData(element);
-          if (temp) {
-            this.table.push({
-              "table": temp,
-              "code": element.key,
-              "displayName": element.displayName
-            });
-            if (element.key in tempActivePresetType) {
-              tempActivePresetType.delete(element.key);
-            }
-          }
-        }
-        else {
-          var temp = this.getGenericPresetTableData(element);
-          if (temp) {
-            this.table.push({
-              "table": temp,
-              "code": element.key,
-              "displayName": element.displayName
-            });
-            tempActivePresetType.delete(element.key)
-          }
-        }
-      }
-      else {
-        inactiveTargeting.push(element)
-      }
-    });
-    if (tempActivePresetType && tempActivePresetType.size > 0) {
-      tempActivePresetType.forEach(presetCode => {
-        var tableConstruct = ""
-        if (presetCode == "age_gender") {
-          var tableBody = ""
-          inactiveTargeting.forEach(element => {
-            if (["gender", "age"].includes(element.key)) {
-              tableBody += this.getGenericPresetTableData(element, true, false, false)
-            }
+    for (let key in goalDetails) {
+      if (key == "frequencyCapping") {
+        let frequencyTable = this.getFrequencyTable(goalDetails[key]);
+        if (frequencyTable) {
+          this.table.push({
+            "table": frequencyTable,
+            "code": key,
+            "displayName": 'Frequency'
           });
-          if (tableBody != "") {
-            tableConstruct += `<table class="table table-borderless">`;
-            tableConstruct += `<tbody>`;
-            tableConstruct += tableBody
-            tableConstruct += `</tbody>`;
-            tableConstruct += `</table>`;
-
-            this.table.push({
-              "table": tableConstruct,
-              "code": "age_gender",
-              "displayName": "Demographics"
-            });
-            tempActivePresetType.delete("age_gender")
-          }
         }
-      })
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+      } else {
+        let temp = this.getGenericPresetTableData(key, goalDetails[key]);
+        if (temp) {
+          this.table.push({
+            "table": temp,
+            "code": key,
+            "displayName": key.replace(/([a-z])([A-Z])/g, '$1 $2').charAt(0).toUpperCase() + key.replace(/([a-z])([A-Z])/g, '$1 $2').slice(1)
+          });
+        }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+        this.goalTabCount.emit(this.table.length);
+      }
+      this.cdr.detectChanges();
     }
   }
 }

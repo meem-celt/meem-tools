@@ -1,51 +1,48 @@
 @import 'voiro-color';
 
+.caption {
+  min-height: 85px;
+}
+
 .id-box {
   width: 50px;
+  height: 19px;
   font-size: 10px;
   border-radius: 4px;
   border: solid 1px $gulf-blue;
-  background-color: $valhalla;
+  background-color: $valhalla-light;
   text-align: center;
-  color: $light-gray;
+  color: $logan; 
 }
+
 .delivered-box {
   width: 29px;
   height: 18px;
-  font-size: 11px;
   text-align: center;
   border-radius: 8px;
-  background-color: $valhalla;
-  color: $light-gray;
+  background-color: $valhalla-light;
+  color: $logan;
 }
+
 .lead-options {
+  height: 19px;
   border-radius: 2px;
   background-color: $licorice;
-  color: $light-gray;
+  color: $logan;
   font-size: 10px;
 }
+
 .live-dot {
   color: $live-green;
   font-size: 40px;
 }
+
 .live {
   width: 28px;
   height: 14px;
   letter-spacing: 0.8px;
   color: $live-green;
 }
-// .lead-option-more-box {
-//   width: 190px;
-//   height: 78px;
-//   border-radius: 4px;
-//   background-color: $navbar_bg;
-//   margin-left: 560px;
-//   margin-top: -40px;
-//   text-align: center;
-//   position: fixed;
-//   display: none;
-//   z-index: 1;
-// }
 
 .dropdown {
   position: relative;
@@ -64,25 +61,13 @@
 }
 
 .lead-options-2 {
+  height: 19px;
   border-radius: 2px;
   background-color: $licorice;
   color: $light-gray;
   font-size: 10px;
   height: fit-content;
-}
-.oval {
-  width: 24px;
-  height: 24px;
-  border: solid 1px $light-gray;
-  padding: 3px;
-}
-.top-half:hover{
-  .lead-hover-options{
-    display: block;
-  }
-}
-.lead-hover-options{
-  display: none;
+  color: $logan;
 }
 
 .edit-side-pane-open {
@@ -91,4 +76,12 @@
 
 .edit-side-pane-close {
   width: 0;
+}
+
+.btn-link {
+  color: $primary-blue !important;
+}
+
+.header {
+  max-width: 25vw;
 }

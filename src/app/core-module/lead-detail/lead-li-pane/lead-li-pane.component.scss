@@ -1,24 +1,18 @@
 @import 'voiro-color';
 
-.closebtn {
-    font-size: 36px;
-    opacity: 0.5;
-    font-weight: 100;
-    // float: right;
-    // top: 1rem;
+.grid-container {
+    display: grid;
+    grid-template-columns: auto auto;
+    border: 0.5px solid rgba($color: $dark-gray, $alpha: 0.2);
+    grid-column-gap: 1px;
+    grid-row-gap: 1px;
+    background-color: rgba($color: $dark-gray, $alpha: 0.2);
+    overflow: hidden;
+    border-radius: 6px;
 }
-
-.content {
-    position: relative;
-    min-height: 100%;
-    padding: 0px 0 60px 0; /* Header height and footer height */
-    margin:0 auto 0 auto; /* Center content */
-    height:100%;
-    -moz-box-sizing:border-box;
-    -webkit-box-sizing:border-box;
-    -o-box-sizing:border-box;
-    -ms-box-sizing:border-box;
-    box-sizing:border-box;
+.grid-item {
+    padding: 20px;
+    background-color: $white-color;
 }
 
 hr {
@@ -35,78 +29,25 @@ footer {
     margin-top: 30px;
 }
 
-.card-rectangle{
-    border: solid 1px $link-water;
-    overflow: hidden;
-    border-radius: 6px;
-}
-
-.card {
-    height: 80px;
-  }
-
 button{
   border-radius: 6px;
   border: solid 1px $primary-blue;
 }
-.nav-item {
-    cursor: pointer;
-    color: $mild-gray;
-    padding-right: 20px;
-    padding-left: 6px;
-}
 
-.nav-link,
-.nav-link.active {
-    border: none;
-    background: transparent;
-    font-size: 14px;
-    font-weight: normal;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
-    color: $mild-gray;
-    text-transform: capitalize;
-    padding-left: 0;
-    position: relative;
-    transition: all 0.3s ease-in;
-    padding: 0;
-    padding-bottom: 7px;
-    &::after {
-        transition: all 0.3s ease-in;
-        width: 0;
-        height: 4px;
-        border-radius: 4px;
-        background-color: $primary-blue;
-        content: "";
-        position: absolute;
-        bottom: -3px;
-        left: 0;
-        right: 0;
-        margin: 0 auto;
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+        &::after {
+            width: 100%;
+            height: 1px;
+            border-radius: 1px;
+            background-color: $primary-blue;
+            content: "";
+            position: relative;
+            bottom: -7px;
+        }
     }
-}
-
-.nav-link.active {
-    color: $primary-blue;
-
-    &::after {
-        width: 100%;
-    }
-}
-.tab-header ul {
-    display: flex;
-    list-style: none;
-    flex-direction: row;
-    padding-left: 0px;
-    margin-bottom: 8px;
-}
-
-.tab-header ul li a {
-    text-decoration: none;
-}
-
-.tab-header ul::-moz-focus-inner {
-    border: 0;
 }

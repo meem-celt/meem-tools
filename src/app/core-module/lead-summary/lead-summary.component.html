@@ -4,8 +4,8 @@
             {{ title }}
         </div>
         <div class="row mx-0 lead-row" >
-            <app-info  class="col-4 pl-0"  *ngIf="!expandRevenue"></app-info>
-            <app-revenue class="pr-3" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'col-10' : 'col-6'"></app-revenue>
+            <app-info class="col-4 pl-0" *ngIf="!expandRevenue"></app-info>
+            <app-revenue (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'col-10' : 'col-6'"></app-revenue>
             <app-today class="col-2 pr-0"></app-today>
         </div>
     </div>
@@ -15,5 +15,5 @@
 </div>
 
 <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-pane appPaneClose></app-lead-pane>
+    <app-lead-pane *ngIf="addButtonToggle" appPaneClose></app-lead-pane>
 </div>

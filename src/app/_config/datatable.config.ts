@@ -15,7 +15,15 @@ export namespace DatatableConfig {
     export const BRAND: string = 'brand';
     export const DATATABLE_LINK_ACTION: {} = {
         'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
-        'leadDetail': { 'type': LEAD_DETAILS, 'url': '' },
+        'leadDetail':
+            {
+                'line items' : { 'type': LEAD_DETAILS, 'url': '' },
+                'goals' : { 'type': LEAD_DETAILS, 'url': '' }
+            },
+        'lineItemDetail': 
+            {
+                'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
+            },
         'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } }
     };
 }

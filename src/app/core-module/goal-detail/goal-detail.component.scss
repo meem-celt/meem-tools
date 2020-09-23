@@ -1,5 +1,45 @@
 @import 'voiro-color';
 
+.caption {
+ min-height: 85px;
+}
+
+.id-box {
+  width: 50px;
+  height: 19px;
+  font-size: 10px;
+  border-radius: 4px;
+  border: solid 1px $gulf-blue;
+  background-color: $valhalla-light;
+  text-align: center;
+  color: $logan; 
+}
+.delivered-box {
+  width: 29px;
+  height: 18px;
+  text-align: center;
+  border-radius: 8px;
+  background-color: $valhalla-light;
+  color: $logan;
+}
+.lead-options {
+  height: 19px;
+  border-radius: 2px;
+  background-color: $licorice;
+  color: $logan;
+  font-size: 10px;
+}
+.live-dot {
+  color: $live-green;
+  font-size: 40px;
+}
+.live {
+  width: 28px;
+  height: 14px;
+  letter-spacing: 0.8px;
+  color: $live-green;
+}
+
 .outer-rectangle {
   border-radius: 10px;
   padding-left: -25px;
@@ -17,6 +57,23 @@
   background-color: $valhalla;
   min-height: 80px;
   margin: 1px;
+}
+
+.lead-options-2 {
+  height: 19px;
+  border-radius: 2px;
+  background-color: $licorice;
+  color: $light-gray;
+  font-size: 10px;
+  height: fit-content;
+  color: $logan;
+}
+
+.oval {
+  width: 24px;
+  height: 24px;
+  border: solid 1px $light-gray;
+  padding: 3px;
 }
 
 .card-text {
@@ -55,6 +112,41 @@
   text-decoration: none;
 }
 
+.icon2-goals{
+  color: white;
+}
+
+.text-icon {
+  color: $cove-gray;
+}
+
+.text-icon:hover {
+  color: #ffffff;
+
+  .download-icon {
+    filter: brightness(0) invert(1); 
+  }
+
+  .archive-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .duplicate-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .delete-icon {
+    filter: brightness(0) invert(1);
+  }
+}
+
+.header {
+  max-width: 25vw;
+}
+
+.live_badge {
+  margin-top: 5px;
+}
 .icon-chevron-right::before {
   color: $primary-blue !important;
 }

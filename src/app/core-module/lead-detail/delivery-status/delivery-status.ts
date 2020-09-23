@@ -1,4 +1,3 @@
-
 export interface GoalStateObject {
     geoTargetingDetail: boolean;
     frequencyCap: boolean;

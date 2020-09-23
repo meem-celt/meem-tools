@@ -15,7 +15,7 @@
 }
 
 .white-color, .w-color {
-    color: $white-color;
+    color: $gainsboro;
 }
 
 .pale-white-color, .pw-color {
@@ -25,8 +25,16 @@
     color: $cove-gray !important;
 }
 
+.primary-blue-color, .pb-color {
+    color: $primary-blue !important;
+}
+
 .slate-gray-color, .sg-color {
     color: $slate-gray !important;
+}
+
+.ship-clove-color, .sc-color {
+    color: $ship-cove !important;
 }
 
 
@@ -212,3 +220,20 @@
     font-style: italic;
 }
 
+.opacity-8, .op8 {
+    opacity: 0.8;
+}
+
+.w-54 {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-width: 54%;
+    max-width: 54%;
+}
+
+.w-46 {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-width: 46%;
+    max-width: 46%;
+}
