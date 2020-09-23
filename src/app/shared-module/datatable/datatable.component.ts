@@ -27,6 +27,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public rowCount = new EventEmitter<number>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
+  @Input() public footerTitle: string = 'Total';
   @ViewChild(DatatableComponent) table: DatatableComponent;
   @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
@@ -66,7 +67,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
-  footerTitle: string = 'Total';
   hiddenFields: string;
   dataTableTitle: string;
 
@@ -403,7 +403,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   toggleMinHeight() {
-    document.documentElement.style.setProperty('--height', this.expand ? '820px' : '410px');
+    document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     // document.documentElement.style.setProperty('--datatableHeight', this.expand ? '100%' : '95%');
     // document.documentElement.style.setProperty('--datatableBottom', '-60px');
   }

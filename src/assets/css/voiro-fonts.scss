@@ -15,7 +15,7 @@
 }
 
 .white-color, .w-color {
-    color: $white-color;
+    color: $gainsboro;
 }
 
 .pale-white-color, .pw-color {
@@ -255,3 +255,12 @@
     opacity: 0.5;
 }
 
+.w-54 {
+    min-width: 54%;
+    max-width: 54%;
+}
+
+.w-46 {
+    min-width: 46%;
+    max-width: 46%;
+}

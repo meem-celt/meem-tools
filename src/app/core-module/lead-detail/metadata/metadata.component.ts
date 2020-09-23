@@ -3,6 +3,8 @@ import { ApiService } from '../../../_services/api.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'metadata',
@@ -26,7 +28,8 @@ export class LeadMetadataComponent implements OnChanges{
                 private datePipe: FormatDatePipe,
                 private numberPipe: FormatNumberPipe,
                 private truncatePipe: TruncatePipe,
-                private changeDetector : ChangeDetectorRef) {
+                private changeDetector : ChangeDetectorRef,
+                private router: Router) {
                   document.documentElement.style.setProperty('--cards-columns-count', '4');
     }
     ngOnChanges(changes: SimpleChanges) {
@@ -91,4 +94,8 @@ export class LeadMetadataComponent implements OnChanges{
         }
         return value;
     }
+
+  goTo(url) {
+    this.router.navigateByUrl(url);
+  } 
 }
