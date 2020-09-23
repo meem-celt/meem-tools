@@ -1,4 +1,4 @@
-<div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" @top-half>
+<div class="w-100 h-100 outer-rectangle d-flex flex-wrap" @top-half>
   <span class="rectangle d-flex flex-column justify-content-start px-3 py-4 loadingAnim" *ngFor="let data of data_dict | dictToArray: end">
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
       *ngIf="data.value.value&&data.value.value!='0'&&data.value.formatting !='icons'" appEllipses>{{ data.value.value }}

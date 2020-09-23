@@ -14,6 +14,7 @@
   text-align: center;
   color: $logan; 
 }
+
 .delivered-box {
   width: 29px;
   height: 18px;
@@ -22,6 +23,7 @@
   background-color: $valhalla-light;
   color: $logan;
 }
+
 .lead-options {
   height: 19px;
   border-radius: 2px;
@@ -29,28 +31,18 @@
   color: $logan;
   font-size: 10px;
 }
+
 .live-dot {
   color: $live-green;
   font-size: 40px;
 }
+
 .live {
   width: 28px;
   height: 14px;
   letter-spacing: 0.8px;
   color: $live-green;
 }
-// .lead-option-more-box {
-//   width: 190px;
-//   height: 78px;
-//   border-radius: 4px;
-//   background-color: $navbar_bg;
-//   margin-left: 560px;
-//   margin-top: -40px;
-//   text-align: center;
-//   position: fixed;
-//   display: none;
-//   z-index: 1;
-// }
 
 .dropdown {
   position: relative;
@@ -77,20 +69,6 @@
   height: fit-content;
   color: $logan;
 }
-.oval {
-  width: 24px;
-  height: 24px;
-  border: solid 1px $light-gray;
-  padding: 3px;
-}
-.top-half:hover{
-  .lead-hover-options{
-    display: block;
-  }
-}
-.lead-hover-options{
-  display: none;
-}
 
 .edit-side-pane-open {
   width: 30%;
@@ -98,34 +76,6 @@
 
 .edit-side-pane-close {
   width: 0;
-}
-
-.text-icon {
-  color: $cove-gray;
-}
-
-.text-icon:hover {
-  color: #ffffff;
-
-  .download-icon {
-    filter: brightness(0) invert(1); 
-  }
-
-  .archive-icon {
-    filter: brightness(0) invert(1);
-  }
-
-  .duplicate-icon {
-    filter: brightness(0) invert(1);
-  }
-
-  .delete-icon {
-    filter: brightness(0) invert(1);
-  }
-}
-  
-img {
-  filter: brightness(0) invert(1);
 }
 
 .btn-link {

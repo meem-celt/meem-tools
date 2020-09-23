@@ -34,6 +34,7 @@ import { AdvertiserComponent } from './lead-summary/revenue/advertiser/advertise
 import { AgencyComponent } from './lead-summary/revenue/agency/agency.component';
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
+import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
 
 
 @NgModule({
@@ -63,7 +64,8 @@ import { CampaignDetailComponent } from './campaign-detail/campaign-detail.compo
     AdvertiserComponent,
     AgencyComponent,
     LeadGoalPaneComponent,
-    CampaignDetailComponent
+    CampaignDetailComponent,
+    TopHalfActionComponent
   ],
   imports: [
     CommonModule,
