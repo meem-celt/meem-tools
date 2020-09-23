@@ -31,8 +31,9 @@ export class AppConfig {
     public readonly goalDetailSummary = this.gethost() + 'targeting/targetingViewsetDFP/getTargeting/';
     public readonly dataTableFiltersData = this.gethost() + 'cosmetix/dataTableFilter/';
     public readonly lineItem = this.gethost() + 'core/lineItem/';
+    public readonly goal = this.gethost() + 'core/goal/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
-    public readonly formGroupConfiguration =  this.gethost() + 'cosmetix/formGroupConfiguration/';
+    public readonly formGroupConfiguration = this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
     public readonly lineItemPatch = this.gethost() + 'salesx/lineItemDetails/';
     public readonly channelsAdvertiser = this.gethost() + 'core/channels-advertiser/';
@@ -50,4 +51,8 @@ export class AppConfig {
     public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly campaignSummary = this.gethost() + 'core/campaign/';
+    public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
+    public readonly reportsJob = this.gethost() + 'reports/report_job/';
+    public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
+    public readonly notifications = this.gethost() + 'notifications/';
 }

@@ -1,47 +1,52 @@
-<header>
+<header class="h-100">
+  <div>
   <div class="site-logo-wrapper col">
-    <img src="/assets/images/voiro_logo.svg" alt="Voiro logo" />
+    <img src="./assets/images/voiro_logo.svg" alt="Voiro logo" />
   </div>
   <nav class="main_nav">
     <div class="top-nav">
       <ul class="main-navigation pinned-links">
         <li>
-          <a tooltip="Dashboard" containerClass="text-nowrap" routerLink="/dashboard" placement="right" routerLinkActive="active">
+          <a tooltip="Dashboard" container="body" containerClass="text-nowrap" triggers="hover" routerLink="/dashboard" placement="right" routerLinkActive="active">
             <span class="icon-dashboard"></span>
           </a>
         </li>
         <li>
-          <a tooltip="Lead list" placement="right" containerClass="text-nowrap" routerLink='/core/leadSummary' routerLinkActive="active">
+          <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap" routerLink='/core' routerLinkActive="active">
             <span class="icon-Leads3x"></span>
           </a>
         </li>
         <li>
-          <a tooltip="Channels" placement="right" routerLink='/channels' routerLinkActive="active">
+          <a tooltip="Channels" container="body" placement="right" triggers="hover" routerLink='/channels' routerLinkActive="active">
             <span class="icon-channel"></span>
           </a>
         </li>
       </ul>
-      <hr class="ml-2 mr-2">
+    </div>
+    <hr>
+    <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" 
+            (mouseleave)="isScrollabled=false" [ngClass]="isScrollabled ? 'scroller': ''">
       <ul class="main-navigation" >
         <li>
-          <a tooltip="Create new" containerClass="text-nowrap" placement="right">
-            <span class="icon-create"></span>
+          <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" containerClass="text-nowrap" placement="right"  >
+            <span class="icon-create fs-20"></span>
           </a>
         </li>
         <li>
-          <a tooltip="Search" placement="right" (click)="openSearch()">
-            <span class="icon-search"></span>
+          <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" (click)="openSearch()">
+            <span class="icon-search fs-20" style="color: #676976;"></span>
           </a>
         </li>
         <li>
-          <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right">
+          <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
             <span class="badge-round p-0"></span>
-            <span class="icon-mention"></span>
+            <span class="icon-mention fs-20 "></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true">
-          <a dropdownToggle tooltip="Tools" placement="right">
-            <span class="icon-tool"></span>
+        <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
+          <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
+                    container="body" [adaptivePosition]="false" delay="500">
+            <span class="icon-tool fs-20"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right top">
             <div class="sbh-14 d-color p-3">Tools</div>
@@ -52,26 +57,24 @@
           </ul>
         </li>
       </ul>
-    </div>
-    <div class="bottom-nav">
+    
       <ul class="main-navigation">
         <li>
-          <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right">
-            <span class="icon-pinboard"></span>
+          <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
+            <span class="icon-pinboard fs-20"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true">
-          <a dropdownToggle tooltip="Settings" placement="right">
-            <span class="icon-settings"></span>
+        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownSettings="bs-dropdown">
+          <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
+                  container="body" [adaptivePosition]="false" delay="500">
+            <span class="icon-settings fs-20"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right bottom">
             <div class="sbh-14 d-color p-3">Settings</div>
-            <!-- <li role="menuitem" (mouseenter)="dpinner.hide()"><a class="dropdown-item" href="#">Action</a></li>
-            <li role="menuitem" (mouseenter)="dpinner.hide()"><a class="dropdown-item" href="#">Another action</a></li> -->
-            <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="true" placement="right" container="body" #dpinner="bs-dropdown">
+            <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="false" placement="right" container="body" #dpinner="bs-dropdown">
               <a class="dropdown-item px-2 py-0" dropdownToggle data-toggle="tooltip" title="test">
                 <div class="d-flex justify-content-between align-items-center w-100">
-                  <span>Admin</span>
+                  <span class="mx-2 py-2">Admin</span>
                   <span class="icon-chevron-right"></span>
                 </div>
               </a>
@@ -83,18 +86,19 @@
           </ul>
         </li>
         <li>
-          <a tooltip="Support" placement="right">
-            <span class="icon-support"></span>
+          <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500">
+            <span class="icon-support fs-20"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown [isAnimated]="true">
-          <a dropdownToggle   data-toggle="tooltip" title="User Name" >
-            <img src="/assets/images/avatar.svg" alt="avatar">
+        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownProfile="bs-dropdown">
+          <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
+                  container="body" [adaptivePosition]="false" delay="500">
+            <img src="./assets/images/avatar.svg" alt="avatar">
           </a>
-          <ul *dropdownMenu class="dropdown-menu menu-container-right">
+          <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">
             <div class="profile-dropdown p-4">
               <span class="profile-img rounded-circle">
-                <img src="/assets/images/voiro_logo.svg" alt="voiro logo" width="70px"/>
+                <img src="./assets/images/voiro_logo.svg" alt="voiro logo" width="70px"/>
                 <span class="pencil-icon"></span>
               </span>
               <span class="username pt-3">Veronica Lodha</span>
@@ -109,8 +113,11 @@
       </ul>
     </div>
   </nav>
-  <div class="divider"></div>
-  <div class="bootom-logo-wrapper">
-    <img src="/assets/images/voiro_logo_bottom.png" alt="voiro logo"/>
+</div>
+  <div class="top-shadow">
+    <div class="divider "></div>
+    <img src="./assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
   </div>
+  <!-- <div class="bootom-logo-wrapper">
+  </div> -->
 </header>

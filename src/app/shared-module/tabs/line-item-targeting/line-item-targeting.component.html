@@ -1,15 +1,15 @@
 <div id="summary-pane-wrapper" class="white-background row rounded m-0">
-    <div class="col-2 p-0 border-right">
+    <div class="border-right" style="width: 200px;">
         <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
-        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="cursor p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
             <div class="d-flex justify-content-between"> 
                 <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
                 <span *ngIf="isTabActive(presetType.form__name)"><i class="icon icon-chevron-right" style="font-size: 16px;"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-10 p-0" *ngIf="form">
+    <div *ngIf="form" style="width: calc(100% - 200px);">
         <div class="p-3">
             <div class="t-14 d-color">
                 Edit Frequency Cap

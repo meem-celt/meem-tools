@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, OnChanges, SimpleChange, SimpleChanges } from '@angular/core';
-import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, isBefore, isAfter } from 'date-fns';
 import { RevenueGraphData } from '../revenue.component';
 import { ApiService } from 'src/app/_services/api.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-overall',
@@ -12,15 +13,23 @@ export class OverallComponent implements OnChanges {
   @Input() expand: boolean;
 
   data: RevenueGraphData[];
+  today = new Date();
   currentMonth = true;
   currentMidDate = new Date();
   previousMidDate = subMonths(new Date(), 7);
   nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);;
   previousAction: String;
+  initial_date = new Date('01-01-2016');
 
-
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService,
+    private preference: PrefrencesService) {
     this.overallGraph(this.currentMidDate);
+    this.preference.getPreferences().subscribe(val => {
+      const index = val.findIndex(el => el['name'] === 'initial_data_date');
+      if (index > -1) {
+        this.initial_date = new Date(val[index]['value']);
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -49,10 +58,11 @@ export class OverallComponent implements OnChanges {
 
   overallGraph(date) {
     this.currentMidDate = date;
+    const dateRange = this.getOverallDates(date);
     let params = {
       "report_parameters": {
         'time_dimension': "monthly",
-        "date_range": this.getOverallDates(date),
+        "date_range": dateRange,
         "metrics": [
           "bookedRevenue",
           "deliveredRevenue",
@@ -80,7 +90,33 @@ export class OverallComponent implements OnChanges {
         temp.push(t);
       });
       this.finalDataToGraph(temp);
+      this.setPaginations(dateRange, result.length);
+
     });
+  }
+
+  setPaginations(dateRange, length) {
+    if (length == 0) {
+      if (!this.previousAction || this.previousAction == 'right' || this.nextMidDate == null || this.nextMidDate == undefined) {
+        if (this.data[0] && isAfter(new Date(this.data[0]['month']), new Date())) {
+          this.nextMidDate = null;
+        }
+      }
+      if (this.previousAction == 'left' && this.data[this.data.length - 1] 
+            && this.data[this.data.length - 1]['isEmpty'] && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
+        this.previousMidDate = null;
+      }
+    } else {
+      if (this.data[0] && this.data[0]['isEmpty'] && isSameMonth(new Date(dateRange['end_date']), new Date(this.data[0]['month'])) 
+            && isAfter(new Date(this.data[0]['month']), new Date())) {
+        this.nextMidDate = null;
+      }
+
+      if (this.data[this.data.length - 1] && isAfter(this.initial_date, new Date(this.data[this.data.length - 1]['month'])) 
+          && this.data[this.data.length - 1]['isEmpty']) {
+          this.previousMidDate = null;
+      }
+    }
   }
 
   finalDataToGraph(data) {
@@ -96,7 +132,8 @@ export class OverallComponent implements OnChanges {
         label: format(date, "MMM '''").concat(format(date, 'yy')),
         target: element ? element.target : 0,
         booked: element ? element.booked : 0,
-        delivered: element ? element.delivered : 0
+        delivered: element ? element.delivered : 0,
+        isEmpty: element == null ? true : false
       }
       temp.push(t);
     }

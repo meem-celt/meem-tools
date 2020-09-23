@@ -31,4 +31,5 @@ export class SkeltonLoaderComponent {
     let classDiv = [this.mClass ? this.mClass : '', this.backgroundAnimationColor === '#22263C' ? 'top' : 'bottom'];
     return classDiv;
   }
+
 }

@@ -15,6 +15,10 @@ import { ValueRangeField } from '../value-range/value-range-field';
 import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
+import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
+import { RadioField } from '../radio/radio.field';
+import { MonthPickerField } from '../month-picker/month-picker';
+import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
 
 
 
@@ -34,8 +38,9 @@ export class FieldControlService {
     let group: any = {};
 
     fields.forEach(field => {
-      group[field.key] = field.required ? new FormControl(field.value || '', Validators.required)
-        : new FormControl(field.value || '');
+      const value = {value: field.value, disabled: field.disabled};
+      group[field.key] = field.required ? new FormControl(value || '', Validators.required)
+        : new FormControl(value || '');
     });
     return new FormGroup(group);
   }
@@ -49,7 +54,8 @@ export class FieldControlService {
 
   toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
-      let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+      const value = {value: field.value, disabled: field.disabled};
+      let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
       formGroup.addControl(field.key, control);
     });
     return formGroup;
@@ -97,6 +103,18 @@ export class FieldControlService {
       case (InputFieldConfig.comboDatepicker):
         control = new ComboDatepickerField(field);
         break;
+      case (InputFieldConfig.comboFormDatepicker):
+        control = new ComboFormDatepickerField(field);
+        break;
+      case (InputFieldConfig.radio):
+        control = new RadioField(field);
+        break;
+      case (InputFieldConfig.monthPicker):
+        control = new MonthPickerField(field);
+        break;
+      case (InputFieldConfig.monthRangePicker):
+        control = new MonthRangePickerField(field);
+        break;
       default:
         control = null;
         break;
@@ -112,6 +130,20 @@ export class FieldControlService {
         fields.push(control);
     });
     return fields;
+  }
+
+  populateValuesToFormFields(formFields, values) {
+    formFields.forEach(field => {
+      field['value'] = values[field['key']];
+    });
+    return formFields;
+  }
+
+  setDisabledState(formFields, flag) {
+    formFields.forEach(field => {
+      field['disabled'] = flag;
+    });
+    return formFields;
   }
 
   populateFormData(formFields: any[], leadFormData: any = {}) {

@@ -25,6 +25,10 @@ $info_color:#37defc;
 $progress_bar:#37defc;
 $gray: #838baa;
 
+//screen-ratio for non responsive 
+$screen_width: 1366px;
+$screen_height: 768px;
+
 // material checkbox
 $md-checkbox-checked-color:$nav_menu_item_hover;
 $md-checkbox-border-color: #C7C7CC;
@@ -55,13 +59,17 @@ body {
 	// background: #DFDFE6;
 	// background: $body_bg;
 	// background: radial-gradient(circle, rgba(131, 58, 180, 1) 0%, rgba(253, 29, 29, 1) 50%, rgba(252, 176, 69, 1) 100%) !important;
-	// background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
+	background-image: radial-gradient(circle at 100% 100%,#2b2e43,#181a27);
+	background-size: 100% var(--backgroundImageHeight);
+	background-repeat: no-repeat;
+	background-color: #dfdfe6;
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
-	min-width: 1200px;
+	min-width: $screen_width;
+	// min-height: $screen_height;
 	// min-height: 100vh;
 	&::after {
 		position: absolute;
@@ -148,7 +156,8 @@ span.badge-round-front {
 
 header {
 	width: 70px;
-	height: 100vh;
+	// min-height: $screen_height;
+	// height: 100vh;
 	background-color: $navbar_bg;
 	float: left;
 	padding: 16px;
@@ -168,7 +177,7 @@ header {
 		align-items: center;
 		justify-content: center;
 		border-radius: 50%;
-		margin-bottom: 1em;
+		margin-bottom: 28px;
 
 		img {
 			max-width: 30px;
@@ -181,7 +190,7 @@ header {
 		// height: calc(100vh - 118px);
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
+		// justify-content: space-between;
 		// overflow-y: auto;
 		margin: 0 -16px;
 
@@ -260,13 +269,14 @@ header {
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					font-size: 2.5vh;
+					font-size: 1.5rem;
 					position: relative;
 					border: 2px solid transparent;
 					border-radius: 50%;
 
 					span {
-						padding: 0.7vh;
+						font-size: 16px;
+						padding: 12px;
 					}
 
 					&.active {
@@ -392,17 +402,18 @@ main {
 	padding-top: 90px;
 
 	section.quick-header {
+		min-width: calc(#{$screen_width} - 70px);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		color: white;
 		margin-bottom: 16px;
 		margin: 0 -40px;
-		padding: 0 60px;
+		// padding: 0 60px;
 		position: fixed;
 		width: calc(100% - 70px);
 		top: 0;
-		z-index: 44;
+		z-index: 999;
 		padding-bottom: 10px;
 
 		// transition: all 0.3s ease-in;
@@ -449,7 +460,7 @@ main {
 	}
 
 	.quick-graph-details {
-		max-width: 652px;
+		min-width: 652px;
 		width: 100%;
 		min-height: 64px;
 		border-radius: 0 0 8px 8px;
@@ -690,7 +701,7 @@ main {
 					&:hover {
 						span {
 							&::before {
-								color: $nav_menu_item_hover;
+								color: $white-color;
 							}
 						}
 					}
@@ -1165,8 +1176,8 @@ main {
 
 
 i.live_badge {
-	width: 4px;
-	height: 4px;
+	width: 6px;
+	height: 6px;
 	background-color: #19d27e;
 	display: inline-block;
 	border-radius: 50%;
@@ -1272,7 +1283,7 @@ table.dataTable tbody tr.selected th.select-checkbox:before {
 table.dataTable tr.selected td.select-checkbox:after,
 table.dataTable tr.selected th.select-checkbox:after {
 	content: "";
-	transform: translate(.25em, .33654em) rotate(-45deg);
+	transform: translate(3px,3.808px) rotate(-45deg);
 	width: 0.75em;
 	height: .375em;
 	border: .125em solid #fff;
@@ -1440,6 +1451,10 @@ a#all_table_next {
 	position: relative;
 	// margin: $md-checkbox-margin;
 	text-align: left;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 12px;
 
 	&.md-checkbox-inline {
 		display: inline-block;
@@ -1467,11 +1482,11 @@ a#all_table_next {
 
 		&:before {
 			// box
-			width: $md-checkbox-size;
-			height: $md-checkbox-size;
+			width: 12px;
+			height: 12px;
 			background: transparent;
 			// background: #fff;
-			border: $md-checkbox-border-width solid $md-checkbox-border-color;
+			border: 1.2px solid #8990ad;
 			border-radius: $md-checkbox-border-radius;
 			cursor: pointer;
 			transition: background .3s;
@@ -1501,7 +1516,7 @@ a#all_table_next {
 
 				$md-checkmark-size: $md-checkbox-size - 2 * $md-checkbox-padding;
 
-				transform: translate($md-checkbox-padding, ($md-checkbox-size / 2) - ($md-checkmark-size / 2.6)) rotate(-45deg);
+				transform: translate(3px, 3.8076923077px) rotate(-45deg);
 				width: $md-checkmark-size;
 				height: $md-checkmark-size / 2;
 
@@ -1589,7 +1604,7 @@ a#all_table_next {
 			&:before {
 				content: '';
 				// background: $color1;
-				border-radius: 100%;
+				border-radius: 50%;
 				border: 1px solid #797c8c;
 				display: inline-block;
 				width: 12px;
@@ -1600,7 +1615,6 @@ a#all_table_next {
 				vertical-align: top;
 				cursor: pointer;
 				text-align: center;
-				transition: all 250ms ease;
 			}
 		}
 
@@ -1608,8 +1622,8 @@ a#all_table_next {
 			+.radio-label {
 				&:before {
 					background-color: $color1;
-					box-shadow: inset 0 0 0 4px $color2;
-					border: 0px solid $nav_menu_item_hover;
+					box-shadow: inset 0 0 0 3px $white-color;
+					border: 4px solid $nav_menu_item_hover;
 				}
 			}
 		}
@@ -1643,7 +1657,7 @@ a#all_table_next {
 	}
 
 	input[type="radio"]+label {
-		color: #797c8c;
+		color: $slate-gray;
 	}
 
 	input[type="radio"]:checked+label {
@@ -2057,7 +2071,7 @@ label {
 	background-color: transparent;
     border-radius: 6px;
     border: solid 1px #838baa;
-	height: unset;
+	height: 40px;
 }
 
 
@@ -2197,19 +2211,19 @@ app-tabs {
   }
   
   
-.bottom-half::after {
-	position: absolute;
-    min-width: 150%;
-    height: calc(100%);
-    bottom: -100px;
-    background-color: #dfdfe6;
-    content: "";
-    left: -25%;
-    z-index: -1;
-}
+// .bottom-half::after {
+// 	position: absolute;
+//     min-width: var(--bottomHalfWidth);
+//     height: calc(var(--datatableHeight));
+//     bottom: var(--datatableBottom);
+//     background-color: #dfdfe6;
+//     content: "";
+//     left: var(--bottomHalfLeft);
+//     z-index: -1;
+// }
 
 main::after {
-	content: "Powered by Voiro";
+	// content: "Powered by Voiro";
 	position: relative;
 	bottom: 0;
 	text-align: center;
@@ -2220,7 +2234,8 @@ main::after {
 	line-height: normal;
 	letter-spacing: normal;
 	color: #414869;
-	margin-top: 10px;
+	margin-top: 12px;
+	margin-bottom: 12px;
 }
 
 .tooltip.show {
@@ -2553,4 +2568,11 @@ main::after {
 
 .my-12 {
 	margin: 12px 0;
+}
+.text-primary {
+	color: $primary-blue !important;
+}
+
+.form-control:disabled, .form-control[readonly] {
+	background: #EEEFF6;
 }

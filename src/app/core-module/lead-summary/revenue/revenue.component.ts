@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { subMonths } from 'date-fns';
@@ -24,14 +24,21 @@ export class RevenueComponent {
   dropdownField: BaseInputField<any>[];
   activeTarget: string;
   emptyString = '';
+  loaded = false;
 
-  constructor() {
+  constructor(private cdr: ChangeDetectorRef) {
     this.targetBy.valueChanges.subscribe(result => {
       this.target(result);
     });
     this.targetBy.setValue('overall');
   }
 
+  ngAfterViewInit() {
+    setTimeout(res => {
+      this.loaded = true
+    }, 500);
+  }
+    
   toggleExpand() {
     this.expand = !this.expand;
     this.expandGraph.emit(this.expand);

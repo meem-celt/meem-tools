@@ -8,6 +8,11 @@
 .bullet-icon::before {
     content: "• ";
     font-size: 14px;
+    vertical-align: middle;
+}
+
+.header {
+    color: $cove-gray;
 }
 
 .p-booked{

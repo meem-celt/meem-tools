@@ -1,27 +1,32 @@
 @import 'voiro-color';
 
+.caption {
+ min-height: 85px;
+}
+
 .id-box {
   width: 50px;
+  height: 19px;
   font-size: 10px;
   border-radius: 4px;
   border: solid 1px $gulf-blue;
-  background-color: $valhalla;
+  background-color: $valhalla-light;
   text-align: center;
-  color: $light-gray;
+  color: $logan; 
 }
 .delivered-box {
   width: 29px;
   height: 18px;
-  font-size: 11px;
   text-align: center;
   border-radius: 8px;
-  background-color: $valhalla;
-  color: $light-gray;
+  background-color: $valhalla-light;
+  color: $logan;
 }
 .lead-options {
+  height: 19px;
   border-radius: 2px;
   background-color: $licorice;
-  color: $light-gray;
+  color: $logan;
   font-size: 10px;
 }
 .live-dot {
@@ -35,52 +40,117 @@
   color: $live-green;
 }
 
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-.dropdown-content {
-  position: absolute;
-  background-color: $navbar_bg;
-  border-radius: 4px;
-  z-index: 1;
-  width: 190px;
+.outer-rectangle {
+  border-radius: 10px;
+  padding-left: -25px;
+  margin: 0;
+  overflow: hidden;
 }
 
-.show {
-  display: flex;
+.view-more {
+  background-image: linear-gradient(to bottom right, $valhalla-dark, $valhalla);
+}
+
+.rectangle {
+  width: calc((100%/var(--cards-columns-count)) - 2px);
+  height: calc((100%/3));
+  background-color: $valhalla;
+  min-height: 80px;
+  margin: 1px;
 }
 
 .lead-options-2 {
+  height: 19px;
   border-radius: 2px;
   background-color: $licorice;
   color: $light-gray;
   font-size: 10px;
   height: fit-content;
+  color: $logan;
 }
+
 .oval {
   width: 24px;
   height: 24px;
   border: solid 1px $light-gray;
   padding: 3px;
 }
-.top-half:hover{
-  .lead-hover-options{
-    display: block;
+
+.card-text {
+  color: $white-color;
+  padding-top: 16px;
+  padding-left: 16px;
+}
+
+.dummy-box{
+  color:$white-color;
+  background: repeating-radial-gradient(
+    circle at 0 0,
+    $valhalla-dark,
+    $valhalla 220px
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+.test-box{
+  color: $white-color;
+  background: repeating-linear-gradient(
+    45deg,
+    $valhalla-dark,
+    $valhalla 2px
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+.icon {
+  font-size: 20px;
+  color: $primary-blue;
+}
+
+.btn-link {
+  color: $primary-blue !important;
+  text-decoration: none;
+}
+
+.icon2-goals{
+  color: white;
+}
+
+.text-icon {
+  color: $cove-gray;
+}
+
+.text-icon:hover {
+  color: #ffffff;
+
+  .download-icon {
+    filter: brightness(0) invert(1); 
+  }
+
+  .archive-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .duplicate-icon {
+    filter: brightness(0) invert(1);
+  }
+
+  .delete-icon {
+    filter: brightness(0) invert(1);
   }
 }
-.lead-hover-options{
-  display: none;
+
+.header {
+  max-width: 25vw;
 }
 
-.edit-side-pane-open {
-  width: 30%;
+.live_badge {
+  margin-top: 5px;
+}
+.icon-chevron-right::before {
+  color: $primary-blue !important;
 }
 
-.edit-side-pane-close {
-  width: 0;
-}
-
-.icon-goals{
-  color: white;
+.icon-chevron-left::before {
+  color: $primary-blue !important;
 }

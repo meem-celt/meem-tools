@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -8,13 +8,15 @@ import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-line-item-detail',
   templateUrl: './line-item-detail.component.html',
   styleUrls: ['./line-item-detail.component.scss'],
+  animations: [titleLoadingAnimation],
   host: {
-    class: 'row mx-0 col flex-column align-content-center'
+    class: 'container-fluid p-0'
   }
 })
 export class LineItemDetailComponent {
@@ -36,6 +38,9 @@ export class LineItemDetailComponent {
   lineItemDetails: any = {};
   page: string;
   counter = 1;
+  @ViewChild('title', { static: false }) title: ElementRef;
+  loaded = false;
+  metaDataLoaded = false;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -44,7 +49,8 @@ export class LineItemDetailComponent {
     private dataShare: DataShareService,
     private datePipe: FormatDatePipe,
     private numberPipe: FormatNumberPipe,
-    private truncatePipe: TruncatePipe) {
+    private truncatePipe: TruncatePipe,
+    private changeDetector : ChangeDetectorRef) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -76,37 +82,30 @@ export class LineItemDetailComponent {
   getData() {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
-      this.dataShare.setStickyHeaderTitle(this.data.name.value);
-      this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name.value, url: this.router.url })
-      this.liOptionsCount = result.lineItemOptions.value.split(", ").length;
+      this.loaded = true;
+      if(this.data.lineItemOptions) {
+        this.liOptionsCount = result.lineItemOptions.split(", ").length;
+        this.data.lineItemOptions = result.lineItemOptions.split(", ");
+      }
+      this.changeDetector.detectChanges();
+
+      if(this.data) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name});
+      }
+      this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })
+      this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
     });
   }
   getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
+      this.metaDataLoaded = true;
       this.count = Object.keys(this.data_dict).length;
+    },
+    error => {this.data_dict= [];
     });
   }
-  getValue(dict) {
-    let value = ''
-    switch (dict["pipe"]) {
-      case ('formatDate'):
-        let pipe = new FormatDatePipe();
-        value = this.datePipe.transform(dict["value"]);
-        break;
-      case ('formatNumber'):
-        value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency' });
-        break;
-      case ('truncate'):
-        value = this.truncatePipe.transform(dict["value"], 30, '...');
-        break;
 
-      default:
-        value = dict["value"]
-        break;
-    }
-    return value;
-  }
 
   onExpandMetadata(event) {
     this.expandMetaData = event;

@@ -10,6 +10,7 @@ import { FieldControlService } from '../shared-module/custom-forms/_service/fiel
 import { environment } from '../../environments/environment';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiService } from '../_services/api.service';
+import { MessagingService } from '../_services/messaging.service';
 
 @Component({
   selector: 'app-login',
@@ -30,13 +31,14 @@ export class LoginComponent implements OnInit {
   constructor(private authService: AuthenticationService,
     private router: Router,
     private route: ActivatedRoute,
-    private fieldCS: FieldControlService) {
+    private fieldCS: FieldControlService,
+    private messagingService: MessagingService) {
       this.createLoginForm();
   }
 
   ngOnInit() {
     // this.authService.logout();
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core/leadSummary';
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
   }
 
   createLoginForm() {
@@ -95,7 +97,9 @@ export class LoginComponent implements OnInit {
       } else {
         data = Object.assign({}, data, environment.test_user);
         this.authService.login(data).subscribe((result) => {
-          this.router.navigate([this.returnUrl]);
+          this.messagingService.requestPermission();
+          this.messagingService.receiveMessage();
+          this.router.navigateByUrl(this.returnUrl);
         }, (error) => {
           console.log(error, 'err');
           if ('error_description' in error.error) {

@@ -38,7 +38,7 @@ export class StatusHTMLPipe implements PipeTransform {
         html = `
             <div class="d-flex align-items-center" style="margin-left: 1px;">
                 <i class="icon">
-                  <span class="` + value['icon'] + ` icon-status">
+                  <span class="` + value['icon'] + ` icon-status" style="font-size: 16px;">
                     <span class="path1"></span>
                     <span class="path2"></span>
                     <span class="path3"></span>
@@ -60,7 +60,7 @@ export class StatusHTMLPipe implements PipeTransform {
               <div class="d-flex align-items-center" style="margin-left: 1px;">
               <div>
                 <i class="icon">
-                  <span class=" `+ value['icon'] + `" style="font-size: 16px;"></span>
+                  <span class=" `+ value['icon'] + `" style="font-size: 12px;"></span>
                 </i>
               </div>
               <div class="d-flex flex-column ml-2">

@@ -6,6 +6,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   styleUrls: ['./pager.component.scss']
 })
 export class PagerComponent {
+  jumpSize = 10;
   @Input() pagerLeftArrowIcon: string;
   @Input() pagerRightArrowIcon: string;
   @Input() pagerPreviousIcon: string;
@@ -109,6 +110,38 @@ export class PagerComponent {
     }
 
     return pages;
+  }
+
+  lastPage() {
+    return this.totalPages;
+  }
+
+  showFirstPage() {
+    if (this.pages.map(el => el.number).includes(1)) {
+      return false;
+    }
+    return true;
+  }
+
+  showLastPage() {
+    if (this.pages.map(el => el.number).includes(this.totalPages)) {
+      return false;
+    }
+    return true;
+  }
+
+  canJumpRight() {
+    if (this.page + this.jumpSize < this.totalPages) {
+      return true;
+    }
+    return false;
+  }
+
+  canJumpleft() {
+    if (this.page - this.jumpSize > 0) {
+      return true;
+    }
+    return false;
   }
   
   convertMinDigits(text) {
