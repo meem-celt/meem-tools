@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -8,13 +8,15 @@ import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
     selector: 'app-lead-detail',
     templateUrl: './lead-detail.component.html',
     styleUrls: ['./lead-detail.component.scss'],
+    animations: [titleLoadingAnimation],
     host: {
-      class:'row mx-0 col flex-column align-content-center'
+      class:'container-fluid p-0'
   }
 })
 
@@ -36,16 +38,17 @@ export class LeadDetailComponent implements OnInit {
     page: string;
     lineItemClickId: number;
     goalClickId: number;
+    @ViewChild('title', { static: false }) title: ElementRef;
+    loaded = false;
+    metaDataLoaded = false;
     
-    @ViewChild('leadOptions', { static: false }) leadOptions: ElementRef;
+    @ViewChild('leadOptions') leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
         private router: Router,
         private service: ApiService,
         private dataShare: DataShareService,
-        private breadcrumbService: BreadcrumbService,
-        private datePipe: FormatDatePipe,
-        private numberPipe: FormatNumberPipe,
-        private truncatePipe: TruncatePipe) {
+        private changeDetector : ChangeDetectorRef,
+        private breadcrumbService: BreadcrumbService) {
         this.dataShare.toggleEditPencilTopHeaderState(true);
 
         this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -78,44 +81,32 @@ export class LeadDetailComponent implements OnInit {
     getMetaData(){
       this.service.getLeadMetadata(this.id).subscribe(result => {
         this.data_dict = result;
+        this.metaDataLoaded = true;
         this.count = Object.keys(this.data_dict).length;
+      },
+      error => {this.data_dict = [];
       });
     }
     getData() {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
+          this.data = result;
+          this.loaded = true;
+          this.leadOptionsCount = result.leadOptions.length;
+          this.changeDetector.detectChanges();
+          if (this.data) {
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'leads.png'});
             this.data = result;
-            this.dataShare.setStickyHeaderTitle(this.data.name.value);
-            this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name.value, url: this.router.url })
+            this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
             if(!result.leadOptions.value){
               this.data.leadOptions.value = "";
             }
             else{
               this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
             }
-            this.leadOptionsCount = result.leadOptions.value.length;
-        });
-    }
-
-    getValue(dict) {
-        let value = ''
-        switch (dict["pipe"]) {
-          case('formatDate'):
-            let pipe = new FormatDatePipe();
-            value = this.datePipe.transform(dict["value"]);
-            break;
-          case('formatNumber'):
-            value = this.numberPipe.transform(dict["value"], "", { 'suffix': true, 'suffixForm': 'short', 'style': 'currency'});
-            break;
-          case('truncate'):
-            value = this.truncatePipe.transform(dict["value"], 30, '...');
-            break;
-
-          default:
-            value = dict["value"]
-            break;
         }
-        return value;
+      })
     }
+
     getLeadData(){
       this.getData();
       this.getMetaData();

@@ -1,6 +1,8 @@
 import { BehaviorSubject } from "rxjs";
 import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { Injectable } from "@angular/core";
 
+@Injectable()
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
@@ -15,6 +17,7 @@ export class DataShareService {
     private tabChanged = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
+    public dropDownData =  new BehaviorSubject<{}>({});
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -116,6 +119,14 @@ export class DataShareService {
     getToggleGlobalSearch() {
         return this.globalSearchToggle.asObservable();
     }
+        
+    setDropdownData(data) {
+        this.dropDownData.next(data);
+    }
+
+    getDropDownData() {
+        return this.dropDownData.asObservable();
+    }
 
     getCurrentMonthAndYear() {
         const date = new Date();
@@ -197,7 +208,7 @@ export class DataShareService {
             "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
     }
-
+    
     getRevenueData(data, btwDate) {
         let temp = []
         const monthsBtw = eachMonthOfInterval({ 'start': new Date(btwDate['start_date']), 'end': new Date(btwDate['end_date']) });
@@ -207,9 +218,9 @@ export class DataShareService {
             });
             const element = val !== -1 ? data[val] : null;
             const date = new Date(monthsBtw[index]);
-            if(element) {
-                element.label = format(date, "MMM '''").concat(format(date, 'yy'));
-                temp.push(element);
+            if(element){
+              element.label = format(date, "MMM '''").concat(format(date, 'yy'));
+              temp.push(element);
             }
         }
         return temp.reverse();

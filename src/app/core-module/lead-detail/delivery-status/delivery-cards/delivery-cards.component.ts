@@ -13,8 +13,10 @@ export class DeliveryCardsComponent implements AfterViewInit {
   midLength: Number;
 
   @Input() public deliveryData: any;
-  @ViewChild('widgetsContent1', { read: ElementRef, static: false }) public widgetsContent1: ElementRef<any>;
-  @ViewChild('widgetsContent2', { read: ElementRef, static: false }) public widgetsContent2: ElementRef<any>;
+  @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
+  @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
+  rightScrollEnds = false;
+  leftScrollEnds = true; 
   constructor(private router:Router,
     private dataShare: DataShareService) {
   }
@@ -31,11 +33,12 @@ export class DeliveryCardsComponent implements AfterViewInit {
   getStateBorder(object: any) {
     if (object.state === 'At Risk') {
       return 'solid 1px #ff5252';
+    }
 
-    }
     if (object.state === 'On Track') {
-      return 'solid 1px #979797';
+      return 'solid 1px #1f2232';
     }
+
     if (object.state === 'Over Performing') {
       return 'solid 1px #ffd740';
     }
@@ -44,11 +47,21 @@ export class DeliveryCardsComponent implements AfterViewInit {
   scrollRight() {
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft + 150), behavior: 'smooth' });
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft + 150), behavior: 'smooth' });
+    if (this.widgetsContent1.nativeElement.offsetWidth + this.widgetsContent1.nativeElement.scrollLeft >= this.widgetsContent1.nativeElement.scrollWidth) {
+      this.rightScrollEnds = true;
+    } else {
+      this.leftScrollEnds = false;
+    }
   }
 
   scrollLeft() {
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft - 150), behavior: 'smooth' });
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft - 150), behavior: 'smooth' });
+    if (this.widgetsContent1.nativeElement.scrollLeft === 0) {
+      this.leftScrollEnds = true;
+    } else {
+      this.rightScrollEnds = false;
+    }
   }
 
   navigateGoalDetail(goal){
