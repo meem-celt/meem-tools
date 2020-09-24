@@ -1,8 +1,9 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { subDays } from 'date-fns';
+import subDays  from 'date-fns/subDays';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -10,21 +11,27 @@ import { subDays } from 'date-fns';
   styleUrls: ['./date-range-picker.component.scss']
 })
 export class DateRangePickerComponent implements AfterViewInit {
+  @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
-  @ViewChild('datePickerRange', {"static":false}) datePickerRangeRef: ElementRef;
-  @ViewChild('dp', { static: false }) datepicker: BsDaterangepickerDirective;
-  today = subDays(new Date(), 7).toString().concat(new Date().toString());
-
+  @Input() datepickerOpen: boolean = false;
+  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+  today = new Date();
+  tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
 
   bsConfig: Partial<BsDatepickerConfig>;
-  datepickerOpen: boolean = false;
+  
 
-  constructor(private dataShare: DataShareService) {
+  disabledValue: string;
+  setHeight: string = 'h40';
+
+  constructor(private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) {
     this.bsConfig = Object.assign({},
       {
-        containerClass: 'theme-default',
+        containerClass: 'theme-default date-range-picker-text',
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
@@ -37,12 +44,14 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.datepickerOpen = false;
     if (!event) {
       this.datepickerOpen = true;
+      this.isOpened.next(this.datepickerOpen);
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
 
   ngAfterViewInit() {
+    this.getHeight();
     this.fields["queryOperator"] = "__range";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
@@ -51,21 +60,57 @@ export class DateRangePickerComponent implements AfterViewInit {
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
-      this.datepicker.hide();
+      if (this.datepicker) {
+        this.datepicker.hide();
+      }
     });
+    if (this.fields.disabled) {
+      this.setDisabledValue();
+    }
+    this.cdr.detectChanges();
   }
 
   ngOnChanges(changes) {
     if (changes && changes.preselect) {
       this.form.controls[this.fields.key].setValue(changes.preselect.currentValue[0].toISOString().split('T')[0] + "," + changes.preselect.currentValue[1].toISOString().split('T')[0]);
     }
+    if (changes && changes.datepickerOpen) {
+      this.datepickerOpen = changes.datepickerOpen.currentValue;
+      if (this.datepickerOpen) {
+        this.datepicker.show();
+      } else {
+        this.datepicker.hide();
+      }
+    }
+    this.cdr.detectChanges();
+  }
+
+  getHeight() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
+      this.setHeight = this.fields.metaData['fieldHeight'];
+      this.cdr.detectChanges();
+    }
   }
 
   onValueChange(event) {
     let value = null
     if(event){
-      value = event[0].toISOString().split('T')[0] + "," + event[1].toISOString().split('T')[0]
+      value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
+  }
+
+  getDateValue() {
+    if (this.form.controls[this.fields.key]) {
+      return this.form.controls[this.fields.key].value;
+    } else {
+      return this.tempDate;
+    }
+  }
+
+  setDisabledValue() {
+    if (this.form.controls[this.fields.key]) {
+      this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+    }
   }
 }

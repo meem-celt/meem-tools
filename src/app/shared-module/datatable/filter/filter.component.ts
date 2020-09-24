@@ -14,9 +14,9 @@ export class FilterComponent implements OnChanges {
   @Input() filters;
   @Input() tableId;
   @Input() uiElement;
-  @ViewChild('dataTableFilterDropDownDiv', {static: false}) dataTableFilterDropDownDiv: ElementRef;
-  @ViewChild('subMenuFilter', {static: false}) subMenuFilter: ElementRef;
-  @ViewChild('iconTarget', {static: false}) iconTarget;
+  @ViewChild('dataTableFilterDropDownDiv') dataTableFilterDropDownDiv: ElementRef;
+  @ViewChild('subMenuFilter') subMenuFilter: ElementRef;
+  @ViewChild('iconTarget') iconTarget;
 
   show = false;
 
@@ -98,8 +98,8 @@ export class FilterComponent implements OnChanges {
 
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
-    var value = this.form.value[datatable_filter['field_config']['key']];
-    this.filters[key] = value;
+    const value = this.form.value[datatable_filter['field_config']['key']];
+    this.filters[key] = value.map(el => el["id"]);
     this.appliedDataTableSubFilter[i] = true;
     this.appliedDataTableSubFilterKeySet.add(key);
     this.reloadDatatable.emit(0);

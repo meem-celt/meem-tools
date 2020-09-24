@@ -11,8 +11,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Output() valueChange = new EventEmitter();
-  @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
-  @ViewChild('textArea', { static: false }) textArea: ElementRef;
+  @ViewChild('dropDown') dropDown: ElementRef;
+  @ViewChild('textArea') textArea: ElementRef;
   show = false;
   options = [];
   searchText: string = '';
@@ -46,9 +46,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   calculateTagsShowAble() {
     if (this.textArea.nativeElement) {
-      const textareaWidth = (this.textArea.nativeElement.clientWidth - (7 * 10) - 10);
+      const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
-        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 8);
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 44;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
           if (el.hasOwnProperty("name")) {
@@ -210,9 +210,11 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   isSelect(id) {
-    const index = this.valueDropDown.findIndex(v => v.id === id);
-    if (index > -1) {
-      return true;
+    if (id) {
+      const index = this.valueDropDown.findIndex(v => v.id === id);
+      if(index > -1) {
+        return true;
+      }
     }
     return false;
   }

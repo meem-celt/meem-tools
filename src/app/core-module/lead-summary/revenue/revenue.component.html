@@ -1,5 +1,6 @@
-<div class="h-100 rounded bg-color p-3">
-    <div class="d-flex justify-content-between mb-3">
+<app-skelton-loader *ngIf="!loaded" height = "305" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div class="h-100 rounded bg-color p-3" *ngIf = 'loaded' @top-half>
+    <div class="d-flex justify-content-between mb-3 loadingAnim">
         <div class="t-14 pw-color text-capitalize">
             Revenue Summary
         </div>
@@ -7,13 +8,13 @@
             <div class="legends bd-color t-10 cg-color mr-3 p-1 pl-3 pr-3 ">
                 <span class="mr-3 f-italic ts6">*Units In {{ emptyString | formatCurrency }}</span>
 
-                <span class="legend delivered mr-3 align-middle"></span>
+                <span class="legend delivered mr-2"></span>
                 <span class="mr-3 text-capitalize">Delivered</span>
                 
-                <span class="legend booked mr-3 align-middle"></span>
+                <span class="legend booked mr-2"></span>
                 <span class="mr-3 text-capitalize">booked</span>
                 
-                <span class="legend target mr-3 align-middle"></span>
+                <span class="legend target mr-2"></span>
                  <span class="text-capitalize">target</span>
             </div>
             <div class="cursor" (click)="toggleExpand()">
@@ -22,24 +23,24 @@
         </div>
     </div>
     <hr>
-    <div class="d-flex">
-        <div class="flex-column d-flex justify-content-between pr-3">
-            <div class="sbh-10 text-uppercase ts6 targeted-by-text mt-3">Target by</div>
-            <div class="radio">
+    <div class="d-flex loadingAnim">
+        <div class="flex-column d-flex justify-content-start pr-3">
+            <div class="sbh-10 text-uppercase ts6 targeted-by-text mt-4">Target by</div>
+            <div class="radio mt-4">
                 <input id="radio-1" name="targetBy" [formControl]="targetBy" value="overall" type="radio">
-                <label for="radio-1" class="radio-label cursor">Overall</label>
+                <label for="radio-1" class="radio-label cursor t-12 sg-color">Overall</label>
             </div>
-            <div class="radio">
+            <div class="radio mt-4">
                 <input id="radio-2" name="targetBy" [formControl]="targetBy" value="salesPerson" type="radio">
-                <label for="radio-2" class="radio-label cursor">Sales person</label>
+                <label for="radio-2" class="radio-label cursor t-12 sg-color">Salesperson</label>
             </div>
-            <div class="radio">
+            <div class="radio mt-4">
                 <input id="radio-3" name="targetBy" [formControl]="targetBy" value="advertiser" type="radio">
-                <label for="radio-3" class="radio-label cursor">Advertiser</label>
+                <label for="radio-3" class="radio-label cursor t-12 sg-color">Advertiser</label>
             </div>
-            <div class="radio">
+            <div class="radio mt-4">
                 <input id="radio-4" name="targetBy" [formControl]="targetBy" value="agency" type="radio">
-                <label for="radio-4" class="radio-label cursor">Agency</label>
+                <label for="radio-4" class="radio-label cursor t-12 sg-color">Agency</label>
             </div>
         </div>
         <div class="vl"></div>

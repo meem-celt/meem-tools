@@ -1,0 +1,57 @@
+<app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
+    backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div @top-half *ngIf="initialLoad" class="top-horizontal-chart d-flex" [ngClass]="expand ? 'full-height': ''">
+    <div class="loadingAnim row options-row m-0">
+        <div class="col-6">
+            <span class="pw-color sbh-14">Top:</span>
+            <span class="l-color t-14 ml-1">Brand</span>
+        </div>
+        <div class="col-6 d-flex justify-content-end">
+            <app-date-toggler [default]="true" (isYearly)="changeDateRange()"></app-date-toggler>
+            <a (click)="toggleExpand()"><span class="expand-btn"
+                    [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
+        </div>
+    </div>
+    <div *ngIf="expand" class="row options-row m-0">
+        <!-- Date Range Dropdown -->
+        <div class="dropdown col-3 d-flex align-items-center py-3" clickOutside (clickOutside)="dateRangeOpen = false">
+            <span class="l-color icon2-calendar"></span>
+            <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">
+                {{ selectedYear }}</div>
+            <span class="cursor" [ngClass]="dateRangeOpen ? 'chevron-up' : 'chevron-down'"
+                (click)="dateRangeOpen = !dateRangeOpen"></span>
+            <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeOpen ? 'display-dropdown':''">
+                <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
+                </app-multi-select-checkbox-dropdown-small-db>
+                <button (click)="changeDateRange()"
+                    class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
+            </div>
+        </div>
+        <div class="col-1 py-3 ml-auto d-flex justify-content-end" style="margin-top: 3px;">
+            <a class="link-btn t-12" (click)="resetFilters()">Reset</a>
+        </div>
+    </div>
+    <div class="loadingAnim dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
+        <div *ngIf="expand" class="row h-100">
+            <div *ngFor="let chart of revenueGraphData; let i=index" class="col-4"
+                style="border-right: 1px solid #1a1c2a">
+                <div *ngIf="!resultEmpty[i]" class="series-indicators">
+                    <span class="t-12 cg-color indicator-wrapper">
+                        <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}">
+                            {{chart.series[0].name.name}}
+                        </span>
+                    </span>
+                </div>
+                <x-chartist *ngIf="!resultEmpty[i]"  [ngClass]="{'bar-series-0' : i===0, 'bar-series-1': i===1, 'bar-series-2': i===2}"
+                    [type]="type" [data]="chart" [options]="revenueGraphOptions" [events]="revenueGraphEvents">
+                </x-chartist>
+                <app-dashboard-empty *ngIf="resultEmpty[i]"></app-dashboard-empty>
+            </div>
+        </div>
+        <div *ngIf="!expand" class="row h-100">
+            <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphOptions"
+                [events]="revenueGraphEvents"></x-chartist>
+            <app-dashboard-empty *ngIf="resultEmpty[0]"></app-dashboard-empty>
+        </div>
+    </div>
+</div>

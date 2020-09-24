@@ -1,21 +1,25 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges} from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, ChangeDetectorRef, Renderer2, ViewChild, ElementRef} from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'metadata',
     templateUrl: './metadata.component.html',
-    styleUrls: ['./metadata.component.scss']
+    styleUrls: ['./metadata.component.scss'],
+    animations: [topHalfLoadingAnimation]
 })
 
 export class LeadMetadataComponent implements OnChanges{
   @Input() id: number;
-  @Input() data_dict: {};
+  @Input() data_dict;
   @Input() leadUpdated=false;
   @Output() public expandEvent = new EventEmitter<Boolean>();
   @Output() public elementCount = new EventEmitter<number>();
+  @ViewChild('icon', { static: false }) icon: ElementRef;
     data_list: any[];
     temp: any[];
     expandMetaData = false;
@@ -24,11 +28,15 @@ export class LeadMetadataComponent implements OnChanges{
     constructor(private service: ApiService,
                 private datePipe: FormatDatePipe,
                 private numberPipe: FormatNumberPipe,
-                private truncatePipe: TruncatePipe) {
+                private truncatePipe: TruncatePipe,
+                private changeDetector : ChangeDetectorRef,
+                private router: Router) {
+                  document.documentElement.style.setProperty('--cards-columns-count', '4');
     }
     ngOnChanges(changes: SimpleChanges) {
       if(this.data_dict){
         this.count = Object.keys(this.data_dict).length;
+        this.changeDetector.detectChanges();
       }
     }
 
@@ -87,4 +95,8 @@ export class LeadMetadataComponent implements OnChanges{
         }
         return value;
     }
+
+  goTo(url) {
+    this.router.navigateByUrl(url);
+  } 
 }

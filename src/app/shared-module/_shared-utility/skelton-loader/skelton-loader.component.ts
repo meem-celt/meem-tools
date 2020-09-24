@@ -1,5 +1,4 @@
 import { Component, OnInit, Input } from '@angular/core';
-
 @Component({
   selector: 'app-skelton-loader',
   templateUrl: './skelton-loader.component.html',
@@ -16,7 +15,6 @@ export class SkeltonLoaderComponent {
   @Input() backgroundColor;
   @Input() backgroundAnimationColor;
   constructor() { }
-
   getMyStyles() {
     const myStyles = {
       'width.px': this.width ? this.width : '',
@@ -29,7 +27,6 @@ export class SkeltonLoaderComponent {
     };
     return myStyles;
   }
-
   getClasses() {
     let classDiv = [this.mClass ? this.mClass : '', this.backgroundAnimationColor === '#22263C' ? 'top' : 'bottom'];
     return classDiv;

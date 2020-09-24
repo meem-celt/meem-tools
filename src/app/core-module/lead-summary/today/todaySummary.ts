@@ -1,7 +1,7 @@
 export class TodaySummary {
-    new_leads: string;
-    new_goals: string;
-    new_campaigns: string;
-    campaigns_ended: string;
-    new_lineItems: string;
+    new_leads: number;
+    new_goals: number;
+    new_campaigns: number;
+    campaigns_ended: number;
+    new_lineItems: number;
 }

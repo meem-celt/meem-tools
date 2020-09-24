@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 .crumb {
     display: flex;
     white-space: nowrap;
@@ -9,4 +11,8 @@
             color: #ffffff !important;
         }
     }
+}
+
+.today {
+    color: $slate-gray-title;
 }

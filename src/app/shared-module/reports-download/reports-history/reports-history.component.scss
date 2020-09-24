@@ -1,0 +1,73 @@
+@import 'voiro-color';
+
+.history-tab {
+    list-style-type: none;
+    padding-inline-start: 0;
+    .action {
+        .action-icon {
+            display: none;
+        }
+        .meta {
+            display: block;
+        }
+        span:hover {
+            color: $primary-blue;
+        }
+    }
+    li:nth-child(odd) {
+        background-color: $ghost-white;
+    }
+
+    li:nth-child(even) {
+        background-color: $white-color;
+    }
+
+    li:hover {
+        background-color: $hue;
+        .action {
+            .action-icon {
+                display: block !important;
+            }
+            .meta {
+                display: none !important;
+            }
+        }
+    }
+}
+
+.input-group {
+    border: 1px solid #6C7499;
+    box-sizing: border-box;
+    border-radius: 4px;
+    height: 42px;
+    .form-control {
+        border: unset;
+        &::placeholder {
+            color: $slate-gray !important;
+            font-size: 12px;
+        }
+    }
+    .input-group-text {
+        background-color: unset;
+        border: unset;
+    }
+}
+
+.green-background {
+    color: $white-color !important;
+    background-color: $live-green;
+    padding: 2px;
+}
+
+.red-background {
+    background-color: $failed;
+    &::before {
+        color: $white-color !important;
+    }
+}
+
+.spinner-border {
+    border: 2px solid $primary-blue;
+    border-right-color: transparent;
+}
+

@@ -8,9 +8,10 @@
     display: block;
     content: '';
     position: absolute;
-    width: 100%;
+    width: 300%;
     height: 100%;
     animation: loading 1s infinite;
+    transform: translateY(0%);
   }
 
   .top::after {
@@ -21,8 +22,11 @@
     background: linear-gradient(-45deg, transparent, #E5E7EF, transparent);
   }
 
-   @keyframes loading {
+  @keyframes loading {
+    0% {
+      transform: translateX(-100%);
+    }
     100% {
-      transform: translateX(100%);
+      transform: translateX(0%);
     }
   }

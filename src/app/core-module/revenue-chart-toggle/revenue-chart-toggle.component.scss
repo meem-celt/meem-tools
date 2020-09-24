@@ -1,0 +1,32 @@
+@import 'voiro-color';
+
+.date-toggler {
+    width: 116px;
+    height: 20px;
+    border-radius: 13px;
+    background-color: $toggler-bg;
+    .option {
+        cursor: pointer;
+        color: $light-gray;
+        width: 54px;
+        height: 18px;
+        text-align: center;
+        padding: 3px 0;
+        margin: 2px;
+        &.active {
+            color: $white-color;
+            height: 16px;
+            border-radius: 13px;
+            padding: 3px 0;
+            background-color: $toggler-active-bg;
+        }
+    }
+}
+
+.revenue-border-radius-toggle {
+    border-radius: 13px;
+}
+
+.b-c {
+    background-color: #10131f;
+}

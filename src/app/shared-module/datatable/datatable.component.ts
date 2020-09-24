@@ -23,8 +23,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
   @Input() public dataTableId: number;
-  @ViewChild(DatatableComponent, { static: false }) table: DatatableComponent;
-  @ViewChild('dialog', {static: false}) confirmDialog: ConfirmDialogComponent;
+  @Input() public footerTitle: string = 'Total';
+  @ViewChild(DatatableComponent) table: DatatableComponent;
+  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
   columns: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
@@ -62,7 +63,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
-  footerTitle: string = 'Total';
   hiddenFields: string;
   dataTableTitle: string;
 
@@ -78,6 +78,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   private subject: Subject<any> = new Subject();
 
   urlId: string;
+  loaded = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -100,6 +101,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.searchValue = searchTextValue.target.value;
       this.searchFilter(searchTextValue);
     });
+    this.loadingIndicator = true;
+
   }
 
   ngAfterViewInit() {
@@ -109,6 +112,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.urlId = params["id"];
         this.tableConfig();
         this.resetTable();
+        this.setEmptyState();
         this.cdr.detectChanges();
       }
     });
@@ -119,7 +123,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
       this.resetTable();
+      this.setEmptyState();
       this.cdr.detectChanges();
+      this.loadingIndicator = true;
     }
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
@@ -142,6 +148,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.offset = 0;
     this.rows = [];
     this.count = 0;
+    this.dataTableTitle = '';
+    this.footerTitle = '';
   }
 
   getIds(array) {
@@ -149,7 +157,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   onKeyUp(searchTextValue: string) {
-    this.subject.next(searchTextValue)
+    this.subject.next(searchTextValue);
   }
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
@@ -240,7 +248,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else {
           this.tableApiURL = this.urlReform(result.dataURL);
         }
-
+        this.loaded = true;
         this.dataTableTitle = result.name;
         this.columns = result.columns;
         this.hoverIcons = result.hoverIcons;
@@ -291,15 +299,25 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (offset === 0) {
       this.page = 1;
     }
+    this.rows = [];
+    this.setEmptyState();
     const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit).subscribe((result) => {
-      this.count = result['recordsTotal'];
-      this.rows = [...result['results']];
-      this.loadingIndicator = false;
-      this.outputRowCount();
-      this.getExpandSwapData();
-    });
-    this.table.recalculate();
+    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
+      .subscribe((result) => {
+        this.count = result['recordsTotal'];
+        this.rows = [...result['results']];
+        this.loadingIndicator = false;
+        this.outputRowCount();
+        this.getExpandSwapData();
+        if (this.rows.length === 0) {
+          this.setEmptyState();
+        } else {
+          this.toggleMinHeight();
+        }
+      });
+      if (this.table) {
+        this.table.recalculate();
+      }
   }
 
   getExpandSwapData() {
@@ -367,6 +385,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
     // this.fetch(this.offset);
+    this.table.recalculate();
+    this.table.recalculateColumns();
     this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
@@ -379,7 +399,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   toggleMinHeight() {
-    document.documentElement.style.setProperty('--height', this.expand ? '700px' : '410px');
+    document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
+    // document.documentElement.style.setProperty('--datatableHeight', this.expand ? '100%' : '95%');
+    // document.documentElement.style.setProperty('--datatableBottom', '-60px');
+  }
+
+  setEmptyState() {
+    // document.documentElement.style.setProperty('--datatableHeight', '100%');
+    // document.documentElement.style.setProperty('--datatableBottom', '-90px');
   }
 
   getEndActionUrl(): string {
@@ -482,7 +509,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             }
             break;
           case (DatatableConfig.LEAD_DETAILS):
-            this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            if (this.footerTitle.toLowerCase().includes('goal')) {
+              this.dataShare.toggleGoalPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            } else {
+              this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+            }
             break;
         }
       }
