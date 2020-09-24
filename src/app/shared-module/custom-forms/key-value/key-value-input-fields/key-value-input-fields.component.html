@@ -1,0 +1,7 @@
+<div [formGroup]="form" *ngIf="fields">
+    <div [ngSwitch]="fields.controlType">
+        <app-key-part *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form" (keyChange)='geKey($event)'></app-key-part>
+        <app-value-part *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"></app-value-part>
+        <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
+    </div>
+</div>

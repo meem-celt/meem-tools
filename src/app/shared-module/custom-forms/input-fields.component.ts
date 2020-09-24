@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 
 
 @Component({
@@ -10,11 +10,16 @@ import { FormGroup }        from '@angular/forms';
 export class InputFieldsComponent {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Output() valueChanges = new EventEmitter();
 
   constructor() {
-  }  
+  }
 
   get isValid() {
-    return this.form.controls[this.fields.key].valid; 
+    return this.form.controls[this.fields.key].valid;
+  }
+
+  getExcludingParams($event) {
+    this.valueChanges.emit($event);
   }
 }

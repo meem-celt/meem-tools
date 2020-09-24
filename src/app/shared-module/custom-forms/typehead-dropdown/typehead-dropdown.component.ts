@@ -1,5 +1,5 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -14,7 +14,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
-
   valueDropDown: {};
   searchText: string = '';
   next = 0;
@@ -57,7 +56,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     }
+
   }
+
 
   getValue() {
     if (this.valueDropDown && this.valueDropDown['name']) {
@@ -106,8 +107,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (value !== this.valueDropDown){
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
+      this.show = !this.show;
     }
-    this.show = !this.show;
   }
 
   @HostListener('scroll')

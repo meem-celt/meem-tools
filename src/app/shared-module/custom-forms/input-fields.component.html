@@ -8,9 +8,12 @@
         <app-single-date-picker *ngSwitchCase="'singleDatePicker'" [fields]="fields" [form]="form"></app-single-date-picker>
         <app-progress-chips *ngSwitchCase="'progressChips'" [fields]="fields" [form]="form"></app-progress-chips>
         <app-tags *ngSwitchCase="'tag'" [fields]="fields" [form]="form"></app-tags>
-        <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"></app-multi-select-typehead-drop-down>
+        <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"
+         (valueChange)='getExcludingParams($event)'></app-multi-select-typehead-drop-down>
         <app-multi-select-checkbox *ngSwitchCase="'multiSelectCheckbox'" [fields]="fields" [form]="form"></app-multi-select-checkbox>
         <app-value-range *ngSwitchCase="'valueRange'" [fields]="fields" [form]="form"></app-value-range>
+        <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
+        <app-radio *ngSwitchCase="'radio'" [fields]="fields" [form]="form" ></app-radio>
         <app-multi-select-checkbox-options *ngSwitchCase="'multiSelectCheckboxOption'" [fields]="fields" [form]="form"></app-multi-select-checkbox-options>
         <app-multi-select-checkbox-dropdown-small *ngSwitchCase="'multiSelectCheckboxDropdownSmall'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown-small>
         <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>

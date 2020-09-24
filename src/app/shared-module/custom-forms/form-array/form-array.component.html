@@ -1,15 +1,39 @@
-<form [formGroup]="form" *ngIf="form && form.get(formArrayName)">
-    <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
-        <div [formGroupName]="i">
-            <div class="row d-flex">
-                <app-input-fields class="col-4" *ngFor="let field of formFields" [fields]="field" [form]="a"></app-input-fields>
-                <a href="Javascript:;" class="hover-options-text" (click)="deleteItem(i)">
-                    <span class="close-circle-icon icon-size-16 mr-2"></span>
-                </a>
+<div *ngIf="formArrayName != 'keyValueTargeting' && formArrayName != 'dayPartTargeting' && formArrayName != 'videoPositionTargeting'">
+    <form [formGroup]="form">
+        <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
+            <div [formGroupName]="i">
+                <div class="row d-flex">
+                    <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a">
+                    </app-input-fields>
+                    <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
+                        <span class="cross-icon icon-size-12 mr-2 mt-5"></span>
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
-    <br>
-    <button type="button" (click)="addItem()" class="btn btn-link"> + add more</button>
-
-</form>
+        <button type="button" (click)="addItem()" class="btn btn-link p-0"
+            *ngIf="formArrayName != 'frequencyCapping'"><span class="add t-12"> + Add more </span></button>
+        <button type="button" (click)="addItem()" class="btn btn-link p-0"
+            *ngIf="formArrayName == 'frequencyCapping'"><span class="add t-12">+ Add a frequency Cap </span></button>
+    </form>
+</div>
+<div *ngIf="formArrayName == 'keyValueTargeting'">
+    <form [formGroup]="form">
+        <app-key-value [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
+            (keyValues)='getKeyValuePair($event)'></app-key-value>
+    </form>
+</div>
+<div *ngIf="formArrayName == 'dayPartTargeting' ">
+    <form [formGroup]="form">
+        <app-day-part [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
+            (dayTimeValues)="getDayTimeValues($event)" (timeZoneValues)="getTimeZoneValue($event)"
+            (isInvalid)="isDayPartFormValid($event)">
+        </app-day-part>
+    </form>
+</div>
+<div *ngIf="formArrayName == 'videoPositionTargeting'">
+    <form [formGroup]="form">
+        <app-video-position [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup">
+        </app-video-position>
+    </form>
+</div>

@@ -1,0 +1,9 @@
+@import 'voiro-color';
+
+.radio input[type=radio] + label, .radio input[type=radio]:checked + label {
+    color: $dark-gray;
+}
+
+.radio {
+    width: 20%;
+}

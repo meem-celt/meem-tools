@@ -1,0 +1,7 @@
+<div [formGroup]="form" *ngIf="fields">
+    <div [ngSwitch]="fields.controlType">
+        <app-video-position-select-pod *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-video-position-select-pod>
+        <app-multiselect-dropdown-position *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"
+         (valueChange)='getExcludingParams($event)'></app-multiselect-dropdown-position>
+    </div>
+</div>

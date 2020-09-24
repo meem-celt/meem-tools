@@ -191,15 +191,6 @@ export class DataShareService {
         }
     }
 
-    getDateRangeForSalesMetric(month, expand) {
-        const start_date = subMonths(new Date(month), expand ? 12 : 4);
-        const end_date = addMonths(new Date(month), expand ? 3 : 3);
-        return {
-            "start_date": format(startOfMonth(start_date), 'yyyy-MM-dd'),
-            "end_date": format(endOfMonth(end_date), 'yyyy-MM-dd')
-        }
-    }
-
     getDateRangeForActiveLeads(month) {
         const start_date = subMonths(new Date(month), 7);
         const end_date = month;
