@@ -17,9 +17,10 @@
                 <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon-search ic-20 pl-0"
                         [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
-            <span>
-                <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
-                    (keyup)="onKeyUp($event)">
+            <span *ngIf="searchInput">
+                <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor" (click)="filters['search']='';fetch(0);searchValue='';"></span>
+                <input class="material-text-field"  type="text" placeholder="Search" 
+                    (keyup)="onKeyUp($event)" [(ngModel)]="searchValue" appPrefixFocus>
             </span>
         </span>
     </span>
@@ -42,8 +43,8 @@
                     [selectAllRowsOnPage]="false" [limit]="limit" [scrollbarH]="scrollBarHorizontal"
                     [sortType]="'multi'" [rowIdentity]="getId" (select)="onSelect($event)">
 
-                    <!-- Checkbox Start -->
-                    <ngx-datatable-column [minWidth]="'40'" [maxWidth]="'40'" *ngIf="isCheckable">
+                <!-- Checkbox Start -->
+                <ngx-datatable-column [minWidth]="'40'" [maxWidth]="'40'" *ngIf="isCheckable" [resizeable]="false">
 
                         <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                             ngx-datatable-header-template>
@@ -79,16 +80,15 @@
                         </ng-template>
                         <!-- end of header cell call back -->
 
-                        <!-- Start of row cell call back -->
-                        <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
-                            let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                            <app-cell [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons"
-                                [hoverIcon]="row.hoverIcon" [cellValue]="value" (endActionEmitter)="endAction($event)"
-                                [endKey]="lastColumnKey" [endCellColumn]="lastColumnFieldType" [cellColumn]="column">
-                            </app-cell>
-                        </ng-template>
-                        <!-- end of row cell call back -->
-                    </ngx-datatable-column>
+                    <!-- Start of row cell call back -->
+                    <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
+                        let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
+                        <app-cell [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
+                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnKey"
+                            [endCellColumn]="lastColumnFieldType" [cellColumn]="column" [changed]="rows"></app-cell>
+                    </ng-template>
+                    <!-- end of row cell call back -->
+                </ngx-datatable-column>
 
 
                     <!-- datatable pagination -->
@@ -96,7 +96,7 @@
                         <ng-template ngx-datatable-footer-template let-rowCount="rowCount" let-pageSize="pageSize"
                             let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                             <div class="datatable-footer-inner selected-count">
-                                <div class="page-count p-0 cg-color" *ngIf="count">
+                                <div class="page-count p-0 d-color" *ngIf="count">
                                     <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ rowCount * page }} out of
                                         {{ count }} {{ count === 1 ? footerTitle : footerTitle + 's'  }}</span>
                                     &nbsp;&nbsp;
@@ -119,12 +119,12 @@
         </div>
     </div>
 </div>
-<div class="empty-state row mx-0 justify-content-center align-items-center"
-    *ngIf="rows.length  == 0 && !loadingIndicator">
+<div class="empty-state row mx-0 justify-content-center align-items-center mb-4"
+    *ngIf="rows.length  == 0 && !loadingIndicator && loaded">
     <div *ngIf="getDictCount(this.filters) === 0;then emptyState else emptySearch"></div>
 
     <ng-template #emptyState>
-        <img src="/assets/images/empty-state.svg" class="p-3">
+        <img src="./assets/images/empty-state.svg" class="p-3">
         <div class="text p-3 w-25">
             <span class="sbh-20 d-color">Get Started!</span>
             <span class="message t-12 d-color mt-2">Set the ball rolling by creating new leads</span>
@@ -132,7 +132,7 @@
         </div>
     </ng-template>
     <ng-template #emptySearch>
-        <img src="/assets/images/search-empty-state.svg" class="p-3">
+        <img src="./assets/images/search-empty-state.svg" class="p-3">
         <div class="text p-3 w-25">
             <span class="sbh-20 d-color">No results found!</span>
             <span class="message t-12 d-color mt-2">Looks like there are no entries matching your keyword, Retry
@@ -141,14 +141,14 @@
     </ng-template>
 </div>
 
-<div class="empty-state row mx-0 justify-content-center align-items-center" *ngIf="loadingIndicator">
+<div class="empty-state row mx-0 justify-content-center align-items-center mb-4" *ngIf="loadingIndicator && loaded">
     <div class="d-flex flex-column justify-content-center  align-items-center">
         <div class="spinner-border" style="width: 3rem; height: 3rem;color: #228CFF;" role="status">
             <span class="sr-only">Loading...</span>
         </div>
         <div class="d-flex flex-column justify-content-center  align-items-center mt-5">
-            <span class="sbh-20 d-color">Finding your {{ footerTitle }}</span>
-            <span class="message t-12 d-color mt-2">This might take a few moments to fetch the {{ footerTitle }}.</span>
+            <span class="sbh-20 d-color">{{ getDictCount(this.filters) === 0 ? 'Fetching': 'Finding'}} your {{ footerTitle }}s</span>
+            <span class="message t-12 d-color mt-2">This may take a moment.</span>
             <span class="message t-12 d-color mt-2">Please stay connected.</span>
         </div>
     </div>

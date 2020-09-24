@@ -12,6 +12,7 @@
     width: calc(100% - 120px);
     float: left;
     height: 100%;
+    min-height: 250px;
     position: relative;
     padding-left: 16px;
 }
@@ -42,34 +43,34 @@ a {
     background-color: $midnight-express;
     border-radius: 25px;
     .legend {
+        width: 8px;
+        height: 4px;
+        border-radius: 2px;
+        margin-right: 3px;
+        display: inline-block;
+        top: -1px;
         position: relative;
-        &::before {
-            position: absolute;
-            width: 8px;
-            height: 4px;
-            border-radius: 2px;
-            content: "";
-            left: 0;
-            margin-right: 6px;
-            top: 3px;
-        }
     
         &.delivered {
-            &::before {
+            // &::before {
                 background: $info_color;
-            }
+            // }
         }
 
         &.target {
-            &::before {
+            // &::before {
                 background: $white-lilac;
-            }
+            // }
         }
 
         &.booked {
-            &::before {
+            // &::before {
                 background: $live-green;
-            }
+            // }
         }
     }
+}
+
+.radio input[type=radio]:checked+label {
+    color: $pale-white-color !important;
 }

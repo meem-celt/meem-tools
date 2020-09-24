@@ -1,10 +1,11 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { AuthenticationService } from '../_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from '../search-module/basic/basic.component';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
+import { MessagingService } from '../_services/messaging.service';
 
 @Component({
   selector: 'app-header',
@@ -15,11 +16,14 @@ export class HeaderComponent implements OnInit {
 
   displayPicture: any;
   @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement') scrollElement: ElementRef;
+  isScrollabled = false;
 
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
-    private modalService: BsModalService) { }
+    private modalService: BsModalService,
+    private fcmService: MessagingService) { }
 
   ngOnInit(): void {
     this.getUserDetails();
@@ -32,6 +36,7 @@ export class HeaderComponent implements OnInit {
   }
 
   logout() {
+    this.fcmService.removeDevice();
     this.authService.logout();
     this.router.navigateByUrl('/');
   }
@@ -42,5 +47,12 @@ export class HeaderComponent implements OnInit {
 
   openSearch() {
     this.modalService.show(BasicComponent, { class: 'modal-lg modal-dialog-centered rounded' });
+  }
+
+  isScrollAbled() {
+    this.isScrollabled = false;
+    if (this.scrollElement.nativeElement.clientHeight < this.scrollElement.nativeElement.scrollHeight) {
+      this.isScrollabled = true;
+    }
   }
 }

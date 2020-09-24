@@ -1,7 +1,12 @@
 @import 'voiro-color';
 
+.client-logo {
+    width: 48px;
+    height: 48px;
+}
+
 .menu-container-right {
-    left: 60px !important;
+    left: 30px !important;
     right: auto !important;
     top: auto !important;
     bottom: 0 !important;
@@ -96,6 +101,9 @@
 hr {
     height: 2px; 
     background: #1d1f2e;
+    // margin-top: 24px;
+    // margin-bottom: 24px;
+    width: 48px;
 }
 .divider {
     margin-left: -15px;
@@ -105,8 +113,8 @@ hr {
 
 .site-logo-wrapper {
     img {
-        max-width: 40px;
-        min-width: 40px;
+        max-width: 48px;
+        min-width: 48px;
     }
 }
 
@@ -121,12 +129,12 @@ li {
 }
 
 .menu-right {
-    left: 48px !important;
+    left: 32px !important;
     right: auto !important;
     border: none;   
     box-shadow: 0 10px 24px 0 rgba(32, 32, 35, 0.3);
     &.top {
-        top: 0 !important;
+        top: -24px !important;
         bottom: auto !important;
     }
     &.bottom {
@@ -156,4 +164,23 @@ li {
             }
         }
     }
+}
+
+.fs-20 {
+    font-size: 20px;
+}
+
+.bottom-nav {
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.scroller {
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+    left: 6px;
+    width: calc(100% - 6px);
 }

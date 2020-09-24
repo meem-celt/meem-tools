@@ -1,0 +1,15 @@
+@import 'voiro-color';
+
+hr {
+    margin-left: -15px;
+    margin-right: -15px;
+    margin-top: 0;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 28%;
+    background-color: $white-color;
+    padding: 0 0 1rem 0;
+}

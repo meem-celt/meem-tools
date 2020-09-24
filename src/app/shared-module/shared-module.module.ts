@@ -51,6 +51,21 @@ import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency
 import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { ReportsDownloadComponent } from './reports-download/reports-download.component';
+import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
+import { RadioComponent } from './custom-forms/radio/radio.component';
+import { ShareWithComponent } from './reports-download/share-with/share-with.component';
+import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.directive';
+import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
+import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
+import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
+import { ReportFormComponent } from './reports-download/report-form/report-form.component';
+import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
+import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
+import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
+import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 
 
@@ -95,6 +110,20 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
+    ReportsDownloadComponent,
+    ComboFormDatepickerComponent,
+    RadioComponent,
+    ShareWithComponent,
+    FocusOnShowDirective,
+    ContextualReportsComponent,
+    GlobalReportsComponent,
+    ReportsHistoryComponent,
+    ReportFormComponent,
+    DropdownDirectionDirective,
+    MonthPickerComponent,
+    MonthRangePickerComponent,
+    BottomHalfDirective,
+    SkeltonLoaderComponent,
     NumberFormatPipe
   ],
   imports: [
@@ -106,6 +135,7 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    TooltipModule.forRoot()
   ],
   exports: [
     TabsComponent,
@@ -114,14 +144,20 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     FormatNumberPipe,
     FormArrayComponent,
     EllipsesDirective,
+    MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
     SetRelativeHeightDirective,
-    NumberFormatPipe,
     FormatCurrencyPipe,
     BackdropDirective,
+    ReportsDownloadComponent,
+    FocusOnShowDirective,
+    DropdownDirectionDirective,
+    BottomHalfDirective,
+    SkeltonLoaderComponent,
+    NumberFormatPipe,
   ],
   providers: [
     FormatNumberPipe,

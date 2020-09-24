@@ -3,6 +3,7 @@ export namespace DatatableConfig {
     export const CHANNELS: string = 'channels';
     export const LEAD_DETAILS: string = 'leadDetail';
     export const LINE_ITEM_DETAIL: string = 'lineItemDetail';
+    export const CAMPAIGN_DETAIL: string = 'campaignDetail';
     export const ARCHIVE: string = 'archive';
     export const UNARCHIVE: string = 'unarchive';
     export const DELETE: string = 'delete';
@@ -17,7 +18,7 @@ export namespace DatatableConfig {
         'leadDetail':
             {
                 'line items' : { 'type': LEAD_DETAILS, 'url': '' },
-                'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
+                'goals' : { 'type': LEAD_DETAILS, 'url': '' }
             },
         'lineItemDetail': 
             {
