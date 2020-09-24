@@ -1,6 +1,6 @@
 <div class="container-fluid pr-0">
   <div class="row col flex-column p-0 mr-0">
-    <div class="top-half w-100 p-0" *ngIf="!expandTableView">
+    <div class="top-half w-100 p-0">
       <div class="caption row" @title>
         <div class="col-6">
           <div class="t-10 ts6" style="color: #8990ad">Advertiser</div>
@@ -58,7 +58,7 @@
           </div>
         </div>
       </div>
-      <div class="row mx-0">
+      <div class="row mx-0" *ngIf="!expandTableView">
         <div class="col-5 p-0" *ngIf="advertiserMetaData && !expandRevenue">
           <app-skelton-loader *ngIf="!advertiserLoaded" height="80" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
