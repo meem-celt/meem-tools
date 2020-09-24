@@ -48,11 +48,11 @@
     </div>
   </div>
 
-  <div class="bottom-half d-flex w-100 pb-5 pr-3" appBottomHalf>
+  <div class="bottom-half d-flex w-100 pb-5 pr-0" appBottomHalf>
     <div class="col-9 mx-0 mt-3 pl-0">
       <app-tabs class="" [pageName]="page" [displayData]="lineItemDetails" (displayDataChange)="valueChangeDetect($event)"></app-tabs>
     </div>
-    <div class="col-3 mx-0 mt-5 pl-0 scrollClass rounded h-100">
+    <div class="col-3 mx-0 mt-5 px-0 scrollClass rounded h-100">
       <app-line-item-targeting-summary [id]="id" [change]="counter" [header]="header" class="d-flex"></app-line-item-targeting-summary>
     </div>
   </div>
