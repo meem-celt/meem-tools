@@ -64,26 +64,10 @@
             <span class="icon-pinboard fs-20"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownSettings="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
-                  container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon-settings fs-20"></span>
+        <li>
+          <a tooltip="Settings" placement="right" routerLink='/settings' routerLinkActive="active">
+            <span class="icon-settings"></span>
           </a>
-          <ul *dropdownMenu class="dropdown-menu menu-right bottom">
-            <div class="sbh-14 d-color p-3">Settings</div>
-            <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="false" placement="right" container="body" #dpinner="bs-dropdown">
-              <a class="dropdown-item px-2 py-0" dropdownToggle data-toggle="tooltip" title="test">
-                <div class="d-flex justify-content-between align-items-center w-100">
-                  <span class="mx-2 py-2">Admin</span>
-                  <span class="icon-chevron-right"></span>
-                </div>
-              </a>
-              <ul *dropdownMenu class="dropdown-menu" (mouseleave)="dpinner.hide()">
-                <li role="menuitem"><a class="dropdown-item" href="#">Upload Logo</a></li>
-                <li role="menuitem"><a class="dropdown-item" href="#">Set Landing Page</a></li>
-              </ul>
-            </li>
-          </ul>
         </li>
         <li>
           <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500">
