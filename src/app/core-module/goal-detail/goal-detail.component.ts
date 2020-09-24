@@ -142,5 +142,4 @@ export class GoalDetailComponent implements OnInit {
       this.getSummaryData();
     }
   }
- 
 }

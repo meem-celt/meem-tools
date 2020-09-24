@@ -17,7 +17,6 @@
   padding-bottom: 1rem;
 }
 
-
 .input-group-btn {
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
@@ -50,7 +49,7 @@
 }
 
 .form-control[readonly] {
-  background-color: transparent;
+background-color: transparent;
 }
 
 ::placeholder {
@@ -58,12 +57,12 @@
 }
 
 .inside .form-control {
-  border-left: none;
+border-left: none;
 }
 
 .input-group-text {
-  background-color: transparent;
-  border: solid 1px $cove-gray;
+background-color: transparent;
+border: solid 1px $cove-gray;
 }
 
 .add-on {
@@ -80,15 +79,15 @@ label {
 }
 
 .placeholder-color {
-  color: $cove-gray !important;
+color: $cove-gray !important;
 }
 
 .input-group-prepend {
-  .input-group-text {
-      background-color: transparent;
-      border: solid 1px $slate-gray;
-      border-right: unset;
-      border-bottom-left-radius: 6px;
-      border-top-left-radius: 6px;
-  }
+.input-group-text {
+    background-color: transparent;
+    border: solid 1px $slate-gray;
+    border-right: unset;
+    border-bottom-left-radius: 6px;
+    border-top-left-radius: 6px;
+}
 }
