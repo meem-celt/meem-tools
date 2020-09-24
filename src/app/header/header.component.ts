@@ -15,6 +15,7 @@ import { MessagingService } from '../_services/messaging.service';
 export class HeaderComponent implements OnInit {
 
   displayPicture: any;
+  name:string = '';
   @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
   @ViewChild('scrollElement') scrollElement: ElementRef;
   isScrollabled = false;
@@ -31,6 +32,7 @@ export class HeaderComponent implements OnInit {
 
   getUserDetails() {
     this.apiService.getUserProfileDetails().subscribe(result => {
+      this.name = result.first_name + ' ' + result.last_name;
       this.displayPicture = result.display_picture;
     })
   }
