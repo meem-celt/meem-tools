@@ -53,7 +53,7 @@ background-color: transparent;
 }
 
 ::placeholder {
-color: $cove-gray !important;
+  color: $cove-gray !important;
 }
 
 .inside .form-control {
@@ -66,16 +66,16 @@ border: solid 1px $cove-gray;
 }
 
 .add-on {
-.form-control {
-  border-right: none;
-}
-.input-group-btn {
-  background-color: transparent;
-}
+  .form-control {
+    border-right: none;
+  }
+  .input-group-btn {
+    background-color: transparent;
+  }
 }
 
 label {
-color: $slate-gray-title;
+  color: $slate-gray-title;
 }
 
 .placeholder-color {
