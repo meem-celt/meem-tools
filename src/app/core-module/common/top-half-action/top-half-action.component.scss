@@ -12,6 +12,16 @@
 .oval {
   width: 24px;
   height: 24px;
-  border: solid 1px $light-gray;
-  padding: 3px;
+  border: solid 1px $cove-gray;
+  padding: 5px;
+  &:hover {
+    border: solid 1px $white-color;
+    color: $white-color;
+  }
+}
+
+.action a {
+  &:hover {
+    color: $white-color !important;
+  }
 }

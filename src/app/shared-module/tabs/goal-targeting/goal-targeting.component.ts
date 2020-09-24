@@ -353,9 +353,17 @@ export class GoalTargetingComponent {
       if (this.allFormConfigurations[formName][0].isArray) {
         let length;
         if (formName === 'keyValueTargeting') {
-          length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
+          if (this.formValues["keyValueTargeting"] && !this.keyValuesTargeting) {
+            length = this.formValues["keyValueTargeting"].length;
+          } else {
+            length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
+          }
         } else if (formName === 'dayPartTargeting') {
-          length = this.dayPartTargetingValues ? this.dayPartTargetingValues.length : 0;
+          if (this.formValues["dayPartTargeting"] && this.formValues["dayPartTargeting"].dayParts && !this.dayPartTargetingValues) {
+            length = this.formValues["dayPartTargeting"].dayParts.length;
+          } else {
+            length = this.dayPartTargetingValues ? this.dayPartTargetingValues.length : 0;
+          }
         } else {
           length = this.form.controls[this.allFormConfigurations[formName][0].form.name] ? this.form.controls[this.allFormConfigurations[formName][0].form.name].value.length : 0;
           if (length > 0) {
