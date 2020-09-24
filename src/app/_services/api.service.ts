@@ -344,6 +344,7 @@ export class ApiService {
   getInventoryWidgetMetrics(params): Observable<any> {
     return this.http.post<any>(this.config.dailyMetrics, params, { headers: this.headers })
   }
+  
   uploadOrgLogo(data): Observable<any> {
     return this.http.post<any>(this.config.core + '/org_logo/', data, { headers: new HttpHeaders() });
   }

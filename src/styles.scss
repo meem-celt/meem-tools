@@ -2566,6 +2566,16 @@ main::after {
 	background-color: white;
 }
 
+/* Dropzone */
+.image-modal-dropzone-wrapper {
+    border: 1px solid #bcc0d2;
+    border-radius: 6px;
+}
+
+.ngx-file-drop__content {
+	height: 200px !important;
+}
+
 .my-12 {
 	margin: 12px 0;
 }

@@ -98,15 +98,15 @@
           <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">
             <div class="profile-dropdown p-4">
               <span class="profile-img rounded-circle">
-                <img src="./assets/images/voiro_logo.svg" alt="voiro logo" width="70px"/>
-                <span class="pencil-icon"></span>
+                <img class="rounded-circle" [src]="displayPicture" alt="Display Picture" width="70px"/>
+                <span (click)="openChangeModal()" class="pencil-icon"></span>
               </span>
-              <span class="username pt-3">Veronica Lodha</span>
-              <span class="identifier">OPS Manger</span>
+              <span class="username ">{{ name }}</span>
+              <span class="identifier">OPS Manager</span>
             </div>
-            <div class="logout-container p-4">
-              <button class="btn btn-outline-primary btn-lg" (click)="logout()">Logout</button>
-              <button type="button" class="btn btn-link btn-md">Reset password</button>
+            <div class="logout-container">
+              <button class="btn logout-btn" (click)="logout()">Logout</button>
+              <button type="button" class="btn reset-btn">Reset password</button>
             </div>
           </ul>
         </li>
@@ -118,6 +118,6 @@
     <div class="divider "></div>
     <img src="./assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
   </div>
-  <!-- <div class="bootom-logo-wrapper">
-  </div> -->
 </header>
+
+<app-change-profile-modal #changeProfileModal (imageChanged)="getUserDetails()"></app-change-profile-modal>
