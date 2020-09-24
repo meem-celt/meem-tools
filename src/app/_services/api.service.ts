@@ -217,18 +217,6 @@ export class ApiService {
     return this.http.get<any>(this.config.channelsAgency, { headers: this.headers });
   }
 
-  getgoalMetadata(id): Observable<any> {
-    return this.http.get<any>(this.config.goalDetail + id + '/get_meta/', { headers: this.headers });
-  }
-
-  getGoal(url = '', params = {}): Observable<GoalStateObject> {
-    return this.http.get<GoalStateObject>(this.config.goalDetail + url + '/?'.concat(this.toQueryParams(params)), { headers: this.headers });
-  }
-
-  getGoalItemActivePresetType(): Observable<any> {
-    return this.http.get<any>(this.config.goal + "activeTargetingPreset/", { headers: this.headers });
-  }
-
   getChannelsBrand(): Observable<any> {
     return this.http.get<any>(this.config.channelsBrands, { headers: this.headers });
   }
