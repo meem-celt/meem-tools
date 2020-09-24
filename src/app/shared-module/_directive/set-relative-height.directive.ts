@@ -22,7 +22,7 @@ export class SetRelativeHeightDirective {
         if (Array.from(document.getElementsByClassName('empty-state')).length) {
           this._elementRef.nativeElement.style.height = document.getElementsByClassName('datatable')[0].clientHeight + document.getElementsByClassName('empty-state')[0].clientHeight + 'px';
         } else {
-          if (document.getElementsByClassName('datatable-footer')) {
+          if (document.getElementsByClassName('datatable-footer').length > 0) {
             let height = document.getElementsByClassName('datatable-footer')[0].clientHeight + 12;
             this._elementRef.nativeElement.style.height = document.getElementsByClassName('datatable')[0].clientHeight - height + 'px';
           }
