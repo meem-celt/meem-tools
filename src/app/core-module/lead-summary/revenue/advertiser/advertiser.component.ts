@@ -372,6 +372,20 @@ export class AdvertiserComponent implements OnChanges {
         }
         temp.push(t);
       });
+      if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())) {
+        this.nextMidDate = null;
+      }
+      if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))) {
+        this.previousMidDate = null;
+      }
+      if (result.length == 0) {
+        if (!this.previousAction || this.previousAction == 'right') {
+          this.nextMidDate = null;
+        }
+        if (this.previousAction == 'left') {
+          this.previousMidDate = null;
+        }
+      }
       this.finalDataToGraph(temp);
       this.setPaginations(dateRange, result.length);
     });

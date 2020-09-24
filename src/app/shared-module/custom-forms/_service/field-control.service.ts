@@ -13,11 +13,11 @@ import { InputFieldConfig } from '../../_config/input-field.config';
 import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox-field';
 import { ValueRangeField } from '../value-range/value-range-field';
 import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown-field';
-import { RadioField } from '../radio/radio-field'
+import { RadioField } from '../radio/radio.field'
 import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker-field';
 import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
+import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker-field';
 import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
 import { MonthPickerField } from '../month-picker/month-picker';
 import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
@@ -99,21 +99,18 @@ export class FieldControlService {
       case (InputFieldConfig.dropdown):
         control = new SimpleDropdownField(field);
         break;
-      case (InputFieldConfig.radio):
-        control = new RadioField(field);
-        break;  
       case (InputFieldConfig.multiSelectCheckboxOption):
         control = new MultiSelectCheckBoxOptionField(field);
         break;
       case (InputFieldConfig.multiSelectCheckboxDropdownSmall):
         control = new MultiSelectCheckboxDropdownSmallField(field);
         break;
-      case (InputFieldConfig.timePicker):
-        control = new TimePickerField(field);
-          break;
       case (InputFieldConfig.comboDatepicker):
         control = new ComboDatepickerField(field);
         break;
+      case (InputFieldConfig.timePicker):
+        control = new TimePickerField(field);
+          break;
       case (InputFieldConfig.comboFormDatepicker):
         control = new ComboFormDatepickerField(field);
         break;

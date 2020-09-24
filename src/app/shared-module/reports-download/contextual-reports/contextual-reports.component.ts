@@ -23,8 +23,20 @@ export class ContextualReportsComponent implements OnChanges {
   tab = 1;
   reportIDPreShow: number;
 
-  constructor(private dataShare: DataShareService,
-    private api: ApiService) {
+  reportTypeForm: FormGroup = this.fieldCS.toFormGroup([]);
+  dropdownField: BaseInputField<any>[];
+
+  reportFilterForm: FormGroup = this.fieldCS.toFormGroup([]);;
+  reportFields: any[];
+
+  reportGenerationURL: string;
+  reportGenerationView: string;
+
+  searchHistoryText = '';
+
+  constructor(private api: ApiService,
+    private fieldCS: FieldControlService,
+    private dataShare: DataShareService) {
   }
 
 
@@ -39,9 +51,9 @@ export class ContextualReportsComponent implements OnChanges {
   getData() {
     if (this.page == 'leadDetail') {
       this.contextName = 'Lead';
-      this.dataShare.getStickyHeaderTitle().subscribe(result => {
-        const name = result; // result['tooltipText']
-        this.data = { 'id': this.id, 'name': name };
+      this.dataShare.getStickyHeaderTitle().subscribe(result=> {
+        const name = result['tooltipText']; // result['tooltipText']
+        this.data = {'id': this.id, 'name': name };
         this.name.emit(name);
       });
     }
@@ -49,7 +61,7 @@ export class ContextualReportsComponent implements OnChanges {
     if (this.page == 'campaignDetail') {
       this.contextName = 'campaign';
       this.dataShare.getStickyHeaderTitle().subscribe(result => {
-        const name = result; // result['tooltipText']
+        const name = result['tooltipText'];
         this.data = { 'id': this.id, 'name': name };
         this.name.emit(name);
       });

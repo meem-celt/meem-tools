@@ -1,42 +1,68 @@
 @import 'voiro-color';
-
-.top-header{
-  border-bottom: solid 1px $solitude ;
-}
-
-.scroll{
-    max-height: 47vh;
-    overflow-y: scroll;
-    -webkit-overflow-scrolling: touch;
-}
-
-.card-summary {
-    border-radius: 6px;
-    border: solid 1px $white-lilac;
-    max-height: 15%;
-}
-
-.ellipsis-wrap {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.state {
-    width: 80px;
-    overflow: hidden;
-    border-radius: 8.5px;
-}
-
-.display-id {
-    opacity: 0.8;
-    margin-top: -3%;
-}
-.campaign-pane{
-  height: 85.5%;
-  margin-top: 1%
-}
-.icon-filter-16 {
-  color: #C7C7CC;
+ 
+#result_panel {
+   border-radius: 4px;
+   .search-results {
+       overflow-x: hidden;
+       overflow-y: auto;
+       margin: 8px;
+       .search-result-card {
+           height: 48px;
+           border: solid 1px #e9e9eb;
+           margin: 0;
+           margin-bottom: 8px;
+           padding: 8px;
+           .row {
+               margin: 0;
+           }
+           .col-8,.col-4,.col {
+               padding: 0;
+           }
+           .display-id {
+               opacity: 0.8;
+               margin: 2px 0 5px 0;
+           }
+           .state-pill {
+               border-radius: 8.5px;
+               height: 18px;
+               width: 56px;
+               margin: auto;
+               margin-right: 0;
+           }
+       }
+   }
 }
  
+.top-header{
+ padding: 20px 16px 8px 16px;
+ border-bottom: solid 1px $solitude ;
+}
+ 
+.scroll{
+   max-height: 47vh;
+   overflow-y: scroll;
+   -webkit-overflow-scrolling: touch;
+}
+ 
+.card-summary {
+   border-radius: 6px;
+   border: solid 1px $white-lilac;
+   max-height: 48px;
+}
+ 
+.ellipsis-wrap {
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+ 
+.state {
+   width: 80px;
+   overflow: hidden;
+   border-radius: 8.5px;
+}
+ 
+.campaign-pane{
+ height: 85.5%;
+ margin-top: 1%
+}

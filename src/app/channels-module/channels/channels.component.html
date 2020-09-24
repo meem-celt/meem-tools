@@ -1,12 +1,24 @@
-<div class="container-fluid p-0">
-    <div class="top-half" *ngIf="!expandDatatable">
-        <div class="h-24 pw-color" *ngIf="!sticky">
-            <h1>{{ title }}</h1>
-        </div>
-        <div class="row mx-0 mt-3">
-            <app-channels-card *ngIf="advertisers" class="col-4 pl-0" [data]="advertisers" [name]="'advertisers'" [link]="'advertiser'"></app-channels-card>
-            <app-channels-card *ngIf="brands" class="col-4 pl-0" [data]="brands" [name]="'brands'" [link]="'brand'"></app-channels-card>
-            <app-channels-card *ngIf="agency" class="col-4 px-0" [data]="agency" [name]="'Agencies'" [link]="'agency'"></app-channels-card>
+<div class="container-fluid row col mx-0 flex-column p-0">
+    <div class="top-half">
+        <div class="h-24 pw-color" *ngIf="!sticky">{{ title }}</div>
+        <div class="row mx-0 mt-3" *ngIf="!expandDatatable">
+            <app-skelton-loader *ngIf="!advertiserLoaded" class="col-4 pl-0" height="255" backgroundColor="#2E3146"
+                backgroundAnimationColor="#22263C" bottom="0">
+            </app-skelton-loader>
+            <app-skelton-loader *ngIf="!brandLoaded" class="col-4 pl-0" height="255" backgroundColor="#2E3146"
+                backgroundAnimationColor="#22263C" bottom="0">
+            </app-skelton-loader>
+            <app-skelton-loader *ngIf="!agencyLoaded" class="col-4 px-0" height="255" backgroundColor="#2E3146"
+                backgroundAnimationColor="#22263C" bottom="0">
+            </app-skelton-loader>
+            <app-channels-card *ngIf="advertisers && advertiserLoaded" class="col-4 pl-0" [data]="advertisers"
+                [name]="'advertisers'" [link]="'advertiser'"></app-channels-card>
+            <app-channels-card *ngIf="brands && brandLoaded" class="col-4 pl-0" [data]="brands" [name]="'brands'"
+                [link]="'brand'">
+            </app-channels-card>
+            <app-channels-card *ngIf="agency && agencyLoaded" class="col-4 px-0" [data]="agency" [name]="'Agencies'"
+                [link]="'agency'">
+            </app-channels-card>
         </div>
     </div>
     <div class="bottom-half mx-0 col p-0 mt-3" appBottomHalf>

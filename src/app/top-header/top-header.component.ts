@@ -21,17 +21,17 @@ export class TopHeaderComponent implements OnInit {
   tooltip: HTMLElement;
   offset = 10;
   toolTipText: string;
-  icon;
   reportPane = false;
   reportRead = true;
+  icon;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
+    private renderer : Renderer2,
     private notificationShare: NotiticationShare,
     private api: ApiService,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute,
-    private renderer: Renderer2) {
+    private route: ActivatedRoute) {
       router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';

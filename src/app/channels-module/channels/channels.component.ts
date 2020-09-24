@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
-
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-channels',
   templateUrl: './channels.component.html',
@@ -20,10 +21,14 @@ export class ChannelsComponent {
   advertisers: any;
   agency: any;
   brands: any;
+  advertiserLoaded = false;
+  brandLoaded = false;
+  agencyLoaded = false;
 
   constructor(private dataShare: DataShareService,
-    private api: ApiService) {
+    private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
     this.dataShare.setStickyHeaderTitle(this.title);
+    this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.dataShare.getToggleSticky().subscribe(result => {
       this.sticky = result;
     });
@@ -39,18 +44,21 @@ export class ChannelsComponent {
   getAdvertiser() {
     this.api.getChannelsAdvertiser().subscribe(result => {
       this.advertisers = result;
+      this.advertiserLoaded = true;
     });
   }
 
   getBrand() {
     this.api.getChannelsBrand().subscribe(result => {
       this.brands = result;
+      this.brandLoaded = true;
     });
   }
 
   getAgency() {
     this.api.getChannelsAgency().subscribe(result => {
       this.agency = result;
+      this.agencyLoaded = true;
     });
   }
 

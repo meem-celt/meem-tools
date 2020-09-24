@@ -1,35 +1,52 @@
 @import 'voiro-color';
 .outer-rectangle {
-    border-top-left-radius: 10px;
-    border-bottom-left-radius: 10px ;
     padding-left: -25px;
     border-right: none;
     margin: 0;
     overflow: hidden;
   }
 
-  .rectangle {
-   
+  .rectangle { 
+    padding: 16px;
     background-color: $valhalla;
-    min-height: 80px;
+    flex-grow: 1;
     margin: 1px;
   }
 
-  .summary-card {
-   height: 100%;
-  background-color: $valhalla;
-}
-hr {
-  border:none;
- margin-bottom: 0px;
-  background-color: $midnight-express;
-  height: 2px;
-}
-.bg-color {
-  background-color: $valhalla;
-}
+  .overall{
+    border-top-left-radius: 6px;
+  }
 
-.expand-button {
+  .revenue{
+    border-bottom-left-radius: 6px;
+  }
+
+  .summary-card {
+    background-color: $valhalla;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border: 1px solid;
+    .summary-card-header {
+      padding: 12px;
+    }
+  }
+
+  .divider-line {
+    border:none;
+    margin-bottom: 1px;
+    background-color: $midnight-express;
+    height: 2px;
+  }
+
+  .overall_revenue_graph {
+    width: calc(100% - 90px);
+  }
+
+  .bg-color {
+    background-color: $valhalla;
+  }
+
+  .expand-button {
   &::before{
       color: $cove-gray;
   }
@@ -41,9 +58,13 @@ a {
 
 .legends {
   background-color: $valhalla-dark;
-  border-radius: 25px;
+  height: 24px;
+  padding: 7px 14px;
+  color: #6c7499;
+  border-radius: 14px;
   .legend {
       position: relative;
+      vertical-align: initial;
       &::before {
           position: absolute;
           width: 8px;
@@ -73,4 +94,22 @@ a {
           }
       }
   }
+}
+
+.test-box{
+  color: $white-color;
+  background: repeating-linear-gradient(
+    45deg,
+    $valhalla-dark,
+    $valhalla 2px
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+.top-test-box {
+  border-top-left-radius: 6px;;
+}
+
+.bottom-test-box {
+  border-bottom-left-radius: 6px;;
 }

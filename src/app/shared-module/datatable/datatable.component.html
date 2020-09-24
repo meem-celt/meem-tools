@@ -1,5 +1,7 @@
 <div class="d-inline-flex float-right justify-content-end p-0 filters">
-    <span *ngIf="selected.length==0 || (selected.length > 0 && !isBulkArchivable)">
+    <app-skelton-loader *ngIf="!loaded" width='100' height="30" backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
+    </app-skelton-loader>
+    <span *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
         </span>
@@ -25,60 +27,62 @@
         </span>
     </span>
 
-    <span *ngIf="(selected.length > 0 && isBulkArchivable)" class="mr-2">
+    <span *ngIf="(selected.length > 0 && isBulkArchivable && loaded)" class="mr-2">
         <a class="table-archive-btn" (click)="bulkAction('archive')">
             <span class="archive-icon "></span>
         </a>
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 </div>
-<div id="datatable-wrapper">
-    <div class="datatable">
-        <div class="row">
-            <div class="col">
-                <ngx-datatable #table [style.max-height]="rows.length == 0 ? '35px': ''" class="bootstrap"
-                    [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
-                    [footerHeight]="60" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
-                    (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox"
-                    [selectAllRowsOnPage]="false" [limit]="limit" [scrollbarH]="scrollBarHorizontal"
-                    [sortType]="'multi'" [rowIdentity]="getId" (select)="onSelect($event)">
+<div class="datatable" @bottom-half>
+    <div  class="loadingAnim" *ngIf="!loaded">
+        <app-skelton-loader  height="465"  backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+     </div>
+    <div class="row" *ngIf='loaded'>
+        <div class="col loadingAnim">
+            <ngx-datatable #table [style.max-height]="rows.length == 0 || loadingIndicator ? '35px': ''"
+            class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
+            [footerHeight]="60" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
+            (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
+            [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
+            (select)="onSelect($event)">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'40'" [maxWidth]="'40'" *ngIf="isCheckable" [resizeable]="false">
 
-                        <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
-                            ngx-datatable-header-template>
-                            <div class="md-checkbox">
-                                <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked()"
-                                    (change)="selectAll($event)">
-                                <label for="check_box_th"></label>
-                            </div>
-                        </ng-template>
+                    <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
+                        ngx-datatable-header-template>
+                        <div class="md-checkbox">
+                            <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked()"
+                                (change)="selectAll($event)">
+                            <label for="check_box_th"></label>
+                        </div>
+                    </ng-template>
 
-                        <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
-                            let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                            <div class="md-checkbox">
-                                <input id="all_table_new_check_box_td_{{getRowIndex(row)}}" type="checkbox"
-                                    [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
-                                <label for="all_table_new_check_box_td_{{getRowIndex(row)}}"></label>
-                            </div>
-                        </ng-template>
-                    </ngx-datatable-column>
-                    <!-- Checkbox End -->
+                    <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
+                        let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
+                        <div class="md-checkbox">
+                            <input id="all_table_new_check_box_td_{{getRowIndex(row)}}" type="checkbox"
+                                [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
+                            <label for="all_table_new_check_box_td_{{getRowIndex(row)}}"></label>
+                        </div>
+                    </ng-template>
+                </ngx-datatable-column>
+                <!-- Checkbox End -->
 
-                    <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
-                        prop="{{column.dataKey}}" [sortable]="column.isSortable" [resizeable]="false"
-                        [width]="getWidth(column)" cellClass="myClass">
+                <ngx-datatable-column *ngFor="let column of columns; let i = index" name="{{column.name}}"
+                    prop="{{column.dataKey}}" [sortable]="column.isSortable" [resizeable]="false"
+                    [width]="getWidth(column)" cellClass="myClass">
 
-                        <!-- start of header cell call back -->
-                        <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
-                            ngx-datatable-header-template>
-                            <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
-                                (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
-                                [draggable]="columnDraggable" [columnKey]="column.dataKey"
-                                [endColumnType]="lastColumnFieldType" [endKey]="lastColumnKey"></app-header-cell>
-                        </ng-template>
-                        <!-- end of header cell call back -->
+                    <!-- start of header cell call back -->
+                    <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
+                        ngx-datatable-header-template>
+                        <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
+                            (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
+                            [draggable]="columnDraggable" [columnKey]="column.dataKey"
+                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnKey"></app-header-cell>
+                    </ng-template>
+                    <!-- end of header cell call back -->
 
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
@@ -106,16 +110,15 @@
                                         <span *ngIf="selected.length !== 1">rows</span>
                                         selected</span>
                                 </div>
-                                <app-pager [page]="page" [size]="pageSize" [count]="count"
-                                    [hidden]="!((count / limit) > 1)" (change)="LoadInfo($event)">
+                                <app-pager [page]="page" [size]="pageSize" [count]="count" [hidden]="!((count / limit) > 1)"
+                                    (change)="LoadInfo($event)">
                                 </app-pager>
                             </div>
-
+    
                         </ng-template>
                     </ngx-datatable-footer>
-                </ngx-datatable>
+            </ngx-datatable>
 
-            </div>
         </div>
     </div>
 </div>
@@ -153,6 +156,5 @@
         </div>
     </div>
 </div>
-
 
 <app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>

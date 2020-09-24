@@ -1,13 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-
+import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 @Component({
   selector: 'app-brand-detail',
   templateUrl: './brand-detail.component.html',
-  styleUrls: ['./brand-detail.component.scss']
+  styleUrls: ['./brand-detail.component.scss'],
+  animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
 })
 export class BrandDetailComponent implements OnInit {
   id: string;
@@ -15,16 +17,25 @@ export class BrandDetailComponent implements OnInit {
   brandMetaData = [];
   brandSummaryData;
   page = DatatableConfig.BRAND;
-  hide = false;
   expandTableView = false;
   end = 5;
   count = 0;
   feild = 'brand__id';
   revenueData;
   expandRevenue: boolean = false;
+  filters = {};
+  tagEnd = 3;
+  tagCount;
+  expand = false;
+  @ViewChild('title', { static: false }) title: ElementRef;
+  brandLoaded = false;
+  revenueLoaded = false;
+  summaryLoaded = false;
 
 
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService) { }
+  constructor(private route: ActivatedRoute, private service: ApiService,
+    private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService, private router: Router) { }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -39,36 +50,58 @@ export class BrandDetailComponent implements OnInit {
   getBrand() {
     this.service.getChannelsBrandMetaDataById(this.id).subscribe(data => {
       this.brand = data;
-      this.dataShare.setStickyHeaderTitle(this.brand.name);
+      if(this.brand.tags) {
+        this.tagCount = this.brand.tags.length;
+      }
       if (!this.brand.logoImage) {
         this.brand['background_color'] = this.dataShare.getRandomColor();
       }
       Object.entries(data).map(entry => {
         let key = entry[0];
         const value = entry[1];
-        if (key === 'masterBrand' || key === 'salesPerson') {
-          this.count++;
-          this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value })
+        if (key === 'advertiser') {
+          if (value) {
+            this.count++;
+            this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
+          }
+          if (value['salesPerson']) {
+            this.brandMetaData.push({ 'name': 'sales Person', 'value': value['salesPerson'].user.username });
+            this.count++;
+          }
         }
+        this.end = this.count > 3 ? 5 : 2;
       });
-    });
+      this.brandLoaded = true;
+      this.changeDetector.detectChanges();
+      if(this.brand) {
+        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+        this.breadcrumbService.addBreadcrumb({type: 'Brand Detail', label: this.brand.name, url: this.router.url });
+      }
+    },
+    error => {this.brandMetaData = [];});
   }
 
   getBrandRevenueData() {
     this.service.getChannelsBrandDetailById(this.id).subscribe(result => {
       this.revenueData = result;
+      this.revenueLoaded = true;
     });
   }
 
   getBrandSummary() {
-    this.service.getBrandSummary(this.id).subscribe((res: any) => {
-      if (res) {
-        this.brandSummaryData = res.results;
-      }
+    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['lead__brand'] = this.id;
+    this.service.getCampaignSummary(this.filters).subscribe(result => {
+      this.brandSummaryData = result;
+      this.summaryLoaded = true;
     });
   }
 
   toggleView(event) {
     this.expandTableView = event;
+  }
+
+  expandView() {
+    this.expand = !this.expand;
   }
 }

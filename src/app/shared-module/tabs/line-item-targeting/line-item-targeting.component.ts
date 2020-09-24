@@ -41,7 +41,6 @@ export class LineItemTargetingComponent implements OnChanges {
       this.form = this.fieldCS.toFormGroup([]);
       this.lineItemDetails = changes.lineItemDetails.currentValue;
       this.getActivePreset();
-      this.formLoaded = true;
       this.setActiveTabOnload();
     }
   }
@@ -52,6 +51,7 @@ export class LineItemTargetingComponent implements OnChanges {
       this.loaded = true;
     }, 1000);
   }
+
 
   getActivePreset() {
     this.service.getLineItemActivePresetType().subscribe(result => {

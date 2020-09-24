@@ -61,9 +61,6 @@
   border:solid 1px #A2A7BE;
 }
 
-.text {
-  color: $white-color;
-}
 
 .tag {
   background-color: $pale-white-color;
@@ -89,20 +86,6 @@ label {
   line-break: auto;
   word-break: break-word;
 }
-
-.input-group-btn {
- // background-color: #e9eaef !important; 
-}
-
-// .input-group-prepend {
-//   .input-group-text {
-//       background-color: transparent;
-//       border: solid 1px $slate-gray;
-//       border-right: unset;
-//       border-bottom-left-radius: 6px;
-//       border-top-left-radius: 6px;
-//   }
-// }
 
 .input-group-prepend {
 .input-group-text {
