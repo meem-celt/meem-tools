@@ -1,0 +1,18 @@
+<div [formGroup]="form" class="dropdown form-group has-feedback">
+    <label class="text-uppercase" [attr.for]="fields.key"
+        [ngClass]="{'error-label': isError === true }">{{ fields.label }}</label>
+    <div class="d-flex flex-row mt-2 rounded time-picker" [ngClass]="{'disable': form.status === 'DISABLED' }">
+        <input type="text" id="hour" name="lname"
+            oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" autocomplete="off"
+            maxlength="2" style="height: 25px;" (input)="setHourOnkeyPressed($event.target.value)" [value]='hours'
+            [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }">
+        <span>:</span>
+        <input type="text" id="minutes" name="lname" autocomplete="off" maxlength="2" style="height: 25px;"
+            [value]='minutes' [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }"
+            (click)="showMinDropdown = !showMinDropdown" clickOutside (clickOutside)="showMinDropdown = false" readonly>
+        <div class="col-9 dropdown-contents" *ngIf="showMinDropdown && !disable">
+            <option class="dropdown-options t-12 d-color" *ngFor="let opt of minuteOptions" (click)="setMinValue(opt)"
+                [style.color]="isMinSelect(opt.name) ? '#228cff' : ''">{{opt.name}}</option>
+        </div>
+    </div>
+</div>

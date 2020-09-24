@@ -2,11 +2,13 @@ import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, Even
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-line-item-targeting',
   templateUrl: './line-item-targeting.component.html',
-  styleUrls: ['./line-item-targeting.component.scss']
+  styleUrls: ['./line-item-targeting.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class LineItemTargetingComponent implements OnChanges {
   @Output() public lineItemDetailsChange = new EventEmitter<boolean>();
@@ -24,6 +26,7 @@ export class LineItemTargetingComponent implements OnChanges {
   formValues: {} = {};
   tempCount = 0;
   @Input() lineItemDetails: any;
+  loaded = false;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -38,6 +41,7 @@ export class LineItemTargetingComponent implements OnChanges {
       this.form = this.fieldCS.toFormGroup([]);
       this.lineItemDetails = changes.lineItemDetails.currentValue;
       this.getActivePreset();
+      this.formLoaded = true;
       this.setActiveTabOnload();
     }
   }
@@ -45,9 +49,9 @@ export class LineItemTargetingComponent implements OnChanges {
   setActiveTabOnload() {
     setTimeout(() => {
       this.onTabSelect('frequencytable');
+      this.loaded = true;
     }, 1000);
   }
-
 
   getActivePreset() {
     this.service.getLineItemActivePresetType().subscribe(result => {
@@ -372,5 +376,15 @@ export class LineItemTargetingComponent implements OnChanges {
     });
   }
 
-
+  isTrackerAndUrl(formFields) {
+    if(formFields) {
+      let found = false;
+      formFields.forEach(field => {
+        if(field.key === 'trackerOption') {
+           found = true;
+        }
+      });
+      return found;
+    }
+  }
 }

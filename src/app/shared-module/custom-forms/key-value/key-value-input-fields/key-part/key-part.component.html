@@ -1,0 +1,28 @@
+<div [formGroup]="form" class="dropdown form-group has-feedback">
+    <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
+    <div clickOutside (clickOutside)="refreshDropdownData()">
+      <div class="input-group add-on input-field" (click)="show = !show">
+        <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()"
+          [placeholder]="fields.placeHolder" readonly="readonly"
+          [ngClass]="{'placeHolder': fields.placeHolder === getValue()}">
+        <div class="input-group-btn">
+          <button class="btn btn-default">
+            <span class="dropdown-icon icon-size-8"></span>
+          </button>
+        </div>
+      </div>
+      <div class="col-12 dropdown-content" *ngIf="show && !disableForm">
+        <div class="input-group inside mb-2">
+          <div class="input-group-prepend">
+            <span class="input-group-text">
+              <i class="icon icon-search"></i>
+            </span>
+          </div>
+          <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
+            (input)="search($event.target.value)">
+        </div>
+        <option class="dropdown-options  t-12 d-color" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}
+        </option>
+      </div>
+    </div>
+  </div>

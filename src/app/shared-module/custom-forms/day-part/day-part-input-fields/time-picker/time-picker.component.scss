@@ -1,0 +1,128 @@
+@import 'voiro-color';
+/* The container <div> - needed to position the dropdown content */
+.dropdown {
+  position: relative;
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
+  z-index: 100;
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
+  background-color: $white-color;
+  z-index: 1;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+ // max-height: 200px;
+ // overflow-y: auto;
+}
+
+.input-group-btn {
+  border: none;
+}
+
+.dropdown-options-content {
+ // overflow-y: auto;
+}
+
+.dropdown-options {
+  padding: 0.3rem;
+  font-size: 12px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  color: $dark-gray;
+  line-height: 1.5rem;
+}
+
+.form-control[readonly] {
+background-color: transparent;
+}
+
+.form-control {
+  height: unset;
+  color: $navbar_bg !important;
+ // background-color: #e9eaef !important;  
+}
+
+::placeholder {
+  color: $cove-gray !important;
+}
+
+.inside .form-control {
+border-left: none;
+}
+
+// .input-group-text {
+// background-color: transparent;
+// border: solid 1px #8990ad;
+// }
+
+.add-on {
+.form-control {
+ width: 40px;
+ border: none;
+}
+
+}
+input[type=text]{
+    width: 25px !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom-color: #2F325A !important;
+    border-width: 1px !important;
+    background-color: #F2F3F9;
+    color: #2F325A;
+}
+
+input[type=text]:focus{
+    outline: none;
+}  
+
+button:focus {
+    outline:none;
+    box-shadow: none;
+} 
+
+.disable {
+  cursor: not-allowed;
+ // background-color: #e9ecef;
+}
+
+.up-icon {
+  color: $primary-blue !important;
+  -ms-transform: rotate(180deg); /* IE 9 */
+  transform: rotate(180deg);
+}
+
+.time-picker {
+ // border:solid 1px #A2A7BE;
+}
+
+input:disabled { 
+  background-color: #F2F3F9;
+}
+
+
+.dropdown-contents {
+  top: 50px;
+  left: 25px;
+  z-index: 100;
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.08);
+  background-color: $white-color;
+  padding: 4px 0px 4px 0px;
+  margin-top: 1rem;
+  max-height: 200px;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.error-label {
+  color: #FF5252;
+}

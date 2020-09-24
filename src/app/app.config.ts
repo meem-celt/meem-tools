@@ -18,6 +18,7 @@ export class AppConfig {
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
 
+    public readonly core = this.gethost() + 'core';
     public readonly todaySection = this.gethost() + 'core/today-section-data/';
     public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
@@ -46,13 +47,14 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
     public readonly independentMetrics = this.gethost() + 'core/independentMetrics/metrics/';
     public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly campaignSummary = this.gethost() + 'core/campaign/';
-    public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly reportsJob = this.gethost() + 'reports/report_job/';
     public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
     public readonly notifications = this.gethost() + 'notifications/';
+    public readonly users = this.gethost() + 'core/users/';
 }

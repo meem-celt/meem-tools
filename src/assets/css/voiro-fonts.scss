@@ -71,6 +71,9 @@
     background-color: $slate-gray !important;
 }
 
+.background-hawkes-blue, .hb-color {
+    background-color: $hawkes-blue;
+}    
 .background-cove-gray-color, .bcg-color {
     background-color: $cove-gray !important;
 }
@@ -83,6 +86,11 @@
     background-color: $live-green !important;
 }
 
+.submit-button, .sb-button {
+    background-color: #1e90ff;
+    border-color: #1e90ff;
+    border-radius: 4px;
+}
 
 // header with 500 
 .header-26, .h-26{
@@ -228,17 +236,20 @@
 }
 
 .text-spacing-6, .ts6 {
-    letter-spacing: 0.67px;
+  letter-spacing: 0.67px;
 }
 
 .text-spacing-8, .ts8 {
-    letter-spacing: 0.84px;
+  letter-spacing: 0.84px;
 }
 
 .font-italic, .f-italic {
-    font-style: italic;
+  font-style: italic;
 }
 
+.input-field, .i-field {
+   min-height: 40px;
+}
 .opacity-8, .op8 {
     opacity: 0.8;
 }
