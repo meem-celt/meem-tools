@@ -8,13 +8,11 @@ import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
     selector: 'app-lead-detail',
     templateUrl: './lead-detail.component.html',
     styleUrls: ['./lead-detail.component.scss'],
-    animations: [titleLoadingAnimation],
     host: {
       class:'container-fluid p-0'
   }
@@ -81,7 +79,6 @@ export class LeadDetailComponent implements OnInit {
     getMetaData(){
       this.service.getLeadMetadata(this.id).subscribe(result => {
         this.data_dict = result;
-        this.metaDataLoaded = true;
         this.count = Object.keys(this.data_dict).length;
       },
       error => {this.data_dict = [];

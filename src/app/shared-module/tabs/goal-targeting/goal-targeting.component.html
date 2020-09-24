@@ -1,10 +1,10 @@
-<app-skelton-loader *ngIf="!loaded" height="460" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+<app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div id="goal-targeting-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="col-3 p-0 border-right loadingAnim">
         <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
-            class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+            class="p-3 cursor" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
             <div class="d-flex justify-content-between">
                 <span class="t-12 text-nowrap"
                     [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}
@@ -28,8 +28,11 @@
             <div class="form-elements">
                 <div class="px-3">
                     <div *ngIf="!isFormArray">
-                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
-                            (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
+                        <div *ngIf="formFields">
+                            <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
+                                (valueChanges)="getExcludingParamsValue($event)">
+                            </app-input-fields>
+                        </div>
                     </div>
                     <div *ngIf="isFormArray">
                         <div *ngIf="formFields">

@@ -1,11 +1,11 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
 import { AuthenticationService } from '../_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from '../search-module/basic/basic.component';
+import { MessagingService } from '../_services/messaging.service';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
-import { MessagingService } from '../_services/messaging.service';
 
 @Component({
   selector: 'app-header',
@@ -17,7 +17,7 @@ export class HeaderComponent implements OnInit {
   displayPicture: any;
   name:string = '';
   @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement') scrollElement: ElementRef;
+  @ViewChild('scrollElement', {static: false}) scrollElement: ElementRef;
   isScrollabled = false;
 
   constructor(private authService: AuthenticationService,

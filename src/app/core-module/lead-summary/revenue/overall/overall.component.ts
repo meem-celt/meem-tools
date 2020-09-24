@@ -2,12 +2,14 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, isBefore, isAfter } from 'date-fns';
 import { RevenueGraphData } from '../revenue.component';
 import { ApiService } from 'src/app/_services/api.service';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-overall',
   templateUrl: './overall.component.html',
-  styleUrls: ['./overall.component.scss']
+  styleUrls: ['./overall.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class OverallComponent implements OnChanges {
   @Input() expand: boolean;
@@ -19,6 +21,7 @@ export class OverallComponent implements OnChanges {
   previousMidDate = subMonths(new Date(), 7);
   nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);;
   previousAction: String;
+  loaded = false;
   initial_date = new Date('01-01-2016');
 
   constructor(private api: ApiService,
@@ -78,6 +81,20 @@ export class OverallComponent implements OnChanges {
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
       let temp = [];
+      if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())) {
+        this.nextMidDate = null;
+      }
+      if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))) {
+        this.previousMidDate = null;
+      }
+      if (result.length == 0) {
+        if (!this.previousAction || this.previousAction == 'right') {
+          this.nextMidDate = null;
+        }
+        if (this.previousAction == 'left') {
+          this.previousMidDate = null;
+        }
+      }
       result.forEach(element => {
         const date = new Date(element.monthly);
         const t = {
@@ -138,5 +155,6 @@ export class OverallComponent implements OnChanges {
       temp.push(t);
     }
     this.data = temp.reverse();
+    this.loaded = true;
   }
 }

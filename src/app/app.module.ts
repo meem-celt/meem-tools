@@ -38,15 +38,15 @@ import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { SnackbarModule } from './snackbar/snackbar.module';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { SnackbarModule } from './snackbar/snackbar.module';
-import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { AngularFireMessagingModule } from '@angular/fire/messaging';
 import { AngularFireModule } from '@angular/fire';
 import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotiticationShare } from './_services/notitificationShare.service';
+import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -74,6 +74,7 @@ import { NotiticationShare } from './_services/notitificationShare.service';
     SharedModuleModule,
     SearchModule,
     SnackbarModule,
+    SearchModule,
     BsDatepickerModule.forRoot(),
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),

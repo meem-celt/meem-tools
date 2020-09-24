@@ -1,4 +1,4 @@
-import { DateRange } from './DateRange';
+import { DateRange } from '../_utility/DateRange';
 export class DatatableUrlReform {
     static urlReform(url) {
         var date = new Date();

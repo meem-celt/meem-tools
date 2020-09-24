@@ -58,8 +58,8 @@ export class ConfirmDialogComponent {
     }
   }
 
-  unarchive() {
-    this.service.unArchiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
+  delete() {
+    this.service.deleteDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
       this.actionPerformed.emit(true);
       this.modalRef.hide();
     }, error => {
@@ -68,8 +68,8 @@ export class ConfirmDialogComponent {
     });
   }
 
-  delete() {
-    this.service.deleteDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
+  unarchive() {
+    this.service.unArchiveDatatableEndActionsRow(this.data.url, this.data.id).subscribe((result) => {
       this.actionPerformed.emit(true);
       this.modalRef.hide();
     }, error => {

@@ -2,11 +2,13 @@ import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/cor
 import { FormControl, FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { subMonths } from 'date-fns';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-revenue',
   templateUrl: './revenue.component.html',
-  styleUrls: ['./revenue.component.scss']
+  styleUrls: ['./revenue.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueComponent {
   @Output() public expandGraph = new EventEmitter<boolean>();
@@ -35,7 +37,7 @@ export class RevenueComponent {
 
   ngAfterViewInit() {
     setTimeout(res => {
-      this.loaded = true
+      this.loaded = true;
     }, 500);
   }
     

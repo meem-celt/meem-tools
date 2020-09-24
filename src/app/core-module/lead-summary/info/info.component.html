@@ -1,9 +1,10 @@
-<div class="row flex-column col h-100 px-0 m-0"  *ngIf="data">
-    <div class="col card rounded mb-3">
+<div class="row flex-column col h-100 px-0 m-0">
+    <app-skelton-loader *ngIf="!loaded" height = "92" mClass = 'mb-3' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+    <div class="col card rounded mb-3" *ngIf="loaded && data" @top-half>
         <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
             <span class="icon icon-campaigns"></span><span class="t-14 pw-color ml-2 text-capitalize">Campaigns</span>
         </div>
-        <div class="row ">
+        <div class="row loadingAnim">
             <div class="col-4 vertical-line-end danger">
                 <span class="t-18"> {{ data.campaign_summary.at_risk }}</span>
                 <span class="sbh-10 mt-2" appEllipses>AT RISK</span>
@@ -19,12 +20,13 @@
         </div>
     </div>
 
-    <div class="col card rounded mb-3">
+    <app-skelton-loader *ngIf="!loaded" height = "92" mClass = 'mb-3' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+    <div class="col card rounded mb-3" *ngIf="loaded && data" @top-half>
         <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
             <span class="icon icon-Leads3x"></span>
             <span class="t-14 pw-color ml-2 text-capitalize">leads</span>
         </div>
-        <div class="row ">
+        <div class="row loadingAnim">
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.lead_summary.approved }}</span>
                 <span class="sbh-10 mt-2 sgt-color" appEllipses>APPROVED</span>
@@ -40,12 +42,13 @@
         </div>
     </div>
 
-    <div class="col card rounded">
+    <app-skelton-loader *ngIf="!loaded" height = "93" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
+    <div class="col card rounded" *ngIf="loaded && data" @top-half>
         <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
             <span class="icon icon-custom"></span>
             <span class="t-14 pw-color ml-2 text-capitalize">custom</span>
         </div>
-        <div class="row ">
+        <div class="row loadingAnim">
             <div class="col-4 vertical-line-end">
                 <span class="t-18 pw-color"> {{ data.custom_summary.advertisers }}</span>
                 <span class="sbh-10 mt-2 sgt-color" appEllipses>AT RISK</span>

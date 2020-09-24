@@ -32,9 +32,9 @@ import { OverallComponent } from './lead-summary/revenue/overall/overall.compone
 import { SalesPersonComponent } from './lead-summary/revenue/sales-person/sales-person.component';
 import { AdvertiserComponent } from './lead-summary/revenue/advertiser/advertiser.component';
 import { AgencyComponent } from './lead-summary/revenue/agency/agency.component';
-import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
-import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
+import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
+import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
 
 
@@ -64,10 +64,11 @@ import { TopHalfActionComponent } from './common/top-half-action/top-half-action
     SalesPersonComponent,
     AdvertiserComponent,
     AgencyComponent,
-    RevenueChartToggleComponent,
-    LeadGoalPaneComponent,
     CampaignDetailComponent,
-    TopHalfActionComponent
+    LeadGoalPaneComponent,
+    RevenueChartToggleComponent,
+    CampaignDetailComponent,
+    TopHalfActionComponent,
   ],
   imports: [
     CommonModule,

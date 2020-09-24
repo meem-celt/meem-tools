@@ -41,16 +41,16 @@
     color: $primary-blue !important;
 }
 
+.ship-clove-color, .sc-color {
+    color: $ship-cove !important;
+}
+
 .slate-gray-color, .sg-color {
     color: $slate-gray !important;
 }
 
 .danger-color {
     color: $danger_color !important;
-}
-
-.ship-clove-color, .sc-color {
-    color: $ship-cove !important;
 }
 
 
@@ -82,6 +82,7 @@
 .background-hawkes-blue, .hb-color {
     background-color: $hawkes-blue;
 }    
+
 .background-cove-gray-color, .bcg-color {
     background-color: $cove-gray !important;
 }
@@ -262,11 +263,12 @@
   font-style: italic;
 }
 
-.input-field, .i-field {
-   min-height: 40px;
-}
 .opacity-8, .op8 {
     opacity: 0.8;
+}
+
+.input-field, .i-field {
+   min-height: 40px;
 }
 
 .opacity-5, .op5 {
@@ -274,15 +276,11 @@
 }
 
 .w-54 {
-    flex-basis: 0;
-    flex-grow: 1;
     min-width: 54%;
     max-width: 54%;
 }
 
 .w-46 {
-    flex-basis: 0;
-    flex-grow: 1;
     min-width: 46%;
     max-width: 46%;
 }

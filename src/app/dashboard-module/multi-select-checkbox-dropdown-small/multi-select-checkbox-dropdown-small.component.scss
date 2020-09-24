@@ -1,6 +1,7 @@
 @import 'voiro-color';
 
 .overflow-auto{
+  margin-top: 5px;
   padding: 8px;
   border: none;   
   border-radius: 0.25rem;
@@ -20,10 +21,13 @@
       border: 1px solid #838baa;
       border-right: none;
       background-color: transparent;
+      border-top-left-radius: 6px;
+      border-bottom-left-radius: 6px;
   }
 }
 
 .form-control {
+  height: auto;
   border-left: none;
   color: $slate-gray;
 }
