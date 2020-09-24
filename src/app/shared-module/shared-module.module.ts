@@ -71,7 +71,6 @@ import { VideoPositionInputFieldsComponent } from './custom-forms/video-position
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
-import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
@@ -87,6 +86,7 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
+import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 
 
 
