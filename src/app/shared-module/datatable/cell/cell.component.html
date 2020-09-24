@@ -9,8 +9,8 @@
     </span>
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>
     <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML"></span>
-    <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure }}</span>
-    <span *ngIf="cellColumn.columnType==='length'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status text-uppercase">{{ cellValue.length }}</span>
+    <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}" class="cell-status">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure | titlecase }}</span>
+    <span *ngIf="cellColumn.columnType==='length'" [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}" class="cell-status">{{ cellValue.length }}</span>
     <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
             <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
