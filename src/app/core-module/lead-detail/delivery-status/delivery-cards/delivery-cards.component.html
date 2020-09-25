@@ -2,7 +2,7 @@
   <div class="overflow-hidden goal-delivery-cards" *ngIf="deliveryData">
     <div #widgetsContent1 class="overflow-hidden text-nowrap d-flex align-items-center">
       <div class="info-widget" [style.border]="getStateBorder(data)"
-        *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)" (click)= "navigateGoalDetail(data)">
+        *ngFor="let data of deliveryData.slice(0, deliveryData.length/2)" (click)= "navigateGoalDetail($event, data)">
         <span>
           <p class="progress-perc sbh-14">{{ data.progress | number: '1.2-2'}} %</p>
         </span>
