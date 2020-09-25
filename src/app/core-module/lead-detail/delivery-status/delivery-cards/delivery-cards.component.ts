@@ -64,7 +64,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
     }
   }
 
-  navigateGoalDetail(goal){
+  navigateGoalDetail(event, goal){
     event.stopPropagation();
     // this.router.navigate(['core/goalDetail/'+goal.id]);
 

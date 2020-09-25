@@ -1,12 +1,10 @@
 @import 'voiro-color';
  
 #result_panel {
-   height: 465px;
    border-radius: 4px;
    .search-results {
-       height: 390px;
        overflow-x: hidden;
-       overflow-y: scroll;
+       overflow-y: auto;
        margin: 8px;
        .search-result-card {
            height: 48px;

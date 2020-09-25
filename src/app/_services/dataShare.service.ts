@@ -1,5 +1,5 @@
 import { BehaviorSubject } from "rxjs";
-import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
 
 @Injectable()
@@ -9,7 +9,7 @@ export class DataShareService {
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
-    private stickyHeaderTitle = new BehaviorSubject<string>('');
+    private stickyHeaderTitle = new BehaviorSubject<{}>({});
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });

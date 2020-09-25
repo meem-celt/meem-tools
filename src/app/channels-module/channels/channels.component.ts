@@ -27,7 +27,7 @@ export class ChannelsComponent {
 
   constructor(private dataShare: DataShareService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
-    this.dataShare.setStickyHeaderTitle(this.title);
+    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.dataShare.getToggleSticky().subscribe(result => {
       this.sticky = result;

@@ -5,6 +5,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { ImageCropperModule } from 'ngx-image-cropper';
 
 import { CommonDatatableComponent } from './datatable/datatable.component';
 import { CellComponent } from './datatable/cell/cell.component';
@@ -69,7 +71,6 @@ import { VideoPositionInputFieldsComponent } from './custom-forms/video-position
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
-import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
@@ -87,6 +88,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
+
 
 
 @NgModule({
@@ -166,6 +169,8 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
     CommonModule,
     NgxDatatableModule,
     ReactiveFormsModule,
+    NgxFileDropModule,
+    ImageCropperModule,
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,

@@ -4,10 +4,11 @@
     background-color: $valhalla;
 }
 
-.bullet-icon::before {
-    content: "• ";
-    font-size: 14px;
-    vertical-align: middle;
+.bullet-icon {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
 }
 
 .p-booked{

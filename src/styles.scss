@@ -1442,6 +1442,8 @@ a#all_table_next {
 
 // material checkbox
 .md-checkbox {
+	height: 16px;
+	width: 16px;
 	position: relative;
 	// margin: $md-checkbox-margin;
 	text-align: left;
@@ -2042,6 +2044,9 @@ i.icon.negotiation {
 	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
+.b-none {
+	border: none !important;
+}
 
 .side-pane-open {
 	width: 30%;
@@ -2568,4 +2573,14 @@ main::after {
 
 .my-12 {
 	margin: 12px 0;
+}
+
+/* Dropzone */
+.image-modal-dropzone-wrapper {
+    border: 1px solid #bcc0d2;
+    border-radius: 6px;
+}
+
+.ngx-file-drop__content {
+	height: 200px !important;
 }

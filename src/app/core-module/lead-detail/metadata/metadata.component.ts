@@ -9,8 +9,7 @@ import { Router } from '@angular/router';
 @Component({
     selector: 'metadata',
     templateUrl: './metadata.component.html',
-    styleUrls: ['./metadata.component.scss'],
-    animations: [topHalfLoadingAnimation]
+    styleUrls: ['./metadata.component.scss']
 })
 
 export class LeadMetadataComponent implements OnChanges{

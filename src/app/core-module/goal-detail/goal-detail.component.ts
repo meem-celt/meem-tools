@@ -12,7 +12,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
   styleUrls: ['./goal-detail.component.scss'],
   animations: [titleLoadingAnimation],
   host: {
-    class:'row mx-0 col flex-column align-content-center'
+    class:'row mx-0 px-0 col flex-column align-content-center'
  } 
 })
 export class GoalDetailComponent implements OnInit {
@@ -84,7 +84,10 @@ export class GoalDetailComponent implements OnInit {
       this.goalDetailInfo = { 'page': 'goalDetail', 'id': this.goalId };
       this.changeDetector.detectChanges();
         if (this.leadData) {
-          this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.goalDetails.name });
+          setTimeout(() => {
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 
+              'tooltipText': this.goalDetails.name , 'icon' : 'icon2-goals'});
+          }, 300);
         }
     });
   }
@@ -118,22 +121,22 @@ export class GoalDetailComponent implements OnInit {
   }
 
   calculateMetadataTableWidth() {
-    let width = '';
+    let width = 'pl-0 ';
     if (this.count >= 12 && this.count <= 14) {
       document.documentElement.style.setProperty('--cards-columns-count', '5');
-      width = 'col-8';
+      width += 'col-8';
     }
     else if (this.count >= 15 && this.count <= 17) {
       document.documentElement.style.setProperty('--cards-columns-count', '6');
-      width = 'col-9';
+      width += 'col-9';
     }
     else if (this.count >= 18 && this.count <= 20) {
       document.documentElement.style.setProperty('--cards-columns-count', '7');
-      width = 'col-10';
+      width += 'col-10';
     }
     else if (this.count >= 21 && this.count <= 23) {
       document.documentElement.style.setProperty('--cards-columns-count', '8');
-      width = 'col-12';
+      width += 'col-12';
     }
 
     return width;

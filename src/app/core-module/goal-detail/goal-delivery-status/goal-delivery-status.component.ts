@@ -1,8 +1,6 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
-import { __core_private_testing_placeholder__ } from '@angular/core/testing';
-import { KeyValue } from '@angular/common';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -16,7 +14,7 @@ export class GoalDeliveryStatusComponent implements OnInit {
   constructor(private service: ApiService, private router: Router) { }
   @Output() public expandEvent = new EventEmitter<Boolean>();
   deliveryData = {};
-  stateData = { "On Track": '#97979', "Over Performing": '#ffd740', "At Risk": '#ff5252' };
+  stateData = { "On Track": '#979797', "Over Performing": '#ffd740', "At Risk": '#ff5252' };
   originalOrder = (): number => {return 0;}
   expandDeliveryStatus: Boolean;
   width = "60%";

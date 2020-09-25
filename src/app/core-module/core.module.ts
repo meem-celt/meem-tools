@@ -40,6 +40,7 @@ import { RevenueReconComponent } from './lead-detail/revenue-reconcilation-pane/
 import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
 import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
+import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
 
 
 @NgModule({
@@ -76,6 +77,8 @@ import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-char
     RevenueReconInfoComponent,
     ReconHistoryComponent,
     RevenueChartToggleComponent,
+    CampaignDetailComponent,
+    TopHalfActionComponent,
   ],
   imports: [
     CommonModule,

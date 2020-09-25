@@ -1,7 +1,7 @@
 <header class="h-100">
   <div>
   <div class="site-logo-wrapper col">
-    <img src="/assets/images/voiro_logo.svg" alt="Voiro logo" />
+    <img src="./assets/images/voiro_logo.svg" alt="Voiro logo" />
   </div>
   <nav class="main_nav">
     <div class="top-nav">
@@ -64,26 +64,10 @@
             <span class="icon-pinboard fs-20"></span>
           </a>
         </li>
-        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownSettings="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
-                  container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon-settings fs-20"></span>
+        <li>
+          <a tooltip="Settings" placement="right" routerLink='/settings' routerLinkActive="active">
+            <span class="icon-settings"></span>
           </a>
-          <ul *dropdownMenu class="dropdown-menu menu-right bottom">
-            <div class="sbh-14 d-color p-3">Settings</div>
-            <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="false" placement="right" container="body" #dpinner="bs-dropdown">
-              <a class="dropdown-item px-2 py-0" dropdownToggle data-toggle="tooltip" title="test">
-                <div class="d-flex justify-content-between align-items-center w-100">
-                  <span class="mx-2 py-2">Admin</span>
-                  <span class="icon-chevron-right"></span>
-                </div>
-              </a>
-              <ul *dropdownMenu class="dropdown-menu" (mouseleave)="dpinner.hide()">
-                <li role="menuitem"><a class="dropdown-item" href="#">Upload Logo</a></li>
-                <li role="menuitem"><a class="dropdown-item" href="#">Set Landing Page</a></li>
-              </ul>
-            </li>
-          </ul>
         </li>
         <li>
           <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500">
@@ -93,20 +77,20 @@
         <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownProfile="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
                   container="body" [adaptivePosition]="false" delay="500">
-            <img src="/assets/images/avatar.svg" alt="avatar">
+            <img src="./assets/images/avatar.svg" alt="avatar">
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">
             <div class="profile-dropdown p-4">
               <span class="profile-img rounded-circle">
-                <img src="/assets/images/voiro_logo.svg" alt="voiro logo" width="70px"/>
-                <span class="pencil-icon"></span>
+                <img class="rounded-circle" [src]="displayPicture" alt="Display Picture" width="70px"/>
+                <span (click)="openChangeModal()" class="pencil-icon"></span>
               </span>
-              <span class="username pt-3">Veronica Lodha</span>
-              <span class="identifier">OPS Manger</span>
+              <span class="username ">{{ name }}</span>
+              <span class="identifier">OPS Manager</span>
             </div>
-            <div class="logout-container p-4">
-              <button class="btn btn-outline-primary btn-lg" (click)="logout()">Logout</button>
-              <button type="button" class="btn btn-link btn-md">Reset password</button>
+            <div class="logout-container">
+              <button class="btn logout-btn" (click)="logout()">Logout</button>
+              <button type="button" class="btn reset-btn">Reset password</button>
             </div>
           </ul>
         </li>
@@ -116,6 +100,20 @@
 </div>
   <div class="top-shadow">
     <div class="divider "></div>
-    <img src="/assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
+    <img src="./assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
   </div>
 </header>
+
+<!-- <li class="dropdown" dropdown [isAnimated]="true" #dropdownTools="bs-dropdown">
+  <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click">
+    <span class="icon-tool"></span>
+  </a>
+  <ul *dropdownMenu class="dropdown-menu menu-right top">
+    <div class="sbh-14 d-color p-3">Tools</div>
+    <li role="menuitem"><a class="dropdown-item" href="#">Revenue Snapshot</a></li>
+    <li role="menuitem"><a class="dropdown-item" href="#">Reports Download</a></li>
+    <li role="menuitem"><a class="dropdown-item" href="#">Revenue Reporting</a></li>
+    <li role="menuitem"><a class="dropdown-item" href="#">Revenue Recon</a></li>
+  </ul>
+</li> -->
+<app-change-profile-modal #changeProfileModal (imageChanged)="getUserDetails()"></app-change-profile-modal>

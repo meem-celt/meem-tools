@@ -4,23 +4,21 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { BreadcrumbService } from '../../_services/breadcrumb.service'; 
 import { DataShareService } from '../../_services/dataShare.service';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
     selector: 'app-lead-detail',
     templateUrl: './lead-detail.component.html',
     styleUrls: ['./lead-detail.component.scss'],
-    animations: [titleLoadingAnimation],
+    animations: [titleLoadingAnimation, topHalfLoadingAnimation, bottomHalfLoadingAnimation],
     host: {
       class:'container-fluid p-0'
   }
 })
 
 export class LeadDetailComponent implements OnInit {
+    @ViewChild('title') title: ElementRef;
     private routeSub: Subscription;
     id: number;
     data: any;
@@ -38,7 +36,6 @@ export class LeadDetailComponent implements OnInit {
     page: string;
     lineItemClickId: number;
     goalClickId: number;
-    @ViewChild('title', { static: false }) title: ElementRef;
     loaded = false;
     metaDataLoaded = false;
     revenueReconcilationToggle: boolean;
@@ -104,8 +101,8 @@ export class LeadDetailComponent implements OnInit {
     }
     getMetaData(){
       this.service.getLeadMetadata(this.id).subscribe(result => {
-        this.data_dict = result;
         this.metaDataLoaded = true;
+        this.data_dict = result;
         this.count = Object.keys(this.data_dict).length;
       },
       error => {this.data_dict = [];
@@ -119,7 +116,6 @@ export class LeadDetailComponent implements OnInit {
           this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
           this.changeDetector.detectChanges();
           if (this.data) {
-            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'leads.png'});
             this.data = result;
             this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
             if(!result.leadOptions.value){
@@ -128,8 +124,11 @@ export class LeadDetailComponent implements OnInit {
             else{
               this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
             }
-        }
-      })
+            setTimeout(() => {
+              this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'icon2-leads'});
+            }, 300);
+          }
+      });
     }
 
     getLeadData(){

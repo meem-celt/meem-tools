@@ -13,16 +13,40 @@
     border: none;
 
     padding: 0;
-    width: 260px;
+    width: 200px;
+    height: 256px;
     border-radius: 6px;
     box-shadow: 0 10px 24px 0 rgba(32, 32, 35, 0.3);
 
     .logout-container {
+        height: 87px;  
+        padding: 16px; 
         background-color: #242739;
         display: grid;
+        .logout-btn {
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid #228cff;
+            font-size: 14px;
+            font-weight: 500;
+            color: #228cff;
+            padding: 6px 0;
+            &:hover {
+                background: rgba(34, 140, 255, 0.1);
+            }
+        }
+        .reset-btn {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #228cff;
+            &:hover{
+                text-decoration: underline;
+            }
+        }
     }
     
     .profile-dropdown {
+        height: 169px;
         background-color: white;
         display: grid;
         line-height: 5em;
@@ -31,14 +55,15 @@
             display: grid;
             border: solid 6px rgba(34, 140, 255, 0.1);
             img {
-                border: #228cff;
+                border: 1px solid #228cff;
             }
             span {
+                cursor: pointer;
                 padding: 6px;
-                width: 30px;
-                height: 30px;
-                top: 80px;
-                right: 100px;
+                width: 24px;
+                height: 24px;
+                top: 73px;
+                right: 60px;
                 position: absolute;
                 border-radius: 50%;
                 background-color: #228cff;
@@ -50,6 +75,7 @@
         }
         
         .username {
+            margin-top: 8px;
             font-size: 14px;
             font-weight: 500;
             font-stretch: normal;
@@ -60,6 +86,8 @@
         } 
         
         .identifier {
+            margin-top: 2px;
+            color: $light-gray;
             font-size: 10px;
             font-weight: normal;
             font-stretch: normal;
