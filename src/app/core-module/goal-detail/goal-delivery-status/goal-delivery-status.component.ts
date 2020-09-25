@@ -16,7 +16,7 @@ export class GoalDeliveryStatusComponent implements OnInit {
   constructor(private service: ApiService, private router: Router) { }
   @Output() public expandEvent = new EventEmitter<Boolean>();
   deliveryData = {};
-  stateData = { "On Track": '#97979', "Over Performing": '#ffd740', "At Risk": '#ff5252' };
+  stateData = { "On Track": '#979797', "Over Performing": '#ffd740', "At Risk": '#ff5252' };
   originalOrder = (): number => {return 0;}
   expandDeliveryStatus: Boolean;
   width = "60%";

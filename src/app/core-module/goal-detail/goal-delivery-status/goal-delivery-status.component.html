@@ -3,11 +3,11 @@
   <div class="col d-flex justify-content-between p-3 loadingAnim">
     <span class="t-14 w-color text-capitalize">Goal Delivery Status</span>
     <span>
-      <span class="states-header mr-3 p-1 pl-4">
-        <span class="t-10 l-color mr-2" *ngFor="let data of stateData | keyvalue : originalOrder">
-          <span class="bullet-icon" [style.color]="data.value"></span>
-          {{data.key}}
-        </span>
+      <span class="d-flex align-items-center states-header mr-3 py-2 pl-4">
+        <div class="d-flex align-items-center t-10 l-color mr-3" *ngFor="let data of stateData | keyvalue : originalOrder">
+          <span class="bullet-icon" [style.background-color]="data.value"></span>
+          <span class="ml-2">{{data.key}}</span>
+        </div>
       </span>
       <!-- <span (click)="expandView()" [ngClass]="expandDeliveryStatus ? 'icon-collapse-white' : 'icon-expand-white'"
         style="font-size: 16px"></span> -->

@@ -22,7 +22,7 @@ export class LeadSummaryComponent {
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
-    this.dataShare.setStickyHeaderTitle(this.title);
+    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
     if (this.router.url === '/core/leadSummary') {
       this.dataShare.getToggleAddState().subscribe(result => {

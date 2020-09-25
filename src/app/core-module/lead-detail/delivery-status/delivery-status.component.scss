@@ -5,10 +5,11 @@
     border-radius: 6px;
 }
 
-.bullet-icon::before {
-    content: "• ";
-    font-size: 14px;
-    vertical-align: middle;
+.bullet-icon {
+    position: absolute;
+    border-radius: 50%;
+    width: 4px;
+    height: 4px;
 }
 
 .header {
