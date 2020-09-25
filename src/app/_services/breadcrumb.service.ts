@@ -19,8 +19,12 @@ export class BreadcrumbService {
 
         if (baseBreadcrumbs.includes(breadcrumb.type)) {
             breadcrumbArray = [];
+            breadcrumb.base = true;
+        } else {
+            breadcrumbArray.forEach(crumb => {
+                crumb.base = false;
+            })
         }
-
         breadcrumbArray.push(breadcrumb);
         this.breadcrumbStates.next(breadcrumbArray);
     }
