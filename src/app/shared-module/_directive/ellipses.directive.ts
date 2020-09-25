@@ -1,9 +1,9 @@
-import { Directive, Input, ElementRef, Renderer2, HostListener } from '@angular/core';
+import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, AfterContentChecked, AfterViewChecked } from '@angular/core';
 
 @Directive({
   selector: '[appEllipses]'
 })
-export class EllipsesDirective {
+export class EllipsesDirective implements AfterViewInit {
   @Input() appEllipses: string;
   tooltip: HTMLElement;
   offset = 10;
@@ -12,22 +12,32 @@ export class EllipsesDirective {
   delay:number;
 
   constructor(private cell: ElementRef, private renderer: Renderer2) {
+    this.truncatedText = this.cell.nativeElement.innerText;
   }
-  ngAfterViewInit() {
-    const parentWidth = this.cell.nativeElement.offsetWidth;
-    let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
-    this.text = this.cell.nativeElement.innerText;
-    let textLength = this.text.toString().length;
-    let element = document.createElement('canvas');
-    let context = element.getContext("2d");
-    context.font = `${fontSize} sans-serif`;
-    let wordLength = context.measureText(this.text).width;
 
-    if (wordLength > parentWidth) {
-      let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
-      this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
-      this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
-      this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
+  ngAfterViewInit() {
+    setTimeout(() => {
+      this.calculate();
+    }, 50);
+  }
+
+  calculate() {
+    const parentWidth = this.cell.nativeElement.offsetWidth;
+    if (parentWidth !== 0) {
+      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
+      this.text = this.cell.nativeElement.innerText;
+      let textLength = this.text.toString().length;
+      let element = document.createElement('canvas');
+      let context = element.getContext("2d");
+      context.font = `${fontSize} sans-serif`;
+      let wordLength = context.measureText(this.text).width;
+
+      if (wordLength > parentWidth) {
+        let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
+        this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
+        this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
+      }
     }
   }
 
