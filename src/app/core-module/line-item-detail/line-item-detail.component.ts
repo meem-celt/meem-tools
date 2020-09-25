@@ -90,10 +90,14 @@ export class LineItemDetailComponent {
       this.changeDetector.detectChanges();
 
       if(this.data) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.data.name});
+        setTimeout(() => {
+          this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 
+            'tooltipText': this.data.name , 'icon' : 'icon2-line-item'});
+        }, 300);
       }
       this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })
       this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
+      
     });
   }
   getMetaData() {

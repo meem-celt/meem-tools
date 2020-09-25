@@ -74,7 +74,10 @@ export class GoalDetailComponent implements OnInit {
       this.leadOptionsCount = result.leadOptions.length;
       this.changeDetector.detectChanges();
         if (this.leadData) {
-          this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.goalDetails.name });
+          setTimeout(() => {
+            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 
+              'tooltipText': this.goalDetails.name , 'icon' : 'icon2-goals'});
+          }, 300);
         }
     });
   }
@@ -142,4 +145,5 @@ export class GoalDetailComponent implements OnInit {
       this.getSummaryData();
     }
   }
+ 
 }

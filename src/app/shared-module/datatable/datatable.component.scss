@@ -19,9 +19,9 @@
     padding: 0px;
 }
 
-::ng-deep .ngx-datatable .datatable-body .datatable-row-wrapper {
-    min-height: 40px;
-}
+// ::ng-deep .ngx-datatable .datatable-body .datatable-row-wrapper {
+//     min-height: 40px;
+// }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-header .datatable-header-cell .datatable-header-cell-label {
  line-height: unset;
@@ -103,6 +103,7 @@
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row {
     border-top: none;
+    min-height: 40px;
 }
 
 ::ng-deep .datatable-body-cell-label {
