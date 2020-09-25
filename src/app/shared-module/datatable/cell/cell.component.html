@@ -1,5 +1,5 @@
 <div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text" #cell>
-    <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | titlecase }}</span>
+    <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue.toString() | titlecase }}</span>
     <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat }}</span>
     <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency }}</span>
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM '''yy"}}</span>
