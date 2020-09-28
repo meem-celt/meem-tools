@@ -16,7 +16,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
     }
 })
 export class CampaignDetailComponent {
-    @ViewChild('title', { static: false }) title: ElementRef;
+    @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
     expandTableView = false;
@@ -44,7 +44,9 @@ export class CampaignDetailComponent {
 
     ngAfterViewInit() {
         setTimeout(() => {
-            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name, 'icon': 'icon2-campaign' });
+            if (this.title.nativeElement) {
+                this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name, 'icon': 'icon2-campaign' });
+            }
             this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
         }, 500);
     }
