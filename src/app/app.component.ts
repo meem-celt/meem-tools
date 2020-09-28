@@ -4,7 +4,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
-
+import { BreadcrumbService } from './_services/breadcrumb.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -20,9 +20,14 @@ export class AppComponent {
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
-    private messagingService: MessagingService) {
+    private messagingService: MessagingService,
+    private breadcrumbService: BreadcrumbService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
+        if (event.id === 1 && event.url === event.urlAfterRedirects) {
+          let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
+          this.breadcrumbService.setArray(crumbs);
+        }
         if(event['url'] === '/') {
           this.router.navigateByUrl('core');
         }
