@@ -100,7 +100,7 @@
                         <ng-template ngx-datatable-footer-template let-rowCount="rowCount" let-pageSize="pageSize"
                             let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                             <div class="datatable-footer-inner selected-count">
-                                <div class="page-count p-0 d-color" *ngIf="count">
+                                <div class="page-count p-0 d-color t-10" *ngIf="count">
                                     <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ rowCount * page }} out of
                                         {{ count }} {{ count === 1 ? footerTitle : footerTitle + 's'  }}</span>
                                     &nbsp;&nbsp;
