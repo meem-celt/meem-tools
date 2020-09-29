@@ -19,7 +19,7 @@ export class BreadcrumbComponent {
 
   public ngOnInit(): void {
     // Breadcrumb array is empty, page refreshed.
-    if (this.breadcrumbs.length === 0) {
+    if (this.breadcrumbs && this.breadcrumbs.length === 0) {
       this.breadcrumbService.resetBreadcrumbs();
     }
   }
