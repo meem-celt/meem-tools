@@ -26,7 +26,8 @@ export class GoalTargetingComponent {
   formLoaded = false;
   formValues: {} = {};
   tempCount = 0;
-  tabName;
+  tabName: string;
+  tabDescription: string;
   goalId;
   sectionArr = [];
   public keyValue: FormArray;
@@ -346,6 +347,10 @@ export class GoalTargetingComponent {
 
   isFormLoaded(formName) {
     return this.form.controls[formName];
+  }
+
+  getActiveTab() {
+    return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
   }
 
   getCount(formName) {

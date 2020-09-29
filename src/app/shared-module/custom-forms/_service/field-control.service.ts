@@ -21,6 +21,7 @@ import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/t
 import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
 import { MonthPickerField } from '../month-picker/month-picker';
 import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
+import { BasicDropdownField } from '../basic-dropdown/basic-dropdown';
 
 
 
@@ -122,6 +123,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.monthRangePicker):
         control = new MonthRangePickerField(field);
+        break;
+      case (InputFieldConfig.basicDropdown):
+        control = new BasicDropdownField(field);
         break;
       default:
         control = null;

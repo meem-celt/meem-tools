@@ -36,6 +36,7 @@ import { CampaignDetailComponent } from './campaign-detail/campaign-detail.compo
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
+import { ObjectStatusComponent } from './common/object-status/object-status.component';
 
 
 @NgModule({
@@ -69,6 +70,7 @@ import { TopHalfActionComponent } from './common/top-half-action/top-half-action
     RevenueChartToggleComponent,
     CampaignDetailComponent,
     TopHalfActionComponent,
+    ObjectStatusComponent,
   ],
   imports: [
     CommonModule,

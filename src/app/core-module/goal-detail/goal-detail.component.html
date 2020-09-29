@@ -10,10 +10,7 @@
           <div class="p-1 ml-3 id-box t-10 text-center">{{ goalDetails.id }}</div>
           <div class="p-1 ml-3 delivered-box t-10"
             *ngIf="leadData && leadData.deliveredRevenue > 0">D</div>
-          <div class="d-flex" *ngFor="let state of leadData.object_state">
-            <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
-            <div class="px-1 t-12 live font-weight-bold" *ngIf="state.name ===  'Live'">LIVE</div>
-          </div>
+          <app-object-status [filterKey]="'lineItem__campaignadtarget'" [id]="goalDetails.id"></app-object-status>
         </div>
         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
         </app-skelton-loader>
