@@ -2,6 +2,7 @@ import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -19,6 +20,7 @@ export class ChangeProfileModalComponent {
 	@Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeProfileModal', { static: true }) changeProfileModal;
   constructor(
+    private snackbarService: SnackbarService,
     private apiService: ApiService,
     private modalService: BsModalService
   ) { }
@@ -65,6 +67,14 @@ export class ChangeProfileModalComponent {
     this.apiService.editUserProfile(form).subscribe(result => {
       this.closeModal();
       this.imageChanged.emit(true);
+      this.snackbarService.add({
+        iconClass: 'icon-approved',
+        msg: 'Your profile picture has been changed successfully.',
+        action: [{
+          text: 'close'
+        }],
+        timeout: 5000
+      });
     })
   }
 }

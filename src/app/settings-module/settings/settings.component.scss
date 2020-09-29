@@ -30,14 +30,7 @@
             }
             .change-image-btn {
                 width: 320px;
-                border-radius: 6px;
-                border: 1px solid $primary-blue;
-                color: $primary-blue;
                 padding: 12px;
-                &:hover {
-                    background-color: $primary-blue;
-                    color: $white-color;
-                }
             }
         }
     }

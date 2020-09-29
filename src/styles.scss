@@ -1545,7 +1545,6 @@ a#all_table_next {
 .link-btn {
 	cursor: pointer;
 	color: #228cff !important;
-	font-weight: 500;
 	line-height: 1.15;
 	&:hover {
 		text-decoration: underline !important;
@@ -1570,12 +1569,20 @@ a#all_table_next {
 }
 
 .btn-secondary {
+	background: none !important;
 	background-color: none !important;
 	border: 1px solid #228CFF;
+	color: #228cff;;
 	border-radius: 4px !important;
 	cursor: pointer;
+	&:active,
+	&:focus,
 	&:hover {
+		color: #228cff !important;
 		background: rgba(34, 140, 255, 0.1) !important;
+		border: 1px solid #228CFF;
+		border-color: #228cff !important;
+		box-shadow: none !important;
 	}
 	&:disabled {
 		cursor: not-allowed;
@@ -2568,12 +2575,13 @@ main::after {
 
 /* Dropzone */
 .image-modal-dropzone-wrapper {
-    border: 1px solid #bcc0d2;
+	background: #fafaff;
+    border: 1px dashed #bcc0d2;
     border-radius: 6px;
 }
 
 .ngx-file-drop__content {
-	height: 200px !important;
+	height: 244px !important;
 }
 
 .my-12 {
