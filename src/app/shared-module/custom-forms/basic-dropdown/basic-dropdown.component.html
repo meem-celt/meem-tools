@@ -1,0 +1,20 @@
+<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">{{ fields.label }}</label>
+    <div class="input-group add-on input-field" (click)="show = !show" *ngIf="!fields.disabled">
+        <input class="form-control" [id]="fields.key" [value]="getValue()" [ngClass]="initial_state ? 'placeholder-color' : ''"
+                [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">
+        <div class="input-group-btn">
+            <button class="btn btn-default h-100">
+                <span [ngClass]="show? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
+            </button>
+        </div>
+    </div>
+    <div class="form-group" *ngIf="fields.disabled">
+        <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key" [placeholder]="fields.placeHolder" disabled>
+    </div>
+    <div class="col-12 dropdown-content" *ngIf="show">
+        <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;margin-top: 6px;">
+            <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+        </div>
+    </div>
+</div>

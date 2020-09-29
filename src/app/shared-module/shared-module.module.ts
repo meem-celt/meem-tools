@@ -87,6 +87,7 @@ import { MonthRangePickerComponent } from './custom-forms/month-range-picker/mon
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
+import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 
 
 
@@ -161,6 +162,7 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
+    BasicDropdownComponent,
   ],
   imports: [
     CommonModule,
