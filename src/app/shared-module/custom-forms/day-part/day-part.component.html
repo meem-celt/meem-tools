@@ -12,7 +12,7 @@
     <span [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
       <span [formGroupName]="i">
         <div class="d-flex flex-row"  *ngIf='!a.value.timeZone'>
-        <div class="row-main rounded mx-2 mt-2 py-2 disable"  >
+        <div class="row-main rounded mr-2 mt-2 py-2 disable"  >
           <!-- <div class="px-3 py-2 d-color font-italic" *ngIf = 'excludeTimeIdArr[i].errorMessage'>{{excludeTimeIdArr[i].errorMessage}}</div> -->
           <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay': excludeTimeIdArr[i].disable}">
             <div *ngFor="let field of formFields" style= "position: relative;"
@@ -47,7 +47,7 @@
       </span>
     </span>
     <br>
-    <button type="button" (click)="addItem()" class="btn btn-link shadow-none"> + Add day targeting</button>
+    <button type="button" (click)="addItem()" class="btn btn-link shadow-none pl-0"> + Add day targeting</button>
   </form>
 </div>
 <app-snackbar></app-snackbar>
