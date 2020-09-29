@@ -109,6 +109,10 @@ export class LineItemTargetingComponent implements OnChanges {
     return formName.includes(this.activeTabName);
   }
 
+  getActiveFormName() {
+    return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
+  }
+
   addIncludedPresetToFormValues(included: any) {
     included.forEach(preset => {
       const preset_code = preset.type.code;

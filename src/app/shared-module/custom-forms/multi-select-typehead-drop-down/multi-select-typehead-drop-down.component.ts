@@ -48,7 +48,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
-        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 44;
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 54;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
           if (el.hasOwnProperty("name")) {
@@ -150,6 +150,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
           if (result.results.length > 0) {
             this.options = this.options.concat(result.results);
+            // this.options = result.results;
             if (this.isMetaDataId && this.data) {
               let filterIdsArr = [];
               this.metaData.map(id => {
@@ -176,13 +177,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (!this.searchText) {
       this.params['search'] = '';
     }
+    this.options = [];
     this.next = 0;
     this.getData();
   }
 
   updateValue(val) {
     this.form.controls[this.fields.key].setValue(val);
-    this.getData();
+    // this.getData();
   }
 
   setValue(value) {

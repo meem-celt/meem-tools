@@ -347,4 +347,13 @@ export class ApiService {
   uploadOrgLogo(data): Observable<any> {
     return this.http.post<any>(this.config.core + '/org_logo/', data, { headers: new HttpHeaders() });
   }
+
+  getLead(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.leadMetadata + url + '/?';
+    } else {
+      url = this.config.leadMetadata + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
+  }
 }
