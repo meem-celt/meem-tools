@@ -89,6 +89,7 @@ import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.direct
 import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
+import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 
 
 
@@ -163,7 +164,8 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
-    RevenueReconGoalLevelComponent
+    RevenueReconGoalLevelComponent,
+    BasicDropdownComponent,
   ],
   imports: [
     CommonModule,

@@ -26,7 +26,6 @@ export class BreadcrumbService {
 
         // Filter out duplicates.
         breadcrumbArray = breadcrumbArray.filter((v,i,a) => a.findIndex(t => t.url === v.url) === i);
-        console.log(breadcrumbArray, 'aaa');
         this.breadcrumbStates.next(breadcrumbArray);
         localStorage.setItem('breadcrumbs', JSON.stringify(breadcrumbArray));
     }

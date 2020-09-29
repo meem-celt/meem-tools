@@ -6,7 +6,7 @@
 
 .white-background{
     background-color: $white-color;
-    min-height: 40vh;
+    min-height: 300px;
 }
 
 ul {
@@ -14,7 +14,7 @@ ul {
 }
 
 .active {
-    background-color: $white-lilac;
+    background-color: $option-white;
     color: $dark-gray;
 }
 

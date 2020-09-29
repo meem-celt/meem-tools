@@ -1,6 +1,8 @@
 @import 'voiro-color';
 
 .change-image-modal {
+    height: 390px;
+    width: 530px;
     box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
     border-radius: 6px;
     .header {
@@ -20,8 +22,13 @@
         height: 250px;
         width: 100%;
     }
+    .modal-body {
+        height: 265px;
+        padding: 10px 14px;
+    }
     .modal-footer {
-        padding: 16px 24px;
+        height: 65px;
+        padding: 4px 24px;
         .cancel-btn {
             color: $primary-blue;
         }

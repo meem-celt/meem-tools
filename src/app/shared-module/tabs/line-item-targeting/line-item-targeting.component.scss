@@ -14,12 +14,14 @@ ul {
 }
 
 .active {
-    background-color: $white-lilac;
+    background-color: $option-white;
     color: $dark-gray;
 }
 
 .form-elements {
-  overflow: auto;
+  // overflow: auto;
   overflow-x: hidden;
-  height: 30vh;
+  min-height: 300px;
+  max-height: 300px;
+  margin: 0 auto;
 }

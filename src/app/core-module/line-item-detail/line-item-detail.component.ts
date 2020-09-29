@@ -47,9 +47,6 @@ export class LineItemDetailComponent {
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
-    private datePipe: FormatDatePipe,
-    private numberPipe: FormatNumberPipe,
-    private truncatePipe: TruncatePipe,
     private changeDetector : ChangeDetectorRef) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
