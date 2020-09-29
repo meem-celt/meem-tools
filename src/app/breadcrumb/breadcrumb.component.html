@@ -1,16 +1,19 @@
-<div class="crumb">
+<div class="crumb" *ngIf="breadcrumbs && breadcrumbs.length > 1">
   <div class="link-wrapper" *ngFor="let breadcrumb of breadcrumbs; let f = first; let l = last">
     <a *ngIf="breadcrumbs.length > 3 && !f && !l" [routerLink]="breadcrumb.url">
-      <span class="sbh-10 l-color ls6" breadcrumbCollapse [collapsible]="true">{{breadcrumb.label + ' /  '}}</span>
+      <span class="ts6 sbh-10" breadcrumbCollapse [collapsible]="true">{{breadcrumb.label }} &nbsp; </span><span> /</span>
     </a>
     <a *ngIf="breadcrumbs.length > 3 && f" [routerLink]="breadcrumb.url">
-      <span class="sbh-10 l-color ls6" breadcrumbCollapse>{{breadcrumb.label + ' /  '}}</span>
+      <span class="ts6 sbh-10" breadcrumbCollapse>{{breadcrumb.label }} &nbsp; </span><span> /</span>
     </a>
     <a *ngIf="breadcrumbs.length <= 3 && !l" [routerLink]="breadcrumb.url">
-      <span class="sbh-10 l-color ls6" breadcrumbCollapse>{{'  ' + breadcrumb.label + ' /  '}}</span>
+      <span class="ts6 sbh-10" breadcrumbCollapse>{{'  ' + breadcrumb.label }} &nbsp; </span> <span> /</span>
     </a>
     <a *ngIf="l" [routerLink]="breadcrumb.url">
       <span class="sbh-10 l-color ls6" breadcrumbCollapse>{{'  ' + breadcrumb.label}}</span>
     </a>
   </div>
+</div>
+<div class="text-uppercase ts6 sbh-10 today" *ngIf="!breadcrumbs || 1 >= breadcrumbs.length">
+Today
 </div>
