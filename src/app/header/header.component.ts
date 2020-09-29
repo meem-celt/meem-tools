@@ -15,6 +15,7 @@ import { ApiService } from '../_services/api.service';
 export class HeaderComponent implements OnInit {
 
   displayPicture: any;
+  logo: any;
   name:string = '';
   @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
   @ViewChild('scrollElement', {static: false}) scrollElement: ElementRef;
@@ -32,6 +33,7 @@ export class HeaderComponent implements OnInit {
 
   getUserDetails() {
     this.apiService.getUserProfileDetails().subscribe(result => {
+      this.logo = result.logo;
       this.name = result.first_name + ' ' + result.last_name;
       this.displayPicture = result.display_picture;
     })
