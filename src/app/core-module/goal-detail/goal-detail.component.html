@@ -8,8 +8,7 @@
           <div class="icon2-goals ic-24"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap  overflow-hidden header" appEllipses #title> {{ goalDetails.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center">{{ goalDetails.id }}</div>
-          <div class="p-1 ml-3 delivered-box t-10"
-            *ngIf="leadData && leadData.deliveredRevenue > 0">D</div>
+          <div class="p-1 ml-3 delivered-box t-10">D</div>
           <div class="d-flex" *ngFor="let state of leadData.object_state">
             <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
             <div class="px-1 t-12 live font-weight-bold" *ngIf="state.name ===  'Live'">LIVE</div>

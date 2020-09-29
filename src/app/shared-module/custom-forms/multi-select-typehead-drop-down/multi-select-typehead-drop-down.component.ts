@@ -149,6 +149,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         this.params['start'] = this.next;
         this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
           if (result.results.length > 0) {
+            this.options = [];
             this.options = this.options.concat(result.results);
             if (this.isMetaDataId && this.data) {
               let filterIdsArr = [];

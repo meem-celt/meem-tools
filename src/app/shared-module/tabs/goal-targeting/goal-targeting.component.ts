@@ -5,6 +5,7 @@ import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import * as uuid from 'uuid';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-goal-targeting',
@@ -42,7 +43,8 @@ export class GoalTargetingComponent {
     private fieldCS: FieldControlService,
     private fb: FormBuilder,
     private route: ActivatedRoute,
-    private cdr : ChangeDetectorRef) {
+    private cdr : ChangeDetectorRef,
+    private snackbarService:SnackbarService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
     document.documentElement.style.setProperty('--datatableHeight', '90%');
@@ -396,6 +398,46 @@ export class GoalTargetingComponent {
     return {'startTime': startTime,'endTime':endTime};
   }
 
+  setKeyValueForSubmission(data, sectionKeyValue) {
+    let keyValPair = { 'key': '', 'operator': '', 'values': [] };
+    if (data.key && data.values) {
+      keyValPair.key = data.key.id;
+      keyValPair.operator = data.operator;
+      if (data.values && data.values != '') {
+        data.values.filter(el => {
+          keyValPair['values'].push(el.id);
+        });
+      }
+      if (!Object.values(keyValPair).includes(undefined)) {
+        sectionKeyValue.push(keyValPair);
+      }
+    }
+    return sectionKeyValue;
+  }
+
+
+  setDayPartForSubmission(value, dayPartValue) {
+    let time;
+    let days = [];
+    if (value.days.length >= 1) {
+      days = value.days.join(',');
+      if (value.startTime === 'EXCLUDE' && value.endTime === 'EXCLUDE') {
+        time = { 'startTime': value.startTime, 'endTime': value.endTime };
+      } else {
+        if (value.startTime.getTime() !== value.endTime.getTime()) {
+          time = this.getHoursAndMInutes(value);
+        }
+      }
+    }
+    if (days.length > 0 && time && time.startTime && time.endTime) {
+      let obj = { 'days': days, 'startTime': time.startTime, 'endTime': time.endTime };
+      if (Object.values(obj).length >= 1 && obj.days && obj.startTime && obj.endTime) {
+        dayPartValue.dayParts.push(obj);
+      }
+    }
+    return dayPartValue;
+  }
+
   onSubmit() {
     let submissionData = {};
     submissionData['campaign_ad_target_id'] = this.goalId;
@@ -421,25 +463,29 @@ export class GoalTargetingComponent {
           submissionData['targetingJSON'][preset.form__name] = {};
           if (preset.form__name === 'keyValueTargeting') {
             let keyValueArr = [];
-            this.keyValuesTargeting.forEach(element => {
-              let sectionKeyValue = []
-              element.data.forEach(data => {
-                let keyValPair = { 'key': '', 'operator': '', 'values': [] };
-                keyValPair.key = data.value.key.id;
-                keyValPair.operator = data.value.operator;
-                if (data.value.values != '') {
-                  data.value.values.filter(el => {
-                    keyValPair['values'].push(el.id);
-                  });
-                }
-                if (!Object.values(keyValPair).includes(undefined)) {
-                  sectionKeyValue.push(keyValPair);
+            if (this.keyValuesTargeting) {
+              this.keyValuesTargeting.forEach(element => {
+                let sectionKeyValue = [];
+                element.data.forEach(data => {
+                  sectionKeyValue = this.setKeyValueForSubmission(data.value, sectionKeyValue);
+                });
+                if (sectionKeyValue.length > 0) {
+                  keyValueArr.push(sectionKeyValue);
                 }
               });
-              if (sectionKeyValue.length > 0) {
-                keyValueArr.push(sectionKeyValue);
+            } else {
+              if (this.formValues["keyValueTargeting"]) {
+                this.formValues["keyValueTargeting"].forEach(element => {
+                  let sectionKeyValue = [];
+                  element.forEach(data => {
+                    sectionKeyValue = this.setKeyValueForSubmission(data, sectionKeyValue);
+                  });
+                  if (sectionKeyValue.length > 0) {
+                    keyValueArr.push(sectionKeyValue);
+                  }
+                });
               }
-            });
+            }
             submissionData['targetingJSON'][preset.form__name] = keyValueArr;
           }
           else if (preset.form__name === 'videoPositionTargeting') {
@@ -459,28 +505,20 @@ export class GoalTargetingComponent {
             submissionData['targetingJSON'][preset.form__name]['targetedPositions'] = targetedPositions;
           } else if (preset.form__name === 'dayPartTargeting') {
             let dayPartValue = { 'timeZone': '', 'dayParts': [] };
-            if(this.timeZoneValue) {
+            if (this.timeZoneValue) {
               dayPartValue.timeZone = this.timeZoneValue;
-              this.dayPartTargetingValues.forEach(value => {
-                let time;
-                let days = [];
-                if(value.days.length >= 1) {
-                  days = value.days.join(',');
-                  if(value.startTime === 'EXCLUDE' && value.endTime === 'EXCLUDE'){
-                    time = {'startTime': value.startTime,'endTime':value.endTime};
-                  } else {
-                    if(value.startTime.getTime() !== value.endTime.getTime() ) {
-                      time =this.getHoursAndMInutes(value);
-                    }
-                  }
+              if (this.dayPartTargetingValues) {
+                this.dayPartTargetingValues.forEach(value => {
+                  dayPartValue = this.setDayPartForSubmission(value, dayPartValue);
+                });
+              } else {
+                if (this.formValues['dayPartTargeting']) {
+                  this.formValues['dayPartTargeting'].dayParts.forEach(value => {
+                    value.days = value.days.map(el => { return el.name });
+                    dayPartValue = this.setDayPartForSubmission(value, dayPartValue);
+                  });
                 }
-              if(days.length > 0 && time && time.startTime && time.endTime) {
-                let obj = {'days': days, 'startTime': time.startTime, 'endTime': time.endTime};
-                if(Object.values(obj).length  >= 1 && obj.days && obj.startTime && obj.endTime ) {
-                  dayPartValue.dayParts.push(obj);
-                } 
               }
-              });
             }
             submissionData['targetingJSON'][preset.form__name] = dayPartValue;
           } else {
@@ -497,7 +535,20 @@ export class GoalTargetingComponent {
       }
     });
     this.service.setGoalTargetingData(submissionData).subscribe(result => {
-      this.goalDetailsChange.emit(true);
+      if(result) {
+        this.goalDetailsChange.emit(true);
+        this.snackbarService.add({
+          msg: 'Goal Targeting Updated',
+          action: [
+            {
+              text: "Close",
+              onClick: () => {
+                this.snackbarService.clear();  
+              }
+            }],
+          timeout: 2000
+        });
+      }
     });
   }
 

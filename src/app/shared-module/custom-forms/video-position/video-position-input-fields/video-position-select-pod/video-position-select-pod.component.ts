@@ -25,7 +25,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getData();
-    if (this.fields.key === 'positionType') {
+    if (this.fields.key === 'positionType' && this.form.controls[this.fields.key].value) {
       let value = this.form.controls[this.fields.key].value;
       this.form['positionSelected'] = value.name;
       if (!this.form['_parent']['positionSelectedId']) {
@@ -47,13 +47,9 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
     }
 
     this.search('');
-    if (this.form.controls[this.fields.key].value.hasOwnProperty("id")
+    if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
-    } else {
-      if (!this.dropDown) {
-        this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
-      }
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (this.form.status === 'DISABLED') {

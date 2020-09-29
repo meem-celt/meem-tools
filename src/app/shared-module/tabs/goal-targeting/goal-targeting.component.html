@@ -4,10 +4,11 @@
         <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr>
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
-            class="p-3 cursor" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+            class="p-3 cursor" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''"
+            [style.background]="isTabActive(presetType.form__name) ? '#f2f3f9' : ''" >
             <div class="d-flex justify-content-between align-items-center"> 
                 <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
-                <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color"></span>
+                <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color op5"></span>
             </div>
         </div>
     </div>
@@ -47,10 +48,11 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-1 p-3 border-top">
-                <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3">Cancel</button>
+                <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3 pb-color shadow-none">Cancel</button>
                 <button type="submit" [disabled]="isInvalid"
                     class="btn btn-primary submit-button sbh-14 w-color apply-btn-right">Update</button>
             </div>
         </form>
     </div>
 </div>
+<app-snackbar></app-snackbar>
