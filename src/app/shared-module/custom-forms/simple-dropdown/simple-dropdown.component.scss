@@ -88,3 +88,7 @@ border: solid 1px #8990ad;
 //  background-color: #e9eaef !important; 
 }
 }
+
+input:not(:placeholder-shown) {
+  color:  $dark-gray !important;
+}

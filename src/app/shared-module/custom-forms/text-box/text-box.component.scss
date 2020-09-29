@@ -58,3 +58,7 @@ input::-webkit-inner-spin-button {
 input[type=number] {
   -moz-appearance: textfield;
 } 
+
+input:not(:placeholder-shown) {
+    color:  $dark-gray !important;
+}

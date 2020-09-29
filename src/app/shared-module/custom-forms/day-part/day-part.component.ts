@@ -97,6 +97,12 @@ export class DayPartComponent implements OnInit {
             this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': null });
           }
         }
+      } else if( !dayPartform[index].value.startTime && !dayPartform[index].value.timeZone) {
+        dayPartform[index].removeControl('timeZone');
+        this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': true });
+        let obj = { 'id': this.excludeTimeId, 'days': [], 'startTime': 'EXCLUDE', 'endTime': 'EXCLUDE', 'timeZone' : '' };
+        dayPartform[index]['id'] = this.excludeTimeId;
+        this.dayPartValues.push(obj);
       } else {
         this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': null });
         this.timeZoneForm.controls['timeZone'].setValue(dayPartform[index].value.timeZone);
