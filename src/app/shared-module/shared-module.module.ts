@@ -86,6 +86,8 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
+import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 
@@ -162,6 +164,7 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
+    RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
   ],
   imports: [
@@ -176,7 +179,8 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,
-    TooltipModule.forRoot()
+    TooltipModule.forRoot(),
+    AccordionModule.forRoot() 
   ],
   exports: [
     TabsComponent,
@@ -200,7 +204,9 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
     FocusOnShowDirective,
     DropdownDirectionDirective,
     SkeltonLoaderComponent,
-    BottomHalfDirective
+    BottomHalfDirective,
+    SkeltonLoaderComponent,
+    RevenueReconGoalLevelComponent
   ],
   providers: [
     FormatNumberPipe,

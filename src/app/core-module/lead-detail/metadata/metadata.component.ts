@@ -96,7 +96,7 @@ export class LeadMetadataComponent implements OnChanges{
         return value;
     }
 
-  goTo(url) {
-    this.router.navigateByUrl(url);
-  } 
+    goTo(url) {
+      this.router.navigateByUrl(url);
+    } 
 }

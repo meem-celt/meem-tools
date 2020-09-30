@@ -95,6 +95,10 @@
     background-color: $live-green !important;
 }
 
+.background-mirage-color, .bm-color {
+    background-color: $mirage-color !important;
+}
+
 .submit-button, .sb-button {
     background-color: #1e90ff;
     border-color: #1e90ff;
@@ -136,6 +140,15 @@
 	font-style: normal;
 	line-height: normal;
 	letter-spacing: normal;
+}
+
+.sub-header-16, .sbh-16 {
+    font-size: 16px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
 }
 
 .sub-header-14, .sbh-14 {
@@ -276,6 +289,13 @@
     opacity: 0.5;
 }
 
+.manatee-color, .mn-color {
+    color : #9798AC;
+}
+
+.rhino-color, .rg-color {
+    color: #2F325A;
+}
 .w-54 {
     min-width: 54%;
     max-width: 54%;
