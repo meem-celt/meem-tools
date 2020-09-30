@@ -1,11 +1,11 @@
 <div class="m-3">
     <div class="input-group inside">
-        <div class="input-group-prepend">
+        <div class="input-group-prepend h-100">
             <span class="input-group-text" id="basic-addon1">
                 <i class="icon icon-search"></i>
             </span>
         </div>
-        <input class="form-control" type="text" placeholder="Search for a report" (input)="searchHistoryText=$event.target.value;" appPrefixFocus>
+        <input class="form-control h-100 pl-0" type="text" placeholder="Search for a report" (input)="searchHistoryText=$event.target.value;" appPrefixFocus>
     </div>
 </div>
 <div *ngIf="checked.length > 0" class="d-flex align-items-center justify-content-between m-3">

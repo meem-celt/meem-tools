@@ -20,6 +20,7 @@ export class SettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getUserDetails();
+    document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
   }
 
   getUserDetails() {

@@ -19,7 +19,7 @@
                     <i class="icon icon-search"></i>
                 </span>
             </div>
-            <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)">
+            <input class="form-control h-100 pl-0" type="text" placeholder="Search" (input)="search($event.target.value)">
         </div>
         <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;margin-top: 6px;" (scroll)="scroll()">
             <option class="dropdown-options cursor" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.name}}</option>
