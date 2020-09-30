@@ -29,6 +29,7 @@ export class DashboardComponent implements OnInit {
     document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
     document.getElementById('footer-text').classList.remove('d-color');
     document.getElementById('footer-text').classList.add('l-color');
+    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
   }
 
   ngOnDestroy() {
