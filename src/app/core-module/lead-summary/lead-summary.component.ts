@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { Router } from '@angular/router';
@@ -11,7 +11,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
       class:'container-fluid p-0'
   }
 })
-export class LeadSummaryComponent {
+export class LeadSummaryComponent implements OnInit {
   expandRevenue: boolean = false;
   addButtonToggle: boolean;
   hide = false;
@@ -35,6 +35,10 @@ export class LeadSummaryComponent {
       // });
     }
     this.page = DatatableConfig.LEAD_SUMMARY;
+  }
+
+  ngOnInit() {
+    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
   }
 
   toggleView(event) {
