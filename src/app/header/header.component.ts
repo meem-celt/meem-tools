@@ -6,6 +6,7 @@ import { BasicComponent } from '../search-module/basic/basic.component';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { MessagingService } from '../_services/messaging.service';
+import { DataShareService } from '../_services/dataShare.service';
 
 @Component({
   selector: 'app-header',
@@ -23,9 +24,17 @@ export class HeaderComponent implements OnInit {
 
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
+    private dataShare: DataShareService,
     private router: Router,
     private modalService: BsModalService,
-    private fcmService: MessagingService) { }
+    private fcmService: MessagingService) {
+      this.dataShare.getNewOrgLogo().subscribe(result => {
+        if (result) {
+          this.getUserDetails();
+          this.dataShare.toggleNewOrgLogo(false);
+        }
+      })
+    }
 
   ngOnInit(): void {
     this.getUserDetails();

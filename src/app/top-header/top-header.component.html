@@ -39,10 +39,9 @@
                 </ul>
             </div>
         </div>
-        <div class="w-50 d-flex flex-row">
-            <div class="mt-2 pt-1 mr-2" *ngIf = "icon" [style.display]="sticky ? 'block' : 'none'"><img src="/assets/images/icons/{{icon}}"></div>
-            <div class="h-24 pw-color mt-2 title sticky-title w-50 text-nowrap" style="margin-top: 8px;"
-                [style.display]="sticky ? 'block' : 'none'" #titleRef>
+        <div class="w-50 d-flex align-items-center flex-row pw-color mt-3 title sticky-title" *ngIf="sticky">
+            <div *ngIf = "icon" [ngClass]="icon" class="mr-2 ic-24"></div>
+            <div class="h-24 w-50 text-nowrap" #titleRef>
                 {{ title }}
             </div>
         </div>
