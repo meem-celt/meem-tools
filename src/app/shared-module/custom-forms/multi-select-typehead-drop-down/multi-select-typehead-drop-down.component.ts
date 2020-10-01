@@ -243,8 +243,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   refreshDropdownData() {
-    // this.show = false;
-    // this.search(' ');
+    this.show = false;
+    this.search('');
   }
 
   @HostListener('scroll')
