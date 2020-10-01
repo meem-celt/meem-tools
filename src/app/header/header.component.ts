@@ -15,9 +15,10 @@ import { DataShareService } from '../_services/dataShare.service';
 })
 export class HeaderComponent implements OnInit {
 
-  displayPicture: any;
-  logo: any;
+  displayPicture: string = '';
+  logo: string = '';
   name:string = '';
+  ovalBgColor: string = '';
   @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
   @ViewChild('scrollElement') scrollElement: ElementRef;
   isScrollabled = false;
@@ -44,7 +45,11 @@ export class HeaderComponent implements OnInit {
     this.apiService.getUserProfileDetails().subscribe(result => {
       this.logo = result.logo;
       this.name = result.first_name + ' ' + result.last_name;
-      this.displayPicture = result.display_picture;
+      // this.displayPicture = result.display_picture;
+
+      if (!this.displayPicture) {
+        this.ovalBgColor = this.dataShare.getRandomColor();
+      }
     })
   }
 
