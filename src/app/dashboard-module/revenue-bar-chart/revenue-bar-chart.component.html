@@ -4,8 +4,8 @@
     <div class="loadingAnim row options-row m-0">
         <div class="col-6">
             <span class="pw-color sbh-14">Revenue:</span>
-            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownMetrics" [defaultOption]="selectedMetric"
-                (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
+            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownMetrics"
+                [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
         </div>
         <div class="col-6 d-flex justify-content-end">
             <span class="l-color icon2-calendar"></span>
@@ -16,8 +16,7 @@
     </div>
     <div class="loadingAnim row options-row">
         <!-- Date Range Dropdown -->
-        <div
-            [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'" 
+        <div [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'"
             class="dropdown align-items-center py-3" clickOutside (clickOutside)="dateRangeBarOpen = false">
             <span class="l-color icon2-calendar"></span>
             <div style="display: inline-block;" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
@@ -53,21 +52,24 @@
             </div>
         </div>
         <div class="d-flex ml-auto">
-            <div
-            class="t-14 my-3 d-flex justify-content-end p-0">
-            <div class="series-indicators bd-color">
-                <span class="t-10 cg-color indicator-wrapper"
-                    *ngFor="let series of revenueGraphData.series; let i = index">
-                    <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}"
-                        class="indicator"></span>
-                    {{series.name}}
-                </span>
+            <div class="t-14 my-3 d-flex justify-content-end p-0">
+                <div class="series-indicators bd-color">
+                    <span class="t-10 cg-color indicator-wrapper"
+                        *ngFor="let series of revenueGraphData.series; let i = index">
+                        <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}"
+                            class="indicator"></span>
+                        {{series.name}}
+                    </span>
+                </div>
+            </div>
+            <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
+                <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
             </div>
         </div>
-        <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
-            <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
-        </div>
-        </div>
+    </div>
+    <!-- Transitional Loader -->
+    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
     </div>
     <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
         <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
