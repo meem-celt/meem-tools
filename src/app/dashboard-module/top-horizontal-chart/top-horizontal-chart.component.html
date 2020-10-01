@@ -31,6 +31,10 @@
             <a class="link-btn t-12" (click)="resetFilters()">Reset</a>
         </div>
     </div>
+    <!-- Transitional Loader -->
+    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
+    </div>
     <div class="loadingAnim dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
         <div *ngIf="expand" class="row h-100">
             <div *ngFor="let chart of revenueGraphData; let i=index" class="col-4"

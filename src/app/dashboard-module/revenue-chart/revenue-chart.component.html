@@ -70,6 +70,10 @@
             </div>
         </div>
     </form>
+    <!-- Transitional Loader -->
+    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
+    </div>
     <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
         <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
         <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
