@@ -1,6 +1,7 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">{{ fields.label }}</label>
-    <div class="input-group add-on input-field" (click)="show = !show" *ngIf="!fields.disabled">
+    <div (clickOutside)="refreshDropdownData()">
+    <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
         <input class="form-control" [id]="fields.key" [value]="getValue()" [ngClass]="initial_state ? 'placeholder-color' : ''"
                 [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">
         <div class="input-group-btn">
@@ -19,10 +20,11 @@
                     <i class="icon icon-search"></i>
                 </span>
             </div>
-            <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)">
+            <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)" autocomplete="off">
         </div>
         <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;margin-top: 6px;" (scroll)="scroll()">
             <option class="dropdown-options cursor" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.name}}</option>
         </div>
+    </div>
     </div>
 </div>
