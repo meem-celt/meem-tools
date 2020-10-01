@@ -51,6 +51,12 @@
         background-color: white;
         display: grid;
         line-height: 5em;
+        .default-img {
+            width: 70px;
+            height: 70px;
+            font-size: 50px;
+            color: $white-color;
+        }
         .profile-img {
             margin: auto;
             display: grid;
@@ -58,8 +64,7 @@
             img {
                 border: 1px solid #228cff;
             }
-            span {
-                cursor: pointer;
+            .pencil-icon {
                 padding: 6px;
                 width: 24px;
                 height: 24px;

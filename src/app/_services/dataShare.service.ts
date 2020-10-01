@@ -16,6 +16,7 @@ export class DataShareService {
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
+    private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     public dropDownData =  new BehaviorSubject<{}>({});
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
@@ -116,6 +117,14 @@ export class DataShareService {
 
     toggleGlobalSearch(state) {
         this.globalSearchToggle.next(state);
+    }
+
+    toggleNewOrgLogo(state) {
+        this.refreshOrgLogo.next(state);
+    }
+
+    getNewOrgLogo() {
+        return this.refreshOrgLogo.asObservable();
     }
 
     getToggleGlobalSearch() {

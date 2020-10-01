@@ -1,7 +1,8 @@
 <header class="h-100">
   <div>
     <div class="site-logo-wrapper col">
-      <img class="client-logo" [src]="logo" alt="Organization Logo" />
+      <img *ngIf="logo" class="client-logo" [src]="logo" alt="Organization Logo" />
+      <img *ngIf="!logo" src="./assets/images/voiro_logo.svg" alt="Voiro logo" />
     </div>
     <nav class="main_nav">
       <div class="top-nav">
@@ -90,7 +91,11 @@
             <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">
               <div class="profile-dropdown p-4">
                 <span class="profile-img rounded-circle">
-                  <img class="rounded-circle" [src]="displayPicture" alt="Display Picture" width="70px" />
+                  <img *ngIf="displayPicture" class="rounded-circle" [src]="displayPicture" alt="Display Picture"
+                    width="70px" />
+                  <span class="default-img rounded-circle text-uppercase text-center"
+                    *ngIf="!displayPicture"
+                    [style.background-color]="ovalBgColor">{{ name | slice: 0:1 }}</span>
                   <span (click)="openChangeModal()" class="pencil-icon"></span>
                 </span>
                 <span class="username ">{{ name }}</span>
