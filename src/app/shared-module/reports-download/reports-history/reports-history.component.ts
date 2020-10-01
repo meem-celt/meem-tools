@@ -1,4 +1,5 @@
 import { Component, HostListener, EventEmitter, Output } from '@angular/core';
+import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -16,8 +17,11 @@ export class ReportsHistoryComponent {
   apiCall = false;
 
   checked = [];
+  showHistory : boolean = false;
+  showHistoryId: number;
 
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService,
+    private dialogService: DialogBoxService) {
     this.getHistory({ 'start': 0 });
   }
 
@@ -64,7 +68,12 @@ export class ReportsHistoryComponent {
   }
 
   openInformation(history) {
-    this.openInformationID.emit(history.id);
+    if (this.shareWithOpenID === null || this.shareWithOpenID === undefined) {
+      this.checked = [];
+      this.showHistory = true;
+      this.showHistoryId = history.id;
+      // this.openInformationID.emit(history.id);
+    }
   }
 
   delete(id) {
@@ -100,5 +109,51 @@ export class ReportsHistoryComponent {
         this.checked = [];
       });
     });
+  }
+
+  alertConfirmDelete(id=null) {
+    console.log(id)
+    if (id == null) {
+      this.dialogService.add({
+        icon: "icon2-delete",
+        title: "Alert!",
+        message: "Need Message",
+        actions: [
+          {
+            text: "Cancel",
+            closeable: true,
+            onClick: () => {}
+          }, {
+            text: "Sure",
+            closeable: true,
+            onClick: () => {
+              this.bulkDelete();
+            }
+          }
+        ]
+      });
+    } else {
+      this.dialogService.add({
+        icon: "icon2-delete",
+        title: "Are You Sure ?",
+        message: "Need Message",
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-link btn-lg sbh-14 mr-2",
+            closeable: true,
+            onClick: () => {}
+          }, {
+            text: "Sure",
+            closeable: true,
+            class: "btn btn-primary btn-lg sbh-14",
+            onClick: () => {
+              this.delete(id);
+            }
+          }
+        ]
+      });
+    }
+
   }
 }

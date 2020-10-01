@@ -71,3 +71,14 @@
     border-right-color: transparent;
 }
 
+
+.custom-control-input:checked~.custom-control-label {
+    &::before {
+        width: 15px;
+        height: 15px;
+    }
+    &::after{
+        top: 4px;
+        left: -20px;
+    }
+}

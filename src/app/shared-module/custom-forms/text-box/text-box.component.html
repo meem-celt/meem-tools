@@ -1,4 +1,8 @@
 <div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase">{{fields.label}}</label>
+    <label [attr.for]="fields.key" class="text-uppercase ts6">
+        <span>{{ fields.label }}</span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        <span *ngIf="fields.showIsRequired">REQUIRED</span>
+    </label>
     <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off">
 </div>

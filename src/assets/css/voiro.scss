@@ -115,6 +115,7 @@
 .modal-content {
   box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
   background-color: $pale-white-color;
+  overflow: auto;
 }
 
 .rounded, .modal-content {
@@ -188,5 +189,35 @@ accordion-group {
         margin-bottom: 0.7rem;
       }
     }
+  }
+}
+
+.active-input-border {
+  border: 1px solid $primary-blue !important;
+}
+
+.bs-datepicker-body table.days span.in-range:not(.select-start):before {
+  background-color: $option-white;
+}
+
+.custom-scroller {
+  /* width */
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+  }
+  
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: #888; 
+  }
+
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: #555; 
   }
 }

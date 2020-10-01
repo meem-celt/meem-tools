@@ -1,6 +1,10 @@
 
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
+    <label class="text-uppercase" [attr.for]="fields.key">
+        <span>{{ fields.label }}</span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        <span *ngIf="fields.showIsRequired">REQUIRED</span>
+    </label>
     <div>
         <div class="add-on rounded" (click)="show = !show" #valueFeildArea>
             <input type="text" [placeholder]="fields.placeHolder" class="form-control input-field"
