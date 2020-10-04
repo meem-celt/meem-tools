@@ -43,6 +43,11 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         this.textareaTags = [];
       }
     });
+    if (this.fields.metaData.defaultWidth) {
+      document.documentElement.style.setProperty('--defaultMaxWidth', this.fields.metaData.defaultWidth);
+    } else {
+      document.documentElement.style.setProperty('--defaultMaxWidth', '80%');
+    }
     this.calculateTagsShowAble();
     this.cdr.detectChanges();
   }
