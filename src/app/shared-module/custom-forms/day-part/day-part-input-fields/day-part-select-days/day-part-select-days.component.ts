@@ -170,6 +170,6 @@ export class DayPartSelectDaysComponent  {
 
   refreshDropdownData() {
     this.show = false;
-    this.search(' ');
+    this.search('');
   }
 }

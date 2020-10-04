@@ -1,4 +1,4 @@
-import { Component, SimpleChanges, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, SimpleChanges, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
@@ -74,7 +74,10 @@ export class GoalTargetingComponent {
       this.loaded = true;
     }, 1000);
   }
-
+  
+  ngAfterViewChecked() {
+    this.cdr.detectChanges();   
+  }
 
   getActivePreset() {
     this.service.getGoalItemActivePresetType().subscribe(result => {
@@ -499,11 +502,15 @@ export class GoalTargetingComponent {
             formValues.forEach(value => {
               let videoPosition = { 'positionType': '', 'podPositions': [] };
               if (!Object.values(value).includes('')) {
-                videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
-                videoPosition.positionType = value.positionType.id;
-                value.podPositions.filter(el => {
-                  videoPosition['podPositions'].push(el.id);
-                });
+                if(value.podPositions && value.midrollIndex) {
+                  videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
+                  videoPosition.positionType = value.positionType.id;
+                  if(value.podPositions) {
+                    value.podPositions.filter(el => {
+                      videoPosition['podPositions'].push(el.id);
+                    });
+                  }
+                }
                 targetedPositions.push(videoPosition);
               }
             });

@@ -111,6 +111,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
+  refreshDropdownData() {
+    this.show = false;
+    this.search('');
+  }
+
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('typehead-dropdown-scroller');
