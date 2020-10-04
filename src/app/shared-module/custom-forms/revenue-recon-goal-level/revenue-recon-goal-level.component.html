@@ -73,9 +73,10 @@
                     style="position:absolute; left:195px;z-index: 1;">
                     <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}"
                       type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideBookedRevenue"
-                      (click)="overrideRevenue($event,j,'overrideBookedRevenue')">
+                      (click)="overrideRevenue($event,j,'overrideBookedRevenue')"
+                      [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
                     <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
-                      for="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}">
+                      for="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}" [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
                       Override
                     </label>
                   </div>
@@ -93,9 +94,10 @@
                     style="position:absolute; left:205px;z-index: 1;">
                     <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}"
                       type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideDeliveredRevenue"
-                      (click)="overrideRevenue($event,j,'overrideDeliveredRevenue')">
+                      (click)="overrideRevenue($event,j,'overrideDeliveredRevenue')"
+                      [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
                     <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
-                      for="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}">
+                      for="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}" [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
                       Override
                     </label>
                   </div>
@@ -110,7 +112,7 @@
   </ng-template>
 </div>
 <div class="d-flex justify-content-end mt-1 py-3 px-4 mb-0 border-top">
-  <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3" style="min-height: 40px;">Cancel</button>
+  <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3" style="min-height: 40px;" (click)="onCancel()">Cancel</button>
   <button type="submit" [disabled]="isInvalid" style="min-height: 40px;"
     class="btn btn-primary submit-button sbh-14 w-color apply-btn-right" (click)="onSubmit()">Save
     Changes</button>

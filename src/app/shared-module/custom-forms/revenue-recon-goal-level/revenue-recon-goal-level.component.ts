@@ -36,6 +36,9 @@ export class RevenueReconGoalLevelComponent implements OnInit {
   subCampaignLength;
   subCampaignData;
   billableMetric;
+  editMode: boolean;
+  leadId;
+  leadPageName;
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
     private router: Router, private dataShare: DataShareService, private cdr: ChangeDetectorRef, private snackbarService: SnackbarService) {
@@ -49,6 +52,9 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         if (result['isOpened']) {
+          this.editMode = true;
+          this.leadId = result['leadId'];
+          this.leadPageName = result['leadPageName'];
           document.documentElement.style.setProperty('--height', '60vh');
         }
       }
@@ -225,6 +231,17 @@ export class RevenueReconGoalLevelComponent implements OnInit {
       this.lockValue = 'Unlocked';
       this.form.controls['roValue'].enable();
       return '#19D27E';
+    }
+  }
+
+  onCancel() {
+    if (this.editMode) {
+      this.dataShare.toggleRevenueReconcilationEditPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
+      this.dataShare.toggleRevenueReconcilationPane({
+        'isOpened': true, 'activeURL': this.router.url, 'tab': '1', 'id': this.leadId, 'page': 'leadDetail', 'name': this.leadPageName
+      });
+    } else {
+      this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
     }
   }
 }
