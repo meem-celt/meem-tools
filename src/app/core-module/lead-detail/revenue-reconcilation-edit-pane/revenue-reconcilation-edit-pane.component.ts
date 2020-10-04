@@ -11,6 +11,8 @@ export class RevenueReconcilationEditPaneComponent implements OnInit {
   @Input() name;
   @Input() goalId;
   @Input() reconEditTab;
+  @Input() leadDetailInfo;
+
   constructor() { }
 
   ngOnInit(): void {
@@ -23,5 +25,11 @@ export class RevenueReconcilationEditPaneComponent implements OnInit {
     if (changes.goalId && changes.goalId.currentValue) {
       this.goalDetailInfo['id'] = changes.goalId.currentValue;
     }
+
+    if (changes.leadDetailInfo && changes.leadDetailInfo.currentValue) {
+      this.goalDetailInfo['leadId'] = changes.leadDetailInfo.currentValue.leadId;
+      this.goalDetailInfo['leadName'] = changes.leadDetailInfo.currentValue.leadName;
+    }
   }
+
 }

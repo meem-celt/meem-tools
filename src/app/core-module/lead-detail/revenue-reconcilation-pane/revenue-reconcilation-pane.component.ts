@@ -24,8 +24,12 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   editLevel;
   goalName;
   leadPageName;
+  leadId;
+  nameFromDrllDownTab;
+  leadNameClick;
+
   constructor(private api: ApiService,
-    private dataShare: DataShareService, private router: Router,) { }
+    private dataShare: DataShareService, private router: Router, ) { }
 
   ngOnInit(): void {
   }
@@ -34,15 +38,19 @@ export class RevenueReconcilationPaneComponent implements OnInit {
     if (changes.parameters && changes.parameters.currentValue) {
       this.id = changes.parameters.currentValue['id'];
       this.page = changes.parameters.currentValue['page'];
-      this.editLevel  = changes.parameters.currentValue['editLevel'];
+      this.editLevel = changes.parameters.currentValue['editLevel'];
       this.goalName = changes.parameters.currentValue['goalName'];
-      
-      if(changes.reconEditTab && changes.reconEditTab.currentValue) {
+      this.nameFromDrllDownTab = changes.parameters.currentValue['name'] ? changes.parameters.currentValue['name'] : changes.parameters.currentValue['goalName'];
+      this.leadPageName = changes.parameters.currentValue['leadName'];
+      this.leadId = changes.parameters.currentValue['leadId'];
+
+      if (changes.reconEditTab && changes.reconEditTab.currentValue) {
         this.tab = parseInt(changes.reconEditTab.currentValue);
       }
-      if(changes.reconTab && changes.reconTab.currentValue) {
+      if (changes.reconTab && changes.reconTab.currentValue) {
         this.tab = parseInt(changes.reconTab.currentValue);
       }
+      console.log(changes)
       this.getData();
     }
   }
@@ -58,18 +66,27 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   }
 
   titleData() {
-    this.dataShare.getStickyHeaderTitle().subscribe(result=> {
-      const name = this.goalName ? this.goalName : result['tooltipText']; // result['tooltipText']
-      this.leadPageName = result['tooltipText'];;
-      this.data = {'id': this.id, 'name': name };
-      this.name.emit(name);
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      if (result['tooltipText']) {
+        const name = this.goalName ? this.goalName : result['tooltipText']; // result['tooltipText']
+        this.leadPageName = result['tooltipText'];
+        this.data = { 'id': this.id, 'name': name };
+        this.name.emit(name);
+      } else {
+        this.data = { 'id': this.id, 'name': this.nameFromDrllDownTab };
+        this.name.emit(name);
+        this.leadNameClick = this.leadPageName ? this.leadPageName : this.data.name;
+      }
     });
-  } 
+  }
 
   closeNav() {
-    if(this.editLevel && this.editLevel === 'leadPage') {
-      this.dataShare.toggleRevenueReconcilationEditPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
-      this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': null, 'tab': this.tab });
+    if (this.editLevel && this.editLevel === 'leadPage') {
+      this.dataShare.toggleRevenueReconcilationEditPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
+      this.dataShare.toggleRevenueReconcilationPane({
+        'isOpened': true, 'activeURL': this.router.url, 'tab': this.tab,
+        'id': this.leadId, 'page': 'leadDetail', 'name': this.leadPageName
+      });
     } else {
       this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
     }

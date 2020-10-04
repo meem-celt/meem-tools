@@ -75,15 +75,18 @@ export class LeadDetailComponent implements OnInit {
 
         this.dataShare.getRevenueReconcilationPane().subscribe(result => {
           if (this.router.url === result['activeURL']) {
-             this.revenueReconcilationToggle = result['isOpened'];
-             this.reconTab = result['tab'];
+            this.revenueReconcilationToggle = result['isOpened'];
+            this.reconTab = result['tab'];
+            this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };  
           }
         });
+        
         this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
           if (this.router.url === result['activeURL']) {
              this.revenueReconcilationEditToggle = result['isOpened'];
              this.goalClickName = result['name'];
              this.reconEditTab = result['tab'];
+             this.leadDetailInfo = { 'name' : result['name'], 'id': result['id'] , 'leadName' : result['leadName'] , 'leadId' : result['leadId'] };
           }
           if(result['id']) {
             this.goalClickId = result['id'].toString();

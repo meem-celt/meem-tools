@@ -1,27 +1,45 @@
 <div class="t-12 mx-2 my-3 p-2 font-italic note" *ngIf="pageName === 'Lead'"> Revenue Displayed in INR</div>
-<table class="col mt-4">
+<table class="col mt-4" *ngIf="totalRevenueData && monthlyRevenueData">
   <thead>
     <tr class="row main-row mx-2">
       <th scope="row" class="col-1 sbh-10 p-2 border-bottom-0 border-right-0 header-start"></th>
-      <th scope="row" class="col-3 sbh-10 text-uppercase py-2 border-right header">Booked Revenue</th>
-      <th scope="row" class="col-4 sbh-10 text-uppercase py-2 border-right header">Gross Delivered Revenue</th>
-      <th scope="row" class="col-4 sbh-10 text-uppercase py-2 border-bottom-0 border-left-0 header-last">Net Delivered
+      <th scope="row" class="col-3 sbh-10 text-uppercase pt-3 pb-0 pl-2  border-right header">Booked Revenue</th>
+      <th scope="row" class="col-4 sbh-10 text-uppercase pt-3 pb-0 pl-3  border-right header">Gross Delivered Revenue
+      </th>
+      <th scope="row" class="col-4 sbh-10 text-uppercase pt-3 pb-0 pl-3  border-bottom-0 border-left-0 header-last">Net
+        Delivered
         Revenue</th>
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let item of data;let i=index" class="row mx-2 ">
-      <td class="col-1 sbh-10 p-2 border-top-0 border-right-0 text-center main-col w-color"
-        [ngClass]="{'table-border-bottom-left': i === data.length - 1 }">{{ item.month }}</td>
-      <td class="col-3 py-2 border-right w-color bm-color" [ngClass]="i === 0 ? 'sbh-16' : 'sbh-14'">
-        {{ item.deliveredRevenue }}</td>
-      <td class="col-4 py-2 border-right w-color bm-color" [ngClass]="i === 0 ? 'sbh-16' : 'sbh-14'">
+    <tr class="row mx-2">
+      <td class="col-1 sbh-10 pt-2 pb-0 px-3 border-top-0 border-right-0 main-col w-color"
+        [ngClass]="{'table-border-bottom-left': monthlyRevenueData.length === 0 }">
+        <p class="pt-1">Total</p>
+      </td>
+      <td class="col-3 pt-2 pb-0 pl-2 border-right w-color bm-color sbh-16"> {{ totalRevenueData.totalBookedRevenue }}
+      </td>
+      <td class="col-4 pt-2 pb-0 pl-3 border-right w-color bm-color sbh-16">
+        {{ totalRevenueData.totalDeliveredRevenue }} </td>
+      <td class="col-4 pt-2 pb-0 pl-3 border-top-0 border-left-0 w-color bm-color sbh-16"
+        [ngClass]="{'table-border-bottom-right': monthlyRevenueData.length === 0}">
+        {{ totalRevenueData.totalGrossDeliveredRevenue }} </td>
+    </tr>
+    <tr *ngFor="let item of monthlyRevenueData;let i=index" class="row mx-2 ">
+      <td class="col-1 sbh-10 pt-2 pb-0 border-top-0 border-right-0 main-col pl-3"
+        [ngClass]="{'table-border-bottom-left': i === monthlyRevenueData.length - 1 }" style="color: #838BAA;">
+        <p class="pt-1 text-nowrap">{{ item.month | date: "MMM '''yy" }}</p>
+      </td>
+      <td class="col-3 pt-2 pb-0 pl-2 border-right bm-color echo-blue sbh-14">
         {{ item.bookedRevenue }}</td>
-      <td class="col-4 py-2 border-top-0 border-left-0 w-color bm-color"
-        [ngClass]="{'table-border-bottom-right': i === data.length - 1, 'sbh-16' : i === 0 , 'sbh-14' : i!== 0 }"
-        [ngClass]="">{{ item.grossDeliveredRevenue }}</td>
+      <td class="col-4 pt-2 pb-0 pl-3 border-right bm-color echo-blue sbh-14">
+        {{ item.deliveredRevenue }}</td>
+      <td class="col-4 pt-2 pb-0 pl-3 border-top-0 border-left-0 bm-color echo-blue sbh-14"
+        [ngClass]="{'table-border-bottom-right': i === monthlyRevenueData.length - 1}">{{ item.grossDeliveredRevenue }}
+      </td>
     </tr>
   </tbody>
 </table>
-<app-revenue-recon-info [pageId]="pageId" *ngIf="pageName === 'Lead'"></app-revenue-recon-info>
-<app-revenue-recon-goal-level [pageId]="pageId" *ngIf="pageName === 'Goal'"></app-revenue-recon-goal-level>
+<app-revenue-recon-info [pageId]="pageId" [leadName]="leadName" *ngIf="pageName === 'Lead'"></app-revenue-recon-info>
+<app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" *ngIf="pageName === 'Goal'">
+</app-revenue-recon-goal-level>
