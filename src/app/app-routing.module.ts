@@ -9,6 +9,7 @@ const routes: Routes = [
   { path: 'channels', loadChildren: () => import('./channels-module/channels.module'). then(m => m.ChannelsModule), canActivate: [AuthGuard]},
   { path: 'dashboard', loadChildren: () => import('./dashboard-module/dashboard.module'). then(m => m.DashboardModule), canActivate: [AuthGuard]},
   { path: 'settings', loadChildren: () => import('./settings-module/settings.module'). then(m => m.SettingsModule), canActivate: [AuthGuard]},
+  { path: 'revenueDrillDown', loadChildren: () => import('./revenue-drill-down/revenue-drill-down.module'). then(m => m.RevenueDrillDownModule), canActivate: [AuthGuard]},
   { path: 'login', component: LoginComponent },
   { path: '**', redirectTo: 'login'}
 ];

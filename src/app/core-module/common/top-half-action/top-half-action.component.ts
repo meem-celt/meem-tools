@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, NavigationStart, NavigationEnd } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -8,19 +8,21 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./top-half-action.component.scss']
 })
 export class TopHalfActionComponent implements OnInit {
-  id: number;
-  revenueReconcilationToggle: boolean;
-  revenueReconcilationEditToggle: boolean;
-  leadDetailInfo: any;
-  contextualPageName: string;
-  goalClickName :String;
-  reconEditTab;
-  reconTab;
-  goalClickId: number;
+  reconTab: boolean;
   constructor(
     private router: Router,
     private dataShare: DataShareService,
-  ) {   }
+  ) { 
+    this.router.events.forEach((event) => {
+      if(event instanceof NavigationEnd) {
+        if(event['url'].includes('/leadDetail') || event.url.includes('/goalDetail')) {
+          this.reconTab = true;
+        } else {
+          this.reconTab = false;
+        }
+      }
+    });
+    }
 
   ngOnInit(): void {
   }

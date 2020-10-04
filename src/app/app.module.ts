@@ -47,6 +47,7 @@ import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotiticationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
+import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -81,7 +82,7 @@ import { ChangeProfileModalComponent } from './header/change-profile-modal/chang
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(environment.firebase),
+    AngularFireModule.initializeApp(environment.firebase)
   ],
   providers: [
     ApiService,
@@ -97,7 +98,8 @@ import { ChangeProfileModalComponent } from './header/change-profile-modal/chang
     FormatDatePipe,
     TruncatePipe,
     MessagingService,
-    NotiticationShare
+    NotiticationShare,
+    SnackbarService
   ],
   bootstrap: [
     AppComponent

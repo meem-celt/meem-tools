@@ -64,6 +64,13 @@ export class MonthRangePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+
+    if(this.fields.metaData && this.fields.metaData.defaultValue) {
+      const defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
+      const monthRange = `${new Date().toLocaleString('default', { month: 'short' })} '${new Date().getUTCFullYear() % 100}`;
+      this.datePickerRangeRef.nativeElement.value = `${monthRange} - ${monthRange}`;
+      this.onValueChange(defaultmonthRange);
+     }
   }
 
   ngOnChanges(changes) {

@@ -1,0 +1,44 @@
+<div class="container-fluid row col mx-0 flex-column p-0">
+    <div class="top-half">
+        <div class="h-24 pw-color title-header">
+           Revenue Drill-down
+        </div>
+        <div class="top-half row mx-0 lead-row" >
+             <app-revenue-filters class=" col-3 pl-0 rounded" style="max-height:70vh;background-color: white; "(displayDataChange)="valueChangeDetect($event)"></app-revenue-filters>
+             <div class="col-9">
+                 <div class="d-flex col flex-column">
+                     <div class="d-flex row">
+                        <div class="col-8" >
+                            <app-revenue-drilldown-summary [summaryData]="summaryData"></app-revenue-drilldown-summary>
+                        </div>
+                        <div class="col-4">
+                            <app-revenue-reconciled [pipelineData] = "pipelineData"></app-revenue-reconciled>
+                        </div>
+                     </div>
+                     <div class="mx-0 col p-0 mt-3" style="max-height:100vh;">
+                        <app-tabs [pageName]="page" [datatableFilterParams] = "datatableFilterParams"></app-tabs>
+                    </div>
+                 </div>
+             </div>
+
+        </div>  
+    </div>
+</div>
+
+<div *ngIf="lineItemPaneToggle" class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
+  </div>
+  
+  <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+  </div>
+
+  <div *ngIf="revenueReconcilationToggle" class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
+    [parameters]="leadDetailInfo" [reconTab] = "reconTab"></app-revenue-reconcilation-pane>
+</div>
+
+<div *ngIf = "revenueReconcilationEditToggle" class="side-pane" [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+  <app-revenue-reconcilation-edit-pane [leadDetailInfo] = "leadInfoAtGoalLevel" [name]="goalClickName" [goalId]="goalClickId" [reconEditTab] = "reconEditTab"></app-revenue-reconcilation-edit-pane>
+</div>
+<app-snackbar></app-snackbar>

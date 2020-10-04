@@ -2,7 +2,7 @@
 
 
 // Color attribute 
-.dark-gary, .d-color {
+.dark-gray, .d-color {
     color: $dark-gray;
 }
 
@@ -10,7 +10,7 @@
     color: $mild-gray;
 }
 
-.light-gary, .l-color {
+.light-gray, .l-color {
     color: $light-gray !important;
 }
 
@@ -55,7 +55,7 @@
 
 
 // background-color
-.background-dark-gary, .bd-color {
+.background-dark-gray, .bd-color {
     background-color: $dark-gray;
 }
 
@@ -63,7 +63,7 @@
     background-color: $mild-gray;
 }
 
-.background-light-gary, .bl-color {
+.background-light-gray, .bl-color {
     background-color: $light-gray;
 }
 
@@ -103,6 +103,15 @@
     background-color: #1e90ff;
     border-color: #1e90ff;
     border-radius: 4px;
+}
+
+.sub-header-16, .sbh-16 {
+    font-size: 16px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
 }
 
 // header with 500 
@@ -296,6 +305,11 @@
 .rhino-color, .rg-color {
     color: #2F325A;
 }
+
+.echo-blue, .eb-color {
+    color: #B5B9CB;
+}
+
 .w-54 {
     min-width: 54%;
     max-width: 54%;

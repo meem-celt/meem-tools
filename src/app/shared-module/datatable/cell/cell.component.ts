@@ -114,8 +114,10 @@ export class CellComponent implements AfterViewChecked, OnChanges {
   hide() {
     this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
     window.setTimeout(() => { 
-      this.renderer.removeChild(document.body, this.tooltip);
-      this.tooltip = null;
+      if(this.tooltip) {
+        this.renderer.removeChild(document.body, this.tooltip);
+        this.tooltip = null;
+      }
     }, 500);
   }
 ​
@@ -179,6 +181,18 @@ export class CellComponent implements AfterViewChecked, OnChanges {
       return Boolean(value.length)
     } else {
       return Boolean(value);
+    }
+  }
+
+  getStyleColor(data) {
+    if(data === 'Completed/No delivery') {
+        return '#19D27E';
+    } 
+    if(data === 'Completed / Over Delivered') {
+        return '#F40932';
+    }
+    if(data === 'Completed / Under Delivered') {
+      return '#979797';
     }
   }
 }

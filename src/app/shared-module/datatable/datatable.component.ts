@@ -28,6 +28,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
+  @Input() public datatableFilterParams;
   @ViewChild(DatatableComponent) table: DatatableComponent;
   @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
@@ -83,6 +84,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   urlId: string;
   loaded = false;
+  revenueDrillDownParams;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -131,6 +133,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
+    if(changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+      this.revenueDrillDownParams = changes.datatableFilterParams.currentValue;
+      this.fetch(0);
+   }
   }
 
 
@@ -303,8 +309,25 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.page = 1;
     }
     this.rows = [];
-    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
+    if (this.revenueDrillDownParams) {
+      this.tableApiURL = this.tableApiURL + Object.entries(this.revenueDrillDownParams).map((el) => {
+        return el[0] + '=' + el[1];;
+      }).join('&');
+    }
+    const fields = '&fields=' + this.columns.map(el => {
+      if (el.is_params) {
+        return el.dataKey.split('.')[0];
+      }
+    }).filter(function (element) {
+      return element !== undefined;
+    }).join();
+    let field;
+    if (this.hiddenFields !== null) {
+      field = this.tableApiURL + fields + ',' + this.hiddenFields;
+    } else {
+      field = this.tableApiURL + fields;
+    }
+    this.service.getDataTableRows(field, offset, this.filters, this.limit)
       .subscribe((result) => {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];
@@ -323,7 +346,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    const fields = '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    const fields = '&fields=' + this.columns.map(el => {
+      if(el.is_params) {
+      return el.dataKey.split('.')[0];
+      }
+    }).filter(function( element ) {
+      return element !== undefined;
+    }).join();
     this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
@@ -471,6 +500,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
           break;
 
+          case (DatatableConfig.LEADRECON):
+            const leadId = this.swapRows[event.id].line_item__lead;  
+            const leadName = this.swapRows[event.id].line_item__lead__name;
+            this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url, 'id' : leadId , 'name' : leadName, 'page': 'leadDetail'});
+  
+            break;
+  
+          case (DatatableConfig.GOALRECON):
+            const goalId = this.swapRows[event.id].line_item__campaignadtarget;  
+            const goalName = this.swapRows[event.id].line_item__campaignadtarget__name;
+            this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalId, 'name': goalName, 'page': 'goalDetail' });  
+
         // default:
         //   this.header="Default";
         //   this.instructions="Default";
@@ -492,7 +533,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         switch(action.type) {
           case (DatatableConfig.LINK):
             if (typeof action.url  === 'string' || action.url  instanceof String) {
-              this.router.navigateByUrl(action.url + event.row['id']);
+              if (event.row['id']) {
+                this.router.navigateByUrl(action.url + event.row['id']);
+              } else {
+                this.router.navigateByUrl(action.url + event.row[action.id]);
+              }
             } else {
               if (action.url.hasOwnProperty(this.dataTableTitle.toLowerCase())) {
                 this.router.navigateByUrl(action.url[this.dataTableTitle.toLowerCase()] + event.row['id']);
@@ -501,9 +546,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             break;
           case (DatatableConfig.LEAD_DETAILS):
             if (this.footerTitle.toLowerCase().includes('goal')) {
-              this.dataShare.toggleGoalPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+              const id = event.row['id'] ? event.row['id'] : event.row[action.id];
+              this.dataShare.toggleGoalPane({'isOpened': true, 'id':id, 'activeURL': this.router.url});
             } else {
-              this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+              const id = event.row['id'] ? event.row['id'] : event.row[action.id];
+              this.dataShare.toggleLineItemPane({'isOpened': true, 'id': id, 'activeURL': this.router.url});
             }
             break;
         }

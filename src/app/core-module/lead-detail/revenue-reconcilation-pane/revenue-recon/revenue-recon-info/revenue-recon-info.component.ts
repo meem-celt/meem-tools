@@ -26,6 +26,7 @@ export class RevenueReconInfoComponent implements OnInit {
   campaignData;
   private subject: Subject<any> = new Subject();
   filters = {};
+  data;
   constructor(private service: ApiService, private dataShare: DataShareService, private router: Router) { }
 
   ngOnInit(): void {
