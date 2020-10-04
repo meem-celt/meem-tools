@@ -25,7 +25,9 @@
 
 .form-control {
   border-left: none;
+  border-radius: 4px;
   color: $slate-gray;
+  height: 32px;
 }
 
 .custom-control-label {
