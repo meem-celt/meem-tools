@@ -11,21 +11,75 @@ import { Router } from '@angular/router';
 export class ReconHistoryComponent implements OnInit {
   @Input() pageId;
   @Input() contextName;
+  @Input() leadName;
+  reconReportHistoryByGoal;
+  reconReportHistoryByLead;
+  time;
 
-  constructor(private api: ApiService,
-    private dataShare: DataShareService, private router: Router,) { }
+  constructor(private dataShare: DataShareService, private router: Router, private service: ApiService) { }
   ngOnInit(): void { }
 
 
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageId && changes.pageId.currentValue) {
-      console.log(changes)
+      if (changes.contextName.currentValue === 'Goal') {
+        const params = { 'key': 'id', 'value': changes.pageId.currentValue };
+        this.service.getreconReportHistoryByGoal(this.service.toQueryParams(params)).subscribe(res => {
+          this.reconReportHistoryByGoal = res.reverse();
+          this.reconReportHistoryByGoal.map(report => { report.key = report.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2') });
+          this.reconReportHistoryByGoal.map(report => {
+            let hourDiff = new Date().getTime() - new Date(report['history_date']).getTime(); //in ms
+            let secDiff = hourDiff / 1000; //in s
+            let minDiff = hourDiff / 60 / 1000; //in minutes
+            let hDiff = hourDiff / 3600 / 1000; //in hours
+            let humanReadable = {};
+            humanReadable['hours'] = Math.floor(hDiff);
+            humanReadable['minutes'] = Math.floor(minDiff - 60 * humanReadable['hours']);
+            if (hDiff >= 24) {
+              const dayDiff = Math.floor(Math.floor(hDiff) / 24);
+              if (dayDiff > 7) {
+                const week = Math.floor(dayDiff / 7);
+                if (week > 4) {
+                  let monthsDiff = (new Date().getFullYear() - new Date(report['history_date']).getFullYear()) * 12;
+                  monthsDiff += new Date().getMonth();
+                  monthsDiff -= new Date(report['history_date']).getMonth();
+                  monthsDiff <= 0 ? 0 : monthsDiff;
+                  if (monthsDiff > 12) {
+                    report['history_time'] = `${Math.floor(monthsDiff / 12)} years ago`;
+                  } else {
+                    report['history_time'] = `${monthsDiff} months ago`;
+                  }
+                } else {
+                  report['history_time'] = `${week} weeks ago`;
+                }
+              } else { // days
+                report['history_time'] = `${Math.floor(Math.floor(hDiff) / 24)} days ago`;
+              }
+            } else {
+              if (Math.floor(hDiff) > 0) { // hours
+                report['history_time'] = `${Math.floor(hDiff)} hrs ago`;
+              } else { // minutes or seconds
+                const minutes = Math.floor(minDiff - 60 * humanReadable['hours']);
+                report['history_time'] = minutes > 0 ? `${minutes} minutes ago` : ` ${Math.floor(secDiff - ((60 * 60 * humanReadable['hours']) + (60 * humanReadable['minutes'])))} seconds ago`;
+              }
+            }
+          });
+        });
+      } else if (changes.contextName.currentValue === 'Lead') {
+        const params = { 'key': 'lineItem__lead', 'value': changes.pageId.currentValue };
+        this.service.getreconReportHistoryByGoal(this.service.toQueryParams(params)).subscribe(res => {
+          this.reconReportHistoryByLead = res.reverse();
+        });
+      }
     }
   }
 
-  goalReconHistory(id) {
-    this.dataShare.toggleRevenueReconcilationEditPane({'isOpened': true, 'activeURL': this.router.url , 'id' : id , 'name' : 'Bigg Boss Marathi S2 Sponsorship Slate June19', 'tab' : '2'});
+  goalReconHistory(id, name) {
+    this.dataShare.toggleRevenueReconcilationEditPane({
+      'isOpened': true, 'activeURL': this.router.url, 'id': id,
+      'name': name, 'tab': '2', 'leadId': this.pageId, 'leadName': this.leadName
+    });
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
   }
 }
