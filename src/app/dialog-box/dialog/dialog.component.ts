@@ -17,7 +17,6 @@ export class DialogComponent {
   constructor(private dialogBoxService: DialogBoxService,
       private modalService: BsModalService) {
     this.dialogBoxService.get().subscribe(dialog => {
-      console.log(dialog);
         if (dialog) {
           this.dialog = dialog;
           setTimeout(() => {

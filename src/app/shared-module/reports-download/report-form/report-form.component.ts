@@ -224,7 +224,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
       this.api.postReportDownload({ 'report_parameters': params }).subscribe(() => {
         // this.reportTypeForm.reset();
         this.reportFilterForm.reset();
-        this.close.emit(true);
+        this.reportFields = [];
+        this.baseForm();
+        this.formChangeListener();
+        // this.close.emit(true);
         const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
         this.snackbarService.add({
           msg: 'Report is Generating',

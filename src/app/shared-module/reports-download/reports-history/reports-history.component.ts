@@ -1,4 +1,4 @@
-import { Component, HostListener, EventEmitter, Output } from '@angular/core';
+import { Component, HostListener, EventEmitter, Output, Input } from '@angular/core';
 import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -9,6 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class ReportsHistoryComponent {
   @Output() public openInformationID = new EventEmitter<number>();
+  @Input() isContextualReport = false;
 
   reportHistory = [];
   startHistory = 0;
@@ -19,6 +20,7 @@ export class ReportsHistoryComponent {
   checked = [];
   showHistory : boolean = false;
   showHistoryId: number;
+  
 
   constructor(private api: ApiService,
     private dialogService: DialogBoxService) {

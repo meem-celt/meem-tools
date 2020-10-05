@@ -36,9 +36,9 @@
 }
 
 .input-group {
-    border: 1px solid #6C7499;
+    border: 1px solid $slate-gray;
     box-sizing: border-box;
-    border-radius: 4px;
+    border-radius: 6px;
     height: 40px;
     .form-control {
         border: unset;
