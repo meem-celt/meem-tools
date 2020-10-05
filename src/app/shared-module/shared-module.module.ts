@@ -183,6 +183,7 @@ import { DialogBoxModule } from '../dialog-box/dialog-box.module';
     SnackbarModule,
     TooltipModule.forRoot(),
     DialogBoxModule,
+    AccordionModule.forRoot(),
   ],
   exports: [
     TabsComponent,
