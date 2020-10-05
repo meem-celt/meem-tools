@@ -1,0 +1,105 @@
+import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, ChangeDetectorRef, HostListener } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'app-select-org',
+  templateUrl: './select-org.component.html',
+  styleUrls: ['./select-org.component.scss']
+})
+export class SelectOrgComponent implements AfterViewInit {
+  @Input() fields: any;
+  @Input() form: FormGroup;
+  @ViewChild('dropDown') dropDown: ElementRef;
+  show = false;
+  options: any = [];
+  valueDropDown: {};
+  searchText: string = '';
+  next = 0;
+  initial_state = true;
+
+  constructor(private service: ApiService,
+    private cdr: ChangeDetectorRef) {
+  }
+
+  ngAfterViewInit() {
+    this.getData();
+    this.search('');
+    this.service.getCurrentUserInfo().subscribe(res => {
+      this.form.controls[this.fields.key].setValue(res);
+        this.valueDropDown = res;
+        this.initial_state = false;
+    });
+    if (!this.fields.url && this.fields.options) {
+      this.options = this.fields.options;
+    }
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown =  result ? result : [];
+    });
+    this.cdr.detectChanges();
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onGlobalClick(event): void {
+    if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+      this.show = false;
+    }
+
+  }
+
+
+  getValue() {
+    if (this.valueDropDown && this.valueDropDown['salesPersonName']) {
+      return this.valueDropDown['salesPersonName'].concat('-' + this.valueDropDown['salesPersonType']);
+    } else {
+      return this.fields.placeHolder;
+    }
+  }
+
+  getData(params = {}) {
+    if (this.next == null) {
+      return;
+    }
+    params['start'] = this.next;
+    if(this.searchText) {
+      params['search'] = this.searchText;
+    }
+    this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
+      this.options = this.options.concat(result.results);
+    });
+
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      if (result['previous'] == null) {
+        this.options = result['results'];
+      } else {
+        this.options = this.options.concat(result['results']);
+      }
+    });
+  }
+
+  search(search) {
+    this.searchText = search;
+    if (this.fields.url) {
+      this.getData();
+    }
+  }
+
+  setValue(value) {
+    this.initial_state = false;
+    if (value !== this.valueDropDown){
+      this.valueDropDown = value;
+      this.form.controls[this.fields.key].setValue(value);
+      this.show = !this.show;
+    }
+  }
+
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('typehead-dropdown-scroller');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+      this.getData();
+    }
+  }
+
+}

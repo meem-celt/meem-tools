@@ -42,6 +42,8 @@ import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
 import { ObjectStatusComponent } from './common/object-status/object-status.component';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { SnackbarModule } from '../snackbar/snackbar.module';
 
 
 @NgModule({
@@ -90,6 +92,16 @@ import { ObjectStatusComponent } from './common/object-status/object-status.comp
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
+    SnackbarModule,
+  ],
+  exports: [
+    LeadGoalPaneComponent,
+    LeadLIPaneComponent,
+    RevenueReconcilationEditPaneComponent,
+    RevenueReconcilationPaneComponent
+  ],
+  providers: [
+    SnackbarService
   ]
 })
 export class CoreModule { }

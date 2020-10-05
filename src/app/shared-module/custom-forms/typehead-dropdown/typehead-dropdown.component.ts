@@ -48,6 +48,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.getData(param);
       });
     }
+
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown =  result ? result : [];
+    });
     this.cdr.detectChanges();
   }
 
