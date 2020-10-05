@@ -2,7 +2,7 @@
     <div class="dropdown rounded-top-left rounded-left d-flex align-items-center justify-content-center" *ngIf="toggle">
         <div class="d-flex justify-content-between align-items-center cursor h-100 w-100 px-3" (click)="showDropDown = !showDropDown" >
             <div class="d-flex mr-2 t-14 d-color">
-                <i [ngClass]="getContentIcon(activeModel['model'])" class="d-color mr-2" style="font-size: 16px !important;"></i>
+                <i [ngClass]="getContentIcon(activeModel['model'])" class="d-color mr-1 icon" style="font-size: 16px !important;"></i>
                 <span class="text-nowrap">{{ activeModel['name'] }}</span>
             </div>
             <div>
@@ -12,7 +12,7 @@
         <div class="dropdown-content" *ngIf="showDropDown">
             <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor" *ngFor="let model of searchModels"
                 (click)="activeModel=model;toggleView();showDropDown = !showDropDown;" [ngClass]="model.model == activeModel.model ? 'active-item': ''">
-                <i [ngClass]="getContentIcon(model.model)" class="d-color mr-2" style="font-size: 16px !important;"></i>
+                <i [ngClass]="getContentIcon(model.model)" class="d-color mr-1 icon" style="font-size: 16px !important;"></i>
                 <span class="text-nowrap">{{ model.name }}</span>
             </div>
         </div>
@@ -38,11 +38,12 @@
 
 <!-- Basic Search -->
 <!-- start -->
+<div *ngIf="!toggle && !this.searchInput.value && basicSearchHistory.length === 0" class="p-3 t-12 ts6 d-color text-center bpw-color rounded-right rounded-left">No Recent History</div>
 <div class="bpw-color p-3 rounded-right rounded-left" *ngIf="!toggle && !this.searchInput.value && basicSearchHistory.length > 0">
     <div class="d-flex justify-content-between">
-        <span class="text-uppercase sbh-10 l-color p-2">Recently Visited</span>
+        <span class="text-uppercase sbh-10 l-color p-2 ts6">Recently Visited ({{basicSearchHistory.length}})</span>
     </div>
-    <div class="results-box" id="basicResult" (scroll)="scrollHandlerBasic()">
+    <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
         <div class="search-item d-flex align-items-center p-2 my-1" *ngFor="let result of basicSearchHistory" (click)="actionOnSearch(result)">
             <span *ngIf="result.value.hasOwnProperty('logoImage')">
                 <span *ngIf="result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10 
@@ -65,15 +66,25 @@
 <!-- end -->
 <!-- start -->
 <div class="bpw-color p-3 rounded-right rounded-left results-box" *ngIf="!toggle && this.searchInput.value">
-    <div *ngFor="let model of searchModels">
-        <div class="d-flex justify-content-between" *ngIf="modelSearchResult[model.model] && modelSearchResult[model.model].length > 0">
-            <span class="text-uppercase sbh-10 l-color p-2">{{ model.name }}</span>
-            <button type="button" class="btn btn-link t-10" (click)="showMore(model)">Show more</button>
-        </div>
-        <div class="search-item p-2 my-1" *ngFor="let result of modelSearchResult[model.model]"
-            (click)="action(result, model.model)">
-            <span class="box t-10 d-color p-1">{{ result.id }}</span>
-            <span class="t-12 ts6 d-color ml-2">{{ result.name }}</span>
+    <div *ngIf="isSearchEmpty" class="t-12 ts6 d-color text-center">No Results To Be Displayed</div>
+    <div *ngIf="!isSearchEmpty">
+        <div *ngFor="let model of searchModels">
+            <div class="d-flex justify-content-between"
+                *ngIf="modelSearchResult[model.model] && modelSearchResult[model.model].length > 0">
+                <span class="text-uppercase sbh-10 l-color p-2 ts-6">{{ model.name }} ({{modelSearchResult[model.model].length}})</span>
+                <button type="button" class="btn btn-link t-10"
+                    (click)="model['SearchResultLength'] = modelSearchResult[model.model].length"
+                    *ngIf="modelSearchResult[model.model].length > 3 && model['SearchResultLength'] <= 3">Show
+                    More</button>
+                <button type="button" class="btn btn-link t-10" (click)="model['SearchResultLength'] = 3"
+                    *ngIf="model['SearchResultLength'] > 3">Show Less</button>
+            </div>
+            <div class="search-item p-2 my-1 cursor"
+                *ngFor="let result of modelSearchResult[model.model] | slice:0: model['SearchResultLength']"
+                (click)="action(result, model.model)">
+                <span class="box t-10 d-color p-1">{{ result.id }}</span>
+                <span class="t-12 ts6 d-color ml-2">{{ result.name }}</span>
+            </div>
         </div>
     </div>
 </div>
@@ -83,17 +94,17 @@
 <!-- start -->
 <div *ngIf="toggle" class="p-3 bpw-color p-3 rounded-right rounded-left">
     <div *ngIf="avaiableFilters" class="mb-2">
-        <div class="l-color sbh-10 text-uppercase mb-2">Search Options</div>
+        <div class="l-color sbh-10 text-uppercase mb-2 ts6">Search Options</div>
         <div class="d-flex flex-wrap">
             <span (click)="updateActiveFilter(filter.dataKey);search();" *ngFor="let filter of avaiableFilters"
-                class="t-10 ts6 l-color py-1 px-3 filter-name mx-2 mt-2"
+                class="t-10 ts6 l-color px-3 filter-name mx-2 mt-2 cursor"
                 [ngClass]="isActiveFilter(filter.dataKey) ? 'active-filter' : ''"><span
                     *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name }}</span>
         </div>
     </div>
     <div class="results-box mt-3"  id="advancedResult" (scroll)="scrollHandlerAdvance()">
-        <span class="text-uppercase sbh-10 l-color">Search Results ({{advancedResultCount}})</span>
-        <div class="search-item p-2 my-1" *ngFor="let result of advancedSearchResult" (click)="actionOnSearch(result)">
+        <span class="text-uppercase sbh-10 l-color ts6">Search Results ({{advancedResultCount}})</span>
+        <div class="search-item p-2 my-1 cursor" *ngFor="let result of advancedSearchResult" (click)="actionOnSearch(result)">
             <span class="box t-10 d-color p-1">{{ result.id }}</span>
             <span class="t-12 ts6 d-color ml-2">{{ result.name }}</span>
         </div>

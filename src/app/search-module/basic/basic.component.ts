@@ -34,6 +34,7 @@ export class BasicComponent implements AfterViewInit {
   //basic
   basicSearchHistory: Array<any> = new Array<any>();
   modelSearchResult = {};
+  isSearchEmpty = true;
 
   constructor(private api: ApiService,
     private router: Router,
@@ -114,9 +115,11 @@ export class BasicComponent implements AfterViewInit {
   getModelWiseResult() {
     if (this.searchInput.value) {
       this.searchModels.forEach(model => {
+        model['SearchResultLength'] = 3;
         const searchTerm = model.url + this.searchInput.value;
         this.api.getBaseURL(searchTerm).subscribe(result => {
           this.modelSearchResult[model.model] = result['results'];
+          this.isSearchEmpty = result['results'].length > 0 ? false : true;
         });
       });
     }
