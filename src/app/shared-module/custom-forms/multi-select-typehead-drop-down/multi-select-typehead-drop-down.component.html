@@ -1,5 +1,9 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown dropdownDirection>
-    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
+    <label class="text-uppercase d-flex justify-content-between align-items-center" [attr.for]="fields.key">
+        <span>{{ fields.label }}</span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        <span *ngIf="fields.showIsRequired">REQUIRED</span>
+    </label>
     <div (clickOutside)="refreshDropdownData()">
         <div id="textarea" (click)="show = !show; search('')" class="rounded add-on d-flex align-items-center input-field"[style.opacity]="show ? '0.3' : '1'" #textArea>
             <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
@@ -11,7 +15,7 @@
                 + {{ valueDropDown.length - textareaTags.length }} more
             </span>
         </div>
-        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options">
+        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width">
             <div class="col-5 border-right">
                 <div class="input-group inside mb-2 mt-3">
                     <div class="input-group-prepend">

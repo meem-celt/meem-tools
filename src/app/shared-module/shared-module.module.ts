@@ -90,6 +90,8 @@ import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goa
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
+import { DialogBoxService } from '../dialog-box/service/dialog.service';
+import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 
 
 
@@ -180,7 +182,7 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
     TimepickerModule.forRoot(),
     SnackbarModule,
     TooltipModule.forRoot(),
-    AccordionModule.forRoot() 
+    DialogBoxModule,
   ],
   exports: [
     TabsComponent,
@@ -212,7 +214,8 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
-    SnackbarService
+    SnackbarService,
+    DialogBoxService,
   ],
 })
 export class SharedModuleModule { }

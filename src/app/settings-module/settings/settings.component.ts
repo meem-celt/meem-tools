@@ -21,6 +21,7 @@ export class SettingsComponent implements OnInit {
   ngOnInit(): void {
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     this.getUserDetails();
+    document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
   }
 
   getUserDetails() {
