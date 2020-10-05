@@ -8,17 +8,17 @@
       <ul class="main-navigation pinned-links">
         <li>
           <a tooltip="Dashboard" container="body" containerClass="text-nowrap" triggers="hover" routerLink="/dashboard" placement="right" routerLinkActive="active">
-            <span class="icon-dashboard"></span>
+            <span class="icon2-dashboard cg-color"></span>
           </a>
         </li>
         <li>
           <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap" routerLink='/core' routerLinkActive="active">
-            <span class="icon-Leads3x"></span>
+            <span class="icon2-leads cg-color"></span>
           </a>
         </li>
         <li>
           <a tooltip="Channels" container="body" placement="right" triggers="hover" routerLink='/channels' routerLinkActive="active">
-            <span class="icon-channel"></span>
+            <span class="icon2-channels cg-color"></span>
           </a>
         </li>
       </ul>
@@ -29,24 +29,24 @@
       <ul class="main-navigation" >
         <li>
           <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" containerClass="text-nowrap" placement="right"  >
-            <span class="icon-create fs-20"></span>
+            <span class="icon2-add"></span>
           </a>
         </li>
         <li>
           <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" (click)="openSearch()">
-            <span class="icon-search fs-20" style="color: #676976;"></span>
+            <span class="icon2-search cg-color" style="color: #676976;"></span>
           </a>
         </li>
         <li>
           <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
             <span class="badge-round p-0"></span>
-            <span class="icon-mention fs-20 "></span>
+            <span class="icon2-mention cg-color "></span>
           </a>
         </li>
         <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
                     container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon-tool fs-20"></span>
+            <span class="icon2-tool cg-color"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right top">
             <div class="sbh-14 d-color p-3">Tools</div>
@@ -61,13 +61,13 @@
       <ul class="main-navigation">
         <li>
           <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon-pinboard fs-20"></span>
+            <span class="icon2-pinboard cg-color"></span>
           </a>
         </li>
         <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownSettings="bs-dropdown">
           <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
                   container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon-settings fs-20"></span>
+            <span class="icon2-settings cg-color"></span>
           </a>
           <ul *dropdownMenu class="dropdown-menu menu-right bottom">
             <div class="sbh-14 d-color p-3">Settings</div>
@@ -87,7 +87,7 @@
         </li>
         <li>
           <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon-support fs-20"></span>
+            <span class="icon-support2 cg-color"></span>
           </a>
         </li>
         <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownProfile="bs-dropdown">
