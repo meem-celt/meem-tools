@@ -29,6 +29,7 @@ export class NotchComponent {
   length = 7;
   rangeDates = [];
   currencyFormat: string;
+  screenWidth: number;
 
   barData = {
     'target': 0,
@@ -88,6 +89,7 @@ export class NotchComponent {
   constructor(private service: ApiService,
     private preference: PrefrencesService) {
     this.getData();
+    this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });

@@ -53,4 +53,10 @@
     <app-goal-summary setRelativeHeight [change]="counter" [header]="header" [goalSummary] = "goalSummary" class="col-3 pr-0 rounded scrollClass overflow-hidden"
           style="margin-top: 52px;"></app-goal-summary>
   </div>
+
+  <div *ngIf="revenueReconcilationToggle" class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
+    [parameters]="goalDetailInfo"></app-revenue-reconcilation-pane>
+  </div>
 </div>
+<app-snackbar></app-snackbar>

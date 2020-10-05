@@ -30,6 +30,7 @@ export class HeaderComponent implements OnInit {
     private modalService: BsModalService,
     private fcmService: MessagingService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
+        console.log(result, 'aaa');
         if (result) {
           this.getUserDetails();
           this.dataShare.toggleNewOrgLogo(false);
@@ -45,7 +46,7 @@ export class HeaderComponent implements OnInit {
     this.apiService.getUserProfileDetails().subscribe(result => {
       this.logo = result.logo;
       this.name = result.first_name + ' ' + result.last_name;
-      // this.displayPicture = result.display_picture;
+      this.displayPicture = result.display_picture;
 
       if (!this.displayPicture) {
         this.ovalBgColor = this.dataShare.getRandomColor();

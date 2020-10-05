@@ -7,12 +7,14 @@
     <div class="progress_chart_wrapper">
       <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
         style="z-index: 11;"></div>
-      <div class="arrow-target" [style.left.%]="barData.target - 1.8"></div>
+      <div *ngIf="screenWidth <= 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>
+      <div *ngIf="screenWidth > 1366" class="arrow-target" [style.left.%]="barData.target - 1.3"></div>
       <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
         style="z-index: 10;"></div>
       <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
         style="z-index: 10;"></div>
-      <div class="arrow-booked" [style.left.%]="barData.booked - 1.8"></div>
+      <div *ngIf="screenWidth <= 1366" class="arrow-booked" [style.left.%]="barData.booked - 2"></div>
+      <div *ngIf="screenWidth > 1366" class="arrow-booked" [style.left.%]="barData.booked - 1.3"></div>
       <div class="delivered" [style.width.%]="barData.delivered"></div>
     </div>
     <div class="d-flex justify-content-between">
@@ -52,7 +54,8 @@
       <app-skelton-loader class="header-tooltip header-notch-hover-graph px-0 pt-0 mt-2 rounded position-fixed"
         height="200" backgroundColor="#2E3146" backgroundAnimationColor="#22263C" bottom="0" *ngIf="!loaded">
       </app-skelton-loader>
-      <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed" *ngIf="loaded" @top-half>
+      <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed" *ngIf="loaded"
+        @top-half>
         <div class="py-2 d-flex justify-content-between">
           <div class="d-flex flex-column inventory align-items-start">
             <span class="sbh-14 w-color loadingAnim">{{ resultData.inventory }}</span>
@@ -81,4 +84,4 @@
     </div>
     <div class="cg-color sbh-10 text-uppercase">Revenue</div>
   </div>
-  </div>
+</div>

@@ -49,6 +49,7 @@ import { NotiticationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { DialogBoxService } from './dialog-box/service/dialog.service';
+import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -102,6 +103,7 @@ import { DialogBoxService } from './dialog-box/service/dialog.service';
     MessagingService,
     NotiticationShare,
     DialogBoxService,
+    SnackbarService
   ],
   bootstrap: [
     AppComponent
