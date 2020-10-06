@@ -48,7 +48,7 @@ export class GoalSummaryComponent {
   ngAfterViewInit() {
     setTimeout(res => {
       this.loaded = true;
-    }, 2000);
+    }, 500);
   }
  
   getFrequencyTable(frequencytableDetails) {

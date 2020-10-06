@@ -1,4 +1,4 @@
-<div class="h-100 container" style="overflow-y: scroll;" backdrop (clickBackDrop)="closeNav()">
+<div class="h-100 container" style="overflow-y: scroll;" backdrop (clickBackDrop)="closeNav()" [ngClass]="goalSummaryCount ? 'd-block': 'd-none'">
   <div class="w-100 bw-color sticky-top">
     <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2" *ngIf="goal">
       <div class="d-flex flex-column w-75">
@@ -50,5 +50,10 @@
       <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();navigateToGoalDetail();">View in
         Detail</button>
     </footer>
+  </div>
+</div>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="goalSummaryCount == null || goalSummaryCount == undefined">
+  <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+    <span class="sr-only">Loading...</span>
   </div>
 </div>
