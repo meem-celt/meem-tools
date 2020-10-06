@@ -20,7 +20,7 @@ export class DialogComponent {
         if (dialog) {
           this.dialog = dialog;
           setTimeout(() => {
-            this.modalRef = this.modalService.show(this.confirmDialog, {class: 'modal-dialog-centered modal-sm'}); 
+            this.modalRef = this.modalService.show(this.confirmDialog, {class: 'modal-dialog-centered modal-sm custom-dialog'}); 
           }, 50);
         }
     });
