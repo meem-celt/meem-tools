@@ -9,8 +9,14 @@ export class BreadcrumbService {
 
     addBreadcrumb(breadcrumb) {
         let breadcrumbArray = this.breadcrumbStates.getValue();
+        let baseBreadcrumbs = ['Lead Summary', 'Channels', 'Dashboard'];
+        let index;
 
-        let baseBreadcrumbs = ['Lead Summary', 'Channels'];
+        // Filter erroneous entries
+        index = breadcrumbArray.findIndex(crumb => crumb.url === breadcrumb.url);
+        if (index > -1) {
+            breadcrumbArray = breadcrumbArray.slice(0, index);
+        }
 
         if (baseBreadcrumbs.includes(breadcrumb.type)) {
             breadcrumbArray = [];
@@ -25,7 +31,9 @@ export class BreadcrumbService {
         breadcrumbArray.push(breadcrumb);
 
         // Filter out duplicates.
-        breadcrumbArray = breadcrumbArray.filter((v,i,a) => a.findIndex(t => t.url === v.url) === i);
+        breadcrumbArray = breadcrumbArray.filter((v, i, a) => a.findIndex(t => t.url === v.url) === i);
+
+        console.log(breadcrumbArray, 'a');
         this.breadcrumbStates.next(breadcrumbArray);
         localStorage.setItem('breadcrumbs', JSON.stringify(breadcrumbArray));
     }
