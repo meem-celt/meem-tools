@@ -66,8 +66,4 @@ export class LeadLIPaneComponent implements OnChanges {
   closeNav() {
     this.dataShare.toggleLineItemPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
   }
-
-  navigateLineItemDetail() {
-    this.router.navigateByUrl('core/lineItemDetail/' + this.lineItemdata.id);
-  }
 }
