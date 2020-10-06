@@ -238,7 +238,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   getWidth(column) {
     if (column.dataKey == this.lastColumnKey && column.width < 150) {
-      return 150;
+      return;
     }
     return column.width;
   }
