@@ -57,4 +57,5 @@ export class AppConfig {
     public readonly reportsJob = this.gethost() + 'reports/report_job/';
     public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
     public readonly notifications = this.gethost() + 'notifications/';
+    public readonly tabMenu = this.gethost() + 'cosmetix/tabMenuConfigurations/?noPagination=true&uiElement__name=';
 }
