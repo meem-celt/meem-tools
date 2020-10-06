@@ -180,9 +180,8 @@ export class ApiService {
     return this.http.get<any>(this.config.lineItem + id + "/line_items_pane/", { headers: this.headers });
   }
 
-  getLineItemActivePresetType(): Observable<any> {
-    return this.http.get<any>(this.config.lineItem + "activeTargetingPreset/", { headers: this.headers });
-
+  getTabMenuList(uiElementName): Observable<any> {
+    return this.http.get<any>(this.config.tabMenu + uiElementName, {headers: this.headers});
   }
 
   getGoalItemActivePresetType(): Observable<any> {
