@@ -175,9 +175,9 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   }
 
   getGenericPresetTableData(presetDetails, included = true, excluded = true, sendTableBody = false) {
-    presetDetails.displayName = presetDetails.displayName.toLocaleUpperCase()
-    var tableContruct = ""
-    var tableContructBody = ""
+    presetDetails.displayName = presetDetails.displayName;
+    var tableContruct = "";
+    var tableContructBody = "";
     if (included && excluded) {
       var includedPreset = presetDetails.included;
       var excludedPreset = presetDetails.excluded;
