@@ -17,13 +17,13 @@
       <div style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
         <tr class="row ml-0 mr-4 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
           [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
-          <td class="col-4 t-12 px-2 rhino-color mt-2 flex-column d-flex">
+          <td class="col-4 t-12 px-2 d-color mt-2 flex-column d-flex">
             <p class="m-0 p-0 flex-column" *ngIf="data.history_user__username">
               {{ data.history_user__username | titlecase }} </p>
             <p class="m-0 p-0 flex-column" *ngIf="!data.history_user__username"> - </p>
             <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.history_time }} </p>
           </td>
-          <td class="col-4 t-12 px-2 rhino-color mt-2 flex-column d-flex">
+          <td class="col-4 t-12 px-2 d-color mt-2 flex-column d-flex">
             <p class="m-0 pt-1 flex-column"> {{ data.key | titlecase }} </p>
             <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.startDate | date: "MMM '''yy" }}</p>
           </td>
@@ -52,7 +52,7 @@
       <tr class="row ml-0 mr-4 report cursor" *ngFor="let data of reconReportHistoryByLead ; let i = index"
         (click)="goalReconHistory(data.id,data.name)"
         [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
-        <td class="col-6 t-12 px-2 rhino-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
+        <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
         <td class="col-6 t-12 px-2 manatee-color mt-3"> {{ data.history_date | date: "dd MMM '''yy" }} </td>
       </tr>
     </tbody>
