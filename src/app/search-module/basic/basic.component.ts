@@ -35,6 +35,8 @@ export class BasicComponent implements AfterViewInit {
   basicSearchHistory: Array<any> = new Array<any>();
   modelSearchResult = {};
   isSearchEmpty = true;
+  basicSearchFetch = false;
+  advanceSearchFetch = false;
 
   constructor(private api: ApiService,
     private router: Router,
@@ -48,6 +50,7 @@ export class BasicComponent implements AfterViewInit {
   }
 
   onKeySearch(event: any = null) {
+    this.basicSearchFetch = false;
     clearTimeout(this.timeout);
     var $this = this;
     this.timeout = setTimeout(function () {
@@ -98,6 +101,7 @@ export class BasicComponent implements AfterViewInit {
     this.nextUrl = 0;
 
     if (this.toggle) {
+      this.advanceSearchFetch = false;
       this.api.getAdvanceSearchFilter(this.activeModel['model']).subscribe(result => {
         this.avaiableFilters = result[0].fields;
         this.searchUrl = result[0].url;
@@ -121,6 +125,9 @@ export class BasicComponent implements AfterViewInit {
           this.modelSearchResult[model.model] = result['results'];
           this.isSearchEmpty = result['results'].length > 0 ? false : true;
         });
+        setTimeout(res => {
+          this.basicSearchFetch = true;
+        },500)
       });
     }
   }
@@ -147,6 +154,9 @@ export class BasicComponent implements AfterViewInit {
       } else {
         this.nextUrl = null;
       }
+      setTimeout(res => {
+        this.advanceSearchFetch = true;
+      },500)
     }, (error: HttpErrorResponse) => {
       if (error.status === 400) {
         this.advancedSearchResult = [];
@@ -232,6 +242,9 @@ export class BasicComponent implements AfterViewInit {
       } else {
         this.nextUrl = null;
       }
+      setTimeout(res => {
+        this.basicSearchFetch = true;
+      },500)
     });
   }
   
