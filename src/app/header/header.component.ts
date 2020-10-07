@@ -30,7 +30,6 @@ export class HeaderComponent implements OnInit {
     private modalService: BsModalService,
     private fcmService: MessagingService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
-        console.log(result, 'aaa');
         if (result) {
           this.getUserDetails();
           this.dataShare.toggleNewOrgLogo(false);

@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,7 +17,11 @@ export class DashboardComponent implements OnInit {
   expandedComponent = '';
   title = 'Dashboard';
 
-  constructor(private dataShare: DataShareService) {
+  constructor(
+    private breadcrumbService: BreadcrumbService,
+    private router: Router,
+    private dataShare: DataShareService
+    ) {
     this.dataShare.setStickyHeaderTitle(this.title);
   }
 
@@ -30,6 +36,7 @@ export class DashboardComponent implements OnInit {
     document.getElementById('footer-text').classList.remove('d-color');
     document.getElementById('footer-text').classList.add('l-color');
     this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
+    this.breadcrumbService.addBreadcrumb({type: 'Dashboard', label: this.title, url: this.router.url });
   }
 
   ngOnDestroy() {
