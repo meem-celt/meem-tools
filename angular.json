@@ -52,7 +52,6 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
-              "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -81,6 +80,7 @@
                   "with": "src/environments/environment.merge.ts"
                 }
               ],
+              "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
