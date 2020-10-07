@@ -43,9 +43,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
     this.fields["queryOperator"] = "";
     if (this.fields.value && this.fields.value.split(',').length == 1) {
       const value = new Date(new Date(this.fields.value).getTime() - new Date(this.fields.value).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.inputValue = value;
+      this.dateValue = value;
+    } else {
+      const value = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      this.dateValue = value;
     }
-    this.form.controls[this.fields.key].setValue(this.inputValue);
+
+    this.form.controls[this.fields.key].setValue(this.dateValue);
     this.cdr.detectChanges();
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
