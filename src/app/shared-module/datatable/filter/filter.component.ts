@@ -98,8 +98,13 @@ export class FilterComponent implements OnChanges {
 
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
-    const value = this.form.value[datatable_filter['field_config']['key']];
-    this.filters[key] = value.map(el => el["id"]);
+    let value = this.form.value[datatable_filter['field_config']['key']];
+    if (Array.isArray(value)) {
+      this.filters[key] = value.map(el => el["id"]);
+    } else {
+      this.filters[key] = value;
+    }
+
     this.appliedDataTableSubFilter[i] = true;
     this.appliedDataTableSubFilterKeySet.add(key);
     this.reloadDatatable.emit(0);
@@ -109,7 +114,7 @@ export class FilterComponent implements OnChanges {
     this.filterShowHide(true);
   }
 
-  clear_datatable_sub_filter($event, datatable_filter, i) {
+  clear_datatable_sub_filter(event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     this.appliedDataTableSubFilter[i] = false;
     this.appliedDataTableSubFilterKeySet.delete(key);
@@ -119,7 +124,7 @@ export class FilterComponent implements OnChanges {
     event.stopPropagation();
   }
 
-  clearAllDatatableFilters($event) {
+  clearAllDatatableFilters() {
     for (let element_id in this.appliedDataTableSubFilter) {
       this.appliedDataTableSubFilter[element_id] = false;
     }
@@ -140,6 +145,17 @@ export class FilterComponent implements OnChanges {
     if (this.iconTarget && !this.iconTarget.nativeElement.contains(event.target) && this.isCloseable
           && this.dataTableFilterDropDownDiv && !this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
         this.closeAll();
+
+        // Get list of applied filters
+        let appliedFilterKeys = Object.keys(this.filters).map(item => item.split('__')[0])
+
+        // Loop through all the form controls, and reset only the ones which have not been applied.
+        for (let key of Object.keys(this.form.controls)) {
+          if (appliedFilterKeys.includes(key) === false) {
+            this.form.controls[key].reset();
+          }
+        }
+
         this.filterInput = false;
     }
   }
