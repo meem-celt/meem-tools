@@ -114,12 +114,11 @@ export class ReportsHistoryComponent {
   }
 
   alertConfirmDelete(id=null) {
-    console.log(id)
     if (id == null) {
       this.dialogService.add({
         icon: "icon2-delete",
-        title: "Alert!",
-        message: "Need Message",
+        title: "Are you sure ?",
+        message: "Are you sure you want to delete the selected reports?",
         actions: [
           {
             text: "Cancel",
@@ -137,8 +136,8 @@ export class ReportsHistoryComponent {
     } else {
       this.dialogService.add({
         icon: "icon2-delete",
-        title: "Are You Sure ?",
-        message: "Need Message",
+        title: "Are you sure ?",
+        message: "Are you sure you want to delete this report?",
         actions: [
           {
             text: "Cancel",

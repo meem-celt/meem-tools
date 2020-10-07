@@ -77,7 +77,8 @@
             </div>
         </div>
     </li>
-    <div *ngIf="startHistory === null" class="text-center shb-14 d-color my-3">End of the List</div>
+    <div *ngIf="startHistory === null && reportHistory.length > 0" class="text-center shb-14 d-color my-3">End of the List</div>
+    <div *ngIf="startHistory === null && reportHistory.length == 0" class="text-center shb-14 d-color my-3">We do not have any reports to show here</div>
 </ul>
 
 <div *ngIf="showHistory" class="mx-4 mt-3">
