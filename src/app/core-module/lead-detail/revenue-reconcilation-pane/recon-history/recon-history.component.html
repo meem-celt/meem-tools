@@ -49,7 +49,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr class="row ml-0 mr-4 report cursor" *ngFor="let data of reconReportHistoryByLead ; let i = index"
+      <tr class="row ml-0 mr-4 report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
         (click)="goalReconHistory(data.id,data.name)"
         [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
         <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>

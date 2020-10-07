@@ -1,12 +1,13 @@
-<div class="t-12 mx-2 my-3 p-2 font-italic note" *ngIf="pageName === 'Lead'"> Revenue Displayed in INR</div>
+<div class="t-12 mx-4 my-3 p-2 font-italic note" *ngIf="pageName === 'Lead'"> Revenue Displayed in INR</div>
+<div class="mx-3">
 <table class="col mt-4" *ngIf="totalRevenueData && monthlyRevenueData">
   <thead>
     <tr class="row main-row mx-2">
       <th scope="row" class="col-1 sbh-10 p-2 border-bottom-0 border-right-0 header-start"></th>
-      <th scope="row" class="col-3 sbh-10 text-uppercase pt-3 pb-0 pl-2  border-right header">Booked Revenue</th>
-      <th scope="row" class="col-4 sbh-10 text-uppercase pt-3 pb-0 pl-3  border-right header">Gross Delivered Revenue
+      <th scope="row" class="col-3 sbh-10 text-uppercase pt-3 pb-0 pl-2  border-right header ts6">Booked Revenue</th>
+      <th scope="row" class="col-4 sbh-10 text-uppercase pt-3 pb-0 pl-3  border-right header ts6">Gross Delivered Revenue
       </th>
-      <th scope="row" class="col-4 sbh-10 text-uppercase pt-3 pb-0 pl-3  border-bottom-0 border-left-0 header-last">Net
+      <th scope="row" class="col-4 sbh-10 text-uppercase pt-3 pb-0 pl-3  border-bottom-0 border-left-0 header-last ts6">Net
         Delivered
         Revenue</th>
     </tr>
@@ -15,7 +16,7 @@
     <tr class="row mx-2">
       <td class="col-1 sbh-10 pt-2 pb-0 px-3 border-top-0 border-right-0 main-col w-color"
         [ngClass]="{'table-border-bottom-left': monthlyRevenueData.length === 0 }">
-        <p class="pt-1">Total</p>
+        <p class="pt-1 ts6">Total</p>
       </td>
       <td class="col-3 pt-2 pb-0 pl-2 border-right w-color bm-color sbh-16"> {{ totalRevenueData.totalBookedRevenue }}
       </td>
@@ -28,7 +29,7 @@
     <tr *ngFor="let item of monthlyRevenueData;let i=index" class="row mx-2 ">
       <td class="col-1 sbh-10 pt-2 pb-0 border-top-0 border-right-0 main-col pl-3"
         [ngClass]="{'table-border-bottom-left': i === monthlyRevenueData.length - 1 }" style="color: #838BAA;">
-        <p class="pt-1 text-nowrap">{{ item.month | date: "MMM '''yy" }}</p>
+        <p class="pt-1 text-nowrap ts6">{{ item.month | date: "MMM '''yy" }}</p>
       </td>
       <td class="col-3 pt-2 pb-0 pl-2 border-right bm-color echo-blue sbh-14">
         {{ item.bookedRevenue }}</td>
@@ -40,6 +41,7 @@
     </tr>
   </tbody>
 </table>
+</div>
 <app-revenue-recon-info [pageId]="pageId" [leadName]="leadName" *ngIf="pageName === 'Lead'"></app-revenue-recon-info>
 <app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" *ngIf="pageName === 'Goal'">
 </app-revenue-recon-goal-level>
