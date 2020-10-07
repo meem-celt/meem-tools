@@ -11,7 +11,7 @@
 </div>
 
 <div *ngIf="tab === 2" >
-    <app-reports-history (openInformationID)="showInformation($event)"></app-reports-history>
+    <app-reports-history (openInformationID)="showInformation($event)" [isContextualReport]="false"></app-reports-history>
 </div>
 
 <div *ngIf="tab === 3">

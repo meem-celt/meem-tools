@@ -88,6 +88,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
+import { DialogBoxService } from '../dialog-box/service/dialog.service';
+import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 
 
 
@@ -176,7 +178,8 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,
-    TooltipModule.forRoot()
+    TooltipModule.forRoot(),
+    DialogBoxModule,
   ],
   exports: [
     TabsComponent,
@@ -206,7 +209,8 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
-    SnackbarService
+    SnackbarService,
+    DialogBoxService,
   ],
 })
 export class SharedModuleModule { }
