@@ -18,9 +18,11 @@ export class BackdropDirective implements OnInit, OnDestroy {
         this.renderer.appendChild(this.renderer.parentNode(this._elementRef.nativeElement), newElement);
         this.renderer.addClass(this._elementRef.nativeElement, 'pane-container');
         this.renderer.addClass(document.body, 'overflow-hidden');
+        this.renderer.removeClass(document.body, 'overflow-scroll-y');
     }
 
     ngOnDestroy() {
         this.renderer.removeClass(document.body, 'overflow-hidden');
+        this.renderer.addClass(document.body, 'overflow-scroll-y');
     }
 }
