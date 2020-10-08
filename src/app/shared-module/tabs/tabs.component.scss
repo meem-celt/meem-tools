@@ -35,7 +35,7 @@
 
 .nav-link.active::after {
     transition: all .1s ease-in;
-    width: 80%;
+    width: 90%;
     height: 4px;
     border-radius: 4px 4px 0 0;
     background-color: $primary-blue;
