@@ -1,21 +1,21 @@
 <div class="mx-4" *ngIf="contextName === 'Goal'">
   <table class="col mt-2 mb-2">
     <thead class="mb">
-      <tr class="row main-row ml-0 mr-4 mt-3 mb-0 border rounded">
+      <tr class="row main-row ml-0 mr-0 mt-3 mb-0 border rounded">
         <th scope="row" class="col-4 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">USER</p>
+          <p class="m-0 p-0 text-uppercase ts6">USER</p>
         </th>
-        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">WHAT CHANGED</p>
+        <th scope="row" class="col-4 sbh-10 px-1 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">WHAT CHANGED</p>
         </th>
-        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">DETAILS</p>
+        <th scope="row" class="col-4 sbh-10 px-1 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">DETAILS</p>
         </th>
       </tr>
     </thead>
     <tbody>
       <div style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
-        <tr class="row ml-0 mr-4 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
+        <tr class="row mx-0 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
           [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
           <td class="col-4 t-12 px-2 d-color mt-2 flex-column d-flex">
             <p class="m-0 p-0 flex-column" *ngIf="data.history_user__username">
@@ -27,8 +27,8 @@
             <p class="m-0 pt-1 flex-column"> {{ data.key | titlecase }} </p>
             <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.startDate | date: "MMM '''yy" }}</p>
           </td>
-          <td class="col-4 t-12 px-2 pt-1 manatee-color mt-2">
-            <p class="m-0 p-0"> to {{ data.value }} </p>
+          <td class="col-4 px-2 pt-1 manatee-color mt-2">
+            <p class="m-0 p-0 t-10"> to <span class="d-color t-12">{{ data.value }} </span></p>
           </td>
         </tr>
       </div>
@@ -39,21 +39,21 @@
 <div class="mx-4" *ngIf="contextName === 'Lead'">
   <table class="col mt-2">
     <thead>
-      <tr class="row main-row ml-0 mr-4 mt-3 mb-0 border rounded">
+      <tr class="row main-row ml-0 mr-0 mt-3 mb-0 border rounded">
         <th scope="row" class="col-6 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">GOAL</p>
+          <p class="m-0 p-0 text-uppercase ts6">goal</p>
         </th>
         <th scope="row" class="col-6 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">Last Updated</p>
+          <p class="m-0 p-0 text-uppercase ts6">Last Updated</p>
         </th>
       </tr>
     </thead>
     <tbody>
-      <tr class="row ml-0 mr-4 report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
+      <tr class="row mx-0 report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
         (click)="goalReconHistory(data.id,data.name)"
         [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
         <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
-        <td class="col-6 t-12 px-2 manatee-color mt-3"> {{ data.history_date | date: "dd MMM '''yy" }} </td>
+        <td class="col-6 t-12 px-2 d-color mt-3"> {{ data.history_date | date: "dd MMM '''yy" }} </td>
       </tr>
     </tbody>
   </table>
