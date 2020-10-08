@@ -12,8 +12,10 @@
     <div class="d-flex justify-content-start sbh-10 l-color text-uppercase ts6">{{ data.value.name }}</div>
   </span>
   <span class="rectangle pt-4 pl-1 loadingAnim" *ngIf="!expandMetaData && count > 11">
-    <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6"> View More
-      <i class="icon-chevron-right align-middle"></i><i class="icon-chevron-right align-middle ml-n2"></i>
+    <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6"> 
+      View More
+      <span class="icon2-chevron-right fs-8 align-middle"></span>
+      <span class="icon2-chevron-right fs-8 align-middle"></span>
     </button>
   </span>
   <span class="rectangle test-box d-flex justify-content-around" *ngFor="let item of [].constructor(expandMetaData? end-count:0); let i = index">
@@ -23,8 +25,10 @@
     <div class="d-flex justify-content-start pb-2 m-4"></div>
   </span>
   <span class="rectangle pt-4 pl-1" *ngIf="expandMetaData">
-    <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6"> View Less 
-      <i class="icon-chevron-left align-middle"></i><i class="icon-chevron-left align-middle ml-n2"></i>
+    <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6"> 
+      View Less 
+      <span class="icon2-chevron-left fs-8 align-middle"></span>
+      <span class="icon2-chevron-left fs-8 align-middle"></span>
     </button>
   </span>
 </div>
