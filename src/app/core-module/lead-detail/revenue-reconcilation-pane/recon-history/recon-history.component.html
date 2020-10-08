@@ -40,10 +40,13 @@
   <table class="col mt-2">
     <thead>
       <tr class="row main-row ml-0 mr-0 mt-3 mb-0 border rounded">
+        <th scope="row" class="col-2 sbh-10 px-2 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">id</p>
+        </th>
         <th scope="row" class="col-6 sbh-10 px-2 m-auto">
           <p class="m-0 p-0 text-uppercase ts6">goal</p>
         </th>
-        <th scope="row" class="col-6 sbh-10 px-2 m-auto">
+        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
           <p class="m-0 p-0 text-uppercase ts6">Last Updated</p>
         </th>
       </tr>
@@ -52,8 +55,9 @@
       <tr class="row mx-0 report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
         (click)="goalReconHistory(data.id,data.name)"
         [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
+        <td class="col-2 t-12 px-2 d-color mt-3"> {{ data.id }} </td>
         <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
-        <td class="col-6 t-12 px-2 d-color mt-3"> {{ data.history_date | date: "dd MMM '''yy" }} </td>
+        <td class="col-4 t-12 px-2 d-color mt-3"> {{ data.history_time }} </td>
       </tr>
     </tbody>
   </table>
