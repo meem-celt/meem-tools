@@ -42,7 +42,9 @@ export class ComboDatepickerComponent implements OnInit {
   constructor(private dataShare: DataShareService) { 
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.onChange(this.datepickerOptions[0]);
+  }
 
   closeable(event) {
     this.dataShare.toggleIsDirectiveClose(event);
@@ -82,6 +84,11 @@ export class ComboDatepickerComponent implements OnInit {
 
   onChange(option) {
     this.datepickerOption = option;
+
+    // Reset dates
+    this.date_value = new Date();
+    this.date_range_value = [new Date(), new Date()];
+
     switch(this.datepickerOption.value) {
       case 'today':
         this.daterange = false;

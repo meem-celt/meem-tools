@@ -43,7 +43,7 @@ export class RevenueBarChartComponent implements OnInit {
     {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
   ];
 
-  selectedMetric = this.dropdownMetrics[1];
+  selectedMetric = this.dropdownMetrics[2];
   selectedYear = '2020 (This year)';
   currencyFormat: string;
 
