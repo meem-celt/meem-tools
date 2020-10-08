@@ -47,6 +47,7 @@ import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotiticationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
+import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -61,6 +62,7 @@ import { ChangeProfileModalComponent } from './header/change-profile-modal/chang
     TruncatePipe,
     BreadcrumbComponent,
     ChangeProfileModalComponent,
+    TexthighlightPipe,
     // FormatNumberPipe
   ],
   imports: [

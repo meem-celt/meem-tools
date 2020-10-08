@@ -176,3 +176,7 @@ i::before {
 .icon {
   padding-left: 2px;
 }
+
+::ng-deep .modal-content {
+  margin-bottom: 50%;
+ }
