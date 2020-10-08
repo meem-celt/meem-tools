@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, isBefore, isAfter, addDays, subDays } from 'date-fns';
 import { RevenueGraphData } from '../revenue.component';
 import { ApiService } from 'src/app/_services/api.service';
@@ -25,7 +25,8 @@ export class OverallComponent implements OnChanges, AfterViewInit {
   initial_date = new Date('01-01-2016');
 
   constructor(private api: ApiService,
-    private preference: PrefrencesService) {
+    private preference: PrefrencesService,
+    private cdr: ChangeDetectorRef) {
     // this.overallGraph(this.currentMidDate);
     // this.reset();
     this.preference.getPreferences().subscribe(val => {
@@ -38,6 +39,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
 
   ngAfterViewInit() {
     this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
+    this.cdr.detectChanges();
   }
 
   ngOnChanges(changes: SimpleChanges) {
