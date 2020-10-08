@@ -22,10 +22,12 @@
             "main": "src/main.ts",
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.app.json",
-            "aot": false,
+            "aot": true,
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "src/firebase-messaging-sw.js",
+              "src/manifest.json" 
             ],
             "stylePreprocessorOptions": {
               "includePaths": [
@@ -38,7 +40,9 @@
               "node_modules/chartist/dist/chartist.css",
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts":[
+              "src/assets/js/chartist-plugin-tooltip.js"
+            ]
           },
           "configurations": {
             "production": {
@@ -53,7 +57,35 @@
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
-              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "150kb",
+                  "maximumError": "150kb"
+                }
+              ]
+            },
+            "merge": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.merge.ts"
+                }
+              ],
+              "baseHref": "/phoenix/",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true,
@@ -113,7 +145,8 @@
             "tsConfig": [
               "tsconfig.app.json",
               "tsconfig.spec.json",
-              "e2e/tsconfig.json"
+              "e2e/tsconfig.json",
+              "tsconfig.worker.json"
             ],
             "exclude": [
               "**/node_modules/**"
@@ -139,5 +172,8 @@
       }
     }
   },
-  "defaultProject": "voiro-frontend"
+  "defaultProject": "voiro-frontend",
+  "cli": {
+    "analytics": "bcb1bb9b-60f2-4550-8c3b-9e4fa2c44b05"
+  }
 }

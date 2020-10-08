@@ -1,10 +1,8 @@
 @import 'voiro-color';
 
 #result_panel {
-    height: 465px;
     border-radius: 4px;
     .search-results {
-        height: 390px;
         overflow-x: hidden;
         overflow-y: scroll;
         margin: 8px;
@@ -36,14 +34,12 @@
 }
 
 .top-header{
-  /* Make the height of the top header fixed. */
-  height: 45px;
+  padding: 20px 16px 8px 16px;
   border-bottom: solid 1px $solitude ;
 }
 
 #result_panel {
     flex-direction: column;
-    margin-top: 30px;
 }
 
 .scroll {

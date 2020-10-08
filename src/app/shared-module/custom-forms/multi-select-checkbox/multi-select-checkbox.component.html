@@ -1,12 +1,14 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <input class="form-control" type="hidden" [formControlName]="fields.key"/>
-    <div class="overflow-auto dropdown-options scrollable-menu">
-      <div class="form-check" *ngFor="let option of data; let i = index;">
-        <input class="form-check-input" type="checkbox" id="item{{option.id}}"
-          (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
-        <label class="form-check-label" for="item{{option.id}}">
-          {{option.name}}
-        </label>
-      </div>
-    </div>
-  </div>
+<div [formGroup]="form" class="dropdown form-group" #dropDown >
+  <label class="text-uppercase" [attr.for]="fields.key">
+    <span>{{ fields.label }}</span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        <span *ngIf="fields.showIsRequired">REQUIRED</span>
+    </label>
+  <div class="custom-control custom-checkbox my-2 d-flex"  *ngFor="let option of data; let i = index;">
+    <input class="custom-control-input cursor" type="checkbox" id="item{{option.id}}"
+    (change)="setValue(option)" [checked]="isSelect(option.id)">
+    <label class="align-items-center d-flex cursor custom-control-label t-12 dropdown-options" for="item{{option.id}}">
+        {{option.name}}
+    </label>
+</div>
+</div>

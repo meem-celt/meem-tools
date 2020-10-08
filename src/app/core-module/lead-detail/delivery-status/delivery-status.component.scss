@@ -5,9 +5,15 @@
     border-radius: 6px;
 }
 
-.bullet-icon::before {
-    content: "• ";
-    font-size: 14px;
+.bullet-icon {
+    position: absolute;
+    border-radius: 50%;
+    width: 4px;
+    height: 4px;
+}
+
+.header {
+    color: $cove-gray;
 }
 
 .p-booked{
@@ -34,7 +40,7 @@
 .divider-line {
   height: 1px;
   background-color: $midnight-express;
-  margin: 0 -15px 0 -15px;
+//   margin: 0 -15px 0 -15px;
 }
 
 

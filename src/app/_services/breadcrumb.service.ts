@@ -1,11 +1,14 @@
 import { BehaviorSubject } from "rxjs";
 import { Breadcrumb } from '../breadcrumb/breadcrumb';
+import { Injectable } from "@angular/core";
 
+@Injectable()
 export class BreadcrumbService {
     private breadcrumbStates = new BehaviorSubject<Breadcrumb[]>([]);
 
     addBreadcrumb(breadcrumb) {
         let breadcrumbArray = this.breadcrumbStates.getValue();
+        let baseBreadcrumbs = ['Lead Summary', 'Channels'];
         let index;
 
         // Filter erroneous entries
@@ -14,7 +17,7 @@ export class BreadcrumbService {
             breadcrumbArray = breadcrumbArray.slice(0, index);
         }
 
-        if (breadcrumb.type === 'Lead Summary') {
+        if (baseBreadcrumbs.includes(breadcrumb.type)) {
             breadcrumbArray = [];
             breadcrumb.base = true;
         } else {

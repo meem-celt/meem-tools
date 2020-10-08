@@ -1,16 +1,18 @@
-<div class="quick-graph-details d-flex" *ngIf="resultData">
+<div class="quick-graph-details d-flex justify-content-between" *ngIf="resultData">
   <div class="d-flex flex-column justify-content-between mr-3">
     <div class="t-12 w-color">{{ resultData.new_campaigns }}</div>
-    <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap">new campaign</div>
+    <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap">new campaign{{ resultData.new_campaigns !== 1 ? 's':''}}</div>
   </div>
   <div class="d-flex flex-column justify-content-between mr-3">
     <div class="progress_chart_wrapper">
       <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
         style="z-index: 11;"></div>
+      <div class="arrow-target" [style.left.%]="barData.target - 1.8"></div>
       <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
         style="z-index: 10;"></div>
       <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
         style="z-index: 10;"></div>
+      <div class="arrow-booked" [style.left.%]="barData.booked - 1.8"></div>
       <div class="delivered" [style.width.%]="barData.delivered"></div>
     </div>
     <div class="d-flex justify-content-between">
@@ -31,41 +33,46 @@
       </div>
     </div>
   </div>
-  <div class="d-flex flex-column justify-content-between details-wrapper mr-3 " (mouseenter)="isTooltip = true" (mouseleave)="isTooltip = false">
+  <div class="d-flex flex-column justify-content-between details-wrapper mr-3 " (mouseenter)="setLoader()"
+    (mouseleave)="isTooltip = false; loaded = false">
     <div class="point-graphs inv_graph d-flex justify-content-between" style="pointer-events: none;">
-      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">INV</span>
+      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end; color: #37defc;">INV</span>
       <div class="sbh-10 inv_graph">
         <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
       </div>
     </div>
     <div class="point-graphs imp_graph d-flex justify-content-between">
-      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end;">IMP</span>
+      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end; color: #ff9800;">IMP</span>
       <div class="sbh-10 imp_graph">
         <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
       </div>
     </div>
     <div class="position-absolute mt-3 pt-3" *ngIf="isTooltip">
       <div class="graph-tooltip position-fixed"></div>
-      <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed">
+      <app-skelton-loader class="header-tooltip header-notch-hover-graph px-0 pt-0 mt-2 rounded position-fixed"
+        height="200" backgroundColor="#2E3146" backgroundAnimationColor="#22263C" bottom="0" *ngIf="!loaded">
+      </app-skelton-loader>
+      <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed" *ngIf="loaded" @top-half>
         <div class="py-2 d-flex justify-content-between">
           <div class="d-flex flex-column inventory align-items-start">
-            <span class="sbh-14 w-color">{{ resultData.inventory }}</span>
-            <span class="t-10 text-uppercase">Inventory</span>
+            <span class="sbh-14 w-color loadingAnim">{{ resultData.inventory }}</span>
+            <span class="t-10 text-uppercase loadingAnim">Inventory</span>
           </div>
           <div class="d-flex flex-column impression align-items-end">
-            <span class="sbh-14 w-color">{{ resultData.impressions }}</span>
-            <span class="t-10 text-uppercase">Impression</span>
+            <span class="sbh-14 w-color loadingAnim">{{ resultData.impressions }}</span>
+            <span class="t-10 text-uppercase loadingAnim">Impression</span>
           </div>
         </div>
         <div class="hover-graph">
-          <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events">
+          <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events"
+            class="loadingAnim">
           </x-chartist>
         </div>
       </div>
     </div>
   </div>
   <div class="d-flex flex-column justify-content-between mr-3">
-    <div class="t-12 w-color">{{ resultData.fill_rate }} %</div>
+    <div class="t-12 w-color">{{ resultData.fill_rate | number : '1.2-2' }} %</div>
     <div class="cg-color sbh-10 text-uppercase text-nowrap">Fill Rate</div>
   </div>
   <div class="d-flex flex-column justify-content-between">

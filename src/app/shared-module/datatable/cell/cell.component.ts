@@ -1,11 +1,12 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges } from '@angular/core';
+​
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements AfterViewChecked {
-  @ViewChild('cell', { static: false }) cell: ElementRef;
+export class CellComponent implements AfterViewChecked, OnChanges {
+  @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
@@ -15,15 +16,23 @@ export class CellComponent implements AfterViewChecked {
   @Input() cellColumn: any;
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
+  @Input() changed: any;
 ​
   endAction: boolean;
   tooltip: HTMLElement;
   offset = 10;
   text: string;
   truncatedText: string;
+  isUpdated = false;
 ​
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.changed) {
+      this.isUpdated = false;
+    }
+  }
 
   ngAfterViewChecked() {
     if (this.cellColumn.value!== null && this.cellColumn.value 
@@ -31,7 +40,14 @@ export class CellComponent implements AfterViewChecked {
        this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
     this.reCalculateEndAction();
-    this.updateText();
+    if (!this.isUpdated && this.cellColumn.columnType === 'rawText') {
+      this.updateText();
+    }
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.isUpdated = false;
   }
 ​
   reCalculateEndAction() {
@@ -52,24 +68,27 @@ export class CellComponent implements AfterViewChecked {
   }
 ​
   updateText() {
-    if (this.cellColumn.columnType === 'rawText') {
+    const parentWidth = this.cell.nativeElement.offsetWidth;
+    this.cell.nativeElement.innerHTML = this.cellValue;
+    if (parentWidth !== 0) {
       this.text = this.cellValue;
       let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
       let element = document.createElement('canvas');
       let context = element.getContext("2d");
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
-​
       const textLength = this.text.toString().length;
-      const parentWidth = this.cell.nativeElement.offsetWidth;
       if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
+        // console.log(textLength, parentWidth, wordLength, this.cell);
         let length = Math.round((parentWidth)/6 - 10) - 3;
         this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
       } else {
         this.cell.nativeElement.innerHTML = this.text;
+        // this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.text);
         this.truncatedText = undefined;
       }
+      this.isUpdated = true;
     }
   }
 ​
@@ -81,6 +100,10 @@ export class CellComponent implements AfterViewChecked {
     if (this.tooltip && this.truncatedText) { this.hide(); }
   }
 ​
+  @HostListener('click') onMouseClick() {
+    if (this.tooltip && this.truncatedText) { this.hide(); }
+  }
+  
   show() {
     this.create();
     this.setPosition();
@@ -90,7 +113,7 @@ export class CellComponent implements AfterViewChecked {
 ​
   hide() {
     this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    window.setTimeout(() => {
+    window.setTimeout(() => { 
       this.renderer.removeChild(document.body, this.tooltip);
       this.tooltip = null;
     }, 500);
@@ -104,9 +127,7 @@ export class CellComponent implements AfterViewChecked {
       this.renderer.createText(this.text) // textNode
     );
     this.renderer.appendChild(document.body, this.tooltip);
-    this.renderer.addClass(this.tooltip, 'ng-tooltip');
-    this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
-​
+    this.renderer.addClass(this.tooltip, 'ng-tooltip');​
   }
 ​
   setPosition() {
@@ -118,10 +139,39 @@ export class CellComponent implements AfterViewChecked {
     if (style.paddingTop) {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
-    let top = hostPos.top - tooltipPos.height - this.offset;
-    let left = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-    this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop }px`);
-    this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
+    //topPosition
+    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
+    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
+
+    // bottom position    
+    let topForBottomTooltip = hostPos.top + scrollPos + paddingTop + parseInt(style.height);
+    let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
+
+    // right position
+    let topForRightTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let leftForRightTooltip = hostPos.left + parseInt(style.width);
+
+    //left position
+    let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
+
+    if(topForTopTooltip > 0 && leftForTopTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
+    } else if (topForBottomTooltip > 0 && leftForBottomTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForBottomTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForBottomTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-bottom`);
+    } else if (topForLeftTooltip > 0 && leftForLeftTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForLeftTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForLeftTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-right`);
+    } else if (topForRightTooltip > 0 && leftForRightTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
+  }
   }
 ​
   checkIsBoolean(value) {

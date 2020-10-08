@@ -1,5 +1,6 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-delivery-cards',
@@ -12,9 +13,14 @@ export class DeliveryCardsComponent implements AfterViewInit {
   midLength: Number;
 
   @Input() public deliveryData: any;
-  @ViewChild('widgetsContent1', { read: ElementRef, static: false }) public widgetsContent1: ElementRef<any>;
-  @ViewChild('widgetsContent2', { read: ElementRef, static: false }) public widgetsContent2: ElementRef<any>;
-  constructor(private router:Router) {
+  @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
+  @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
+  rightScrollEnds = false;
+  leftScrollEnds = true;
+  topData = [];
+  bottomData = [];
+  constructor(private router:Router,
+    private dataShare: DataShareService) {
   }
   ngAfterViewInit() {
     //Called after ngAfterContentInit when the component's view has been initialized. Applies to components only.
@@ -23,17 +29,19 @@ export class DeliveryCardsComponent implements AfterViewInit {
       this.fullLength = this.deliveryData.length
       this.midLength = this.deliveryData.length / 2
     }
-
+    this.topData = this.deliveryData.splice(0, Math.round(this.deliveryData.length / 2));
+    this.bottomData = this.deliveryData.splice(Math.round(this.deliveryData.length / 2) + 1, this.deliveryData.length);
   }
 
   getStateBorder(object: any) {
     if (object.state === 'At Risk') {
       return 'solid 1px #ff5252';
+    }
 
-    }
     if (object.state === 'On Track') {
-      return 'solid 1px #979797';
+      return 'solid 1px #1f2232';
     }
+
     if (object.state === 'Over Performing') {
       return 'solid 1px #ffd740';
     }
@@ -42,15 +50,27 @@ export class DeliveryCardsComponent implements AfterViewInit {
   scrollRight() {
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft + 150), behavior: 'smooth' });
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft + 150), behavior: 'smooth' });
+    if (this.widgetsContent1.nativeElement.offsetWidth + this.widgetsContent1.nativeElement.scrollLeft >= this.widgetsContent1.nativeElement.scrollWidth) {
+      this.rightScrollEnds = true;
+    } else {
+      this.leftScrollEnds = false;
+    }
   }
 
   scrollLeft() {
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft - 150), behavior: 'smooth' });
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft - 150), behavior: 'smooth' });
+    if (this.widgetsContent1.nativeElement.scrollLeft === 0) {
+      this.leftScrollEnds = true;
+    } else {
+      this.rightScrollEnds = false;
+    }
   }
 
-  navigateGoalDetail(goal){
+  navigateGoalDetail(event, goal){
     event.stopPropagation();
-    this.router.navigate(['core/goalDetail/'+goal.id]);
+    // this.router.navigate(['core/goalDetail/'+goal.id]);
+
+    this.dataShare.toggleGoalPane({'isOpened': true, 'id': goal.id, 'activeURL': this.router.url});
   }
 }

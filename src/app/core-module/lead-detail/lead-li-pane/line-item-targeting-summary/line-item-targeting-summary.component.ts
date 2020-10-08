@@ -1,11 +1,13 @@
 import { Component, Input, HostListener, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-line-item-targeting-summary',
   templateUrl: './line-item-targeting-summary.component.html',
-  styleUrls: ['./line-item-targeting-summary.component.scss']
+  styleUrls: ['./line-item-targeting-summary.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class LineItemTargetingSummaryComponent implements OnChanges {
   lineItemDetails: any;
@@ -16,6 +18,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   @Input() id: number;
   @Input() change: number;
   @Output() public lineItemCount = new EventEmitter<number>();
+  loaded = false;
 
   constructor(
     private service: ApiService,
@@ -42,6 +45,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           for (let i = 0; i < this.table.length; i++) {
             this.isOpenStates[i] = true;
           }
+          this.loaded = true;
         }
       })
   }
@@ -73,7 +77,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
     }
     if (frequencySelected.length > 0) {
       frequencyTableHTML += `
-        <div class="d-flex">
+        <div class="d-flex align-items-center">
           <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
           <div class="t-12 d-color op8">${frequencySelected.join(", ")} </div>
         <div>
@@ -146,7 +150,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
     if (cityStr || state || others) {
       if (cityStr) {
         geoTableHTML += `
-          <div class="d-flex">
+          <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">CITY</div>
             <div class="t-12 d-color op8">${cityStr} </div>
           </div>`;
@@ -154,14 +158,14 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       }
       if (state) {
         geoTableHTML += `
-          <div class="d-flex">
+          <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">STATE</div>
             <div class="t-12 d-color op8">${state} </div>
           </div>`;
       }
       if (others) {
         geoTableHTML += `
-          <div class="d-flex">
+          <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">OTHERS</div>
             <div class="t-12 d-color op8">${others} </div>
           </div>`;
@@ -171,9 +175,9 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   }
 
   getGenericPresetTableData(presetDetails, included = true, excluded = true, sendTableBody = false) {
-    presetDetails.displayName = presetDetails.displayName.toLocaleUpperCase()
-    var tableContruct = ""
-    var tableContructBody = ""
+    presetDetails.displayName = presetDetails.displayName;
+    var tableContruct = "";
+    var tableContructBody = "";
     if (included && excluded) {
       var includedPreset = presetDetails.included;
       var excludedPreset = presetDetails.excluded;
@@ -184,7 +188,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
               <div class="t-12 d-color op8">${presetList.join(', ')} </div>
             </div>`;
@@ -197,7 +201,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
               <div class="t-12 d-color op8">${presetList.join(', ')} </div>
             </div>`;
@@ -213,7 +217,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-uppercase">${presetDetails.displayName}</div>
               <div class="t-12 d-color op8">${presetList.join(', ')} </div>
             </div>`;

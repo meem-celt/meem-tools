@@ -1,6 +1,8 @@
 import { environment } from '../environments/environment';
+import { Injectable } from "@angular/core";
 
 
+@Injectable()
 export class AppConfig {
 
     gethost() {
@@ -16,6 +18,7 @@ export class AppConfig {
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
 
+    public readonly core = this.gethost() + 'core';
     public readonly todaySection = this.gethost() + 'core/today-section-data/';
     public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
@@ -29,8 +32,9 @@ export class AppConfig {
     public readonly goalDetailSummary = this.gethost() + 'targeting/targetingViewsetDFP/getTargeting/';
     public readonly dataTableFiltersData = this.gethost() + 'cosmetix/dataTableFilter/';
     public readonly lineItem = this.gethost() + 'core/lineItem/';
+    public readonly goal = this.gethost() + 'core/goal/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
-    public readonly formGroupConfiguration =  this.gethost() + 'cosmetix/formGroupConfiguration/';
+    public readonly formGroupConfiguration = this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
     public readonly lineItemPatch = this.gethost() + 'salesx/lineItemDetails/';
     public readonly channelsAdvertiser = this.gethost() + 'core/channels-advertiser/';
@@ -43,6 +47,15 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
+    public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
+    public readonly independentMetrics = this.gethost() + 'core/independentMetrics/metrics/';
+    public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly campaignSummary = this.gethost() + 'core/campaign/';
+    public readonly users = this.gethost() + 'core/users/';
+    public readonly reportsJob = this.gethost() + 'reports/report_job/';
+    public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
+    public readonly notifications = this.gethost() + 'notifications/';
+    public readonly tabMenu = this.gethost() + 'cosmetix/tabMenuConfigurations/?noPagination=true&uiElement__name=';
 }

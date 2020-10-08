@@ -1,0 +1,48 @@
+@import 'voiro-color';
+
+input:focus::placeholder {
+    color: transparent !important;
+}
+
+.form-control[readonly] {
+    background-color: transparent;
+}
+
+.form-control {
+    height: unset;
+    color: $navbar_bg !important;  
+}
+
+::placeholder {
+    color: $cove-gray !important;
+}
+
+.inside .form-control {
+    border-left: none;
+}
+
+.input-group-text {
+    background-color: transparent;
+    border: solid 1px #8990ad;
+}
+
+
+
+label {
+    color: $slate-gray-title;
+}
+
+.form-control {
+    height: unset;
+    color: $navbar_bg !important;
+}
+
+.input-group-prepend {
+    .input-group-text {
+        background-color: transparent;
+        border: solid 1px $slate-gray;
+        border-right: unset;
+        border-bottom-left-radius: 6px;
+        border-top-left-radius: 6px;
+    }
+}

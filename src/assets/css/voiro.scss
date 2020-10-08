@@ -66,6 +66,7 @@
   border-radius: 4px;
   z-index: 1000;
   opacity: 0;
+  box-shadow: 0 0 0 0.5px #343c5f;
 }
 
 .ng-tooltip:after {
@@ -81,8 +82,34 @@
   border-width: 5px;
   border-color: $ng-custom-tooltip transparent transparent transparent;
 }
+
+.ng-tooltip-bottom:after {
+  bottom: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-color: transparent transparent #282a36 transparent;
+}
+  
+.ng-tooltip-left:after {
+  top: 50%;
+  right: 100%;
+  margin-top: -5px;
+  border-width: 5px;
+  border-color: transparent #282a36 transparent transparent;
+}
+
+.ng-tooltip-right:after {
+  top: 50%;
+  left: 100%;
+  margin-top: -5px;
+  border-width: 6px;
+  border-color: transparent transparent transparent #282a36 ;
+}
+
 .ng-tooltip-show {
   opacity: 1;
+  transition: opacity  0s linear 300ms;
 }
 
 .modal-content {
@@ -114,7 +141,86 @@
   border-top-right-radius: 6px !important;
 }
 
-
 .cursor {
   cursor: pointer;
+}
+
+.cursor-disabled {
+  cursor: not-allowed !important;     
+}
+ 
+.h32 {
+  height: 32px !important;
+}
+
+.h40 {
+  height: 40px !important;
+}
+
+
+div.panel-body {
+  .targeting-sub-title {
+    min-width: 160px;
+  }
+}
+
+accordion-group {
+  .card {
+    width: 100%;
+    background-clip: unset; 
+    border: unset;
+    border-radius: 0;
+    border-bottom: 1px solid #e2e4ec;
+    margin-top: 0.7rem;
+    margin-bottom: 0.7rem;
+    .card-header {
+      margin-left: 1rem;
+      margin-right: 1rem;
+      padding: 0; 
+      background-color: unset;
+      border-bottom: unset;
+    }
+    .card-body {
+      padding: 0;
+      margin-left: 1rem;
+      margin-right: 1rem;
+      div {
+        margin-bottom: 0.7rem;
+      }
+    }
+  }
+}
+
+.active-input-border {
+  border: 1px solid $primary-blue !important;
+}
+
+.bs-datepicker-body table.days span.in-range:not(.select-start):before {
+  background-color: $option-white;
+}
+
+.custom-scroller {
+  /* width */
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+  }
+  
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: #888; 
+  }
+
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: #555; 
+  }
+}
+
+.overflow-scroll-y {
+  overflow-y: scroll;
 }

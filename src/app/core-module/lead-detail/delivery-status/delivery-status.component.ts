@@ -1,6 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @Component({
 	selector: 'delivery-status',
@@ -13,7 +12,8 @@ export class DeliveryStatusComponent implements OnChanges {
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	deliveryData: JSON;
-	stateData = {"At Risk": 0, "Over Performing": 0, "On Track": 0}
+	stateData = {"On Track": 0, "Over Performing": 0, "At Risk": 0};
+	originalOrder = (): number => {return 0;}
 	bookedRevenue = 0;
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;

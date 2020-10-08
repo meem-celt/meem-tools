@@ -1,0 +1,56 @@
+<app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div id="goal-targeting-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+    <div class="p-0 border-right loadingAnim" style="width: 200px;">
+        <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
+        <hr class="mt-0">
+        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
+            class="p-3 cursor" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+            <div class="d-flex justify-content-between align-items-center"> 
+                <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
+                <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color"></span>
+            </div>
+        </div>
+    </div>
+    <div class="p-0 loadingAnim" [style.visibility]="formLoaded ? 'visible' : 'hidden'" style="width: calc(100% - 200px);">
+        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
+            <div class="px-3 pt-3 pb-2">
+                <div class="t-14 d-color">
+                    {{tabName}}
+                </div>
+                <div class="t-10 l-color pt-1">
+                    {{ getActiveTab()['description'] }}
+                </div>
+            </div>
+            <br>
+            <div class="form-elements">
+                <div class="px-3">
+                    <div *ngIf="!isFormArray">
+                        <div *ngIf="formFields">
+                            <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
+                                (valueChanges)="getExcludingParamsValue($event)">
+                            </app-input-fields>
+                        </div>
+                    </div>
+                    <div *ngIf="isFormArray">
+                        <div *ngIf="formFields">
+                            <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
+                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"
+                                (timeZone)="getTimeZone($event)" (isDayPartTargetingValid)="isFormValid($event)"
+                                *ngIf="formArrayName !== 'keyValueTargeting'"></app-form-array>
+                            <app-form-array [formFields]="formFields" [form]="keyValueForm"
+                                [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
+                                (keyValuesTargeting)="getkeyValuesTargeting($event)"
+                                *ngIf="formArrayName === 'keyValueTargeting'"></app-form-array>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-1 p-3 border-top">
+                <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3">Cancel</button>
+                <button type="submit" [disabled]="isInvalid"
+                    class="btn btn-primary submit-button sbh-14 w-color apply-btn-right">Update</button>
+            </div>
+        </form>
+    </div>
+</div>

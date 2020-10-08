@@ -1,25 +1,26 @@
-<div id="summary-pane-wrapper" class="white-background row rounded m-0">
-    <div class="col-2 p-0 border-right">
-        <div class="p-3 sbh-12 mg-color">TARGETING CATEGORIES</div>
-        <hr>
-        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
-            <div class="d-flex justify-content-between"> 
+<app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+    <div class="border-right loadingAnim" style="width: 200px;">
+        <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
+        <hr class="mt-0">
+        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name)" class="cursor p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+            <div class="d-flex justify-content-between align-items-center"> 
                 <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
-                <span *ngIf="isTabActive(presetType.form__name)"><i class="icon icon-chevron-right" style="font-size: 16px;"></i></span>
+                <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color"></span>
             </div>
         </div>
     </div>
-    <div class="col-10 p-0" *ngIf="form">
+    <div class="loadingAnim" *ngIf="form" style="width: calc(100% - 200px);">
         <div class="p-3">
             <div class="t-14 d-color">
-                Edit Frequency Cap
+                Edit {{ getActiveFormName()['name'] }}
             </div>
             <div class="t-10 l-color pt-1">
-                Frequency cap is the number of times a user sees ads in your Display or Video campaign over a given time period.
+                {{ getActiveFormName()['description'] }}
             </div>
         </div>
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
-            <br>
+            <!-- <br> -->
             <div class="form-elements">
                 <div class="p-3">
                     <div class="" *ngIf="isFormArray">
@@ -27,8 +28,20 @@
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"></app-form-array>
                         </div>
                     </div>
-                    <div class="" *ngIf="!isFormArray">
+                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields)">
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"></app-input-fields>
+                    </div>
+                    <div class="d-flex flex-row" *ngIf="!isFormArray && isTrackerAndUrl(formFields)">
+                        <div class="col-5">
+                            <div *ngFor="let field of formFields">
+                                <app-input-fields *ngIf="field.key != 'trackerOption'" [fields]="field" [form]="form"></app-input-fields>
+                            </div>
+                        </div>
+                        <div class="col-7 ml-5 pl-5">
+                            <div *ngFor="let field of formFields">
+                                <app-input-fields *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form"></app-input-fields>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

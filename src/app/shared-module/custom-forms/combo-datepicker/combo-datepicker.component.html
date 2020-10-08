@@ -1,7 +1,7 @@
 <div class="datepicker">
     <div class="dropdown d-flex align-items-center justify-content-center">
         <div class="d-flex justify-content-between align-items-center cursor h-100 w-100"
-            (click)="showDropDown = !showDropDown">
+            (click)="showDropDown = !showDropDown" (clickOutside)="showDropDown = false">
             <div class="d-flex mr-2 t-12 d-color">
                 <span class="text-nowrap">{{ datepickerOption['label'] }}</span>
             </div>
@@ -12,7 +12,7 @@
         <div class="dropdown-content" *ngIf="showDropDown">
             <div class="t-12 d-color d-flex align-items-center dropdown-item cursor radio"
                 *ngFor="let option of datepickerOptions" (click)="onChange(option);showDropDown=!showDropDown">
-                <input id="radio-{{option.value}}" name="targetBy" [checked]="datepickerOption.value === option.value" type="radio">
+                <!-- <input id="radio-{{option.value}}" name="targetBy" [checked]="datepickerOption.value === option.value" type="radio"> -->
                 <label for="radio-{{option.value}}" class="radio-label cursor">{{ option.label }}</label>
             </div>
         </div>
@@ -20,7 +20,7 @@
     <div *ngIf="datepickerOption.value==='inlast'">
         <div class="row mb-3">
             <div class="col-6">
-                <input [(ngModel)]="inlast_input_value" class="form-control t-12" type="number" />
+                <input (keyup)="onInLastInputChange($event)" class="form-control t-12" type="number" />
             </div>
             <div class="col-6">
                 <div class="dropdown dropdown-sm d-flex align-items-center justify-content-center">
@@ -37,7 +37,7 @@
                         <div class="t-12 d-color d-flex align-items-center dropdown-item cursor radio"
                             *ngFor="let option of inlastOptions"
                             (click)="onInlastChange(option);showDropDown1=!showDropDown1">
-                            <input id="radio-{{option.value}}" name="targetBy" [checked]="inlastOption.value === option.value" type="radio">
+                            <!-- <input id="radio-{{option.value}}" name="targetBy" [checked]="inlastOption.value === option.value" type="radio"> -->
                             <label for="radio-{{option.value}}" class="radio-label cursor">{{ option.label }}</label>
                         </div>
                     </div>
@@ -45,12 +45,12 @@
             </div>
         </div>
     </div>
-    <div class="row">
+    <div class="row mt-4">
         <div *ngIf="datepickerOption.value !== 'inlast'" class="col-12">
             <app-date-range-picker [hidden]="hideDatepicker" *ngIf="daterange" [preselect]="date_range_value"
-                [fields]="fields" [form]="form"></app-date-range-picker>
+                [fields]="fields" [form]="form" (isOpened)="showDropDown=!$event;" [datepickerOpen]="!showDropDown"></app-date-range-picker>
             <app-single-date-picker [hidden]="hideDatepicker" *ngIf="!daterange" [preselect]="date_value"
-                [fields]="fields" [form]="form"></app-single-date-picker>
+                [fields]="fields" [form]="form" (isOpened)="showDropDown=!$event;" [datepickerOpen]="!showDropDown"></app-single-date-picker>
         </div>
     </div>
 </div>

@@ -14,8 +14,16 @@
     color: $light-gray !important;
 }
 
+.pb-color {
+    color: $primary-blue !important;
+}
+
+.pure-white-color, .pww-color {
+    color: $white-color !important;
+}
+
 .white-color, .w-color {
-    color: $white-color;
+    color: $gainsboro !important;
 }
 
 .pale-white-color, .pw-color {
@@ -25,12 +33,28 @@
     color: $cove-gray !important;
 }
 
+.slate-gray-color, .sg-color {
+    color: $slate-gray !important;
+}
+
+.slate-gray-title-color, .sgt-color {
+    color: $slate-gray-title !important;
+}
+
 .primary-blue-color, .pb-color {
     color: $primary-blue !important;
 }
 
+.ship-clove-color, .sc-color {
+    color: $ship-cove !important;
+}
+
 .slate-gray-color, .sg-color {
     color: $slate-gray !important;
+}
+
+.danger-color {
+    color: $danger_color !important;
 }
 
 
@@ -52,14 +76,34 @@
 }
 
 .background-pale-white-color, .bpw-color {
-    background-color: $pale-white-color;
+    background-color: $pale-white-background-color;
 }
 
 .background-slate-gray-color, .bsg-color {
     background-color: $slate-gray !important;
 }
 
+.background-hawkes-blue, .hb-color {
+    background-color: $hawkes-blue;
+}    
 
+.background-cove-gray-color, .bcg-color {
+    background-color: $cove-gray !important;
+}
+
+.background-primary-blue-color, .bpb-color {
+    background-color: $primary-blue !important;
+}
+
+.background-live-green {
+    background-color: $live-green !important;
+}
+
+.submit-button, .sb-button {
+    background-color: #1e90ff;
+    border-color: #1e90ff;
+    border-radius: 4px;
+}
 
 // header with 500 
 .header-26, .h-26{
@@ -176,7 +220,14 @@
     line-height: normal;
     letter-spacing: normal;
 }
-
+.text-8, .t-8{
+    font-size: 8px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
 .text, .text-16, .t-16 {
     font-size: 16px;
     font-weight: normal;
@@ -205,18 +256,44 @@
 }
 
 .text-spacing-6, .ts6 {
-    letter-spacing: 0.67px;
+  letter-spacing: 0.67px;
 }
 
 .text-spacing-8, .ts8 {
-    letter-spacing: 0.84px;
+  letter-spacing: 0.84px;
 }
 
 .font-italic, .f-italic {
-    font-style: italic;
+  font-style: italic;
 }
 
 .opacity-8, .op8 {
     opacity: 0.8;
 }
 
+.input-field, .i-field {
+    max-height: 40px; 
+    min-height: 40px;
+}
+
+.opacity-5, .op5 {
+    opacity: 0.5;
+}
+
+.w-54 {
+    min-width: 54%;
+    max-width: 54%;
+}
+
+.w-46 {
+    min-width: 46%;
+    max-width: 46%;
+}
+
+.mw-75 {
+    max-width: 75%;
+}
+
+.mw-50 {
+    max-width: 50%;
+}

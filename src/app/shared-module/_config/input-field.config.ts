@@ -12,4 +12,11 @@ export namespace InputFieldConfig {
     export const valueRange: string = 'valueRange';
     export const multiSelectDropDown: string = 'multiSelectDropDown';
     export const comboDatepicker: string = 'comboDatepicker';
+    export const dropdown:string = 'simpleDropDown';
+    export const timePicker:string = 'timePicker';
+    export const comboFormDatepicker: string = 'comboFormDatepicker';
+    export const monthPicker: string = 'monthPicker';
+    export const monthRangePicker: string = 'monthRangePicker';
+    export const radio: string = 'radio';
+    export const basicDropdown:string = 'basicDropdown';
 }

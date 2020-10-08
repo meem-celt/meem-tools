@@ -1,11 +1,13 @@
 <div *ngIf="loaded">
     <app-header *ngIf='!isLoginPage'></app-header>
-    <main *ngIf='!isLoginPage' class="row mx-0 flex-column min-vh-100 overflow-hidden">
+    <main *ngIf='!isLoginPage' class="row mx-0 flex-column">
         <app-top-header></app-top-header>
         <router-outlet></router-outlet>
     </main>
     <div *ngIf="isLoginPage">
         <app-login></app-login>
     </div>
+    <div id="footer-text" class="d-color t-12 d-flex align-items-center justify-content-center py-3" style="clear: both;">Powered By Voiro</div>
 </div>
 <app-snackbar></app-snackbar>
+<dialog-box></dialog-box>

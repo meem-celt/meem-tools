@@ -1,9 +1,12 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { ImageCropperModule } from 'ngx-image-cropper';
 
 import { CommonDatatableComponent } from './datatable/datatable.component';
 import { CellComponent } from './datatable/cell/cell.component';
@@ -32,10 +35,15 @@ import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
 import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
-import { ValueRangeComponent } from './custom-forms/value-range/value-range.component'; 
+import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
-import { EllipsesDirective } from './_directive/ellipses.directive';
+import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
+import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
+import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
+import { RadioComponent } from './custom-forms/radio/radio.component';
+import { DayPartComponent } from './custom-forms/day-part/day-part.component';
 import { BreadcrumbCollapseDirective } from './_directive/breadcrumb-collapse.directive';
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
@@ -44,13 +52,44 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
-import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
+import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
-import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
+import { TimePickerComponent } from './custom-forms/day-part/day-part-input-fields/time-picker/time-picker.component';
+import { TimepickerModule } from 'ngx-bootstrap/timepicker';
+import { BackdropDirective } from './_directive/backdrop/backdrop.directive';
+import { DayPartInputFieldsComponent } from './custom-forms/day-part/day-part-input-fields/day-part-input-fields.component';
+import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-input-fields/day-part-select-days/day-part-select-days.component';
+import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
+import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
+import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
+import { SnackbarModule } from '../snackbar/snackbar.module';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
+import { VideoPositionInputFieldsComponent } from './custom-forms/video-position/video-position-input-fields/video-position-input-fields.component';
+import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
+import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { ReportsDownloadComponent } from './reports-download/reports-download.component';
+import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
+import { ShareWithComponent } from './reports-download/share-with/share-with.component';
+import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.directive';
+import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
+import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
+import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
+import { ReportFormComponent } from './reports-download/report-form/report-form.component';
+import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
+import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
+import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
+import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
+import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
+import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
+import { DialogBoxService } from '../dialog-box/service/dialog.service';
+import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 
 
 
@@ -83,51 +122,95 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
     EllipsesDirective,
+    GoalTargetingComponent,
+    SimpleDropdownComponent,
+    KeyValueComponent,
+    RadioComponent,
+    DayPartComponent,
     BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
     FilterPipe,
     MultiSelectCheckboxDropdownSmallComponent,
     ClickOutsideDirective,
-    SkeltonLoaderComponent,
-    SetRelativeHeightDirective,
-    BackdropDirective,
     SetRelativeHeightDirective,
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
-    NumberFormatPipe
+    TimePickerComponent,
+    BackdropDirective,
+    NumberFormatPipe,
+    DayPartInputFieldsComponent,
+    DayPartSelectDaysComponent,
+    KeyValueInputFieldsComponent,
+    KeyPartComponent,
+    ValuePartComponent,
+    VideoPositionComponent,
+    VideoPositionInputFieldsComponent,
+    VideoPositionSelectPodComponent,
+    MultiselectDropdownPositionComponent,
+    ReportsDownloadComponent,
+    ComboFormDatepickerComponent,
+    RadioComponent,
+    ShareWithComponent,
+    FocusOnShowDirective,
+    ContextualReportsComponent,
+    GlobalReportsComponent,
+    ReportsHistoryComponent,
+    ReportFormComponent,
+    DropdownDirectionDirective,
+    SelectTimeZoneComponent,
+    SkeltonLoaderComponent,
+    MonthPickerComponent,
+    MonthRangePickerComponent,
+    BottomHalfDirective,
+    BasicDropdownComponent,
   ],
   imports: [
     CommonModule,
     NgxDatatableModule,
     ReactiveFormsModule,
+    NgxFileDropModule,
+    ImageCropperModule,
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    BsDropdownModule.forRoot(),
+    TimepickerModule.forRoot(),
+    SnackbarModule,
+    TooltipModule.forRoot(),
+    DialogBoxModule,
   ],
   exports: [
     TabsComponent,
     FilterComponent,
     InputFieldsComponent,
+    MultiSelectCheckboxDropdownSmallComponent,
     FormatNumberPipe,
+    FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
+    MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
     FilterPipe,
     ClickOutsideDirective,
-    SkeltonLoaderComponent,
-    SetRelativeHeightDirective,
-    SetRelativeHeightDirective,
-    NumberFormatPipe,
     FormatCurrencyPipe,
     BackdropDirective,
+    NumberFormatPipe,
+    SetRelativeHeightDirective,
+    ReportsDownloadComponent,
+    FocusOnShowDirective,
+    DropdownDirectionDirective,
+    SkeltonLoaderComponent,
+    BottomHalfDirective
   ],
   providers: [
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
+    SnackbarService,
+    DialogBoxService,
   ],
 })
 export class SharedModuleModule { }

@@ -1,20 +1,26 @@
-import { Component, Input } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 
 
 @Component({
   selector: 'app-input-fields',
   templateUrl: './input-fields.component.html',
-  styleUrls: ['./input-fields.component.scss']
+  styleUrls: ['./input-fields.component.scss'],
+  host: { class: 'mb-4'} 
 })
 export class InputFieldsComponent {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Output() valueChanges = new EventEmitter();
 
   constructor() {
-  }  
+  }
 
   get isValid() {
-    return this.form.controls[this.fields.key].valid; 
+    return this.form.controls[this.fields.key].valid;
+  }
+
+  getExcludingParams($event) {
+    this.valueChanges.emit($event);
   }
 }

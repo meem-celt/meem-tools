@@ -1,0 +1,38 @@
+@import 'voiro-color';
+
+.overflow-auto{
+  margin-top: 5px;
+  padding: 8px;
+  border: none;   
+  border-radius: 0.25rem;
+  li {
+      margin-bottom: unset !important;
+          a {
+              &:hover {
+              background-color: $primary-blue;
+              color: $white-color;
+          }
+      }
+  }
+}
+
+.input-group-prepend {
+  .input-group-text {
+      border: 1px solid #838baa;
+      border-right: none;
+      background-color: transparent;
+      border-top-left-radius: 6px;
+      border-bottom-left-radius: 6px;
+  }
+}
+
+.form-control {
+  height: auto;
+  border-left: none;
+  color: $slate-gray;
+}
+
+.custom-control-label {
+  display: flex;
+  align-items: center;
+}

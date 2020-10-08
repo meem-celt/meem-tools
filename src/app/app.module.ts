@@ -4,6 +4,9 @@ import { NgModule } from '@angular/core';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { ImageCropperModule } from 'ngx-image-cropper';
+
 // Services and helper
 import { ApiService } from './_services/api.service';
 import { PrefrencesService } from './_services/preferences.service';
@@ -13,7 +16,6 @@ import { DataShareService } from './_services/dataShare.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
-import { ErrorInterceptor } from './_helper/error.interceptor';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -36,9 +38,17 @@ import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { SnackbarModule } from './snackbar/snackbar.module';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { SnackbarModule } from './snackbar/snackbar.module';
+import { AngularFireMessagingModule } from '@angular/fire/messaging';
+import { AngularFireModule } from '@angular/fire';
+import { environment } from 'src/environments/environment';
+import { MessagingService } from './_services/messaging.service';
+import { NotiticationShare } from './_services/notitificationShare.service';
+import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
+import { DialogBoxModule } from './dialog-box/dialog-box.module';
+import { DialogBoxService } from './dialog-box/service/dialog.service';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -52,22 +62,29 @@ import { SnackbarModule } from './snackbar/snackbar.module';
     FormatDatePipe,
     TruncatePipe,
     BreadcrumbComponent,
+    ChangeProfileModalComponent,
     // FormatNumberPipe
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
+    NgxFileDropModule,
+    ImageCropperModule,
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
     SearchModule,
     SnackbarModule,
+    SearchModule,
     BsDatepickerModule.forRoot(),
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
+    AngularFireMessagingModule,
+    AngularFireModule.initializeApp(environment.firebase),
+    DialogBoxModule,
   ],
   providers: [
     ApiService,
@@ -81,12 +98,16 @@ import { SnackbarModule } from './snackbar/snackbar.module';
     // { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     FieldControlService,
     FormatDatePipe,
-    TruncatePipe
+    TruncatePipe,
+    MessagingService,
+    NotiticationShare,
+    DialogBoxService,
   ],
   bootstrap: [
     AppComponent
   ],
   exports: [
+    SharedModuleModule,
     ReactiveFormsModule,
   ]
 })

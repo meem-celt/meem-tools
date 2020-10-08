@@ -1,15 +1,15 @@
 <div class="outer-rectangle w-100 h-100" *ngIf="deliveryData">
-  <div class="col d-flex justify-content-between p-3">
+  <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize">Goal Delivery Status</span>
-    <span>
-      <span class="states-header mr-3 p-2 pl-4">
-        <span class="t-10 l-color mr-2" *ngFor="let data of stateData | keyvalue">
-          <span class="bullet-icon" [style.color]="getStateColor(data)"></span>
-          {{data.key}} ({{data.value}})
-        </span>
-      </span>
-      <span (click)="expandView()" [ngClass]="expandDeliveryStatus ? 'icon-collapse-white' : 'icon-expand-white'" style="font-size: 16px"></span>
-    </span>
+    <div class="d-flex align-items-center">
+      <div class="d-flex states-header mr-3 py-2  pl-4">
+        <div class="d-flex align-items-center t-10 header mr-3 ts-6" *ngFor="let data of stateData | keyvalue : originalOrder">
+          <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
+          <span class="ml-2">{{data.key}} ({{data.value}})</span>
+        </div>
+      </div>
+      <span (click)="expandView()" class="op5 cursor pww-color" [ngClass]="expandDeliveryStatus ? 'icon2-collapse ' : 'icon2-expand'" style="font-size: 16px"></span>
+    </div>
   </div>
 
   <div class="divider-line"></div>
@@ -18,14 +18,14 @@
   
   <div class="divider-line"></div>
 
-  <div class="d-flex justify-content-between align-items-center p-3 float-right" [style.width]="expandDeliveryStatus ? '50%' : '100%'" >
-    <div class="p-delivered text-nowrap sbh-10">
+  <div class="d-flex justify-content-between align-items-center p-3 float-right loadingAnim" [style.width]="expandDeliveryStatus ? '50%' : '100%'" >
+    <div class="p-delivered text-nowrap sbh-10 pr-2">
       D: {{ deliveredRevenue | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
     </div>
     <div class="progress-bar">
       <div class="progress" [style.width]="getPercentage(deliveredRevenue, bookedRevenue)"></div>
     </div>
-    <div class="p-booked text-nowrap sbh-10">
+    <div class="p-booked text-nowrap sbh-10 pl-2">
       B: {{ bookedRevenue  | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'style': 'currency'} }}
     </div>
   </div>

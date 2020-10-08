@@ -2,11 +2,13 @@ import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, Even
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-line-item-targeting',
   templateUrl: './line-item-targeting.component.html',
-  styleUrls: ['./line-item-targeting.component.scss']
+  styleUrls: ['./line-item-targeting.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class LineItemTargetingComponent implements OnChanges {
   @Output() public lineItemDetailsChange = new EventEmitter<boolean>();
@@ -24,6 +26,7 @@ export class LineItemTargetingComponent implements OnChanges {
   formValues: {} = {};
   tempCount = 0;
   @Input() lineItemDetails: any;
+  loaded = false;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -45,14 +48,15 @@ export class LineItemTargetingComponent implements OnChanges {
   setActiveTabOnload() {
     setTimeout(() => {
       this.onTabSelect('frequencytable');
+      this.loaded = true;
     }, 1000);
   }
 
 
   getActivePreset() {
-    this.service.getLineItemActivePresetType().subscribe(result => {
-      this.activePresetType = result;
-      this.getFormValues();
+    this.getFormValues();
+    this.service.getTabMenuList('LineItemDetail').subscribe(result => {
+      this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
       const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
@@ -103,6 +107,10 @@ export class LineItemTargetingComponent implements OnChanges {
 
   isTabActive(formName) {
     return formName.includes(this.activeTabName);
+  }
+
+  getActiveFormName() {
+    return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
   }
 
   addIncludedPresetToFormValues(included: any) {
@@ -292,36 +300,35 @@ export class LineItemTargetingComponent implements OnChanges {
     Object.assign(data, this.form.value);
     // included
     let t = [];
-    
-    if (data.hasOwnProperty('gender') && data['gender'] !== '') {
+    if (data.hasOwnProperty('gender') && data['gender']) {
       data['gender'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('age') && data['age'] !== '') {
+    if(data.hasOwnProperty('age') && data['age']) {
       data['age'].forEach(ele => {
         t.push(ele['id']);
       });
     }
 
-    if(data.hasOwnProperty('geoincluded') && data['geoincluded'] !== '') {
+    if(data.hasOwnProperty('geoincluded') && data['geoincluded']) {
       data['geoincluded'].forEach(ele => {
         t.push(ele['id']);
       });
     }
 
-    if(data.hasOwnProperty('content_title_include') && data['content_title_include'] !== '') {
+    if(data.hasOwnProperty('content_title_include') && data['content_title_include']) {
       data['content_title_include'].forEach(ele => {
         t.push(ele['id']);
       });
     }
 
-    if(data.hasOwnProperty('content_language_include') && data['content_language_include'] !== '') {
+    if(data.hasOwnProperty('content_language_include') && data['content_language_include']) {
       data['content_language_include'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('sbu_include') && data['sbu_include'] !== '') {
+    if(data.hasOwnProperty('sbu_include') && data['sbu_include']) {
       data['sbu_include'].forEach(ele => {
         t.push(ele['id']);
       });
@@ -331,22 +338,22 @@ export class LineItemTargetingComponent implements OnChanges {
     
     // excluded
     t = [];
-    if(data.hasOwnProperty('geoexcluded') && data['geoexcluded'] !== '') {
+    if(data.hasOwnProperty('geoexcluded') && data['geoexcluded']) {
       data['geoexcluded'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('content_title_exclude') && data['content_title_exclude'] !== '') {
+    if(data.hasOwnProperty('content_title_exclude') && data['content_title_exclude']) {
       data['content_title_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('content_language_exclude') && data['content_language_exclude'] !== '') {
+    if(data.hasOwnProperty('content_language_exclude') && data['content_language_exclude']) {
       data['content_language_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('sbu_exclude') && data['sbu_exclude'] !== '') {
+    if(data.hasOwnProperty('sbu_exclude') && data['sbu_exclude']) {
       data['sbu_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
@@ -355,7 +362,7 @@ export class LineItemTargetingComponent implements OnChanges {
     
     // frequency caps
     t = [];
-    if(data.hasOwnProperty('frequencytable') && data['frequencytable'] !== '') {
+    if(data.hasOwnProperty('frequencytable') && data['frequencytable']) {
       data['frequencytable'].forEach(ele => {
         const d = {
           'timeUnit' : ele['timeUnit']['id'],
@@ -372,5 +379,15 @@ export class LineItemTargetingComponent implements OnChanges {
     });
   }
 
-
+  isTrackerAndUrl(formFields) {
+    if(formFields) {
+      let found = false;
+      formFields.forEach(field => {
+        if(field.key === 'trackerOption') {
+           found = true;
+        }
+      });
+      return found;
+    }
+  }
 }

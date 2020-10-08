@@ -1,12 +1,28 @@
+@import 'voiro-color';
+
 .crumb {
     display: flex;
     white-space: nowrap;
     background: none;
     padding: 0;
     margin: 0;
+    span,
+    a {
+        display: inline-block;
+        font-family: 'Roboto';
+        max-width: 100px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.6px;
+        color: #8990ad;
+    } 
     .link-wrapper:last-of-type {
         span {
-            color: #ffffff !important;
+            color: #ffffff;
         }
     }
+}
+
+.today {
+    color: $slate-gray-title;
 }

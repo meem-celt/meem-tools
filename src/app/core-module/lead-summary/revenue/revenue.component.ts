@@ -36,9 +36,11 @@ export class RevenueComponent {
   }
 
   ngAfterViewInit() {
-     this.loaded = true;
+    setTimeout(res => {
+      this.loaded = true;
+    }, 500);
   }
-
+    
   toggleExpand() {
     this.expand = !this.expand;
     this.expandGraph.emit(this.expand);

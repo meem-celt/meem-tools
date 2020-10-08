@@ -2,8 +2,8 @@
 @import 'voiro-color';
 
 .goal-delivery-cards {
-  min-height: 130px;
-  max-height: 130px;
+  min-height: 135px;
+  max-height: 135px;
 }
 
 .progress-perc {
@@ -14,19 +14,22 @@
 }
 
 .name-perc{
-  color: $light-gray;
+  color: $cove-gray;
   padding-left: 0.3em;
   overflow: hidden;
 }
 
 .info-widget {
-  min-width:150px;
-  max-width: 150px;
+  min-width:120px;
+  max-width: 120px;
+  min-height: 60px;
+  max-height: 60px;
   // height: 4em;
   // display: inline-block;
-  border-radius: 6px;
+  border-radius: 4px;
   background-color: $midnight-express;
   margin: 0.3em;
+  cursor: pointer;
 }
 
 .scroller {
@@ -40,4 +43,12 @@
 
 .divider-line {
   border-top: solid 1px $gun-powder;
+}
+
+.icon-chevron-right::before {
+  color: white !important;
+}
+   
+.icon-chevron-left::before {
+  color: white !important;
 }

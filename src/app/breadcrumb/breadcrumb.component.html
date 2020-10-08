@@ -1,4 +1,5 @@
-<div class="crumb">
+
+<div class="crumb" *ngIf="breadcrumbs.length > 1">
   <div class="link-wrapper" *ngFor="let breadcrumb of breadcrumbs; let f = first; let l = last">
     <a *ngIf="breadcrumbs.length > 3 && !f && !l" [routerLink]="breadcrumb.url">
       <span class="ts6 sbh-10" breadcrumbCollapse [collapsible]="true">{{breadcrumb.label + ' /'}} &nbsp; </span>
@@ -16,4 +17,7 @@
       <span class="ts6 sbh-10 text-uppercase l-color">Today</span>
     </a>
   </div>
+</div>
+<div class="text-uppercase ts6 sbh-10 today" *ngIf="1 >= breadcrumbs.length">
+Today
 </div>

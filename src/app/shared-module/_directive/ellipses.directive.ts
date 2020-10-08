@@ -1,9 +1,9 @@
-import { Directive, Input, ElementRef, OnInit, ViewChild, Renderer2, HostListener } from '@angular/core';
+import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, AfterContentChecked, AfterViewChecked } from '@angular/core';
 
 @Directive({
   selector: '[appEllipses]'
 })
-export class EllipsesDirective {
+export class EllipsesDirective implements AfterViewInit {
   @Input() appEllipses: string;
   tooltip: HTMLElement;
   offset = 10;
@@ -12,22 +12,32 @@ export class EllipsesDirective {
   delay:number;
 
   constructor(private cell: ElementRef, private renderer: Renderer2) {
+    this.truncatedText = this.cell.nativeElement.innerText;
   }
-  ngAfterViewInit() {
-    const parentWidth = this.cell.nativeElement.offsetWidth;
-    let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
-    this.text = this.cell.nativeElement.innerText;
-    let textLength = this.text.toString().length;
-    let element = document.createElement('canvas');
-    let context = element.getContext("2d");
-    context.font = `${fontSize} sans-serif`;
-    let wordLength = context.measureText(this.text).width;
 
-    if (wordLength > parentWidth) {
-      let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
-      this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
-      this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
-      this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
+  ngAfterViewInit() {
+    setTimeout(() => {
+      this.calculate();
+    }, 50);
+  }
+
+  calculate() {
+    const parentWidth = this.cell.nativeElement.offsetWidth;
+    if (parentWidth !== 0) {
+      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
+      this.text = this.cell.nativeElement.innerText;
+      let textLength = this.text.toString().length;
+      let element = document.createElement('canvas');
+      let context = element.getContext("2d");
+      context.font = `${fontSize} sans-serif`;
+      let wordLength = context.measureText(this.text).width;
+
+      if (wordLength > parentWidth) {
+        let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
+        this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
+        this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
+      }
     }
   }
 
@@ -66,8 +76,6 @@ export class EllipsesDirective {
     );
     this.renderer.appendChild(document.body, this.tooltip);
     this.renderer.addClass(this.tooltip, 'ng-tooltip');
-    this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
-
   }
 
   setPosition() {
@@ -79,9 +87,38 @@ export class EllipsesDirective {
     if (style.paddingTop) {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
-    let top = hostPos.top - tooltipPos.height - this.offset;
-    let left = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-    this.renderer.setStyle(this.tooltip, 'top', `${top + scrollPos + paddingTop}px`);
-    this.renderer.setStyle(this.tooltip, 'left', `${left}px`);
+    //topPosition
+    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
+    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
+
+    // bottom position    
+    let topForBottomTooltip = hostPos.top + scrollPos + paddingTop + parseInt(style.height);
+    let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
+
+    // right position
+    let topForRightTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let leftForRightTooltip = hostPos.left + parseInt(style.width);
+
+    //left position
+    let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
+
+    if(topForTopTooltip > 0 && leftForTopTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
+    } else if (topForBottomTooltip > 0 && leftForBottomTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForBottomTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForBottomTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-bottom`);
+    } else if (topForLeftTooltip > 0 && leftForLeftTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForLeftTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForLeftTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-right`);
+    } else if (topForRightTooltip > 0 && leftForRightTooltip > 0) {
+      this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
+      this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
+      this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
+    }
   }
 }

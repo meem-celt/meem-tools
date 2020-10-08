@@ -1,44 +1,34 @@
-import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-goal-summary',
   templateUrl: './goal-summary.component.html',
-  styleUrls: ['./goal-summary.component.scss']
+  styleUrls: ['./goal-summary.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class GoalSummaryComponent {
   goalDetails = {};
   table: Array<{}>;
   isOpenStates = {};
   @Input() header = "";
-  @Input() id: number;
   @Input() change: number;
+  @Output() public goalTabCount = new EventEmitter<number>();
+  @Input() goalSummary;
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
+  loaded = false;
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) { }
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.id && changes.id.currentValue !== undefined) {
-      this.id = changes.id.currentValue;
-      this.getData();
+    if (changes.goalSummary && changes.goalSummary.currentValue !== undefined) {
+      this.getSummaryPaneData(changes.goalSummary.currentValue);
     }
-    if (changes.change && changes.change.currentValue !== undefined) {
-      this.getData();
-    }
-  }
-
-  getData() {
-    this.service.getGoalDetailSummary(this.id)
-      .subscribe((result: any) => {
-        if (result) {
-          this.goalDetails = result;
-          this.getSummaryPaneData(this.goalDetails);
-        }
-      })
   }
 
   @HostListener('click')
@@ -55,6 +45,12 @@ export class GoalSummaryComponent {
     this.isOpenStates[i] = isOpen;
   }
 
+  ngAfterViewInit() {
+    setTimeout(res => {
+      this.loaded = true;
+    }, 500);
+  }
+ 
   getFrequencyTable(frequencytableDetails) {
     //Creates a display format for the frequencytable
     let frequencyTableHTML = "";
@@ -66,7 +62,7 @@ export class GoalSummaryComponent {
     });
     if (frequencySelected.length > 0) {
       frequencyTableHTML += `
-      <div class="d-flex">
+      <div class="d-flex align-items-center">
         <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
         <div class="t-12 d-color op8 overflow-auto">${frequencySelected.join(", ")} </div>
       <div>
@@ -87,6 +83,9 @@ export class GoalSummaryComponent {
       let allowedAdUnits;
       let deniedAdUnits;
       let allowedPlacements;
+      let videoPositions;
+      let keyValue;
+      let dayPart;
       for (let key in presetDetails) {
         if (key.includes('included')) {
           includedPreset = presetDetails[key];
@@ -102,6 +101,14 @@ export class GoalSummaryComponent {
           allowedPreset = presetDetails[key];
         } else if (key.includes('denied')) {
           deniedPreset = presetDetails[key];
+        } else if (key.includes('targetedPositions')) {
+          videoPositions = presetDetails[key];
+        } else if (Array.isArray(presetDetails)) {
+          if (presetName == "keyValueTargeting") {
+            keyValue = presetDetails;
+          }
+        } else if (key.includes('timeZone')) {
+          dayPart = presetDetails.dayParts;
         }
       }
       if (includedPreset) {
@@ -111,7 +118,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -124,7 +131,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -137,7 +144,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -150,7 +157,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -163,20 +170,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
-              <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
-      }
-      if (allowedPlacements) {
-        let presetList = []
-        allowedPlacements.forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -189,7 +183,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -202,10 +196,89 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
+        }
+      }
+      if (videoPositions) {
+        let presetList = []
+        videoPositions.forEach(element => {
+          let podPositions = element.podPositions;
+          let positionType = element.positionType.name;
+          podPositions.forEach(position => {
+            presetList.push(positionType.toLowerCase() + ' is ' + position.name);
+          });
+        });
+        if (presetList && presetList.length > 0) {
+          let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
+          tableContructBody += `
+            <div class="d-flex align-items-center">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">TARGETING</div>
+              <div class="t-12 d-color op8 overflow-auto text-capitalize">${videoPosText} </div>
+            </div>`;
+        }
+      }
+      if (keyValue) {
+        let presetList = [];
+        let lastItem = keyValue.length;
+        keyValue.forEach((keyValuePair, index) => {
+          let sectionList = [];
+          if (Array.isArray(keyValuePair)) {
+            keyValuePair.map((el) => {
+              let key = el.key.name;
+              let relation = el.operator === 'IS_NOT' ? 'is not' : 'is';
+              el.values.forEach(value => {
+                let text = key + ' ' + relation + ' ' + value.name;
+                sectionList.push(text);
+              });
+            });
+            if (lastItem !== index + 1 && lastItem > 1) {
+              sectionList.push('(OR)');
+            }
+          }
+          presetList.push(sectionList);
+        });
+        if (presetList && presetList.length > 0) {
+          presetList.map((preset, index) => {
+            let section = 'Section ' + (index + 1);
+            let keyValueText = (preset.join(', ')).split(", ").join(",<br/>");
+            tableContructBody += `
+            <div class="d-flex align-items-center">
+              <div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>
+              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize">${keyValueText} </div>
+            </div>`;
+          });
+        }
+      }
+      if (dayPart) {
+        let presetList = [];
+        dayPart.forEach(value => {
+          let data = [];
+          let text = value.startTime !== 'EXCLUDE' ? value.startTime + ' - ' + value.endTime : '(Exclude)';
+          let days = '';
+          data.push(text);
+          value.days.map((el, index) => {
+            days = (value.days.length === index + 1) ? days.concat(el.name.toLowerCase()) : days.concat(el.name.toLowerCase() + ', ');
+          });
+          data.push(days);
+          presetList.push(data);
+        });
+        if (presetList && presetList.length > 0) {
+          presetList.map((preset, index) => {
+            let targeting = 'Targeting ' + (index + 1);
+            let timeText = preset[0];
+            let dayPartText = preset[1];
+            tableContructBody += `
+            <div class="d-flex align-items-center">
+              <div class="sbh-10 ts6 l-color targeting-sub-title"> ${targeting} </div>
+              <div class = "d-flex flex-column">
+              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
+              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${dayPartText} </div>
+              </div>
+            </div>`;
+          });
         }
       }
     }
@@ -218,7 +291,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -251,11 +324,7 @@ export class GoalSummaryComponent {
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
-      }
-      else if (Array.isArray(goalDetails[key])) {
-        // for form array elements
-      }
-      else {
+      } else {
         let temp = this.getGenericPresetTableData(key, goalDetails[key]);
         if (temp) {
           this.table.push({
@@ -265,6 +334,7 @@ export class GoalSummaryComponent {
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+        this.goalTabCount.emit(this.table.length);
       }
       this.cdr.detectChanges();
     }

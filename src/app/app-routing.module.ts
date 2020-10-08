@@ -7,12 +7,14 @@ import { AuthGuard } from './_helper/auth.guard';
 const routes: Routes = [
   { path: 'core', loadChildren: () => import('./core-module/core.module'). then(m => m.CoreModule), canActivate: [AuthGuard]},
   { path: 'channels', loadChildren: () => import('./channels-module/channels.module'). then(m => m.ChannelsModule), canActivate: [AuthGuard]},
+  { path: 'dashboard', loadChildren: () => import('./dashboard-module/dashboard.module'). then(m => m.DashboardModule), canActivate: [AuthGuard]},
+  { path: 'settings', loadChildren: () => import('./settings-module/settings.module'). then(m => m.SettingsModule), canActivate: [AuthGuard]},
   { path: 'login', component: LoginComponent },
   { path: '**', redirectTo: 'login'}
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, {scrollPositionRestoration: 'enabled'})],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

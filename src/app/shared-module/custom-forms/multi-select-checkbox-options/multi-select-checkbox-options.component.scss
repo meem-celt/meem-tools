@@ -1,3 +1,4 @@
+@import 'voiro-color';
 .input-group-prepend {
     .input-group-text {
         background-color: transparent;
@@ -17,3 +18,12 @@
     display: flex;
     align-items: center;
 }
+
+.form-control {
+    height: unset;
+    color: $navbar_bg !important;
+  }
+  
+  ::placeholder {
+    color: $cove-gray !important;
+  }

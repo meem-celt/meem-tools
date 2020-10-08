@@ -20,24 +20,40 @@
 }
 
 .icon-size-10, .ic-10 {
+  font-size: 10px;
   width: 10px;
   height: 10px;
 }
 
 .icon-size-12, .ic-12 {
+  font-size: 12px;
   width: 12px;
   height: 12px;
 }
 
 .icon-size-16, .ic-16 {
+  font-size: 16px;
   width: 16px;
   height: 16px;
 }
+
+.icon-size-18, .ic-18 {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
 
 .icon-size-20, .ic-20 {
   font-size: 20px;
   width: 20px;
   height: 20px;
+}
+
+.icon-size-24, .ic-24 {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
 }
 
 .pencil-icon{
@@ -102,8 +118,13 @@
     content: "\e119";
 }
 .icon-cross:before {
-  content: "\e117";
+  font-size: 8px;
+  content: "\e827";
 }
+.icon-cross:before:hover {
+  filter: none;
+}
+
 .calendar-icon {
   content: url("/assets/images/icons/Calendar/Calendar@3x.svg");
   filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
@@ -122,7 +143,27 @@
   display:inline-block;
   padding:0 6px 0 0;
 }
+
+.cross-icon {
+  content: url("/assets/images/icons/Cross/Cross@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
 /* .icon-leads {
+.cross-icon {
+  content: url("/assets/images/icons/Cross/Cross@3x.svg");
+  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
+}
+
+.add-icon {
+  content: url("/assets/images/icons/Add/Add@3x.svg");
+}
+
+.error-close-circle-icon{
+  content: url("/assets/images/icons/Close - Circle/Close - Circle@3x.svg");
+  filter: invert(20%) sepia(100%) saturate(7483%) hue-rotate(3deg) brightness(101%) contrast(117%);
+}
+.icon-leads {
+.icon2-leads {
   content: url("/assets/images/icons/Leads/Leads@3x.svg");
   filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
 }
