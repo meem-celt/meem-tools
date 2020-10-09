@@ -2,10 +2,10 @@
     <div class="input-group inside">
         <div class="input-group-prepend h-100">
             <span class="input-group-text" id="basic-addon1">
-                <i class="icon icon-search"></i>
+                <i class="icon2-search ic-12"></i>
             </span>
         </div>
-        <input class="form-control h-100 pl-0" type="text" placeholder="Search for a report" (input)="searchHistoryText=$event.target.value;" appPrefixFocus>
+        <input class="form-control h-100 pl-0" type="text" placeholder="Search for a report" (keyup)="search($event.target.value);" appPrefixFocus>
     </div>
 </div>
 <div *ngIf="checked.length > 0" class="d-flex align-items-center justify-content-between my-3 mx-4">
@@ -16,7 +16,7 @@
     </div>
 </div>
 <ul class="history-tab custom-scroller" id="report-history-scroll" [style.height]="isContextualReport ? 'calc(100vh - 255px)' : 'calc(100vh - 180px)'" style="overflow-y: scroll; overflow-x: hidden;" (scroll)="scroll()" *ngIf="!showHistory">
-    <li *ngFor="let history of reportHistory| filter:searchHistoryText;let i=index;" (click)="openInformation(history)">
+    <li *ngFor="let history of reportHistory;let i=index;" (click)="openInformation(history)">
         <div class="d-flex justify-content-between align-items-center mx-4 cursor" style="min-height: 70px;">
             <div class="d-flex align-items-center">
                 <div class="d-flex align-items-center justify-content-center" [ngClass]="checked.length==0 ? 'action': ''" style="width: 30px;">
@@ -77,8 +77,8 @@
             </div>
         </div>
     </li>
-    <div *ngIf="startHistory === null && reportHistory.length > 0" class="text-center shb-14 d-color my-3">End of the List</div>
-    <div *ngIf="startHistory === null && reportHistory.length == 0" class="text-center shb-14 d-color my-3">We do not have any reports to show here</div>
+    <div *ngIf="startHistory === null && reportHistory.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+    <div *ngIf="reportHistory.length == 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">We do not have any reports to show here</div>
 </ul>
 
 <div *ngIf="showHistory" class="mx-4 mt-3">
