@@ -29,16 +29,16 @@ export class ReconHistoryComponent implements OnInit {
           this.reconReportHistoryByGoal = res.reverse();
           this.reconReportHistoryByGoal.map(report => { report.key = report.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2') });
           this.reconReportHistoryByGoal.map(report => {
-              this.getTimeDifference(report);
+            this.getTimeDifference(report, report['history_date']);
           });
         });
       } else if (changes.contextName.currentValue === 'Lead') {
-        const params = { 'key': 'lineItem__lead', 'value': changes.pageId.currentValue };
-        this.service.getreconReportHistoryByGoal(this.service.toQueryParams(params)).subscribe(res => {
-          this.reconReportHistoryByLead = res.reverse();
+        const params = { 'lineItem__lead': changes.pageId.currentValue };
+        this.service.getreconReportHistoryByLead(this.service.toQueryParams(params)).subscribe(res => {
+          this.reconReportHistoryByLead = res['results'].reverse();
           this.reconReportHistoryByLead.map(report => {
-           this.getTimeDifference(report);
-        });
+            this.getTimeDifference(report, report['modified_date']);
+          });
         });
       }
     }
@@ -52,8 +52,8 @@ export class ReconHistoryComponent implements OnInit {
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
   }
 
-  getTimeDifference(report) {
-    let hourDiff = new Date().getTime() - new Date(report['history_date']).getTime(); //in ms
+  getTimeDifference(report, history_date) {
+    let hourDiff = new Date().getTime() - new Date(history_date).getTime(); //in ms
     let secDiff = hourDiff / 1000; //in s
     let minDiff = hourDiff / 60 / 1000; //in minutes
     let hDiff = hourDiff / 3600 / 1000; //in hours
@@ -65,29 +65,29 @@ export class ReconHistoryComponent implements OnInit {
       if (dayDiff > 7) {
         const week = Math.floor(dayDiff / 7);
         if (week > 4) {
-          let monthsDiff = (new Date().getFullYear() - new Date(report['history_date']).getFullYear()) * 12;
+          let monthsDiff = (new Date().getFullYear() - new Date(history_date).getFullYear()) * 12;
           monthsDiff += new Date().getMonth();
-          monthsDiff -= new Date(report['history_date']).getMonth();
+          monthsDiff -= new Date(history_date).getMonth();
           monthsDiff <= 0 ? 0 : monthsDiff;
           if (monthsDiff > 12) {
             const years = Math.floor(monthsDiff / 12);
-            report['history_time'] = years <=1 ? `${Math.floor(monthsDiff / 12)} year ago` :`${Math.floor(monthsDiff / 12)} years ago`;
+            report['history_time'] = years <= 1 ? `${Math.floor(monthsDiff / 12)} year ago` : `${Math.floor(monthsDiff / 12)} years ago`;
           } else {
             report['history_time'] = monthsDiff <= 1 ? `${monthsDiff} month ago` : `${monthsDiff} months ago`;
           }
         } else {
-          report['history_time'] = week <=  1 ? `${week} week ago` : `${week} weeks ago`;
+          report['history_time'] = week <= 1 ? `${week} week ago` : `${week} weeks ago`;
         }
       } else { // days
         const days = Math.floor(Math.floor(hDiff) / 24);
-        report['history_time'] = days <= 1 ? `${days} day ago` :`${days} days ago`;
+        report['history_time'] = days <= 1 ? `${days} day ago` : `${days} days ago`;
       }
     } else {
       if (Math.floor(hDiff) > 0) { // hours
         const hours = Math.floor(hDiff);
         report['history_time'] = hours <= 1 ? `${hours} hr ago` : `${hours} hrs ago`;
       } else { // minutes or seconds
-        let minutes = Math.floor(minDiff - 60 * humanReadable['hours']); 
+        let minutes = Math.floor(minDiff - 60 * humanReadable['hours']);
         report['history_time'] = minutes > 0 ? `${minutes} minutes ago` : ` ${Math.floor(secDiff - ((60 * 60 * humanReadable['hours']) + (60 * humanReadable['minutes'])))} seconds ago`;
       }
     }

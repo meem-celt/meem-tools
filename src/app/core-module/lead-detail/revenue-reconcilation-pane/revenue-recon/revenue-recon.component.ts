@@ -65,6 +65,10 @@ export class RevenueReconComponent implements OnInit {
             this.totalRevenueData = res.totalRevenueData;
             this.monthlyRevenueData = res.monthlyRevenueData;
             this.revenueNumberFormatting();
+            setTimeout(() => {
+              this.revenueDataFetch = true;
+              this.goalDetailDataFetch = true;
+            }, 500);
           }
         });
       }

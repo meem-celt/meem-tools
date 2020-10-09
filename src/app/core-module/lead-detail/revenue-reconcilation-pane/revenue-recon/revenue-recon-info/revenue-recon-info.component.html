@@ -22,7 +22,7 @@
       </div>
     </div>
   </div>
-  <div class="w-100 loadingAnim" style="overflow-y: scroll; overflow-x: hidden; height: calc(100vh - 215px)">
+  <div class="mr-1 loadingAnim" style="overflow-y: scroll; overflow-x: hidden; height: calc(100vh - 400px)">
     <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor goals" (click)="onClick(data.id, data.name)"
       *ngFor="let data of deliveryData | filter:searchText;let i=index"
       [style.background-color]="i%2 == 0 ? '#F8F9FF' : '#FFFFFF'" style="min-height: 65px;">

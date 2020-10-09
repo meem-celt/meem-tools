@@ -25,3 +25,8 @@
 .goals:hover {
     background-color: $hue !important;
 }
+
+::-webkit-scrollbar-thumb:vertical {
+    background-color: $light-gray;
+}
+  

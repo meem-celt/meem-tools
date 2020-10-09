@@ -368,6 +368,10 @@ export class ApiService {
   getreconReportHistoryByGoal(params):Observable<any> {
     return this.http.get<any>(this.config.reports + 'reconReportHistory/?' + params, {headers: this.headers})
   }
+  
+  getreconReportHistoryByLead(params):Observable<any> {
+    return this.http.get<any>(this.config.goal + '?'+ params + '&fields=id,name,modified_date&ordering=-modified_date', {headers: this.headers})
+  }
 
   getdrillDownTotal(params):Observable<any> {
     return this.http.get<any>(this.config.salesx + '/drillDownTotal/?' + params, {headers: this.headers})
