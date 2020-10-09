@@ -62,7 +62,7 @@
           <app-skelton-loader *ngIf="!brandLoaded" height="80" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
-          <app-skelton-loader *ngIf="!brandLoaded" height="150" backgroundColor="#2E3146" bottom="0" top="16"
+          <app-skelton-loader *ngIf="!brandLoaded" height="161" backgroundColor="#2E3146" bottom="0" top="16"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="brandMetaData && brandLoaded" @top-half>
@@ -81,7 +81,7 @@
           </div>
           <div class="row mx-0" *ngIf="brandLoaded" @top-half>
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim"
-              [style.height.px]="end > 3 ? '65' : '150'">
+              [style.height.px]="end > 3 ? '65' : '161'">
               <button class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="icon2-performance m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto">Performance Record</span>
@@ -102,12 +102,12 @@
       </div>
     </div>
     <div class="row mx-0 bottom-half" @bottom-half appBottomHalf>
-      <div class="mt-3 p-0" [ngClass]="expandTableView? 'col-12': 'col-9'">
+      <div class="mt-3 pl-0" [ngClass]="expandTableView? 'col-12': 'col-10'">
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
-      <div class="col-3 mt-5 pr-0 loadingAnim" *ngIf="!expandTableView">
+      <div class="col-2 p-0" *ngIf="!expandTableView">
         <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-        <app-channels-campaign-summary-pane *ngIf="summaryLoaded" [data]="brandSummaryData" [filters]="filters">
+        <app-channels-campaign-summary-pane setRelativeHeight style="display: block; margin-top: 45px" *ngIf="summaryLoaded" [data]="brandSummaryData" [filters]="filters">
         </app-channels-campaign-summary-pane>
       </div>
     </div>
