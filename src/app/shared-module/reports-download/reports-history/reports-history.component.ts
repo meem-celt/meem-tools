@@ -1,4 +1,6 @@
 import { Component, HostListener, EventEmitter, Output, Input } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -10,21 +12,27 @@ import { ApiService } from 'src/app/_services/api.service';
 export class ReportsHistoryComponent {
   @Output() public openInformationID = new EventEmitter<number>();
   @Input() isContextualReport = false;
+  private searchSubject: Subject<any> = new Subject();
 
   reportHistory = [];
   startHistory = 0;
   searchHistoryText = '';
   shareWithOpenID: number;
-  apiCall = false;
 
   checked = [];
   showHistory : boolean = false;
   showHistoryId: number;
+  params = {
+    'limit': 15,
+    'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
+    'start': 0
+  }
   
 
   constructor(private api: ApiService,
     private dialogService: DialogBoxService) {
-    this.getHistory({ 'start': 0 });
+    this.getHistory();
+    this.searchObserver();
   }
 
   @HostListener('scroll')
@@ -32,18 +40,14 @@ export class ReportsHistoryComponent {
     let obj = document.getElementById('report-history-scroll');
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
-      this.getHistory({ 'start': this.startHistory });
+      this.params['start'] = this.startHistory;
+      this.getHistory();
     }
   }
 
-  getHistory(params = {}) {
-    params['limit'] = 15;
-    params['fields'] = 'id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta';
-    if (!this.apiCall) {
-      this.apiCall = true;
+  getHistory() {
       if (this.startHistory !== null) {
-        this.api.getReportsJob('report_history', params).subscribe(result => {
-          this.apiCall = false;
+        this.api.getReportsJob('report_history', this.params).subscribe(result => {
           if (result.length > 0) {
             this.reportHistory = this.reportHistory.concat(result);
             this.startHistory += 15;
@@ -52,7 +56,21 @@ export class ReportsHistoryComponent {
           }
         });
       }
-    }
+  }
+
+  searchObserver() {
+    this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.reportHistory = [];
+      this.searchHistoryText = searchTextValue;
+      this.params['search'] = searchTextValue;
+      this.params['start'] = 0;
+      this.startHistory = 0;
+      this.getHistory();
+    });
+  }
+
+  search(searchTerm) {
+    this.searchSubject.next(searchTerm);
   }
 
 
@@ -155,6 +173,5 @@ export class ReportsHistoryComponent {
         ]
       });
     }
-
   }
 }
