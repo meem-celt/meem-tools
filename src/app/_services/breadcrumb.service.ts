@@ -20,7 +20,11 @@ export class BreadcrumbService {
             breadcrumbArray = [];
         }
 
-        breadcrumbArray.push(breadcrumb);
+        this.breadcrumbStates.next(breadcrumbArray);
+        localStorage.setItem('breadcrumbs', JSON.stringify(breadcrumbArray));
+    }
+
+    setArray(breadcrumbArray) {
         this.breadcrumbStates.next(breadcrumbArray);
     }
 
