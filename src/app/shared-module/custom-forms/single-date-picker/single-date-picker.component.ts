@@ -41,16 +41,6 @@ export class SingleDatePickerComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "";
-    if (this.fields.value && this.fields.value.split(',').length == 1) {
-      const value = new Date(new Date(this.fields.value).getTime() - new Date(this.fields.value).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.dateValue = value;
-    } else {
-      const value = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.dateValue = value;
-    }
-
-    this.form.controls[this.fields.key].setValue(this.dateValue);
-    this.cdr.detectChanges();
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
@@ -60,6 +50,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+    this.cdr.detectChanges();
   }
 
   ngOnChanges(changes) {
