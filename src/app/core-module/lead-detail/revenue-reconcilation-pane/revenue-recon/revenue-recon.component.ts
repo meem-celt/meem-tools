@@ -55,7 +55,7 @@ export class RevenueReconComponent implements OnInit {
           this.revenueNumberFormatting();
           setTimeout(() => {
             this.revenueDataFetch = true;
-          }, 500);
+          }, 200);
         });
         this.getData(this.pageId);
       } else {
@@ -68,7 +68,7 @@ export class RevenueReconComponent implements OnInit {
             setTimeout(() => {
               this.revenueDataFetch = true;
               this.goalDetailDataFetch = true;
-            }, 500);
+            }, 200);
           }
         });
       }

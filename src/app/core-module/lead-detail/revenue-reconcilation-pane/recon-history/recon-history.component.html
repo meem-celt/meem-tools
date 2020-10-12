@@ -1,7 +1,7 @@
-<div class="mx-4" *ngIf="contextName === 'Goal'">
-  <table class="col mt-2 mb-2">
+<div class="ml-4" *ngIf="contextName === 'Goal'">
+  <table class="col mt-0 mb-2 mr-4" *ngIf = "reconReportHistoryByGoal.length > 0">
     <thead class="mb">
-      <tr class="row main-row ml-0 mr-0 mt-3 mb-0 border rounded">
+      <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">
         <th scope="row" class="col-4 sbh-10 px-2 m-auto">
           <p class="m-0 p-0 text-uppercase ts6">USER</p>
         </th>
@@ -14,8 +14,8 @@
       </tr>
     </thead>
     <tbody>
-      <div style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
-        <tr class="row mx-0 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
+      <div class="mr-1" style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
+        <tr class="row ml-0 mr-3 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
           [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
           <td class="col-4 t-12 px-2 d-color mt-2 flex-column d-flex">
             <p class="m-0 p-0 flex-column" *ngIf="data.history_user__username">
@@ -34,12 +34,13 @@
       </div>
     </tbody>
   </table>
+  <div *ngIf = "reconReportHistoryByGoal.length ===  0">No History To Be Displayed</div>
 </div>
 
-<div class="mx-4" *ngIf="contextName === 'Lead'">
-  <table class="col mt-2">
+<div class="ml-4" *ngIf="contextName === 'Lead'">
+  <table class="col mt-0 mb-2 mr-4" *ngIf="reconReportHistoryByLead.length > 0">
     <thead>
-      <tr class="row main-row ml-0 mr-0 mt-3 mb-0 border rounded">
+      <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">
         <th scope="row" class="col-2 sbh-10 px-2 m-auto">
           <p class="m-0 p-0 text-uppercase ts6">id</p>
         </th>
@@ -52,13 +53,16 @@
       </tr>
     </thead>
     <tbody>
-      <tr class="row mx-0 report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
+      <div class="mr-1" style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
+      <tr class="row ml-0 mr-3  report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
         (click)="goalReconHistory(data.id,data.name)"
         [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
         <td class="col-2 t-12 px-2 d-color mt-3"> {{ data.id }} </td>
         <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
         <td class="col-4 t-12 px-2 d-color mt-3"> {{ data.history_time }} </td>
       </tr>
+      </div>
     </tbody>
   </table>
+  <div *ngIf = "reconReportHistoryByLead.length ===  0">No History To Be Displayed</div>
 </div>

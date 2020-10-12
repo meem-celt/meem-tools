@@ -1,9 +1,15 @@
-<div class="main-row mt-3 mx-3">
-  <accordion>
+<div class="position-absolute w-100 h-100 spinner" *ngIf="!reconOptionsFormLoad">
+  <div class="d-flex text-center align-items-center">
+    <span class="spinner-border text-primary align-middle"></span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching Results</span>
+  </div>
+</div>
+<div class="main-row mt-4 ml-4 mr-1" @top-half *ngIf="reconOptionsFormLoad">
+  <accordion class="loadingAnim">
     <accordion-group [isOpen]="isGoalStateOpen" (isOpenChange)="toggleChevron($event)">
       <div class="d-flex flex-row align-items-center" accordion-heading>
         <div class="col-2 text-nowrap px-0 t-14 d-color">Goal Details</div>
-        <hr class="col-8 ml-0 pr-5 ml-n4">
+        <hr class="col-8 ml-n2 pr-5">
         <span class="float-right pull-right mx-2">
           <span [ngClass]="isGoalStateOpen ? 'chevron-up' : 'chevron-down'"></span>
         </span>
@@ -13,11 +19,11 @@
     </accordion-group>
   </accordion>
 
-  <accordion>
+  <accordion class="loadingAnim">
     <accordion-group [isOpen]="isReconOptionsStateOpen" (isOpenChange)="toggleChevronForRecon($event)">
       <div class="d-flex flex-row align-items-center" accordion-heading>
         <div class="col-2 text-nowrap px-0 t-14 d-color">Recon Options</div>
-        <hr class="col-8 ml-0 pr-5 ml-n4">
+        <hr class="col-8 ml-3 pr-4">
         <span class="float-right pull-right mx-2">
           <span [ngClass]="isReconOptionsStateOpen ? 'chevron-up' : 'chevron-down'"></span>
         </span>
@@ -31,7 +37,7 @@
     <form [formGroup]="formJoin" class="rounded revenue" *ngIf="formFields && formFields.length > 0"
       (ngSubmit)="onSubmit()">
       <div class="divider-line"></div>
-      <div class="row d-flex mx-1 mt-2 justify-content-between">
+      <div class="row d-flex mx-0 mt-2 justify-content-between">
         <div *ngFor="let field of formFields" class="col-6 px-0">
           <div class="d-flex flex-row" *ngIf="field.key === 'roValue'">
             <app-input-fields [fields]="field" [form]="form"></app-input-fields>
@@ -45,7 +51,7 @@
           <app-input-fields [fields]="field" [form]="form" *ngIf="field.key === 'metric'"></app-input-fields>
         </div>
       </div>
-      <div class="grid-container mt-3 mx-1" *ngIf="metaData.length > 0">
+      <div class="grid-container mt-3 mx-0" *ngIf="metaData.length > 0">
         <div class="grid-item" *ngFor="let data of metaData">
           <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
           <div class="t-12 d-color" *ngIf="!data.value">-</div>
@@ -57,7 +63,7 @@
 
   <ng-template #reconOptions>
     <div *ngFor="let formData of formArr; let j = index">
-      <form [formGroup]="formJoin" class="rounded revenue mt-3 py-2"
+      <form [formGroup]="formJoin" class="rounded revenue mt-3"
         *ngIf="reconFormFields && reconFormFields.length > 0" (ngSubmit)="onSubmit()">
         <div class="main-form" *ngFor="let a of formData.data; let i = index">
           <div>
@@ -111,9 +117,9 @@
     </div>
   </ng-template>
 </div>
-<div class="d-flex justify-content-end mt-1 py-3 px-4 mb-0 border-top">
-  <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3" style="min-height: 40px;" (click)="onCancel()">Cancel</button>
-  <button type="submit" [disabled]="isInvalid" style="min-height: 40px;"
-    class="btn btn-primary submit-button sbh-14 w-color apply-btn-right" (click)="onSubmit()">Save
+<div class="d-flex justify-content-end mt-0 pt-3 pb-4 px-4 mb-0 border-top loadingAnim recon-button" *ngIf="reconOptionsFormLoad">
+  <button type="reset" class="btn btn-md pr-3" style="min-height: 40px;" (click)="onCancel()">Cancel</button>
+  <button type="submit" [disabled]="!formJoin.touched" style="min-height: 40px;"
+    class="btn btn-primary btn-md sbh-14" (click)="onSubmit()">Save
     Changes</button>
 </div>

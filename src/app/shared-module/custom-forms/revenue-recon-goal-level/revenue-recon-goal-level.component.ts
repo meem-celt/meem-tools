@@ -6,11 +6,13 @@ import * as uuid from 'uuid';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { topHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-revenue-recon-goal-level',
   templateUrl: './revenue-recon-goal-level.component.html',
-  styleUrls: ['./revenue-recon-goal-level.component.scss']
+  styleUrls: ['./revenue-recon-goal-level.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueReconGoalLevelComponent implements OnInit {
   isGoalStateOpen = true;
@@ -25,7 +27,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
   reconForm: FormGroup;
   reconFormFields: any[];
   formJoin: FormGroup;
-  isInvalid = false;
+  isInvalid = true;
   array: FormArray;
   formArr = [];
   checkbox;
@@ -39,6 +41,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
   editMode: boolean;
   leadId;
   leadPageName;
+  reconOptionsFormLoad = false;
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
     private router: Router, private dataShare: DataShareService, private cdr: ChangeDetectorRef, private snackbarService: SnackbarService) {
@@ -136,6 +139,9 @@ export class RevenueReconGoalLevelComponent implements OnInit {
             this.overrideRevenueIdsArr[i]['monthName'] = this.subCampaignData[i].startDate;
           }
         }
+        setTimeout(res => {
+          this.reconOptionsFormLoad = true;
+        },200);
       });
       // console.log(this.formArr)
       this.cdr.detectChanges();

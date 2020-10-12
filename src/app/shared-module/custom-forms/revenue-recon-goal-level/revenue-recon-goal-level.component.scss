@@ -84,3 +84,27 @@ hr {
   border: 1px solid #19D27E;
   background-color: rgba(25, 210, 126, 0.1);;
 }
+.spinner {
+  top: 50%;
+  left: 210px;
+}
+
+::ng-deep accordion-group {
+  .card {
+    margin-top: 0px;
+    margin-bottom: 21px;
+  
+    .panel-heading {
+      margin-left: 0px;
+    }
+
+    .panel-body {
+      margin-left: 0px;
+      margin-right: 12px;
+    }
+  } 
+}
+
+.recon-button {
+  position: fixed !important; right: 0; bottom: 0;
+}
