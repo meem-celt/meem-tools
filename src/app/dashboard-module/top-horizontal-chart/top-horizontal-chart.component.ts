@@ -187,7 +187,12 @@ export class TopHorizontalChartComponent implements OnInit {
         params.report_parameters.date_range.start_date = year.value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, year, index);
+
+      if (index === 0 && !this.expand) {
+        this.getData(params, year, index);
+      } else if (this.expand) {
+        this.getData(params, year, index);
+      }
     })
   }
 
