@@ -59,7 +59,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   //dynamic fields
   tableApiURL: string;
-  lastColumnKey: string;
+  lastColumnName: string;
   lastColumnFieldType: string;
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
@@ -231,8 +231,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   getWidth(column) {
-    if (column.dataKey == this.lastColumnKey && column.width < 150) {
-      return 150;
+    if (column.name == this.lastColumnName) {
+      return;
     }
     return column.width;
   }
@@ -334,7 +334,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   lastColumn() {
-    this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
+    this.lastColumnName = this.columns[this.columns.length - 1].name;
     this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
 
