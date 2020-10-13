@@ -242,8 +242,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
 
     let screenWidth = window.screen.availWidth;
-    if (screenWidth > 1440) {
+    if (screenWidth >= 1920) {
       return column.width;
+    } else if (screenWidth > 1440 && screenWidth < 1920) {
+      if (column.width <= 150) {
+        return column.width;
+      } else 
+        return column.width * 0.8;
     } else if (screenWidth > 1366 && screenWidth <= 1440) {
       if (column.width <= 150)
         return column.width
