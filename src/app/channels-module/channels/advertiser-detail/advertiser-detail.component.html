@@ -84,7 +84,7 @@
           <div class="row mx-0" *ngIf="advertiserLoaded" @top-half>
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim"
               [style.height.px]="end > 3 ? '65' : '161'">
-              <button class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
+              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="icon2-performance m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto"> Performance Record</span>
               </button>
