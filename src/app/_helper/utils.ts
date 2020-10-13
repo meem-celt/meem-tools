@@ -12,9 +12,7 @@ export class Utility {
     }
 
     static getRandomColor() {
-        let colors = ['#FF5252', '#FF9800', '#FCD740',
-                        '#19D27E', '#37DEFC', '#7B40FF',
-                        '#FC4DC5'];
+        let colors = ['#FF5252', '#FF9800', '#37DEFC'];
         return colors[Math.floor(Math.random() * colors.length)];
     }
 

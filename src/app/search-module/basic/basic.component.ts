@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { SearchHistory, SerachValue } from './searchHistory.model';
+import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 @Component({
   selector: 'app-basic',
@@ -33,11 +34,16 @@ export class BasicComponent implements AfterViewInit {
 
   //basic
   basicSearchHistory: Array<any> = new Array<any>();
+  modelWiseSeacrHistory: Array<any> = new Array<any>();
   modelSearchResult = {};
+  isSearchEmpty = true;
+  basicSearchFetch = false;
+  advanceSearchFetch = false;
 
   constructor(private api: ApiService,
     private router: Router,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService,
+    private highlight:  TexthighlightPipe) {
       this.getActiveSearchModels();
   }
 
@@ -47,11 +53,15 @@ export class BasicComponent implements AfterViewInit {
   }
 
   onKeySearch(event: any = null) {
+    if(this.inputSearchField){
+    this.advanceSearchFetch = false;
+    this.basicSearchFetch = false;
     clearTimeout(this.timeout);
     var $this = this;
     this.timeout = setTimeout(function () {
         $this.toggleView();
     }, 500);
+  }
   }
 
   @HostListener('scroll')
@@ -99,10 +109,17 @@ export class BasicComponent implements AfterViewInit {
     if (this.toggle) {
       this.api.getAdvanceSearchFilter(this.activeModel['model']).subscribe(result => {
         this.avaiableFilters = result[0].fields;
-        this.searchUrl = result[0].url;
-        this.search();
+        if (this.searchInput.value) {
+          this.advanceSearchFetch = false;
+          this.searchUrl = result[0].url;
+          this.search();
+        } else {
+          this.basicSearchFetch = false;
+          this.getSearchHistory();
+        }
       });
     } else {
+      this.basicSearchFetch = false;
       if (this.searchInput.value) {
         this.getModelWiseResult();
       } else {
@@ -114,10 +131,16 @@ export class BasicComponent implements AfterViewInit {
   getModelWiseResult() {
     if (this.searchInput.value) {
       this.searchModels.forEach(model => {
+        model['SearchResultLength'] = 3;
         const searchTerm = model.url + this.searchInput.value;
         this.api.getBaseURL(searchTerm).subscribe(result => {
           this.modelSearchResult[model.model] = result['results'];
+          this.isSearchEmpty = result['results'].length > 0 ? false : true;
+          this.getTextHighlightHTML(result['results']);
         });
+        setTimeout(res => {
+          this.basicSearchFetch = true;
+        },500)
       });
     }
   }
@@ -144,6 +167,10 @@ export class BasicComponent implements AfterViewInit {
       } else {
         this.nextUrl = null;
       }
+      this.getTextHighlightHTML(this.advancedSearchResult);
+      setTimeout(res => {
+        this.advanceSearchFetch = true;
+      },500)
     }, (error: HttpErrorResponse) => {
       if (error.status === 400) {
         this.advancedSearchResult = [];
@@ -208,7 +235,7 @@ export class BasicComponent implements AfterViewInit {
       switch(action.type) {
         case (SearchConfig.LINK):
           if (typeof action.url  === 'string' || action.url  instanceof String) {
-            this.router.navigateByUrl(action.url + id);
+            window.open(action.url + id, '_blank');
           }
           break;
       }
@@ -229,6 +256,12 @@ export class BasicComponent implements AfterViewInit {
       } else {
         this.nextUrl = null;
       }
+      if(this.toggle) {
+        this.modelWiseSeacrHistory  = this.basicSearchHistory.filter(history => history.content_type === this.activeModel['model']);
+      }
+      setTimeout(res => {
+        this.basicSearchFetch = true;
+      },500)
     });
   }
   
@@ -256,5 +289,11 @@ export class BasicComponent implements AfterViewInit {
 
   closeDialog() {
     this.dataShare.toggleGlobalSearch(false);
+  }
+
+  getTextHighlightHTML(data) {
+    data.forEach(el => {
+       el['textHTML'] = this.highlight.transform(el.name,this.searchInput.value);
+    });
   }
 }
