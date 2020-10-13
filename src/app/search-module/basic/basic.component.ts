@@ -235,7 +235,7 @@ export class BasicComponent implements AfterViewInit {
       switch(action.type) {
         case (SearchConfig.LINK):
           if (typeof action.url  === 'string' || action.url  instanceof String) {
-            this.router.navigateByUrl(action.url + id);
+            window.open(action.url + id, '_blank');
           }
           break;
       }

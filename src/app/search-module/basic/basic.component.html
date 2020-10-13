@@ -131,6 +131,8 @@
             </div>
             <div *ngIf="!this.searchInput.value && modelWiseSeacrHistory.length === 0 && basicSearchFetch"
                 class="p-3 t-12 ts6 d-color text-center bpw-color rounded-right rounded-left">No Recent History</div>
+
+            <!-- Recently visited History Start-->    
             <div class="bpw-color rounded-right rounded-left mt-3"
                 *ngIf="!this.searchInput.value && modelWiseSeacrHistory.length > 0 && basicSearchFetch">
                 <div class="d-flex justify-content-between">
@@ -159,6 +161,8 @@
                     </div>
                 </div>
             </div>
+            <!-- Recently visited History End-->
+               
             <div *ngIf="!advanceSearchFetch && this.searchInput.value"
                 class="p-3 text-center rounded-right rounded-left bpw-color">
                 <div *ngTemplateOutlet="spinner"></div>
