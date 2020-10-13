@@ -388,4 +388,8 @@ export class ApiService {
   getSalesPersonMetricData():Observable<any> {
     return this.http.get<any>(this.config.core + '/salesPersonMetrics/?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
   }
+
+  getBillableMetric():Observable<any> {
+    return this.http.get<any>(this.config.core + '/getBillableMetrics/', {headers: this.headers})
+  }
 }

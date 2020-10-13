@@ -33,7 +33,9 @@
       <app-line-item-targeting-summary [id]="id" (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary>
     </div>
     <footer>
-      <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();navigateLineItemDetail();">View in Detail</button>
+      <a [routerLink]="['/core/lineItemDetail', lineItemdata.id]">
+        <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();navigateLineItemDetail();">View in
+          Detail</button></a>
     </footer>
   </div>
 </div>

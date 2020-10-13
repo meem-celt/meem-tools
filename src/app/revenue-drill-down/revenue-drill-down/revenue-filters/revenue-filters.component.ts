@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { endOfMonth } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-filters',
@@ -25,6 +26,12 @@ export class RevenueFiltersComponent implements OnInit {
     this.getReport();
   }
 
+  ngAfterViewInit() {
+    setTimeout((res) => {
+      this.initialLoad = true;
+    }, 500);
+  }
+
   getReport() {
     this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
       result.results.forEach((formConfig,index) => {
@@ -43,8 +50,33 @@ export class RevenueFiltersComponent implements OnInit {
     });
   }
 
-  resetFields() {
-     this.form.reset();
+  resetFieldsToDefault() {
+     const event = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
+     this.form.controls['monthSelection'].setValue(new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]);
+  //    this.form.controls['drilldownDimension'].setValue({"id": 1,"name": "Sales Person","type": "DEVICE"});
+  //    this.form.controls['salesRegion'].setValue([{
+  //      "id": 5,
+  //      "name": "India",
+  //      "salesRegionCode": null,
+  //      "isActive": true,
+  //      "group": null
+  //  }]); 
+   this.service.getCurrentUserInfo().subscribe(res => {
+    this.form.controls['org'].setValue(res);
+    this.form.patchValue({
+      drilldownDimension: {"id": 1,"name": "Sales Person","type": "DEVICE"},
+      salesRegion: [{
+        "id": 5,
+        "name": "India",
+        "salesRegionCode": null,
+        "isActive": true,
+        "group": null
+    }],
+      org: res,
+    })
+  });
+
+  console.log(this.form)
   }
  
   onSubmit() {

@@ -2,21 +2,31 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-recon-history',
   templateUrl: './recon-history.component.html',
-  styleUrls: ['./recon-history.component.scss']
+  styleUrls: ['./recon-history.component.scss'],
+  animations: [bottomHalfLoadingAnimation]
 })
 export class ReconHistoryComponent implements OnInit {
   @Input() pageId;
   @Input() contextName;
   @Input() leadName;
-  reconReportHistoryByGoal;
-  reconReportHistoryByLead;
+  reconReportHistoryByGoal = [];
+  reconReportHistoryByLead = [];
   time;
+  currencyFormat: string;
+  initialLoad = false;
 
-  constructor(private dataShare: DataShareService, private router: Router, private service: ApiService) { }
+  constructor(private dataShare: DataShareService, private router: Router, private service: ApiService, private preference: PrefrencesService) {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
+   }
   ngOnInit(): void { }
 
 
@@ -27,10 +37,28 @@ export class ReconHistoryComponent implements OnInit {
         const params = { 'key': 'id', 'value': changes.pageId.currentValue };
         this.service.getreconReportHistoryByGoal(this.service.toQueryParams(params)).subscribe(res => {
           this.reconReportHistoryByGoal = res.reverse();
-          this.reconReportHistoryByGoal.map(report => { report.key = report.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2') });
+          this.reconReportHistoryByGoal.map(report => {
+             report.key = report.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2') ;
+             console.log(report.key)
+             if(report.key === 'is RORevenue Value Locked') {
+                report.value = report.value === true ? 'Enabled' : 'Disabled';
+             } else if(report.key === 'ro Revenue Value') {  
+              let max_currency = Math.max.apply(null, [report.value]);
+              max_currency = NumberFormat.nFormatter(report.value, 0, this.currencyFormat);
+              report.value = Number(NumberFormat.nFormatter(report.value, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
+              } else if (report.key === 'billable Metric') {
+                 this.service.getBillableMetric().subscribe(res => {
+                   const billableMetric = res.results.filter(el => el.id === report.value);
+                   report.value = billableMetric.length >= 1 ? billableMetric[0].name : ''
+                 });
+              }
+            });
           this.reconReportHistoryByGoal.map(report => {
             this.getTimeDifference(report, report['history_date']);
           });
+          setTimeout(res => {
+            this.initialLoad = true;
+          },200);
         });
       } else if (changes.contextName.currentValue === 'Lead') {
         const params = { 'lineItem__lead': changes.pageId.currentValue };
@@ -39,6 +67,9 @@ export class ReconHistoryComponent implements OnInit {
           this.reconReportHistoryByLead.map(report => {
             this.getTimeDifference(report, report['modified_date']);
           });
+          setTimeout(res => {
+            this.initialLoad = true;
+          },200);
         });
       }
     }

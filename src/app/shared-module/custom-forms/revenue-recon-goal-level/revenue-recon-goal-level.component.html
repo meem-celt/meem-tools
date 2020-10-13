@@ -41,7 +41,7 @@
         <div *ngFor="let field of formFields" class="col-6 px-0">
           <div class="d-flex flex-row" *ngIf="field.key === 'roValue'">
             <app-input-fields [fields]="field" [form]="form"></app-input-fields>
-            <div class="d-flex flex-column align-items-center mx-3 pt-1 px-2 locker cursor" (click)="locked = !locked"
+            <div class="d-flex flex-column align-items-center mx-3 pt-1 px-2 locker cursor" (click)="locked = !locked;form.markAllAsTouched();"
               [ngClass]="{'revenueLock' : locked, 'revenueUnlock' : !locked}" style="max-width: 40px;">
               <div class="ic-20" [ngClass]="{'icon2-lock' : locked, 'icon-unlock' : !locked}"
                 [style.color]="getLockColor()"></div>
@@ -117,7 +117,7 @@
     </div>
   </ng-template>
 </div>
-<div class="d-flex justify-content-end mt-0 pt-3 pb-4 px-4 mb-0 border-top loadingAnim recon-button" *ngIf="reconOptionsFormLoad">
+<div class="d-flex justify-content-end mt-0 pt-3 pb-4 px-4 mb-0 loadingAnim recon-button" *ngIf="reconOptionsFormLoad">
   <button type="reset" class="btn btn-md pr-3" style="min-height: 40px;" (click)="onCancel()">Cancel</button>
   <button type="submit" [disabled]="!formJoin.touched" style="min-height: 40px;"
     class="btn btn-primary btn-md sbh-14" (click)="onSubmit()">Save
