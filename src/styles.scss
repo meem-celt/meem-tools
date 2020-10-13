@@ -1450,7 +1450,6 @@ a#all_table_next {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	height: 12px;
 
 	&.md-checkbox-inline {
 		display: inline-block;
@@ -1678,8 +1677,8 @@ i.icon.negotiation {
 .sorting-controls {
 	width: 15px;
 	height: 100%;
+	margin-left: 2px;
 	display: inline-block;
-	float: right;
 	// padding: 10px 0;
 }
 

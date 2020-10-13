@@ -1,14 +1,14 @@
 <span class="datatable-header-cell-wrapper">
     <div class="datatable-header-cell-label" [ngClass]="draggable? 'draggable': ''" scope="col" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
         <span class="l-color ts6">{{ headerColumn.name }}</span>
-        <div class="sorting-controls" style="display: block;" [style.width]="isExpandableCheck ? '40px' : '15px'">
+        <div class="sorting-controls" [style.width]="isExpandableCheck ? '40px' : '15px'">
             <div *ngIf="headerColumn.isSortable">
                 <a (click)="sort(headerColumn.orderingField, '')" href="Javascript:;" class="table-sort-asc sorting" [hidden]="!over"></a>
                 <a (click)="sort(headerColumn.orderingField, '-')" href="Javascript:;" class="table-sort-desc sorting" [hidden]="!over"></a>
             </div>
-            <div style="margin-left: auto;">
-                <a *ngIf="isExpandableCheck && isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5" [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
-            </div>
+        </div>
+        <div class="expander-icon">
+            <a *ngIf="isExpandableCheck && isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5" [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
 </span>
