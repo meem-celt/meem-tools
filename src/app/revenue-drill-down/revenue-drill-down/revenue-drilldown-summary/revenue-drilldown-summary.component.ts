@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import { Component, Input, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -14,11 +14,12 @@ export class RevenueDrilldownSummaryComponent {
   @Input() summaryData;
   initialLoad: boolean = false;
   resultData = {
-    'total_sales_booked' : '',
-    'total_booked_revenue' : '',
+    'total_sales_booked': '',
+    'total_booked_revenue': '',
     'total_delivered_revenue': '',
-    'total_projection': ''
-   };
+    'total_projection': '',
+    'total_pipeline': ''
+  };
   today = new Date();
   currencyFormat: string;
   barData = {
@@ -27,8 +28,10 @@ export class RevenueDrilldownSummaryComponent {
     'delivered': 0,
     'projection': 0
   }
+  screenWidth: number;
 
-  constructor(private service: ApiService, private preference: PrefrencesService) {
+  constructor(private preference: PrefrencesService) {
+    this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -36,8 +39,17 @@ export class RevenueDrilldownSummaryComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.summaryData && changes.summaryData.currentValue !== undefined) {
-      this.getData(changes.summaryData.currentValue);
-    } 
+      this.initialLoad = false;
+      this.barData = {
+        'target': 0,
+        'booked': 0,
+        'delivered': 0,
+        'projection': 0
+      }  
+      setTimeout(res => {
+        this.getData(changes.summaryData.currentValue);
+      }, 200);
+    }
   }
 
   getWidth(summaryData) {
@@ -47,31 +59,34 @@ export class RevenueDrilldownSummaryComponent {
       'delivered': summaryData['total_delivered_revenue'],
       'projection': summaryData['total_projection']
     }
-
     let max = 0;
     for (let d in data) {
       if (data[d] > max) {
         max = data[d];
       }
     }
-
     if (max > 0) {
-      this.barData.target = Math.round((Number(data.target) / max) * 100);
-      this.barData.delivered = Math.round((Number(data.delivered) / max) * 100);
-      this.barData.booked = Math.round((Number(data.booked) / max) * 100);
-      this.barData.projection = 50;
+      this.barData['target'] = Math.round((Number(data.target) / max) * 100);
+      this.barData['booked'] = Math.round((Number(data.booked) / max) * 100);
+      this.barData['projection'] = Math.round((Number(data.projection) / max) * 100);
+      this.barData['delivered'] = Math.round((Number(data.delivered) / max) * 100);
     }
   }
 
-
   getData(summaryData) {
-      this.getWidth(summaryData);
+    this.getWidth(summaryData);
+    let max_currency = Math.max.apply(null, Object.values(summaryData));
+    max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+    this.resultData['total_projection'] = Number(NumberFormat.nFormatter(summaryData['total_projection'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+    this.resultData['total_pipeline'] = Number(NumberFormat.nFormatter(summaryData['total_pipeline'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+    this.resultData['total_booked_revenue'] = Number(NumberFormat.nFormatter(summaryData['total_booked_revenue'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+    this.resultData['total_sales_booked'] = Number(NumberFormat.nFormatter(summaryData['total_sales_booked'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+    this.resultData['total_delivered_revenue'] = Number(NumberFormat.nFormatter(summaryData['total_delivered_revenue'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+    setTimeout(res => {
       this.initialLoad = true;
-      let max_currency = Math.max.apply(null, [summaryData['total_sales_booked'], summaryData['total_booked_revenue'], summaryData['total_delivered_revenue'], summaryData['total_projection'] ]);
-      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-      this.resultData['total_sales_booked'] = Number(NumberFormat.nFormatter(summaryData['total_sales_booked'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['total_booked_revenue'] = Number(NumberFormat.nFormatter(summaryData['total_booked_revenue'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['total_delivered_revenue'] = Number(NumberFormat.nFormatter(summaryData['total_delivered_revenue'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['total_projection'] = Number(NumberFormat.nFormatter(summaryData['total_projection'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+    }, 200);
+  }
+
+  ngOnInit() {
   }
 } 

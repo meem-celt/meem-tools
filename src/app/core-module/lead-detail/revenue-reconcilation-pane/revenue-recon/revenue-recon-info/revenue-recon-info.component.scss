@@ -21,3 +21,12 @@
 	justify-content: space-between;
 	padding-top: 4px;
 }
+
+.goals:hover {
+    background-color: $hue !important;
+}
+
+::-webkit-scrollbar-thumb:vertical {
+    background-color: $light-gray;
+}
+  

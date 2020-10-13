@@ -1,11 +1,11 @@
 @import 'voiro-color';
 
 .revenue-pipeline-chart {
-    height: 196px;
+    height: 201px;
     margin: 10px 0;
     flex-direction: column;
     background-color: $dashboard-widget-bg;
-    border-radius: 4px;
+    border-radius: 6px;
     .options-row {
         height: 50px;
         border-bottom: 1px solid $dashboard-row-border;
@@ -34,7 +34,7 @@
                 font-size: 36px;
             }
         }
-        .col-10 {
+        .col-9 {
             border-bottom-right-radius: 6px;
         }
         .progress_chart_wrapper {
@@ -44,12 +44,27 @@
             position: relative;
             background-color: $dashboard-progress-widget-border;
             cursor: pointer;
-            .booked {
+            .delivered {
                 position: absolute;
                 height: 100%;
                 left: 0;
                 border-radius: 1px;
-                background-color: $live-green;
+                background-color: $info_color;
+            } 
+            .booked {
+                position: absolute;
+                height: 100%;
+                &::after {
+                    content: '';
+                    position: absolute;
+                    height: 100%;
+                    right: 0;
+                    border-radius: 1px;
+                    border-left: 1px solid $navbar_bg;
+                    border-right: 1px solid $navbar_bg;
+                    width: 4px;
+                    background-color: $live-green;
+                }
             }
             .pipeline {
                 position: absolute;
@@ -62,7 +77,7 @@
                     border-radius: 1px;
                     border-left: 1px solid $navbar_bg;
                     border-right: 1px solid $navbar_bg;
-                    width: 4px;
+                    width: 100%;
                     background-color: $purpley;
         
                 }
@@ -85,12 +100,12 @@
             }
             .arrow-projection {
                 position: absolute;
-                top: 26px;
+                top: -10px;
                 width: 0; 
                 height: 0; 
                 border-left: 5px solid transparent;
                 border-right: 5px solid transparent;            
-                border-bottom: 5px solid $orange-peel;
+                border-top: 5px solid $orange-peel;
             }
             .target {
                 position: absolute;
@@ -116,7 +131,39 @@
                 border-right: 5px solid transparent;            
                 border-top: 5px solid $gainsboro;
             }
-            .target-delivered {
+            .arrow-booked {
+                position: absolute;
+                bottom: -10px;
+                width: 0; 
+                height: 0; 
+                border-left: 5px solid transparent;
+                border-right: 5px solid transparent;            
+                border-bottom: 5px solid $live-green;
+            }
+            .booked-projection {
+                position: absolute;
+                height: 100%;
+                &::after {
+                    content: '';
+                    position: absolute;
+                    height: 100%;
+                    right: 0;
+                    border-radius: 1px;
+                    border-left: 1px solid $navbar_bg;
+                    border-right: 1px solid $navbar_bg;
+                    width: 4px;
+                    background-color: $orange-peel;
+                    background-image: linear-gradient(
+                        to bottom, 
+                        $orange-peel,
+                        $orange-peel 50%,
+                        $live-green 50%,
+                        $live-green 100%,
+                        $orange-peel 100%
+                        );
+                }
+            }
+            .target-booked {
                 position: absolute;
                 height: 100%;
                 &::after {
@@ -139,7 +186,7 @@
                         );
                 }
             }       
-            .booked-after {
+            .delivered-after {
                 position: absolute;
                 height: 100%;
                 &::after {
@@ -149,7 +196,7 @@
                     right: 0;
                     border-radius: 1px;
                     width: 20px;
-                    background-color: $live-green;
+                    background-color: $info_color;
                 }
         
             }
@@ -168,6 +215,9 @@
                 width: 10px;
                 border-radius: 2px;
                 margin: 2px 4px;
+            }
+            .delivered {
+                background-color: $info_color;
             }
             .pipeline {
                 background-color: $purpley;

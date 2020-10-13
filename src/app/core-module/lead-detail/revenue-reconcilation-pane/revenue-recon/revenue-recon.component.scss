@@ -37,7 +37,7 @@
 
 .note {
     color: $olivetone-color;
-    background-color: $bright-sun;
+    background-color: rgb(255,215,64,0.3);
 }
 
 .header-start {
@@ -60,4 +60,13 @@
 
 .main-col {
     background-color: $martinique-color;
+}
+
+.seperator {
+    border-color: #3A405E !important;
+}
+
+.spinner {
+    top: 50%;
+    left: 210px;
 }

@@ -3,16 +3,15 @@ import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs/internal/Subject';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-revenue-recon',
   templateUrl: './revenue-recon.component.html',
-  styleUrls: ['./revenue-recon.component.scss']
+  styleUrls: ['./revenue-recon.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueReconComponent implements OnInit {
-  data = [{ "deliveredRevenue": "40 CR", "bookedRevenue": "20 CR", "grossDeliveredRevenue": "10 CR", 'month': 'Total' },
-  { "deliveredRevenue": "40 CR", "bookedRevenue": "20 CR", "grossDeliveredRevenue": "10 CR", 'month': 'July' },
-  { "deliveredRevenue": "40 CR", "bookedRevenue": "20 CR", "grossDeliveredRevenue": "10 CR", 'month': 'June' }];
   @Input() pageId: number;
   @Input() contextName: string;
   @Input() goalId: string;
@@ -27,12 +26,14 @@ export class RevenueReconComponent implements OnInit {
   totalRevenueData;
   monthlyRevenueData;
   goalReconData
-
   searchText: string = "";
   searchInput = false;
   uiElement = 'channels';
   searchShowable: boolean = true;
   campaignData;
+  param = 'leadID';
+  revenueDataFetch = false;
+  goalDetailDataFetch = false;
   private subject: Subject<any> = new Subject();
   filters = {};
   currencyFormat: string;
@@ -52,7 +53,11 @@ export class RevenueReconComponent implements OnInit {
           this.totalRevenueData = res.totalRevenueData;
           this.monthlyRevenueData = res.monthlyRevenueData;
           this.revenueNumberFormatting();
+          setTimeout(() => {
+            this.revenueDataFetch = true;
+          }, 200);
         });
+        this.getData(this.pageId);
       } else {
         this.service.getGoalReconReport(this.pageId).subscribe(res => {
           if (res) {
@@ -60,6 +65,10 @@ export class RevenueReconComponent implements OnInit {
             this.totalRevenueData = res.totalRevenueData;
             this.monthlyRevenueData = res.monthlyRevenueData;
             this.revenueNumberFormatting();
+            setTimeout(() => {
+              this.revenueDataFetch = true;
+              this.goalDetailDataFetch = true;
+            }, 200);
           }
         });
       }
@@ -81,5 +90,16 @@ export class RevenueReconComponent implements OnInit {
       revenueData.deliveredRevenue = Number(NumberFormat.nFormatter(revenueData.deliveredRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
       revenueData.grossDeliveredRevenue = Number(NumberFormat.nFormatter(revenueData.grossDeliveredRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
     });
+  }
+
+  getData(id) {
+    const queryString = '&'.concat(this.param, '=', id.toString());
+    this.service.getGoalDeliveryData(queryString)
+      .subscribe((result: any) => {
+        this.deliveryData = result;
+        setTimeout(() => {
+         this.goalDetailDataFetch = true;
+        }, 500);
+      });
   }
 }

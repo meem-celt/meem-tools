@@ -12,28 +12,40 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
 })
 export class RevenueReconciledComponent implements OnInit {
   @Input() pipelineData;
-  pipelineRevenue = '';
+  deliveredRevenue = '';
   initialLoad = false;
   lastUpdatedValue;
+  currencyFormat: string;
 
   constructor(private apiService: ApiService, private preference: PrefrencesService) {
-    // this.preference.getPreferences().subscribe(result => {
-    //   this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
-    // });
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pipelineData && changes.pipelineData.currentValue !== undefined) {
-      this.pipelineRevenue = changes.pipelineData.currentValue;
+      let max_currency = Math.max.apply(null, [changes.pipelineData.currentValue]);
+      max_currency = NumberFormat.nFormatter(changes.pipelineData.currentValue, 0, this.currencyFormat);
+      this.deliveredRevenue = Number(NumberFormat.nFormatter(changes.pipelineData.currentValue, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
+      this.getSalesPersonMetric();
     } 
   }
-  
+
   ngOnInit() {
+
+  }
+  
+  getSalesPersonMetric() {
+  //  this.initialLoad = false;
     this.apiService.getSalesPersonMetricData().subscribe(res => {
       if(res) {
         this.lastUpdatedValue = res.results[0].modified_date;
-        this.initialLoad = true;
+        setTimeout(res => {
+          this.initialLoad = true;
+        });
       }
     });
   }
+
 }

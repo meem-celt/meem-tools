@@ -536,7 +536,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               if (event.row['id']) {
                 this.router.navigateByUrl(action.url + event.row['id']);
               } else {
-                this.router.navigateByUrl(action.url + event.row[action.id]);
+                window.open(action.url + event.row[action.id], '_blank');
               }
             } else {
               if (action.url.hasOwnProperty(this.dataTableTitle.toLowerCase())) {

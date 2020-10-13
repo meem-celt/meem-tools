@@ -50,7 +50,6 @@ export class RevenueReconcilationPaneComponent implements OnInit {
       if (changes.reconTab && changes.reconTab.currentValue) {
         this.tab = parseInt(changes.reconTab.currentValue);
       }
-      console.log(changes)
       this.getData();
     }
   }

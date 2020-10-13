@@ -1,21 +1,27 @@
-<div class="mx-4" *ngIf="contextName === 'Goal'">
-  <table class="col mt-2 mb-2">
+<div class="position-absolute w-100 h-100 spinner" *ngIf="!initialLoad">
+  <div class="d-flex text-center align-items-center">
+    <span class="spinner-border text-primary align-middle"></span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching Results</span>
+  </div>
+</div>
+<div class="ml-4" *ngIf="contextName === 'Goal' && initialLoad" @bottom-half>
+  <table class="col mt-0 mb-2 mr-4 loadingAnim" *ngIf = "reconReportHistoryByGoal.length > 0">
     <thead class="mb">
-      <tr class="row main-row ml-0 mr-4 mt-3 mb-0 border rounded">
+      <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">
         <th scope="row" class="col-4 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">USER</p>
+          <p class="m-0 p-0 text-uppercase ts6">USER</p>
         </th>
-        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">WHAT CHANGED</p>
+        <th scope="row" class="col-4 sbh-10 px-1 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">WHAT CHANGED</p>
         </th>
-        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">DETAILS</p>
+        <th scope="row" class="col-4 sbh-10 px-1 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">DETAILS</p>
         </th>
       </tr>
     </thead>
     <tbody>
-      <div style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
-        <tr class="row ml-0 mr-4 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
+      <div class="mr-1" style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
+        <tr class="row ml-0 mr-3 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
           [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
           <td class="col-4 t-12 px-2 d-color mt-2 flex-column d-flex">
             <p class="m-0 p-0 flex-column" *ngIf="data.history_user__username">
@@ -27,34 +33,42 @@
             <p class="m-0 pt-1 flex-column"> {{ data.key | titlecase }} </p>
             <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.startDate | date: "MMM '''yy" }}</p>
           </td>
-          <td class="col-4 t-12 px-2 pt-1 manatee-color mt-2">
-            <p class="m-0 p-0"> to {{ data.value }} </p>
+          <td class="col-4 px-2 pt-1 manatee-color mt-2">
+            <p class="m-0 p-0 t-10"> to <span class="d-color t-12">{{ data.value }} </span></p>
           </td>
         </tr>
       </div>
     </tbody>
   </table>
+  <div *ngIf = "reconReportHistoryByGoal.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No History To Be Displayed</div>
 </div>
 
-<div class="mx-4" *ngIf="contextName === 'Lead'">
-  <table class="col mt-2">
+<div class="ml-4" *ngIf="contextName === 'Lead' && initialLoad"  @bottom-half>
+  <table class="col mt-0 mb-2 mr-4 loadingAnim" *ngIf="reconReportHistoryByLead.length > 0">
     <thead>
-      <tr class="row main-row ml-0 mr-4 mt-3 mb-0 border rounded">
-        <th scope="row" class="col-6 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">GOAL</p>
+      <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">
+        <th scope="row" class="col-2 sbh-10 px-2 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">id</p>
         </th>
         <th scope="row" class="col-6 sbh-10 px-2 m-auto">
-          <p class="m-0 p-0">Last Updated</p>
+          <p class="m-0 p-0 text-uppercase ts6">goal</p>
+        </th>
+        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">Last Updated</p>
         </th>
       </tr>
     </thead>
     <tbody>
-      <tr class="row ml-0 mr-4 report cursor" *ngFor="let data of reconReportHistoryByLead ; let i = index"
+      <div class="mr-1" style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
+      <tr class="row ml-0 mr-3  report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
         (click)="goalReconHistory(data.id,data.name)"
         [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
+        <td class="col-2 t-12 px-2 d-color mt-3"> {{ data.id }} </td>
         <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
-        <td class="col-6 t-12 px-2 manatee-color mt-3"> {{ data.history_date | date: "dd MMM '''yy" }} </td>
+        <td class="col-4 t-12 px-2 d-color mt-3"> {{ data.history_time }} </td>
       </tr>
+      </div>
     </tbody>
   </table>
+  <div *ngIf = "reconReportHistoryByLead.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No History To Be Displayed</div>
 </div>
