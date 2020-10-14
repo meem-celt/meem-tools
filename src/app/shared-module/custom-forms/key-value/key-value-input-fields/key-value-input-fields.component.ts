@@ -43,20 +43,22 @@ export class KeyValueInputFieldsComponent{
             }
           }
         }
-        let key = value.id;
-        if (key && metaData) {
-          if (keyForm.controls['key'].id !== id) {
-            if (keyForm.key && keyForm.key.oldKey) {
-              let oldKey = keyForm.key.oldKey;
-              if (oldKey) {
-                let indexKey = metaData.excludedKey.indexOf(oldKey);
-                if (indexKey > -1) { metaData.excludedKey.splice(indexKey, 1); }
+        if(value) {
+          let key = value.id;
+          if (key && metaData) {
+            if (keyForm.controls['key'].id !== id) {
+              if (keyForm.key && keyForm.key.oldKey) {
+                let oldKey = keyForm.key.oldKey;
+                if (oldKey) {
+                  let indexKey = metaData.excludedKey.indexOf(oldKey);
+                  if (indexKey > -1) { metaData.excludedKey.splice(indexKey, 1); }
+                }
               }
-            }
-            if (!metaData.excludedKey.includes(key)) { metaData.excludedKey.push(key) };
-          } else {
-            if (metaData) {
-              keyForm.controls['key'].metaData.includedKey[0] = key;
+              if (!metaData.excludedKey.includes(key)) { metaData.excludedKey.push(key) };
+            } else {
+              if (metaData) {
+                keyForm.controls['key'].metaData.includedKey[0] = key;
+              }
             }
           }
         }

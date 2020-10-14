@@ -22,19 +22,21 @@ export class KeyValueComponent implements OnInit {
   constructor(private fieldCS: FieldControlService, private fb: FormBuilder) { }
 
   ngOnInit() {
-    Object.keys(this.form.value).map(el => {
-      this.section += 1;
-      this.array = this.form.get(el) as FormArray;
-      this.formArr.push({ 'id': el, 'data': this.form.get(el)['controls'], 'section': this.section });
-    });
-    const value = this.form.get(this.formArrayName)['controls'][0].value;
-    if (value === null) {
-      if (this.formFields) {
-        this.array.push(this.fieldCS.toFormGroup(this.formFields));
-        this.array.removeAt(0);
+    if(this.form.value.keyValueTargeting[0] !== null)  {
+      Object.keys(this.form.value).map(el => {
+        this.section += 1;
+        this.array = this.form.get(el) as FormArray;
+        this.formArr.push({ 'id': el, 'data': this.form.get(el)['controls'], 'section': this.section });
+      });
+      const value = this.form.get(this.formArrayName)['controls'][0].value;
+      if (value === null) {
+        if (this.formFields) {
+          this.array.push(this.fieldCS.toFormGroup(this.formFields));
+          this.array.removeAt(0);
+        }
       }
+      this.keyValues.emit(this.formArr);
     }
-    this.keyValues.emit(this.formArr);
   }
 
   createKeyValue(): FormGroup {
@@ -100,11 +102,13 @@ export class KeyValueComponent implements OnInit {
           keyForm.controls['values'].setValue([]);
         }
       }
-      if (value.id !== keyForm.key.newKey) {
+      if ( value && value.id !== keyForm.key.newKey) {
         keyForm.key = { 'newKey': value.id, 'oldKey': keyForm.key.newKey };
       }
     } else {
-      keyForm.key = { 'newKey': value.id, 'oldKey': value.id };
+      if(value) {
+        keyForm.key = { 'newKey': value.id, 'oldKey': value.id };
+      }
     }
   }
 

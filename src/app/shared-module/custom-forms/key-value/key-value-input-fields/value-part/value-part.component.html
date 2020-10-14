@@ -30,7 +30,7 @@
                         </span>
                     </div>
                     <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-                        (input)="search($event.target.value)">
+                        (input)="search($event.target.value)" autocomplete="off" appPrefixFocus>
                 </div>
                 <div class="mb-2" style="height:200px; overflow-y: auto;">
                     <!-- <option class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
