@@ -3,7 +3,7 @@
         <span>{{ fields.label }}</span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
         <span *ngIf="fields.showIsRequired">REQUIRED</span>
-        <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }}</label>
+       </label>
         <div (clickOutside)="refreshDropdownData()">
             <div id="textarea" (click)="show = !show; search('')" class="rounded add-on d-flex align-items-center"[style.opacity]="show ? '0.3' : '1'" #textArea>
             <span class="tag badge badge-pill badge-primary  mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
