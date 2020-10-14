@@ -81,7 +81,7 @@
                         ngx-datatable-header-template>
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
                             (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
-                            [draggable]="columnDraggable" [columnKey]="column.dataKey"
+                            [draggable]="columnDraggable" [columnKey]="column.name"
                             [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
