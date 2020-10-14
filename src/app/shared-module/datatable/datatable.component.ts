@@ -71,10 +71,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   hiddenFields: string;
   dataTableTitle: string;
 
-  searchShowable: boolean =  false;
-  downloadAble: boolean =  false;
-  filterAble: boolean =  false;
-  columnSelectionAble: boolean =  false;
+  searchShowable: boolean = false;
+  downloadAble: boolean = false;
+  filterAble: boolean = false;
+  columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
 
@@ -90,16 +90,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute) {
-      // window.onresize = () => {
-      //   this.scrollBarHorizontal = (window.innerWidth < 1200);
-      // };
-      this.dataShare.getToggleReloadDatatable().subscribe(result => {
-        if (result) {
-          this.tableConfig();
-          this.resetTable();
-          this.cdr.detectChanges();
-        }
-      });
+    // window.onresize = () => {
+    //   this.scrollBarHorizontal = (window.innerWidth < 1200);
+    // };
+    this.dataShare.getToggleReloadDatatable().subscribe(result => {
+      if (result) {
+        this.tableConfig();
+        this.resetTable();
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   ngOnInit() {
@@ -122,7 +122,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     });
 
   }
-  
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
@@ -133,10 +133,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
-    if(changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+    if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.fetch(0);
-   }
+    }
   }
 
 
@@ -161,13 +161,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   getIds(array) {
-    return array.map(function(e) { return e.id; });
+    return array.map(function (e) { return e.id; });
   }
 
   onKeyUp(searchTextValue: string) {
     this.subject.next(searchTextValue);
   }
-  
+
   searchFilter(event) {
     const val = event.target.value.toLowerCase();
     this.filters = [];
@@ -182,14 +182,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     newOrderedColumns.splice(event.newValue - 1, 0, newOrderedColumns.splice(event.prevValue - 1, 1)[0]);
     let columnReorder = new Array<ColumnReorder>();
     let i = 0;
-    newOrderedColumns.forEach(function(newColumn) {
+    newOrderedColumns.forEach(function (newColumn) {
       let col = new ColumnReorder;
       col.id = newColumn['id'];
       col.orderingNumber = 0;
       i++;
       columnReorder.push(col);
     });
-    this.service.putDatatableReorder(this.dataTableId, {'columns': columnReorder}).subscribe((result) => {
+    this.service.putDatatableReorder(this.dataTableId, { 'columns': columnReorder }).subscribe((result) => {
       this.tableConfig();
     });
   }
@@ -197,7 +197,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   columnSelection(event) {
     let columnSelections = new Array<ColumnReorder>();
     let newColumnsSelection = [...this.columns];
-    event.forEach(function(newColumn) {
+    event.forEach(function (newColumn) {
       const index = newColumnsSelection.findIndex(p => p.id == newColumn.id);
       if (index !== undefined && index > -1) {
         if (newColumn.isChecked) {
@@ -218,11 +218,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     });
     columnSelections.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
     let i = 0;
-    columnSelections.forEach(function(col) {
+    columnSelections.forEach(function (col) {
       col['orderingNumber'] = i;
       i++;
     });
-    this.service.putDatatableReorder(this.dataTableId, {'columns': columnSelections}).subscribe((result) => {
+    this.service.putDatatableReorder(this.dataTableId, { 'columns': columnSelections }).subscribe((result) => {
       this.tableConfig();
     });
   }
@@ -236,38 +236,38 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.fetch(0);
   }
 
-  getWidth(column) {
-    if (column.name == this.lastColumnName) {
-      return;
-    }
-
+  getWidth() {
     let screenWidth = window.screen.availWidth;
-    if (screenWidth >= 1920) {
-      return column.width;
-    } else if (screenWidth > 1440 && screenWidth < 1920) {
-      if (column.width <= 150) {
-        return column.width;
-      } else 
-        return column.width * 0.8;
-    } else if (screenWidth > 1366 && screenWidth <= 1440) {
-      if (column.width <= 150)
-        return column.width
-      else
-        return column.width * 0.75;
-    } else {
-      if (column.width <= 150)
-        return column.width
-      else 
-        return column.width * 0.625;
-    }
-
+    this.columns.forEach(column => {
+      if (column.name == this.lastColumnName) {
+        column.width = '';
+      }
+      if (screenWidth >= 1920) {
+        return;
+      } else if (screenWidth > 1440 && screenWidth < 1920) {
+        if (column.width <= 150) {
+          return;
+        } else
+          column.width = column.width * 0.8;
+      } else if (screenWidth > 1366 && screenWidth <= 1440) {
+        if (column.width <= 150)
+          return;
+        else
+          column.width = column.width * 0.75;
+      } else {
+        if (column.width <= 150)
+          return;
+        else
+          column.width = column.width * 0.625;
+      }
+    })
   }
 
 
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
     this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
-      if(result && result.dataURL && result.columns) {
+      if (result && result.dataURL && result.columns) {
         if (this.urlId) {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
         } else {
@@ -299,10 +299,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         if (meta_column) {
           this.columns.push(meta_column);
         }
-        this.loaded = true;
 
-        this.fetch(this.offset);
         this.lastColumn();
+        this.getWidth();
+
+        this.loaded = true;
+        this.fetch(this.offset);
       }
     });
   }
@@ -331,7 +333,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.rows = [];
     if (this.externalDatatableFilterParams) {
       this.tableApiURL = this.tableApiURL + this.service.toQueryParams(this.externalDatatableFilterParams);
-    } 
+    }
     const fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
     this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
       .subscribe((result) => {
@@ -342,9 +344,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.getExpandSwapData();
         this.toggleMinHeight();
       });
-      if (this.table) {
-        this.table.recalculate();
-      }
+    if (this.table) {
+      this.table.recalculate();
+    }
   }
 
   getExpandSwapData() {
@@ -455,68 +457,68 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         break;
     }
   }
-  
+
   endAction(event) {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
     switch (event.type) {
       case (DatatableConfig.COMMENT):
-          this.dataShare.toggleCommentPane({'isOpened': true, 'id': this.dataTableId});
-          break;
-        // case (DatatableConfig.DUPLICATE):
-        //   this.getEndActionUrl();
-        //   break;
-        case (DatatableConfig.ARCHIVE):
-          this.dialogData.title = 'Archived';
-          this.dialogData.icon = 'icon-table-archive';
-          this.dialogData.message = 'Are you sure you want to Archive this ' + this.footerTitle + '?';
-          this.dialogData.type = DatatableConfig.ARCHIVE;
-          this.confirmDialog.openDialog();
-          break;  
-        case (DatatableConfig.DELETE):
-          this.dialogData.title = 'Delete';
-          this.dialogData.icon = 'icon-delete';
-          this.dialogData.message = 'Are you sure you want to delete ?';
-          this.dialogData.type = DatatableConfig.DELETE;
-          this.confirmDialog.openDialog();
-          break;
+        this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
+        break;
+      // case (DatatableConfig.DUPLICATE):
+      //   this.getEndActionUrl();
+      //   break;
+      case (DatatableConfig.ARCHIVE):
+        this.dialogData.title = 'Archived';
+        this.dialogData.icon = 'icon-table-archive';
+        this.dialogData.message = 'Are you sure you want to Archive this ' + this.footerTitle + '?';
+        this.dialogData.type = DatatableConfig.ARCHIVE;
+        this.confirmDialog.openDialog();
+        break;
+      case (DatatableConfig.DELETE):
+        this.dialogData.title = 'Delete';
+        this.dialogData.icon = 'icon-delete';
+        this.dialogData.message = 'Are you sure you want to delete ?';
+        this.dialogData.type = DatatableConfig.DELETE;
+        this.confirmDialog.openDialog();
+        break;
 
-        case (DatatableConfig.UNARCHIVE):
-          this.dialogData.title = 'UNARCHIVE';
-          this.dialogData.icon = 'icon-table-archive';
-          this.dialogData.message = 'Are you sure you want to unarchive ?';
-          this.dialogData.type = DatatableConfig.UNARCHIVE;
-          this.confirmDialog.openDialog();
+      case (DatatableConfig.UNARCHIVE):
+        this.dialogData.title = 'UNARCHIVE';
+        this.dialogData.icon = 'icon-table-archive';
+        this.dialogData.message = 'Are you sure you want to unarchive ?';
+        this.dialogData.type = DatatableConfig.UNARCHIVE;
+        this.confirmDialog.openDialog();
 
-          break;
-        
+        break;
 
-        case (DatatableConfig.UNARCHIVE):
-          this.dialogData.title = 'UNARCHIVE';
-          this.dialogData.icon = 'icon-table-archive';
-          this.dialogData.message = 'Are you sure you want to unarchive ?';
-          this.dialogData.type = DatatableConfig.UNARCHIVE;
-          this.confirmDialog.openDialog();
 
-          break;
+      case (DatatableConfig.UNARCHIVE):
+        this.dialogData.title = 'UNARCHIVE';
+        this.dialogData.icon = 'icon-table-archive';
+        this.dialogData.message = 'Are you sure you want to unarchive ?';
+        this.dialogData.type = DatatableConfig.UNARCHIVE;
+        this.confirmDialog.openDialog();
 
-          case (DatatableConfig.LEADRECON):
-            const leadId = this.swapRows[event.id].line_item__lead;  
-            const leadName = this.swapRows[event.id].line_item__lead__name;
-            this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url, 'id' : leadId , 'name' : leadName, 'page': 'leadDetail'});
-  
-            break;
-  
-          case (DatatableConfig.GOALRECON):
-            const goalId = this.swapRows[event.id].line_item__campaignadtarget;  
-            const goalName = this.swapRows[event.id].line_item__campaignadtarget__name;
-            this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalId, 'name': goalName, 'page': 'goalDetail' });  
+        break;
 
-        // default:
-        //   this.header="Default";
-        //   this.instructions="Default";
-        //   break;
-    }    
+      case (DatatableConfig.LEADRECON):
+        const leadId = this.swapRows[event.id].line_item__lead;
+        const leadName = this.swapRows[event.id].line_item__lead__name;
+        this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadId, 'name': leadName, 'page': 'leadDetail' });
+
+        break;
+
+      case (DatatableConfig.GOALRECON):
+        const goalId = this.swapRows[event.id].line_item__campaignadtarget;
+        const goalName = this.swapRows[event.id].line_item__campaignadtarget__name;
+        this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalId, 'name': goalName, 'page': 'goalDetail' });
+
+      // default:
+      //   this.header="Default";
+      //   this.instructions="Default";
+      //   break;
+    }
   }
 
   dialogCallBack(event) {
@@ -530,9 +532,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         action = action[this.dataTableTitle.toLowerCase()];
       }
       if (action) {
-        switch(action.type) {
+        switch (action.type) {
           case (DatatableConfig.LINK):
-            if (typeof action.url  === 'string' || action.url  instanceof String) {
+            if (typeof action.url === 'string' || action.url instanceof String) {
               if (event.row['id']) {
                 this.router.navigateByUrl(action.url + event.row['id']);
               } else {
@@ -547,10 +549,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           case (DatatableConfig.LEAD_DETAILS):
             if (this.footerTitle.toLowerCase().includes('goal')) {
               const id = event.row['id'] ? event.row['id'] : event.row[action.id];
-              this.dataShare.toggleGoalPane({'isOpened': true, 'id':id, 'activeURL': this.router.url});
+              this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
             } else {
               const id = event.row['id'] ? event.row['id'] : event.row[action.id];
-              this.dataShare.toggleLineItemPane({'isOpened': true, 'id': id, 'activeURL': this.router.url});
+              this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
             }
             break;
         }
@@ -587,7 +589,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.rows = [...this.rows];
   }
 
-  getId(row) {    
+  getId(row) {
     return row.id;
   }
 
@@ -598,7 +600,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return false;
   }
 
-  onSelect({ selected }) {    
+  onSelect({ selected }) {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...selected);
 
