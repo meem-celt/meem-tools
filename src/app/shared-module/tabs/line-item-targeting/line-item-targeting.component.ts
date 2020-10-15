@@ -390,4 +390,22 @@ export class LineItemTargetingComponent implements OnChanges {
       return found;
     }
   }
+
+  getExcludingParamsValue(formMeta) {
+    this.formFields.forEach(form => {
+      if (form.key !== formMeta.filterName) {
+        if (form.metaData) {
+          if (form.metaData.filterName === form.key) {
+            if (formMeta.includeControlValues) {
+              let excludeValues = formMeta.includeControlValues.filter(function (obj) { return form.metaData.excludeControlValues.indexOf(obj) == -1; });
+              form.metaData.excludeControlValues.push(...excludeValues);
+            } else if (formMeta.excludeControlValues) {
+              const index = form.metaData.excludeControlValues.indexOf(formMeta.excludeControlValues[0]);
+              if (index > -1) { form.metaData.excludeControlValues.splice(index, 1); }
+            }
+          }
+        }
+      }
+    });
+  }
 }

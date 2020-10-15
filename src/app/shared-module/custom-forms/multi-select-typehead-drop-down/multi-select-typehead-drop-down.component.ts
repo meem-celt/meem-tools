@@ -27,8 +27,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   width = "max-width: 80%; left: 10%;";
 
-  @Output() dayChange = new EventEmitter();
-  @Output() dayRemove = new EventEmitter();
   dropDownOpen = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -89,16 +87,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
               this.params[param] = this.fields.metaData.excludeControlValues.join(',');
             }
           }
-
-          this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-            this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
-            //pushing the removed item
-            result.results.filter(o => {
-              let found = false;
-              this.options.map(el => { if (o.id === el.id) { found = true; } });
-              if (!found) { this.options.push(o); }
-            });
-          });
         }
       }
   }
@@ -119,8 +107,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       let values = [];
       if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
         if ((this.form.controls[this.fields.key].value instanceof Object)) {
-          const newArr  = this.options.filter(o => this.form.controls[this.fields.key].value.some(({ id, name }) => o.id === id && o.name === o.name));
-          this.form.controls[this.fields.key].setValue(newArr);
+          let newArr  = this.options.filter(o => this.form.controls[this.fields.key].value.some(({ id, name }) => o.id === id && o.name === o.name));
+          this.valueDropDown = this.form.controls[this.fields.key].value;
+          newArr = [...new Map(newArr.map(item => [item.id, item])).values()];
           newArr.forEach(element => {
             if (this.fields && this.fields.metaData && this.fields.metaData.param) {
               if (element[this.fields.metaData.param]) {
@@ -166,7 +155,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
-          this.options = [];
+        //  this.options = [];
           this.options = this.options.concat(result.results);
           this.setParamsForFilteringData();
           if (this.isMetaDataId && this.data) {
@@ -180,6 +169,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             this.isMetaDataId = false;
             this.valueChange.emit(this.data);
           }
+        } else {
+          this.valueDropDown = [];
         }
         if (result['next'] !== null) {
           this.next += 10;
@@ -205,6 +196,16 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     // this.getData();
   }
 
+  excludeValueFromFeilds(data) {
+    if (this.fields.metaData.param in data) {
+      let excludedata = { 'filterName': this.fields.key, 'excludeControlValues': [data[this.fields.metaData.param]] };
+      this.valueChange.emit(excludedata);
+    } else {
+      let excludedata = { 'filterName': this.fields.key, 'excludeControlValues': [data.id] };
+      this.valueChange.emit(excludedata);
+    }
+  }
+
   setValue(value) {
     // const index = this.valueDropDown.findIndex(v => v.id === value.id);
     // if (index > -1) {
@@ -216,18 +217,20 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     const index = val.findIndex(v => v.id === value.id);
     if (index > -1) {
+      const valueUnchecked = val[index];
       val.splice(index, 1);
       const textareaIndex = this.textareaTags.findIndex(v => v.id === value.id);
       if (textareaIndex > -1) {
         this.textareaTags.splice(textareaIndex, 1);
-      }
+      }   
+      this.excludeValueFromFeilds(valueUnchecked);
     } else {
-      this.dayChange.emit(value);
       val.push(value);
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
       this.valueChange.emit(excludedata);
     }
+    
     this.updateValue(val);
     this.calculateTagsShowAble();
   }
@@ -248,13 +251,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       val = this.form.controls[this.fields.key].value;
     }
     const index = val.findIndex(v => v.id === id);
-    if (this.fields.metaData.param in val[index]) {
-      let excludedata = { 'filterName': this.fields.key, 'excludeControlValues': [val[index][this.fields.metaData.param]] };
-      this.valueChange.emit(excludedata);
-    } else {
-      let excludedata = { 'filterName': this.fields.key, 'excludeControlValues': [id] };
-      this.valueChange.emit(excludedata);
-    }
+    this.excludeValueFromFeilds(val[index]);
 
     const textareaIndex = this.textareaTags.findIndex(v => v.id === id);
     if (textareaIndex > -1) {
