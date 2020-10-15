@@ -8,13 +8,13 @@
       <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
         style="z-index: 11;"></div>
       <div *ngIf="screenWidth <= 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>
-      <div *ngIf="screenWidth > 1366" class="arrow-target" [style.left.%]="barData.target - 1.3"></div>
+      <div *ngIf="screenWidth > 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>
       <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
         style="z-index: 10;"></div>
       <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
         style="z-index: 10;"></div>
       <div *ngIf="screenWidth <= 1366" class="arrow-booked" [style.left.%]="barData.booked - 2"></div>
-      <div *ngIf="screenWidth > 1366" class="arrow-booked" [style.left.%]="barData.booked - 1.3"></div>
+      <div *ngIf="screenWidth > 1366" class="arrow-booked" [style.left.%]="barData.booked - 2"></div>
       <div class="delivered" [style.width.%]="barData.delivered"></div>
     </div>
     <div class="d-flex justify-content-between">
