@@ -27,7 +27,14 @@ export class DeliveryCardsComponent implements AfterViewInit {
     //Add 'implements AfterViewInit' to the class.
     if (this.deliveryData) {
       this.fullLength = this.deliveryData.length
-      this.midLength = this.deliveryData.length / 2
+      this.midLength = this.deliveryData.length / 2;
+
+      // There is no data to show, disable scroll.
+      if (this.deliveryData.length === 0) {
+        this.rightScrollEnds = true;
+        this.leftScrollEnds = true;
+      }
+
     }
     this.topData = this.deliveryData.splice(0, Math.round(this.deliveryData.length / 2));
     this.bottomData = this.deliveryData.splice(Math.round(this.deliveryData.length / 2) + 1, this.deliveryData.length);
