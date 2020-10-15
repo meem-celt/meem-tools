@@ -38,10 +38,10 @@ export class HeaderComponent implements OnInit {
     }
 
   ngOnInit(): void {
-    this.dataShare.getOrgLogoUpdatedState().subscribe(result => {
+    this.dataShare.getNewOrgLogo().subscribe(result => {
       if (result) {
         this.getUserDetails();
-        this.dataShare.toggleOrgLogoUpdated(false);
+        this.dataShare.toggleNewOrgLogo(false);
       }
     })
     this.getUserDetails();

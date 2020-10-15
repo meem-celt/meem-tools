@@ -69,7 +69,6 @@ export class ChangeProfileModalComponent {
     this.apiService.editUserProfile(form).subscribe(result => {
       this.closeModal();
       this.imageChanged.emit(true);
-      this.dataShare.toggleNewOrgLogo(true);
       this.snackbarService.add({
         iconClass: 'icon-approved',
         msg: 'Your profile picture has been changed successfully.',

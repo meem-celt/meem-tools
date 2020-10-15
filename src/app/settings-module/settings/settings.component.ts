@@ -29,7 +29,6 @@ export class SettingsComponent implements OnInit {
   }
 
   getUserDetails() {
-    this.dataShare.toggleNewOrgLogo(true);
     this.apiService.getUserProfileDetails().subscribe(result => {
       this.logo = result.logo;
     })
