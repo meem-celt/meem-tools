@@ -27,7 +27,11 @@ export namespace DatatableConfig {
             {
                 'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
             },
-        'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } },
+        'channels': { 
+
+            'type': LINK, 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } 
+        },
+        'channels-detail': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id' },
         'revenuedrill-down': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'line_item__lead' },
         'Revenue Drill-Down' : {'type': LINK, 'url': 'core/campaignDetail/', 'id': 'line_item__campaignadtarget__campaign'}
     };

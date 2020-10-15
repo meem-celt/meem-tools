@@ -25,7 +25,6 @@ export class DataShareService {
     toggleAddState(state) {
         this.toggleAdd.next(state);
     }
-
     getToggleAddState() {
         return this.toggleAdd.asObservable();
     }

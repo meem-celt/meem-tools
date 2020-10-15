@@ -25,7 +25,7 @@ export class FilterComponent implements OnChanges {
   appliedDataTableSubFilter = {};
   key_mapping = [];
   appliedDataTableSubFilterKeySet = new Set()
-  datatable_filters: any;
+  datatable_filters = [];
   form: FormGroup;
   isCloseable: boolean;
 

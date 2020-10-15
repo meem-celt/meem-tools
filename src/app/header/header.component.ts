@@ -25,8 +25,8 @@ export class HeaderComponent implements OnInit {
 
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
-    private dataShare: DataShareService,
     private router: Router,
+    private dataShare: DataShareService,
     private modalService: BsModalService,
     private fcmService: MessagingService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -38,6 +38,12 @@ export class HeaderComponent implements OnInit {
     }
 
   ngOnInit(): void {
+    this.dataShare.getOrgLogoUpdatedState().subscribe(result => {
+      if (result) {
+        this.getUserDetails();
+        this.dataShare.toggleOrgLogoUpdated(false);
+      }
+    })
     this.getUserDetails();
   }
 

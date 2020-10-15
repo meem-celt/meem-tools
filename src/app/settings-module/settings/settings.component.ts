@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ChangeImageModalComponent } from '../change-image-modal/change-image-modal.component';
 
 @Component({
@@ -15,7 +16,10 @@ export class SettingsComponent implements OnInit {
   logo: any;
   title = 'Settings';
 
-  constructor(private apiService: ApiService) {
+  constructor(
+    private dataShare: DataShareService,
+    private apiService: ApiService
+  ) {
   }
 
   ngOnInit(): void {
@@ -25,6 +29,7 @@ export class SettingsComponent implements OnInit {
   }
 
   getUserDetails() {
+    this.dataShare.toggleNewOrgLogo(true);
     this.apiService.getUserProfileDetails().subscribe(result => {
       this.logo = result.logo;
     })
