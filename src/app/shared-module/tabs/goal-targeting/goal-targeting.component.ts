@@ -16,7 +16,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 export class GoalTargetingComponent {
   @Output() public goalDetailsChange = new EventEmitter<boolean>();
   @Input() goalDetails: any;
-  activePresetType: any;
+  activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
   formFields: any[];

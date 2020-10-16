@@ -80,10 +80,10 @@ export class LineItemDetailComponent {
     this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.loaded = true;
-      if(this.data.lineItemOptions) {
-        this.liOptionsCount = result.lineItemOptions.split(", ").length;
-        this.data.lineItemOptions = result.lineItemOptions.split(", ");
-      }
+      // if(this.data.lineItemOptions) {
+      //   this.liOptionsCount = result.lineItemOptions.split(", ").length;
+      //   this.data.lineItemOptions = result.lineItemOptions.split(", ");
+      // }
       this.changeDetector.detectChanges();
 
       if(this.data) {
@@ -93,18 +93,18 @@ export class LineItemDetailComponent {
         }, 300);
       }
       this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })
-      this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
+      // this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
       
     });
   }
   getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
-      this.data_dict = result;
-      this.metaDataLoaded = true;
-      this.count = Object.keys(this.data_dict).length;
-    },
-    error => {this.data_dict= [];
-    });
+        this.data_dict = result;
+        this.metaDataLoaded = true;
+        this.count = Object.keys(this.data_dict).length;
+      },
+      error => {this.data_dict= [];}
+    );
   }
 
 

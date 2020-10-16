@@ -1,20 +1,24 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half p-0 w-100">
-    <div class="caption row" @title>
-      <div class="col-6 h-100">
+    <div class="caption d-flex w-100" @title>
+      <div class="col-6 pl-0 h-100">
         <app-skelton-loader *ngIf="!loaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
         </app-skelton-loader>
         <div class="d-flex align-items-center loadingAnim" *ngIf="leadData && goalDetails && loaded">
           <div class="icon2-goals ic-24"></div>
           <div class="p-1 ml-1 h-24 w-color text-nowrap  overflow-hidden header cursor" appEllipses #title> {{ goalDetails.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center">{{ goalDetails.id }}</div>
-          <div class="p-1 ml-3 delivered-box t-10">D</div>
+          <div class="p-1 ml-3 delivered-box t-10 text-nowrap text-uppercase" *ngIf="leadData.campaign && leadData.campaign && leadData.campaign.lead && leadData.campaign.lead.leadType "> 
+              {{ leadData.campaign.lead.leadType.name | slice:0:1 }}
+          </div>
           <app-object-status [filterKey]="'lineItem__campaignadtarget'" [id]="goalDetails.id"></app-object-status>
         </div>
         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
         </app-skelton-loader>
         <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="leadData && goalDetails && loaded">
-          <div class="t-14 ship-clove-color *ngIf = 'leadData.advertiser && leadData.advertiser.name' "> {{ leadData.advertiser.name }}</div>
+          <div class="t-14 ship-clove-color" *ngIf="leadData.campaign && leadData.campaign.deal && leadData.campaign.deal.advertiser "> 
+              {{ leadData.campaign.deal.advertiser.name }}
+          </div>
           <div class="t-14 ship-clove-color pl-1" *ngIf="leadData.brand && leadData.brand.name"> -
             {{ leadData.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="leadData.leadOptions">
