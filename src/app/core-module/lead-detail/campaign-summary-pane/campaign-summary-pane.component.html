@@ -1,7 +1,7 @@
 <app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div class="bw-color rounded h-100" id="result_panel" *ngIf="loaded" @bottom-half>
   <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
-    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns ({{ count }})</div>
+    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns({{ count }})</div>
     <div class="col text-right">
       <div class="row">
         <div class="col float-right px-0">
@@ -15,7 +15,7 @@
                 (keyup)="onKeyUp($event)">
             </span>
             <span *ngIf="searchShowable">
-              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search sg-color ic-16 pl-0"></span></a>
+              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon-search sg-color ic-20 pl-0"></span></a>
             </span>
           </span>
         </div>
@@ -44,9 +44,6 @@
           </div>
         </div>
       </div>
-    </div>
-    <div *ngIf="count == 0" class="text-uppercase text-center my-4 blue-haze-color">
-      No Campaigns 
     </div>
   </div>
 </div>

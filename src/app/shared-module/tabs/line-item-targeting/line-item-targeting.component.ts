@@ -55,8 +55,8 @@ export class LineItemTargetingComponent implements OnChanges {
 
   getActivePreset() {
     this.getFormValues();
-    this.service.getTabMenuList('LineItemTargetingPreset').subscribe(result => {
-      this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+    this.service.getLineItemActivePresetType().subscribe(result => {
+      this.activePresetType = result;
       const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {

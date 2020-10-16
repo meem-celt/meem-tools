@@ -25,8 +25,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   metaData = [];
   next = 0;
 
-  width = "max-width: 80%; left: 10%;";
-
   @Output() dayChange = new EventEmitter();
   @Output() dayRemove = new EventEmitter();
   dropDownOpen = false;
@@ -51,14 +49,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       document.documentElement.style.setProperty('--defaultMaxWidth', '80%');
     }
     this.calculateTagsShowAble();
-    this.overrideWidth();
     this.cdr.detectChanges();
-  }
-
-  overrideWidth() {
-    if (this.fields && this.fields.metaData && this.fields.metaData['width']) {
-      this.width = this.fields.metaData['width'];
-    }
   }
 
   calculateTagsShowAble() {

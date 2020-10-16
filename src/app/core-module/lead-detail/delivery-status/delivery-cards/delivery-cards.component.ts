@@ -16,9 +16,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
   @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
   rightScrollEnds = false;
-  leftScrollEnds = true;
-  topData = [];
-  bottomData = [];
+  leftScrollEnds = true; 
   constructor(private router:Router,
     private dataShare: DataShareService) {
   }
@@ -29,8 +27,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
       this.fullLength = this.deliveryData.length
       this.midLength = this.deliveryData.length / 2
     }
-    this.topData = this.deliveryData.splice(0, Math.round(this.deliveryData.length / 2));
-    this.bottomData = this.deliveryData.splice(Math.round(this.deliveryData.length / 2) + 1, this.deliveryData.length);
+
   }
 
   getStateBorder(object: any) {

@@ -1,9 +1,5 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">
-        <span>{{ fields.label }}</span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.showIsRequired">REQUIRED</span>
-    </label>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">{{ fields.label }}</label>
     <div class="input-group add-on input-field" (click)="show = !show" *ngIf="!fields.disabled">
         <input class="form-control" [id]="fields.key" [value]="getValue()" [ngClass]="initial_state ? 'placeholder-color' : ''"
                 [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">

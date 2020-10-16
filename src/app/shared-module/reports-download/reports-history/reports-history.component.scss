@@ -36,10 +36,10 @@
 }
 
 .input-group {
-    border: 1px solid $slate-gray;
+    border: 1px solid #6C7499;
     box-sizing: border-box;
-    border-radius: 6px;
-    height: 40px;
+    border-radius: 4px;
+    height: 42px;
     .form-control {
         border: unset;
         &::placeholder {
@@ -71,14 +71,3 @@
     border-right-color: transparent;
 }
 
-
-.custom-control-input:checked~.custom-control-label {
-    &::before {
-        width: 15px;
-        height: 15px;
-    }
-    &::after{
-        top: 4px;
-        left: -20px;
-    }
-}

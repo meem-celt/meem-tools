@@ -12,7 +12,7 @@ export class LeadGoalPaneComponent implements AfterViewInit {
   @Input() id: number;
   goal: any;
   meta: any;
-  goalSummaryCount;
+  goalSummaryCount = 0;
   goalSummary;
 
   constructor(private dataShare: DataShareService,
@@ -40,6 +40,10 @@ export class LeadGoalPaneComponent implements AfterViewInit {
     this.service.getGoal(this.id.toString().concat('/get_pane_meta')).subscribe(result => {
       this.meta = result;
     });
+  }
+
+  navigateToGoalDetail() {
+    this.router.navigateByUrl('core/goalDetail/' + this.id);
   }
  
   getTargetingData() {

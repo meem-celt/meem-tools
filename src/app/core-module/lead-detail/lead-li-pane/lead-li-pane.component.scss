@@ -2,8 +2,8 @@
 
 .grid-container {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid rgba($color: $dark-gray, $alpha: 0.2);
+    grid-template-columns: auto auto;
+    border: 0.5px solid rgba($color: $dark-gray, $alpha: 0.2);
     grid-column-gap: 1px;
     grid-row-gap: 1px;
     background-color: rgba($color: $dark-gray, $alpha: 0.2);
@@ -24,7 +24,6 @@ footer {
     position: fixed;
     bottom: 0;
     width: 28%;
-    min-width: 400px;
     background-color: $white-color;
     padding: 1rem 0 1rem 0;
     margin-top: 30px;
@@ -42,18 +41,13 @@ button{
         color: $primary-blue;
         font-weight: 500;
         &::after {
-            width: 110%;
-            height: 2px;
+            width: 100%;
+            height: 1px;
             border-radius: 1px;
             background-color: $primary-blue;
             content: "";
             position: relative;
             bottom: -7px;
-            left: -3px;
         }
     }
-}
-
-.ml-40 {
-    margin-left: 40px;
 }

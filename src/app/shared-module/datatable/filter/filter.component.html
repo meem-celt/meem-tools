@@ -1,6 +1,6 @@
 <a data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" href="Javascript:;"
   (click)="filterShowHide($event)" #iconTarget>
-  <i class="icon2-filter ic-16" [ngClass]="filterInput && tableId ? 'pww-color': 'sg-color'"></i>
+  <i class="icon-filter ic-20" [ngClass]="filterInput && tableId ? 'w-color': 'sg-color'"></i>
 </a>
 <div class="dropdown-menu dropdown-menu-right" [ngClass]="filterInput?'display-dropdown':''"
   aria-labelledby="navbarDropdown" #dataTableFilterDropDownDiv>
@@ -35,7 +35,7 @@
         <div class="p-2">
           <app-input-fields [fields]="key_mapping[i]" [form]="form"></app-input-fields>
         </div>
-        <button [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button" class="btn btn-primary submit-button sbh-14"
+        <button [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button" class="btn btn-primary submit-button sbh-14 w-color"
           (click)="applyDataTableFilter($event, datatable_filter, i)">
           Apply
         </button>

@@ -48,8 +48,6 @@ import { MessagingService } from './_services/messaging.service';
 import { NotiticationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { SnackbarService } from '../app/snackbar/service/snackbar.service';
-import { DialogBoxModule } from './dialog-box/dialog-box.module';
-import { DialogBoxService } from './dialog-box/service/dialog.service';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -84,8 +82,7 @@ import { DialogBoxService } from './dialog-box/service/dialog.service';
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule,
+    AngularFireModule.initializeApp(environment.firebase)
   ],
   providers: [
     ApiService,
@@ -102,8 +99,7 @@ import { DialogBoxService } from './dialog-box/service/dialog.service';
     TruncatePipe,
     MessagingService,
     NotiticationShare,
-    SnackbarService,
-    DialogBoxService,
+    SnackbarService
   ],
   bootstrap: [
     AppComponent

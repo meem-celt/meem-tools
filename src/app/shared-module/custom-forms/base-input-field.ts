@@ -11,8 +11,6 @@ export class BaseInputField<T> {
   queryOperator: String;
   metaData: JSON;
   disabled: boolean;
-  showIsOptional: boolean;
-  showIsRequired: boolean;
 
   constructor(options: {
     value?: T,
@@ -26,9 +24,7 @@ export class BaseInputField<T> {
     url?: String,
     queryOperator?: String,
     metaData?: JSON,
-    disabled?: boolean,
-    showIsOptional?: boolean
-    showIsRequired?: boolean
+    disabled?: boolean
   } = {}) {
     this.value = options.value;
     this.key = options.key || '';
@@ -42,7 +38,5 @@ export class BaseInputField<T> {
     this.queryOperator = options.queryOperator || '';
     this.metaData = options.metaData || JSON;
     this.disabled = options.disabled || false;
-    this.showIsOptional = options.showIsOptional || false;
-    this.showIsRequired = options.showIsRequired || false;
   }
 }

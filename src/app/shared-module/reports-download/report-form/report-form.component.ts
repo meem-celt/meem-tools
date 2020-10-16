@@ -49,7 +49,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   }
 
   getBaseForm() {
-    const url = 'cosmetix/pageReport/?pages__name='.concat(this.page, '&fields=id,name&ordering=reportName&');
+    const url = 'cosmetix/pageReport/?pages__name='.concat(this.page, '&fields=id,name&');
     this.dropdownField = [
       new TypeheadDropdownField({
         key: 'reportType',
@@ -78,7 +78,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         key: 'reportType',
         showLabel: true,
         label: 'REPORT TYPE',
-        url: 'cosmetix/pageReport/?pages__name='.concat(this.page, '&fields=id,name&ordering=reportName&'),
+        url: 'cosmetix/pageReport/?pages__name='.concat(this.page, '&fields=id,name&'),
         placeHolder: 'Select Report'
       })
     ];
@@ -109,7 +109,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
           key: 'reportType',
           showLabel: true,
           label: 'REPORT TYPE',
-          url: 'cosmetix/pageReport/?pages__name='.concat(this.page, '&fields=id,name&ordering=reportName&'),
+          url: 'cosmetix/pageReport/?pages__name='.concat(this.page, '&fields=id,name&'),
           placeHolder: 'Select Report',
           value: result['report_name'],
           disabled: true
@@ -224,10 +224,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
       this.api.postReportDownload({ 'report_parameters': params }).subscribe(() => {
         // this.reportTypeForm.reset();
         this.reportFilterForm.reset();
-        this.reportFields = [];
-        this.baseForm();
-        this.formChangeListener();
-        // this.close.emit(true);
+        this.close.emit(true);
         const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
         this.snackbarService.add({
           msg: 'Report is Generating',

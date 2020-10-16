@@ -1,9 +1,5 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">
-        <span>{{ fields.label }}</span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.showIsRequired">REQUIRED</span>
-    </label>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">{{ fields.label }}</label>
     <div (clickOutside)="refreshDropdownData()">
     <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
         <input class="form-control" [id]="fields.key" [value]="getValue()" [ngClass]="initial_state ? 'placeholder-color' : ''"
@@ -26,11 +22,8 @@
             </div>
             <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)" autocomplete="off">
         </div>
-        <div style="margin-top: 10px;">
-            <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;" (scroll)="scroll()">
-                <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
-            </div>
-            <div *ngIf="options.length == 0" class="t-12 d-color text-center"> No result found</div>
+        <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;margin-top: 6px;" (scroll)="scroll()">
+            <option class="dropdown-options cursor" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.name}}</option>
         </div>
     </div>
     </div>

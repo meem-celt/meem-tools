@@ -8,7 +8,7 @@
     </div>
     <div *ngIf="isContextualReportPage" class="h-100">
         <div class="d-flex justify-content-between align-items-start my-4 pt-3 mx-4">
-            <div class="sbh-12 l-color">
+            <div class="sbh-12 d-color">
                 <span [ngClass]="showAllReport? '': 'cursor pb-color'" (click)="showAllReport=true">All Reports</span> 
                     / 
                 <span style="min-width: 200px;" [ngClass]="showAllReport? 'cursor pb-color': ''" (click)="showAllReport=false" appEllipses>{{ contextualPageName }}</span></div>

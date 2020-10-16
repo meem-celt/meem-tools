@@ -18,12 +18,8 @@
     color: $primary-blue !important;
 }
 
-.pure-white-color, .pww-color {
-    color: $white-color !important;
-}
-
 .white-color, .w-color {
-    color: $gainsboro !important;
+    color: $gainsboro;
 }
 
 .pale-white-color, .pw-color {
@@ -55,10 +51,6 @@
 
 .danger-color {
     color: $danger_color !important;
-}
-
-.blue-haze-color {
-    color: $blue-haze !important;
 }
 
 

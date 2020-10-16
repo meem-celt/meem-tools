@@ -19,7 +19,6 @@ export class D3RevenueGraphComponent implements OnChanges {
   @Output() public action = new EventEmitter<{ 'action': string, 'date': Date | number }>();
 
   currencyFormat: string;
-  isAllDataEmpty: boolean = false;
 
   constructor(private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
@@ -29,25 +28,7 @@ export class D3RevenueGraphComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue !== undefined) {
-      // this.isAllDataEmpty = false;
-      this.data = changes.data.currentValue;
-    }
-    if(changes.hightlight && changes.hightlight.currentValue !== undefined) {
-      this.hightlight = changes.hightlight.currentValue;
-    }
-    setTimeout(() => {
-      this.checkIsEmptyCurrentMonth(this.data);
-      this.drawChart(this.data);
-    }, 200);
-  }
-
-  checkIsEmptyCurrentMonth(data) {
-    this.isAllDataEmpty = false;
-    if (this.hightlight) {
-      const filteredEmpty = data.filter(el => el.isEmpty === true);
-      if (data.length === filteredEmpty.length) {
-        this.isAllDataEmpty = true;
-      }
+      this.drawChart(changes.data.currentValue);
     }
   }
 
@@ -57,9 +38,6 @@ export class D3RevenueGraphComponent implements OnChanges {
   }
 
   drawChart(data) {
-    if (this.isAllDataEmpty && this.hightlight) {
-      return;
-    }
     const currentMonth = data.findIndex(function (d) { return isSameMonth(new Date(d.month), new Date()) && isSameMonth(new Date(d.month), new Date()) });
     d3.select('#revenue_chart').selectAll("svg").remove();
     // data = data.reverse();

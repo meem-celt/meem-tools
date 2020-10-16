@@ -1,5 +1,6 @@
-import { Component, Input, HostListener } from '@angular/core';
+import { Component, OnInit, Input, HostListener } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { cssNumber } from 'jquery';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
@@ -92,8 +93,4 @@ export class ShareWithComponent {
     });
   }
 
-  reset() {
-    this.persons = [];
-    this.updateShareWith();
-  }
 }

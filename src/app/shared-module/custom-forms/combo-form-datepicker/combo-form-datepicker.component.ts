@@ -1,7 +1,7 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormGroup } from '@angular/forms';
-import { toDate, startOfWeek, startOfMonth, startOfYear, isSameDay } from 'date-fns';
+import { toDate, startOfWeek, startOfMonth, startOfYear } from 'date-fns';
 
 @Component({
   selector: 'app-combo-form-datepicker',
@@ -43,11 +43,6 @@ export class ComboFormDatepickerComponent implements AfterViewInit {
         this.cdr.detectChanges();
       }
     }
-    this.form.controls[this.fields.key].valueChanges.subscribe(value => {
-      if (this.datepickerOption.value == 'today' && !isSameDay(new Date(value), new Date())) {
-        this.datepickerOption = this.datepickerOptions[this.datepickerOptions.findIndex(el => el.value == 'custom')];
-      }
-    });
   }
 
 
