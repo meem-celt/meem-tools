@@ -11,6 +11,7 @@ import { Notch } from './notch';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { addDays, eachDayOfInterval } from 'date-fns';
 
 @Component({
   selector: 'app-notch',
@@ -78,7 +79,7 @@ export class NotchComponent {
     axisX: {
       labelInterpolationFnc: function(value, index, label) {
         const date = new Date(value.toString());
-        if (index === 0 || index === label.length - 1) {
+        if (index === 0 || index === label.length - 1 ) {
           return date.getDate() + '\n' + new Intl.DateTimeFormat('en', { month: 'short' }).format(date).toUpperCase();
         }
         return date.getDate();
@@ -144,15 +145,21 @@ export class NotchComponent {
       this.resultData.inventory = Number(NumberFormat.nFormatter(this.resultData.inventory, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
       this.resultData.impressions = Number(NumberFormat.nFormatter(this.resultData.impressions, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
 
+      let impList =[0, 0, 0, 0, 0, 0, 0, 0] , invList = [0, 0, 0, 0, 0, 0, 0, 0];
       if (result['daily_inventory_and_impressions'].length > 0) {
         this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
-        var impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
-        var invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
+        impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
+        invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
+      } else {
+        this.hoverGraphData.labels = eachDayOfInterval({start: new Date(), end: addDays(new Date(), 7)});
       }
 
 
       let ticks= [0];
       let max = Math.max.apply(null, impList.concat(invList));
+      if (max = 0) {
+        max = 2;
+      }
       max = NumberFormat.nFormatter(max, 2, 'en-US');
       ticks.push(Math.ceil(Number((max.value*0.35).toFixed(2))));
       ticks.push(Math.ceil(Number((max.value*0.70).toFixed(2))));

@@ -2,7 +2,7 @@
     <app-skelton-loader *ngIf="!loaded" height = "92" mClass = 'mb-3' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div class="col card rounded mb-3" *ngIf="loaded && data" @top-half>
         <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
-            <span class="icon icon-campaigns"></span><span class="t-14 pw-color ml-2 text-capitalize">Campaigns</span>
+            <span class="icon icon2-campaign"></span><span class="t-14 pw-color ml-2 text-capitalize">Campaigns</span>
         </div>
         <div class="row loadingAnim">
             <div class="col-4 vertical-line-end danger">
@@ -23,7 +23,7 @@
     <app-skelton-loader *ngIf="!loaded" height = "92" mClass = 'mb-3' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div class="col card rounded mb-3" *ngIf="loaded && data" @top-half>
         <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
-            <span class="icon icon-Leads3x"></span>
+            <span class="icon icon2-leads"></span>
             <span class="t-14 pw-color ml-2 text-capitalize">leads</span>
         </div>
         <div class="row loadingAnim">
@@ -45,21 +45,21 @@
     <app-skelton-loader *ngIf="!loaded" height = "93" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div class="col card rounded" *ngIf="loaded && data" @top-half>
         <div class="row mx-0 p-0 mt-2 mb-2 align-items-center">
-            <span class="icon icon-custom"></span>
-            <span class="t-14 pw-color ml-2 text-capitalize">custom</span>
+            <span class="icon icon2-goals"></span>
+            <span class="t-14 pw-color ml-2 text-capitalize">Goals</span>
         </div>
         <div class="row loadingAnim">
             <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.custom_summary.advertisers }}</span>
+                <span class="t-18 pw-color"> {{ data.goal_summary.at_risk }}</span>
                 <span class="sbh-10 mt-2 sgt-color" appEllipses>AT RISK</span>
         </div>
             <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.custom_summary.campaigns }}</span>
+                <span class="t-18 pw-color"> {{ data.goal_summary.ending_today }}</span>
                 <span class="sbh-10 mt-2 sgt-color" appEllipses>ENDING TODAY</span>
             </div>
             <div class="col-4 info">
-                <span class="t-18"> {{ data.custom_summary.leads }}</span>
-                <span class="sbh-10 mt-2" appEllipses>TOTAL LEADS</span>
+                <span class="t-18"> {{ data.goal_summary.ending_today }}</span>
+                <span class="sbh-10 mt-2" appEllipses>LIVE <i class="live_badge"></i></span>
             </div>
         </div>
     </div>
