@@ -102,14 +102,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   search(search) {
     this.searchText = search;
     if (this.fields.url) {
-      this.next = 0;
       this.getData();
     }
   }
 
   setValue(value) {
     this.initial_state = false;
-    if (value !== this.valueDropDown){
+    if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)){
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
       this.show = !this.show;

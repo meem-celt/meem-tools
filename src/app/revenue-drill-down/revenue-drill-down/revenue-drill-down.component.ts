@@ -18,7 +18,7 @@ export class RevenueDrillDownComponent implements OnInit {
   summaryData;
   revenueReconciledData;
   pipelineData = '';
-  datatableFilterParams = { startDate: format((new Date()), 'yyyy-MM-dd'), endDate: format((new Date()), 'yyyy-MM-dd'), dimension_id: 1, orgId: 16, regionIds: [5] };
+  datatableFilterParams = { startDate: format((new Date()), 'yyyy-MM-dd'), endDate: format((new Date()), 'yyyy-MM-dd'), dimension_id: 1, orgId: '', regionIds: [5] };
   revenueReconcilationToggle: boolean;
   revenueReconcilationEditToggle: boolean;
   lineItemClickId: number;
@@ -75,12 +75,13 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // const defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
-    // console.log(defaultmonthRange[0]);
-    // console.log(defaultmonthRange[1])
-    // this.datatableFilterParams['startDate'] = `${monthRange} - ${monthRange}`;
     this.dataShare.setStickyHeaderTitle({ 'ellipsesText': 'Revenue Drill-down', 'tooltipText': 'Revenue Drill-down' });
-    this.getRevenueSummaryData(this.datatableFilterParams);
+    this.service.getCurrentUserInfo().subscribe(res => {
+      if(res.id) {
+        this.datatableFilterParams.orgId = res.id;
+        this.getRevenueSummaryData(this.datatableFilterParams);
+      }
+    });
     document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
