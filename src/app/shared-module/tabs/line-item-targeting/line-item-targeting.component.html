@@ -39,7 +39,7 @@
                         </div>
                         <div class="col-7 ml-5 pl-5">
                             <div *ngFor="let field of formFields">
-                                <app-input-fields *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form"></app-input-fields>
+                                <app-tracker-part *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form"></app-tracker-part>
                             </div>
                         </div>
                     </div>

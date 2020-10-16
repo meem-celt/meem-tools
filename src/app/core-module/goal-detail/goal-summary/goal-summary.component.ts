@@ -62,7 +62,7 @@ export class GoalSummaryComponent {
     });
     if (frequencySelected.length > 0) {
       frequencyTableHTML += `
-      <div class="d-flex">
+      <div class="d-flex align-items-center">
         <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
         <div class="t-12 d-color op8 overflow-auto">${frequencySelected.join(", ")} </div>
       <div>
@@ -118,7 +118,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -131,7 +131,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -144,7 +144,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -157,7 +157,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -170,7 +170,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -183,7 +183,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -196,7 +196,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -214,7 +214,7 @@ export class GoalSummaryComponent {
         if (presetList && presetList.length > 0) {
           let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">TARGETING</div>
               <div class="t-12 d-color op8 overflow-auto text-capitalize">${videoPosText} </div>
             </div>`;
@@ -245,7 +245,7 @@ export class GoalSummaryComponent {
             let section = 'Section ' + (index + 1);
             let keyValueText = (preset.join(', ')).split(", ").join(",<br/>");
             tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>
               <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize">${keyValueText} </div>
             </div>`;
@@ -271,7 +271,7 @@ export class GoalSummaryComponent {
             let timeText = preset[0];
             let dayPartText = preset[1];
             tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title"> ${targeting} </div>
               <div class = "d-flex flex-column">
               <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
@@ -291,7 +291,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;

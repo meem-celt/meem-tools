@@ -90,6 +90,7 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
+import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 
 
 
@@ -165,6 +166,7 @@ import { DialogBoxModule } from '../dialog-box/dialog-box.module';
     MonthRangePickerComponent,
     BottomHalfDirective,
     BasicDropdownComponent,
+    TrackerPartComponent,
   ],
   imports: [
     CommonModule,
