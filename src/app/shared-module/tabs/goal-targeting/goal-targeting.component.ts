@@ -15,7 +15,7 @@ import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utilit
 export class GoalTargetingComponent {
   @Output() public goalDetailsChange = new EventEmitter<boolean>();
   @Input() goalDetails: any;
-  activePresetType: any;
+  activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
   formFields: any[];

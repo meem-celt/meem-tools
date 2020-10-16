@@ -1,17 +1,23 @@
 <div class="hover-options loadingAnim">
     <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-        <div class="mr-24 action">
+        <!-- <div *ngIf="!hideIcon" class="mr-24 action">
             <a href="Javascript:;" class="cg-color">
                 <span
                     class="d-flex align-items-center justify-content-center rounded-circle icon2-pinboard ic-12 oval align-middle"></span></a>
-        </div>
+        </div> -->
         <!-- <div class="mr-24 action">
             <a href="Javascript:;" class="t-12 cg-color">
                 <span class="icon2-download ic-16 mr-2"></span>
                 <span class="">Download</span>
             </a>
         </div> -->
-        <div class="mr-24 action">
+        <div class="action" (click)="toggleRevenueReconcilation()">
+            <a href="Javascript:;" class="t-12 cg-color">
+                <span class="icon2-recon ic-16 mr-2"></span>
+                <span class="">Reconcile Revenue</span>
+            </a>
+        </div>
+        <!-- <div class="mr-5 action">
             <a href="Javascript:;" class="t-12 cg-color">
                 <span class="icon2-archive ic-16 mr-2"></span>
                 <span class="">Archive</span>
@@ -28,5 +34,5 @@
                 <span class="icon2-delete ic-16 mr-2"></span>
                 <span class="">Delete</span>
             </a>
-        </div>
+        </div> -->
     </div>

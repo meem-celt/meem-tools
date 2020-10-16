@@ -24,7 +24,7 @@ export class AppConfig {
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
     public readonly notchData = this.gethost() + 'core/top-bar-data/';
     public readonly leadMetadata = this.gethost() + 'core/lead/';
-    public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?object_state=At Risk,Over Performing,On Track';
+    public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?';
     public readonly formConfiguration = this.gethost() + `cosmetix/formConfiguration/`;
     public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
     public readonly goalDetail = this.gethost() + 'core/goal/';

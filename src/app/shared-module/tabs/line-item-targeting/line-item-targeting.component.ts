@@ -12,7 +12,7 @@ import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utilit
 })
 export class LineItemTargetingComponent implements OnChanges {
   @Output() public lineItemDetailsChange = new EventEmitter<boolean>();
-  activePresetType: any;
+  activePresetType: any = [];
   // formConfigurations: any;
   allFormConfigurations: any = {};
   form: FormGroup;

@@ -68,10 +68,11 @@ export class GoalDetailComponent implements OnInit {
   }
 
   getData() {
-    this.service.getLeadCaptionData(this.campainId).subscribe(result => {
-      this. leadData = result;
+    const params = {"fields": "id,name,goalOptions,campaign", "depth": 3}
+    this.service.getGoal(this.goalId, params).subscribe(result => {
+      this.leadData = result;
       this.loaded = true;
-      this.leadOptionsCount = result.leadOptions.length;
+      this.leadOptionsCount = result['goalOptions'].length;
       this.changeDetector.detectChanges();
         if (this.leadData) {
           setTimeout(() => {

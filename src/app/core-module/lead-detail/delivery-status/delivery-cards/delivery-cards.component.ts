@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -9,28 +9,34 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class DeliveryCardsComponent implements AfterViewInit {
 
-  fullLength: Number;
-  midLength: Number;
+  fullLength: number = 0;
+  midLength: number = 0;
 
   @Input() public deliveryData: any;
   @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
-  rightScrollEnds = false;
+  rightScrollEnds = true;
   leftScrollEnds = true;
   topData = [];
   bottomData = [];
   constructor(private router:Router,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) {
   }
   ngAfterViewInit() {
     //Called after ngAfterContentInit when the component's view has been initialized. Applies to components only.
     //Add 'implements AfterViewInit' to the class.
     if (this.deliveryData) {
-      this.fullLength = this.deliveryData.length
-      this.midLength = this.deliveryData.length / 2
+      this.fullLength = this.deliveryData.length;
+      this.midLength = Math.round(this.deliveryData.length / 2);
+      if (this.fullLength > 8) {
+        this.rightScrollEnds = false;
+      } 
     }
-    this.topData = this.deliveryData.splice(0, Math.round(this.deliveryData.length / 2));
-    this.bottomData = this.deliveryData.splice(Math.round(this.deliveryData.length / 2) + 1, this.deliveryData.length);
+    const data = Object.assign([], this.deliveryData);
+    this.topData = Object.assign([], data.slice(0, this.midLength));
+    this.bottomData = Object.assign([], data.slice(this.midLength, this.fullLength));
+    this.cdr.detectChanges();
   }
 
   getStateBorder(object: any) {

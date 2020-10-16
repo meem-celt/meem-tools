@@ -491,8 +491,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (action) {
         switch(action.type) {
           case (DatatableConfig.LINK):
-            if (typeof action.url  === 'string' || action.url  instanceof String) {
-              this.router.navigateByUrl(action.url + event.row['id']);
+            if (typeof action.url === 'string' || action.url instanceof String) {
+
+              if (event.row['id']) {
+                this.router.navigateByUrl(action.url + event.row['id']);
+              } else {
+                window.open(action.url + event.row[action.id], '_blank');
+              }
             } else {
               if (action.url.hasOwnProperty(this.dataTableTitle.toLowerCase())) {
                 this.router.navigateByUrl(action.url[this.dataTableTitle.toLowerCase()] + event.row['id']);

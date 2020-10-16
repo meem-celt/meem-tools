@@ -98,10 +98,10 @@ export class ApiService {
     return this.http.get<any>(this.config.leadMetadata + id + '/get_meta/', { headers: this.headers });
   }
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.leadMetadata + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue', { headers: this.headers });
+    return this.http.get<any>(this.config.leadMetadata + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOptions,lead', { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead', { headers: this.headers });
   }
   getLeadEditFormData(id): Observable<any> {
     return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
@@ -120,7 +120,7 @@ export class ApiService {
   }
 
   getGoalStateDataById(id): Observable<GoalStateObject> {
-    return this.http.get<GoalStateObject>(this.config.goalDetail + id + '/getGoalStateData.json', { headers: this.headers });
+    return this.http.get<GoalStateObject>(this.config.goalDetail + id + '/getGoalStateData/', { headers: this.headers });
   }
 
   getGoalSummaryData(id): Observable<GoalStateObject> {

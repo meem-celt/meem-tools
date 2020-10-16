@@ -31,6 +31,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     if (changes.data && changes.data.currentValue !== undefined) {
       // this.isAllDataEmpty = false;
       this.data = changes.data.currentValue;
+      d3.select('#revenue_chart').selectAll("svg").remove();
     }
     if(changes.hightlight && changes.hightlight.currentValue !== undefined) {
       this.hightlight = changes.hightlight.currentValue;
