@@ -25,6 +25,7 @@ export class RevenueReconciledComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pipelineData && changes.pipelineData.currentValue !== undefined) {
+      this.initialLoad = false;
       let max_currency = Math.max.apply(null, [changes.pipelineData.currentValue]);
       max_currency = NumberFormat.nFormatter(changes.pipelineData.currentValue, 0, this.currencyFormat);
       this.deliveredRevenue = Number(NumberFormat.nFormatter(changes.pipelineData.currentValue, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
@@ -37,13 +38,12 @@ export class RevenueReconciledComponent implements OnInit {
   }
   
   getSalesPersonMetric() {
-  //  this.initialLoad = false;
     this.apiService.getSalesPersonMetricData().subscribe(res => {
       if(res) {
         this.lastUpdatedValue = res.results[0].modified_date;
         setTimeout(res => {
           this.initialLoad = true;
-        });
+        },200);
       }
     });
   }

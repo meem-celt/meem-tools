@@ -83,6 +83,9 @@ export class MonthRangePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
+    if(this.datepickerOpen) {
+      this.form.controls[this.fields.key].markAsTouched();
+    }
     let value = null
     if(event){
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]

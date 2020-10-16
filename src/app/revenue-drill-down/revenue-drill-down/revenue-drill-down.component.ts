@@ -3,6 +3,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { subMonths, format, startOfMonth, endOfMonth } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-drill-down',
@@ -17,7 +18,7 @@ export class RevenueDrillDownComponent implements OnInit {
   summaryData;
   revenueReconciledData;
   pipelineData = '';
-  datatableFilterParams = { startDate: "2019-01-01", endDate: "2020-06-15", dimension_id: 1, orgId: 16, regionIds: [5] };
+  datatableFilterParams = { startDate: format((new Date()), 'yyyy-MM-dd'), endDate: format((new Date()), 'yyyy-MM-dd'), dimension_id: 1, orgId: 16, regionIds: [5] };
   revenueReconcilationToggle: boolean;
   revenueReconcilationEditToggle: boolean;
   lineItemClickId: number;
@@ -78,8 +79,9 @@ export class RevenueDrillDownComponent implements OnInit {
     // console.log(defaultmonthRange[0]);
     // console.log(defaultmonthRange[1])
     // this.datatableFilterParams['startDate'] = `${monthRange} - ${monthRange}`;
+    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': 'Revenue Drill-down', 'tooltipText': 'Revenue Drill-down' });
     this.getRevenueSummaryData(this.datatableFilterParams);
-    document.documentElement.style.setProperty('--backgroundImageHeight', "50vh");
+    document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
@@ -91,6 +93,7 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   getRevenueSummaryData(params) {
+    this.pipelineData = '';
     this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
       this.summaryData = res;
       this.pipelineData = res.total_delivered_revenue;

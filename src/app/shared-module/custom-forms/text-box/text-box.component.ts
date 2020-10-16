@@ -22,4 +22,9 @@ export class TextBoxComponent implements OnInit {
     }
 
   }
+
+  onInput(event){
+    this.form.controls[this.fields.key].setValue(event.target.value);
+    this.form.controls[this.fields.key].markAsTouched();
+  }
 }

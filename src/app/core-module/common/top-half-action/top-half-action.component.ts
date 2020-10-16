@@ -36,7 +36,8 @@ export class TopHalfActionComponent implements OnInit {
   }
 
   toggleRevenueReconcilation() {
-    //this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
+    //open recon side pane in lead and goal detail page
+    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
@@ -75,8 +75,6 @@ export class RevenueFiltersComponent implements OnInit {
       org: res,
     })
   });
-
-  console.log(this.form)
   }
  
   onSubmit() {
