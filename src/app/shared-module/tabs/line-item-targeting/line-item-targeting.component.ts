@@ -204,6 +204,29 @@ export class LineItemTargetingComponent implements OnChanges {
     return fields;
   }
 
+  processTrackerAndURL(fields) {
+    fields.forEach(field => {
+      const key = field.key;
+      if (field.key === "subBrand" || field.key === "estimatedReach" || field.key === "landingPageURL") {
+        if (field.metaData && field.metaData.key === field.key) {
+          field.value = this.lineItemDetails[field.metaData.name] ? this.lineItemDetails[field.metaData.name] : '';
+        }
+      }
+      if (field.key === 'trackerOption') {
+        if (field.metaData && field.metaData.trackerOptions) {
+          let value = [];
+          field.metaData.trackerOptions.map(el => {
+            if (this.lineItemDetails[key]) {
+              let options = { 'name': el.name, 'key': el.key, 'value': this.lineItemDetails[key] };
+              value.push(options);
+            }
+          });
+          field.value = value;
+        }
+      }
+    });
+    return fields;
+  }
 
   loadToFormControllerArray(processedFields) {
     this.form.addControl(this.formArrayName, this.fb.array([]));
@@ -235,6 +258,8 @@ export class LineItemTargetingComponent implements OnChanges {
           this.isFormArray = false;
           if (formName.toLowerCase().includes('demo')) {
             config.field = this.processDemographicsForDropdown(config.fields);
+          } else if (formName === 'trackersAndUrl') {
+            config.field = this.processTrackerAndURL(config.fields);
           } else {
             config.field = this.processIncludedDataForDropdown(config.fields, formName);
           }
@@ -289,6 +314,9 @@ export class LineItemTargetingComponent implements OnChanges {
       let content_language_include = this.form.controls['content_language_include'].value ? this.form.controls['content_language_include'].value.length : 0;
       let content_language_exclude = this.form.controls['content_language_exclude'].value ? this.form.controls['content_language_exclude'].value.length : 0;
       return "(" + content_language_include.toString() + ")  (" + content_language_exclude.toString() + ")";
+    } if (formName === 'trackersAndUrl' && this.form.controls.hasOwnProperty('trackerOption')) {
+      let tracker_options = this.form.controls['trackerOption'].value ? this.form.controls['trackerOption'].value.length : 0;
+      return "(" + tracker_options.toString() + ")";
     } else {
       return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
     }
