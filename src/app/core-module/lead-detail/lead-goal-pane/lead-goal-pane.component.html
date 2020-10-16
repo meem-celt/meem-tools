@@ -1,20 +1,22 @@
 <div class="h-100 container" style="overflow-y: scroll;" backdrop (clickBackDrop)="closeNav()">
-  <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2" *ngIf="goal">
-    <div class="d-flex flex-column w-75">
-      <span class="sbh-20 d-color" appEllipses style="max-width: calc(100vw*0.28);">
-        {{ goal.name }}
-      </span>
-      <span class="sbh-10 l-color mt-2 text-uppercase">
-        Goal Item | {{ goal.id }}
-      </span>
+  <div class="w-100 bw-color sticky-top" [ngClass]="goalSummaryCount || goalSummaryCount == 0 ? 'd-block': 'd-none'">
+    <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2" *ngIf="goal">
+      <div class="d-flex flex-column w-75">
+        <span class="sbh-20 d-color" appEllipses style="max-width: calc(100vw*0.28);">
+          {{ goal.name }}
+        </span>
+        <span class="sbh-10 l-color mt-2 text-uppercase ts6">
+          Goal Item | {{ goal.id }}
+        </span>
+      </div>
+      <div class="cursor" (click)="closeNav()"><span class="icon2-cross l-color ic-12"></span></div>
     </div>
-    <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 l-color ic-20"></span></div>
+    <hr class="my-0">
   </div>
-  <hr>
 
-  <div class="">
-    <div class="ml-2 d-flex justify-content-between align-items-center py-3" *ngIf="goal">
-      <div class="server-tag sbh-10 d-color bpw-color p-2"> {{ goal.server.name }} </div>
+  <div [ngClass]="goalSummaryCount || goalSummaryCount == 0 ? 'd-block': 'd-none'">
+    <div class="ml-2 d-flex justify-content-between align-items-center my-4" *ngIf="goal">
+      <div class="server-tag sbh-10 d-color bpw-color px-2 py-1"> {{ goal.server.name }} </div>
       <div class="cursor l-color t-12" *ngIf="goal && !goal.revenue.exist"><span class="icon2-pushed mr-2"></span>Push to
         Adserver</div>
     </div>
@@ -35,19 +37,26 @@
       </div>
     </div>
     <div class="pane-tabs">
-      <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex justify-content-between">
+      <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
         <span class="cursor active">Targeting ({{ goalSummaryCount }})</span>
-        <span class="cursor">Documents</span>
-        <span class="cursor">Creatives</span>
+        <span class="cursor ml-40">Documents</span>
+        <span class="cursor ml-40">Creatives</span>
       </div>
     </div>
-    <div style="max-height: calc(100% - 200px);">
-          <app-goal-summary [goalSummary] = "goalSummary" (goalTabCount)="goalSummaryCount=$event;"></app-goal-summary>
+    <div style="max-height: calc(100vh - 200px);">
+          <app-goal-summary [goalSummary] = "goalSummary" (goalTabCount)="goalSummaryCount = $event;"></app-goal-summary>
     </div>
     <footer>
-      <a [routerLink]="['/core/goalDetail', id]">
-        <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();navigateToGoalDetail();">View in
-          Detail</button></a>
+      <a [routerLink]="['/core/goalDetail/', id]">
+        <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();">
+          View in Detail
+        </button>
+      </a>
     </footer>
+  </div>
+</div>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="goalSummaryCount == null || goalSummaryCount == undefined">
+  <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
+    <span class="sr-only">Loading...</span>
   </div>
 </div>

@@ -1,4 +1,4 @@
-<div class="d-inline-flex float-right justify-content-end p-0 filters">
+<div class="d-inline-flex float-right justify-content-end p-0 filters" style="position: relative; top: 4px;">
     <app-skelton-loader *ngIf="!loaded" width='100' height="30" backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
     <span *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
@@ -16,7 +16,7 @@
         <span clickOutside (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true"
             class="d-inline-flex pl-0">
             <span *ngIf="searchShowable">
-                <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon-search ic-20 pl-0"
+                <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search ic-16 pl-0"
                         [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
             <span *ngIf="searchInput">

@@ -8,8 +8,8 @@
         </div>
         <div class="col-6 d-flex justify-content-end">
             <app-date-toggler [default]="true" (isYearly)="changeDateRange()"></app-date-toggler>
-            <a (click)="toggleExpand()"><span class="expand-btn"
-                    [ngClass]="expand ? 'icon-collapse' : 'icon-expand'"></span></a>
+            <a (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+                    [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
     <div *ngIf="expand" class="row options-row m-0">

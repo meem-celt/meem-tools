@@ -5,7 +5,8 @@ import { FormGroup } from '@angular/forms';
 @Component({
   selector: 'app-input-fields',
   templateUrl: './input-fields.component.html',
-  styleUrls: ['./input-fields.component.scss']
+  styleUrls: ['./input-fields.component.scss'],
+  host: { class: 'mb-4'} 
 })
 export class InputFieldsComponent {
   @Input() fields: any;

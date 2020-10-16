@@ -1,7 +1,7 @@
 <div class="crumb" *ngIf="breadcrumbs && breadcrumbs.length > 1">
   <div class="link-wrapper" *ngFor="let breadcrumb of breadcrumbs; let f = first; let l = last">
     <a *ngIf="breadcrumbs.length > 3 && !f && !l" [routerLink]="breadcrumb.url">
-      <span class="ts6 sbh-10" breadcrumbCollapse [collapsible]="true">{{breadcrumb.label }} &nbsp; </span><span> /</span>
+      <span class="ts6 sbh-10" breadcrumbCollapse [collapsible]="true">{{breadcrumb.label + ' /'}} &nbsp; </span>
     </a>
     <a *ngIf="breadcrumbs.length > 3 && f" [routerLink]="breadcrumb.url">
       <span class="ts6 sbh-10" breadcrumbCollapse>{{breadcrumb.label }} &nbsp; </span><span> /</span>
