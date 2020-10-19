@@ -17,11 +17,7 @@ export class DownloadJSONComponent implements OnChanges {
   allowDownload = false;
   isOpen = false;
 
-  downloadForm = new FormGroup({
-    file_name: new FormControl('', [Validators.required]),
-    format: new FormControl('csv', [Validators.required]),
-    preference: new FormControl('true', [Validators.required])
-  });
+  downloadForm: FormGroup;
 
 
   constructor(private modalService: BsModalService,
@@ -32,6 +28,7 @@ export class DownloadJSONComponent implements OnChanges {
       this.modalService.onHide.subscribe(() => {
         this.isOpen = false;
       });
+      this.createForm();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -46,6 +43,14 @@ export class DownloadJSONComponent implements OnChanges {
 
   openModal(template: TemplateRef<any>) {
     this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
+  }
+
+  createForm() {
+    this.downloadForm = new FormGroup({
+      file_name: new FormControl('', [Validators.required]),
+      format: new FormControl('csv', [Validators.required]),
+      preference: new FormControl('true', [Validators.required])
+    });
   }
 
   cancel() {
@@ -76,6 +81,7 @@ export class DownloadJSONComponent implements OnChanges {
       window.URL.revokeObjectURL(data);
       link.remove();
     }, 100);
+    this.createForm();
   }
 
   download() {
@@ -85,10 +91,9 @@ export class DownloadJSONComponent implements OnChanges {
       this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
         value.preference, value.file_name, value.format).subscribe((result) => {
           this.downloadFile(result);
-          this.downloadForm.reset();
         }, error => {
           console.error(error);
-          this.downloadForm.reset();
+          this.createForm();
         });
       this.modalRef.hide();
     }

@@ -56,7 +56,7 @@
       <app-tabs [pageName]="page" [displayData]="goalTargeingData" (displayDataChange)="valueChangeDetect($event)"></app-tabs>
     </div>
     <div class="col-3 mx-0 mt-5 px-0 py-0 scrollClass rounded h-100 overflow-hidden" style="top: 4px;">
-      <app-goal-summary setRelativeHeight [change]="counter" [header]="header" [goalSummary] = "goalSummary"  class="d-flex"></app-goal-summary>
+      <app-goal-summary setRelativeHeight [change]="counter" [header]="'Goal Targeting Summary'" [goalSummary] = "goalSummary"  class="d-flex"></app-goal-summary>
     </div>
   </div>
 
