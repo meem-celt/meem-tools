@@ -22,7 +22,6 @@ export class GoalDetailComponent implements OnInit {
   expandDeliveryStatus = false;
   goalId;
   counter;
-  header;
   campainId;
   leadDetailId;
   leadData;
@@ -52,7 +51,6 @@ export class GoalDetailComponent implements OnInit {
         this.getData();
         this.getMetaData(this.goalId);
         this.counter = '1';
-        this.header = 'Goal Targeting Summary';
       });
 
       this.getGoalTargetingData();

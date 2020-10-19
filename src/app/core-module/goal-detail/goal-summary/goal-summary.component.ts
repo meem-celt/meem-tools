@@ -13,7 +13,7 @@ export class GoalSummaryComponent {
   goalDetails = {};
   table: Array<{}>;
   isOpenStates = {};
-  @Input() header = "";
+  @Input() header: string;
   @Input() change: number;
   @Output() public goalTabCount = new EventEmitter<number>();
   @Input() goalSummary;

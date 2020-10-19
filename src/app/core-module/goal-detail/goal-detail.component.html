@@ -54,7 +54,7 @@
   <div class="d-flex w-100 bottom-half" appBottomHalf>
     <app-tabs [pageName]="page" class="px-0" [ngClass]="expandTableView? 'col-12': 'col-9'" [displayData]="goalTargeingData"
      (expandTable)="toggleView($event)" (displayDataChange)="valueChangeDetect($event)"></app-tabs>
-    <app-goal-summary setRelativeHeight [change]="counter" [header]="header" [goalSummary] = "goalSummary" class="col-3 pr-0 rounded scrollClass overflow-hidden"
+    <app-goal-summary setRelativeHeight [change]="counter" [header]="'Goal Targeting Summary'" [goalSummary] = "goalSummary" class="col-3 pr-0 rounded scrollClass overflow-hidden"
           style="margin-top: 52px;"></app-goal-summary>
   </div>
 </div>
