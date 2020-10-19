@@ -504,10 +504,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               }
             }
             break;
-          case (DatatableConfig.LEAD_DETAILS):
-            if (this.footerTitle.toLowerCase().includes('goal')) {
+          case (DatatableConfig.PANE):
+            if (action.url === DatatableConfig.GOALS) {
               this.dataShare.toggleGoalPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
-            } else {
+            } else if (action.url === DatatableConfig.LINEITEM) {
               this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
             }
             break;

@@ -54,3 +54,7 @@
         <app-tabs class="w-100" [pageName]="page" (expandTable)="expandTableView=$event;"></app-tabs>
   </div>
 </div>
+
+<div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+</div>
