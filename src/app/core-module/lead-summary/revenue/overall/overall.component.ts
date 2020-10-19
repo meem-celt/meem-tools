@@ -126,9 +126,13 @@ export class OverallComponent implements OnChanges, AfterViewInit {
       } else {
         if (this.previousAction == 'left' && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
           this.previousMidDate = null;
+        } else {
+          this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
         }
         if (this.previousAction == 'right' && isAfter(new Date(this.data[0]['month']), new Date())) {
           this.nextMidDate = null;
+        } else {
+          this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
         }
       }
     });

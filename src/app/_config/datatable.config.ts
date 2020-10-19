@@ -16,12 +16,16 @@ export namespace DatatableConfig {
     export const REVENUE_DRILLDOWN: string = 'revenuedrill-down';
     export const LEADRECON: string = 'leadRecon';
     export const GOALRECON: string = 'goalRecon'
+    export const PANE: string = 'pane';
+    export const GOALS: string = 'goals';
+    export const LINEITEM: string = 'lineItem';
+
     export const DATATABLE_LINK_ACTION: {} = {
         'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
         'leadDetail':
             {
-                'line items' : { 'type': LEAD_DETAILS, 'url': '' , 'id': 'line_item' },
-                'goals' : { 'type': LEAD_DETAILS, 'url': '' , 'id': 'line_item__campaignadtarget' },
+                'line items' : { 'type': PANE, 'url': LINEITEM },
+                'goals' : { 'type': PANE, 'url': GOALS }
             },
         'lineItemDetail': 
             {
@@ -33,6 +37,10 @@ export namespace DatatableConfig {
         },
         'channels-detail': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id' },
         'revenuedrill-down': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'line_item__lead' },
-        'Revenue Drill-Down' : {'type': LINK, 'url': 'core/campaignDetail/', 'id': 'line_item__campaignadtarget__campaign'}
+        'Revenue Drill-Down' : {'type': LINK, 'url': 'core/campaignDetail/', 'id': 'line_item__campaignadtarget__campaign'},
+        'campaignDetail': 
+            {
+                'goals' : { 'type': PANE, 'url': GOALS },
+            },
     };
 }

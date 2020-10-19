@@ -232,3 +232,16 @@ accordion-group {
 .overflow-scroll-y {
   overflow-y: scroll;
 }
+
+.meta-empty-box {
+  color: $white-color;
+  background-image: 
+    repeating-linear-gradient(
+      135deg,
+      #3a3e5b,
+      #3a3e5b 1px,
+      $valhalla 1px,
+      $valhalla 12px /* determines size */
+    );
+  -webkit-font-smoothing: antialiased;
+}
