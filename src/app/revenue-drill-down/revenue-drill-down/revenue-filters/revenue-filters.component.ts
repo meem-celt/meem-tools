@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
@@ -51,32 +51,20 @@ export class RevenueFiltersComponent implements OnInit {
   }
 
   resetFieldsToDefault() {
-     const event = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
-     this.form.controls['monthSelection'].setValue(new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]);
-  //    this.form.controls['drilldownDimension'].setValue({"id": 1,"name": "Sales Person","type": "DEVICE"});
-  //    this.form.controls['salesRegion'].setValue([{
-  //      "id": 5,
-  //      "name": "India",
-  //      "salesRegionCode": null,
-  //      "isActive": true,
-  //      "group": null
-  //  }]); 
-   this.service.getCurrentUserInfo().subscribe(res => {
-    this.form.controls['org'].setValue(res);
-    this.form.patchValue({
-      drilldownDimension: {"id": 1,"name": "Sales Person","type": "DEVICE"},
-      salesRegion: [{
+    const event = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
+    this.form.controls['monthSelection'].setValue(new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]);
+    this.service.getCurrentUserInfo().subscribe(res => {
+      if (this.form.controls['org'].value.id !== res.id) {
+        this.form.controls['org'].setValue(res);
+      }
+      this.form.controls['salesRegion'].setValue([{
         "id": 5,
         "name": "India",
         "salesRegionCode": null,
         "isActive": true,
         "group": null
-    }],
-      org: res,
-    })
-  });
-
-  console.log(this.form)
+      }]);
+    });
   }
  
   onSubmit() {

@@ -46,9 +46,7 @@ export class RevenueDrilldownSummaryComponent {
         'delivered': 0,
         'projection': 0
       }  
-      setTimeout(res => {
-        this.getData(changes.summaryData.currentValue);
-      }, 200);
+      this.getData(changes.summaryData.currentValue);
     }
   }
 

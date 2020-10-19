@@ -1,5 +1,6 @@
-<app-skelton-loader *ngIf="!initialLoad" height = "196" mClass = 'my-12,mt-0' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
-<div *ngIf="initialLoad" class="revenue-pipeline-chart d-flex mt-0" @top-half [style.display]="!initialLoad? 'none': ''">
+<app-skelton-loader *ngIf="!initialLoad" height = "201" mClass = 'my-12,mt-0' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div *ngIf="initialLoad">
+<div class="revenue-pipeline-chart d-flex mt-0" @top-half>
     <div class="loadingAnim row options-row m-0">
         <div class="col">
             <span class="pw-color sbh-14">Revenue Summary</span>
@@ -60,4 +61,5 @@
             </div>
         </div>
     </div>
+</div>
 </div>
