@@ -131,8 +131,8 @@
         <img src="./assets/images/empty-state.svg" class="p-3">
         <div class="text p-3 w-25">
             <span class="sbh-20 d-color">Get Started!</span>
-            <span class="message t-12 d-color mt-2">Set the ball rolling by creating new leads</span>
-            <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create Lead</button>
+            <span class="message t-12 d-color mt-2">Set the ball rolling by creating new {{ footerTitle }}</span>
+            <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create {{ footerTitle }}</button>
         </div>
     </ng-template>
     <ng-template #emptySearch>
@@ -145,8 +145,8 @@
     </ng-template>
 </div>
 
-<div class="empty-state row mx-0 justify-content-center align-items-center mb-4" *ngIf="loadingIndicator && loaded">
-    <div class="d-flex flex-column justify-content-center  align-items-center">
+<div class="empty-state row mx-0 justify-content-center align-items-center mb-4" *ngIf="loadingIndicator && loaded" [ngClass]="footerTitle.length > 0 ? '': 'd-none'">
+    <div class="d-flex flex-column justify-content-center  align-items-center" >
         <div class="spinner-border" style="width: 3rem; height: 3rem;color: #228CFF;" role="status">
             <span class="sr-only">Loading...</span>
         </div>
