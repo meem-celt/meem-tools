@@ -90,16 +90,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute) {
-    // window.onresize = () => {
-    //   this.scrollBarHorizontal = (window.innerWidth < 1200);
-    // };
-    this.dataShare.getToggleReloadDatatable().subscribe(result => {
-      if (result) {
-        this.tableConfig();
-        this.resetTable();
-        this.cdr.detectChanges();
-      }
-    });
+      // window.onresize = () => {
+      //   this.scrollBarHorizontal = (window.innerWidth < 1200);
+      // };
+      this.dataShare.getToggleReloadDatatable().subscribe(result => {
+        if (result) {
+          this.tableConfig();
+          this.resetTable();
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   ngOnInit() {

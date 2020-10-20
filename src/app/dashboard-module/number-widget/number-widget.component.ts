@@ -22,6 +22,7 @@ export class NumberWidgetComponent implements OnInit {
 
   selectedMetric = this.dropdownMetrics[1];
   initialLoad: boolean = false;
+  resultArrived: boolean = false;
   currencyFormat: string;
 
   params = {
@@ -75,6 +76,7 @@ export class NumberWidgetComponent implements OnInit {
     this.pipelineRevenue = '';
     this.apiService.getDashboardMetrics(this.params).subscribe(result => {
       this.initialLoad = true;
+      this.resultArrived = true;
       this.selectedMetricRevenue = result[0][this.selectedMetric.value + '__sum'];
       this.pipelineRevenue = result[0].pipeline__sum;
       let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
@@ -83,5 +85,4 @@ export class NumberWidgetComponent implements OnInit {
       this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
     })
   }
-
 }

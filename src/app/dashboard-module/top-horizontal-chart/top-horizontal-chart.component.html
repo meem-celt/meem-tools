@@ -52,7 +52,7 @@
                 <app-dashboard-empty *ngIf="resultEmpty[i]"></app-dashboard-empty>
             </div>
         </div>
-        <div *ngIf="!expand" class="row h-100">
+        <div *ngIf="!expand" class="row h-100 d-block">
             <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphOptions"
                 [events]="revenueGraphEvents"></x-chartist>
             <app-dashboard-empty *ngIf="resultEmpty[0]"></app-dashboard-empty>

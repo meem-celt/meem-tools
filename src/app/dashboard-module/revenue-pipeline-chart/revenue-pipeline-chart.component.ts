@@ -13,12 +13,7 @@ import { NumberFormat } from '../../_utility/NumberFormat';
 export class RevenuePipelineChartComponent implements OnInit {
 
   initialLoad: boolean = false;
-  resultData = {
-    'projection__sum': '',
-    'pipeline__sum': '',
-    'target__sum': '',
-    'bookedRevenue__sum': ''
-  };
+  resultData: any;
   today = new Date();
   screenWidth: number;
   currencyFormat: string;
@@ -68,9 +63,9 @@ export class RevenuePipelineChartComponent implements OnInit {
     }
     if (max > 0) {
       this.barData.target = Math.round((Number(data.target) / max) * 100);
-      this.barData.pipeline = 42;
+      this.barData.pipeline = Math.round((Number(data.pipeline) / max) * 100);
       this.barData.booked = Math.round((Number(data.booked) / max) * 100);
-      this.barData.projection = 50;
+      this.barData.projection = Math.round((Number(data.projection) / max) * 100);
     }
   }
 

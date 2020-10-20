@@ -1,4 +1,4 @@
-<a *ngIf="datatable_filters.length > 0" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" href="Javascript:;"
+<a *ngIf="datatable_filters && datatable_filters.length > 0" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" href="Javascript:;"
   (click)="filterShowHide($event)" #iconTarget>
   <i class="icon2-filter ic-16" [ngClass]="filterInput && tableId ? 'pww-color': 'sg-color'"></i>
 </a>

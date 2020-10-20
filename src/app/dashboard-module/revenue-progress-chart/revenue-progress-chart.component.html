@@ -9,7 +9,7 @@
       <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
     </div>
   </div>
-  <div *ngIf="barData" class="loadingAnim progress_chart_wrapper">
+  <div *ngIf="barData && resultData" class="loadingAnim progress_chart_wrapper">
     <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target" style="z-index: 11;">
     </div>
     <div *ngIf="screenWidth <= 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>
@@ -37,5 +37,8 @@
       <div class="col-6 t-10 delivered">Delivered</div>
       <div class="col-6 t-12 w-color text-right">{{ resultData.deliveredRevenue__sum }}</div>
     </div>
+  </div>
+  <div class="h-100" *ngIf="!barData && !resultData">
+    <app-dashboard-empty></app-dashboard-empty>
   </div>
 </div>

@@ -19,6 +19,7 @@ export class FillRateWidgetComponent implements OnInit {
         'end_date': '2020-07-28'
       },
       'metrics': ['fillRate'],
+      'time_dimension': 'yearly'
     }
   }
   fillRate = 0;

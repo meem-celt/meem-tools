@@ -2,6 +2,7 @@ import { Component, TemplateRef, Input, OnChanges, SimpleChanges } from '@angula
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-download-json',
@@ -21,7 +22,11 @@ export class DownloadJSONComponent implements OnChanges {
 
 
   constructor(private modalService: BsModalService,
+    private dataShare: DataShareService,
     private service: ApiService) {
+      this.dataShare.getStickyHeaderTitle().subscribe(result =>  {
+        this.downloadForm.controls.file_name.setValue(result['tooltipText'] + '-' + new Date().toISOString().split('T')[0]);
+      })
       this.modalService.onShow.subscribe(() => {
         this.isOpen = true;
       });
@@ -71,7 +76,7 @@ export class DownloadJSONComponent implements OnChanges {
 
     var link = document.createElement('a');
     link.href = downloadData;
-    const value = this.downloadForm.value;
+    const value = this.downloadForm.value
     link.download = `${value.file_name}.${value.format}`;
     // this is necessary as link.click() does not work on the latest firefox
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
