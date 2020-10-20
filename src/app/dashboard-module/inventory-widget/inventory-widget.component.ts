@@ -21,6 +21,7 @@ export class InventoryWidgetComponent implements OnInit {
 
   type: ChartType = 'Pie';
   resultArrived: boolean = false;
+  resultEmpty: boolean = false;
   initialLoad: boolean = false;
   currencyFormat: string;
 
@@ -78,30 +79,37 @@ export class InventoryWidgetComponent implements OnInit {
     this.inventoryWidgetData.series = [];
     this.inventoryWidgetData.labels = [];
     this.apiService.getInventoryWidgetMetrics(this.params).subscribe(result => {
-      this.inventoryWidgetData.series = [
-        { 'name': 'filled inventory', data: result.inventory__sum },
-        { 'name': 'unfilled inventory', data: result.unfilled__sum }
-      ]
-      this.inventory__sum = result.inventory__sum;
-      this.unfilled__sum = result.unfilled__sum;
-      this.total__sum = this.inventory__sum + this.unfilled__sum;
 
-      /* Number Formatting */
-      let max = Math.max.apply(null, [this.inventory__sum, this.unfilled__sum, this.total__sum]);
-      max = NumberFormat.nFormatter(max, 2, 'en-US');
-      this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
-      this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
-      this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
-
-      /* Set the middle text */
-      let centerText = ChartistFillDonut({
-        items: [
-          {
-            content: '<h5 class="t-20 w-color">' + this.total__sum + '</h5>'
-          }]
-      })
-      this.inventoryWidgetOptions.plugins.push(centerText);
-
+      // Check for result
+      if (Array.isArray(result)) {
+        this.initialLoad = true;
+      } else {
+        this.inventoryWidgetData.series = [
+          { 'name': 'filled inventory', data: result.inventory__sum },
+          { 'name': 'unfilled inventory', data: result.unfilled__sum }
+        ]
+        this.inventory__sum = result.inventory__sum;
+        this.unfilled__sum = result.unfilled__sum;
+        this.total__sum = this.inventory__sum + this.unfilled__sum;
+  
+        /* Number Formatting */
+        let max = Math.max.apply(null, [this.inventory__sum, this.unfilled__sum, this.total__sum]);
+        max = NumberFormat.nFormatter(max, 2, 'en-US');
+        this.inventory__sum = Number(NumberFormat.nFormatter(this.inventory__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+        this.unfilled__sum = Number(NumberFormat.nFormatter(this.unfilled__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+        this.total__sum = Number(NumberFormat.nFormatter(this.total__sum, 2, 'en-US', max.si)) + ' ' + max.symbol;
+  
+        /* Set the middle text */
+        let centerText = ChartistFillDonut({
+          items: [
+            {
+              content: '<h5 class="t-20 w-color">' + this.total__sum + '</h5>'
+            }]
+        })
+        this.inventoryWidgetOptions.plugins.push(centerText);
+  
+        this.resultEmpty = false;
+      }
       this.resultArrived = true;
       this.initialLoad = true;
     })

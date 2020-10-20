@@ -9,7 +9,7 @@
             {{ today | date: "dd MMM '''yy" }}
         </div>
     </div>
-    <div class="loadingAnim pipeline-chart-wrapper row m-0">
+    <div *ngIf="resultData && !resultEmpty" class="loadingAnim pipeline-chart-wrapper row m-0">
         <div class="col-3 pipeline-number-wrapper w-color d-flex">
             <div class="flex-wrapper">
                 <span class="big-number w-color">10 Cr</span>
@@ -51,5 +51,8 @@
                 </div>
             </div>
         </div>
+    </div>
+    <div *ngIf="resultEmpty" class="pipeline-chart-wrapper">
+        <app-dashboard-empty></app-dashboard-empty>
     </div>
 </div>

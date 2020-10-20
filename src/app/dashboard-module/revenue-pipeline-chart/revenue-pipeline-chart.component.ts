@@ -13,6 +13,7 @@ import { NumberFormat } from '../../_utility/NumberFormat';
 export class RevenuePipelineChartComponent implements OnInit {
 
   initialLoad: boolean = false;
+  resultEmpty: boolean = false;
   resultData = {
     'projection__sum': '',
     'pipeline__sum': '',
@@ -75,20 +76,24 @@ export class RevenuePipelineChartComponent implements OnInit {
 
   getData() {
     this.service.getDashboardMetrics(this.params).subscribe((result) => {
+      if (Array.isArray(result)) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+        this.resultData = result;
+        this.getWidth();
+        let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
+        max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+        this.resultData['projection__sum'] = this.resultData['bookedRevenue__sum'] + (0.5 * Number(this.resultData['pipeline__sum']));
+        this.resultData['projection__sum'] = Number(NumberFormat.nFormatter(this.resultData['projection__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+        this.resultData['pipeline__sum'] = Number(NumberFormat.nFormatter(this.resultData['pipeline__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+        this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+        this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+      }
       this.initialLoad = true;
-      this.resultData = result;
-      this.getWidth();
-      let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
-      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-      this.resultData['projection__sum'] = this.resultData['bookedRevenue__sum'] + (0.5 * Number(this.resultData['pipeline__sum']));
-      this.resultData['projection__sum'] = Number(NumberFormat.nFormatter(this.resultData['projection__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['pipeline__sum'] = Number(NumberFormat.nFormatter(this.resultData['pipeline__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
     })
   }
 
   ngOnInit() {
   }
-
 }
