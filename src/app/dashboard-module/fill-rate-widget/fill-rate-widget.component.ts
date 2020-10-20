@@ -10,6 +10,7 @@ import { ApiService } from '../../_services/api.service';
 })
 export class FillRateWidgetComponent implements OnInit {
   resultArrived: boolean = false;
+  resultEmpty: boolean = false;
   initialLoad: boolean = false;
 
   params = {
@@ -49,7 +50,12 @@ export class FillRateWidgetComponent implements OnInit {
     this.resultArrived = false;
     this.fillRate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
-      this.fillRate = result.fillRate__sum;
+      if (Array.isArray(result)) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+        this.fillRate = result.fillRate__sum;
+      }
     })
     
     // Get Fill Rate Updated Timestamp

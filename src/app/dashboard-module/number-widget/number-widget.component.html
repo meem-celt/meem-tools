@@ -9,7 +9,7 @@
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
         </div>
     </div>
-    <div class="h-100" *ngIf="selectedMetricRevenue && pipelineRevenue">
+    <div class="h-100" *ngIf="!resultEmpty">
         <div class="loadingAnim number-row row m-0">
             <span class="revenue-number">{{ selectedMetricRevenue }}</span>
         </div>
@@ -17,7 +17,7 @@
             <span class="w-color">{{ pipelineRevenue }} &nbsp;</span>in pipeline
         </div>
     </div>
-    <div class="h-100" *ngIf="!selectedMetricRevenue && !pipelineRevenue">
+    <div class="h-100" *ngIf="resultEmpty">
         <app-dashboard-empty></app-dashboard-empty>
     </div>
 </div>
