@@ -18,7 +18,7 @@
         </div>
         <div class="col-9">
             <div *ngIf="barData" class="progress_chart_wrapper">
-                <div *ngIf="barData.target != barData.pipeline" class="target" [style.width.%]="barData.target"
+                <div class="target" [style.width.%]="barData.target"
                     style="z-index: 11;">
                 </div>
                 <div *ngIf="screenWidth <= 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>

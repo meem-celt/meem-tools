@@ -99,13 +99,13 @@ export class TopHorizontalChartComponent implements OnInit {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
             style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
-          }).text((data.value.x || data.value.y) + this.max_currency.symbol);
+          }).text(data.value.x + this.max_currency.symbol);
         } else {
           data.group.elem('text', {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
             style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
-          }).text((data.value.x || data.value.y) + this.max_currency.symbol);
+          }).text(data.value.x + this.max_currency.symbol);
         }
 
         // Rounded bars
@@ -221,9 +221,9 @@ export class TopHorizontalChartComponent implements OnInit {
       let newGraphLabels = [];
 
       if (this.expand) {
-        result = result.sort((a, b) => a['deliveredRevenue__sum'] - b['deliveredRevenue__sum']).slice(0, 10);
+        result = result.sort((a, b) => b['deliveredRevenue__sum'] - a['deliveredRevenue__sum']).slice(0, 10);
       } else {
-        result = result.sort((a, b) => a['deliveredRevenue__sum'] - b['deliveredRevenue__sum']).slice(0, 5);
+        result = result.sort((a, b) => b['deliveredRevenue__sum'] - a['deliveredRevenue__sum']).slice(0, 5);
       }
 
       /* If this is the first graph, add labels */

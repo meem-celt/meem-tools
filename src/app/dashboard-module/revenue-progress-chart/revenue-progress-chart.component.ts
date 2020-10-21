@@ -17,6 +17,7 @@ export class RevenueProgressChartComponent implements OnInit {
     'bookedRevenue__sum': '',
     'target__sum': ''
   };
+  resultEmpty: boolean = false;
   initialLoad: boolean = false;
   currencyFormat: string;
   screenWidth: number;
@@ -82,13 +83,18 @@ export class RevenueProgressChartComponent implements OnInit {
   getData() {
     this.service.getDashboardMetrics(this.params).subscribe((result) => {
       this.initialLoad = true;
-      this.resultData = result[0];
-      this.getWidth();
-      let max_currency = Math.max.apply(null, [this.resultData['deliveredRevenue__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
-      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-      this.resultData['deliveredRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['deliveredRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+      if (result.length === 0) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+        this.resultData = result[0];
+        this.getWidth();
+        let max_currency = Math.max.apply(null, [this.resultData['deliveredRevenue__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
+        max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+        this.resultData['deliveredRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['deliveredRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+        this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+        this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+      }
     })
   }
 
