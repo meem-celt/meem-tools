@@ -10,7 +10,7 @@
                     <span class="text-nowrap">{{ activeModel['name'] }}</span>
                 </div>
                 <div>
-                    <span [ngClass]="showDropDown? 'chevron-up': 'chevron-down'" class="ic-8"></span>
+                    <span [ngClass]="showDropDown? 'icon2-chevron-up': 'icon2-chevron-down'" class="ic-8"></span>
                 </div>
             </div>
             <div class="dropdown-content" *ngIf="showDropDown">
@@ -29,7 +29,7 @@
                 <span class="icon-search ic-20 pw-color"></span>
             </div>
             <input type="text" class="form-control" [formControl]="searchInput" (keyup)="onKeySearch($event)"
-                placeholder="Search for anything" #inputSearchField />
+                placeholder="Search for {{ placeholder }}" #inputSearchField />
             <div class="input-group-append">
                 <div class="d-flex">
                     <div class="text-capitalize cg-color sbh-10 mr-2 mt-1">{{ toggle ? 'Advanced':'Basic' }} </div>
@@ -41,9 +41,9 @@
             </div>
         </div>
     </div>
-    
+   
     <div class="position-absolute w-100 mt-n2" style="z-index: -1;">
-
+  
         <!-- Basic Search -->
         <!-- start -->
         <div *ngIf="!toggle && !this.searchInput.value && !basicSearchFetch"
@@ -59,24 +59,24 @@
                     ({{basicSearchHistory.length}})</span>
             </div>
             <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
-                <div class="search-item d-flex align-items-center p-2 my-1" *ngFor="let result of basicSearchHistory"
-                    (click)="actionOnSearch(result)">
-                    <span *ngIf="result.value.hasOwnProperty('logoImage')">
-                        <span *ngIf="result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10 
+                <div class="search-item d-flex align-items-center p-2 my-1" *ngFor="let result of basicSearchHistory;let i = index"
+                    (click)="actionOnSearch(result)"  (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
+                    <div *ngIf="result.value && result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-middle align-items-center">
+                        <div *ngIf="result.value.logoImage && result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10
                           text-uppercase w-color d-inline-flex align-items-center justify-content-center align-middle"
                             [style.background-color]="result.value.logoImage" style="border-radius: 50px;">
                             {{ result.value.name | slice: 0:1 }}
-                        </span>
-                        <img *ngIf="!result.value.logoImage.startsWith('#')" class="oval rounded-circle d-inline-flex align-middle"
+                        </div>
+                        <img *ngIf="result.value.logoImage && !result.value.logoImage.startsWith('#')" class="oval rounded-circle d-inline-flex align-middle"
                             [src]="result.value.logoImage">
-                        <span class="box t-10 d-color p-1 text-uppercase ml-2 align-middle">{{ result.content_type }}</span>
-                        <span class="t-12 ts6 d-color ml-2 align-middle">{{ result.value.name }}</span>
-                    </span>
-                    <span *ngIf="!result.value.hasOwnProperty('logoImage')">
+                        <div class="box t-10 d-color p-1 text-uppercase ml-2 align-middle">{{ result.content_type }}</div>
+                        <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
+                    </div>
+                    <div *ngIf="result.value && !result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-middle align-items-center">
                         <i [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2 align-middle"></i>
-                        <span class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</span>
-                        <span class="t-12 ts6 d-color ml-2 align-middle">{{ result.value.name }}</span>
-                    </span>
+                        <div class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</div>
+                        <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -102,17 +102,17 @@
                         <button type="button" class="btn btn-link t-10" (click)="model['SearchResultLength'] = 3"
                             *ngIf="model['SearchResultLength'] > 3">Show Less</button>
                     </div>
-                    <div class="search-item p-2 my-1 cursor"
-                        *ngFor="let result of modelSearchResult[model.model] | slice:0: model['SearchResultLength']"
-                        (click)="action(result, model.model)">
-                        <span class="box t-10 d-color p-1 align-middle">{{ result.id }}</span>
-                        <span [innerHTML]="result.textHTML" class="align-middle"></span>
+                    <div class="search-item p-2 my-1 cursor d-flex flex-row"
+                        *ngFor="let result of modelSearchResult[model.model] | slice:0: model['SearchResultLength'];let i =  index"
+                        (click)="action(result, model.model)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
+                        <div class="box t-10 d-color p-1 align-middle">{{ result.id }}</div>
+                        <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
                     </div>
                 </div>
             </div>
         </div>
         <!-- end -->
-
+  
         <!-- Adva nced Search -->
         <!-- start -->
         <div *ngIf="toggle" class="bpw-color py-3 pt-4 pl-3 pr-1 rounded-right rounded-left">
@@ -131,8 +131,8 @@
             </div>
             <div *ngIf="!this.searchInput.value && modelWiseSeacrHistory.length === 0 && basicSearchFetch"
                 class="p-3 t-12 ts6 d-color text-center bpw-color rounded-right rounded-left">No Recent History</div>
-
-            <!-- Recently visited History Start-->    
+  
+            <!-- Recently visited History Start-->   
             <div class="bpw-color rounded-right rounded-left mt-3"
                 *ngIf="!this.searchInput.value && modelWiseSeacrHistory.length > 0 && basicSearchFetch">
                 <div class="d-flex justify-content-between">
@@ -141,28 +141,30 @@
                 </div>
                 <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
                     <div class="search-item d-flex align-items-center p-2 my-1"
-                        *ngFor="let result of modelWiseSeacrHistory" (click)="actionOnSearch(result)">
-                        <span *ngIf="result.value.hasOwnProperty('logoImage')">
-                            <span *ngIf="result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10 
+                        *ngFor="let result of modelWiseSeacrHistory;let i = index" (click)="actionOnSearch(result)"
+                        (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
+                        <div *ngIf="result.value && result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-middle align-items-center">
+                            <div *ngIf="result.value.logoImage && result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10
                                       text-uppercase w-color d-inline-flex align-items-center justify-content-center align-middle"
                                 [style.background-color]="result.value.logoImage" style="border-radius: 50px;">
                                 {{ result.value.name | slice: 0:1 }}
-                            </span>
-                            <img *ngIf="!result.value.logoImage.startsWith('#')"
+                            </div>
+                            <img *ngIf="result.value.logoImage && !result.value.logoImage.startsWith('#')"
                                 class="oval rounded-circle d-inline-flex" [src]="result.value.logoImage">
-                            <span class="box t-10 d-color p-1 text-uppercase ml-2 align-middle">{{ result.content_type }}</span>
-                            <span class="t-12 ts6 d-color ml-2 align-middle">{{ result.value.name }}</span>
-                        </span>
-                        <span *ngIf="!result.value.hasOwnProperty('logoImage')">
+                            <div class="box t-10 d-color p-1 text-uppercase ml-2 align-middle">{{ result.content_type }}</div>
+                            <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
+                           
+                        </div>
+                        <div *ngIf="result.value && !result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-items-center">
                             <i [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2 align-middle"></i>
-                            <span class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</span>
-                            <span class="t-12 ts6 d-color ml-2 align-middle">{{ result.value.name }}</span>
-                        </span>
+                            <div class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</div>
+                            <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
+                        </div>
                     </div>
                 </div>
             </div>
             <!-- Recently visited History End-->
-               
+              
             <div *ngIf="!advanceSearchFetch && this.searchInput.value"
                 class="p-3 text-center rounded-right rounded-left bpw-color">
                 <div *ngTemplateOutlet="spinner"></div>
@@ -173,18 +175,18 @@
                 <div *ngIf="advancedSearchResult.length === 0"
                     class="pt-2 t-12 ts6 d-color text-center bpw-color rounded-right rounded-left">No Results Found
                 </div>
-                <div class="search-item p-2 my-1 cursor" *ngFor="let result of advancedSearchResult"
-                    (click)="actionOnSearch(result)">
-                    <span class="box t-10 d-color p-1 align-middle">{{ result.id }}</span>
-                    <span [innerHTML]="result.textHTML" class="align-middle"></span>
+                <div class="search-item p-2 my-1 cursor d-flex flex-row cursor" *ngFor="let result of advancedSearchResult;let i =  index"
+                    (click)="actionOnSearch(result)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
+                    <div class="box t-10 d-color p-1 align-middle">{{ result.id }}</div>
+                    <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
                 </div>
             </div>
         </div>
         <!-- end -->
     </div>
-</div>
-
-<ng-template #spinner>
+ </div>
+  
+ <ng-template #spinner>
     <span class="spinner-border text-primary align-middle"></span>
     <span class="p-3 t-12 ts6 d-color ">Fetching Results</span>
-</ng-template>
+ </ng-template>
