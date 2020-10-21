@@ -222,13 +222,22 @@ export class BasicComponent implements AfterViewInit {
      }
      data.value = value;
    } else {
- 
+     
      data.content_type = this.activeModel['model'];
-     value.id = searchTerm['id'] || searchTerm.value['id'];
-     value.name = searchTerm['name'] || searchTerm.value['name'];
-     value.logoImage = searchTerm['logoImage'] || searchTerm.value['logoImage'];
+     if (typeof searchTerm.value === 'object') {
+       // Advance search history navigation
+       value.id = searchTerm.value['id'];
+       value.name = searchTerm.value['name'];
+       value.logoImage = searchTerm.value['logoImage'];
+     } else {
+       // Advance search result navigation
+       value.id = searchTerm['id'];
+       value.name = searchTerm['name'];
+       value.logoImage = searchTerm['logoImage'];
+     }
      data.value = value;
    }
+
    if(data.value && data.value.name && data.value.id) {
      this.api.postSearchHistory(data).subscribe();
    }
