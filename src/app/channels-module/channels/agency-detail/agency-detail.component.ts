@@ -62,8 +62,13 @@ export class AgencyDetailComponent implements OnInit {
         const value = entry[1];
         if (key === 'masterAgency' || key === 'salesPerson') {
           if(value) {
-          this.count++;
-          this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'].username });
+            if (value['name']) {
+              this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
+              this.count++;
+            } else if (value['user'] && value['user'].username) {
+              this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['user'].username });
+              this.count++;
+            }
           }
         }
         this.end = this.count > 3 ? 5 : 2;

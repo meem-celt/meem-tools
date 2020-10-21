@@ -22,13 +22,13 @@ export class DownloadJSONComponent implements OnChanges {
 
   constructor(private modalService: BsModalService,
     private service: ApiService) {
+      this.createForm();
       this.modalService.onShow.subscribe(() => {
         this.isOpen = true;
       });
       this.modalService.onHide.subscribe(() => {
         this.isOpen = false;
       });
-      this.createForm();
   }
 
   ngOnChanges(changes: SimpleChanges) {

@@ -82,7 +82,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       }
       if(element.countEndPoint) {
         let url = element.countEndPoint;
-        if(this.urlId) {
+        if(this.urlId && !this.id) {
           url += this.urlId;
         }
         this.service.getTabCount(url).subscribe(result => {
