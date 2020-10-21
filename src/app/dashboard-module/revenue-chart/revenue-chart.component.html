@@ -23,7 +23,7 @@
                 <span class="l-color icon2-calendar"></span>
                 <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">
                     {{ selectedYear }}</div>
-                <span class="cursor ic-12 cg-color" [ngClass]="dateRangeOpen ? 'chevron-up' : 'chevron-down'"
+                <span class="cursor ic-12 cg-color" [ngClass]="dateRangeOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
                     (click)="dateRangeOpen = !dateRangeOpen"></span>
                 <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeOpen ? 'display-dropdown':''">
                     <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
@@ -45,7 +45,7 @@
                 (clickOutside)="drilldownOpen = false"
                 >
                 <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
-                <span class="cursor ic-12 cg-color" [ngClass]="drilldownOpen ? 'chevron-up' : 'chevron-down'"
+                <span class="cursor ic-12 cg-color" [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
                     (click)="drilldownOpen = !drilldownOpen"></span>
                 <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">
