@@ -21,7 +21,7 @@
             class="dropdown align-items-center py-3" clickOutside (clickOutside)="dateRangeBarOpen = false">
             <span class="l-color icon2-calendar"></span>
             <div style="display: inline-block;" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
-            <span class="cursor chevron" [ngClass]="dateRangeBarOpen ? 'chevron-up' : 'chevron-down'"
+            <span class="cursor ic-12 cg-color" [ngClass]="dateRangeBarOpen ? 'chevron-up' : 'chevron-down'"
                 (click)="dateRangeBarOpen = !dateRangeBarOpen"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeBarOpen ? 'display-dropdown':''">
                 <form [formGroup]="filterForm">
@@ -33,7 +33,7 @@
             </div>
         </div>
         <!-- Dimension Dropdown -->
-        <div class="dropdown dr-col align-items-center py-3 t-12">
+        <div class="dropdown d-flex dr-col align-items-center py-3 t-12">
             <span class="icon2-drilldown cg-color ic-12 mr-1"></span>                
             <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
                 (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
