@@ -24,6 +24,7 @@ export class DownloadJSONComponent implements OnChanges {
   constructor(private modalService: BsModalService,
     private dataShare: DataShareService,
     private service: ApiService) {
+      this.createForm();
       this.dataShare.getStickyHeaderTitle().subscribe(result =>  {
         this.downloadForm.controls.file_name.setValue(result['tooltipText'] + '-' + new Date().toISOString().split('T')[0]);
       })
@@ -33,7 +34,6 @@ export class DownloadJSONComponent implements OnChanges {
       this.modalService.onHide.subscribe(() => {
         this.isOpen = false;
       });
-      this.createForm();
   }
 
   ngOnChanges(changes: SimpleChanges) {
