@@ -61,16 +61,18 @@ export class RevenuePipelineChartComponent implements OnInit {
     }
     let max = 0;
     for (let d in data) {
-      if (data[d] > max) {
+      if (data[d] >= max) {
         max = data[d];
       }
     }
+    console.log(data, this.resultData, max);
     if (max > 0) {
       this.barData.target = Math.round((Number(data.target) / max) * 100);
       this.barData.pipeline = 42;
       this.barData.booked = Math.round((Number(data.booked) / max) * 100);
       this.barData.projection = 50;
     }
+    console.log(this.barData, 'aaa');
   }
 
 
@@ -81,10 +83,13 @@ export class RevenuePipelineChartComponent implements OnInit {
       } else {
         this.resultEmpty = false;
         this.resultData = result;
-        this.getWidth();
         let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
         this.resultData['projection__sum'] = this.resultData['bookedRevenue__sum'] + (0.5 * Number(this.resultData['pipeline__sum']));
+
+        // Calculate widths before formatting.
+        this.getWidth();
+
         this.resultData['projection__sum'] = Number(NumberFormat.nFormatter(this.resultData['projection__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
         this.resultData['pipeline__sum'] = Number(NumberFormat.nFormatter(this.resultData['pipeline__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
         this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
