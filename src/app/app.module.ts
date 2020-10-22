@@ -49,6 +49,8 @@ import { NotiticationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { DialogBoxService } from './dialog-box/service/dialog.service';
+import { RevenueDrillDownRoutingModule } from './revenue-drill-down/revenue-drill-down-routing.module';
+import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down/revenue-drill-down.component';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -63,6 +65,7 @@ import { DialogBoxService } from './dialog-box/service/dialog.service';
     TruncatePipe,
     BreadcrumbComponent,
     ChangeProfileModalComponent,
+    RevenueDrillDownComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -85,6 +88,7 @@ import { DialogBoxService } from './dialog-box/service/dialog.service';
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
     DialogBoxModule,
+    RevenueDrillDownRoutingModule,
   ],
   providers: [
     ApiService,

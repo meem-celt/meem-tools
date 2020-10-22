@@ -11,6 +11,7 @@
     <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML"></span>
     <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}" class="cell-status">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure | titlecase }}</span>
     <span *ngIf="cellColumn.columnType==='length'" [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}" class="cell-status">{{ cellValue.length }}</span>
+    <span *ngIf="cellColumn.columnType==='Status'" [style.color]="getStyleColor(cellValue)" [ngClass]="endAction ? 'end-date' : ''" class="t-12 cell-status" >{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
             <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
