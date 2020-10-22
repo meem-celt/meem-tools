@@ -4,7 +4,7 @@
         <div class="dropdown" clickOutside (clickOutside)="dropDownOpen = false">
             <img _ngcontent-bve-c1="" alt="avatar" src="./assets/images/avatar.svg">
             <span class="t-12 w-color ml-1 mr-2 text-nowrap w-50">{{ username }}</span>
-            <span class="cursor" [ngClass]="dropDownOpen ? 'chevron-up' : 'chevron-down'"
+            <span class="cursor l-color" [ngClass]="dropDownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
                 (click)="dropDownOpen = !dropDownOpen"></span>
             <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="dropDownOpen?'display-dropdown':''">
                 <form [formGroup]="dropDownForm" (ngSubmit)="offset=0;updateName();toggleORload();dropDownOpen = !dropDownOpen;">

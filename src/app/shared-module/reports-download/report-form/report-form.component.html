@@ -2,7 +2,7 @@
     <app-input-fields *ngFor="let field of dropdownField" [fields]="field" [form]="reportTypeForm"></app-input-fields>
 </form>
 
-<hr class="my-4">
+<hr class="my-4 mx-0">
 
 <form [formGroup]="reportFilterForm" class="mt-4" *ngIf="reportFields && reportFields.length > 0">
     <app-input-fields *ngFor="let field of reportFields" [fields]="field" [form]="reportFilterForm"></app-input-fields>

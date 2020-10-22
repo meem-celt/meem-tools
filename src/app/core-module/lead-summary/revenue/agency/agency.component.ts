@@ -312,6 +312,26 @@ export class AgencyComponent implements OnChanges {
     });
   }
 
+  getFormatedData(dateRange, data) {
+    let temp = [];
+    const monthsBtw = eachMonthOfInterval({ 'start': new Date(dateRange['start_date']), 'end': new Date(dateRange['end_date']) });
+    for (let index in monthsBtw) {
+      const val = data.findIndex(el => isSameMonth(new Date(monthsBtw[index]), new Date(el.monthly)) && isSameYear(new Date(monthsBtw[index]), new Date(el.monthly)));
+      const element = val !== -1 ? data[val] : null;
+      const date = new Date(monthsBtw[index]);
+      const t = {
+        month: date,
+        label: format(date, "MMM '''").concat(format(date, 'yy')),
+        target: element ? element.target__sum : 0,
+        booked: element ? element.bookedRevenue__sum : 0,
+        delivered: element ? element.deliveredRevenue__sum : 0,
+        isEmpty: element == null ? true : false
+      }
+      temp.push(t);
+    }
+    return temp.reverse();
+  }
+
   callSalesPersonAPI(date) {
     const dateRange = this.getOverallDates(date);
     let params = {
@@ -334,60 +354,32 @@ export class AgencyComponent implements OnChanges {
 
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
-      let temp = [];
-      result.forEach(element => {
-        const date = new Date(element.monthly);
-        const t = {
-          month: date,
-          label: format(date, "MMM '''").concat(format(date, 'yy')),
-          target: element.target__sum,
-          booked: element.bookedRevenue__sum,
-          delivered: element.deliveredRevenue__sum
+      this.data = this.getFormatedData(dateRange, result);
+        if (result.length > 0) {
+          if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())
+              && (this.previousAction === 'right' || this.previousAction == undefined) && isAfter(new Date(this.data[0]['month']), new Date())) {
+            this.nextMidDate = null;
+          } else {
+            this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
+          }
+          if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))
+              && (this.previousAction === 'left' || this.previousAction == undefined) && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
+            this.previousMidDate = null;
+          } else {
+            this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
+          }
+        } else {
+          if (this.previousAction == 'left' && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
+            this.previousMidDate = null;
+          } else {
+            this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
+          }
+          if (this.previousAction == 'right' && isAfter(new Date(this.data[0]['month']), new Date())) {
+            this.nextMidDate = null;
+          } else {
+            this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
+          }
         }
-        temp.push(t);
-      });
-      console.log(result);
-      if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())) {
-        this.nextMidDate = null;
-      }
-      if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))) {
-        this.previousMidDate = null;
-      }
-      if (result.length == 0) {
-        if (!this.previousAction || this.previousAction == 'right') {
-          this.nextMidDate = null;
-        }
-        if (this.previousAction == 'left') {
-          this.previousMidDate = null;
-        }
-      }
-      this.finalDataToGraph(temp);
-      this.setPaginations(dateRange, result.length);
     });
   }
-
-  setPaginations(dateRange, length) {
-    if (length == 0) {
-      if (!this.previousAction || this.previousAction == 'right' || this.nextMidDate == null || this.nextMidDate == undefined) {
-        if (this.data[0] && isAfter(new Date(this.data[0]['month']), new Date())) {
-          this.nextMidDate = null;
-        }
-      }
-      if (this.previousAction == 'left' && this.data[this.data.length - 1] 
-            && this.data[this.data.length - 1]['isEmpty'] && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
-        this.previousMidDate = null;
-      }
-    } else {
-      if (this.data[0] && this.data[0]['isEmpty'] && isSameMonth(new Date(dateRange['end_date']), new Date(this.data[0]['month'])) 
-            && isAfter(new Date(this.data[0]['month']), new Date())) {
-        this.nextMidDate = null;
-      }
-
-      if (this.data[this.data.length - 1] && isAfter(this.initial_date, new Date(this.data[this.data.length - 1]['month'])) 
-          && this.data[this.data.length - 1]['isEmpty']) {
-          this.previousMidDate = null;
-      }
-    }
-  }
-
 }

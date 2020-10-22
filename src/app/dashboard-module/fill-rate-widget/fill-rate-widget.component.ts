@@ -10,6 +10,7 @@ import { ApiService } from '../../_services/api.service';
 })
 export class FillRateWidgetComponent implements OnInit {
   resultArrived: boolean = false;
+  resultEmpty: boolean = false;
   initialLoad: boolean = false;
 
   params = {
@@ -19,12 +20,13 @@ export class FillRateWidgetComponent implements OnInit {
         'end_date': '2020-07-28'
       },
       'metrics': ['fillRate'],
+      'time_dimension': 'year'
     }
   }
   fillRate = 0;
   updatedTimeStamp = new Date();
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService) { }
 
   ngOnInit() {
     this.changeDateRange(false);
@@ -33,7 +35,7 @@ export class FillRateWidgetComponent implements OnInit {
 
   changeDateRange(isYearly) {
     let tzoffset = new Date().getTimezoneOffset() * 60000;
-    
+
     if (isYearly) {
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
       this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), 0, 1).getTime() - tzoffset).toISOString().split('T')[0];
@@ -48,15 +50,24 @@ export class FillRateWidgetComponent implements OnInit {
     this.resultArrived = false;
     this.fillRate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
-      this.fillRate = result.fillRate__sum;
+      if (result.length > 0 && 'fillRate__sum' in result[0]) {
+        this.resultEmpty = false;
+        this.fillRate = result[0].fillRate__sum;
+      } else {
+        this.resultEmpty = true;
+      }
     })
-    
+
     // Get Fill Rate Updated Timestamp
     this.apiService.getFillRateUpdatedTime().subscribe(result => {
       this.resultArrived = true;
       this.initialLoad = true;
-      this.updatedTimeStamp = new Date(result.results[0].modified_date);
+      if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
+        this.resultEmpty = false;
+        this.updatedTimeStamp = new Date(result.results[0].modified_date);
+      } else {
+        this.resultEmpty = true;
+      }
     })
   }
-
 }

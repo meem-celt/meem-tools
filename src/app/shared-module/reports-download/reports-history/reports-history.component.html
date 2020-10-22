@@ -1,31 +1,30 @@
-<div class="m-3">
+<div class="my-3 mx-4" *ngIf="!showHistory">
     <div class="input-group inside">
         <div class="input-group-prepend h-100">
             <span class="input-group-text" id="basic-addon1">
-                <i class="icon icon-search"></i>
+                <i class="icon2-search ic-12"></i>
             </span>
         </div>
-        <input class="form-control h-100 pl-0" type="text" placeholder="Search for a report" (input)="searchHistoryText=$event.target.value;" appPrefixFocus>
+        <input class="form-control h-100 pl-0" type="text" placeholder="Search for a report" (keyup)="search($event.target.value);" appPrefixFocus>
     </div>
 </div>
-<div *ngIf="checked.length > 0" class="d-flex align-items-center justify-content-between m-3">
+<div *ngIf="checked.length > 0" class="d-flex align-items-center justify-content-between my-3 mx-4">
     <div class="sbh-12 l-color">Selected Reports ({{ checked.length }})</div>
     <div class="d-flex align-items-center">
-        <span class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();bulkDelete();"></span>
+        <span class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();alertConfirmDelete();"></span>
         <span class="ml-2 t-12 l-color">Delete</span>
     </div>
 </div>
-<ul class="history-tab" id="report-history-scroll" style="overflow-y: scroll; overflow-x: hidden; height: calc(100vh - 180px);" (scroll)="scroll()">
-    <li *ngFor="let history of reportHistory| filter:searchHistoryText;let i=index;" (mouseleave)="shareWithOpenID=null;" 
-            [ngClass]="history.is_global_report && history.author === 'You' ? 'cursor' : ''" (click)="openInformation(history)">
-        <div class="d-flex justify-content-between align-items-center mx-3" style="min-height: 70px;">
+<ul class="history-tab custom-scroller" id="report-history-scroll" [style.height]="isContextualReport ? 'calc(100vh - 255px)' : 'calc(100vh - 180px)'" style="overflow-y: scroll; overflow-x: hidden;" (scroll)="scroll()" *ngIf="!showHistory">
+    <li *ngFor="let history of reportHistory;let i=index;" (click)="openInformation(history)">
+        <div class="d-flex justify-content-between align-items-center mx-4 cursor" style="min-height: 70px;">
             <div class="d-flex align-items-center">
-                <div [ngClass]="checked.length==0 ? 'action': ''" style="width: 30px;">
+                <div class="d-flex align-items-center justify-content-center" [ngClass]="checked.length==0 ? 'action': ''" style="width: 30px;">
                     <span *ngIf="history.report_meta.type === 'global'" class="icon2-global cg-color" [ngClass]="checked.length==0 ? 'meta': 'd-none'" style="font-size: 24px;"></span>
                     <span *ngIf="history.report_meta.type === 'lead'" class="icon2-leads cg-color ic-20" [ngClass]="checked.length==0 ? 'meta': 'd-none'"></span>
                     <span *ngIf="history.report_meta.type === 'campaign'" class="icon2-campaign cg-color ic-20" [ngClass]="checked.length==0 ? 'meta': 'd-none'"></span>
-                    <div [ngClass]="checked.length==0 ? 'action-icon': 'd-block'">
-                        <div class="custom-control custom-checkbox mr-sm-2" (click)="$event.stopPropagation();">
+                    <div class="h-100" [ngClass]="checked.length==0 ? 'action-icon': 'd-flex align-items-center justify-content-center'">
+                        <div class="custom-control custom-checkbox" (click)="$event.stopPropagation();">
                             <input type="checkbox" class="custom-control-input" (change)="$event.stopPropagation();check(history.id)" 
                                 [checked]="isChecked(history.id)" [id]="i">
                             <label class="custom-control-label" [for]="i"></label>
@@ -33,7 +32,7 @@
                     </div>
                 </div>
                 <div class="d-flex flex-column" style="margin-left: 10px;">
-                    <span class="sbh-14 d-color" appEllipses>
+                    <span class="sbh-14 d-color" appEllipses style="min-width: 300px">
                         {{ history.name }} 
                         <span *ngIf="history.alias"> | </span>
                         {{ history.alias }}
@@ -51,8 +50,8 @@
                     </span>
                 </div>
             </div>
-            <div class="action mr-4">
-                <div class="d-flex flex-column justify-content-end align-items-end meta t-10 d-color" [ngClass]="history.id===shareWithOpenID? 'd-none' : 'meta'">
+            <div [ngClass]="checked.length === 0 ? 'action' : ''">
+                <div *ngIf="history.id!==shareWithOpenID" class="d-flex flex-column justify-content-end align-items-end t-10 d-color" [ngClass]="history.id===shareWithOpenID && checked.length==0 ? 'd-none' : 'meta'">
                     <span *ngIf="history.report_status === 'completed'" class="d-flex align-items-center">
                         <span class="icon2-ready" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span></span>
                         <span class="d-color ml-2 op1">Ready</span>
@@ -68,14 +67,29 @@
                     <span class="mt-1 op5">{{ history.author }}</span>
                     <span class="mt-1 op5">{{ history.time_updated }}</span>
                 </div>
-                <div [ngClass]="history.id===shareWithOpenID? '' : 'action-icon'">
-                    <span *ngIf="history.author == 'You'" class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();delete(history.id);"></span>
+                <div class="align-items-center" [ngClass]="history.id===shareWithOpenID? 'd-flex' : 'action-icon'" *ngIf="checked.length === 0">
+                    <span *ngIf="history.author == 'You'" class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();alertConfirmDelete(history.id);"></span>
                     <span *ngIf="history.report_status === 'completed'" class="icon2-download ic-16 cursor ml-3" (click)="$event.stopPropagation();downloadReport(history.id);"></span>
-                    <span *ngIf="history.author == 'You' && history.report_status === 'completed'" class="ml-3 icon2-share ic-20 cursor" (click)="$event.stopPropagation();shareWithOpenID=history.id"></span>
+                    <span *ngIf="history.author == 'You' && history.report_status === 'completed'" class="ml-2 icon2-share ic-20 cursor" (click)="$event.stopPropagation();shareWithOpenID=history.id"></span>
                 </div>
                 <app-share-with *ngIf="history.id===shareWithOpenID" [id]="history.id" 
-                        [persons]="history.share_with" style="position: relative;" ></app-share-with>
+                        [persons]="history.share_with" style="position: relative;" clickOutside (clickOutside)="shareWithOpenID=null"></app-share-with>
             </div>
         </div>
     </li>
+    <div *ngIf="startHistory === null && reportHistory.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+    <div *ngIf="reportHistory.length == 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">We do not have any reports to show here</div>
 </ul>
+
+<div *ngIf="showHistory" class="mx-4 mt-3">
+    <div class="d-flex align-items-center justify-content-between t-12 d-color cursor" (click)="showHistoryId=0;showHistory=false;">
+        <div>
+            <span class="icon2-chevron-left d-color ic-12 mr-2"></span>
+            Back to history
+        </div>
+        <div>
+            <span class="icon2-download ic-16 cursor ml-3" (click)="$event.stopPropagation();downloadReport(showHistoryId);"></span>
+        </div>
+    </div>
+    <app-report-form class="" [id]="showHistoryId"></app-report-form>
+</div>

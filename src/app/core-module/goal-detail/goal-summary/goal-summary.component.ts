@@ -13,7 +13,7 @@ export class GoalSummaryComponent {
   goalDetails = {};
   table: Array<{}>;
   isOpenStates = {};
-  @Input() header = "";
+  @Input() header: string;
   @Input() change: number;
   @Output() public goalTabCount = new EventEmitter<number>();
   @Input() goalSummary;
@@ -48,7 +48,7 @@ export class GoalSummaryComponent {
   ngAfterViewInit() {
     setTimeout(res => {
       this.loaded = true;
-    }, 2000);
+    }, 500);
   }
  
   getFrequencyTable(frequencytableDetails) {

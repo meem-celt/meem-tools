@@ -8,10 +8,15 @@
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
         </div>
     </div>
-    <div class="number-row loadingAnim row m-0">
-        <span class="revenue-number">{{ fillRate | number : '1.2-2' }} %</span>
+    <div class="d-flex flex-column flex-grow-1" *ngIf="!resultEmpty">
+        <div class="number-row loadingAnim row m-0">
+            <span class="revenue-number">{{ fillRate | number : '1.2-2' }} %</span>
+        </div>
+        <div class="footer-row rounded loadingAnim row m-0 l-color t-12">
+            Updated at {{ updatedTimeStamp | date: 'h:mma' | lowercase }}
+        </div>
     </div>
-    <div class="footer-row rounded loadingAnim row m-0 l-color t-12">
-        Updated at {{ updatedTimeStamp | date: 'h:mma' | lowercase }}
+    <div class="d-block flex-column flex-grow-1" *ngIf="resultEmpty">
+        <app-dashboard-empty></app-dashboard-empty>
     </div>
 </div>

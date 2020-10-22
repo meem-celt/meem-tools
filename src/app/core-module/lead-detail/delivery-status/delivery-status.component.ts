@@ -11,6 +11,7 @@ export class DeliveryStatusComponent implements OnChanges {
 	@Input() id: number;
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
+	loaded = false;
 	deliveryData: JSON;
 	stateData = {"On Track": 0, "Over Performing": 0, "At Risk": 0};
 	originalOrder = (): number => {return 0;}
@@ -55,6 +56,7 @@ export class DeliveryStatusComponent implements OnChanges {
 
 				}
 				this.deliveryData = result;
+				this.loaded = true;
 		});
 	}
 

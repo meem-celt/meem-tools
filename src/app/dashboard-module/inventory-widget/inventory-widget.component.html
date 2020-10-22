@@ -8,7 +8,11 @@
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
         </div>
     </div>
-    <div class="loadingAnim dashboard-chart-wrapper d-flex" *ngIf="resultArrived">
+    <!-- Transitional Loader -->
+    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
+    </div>
+    <div class="loadingAnim dashboard-chart-wrapper d-flex" *ngIf="resultArrived && !resultEmpty">
         <div class="row m-0 w-100">
             <div class="col-6 px-0">
                 <x-chartist [type]="type" [data]="inventoryWidgetData" [options]="inventoryWidgetOptions"></x-chartist>
@@ -28,5 +32,8 @@
                 </div>
             </div>
         </div>
+    </div>
+    <div class="dashboard-chart-wrapper" *ngIf="resultArrived && resultEmpty">
+        <app-dashboard-empty></app-dashboard-empty>
     </div>
 </div>

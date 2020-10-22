@@ -1,25 +1,17 @@
-<div class="d-flex justify-content-between">
+<div class="d-flex justify-content-between" *ngIf="fullLength > 0">
   <div class="d-flex flex-column justify-content-center overflow-hidden goal-delivery-cards" *ngIf="deliveryData">
     <div #widgetsContent1 class="overflow-hidden text-nowrap d-flex align-items-center h-50">
-      <div class="info-widget" [style.border]="getStateBorder(data)"
+      <div class="info-widget d-flex align-items-between flex-column justify-content-start p-2" [style.border]="getStateBorder(data)"
         *ngFor="let data of topData" (click)= "navigateGoalDetail($event, data)">
-        <span>
-          <p class="progress-perc sbh-14">{{ data.progress | number: '1.2-2'}} %</p>
-        </span>
-        <span *ngIf="data.name">
-          <p class="name-perc text-10 px-2 " appEllipses>{{ data.name }}</p>
-        </span>
+          <span class="pw-color sbh-14">{{ data.progress | number: '1.2-2'}} %</span>
+          <span *ngIf="data.name" class="t-10 cg-color overflow-hidden mt-1" appEllipses>{{ data.name }}</span>
       </div>
     </div>
     <div #widgetsContent2 class="overflow-hidden text-nowrap d-flex align-items-center h-50">
-      <div class="info-widget" [style.border]="getStateBorder(data)" *ngFor="let data of bottomData"
-      (click)= "navigateGoalDetail($event, data)" >
-        <span>
-          <p class="progress-perc sbh-14">{{ data.progress | number: '1.2-2'}} %</p>
-        </span>
-        <span *ngIf="data.name">
-          <p class="name-perc text-10 px-2 " appEllipses>{{ data.name }}</p>
-        </span>
+      <div class="info-widget d-flex align-items-between flex-column justify-content-start p-2" [style.border]="getStateBorder(data)" 
+          *ngFor="let data of bottomData" (click)= "navigateGoalDetail($event, data)" >
+        <span class="pw-color sbh-14">{{ data.progress | number: '1.2-2'}} %</span>
+        <span *ngIf="data.name" class="t-10 cg-color overflow-hidden mt-1" appEllipses>{{ data.name }}</span>
       </div>
     </div>
   </div>
@@ -33,4 +25,9 @@
         <i class="icon2-chevron-left cg-color" [style.opacity]="!leftScrollEnds ? 0.8 : 0.3" ></i>
     </div>
   </div>
+</div>
+
+<div *ngIf="fullLength === 0" class="d-flex flex-column justify-content-center align-items-center empty-state-height">
+  <img src="./assets/images/DashboardEmptyState.svg">
+  <div class="t-12 l-color mt-2">There is no data to show</div>
 </div>

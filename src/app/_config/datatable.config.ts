@@ -13,17 +13,25 @@ export namespace DatatableConfig {
     export const ADVERTISER: string = 'advertiser';
     export const AGENCY: string = 'agency';
     export const BRAND: string = 'brand';
+    export const PANE: string = 'pane';
+    export const GOALS: string = 'goals';
+    export const LINEITEM: string = 'lineItem';
+
     export const DATATABLE_LINK_ACTION: {} = {
         'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
         'leadDetail':
             {
-                'line items' : { 'type': LEAD_DETAILS, 'url': '' },
-                'goals' : { 'type': LEAD_DETAILS, 'url': '' }
+                'line items' : { 'type': PANE, 'url': LINEITEM },
+                'goals' : { 'type': PANE, 'url': GOALS }
             },
         'lineItemDetail': 
             {
                 'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
             },
-        'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } }
+        'channels': { 'type': 'link', 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } },
+        'campaignDetail': 
+            {
+                'goals' : { 'type': PANE, 'url': GOALS },
+            },
     };
 }

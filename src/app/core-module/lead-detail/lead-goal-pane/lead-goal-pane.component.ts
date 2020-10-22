@@ -12,8 +12,12 @@ export class LeadGoalPaneComponent implements AfterViewInit {
   @Input() id: number;
   goal: any;
   meta: any;
-  goalSummaryCount = 0;
+  goalSummaryCount;
   goalSummary;
+
+  goalLoaded = false;
+  metaLoaded = false;
+  goalSummaryLoaded = false;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -33,17 +37,15 @@ export class LeadGoalPaneComponent implements AfterViewInit {
     const params = {'fields': 'id,name,server,revenue', 'depth': 1};
     this.service.getGoal(this.id.toString(), params).subscribe(result => {
       this.goal = result;
+      this.goalLoaded = true;
     });
   }
 
   getMeta() {
     this.service.getGoal(this.id.toString().concat('/get_pane_meta')).subscribe(result => {
       this.meta = result;
+      this.metaLoaded = true;
     });
-  }
-
-  navigateToGoalDetail() {
-    this.router.navigateByUrl('core/goalDetail/' + this.id);
   }
  
   getTargetingData() {
@@ -51,6 +53,7 @@ export class LeadGoalPaneComponent implements AfterViewInit {
       .subscribe((result: any) => {
         if (result) {
           this.goalSummary = result;
+          this.goalSummaryLoaded = true;
         }
       })
   }
