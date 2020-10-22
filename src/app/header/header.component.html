@@ -29,23 +29,23 @@
             (mouseleave)="isScrollabled=false" [ngClass]="isScrollabled ? 'scroller': ''">
       <ul class="main-navigation" >
         <li>
-          <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" containerClass="text-nowrap" placement="right"  >
+          <a tooltip="Create new" container="body" triggers="hover" [adaptivePosition]="false" delay="500" containerClass="text-nowrap" placement="right"  >
             <span class="icon2-add"></span>
           </a>
         </li>
         <li>
-          <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" (click)="openSearch()">
+          <a tooltip="Search" container="body" triggers="hover" [adaptivePosition]="false" delay="500" placement="right" (click)="openSearch()">
             <span class="icon2-search cg-color" style="color: #676976;"></span>
           </a>
         </li>
         <li>
-          <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
+          <a tooltip="Mentions & More" triggers="hover" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
             <span class="badge-round p-0"></span>
             <span class="icon2-mention cg-color "></span>
           </a>
         </li>
         <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
+          <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right" triggers="mouseenter:mouseleave mouseenter:click" 
                     container="body" [adaptivePosition]="false" delay="500">
             <span class="icon2-tool cg-color"></span>
           </a>
@@ -61,7 +61,7 @@
     
       <ul class="main-navigation">
         <li>
-          <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
+          <a tooltip="Pin-Board" containerClass="text-nowrap" triggers="hover" placement="right" container="body" [adaptivePosition]="false" delay="500">
             <span class="icon2-pinboard cg-color"></span>
           </a>
         </li>
@@ -87,7 +87,7 @@
           </ul>
         </li>
         <li>
-          <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500">
+          <a tooltip="Support" placement="right" container="body" triggers="hover" [adaptivePosition]="false" delay="500">
             <span class="icon-support2 cg-color"></span>
           </a>
         </li>
