@@ -10,7 +10,7 @@ import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utilit
   styleUrls: ['./line-item-targeting.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class LineItemTargetingComponent implements OnChanges {
+export class LineItemTargetingComponent implements AfterViewInit {
   @Output() public lineItemDetailsChange = new EventEmitter<boolean>();
   activePresetType: any = [];
   // formConfigurations: any;
@@ -27,6 +27,7 @@ export class LineItemTargetingComponent implements OnChanges {
   tempCount = 0;
   @Input() lineItemDetails: any;
   loaded = false;
+  formLoaderCounter = 0;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -35,21 +36,17 @@ export class LineItemTargetingComponent implements OnChanges {
     this.form = this.fieldCS.toFormGroup([]);
   }
 
-
-  ngOnChanges(changes: SimpleChanges) {
-    if(changes.lineItemDetails && changes.lineItemDetails.currentValue !== undefined) {
-      this.form = this.fieldCS.toFormGroup([]);
-      this.lineItemDetails = changes.lineItemDetails.currentValue;
-      this.getActivePreset();
-      this.setActiveTabOnload();
-    }
+  ngAfterViewInit() {
+    this.formLoaderCounter = 0;
+    this.form = this.fieldCS.toFormGroup([]);
+    this.getActivePreset();
   }
 
   setActiveTabOnload() {
     setTimeout(() => {
       this.onTabSelect('frequencytable');
       this.loaded = true;
-    }, 1000);
+    }, 500);
   }
 
 
@@ -71,14 +68,14 @@ export class LineItemTargetingComponent implements OnChanges {
   getFormConfiguration(form_name, isLastForm) {
     if (form_name && form_name != '') {
       this.service.getFormGroupConfiguration(form_name).subscribe(result => {
+        this.formLoaderCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
           this.loadForm(form_name);
         }
-        // if (isLastForm) {
-        //   console.log(form_name);
-        //   this.onTabSelect('frequencytable');
-        // }
+        if (this.formLoaderCounter === this.activePresetType.length) {
+          this.setActiveTabOnload();
+        }
       });
     }
   }
