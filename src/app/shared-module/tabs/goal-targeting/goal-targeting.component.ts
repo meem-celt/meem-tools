@@ -1,4 +1,4 @@
-import { Component, SimpleChanges, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, SimpleChanges, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy, AfterViewInit, AfterViewChecked } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
@@ -13,7 +13,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
   styleUrls: ['./goal-targeting.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class GoalTargetingComponent {
+export class GoalTargetingComponent implements AfterViewInit, AfterViewChecked{
   @Output() public goalDetailsChange = new EventEmitter<boolean>();
   @Input() goalDetails: any;
   activePresetType: any = [];
@@ -40,6 +40,7 @@ export class GoalTargetingComponent {
   times: Date = new Date();
   isInvalid = false;
   loaded = false;
+  formLoadCounter = 0;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: FormBuilder,
@@ -48,8 +49,6 @@ export class GoalTargetingComponent {
     private snackbarService:SnackbarService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
-    document.documentElement.style.setProperty('--datatableHeight', '90%');
-    document.documentElement.style.setProperty('--datatableBottom', '-50px');
   }
 
   ngOnInit() {
@@ -59,11 +58,8 @@ export class GoalTargetingComponent {
     });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (this.goalDetails && !this.formLoaded) {
-      this.getActivePreset();
-      this.setActiveTabOnload();
-    }
+  ngAfterViewInit() {
+    this.getActivePreset();
   }
 
 
@@ -72,7 +68,7 @@ export class GoalTargetingComponent {
       this.onTabSelect('inventoryTargeting', 'Inventory Targeting');
       this.formLoaded = true;
       this.loaded = true;
-    }, 1000);
+    }, 500);
   }
   
   ngAfterViewChecked() {
@@ -97,10 +93,14 @@ export class GoalTargetingComponent {
   getFormConfiguration(form_name, isLastForm) {
     if (form_name && form_name != '') {
       this.service.getFormGroupConfiguration(form_name).subscribe(result => {
+        this.formLoadCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
           this.loadForm(form_name);
           this.cdr.detectChanges();
+        }
+        if (this.formLoadCounter = this.activePresetType.length) {
+          this.setActiveTabOnload();
         }
       });
     }
