@@ -17,11 +17,12 @@
     <div class="loadingAnim row options-row">
         <!-- Date Range Dropdown -->
         <div [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'"
-            class="dropdown align-items-center py-3" clickOutside (clickOutside)="dateRangeBarOpen = false">
+            class="dropdown align-items-center py-3"
+            (click)="dateRangeBarOpen = true"
+            clickOutside (clickOutside)="dateRangeBarOpen = false">
             <span class="l-color icon2-calendar"></span>
             <div style="display: inline-block;" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
-            <span class="cursor ic-12 cg-color" [ngClass]="dateRangeBarOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
-                (click)="dateRangeBarOpen = !dateRangeBarOpen"></span>
+            <span class="cursor ic-12 cg-color" [ngClass]="dateRangeBarOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeBarOpen ? 'display-dropdown':''">
                 <form [formGroup]="filterForm">
                     <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
@@ -33,15 +34,15 @@
         </div>
         <!-- Dimension Dropdown -->
         <div class="dropdown d-flex dr-col align-items-center py-3 t-12">
-            <span class="icon2-drilldown cg-color ic-12 mr-1"></span>                
+            <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
             <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
                 (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
         </div>
         <!-- Drilldown -->
-        <div *ngIf="filterField[1]" class="dropdown dr-col py-3 text-nowrap" clickOutside (clickOutside)="drilldownOpen = false">
+        <div *ngIf="filterField[1]" class="dropdown dr-col py-3 text-nowrap" (click)="drilldownOpen = true"
+            clickOutside (clickOutside)="drilldownOpen = false">
             <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
-            <span class="cursor ic-12 cg-color" [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
-                (click)="drilldownOpen = !drilldownOpen"></span>
+            <span class="cursor ic-12 cg-color" [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
                 <form [formGroup]="filterForm">
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">
