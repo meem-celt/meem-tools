@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
+import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
 
 @Component({
   selector: 'app-tabs',
@@ -82,11 +83,18 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
   getTabCount() {
-    if (this.data) {
-      this.data.forEach(element => {
-        if (this.id) {
-          element.id = this.id;
-          element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
+    this.data.forEach(element => {
+      if (this.id) {
+        element.id = this.id;
+        element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
+      }
+      if (element.metaFilters) {
+        element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+      }
+      if(element.countEndPoint) {
+        let url = element.countEndPoint;
+        if(this.urlId && !this.id) {
+          url += this.urlId;
         }
         if (element.countEndPoint) {
           let url = element.countEndPoint;

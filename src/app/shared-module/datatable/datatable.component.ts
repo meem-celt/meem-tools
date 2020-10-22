@@ -14,6 +14,8 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
+import { DTMeta } from './_models/datatable.model';
+import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 
 
 @Component({
@@ -77,6 +79,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   columnSelectionAble: boolean =  false;
   uiElement: string;
   searchValue: string = '';
+  dTMeta: DTMeta[];
+  extraMetaFilters;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -264,6 +268,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.maxColumnsShowable = result.maxColumnsShowable;
         this.footerTitle = result.footerTitle;
         this.hiddenFields = result.hiddenFields !== null ? result.hiddenFields : '';
+        this.dTMeta = result.metaFilters;
+        this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
 
         this.searchShowable = result.search;
         this.downloadAble = result.download;
@@ -280,7 +286,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.columns.push(meta_column);
         }
         this.loaded = true;
-
+        this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
         this.fetch(this.offset);
         this.lastColumn();
       }
