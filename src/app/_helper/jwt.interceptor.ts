@@ -23,7 +23,7 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if (error.status === 401) {
+            if (error.status === 401 || error.status === 403) {
                 return this.handle401Error(request, next);
             }
             return throwError(error);

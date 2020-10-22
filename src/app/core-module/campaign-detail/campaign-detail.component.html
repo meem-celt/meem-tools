@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
     <div class="top-half p-0 w-100" *ngIf="!expandTableView">
-        <div class="caption row" @title>
-            <div class="col-6 h-100">
+        <div class="caption d-flex w-100" @title>
+            <div class="col-6 pl-0 h-100">
                 <app-skelton-loader *ngIf="!loaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
                 </app-skelton-loader>
                 <app-skelton-loader *ngIf="!loaded" width="200" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
@@ -17,9 +17,9 @@
                     </div>
                 </div>
                 <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="data && loaded">
-                    <div class="t-14 ship-clove-color" *ngIf="data.lead.advertiser"> {{ data.lead.advertiser.name }}
+                    <div class="t-14 ship-clove-color" *ngIf="data.lead && data.lead.advertiser"> {{ data.lead.advertiser.name }}
                     </div>
-                    <div class="t-14 ship-clove-color pl-1" *ngIf="data.lead.brand"> -{{ data.lead.brand.name }}
+                    <div class="t-14 ship-clove-color pl-1" *ngIf="data.lead && data.lead.brand"> -{{ data.lead.brand.name }}
                     </div>
                     <div class="d-flex align-items-center" *ngIf="data.campaignOptions">
                         <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
@@ -53,4 +53,8 @@
     <div class="bottom-half d-flex w-100 " appBottomHalf>
         <app-tabs class="w-100" [pageName]="page" (expandTable)="expandTableView=$event;"></app-tabs>
   </div>
+</div>
+
+<div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
 </div>

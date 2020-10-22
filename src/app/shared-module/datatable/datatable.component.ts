@@ -59,7 +59,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   //dynamic fields
   tableApiURL: string;
-  lastColumnKey: string;
+  lastColumnName: string;
   lastColumnFieldType: string;
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
@@ -231,8 +231,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   getWidth(column) {
-    if (column.dataKey == this.lastColumnKey && column.width < 150) {
-      return 150;
+    if (column.name == this.lastColumnName) {
+      return;
     }
     return column.width;
   }
@@ -334,7 +334,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   lastColumn() {
-    this.lastColumnKey = this.columns[this.columns.length - 1].dataKey;
+    this.lastColumnName = this.columns[this.columns.length - 1].name;
     this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
   }
 
@@ -491,18 +491,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (action) {
         switch(action.type) {
           case (DatatableConfig.LINK):
-            if (typeof action.url  === 'string' || action.url  instanceof String) {
-              this.router.navigateByUrl(action.url + event.row['id']);
+            if (typeof action.url === 'string' || action.url instanceof String) {
+
+              if (event.row['id']) {
+                this.router.navigateByUrl(action.url + event.row['id']);
+              } else {
+                window.open(action.url + event.row[action.id], '_blank');
+              }
             } else {
               if (action.url.hasOwnProperty(this.dataTableTitle.toLowerCase())) {
                 this.router.navigateByUrl(action.url[this.dataTableTitle.toLowerCase()] + event.row['id']);
               }
             }
             break;
-          case (DatatableConfig.LEAD_DETAILS):
-            if (this.footerTitle.toLowerCase().includes('goal')) {
+          case (DatatableConfig.PANE):
+            if (action.url === DatatableConfig.GOALS) {
               this.dataShare.toggleGoalPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
-            } else {
+            } else if (action.url === DatatableConfig.LINEITEM) {
               this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
             }
             break;

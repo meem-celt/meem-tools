@@ -75,14 +75,14 @@
                 -</div>
               <div class="d-flex sbh-10 l-color text-uppercase">{{data.name}}</div>
             </span>
-            <span class="rectangle test-box d-flex flex-column justify-content-around p-3 loadingAnim"
+            <span class="rectangle meta-empty-box d-flex flex-column justify-content-around p-3 loadingAnim"
               *ngFor="let item of [].constructor(count <= end? end-count + 1:0); let i = index">
             </span>
           </div>
           <div class="row mx-0" *ngIf="brandLoaded" @top-half>
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim"
-              [style.height.px]="end > 3 ? '65' : '150'">
-              <button class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
+              [style.height.px]="end > 3 ? '65' : '161'">
+              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="icon2-performance m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto">Performance Record</span>
               </button>
@@ -90,7 +90,7 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-          <app-skelton-loader *ngIf="!revenueLoaded" height="245" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
+          <app-skelton-loader *ngIf="!revenueLoaded" height="256" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <div class="loadingAnim" *ngIf="revenueLoaded">

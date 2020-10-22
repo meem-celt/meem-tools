@@ -2,7 +2,7 @@
   <div class="w-100 bw-color sticky-top">
     <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2">
       <div class="d-flex flex-column" style="width: calc(100vw*0.28);">
-        <div class="sbh-20 d-color" appEllipses > {{ lineItemdata.name }} </div>
+        <div class="sbh-20 d-color cursor" appEllipses > {{ lineItemdata.name }} </div>
         <div class="sbh-10 l-color mt-2 text-uppercase ts6">
           LINE ITEM | {{ lineItemdata.id }}
         </div>
@@ -14,8 +14,8 @@
 
   <div class="">
     <div class="ml-2 d-flex justify-content-end my-4">
-      <div class="mr-4 cursor l-color t-12"><span class="icon2-auto-create mr-2"></span>Auto Create Goal</div>
-      <div class="cursor l-color t-12"><span class="icon2-add mr-2"></span>Create Goal</div>
+      <!-- <div class="mr-4 cursor l-color t-12"><span class="icon2-auto-create mr-2"></span>Auto Create Goal</div>
+      <div class="cursor l-color t-12"><span class="icon2-add mr-2"></span>Create Goal</div> -->
     </div>
     <div class="ml-2 grid-container">
       <div class="grid-item" *ngFor="let data of lineItemMetadata">
@@ -27,11 +27,11 @@
     <div class="pane-tabs">
       <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
         <span class="cursor active " (click)="loadTargetingComponent();">Targeting ({{lineItemCount}})</span>
-        <span class="cursor ml-40">Documents</span>
-        <span class="cursor ml-40">Creatives</span>
+        <!-- <span class="cursor ml-40">Documents</span>
+        <span class="cursor ml-40">Creatives</span> -->
       </div>
     </div>
-    <div *ngIf="loadTargeting" style="height: calc(100vh - 200px);">
+    <div *ngIf="loadTargeting" style="height: calc(100vh - 400px);">
       <app-line-item-targeting-summary [id]="id" (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary>
     </div>
     <footer>

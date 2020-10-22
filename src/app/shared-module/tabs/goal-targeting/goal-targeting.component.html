@@ -14,7 +14,7 @@
     </div>
     <div class="p-0 loadingAnim" [style.visibility]="formLoaded ? 'visible' : 'hidden'" style="width: calc(100% - 200px);">
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
-            <div class="px-3 pt-3 pb-2">
+            <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
                 <div class="t-14 d-color">
                     {{tabName}}
                 </div>

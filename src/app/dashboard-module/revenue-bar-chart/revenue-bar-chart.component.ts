@@ -38,7 +38,7 @@ export class RevenueBarChartComponent implements OnInit {
   /* Dimension Filter Options */
   dimensionFilterOptions = [
     {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' } ,
-    {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
+    {label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
     {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
     {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
   ];
@@ -243,7 +243,7 @@ export class RevenueBarChartComponent implements OnInit {
         label: 'name',
         url: `core/${newFilter}/?fields=id,name&`,
         placeHolder: `Search ${this.selectedDimension.label}`,
-        maxCheckAble: 3,
+        maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }
       })
     )
