@@ -1,8 +1,0 @@
-{
-    "localhost:8000/*": {
-    "target": "https://dstv.voiro.com",
-    "secure": false,
-    "logLevel": "debug",
-    "changeOrigin": true
-    }
-}
