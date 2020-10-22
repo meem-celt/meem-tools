@@ -22,7 +22,11 @@ export class DownloadJSONComponent implements OnChanges {
 
   constructor(private modalService: BsModalService,
     private service: ApiService) {
-      this.createForm();
+      this.downloadForm = new FormGroup({
+        file_name: new FormControl('', [Validators.required]),
+        format: new FormControl('csv', [Validators.required]),
+        preference: new FormControl('true', [Validators.required])
+      });
       this.modalService.onShow.subscribe(() => {
         this.isOpen = true;
       });
