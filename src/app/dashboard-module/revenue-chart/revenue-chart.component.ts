@@ -268,7 +268,7 @@ export class RevenueChartComponent implements OnInit {
         label: 'name',
         url: `core/${newFilter}/?fields=id,name&`,
         placeHolder: `Search ${this.selectedDimension.label}`,
-        maxCheckAble: 3,
+        maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }
       })
     )

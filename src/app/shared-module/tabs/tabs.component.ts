@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
+import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
 
 @Component({
   selector: 'app-tabs',
@@ -32,8 +33,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
 
   constructor(private service: ApiService,
-      private dataShare: DataShareService,
-      private route: ActivatedRoute) {
+    private dataShare: DataShareService,
+    private route: ActivatedRoute) {
   }
 
   ngAfterViewInit() {
@@ -45,10 +46,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       this.getData(changes.pageName.currentValue);
     }
 
-    if(changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+    if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.revenueDrillDownParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
-   }
+    }
   }
 
 
@@ -58,7 +59,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.activeConfig = activeTab.dataConfig;
     this.dataShare.setTabChanged(true);
   }
-  
+
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
@@ -82,11 +83,13 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
   getTabCount() {
-    if (this.data) {
-      this.data.forEach(element => {
+    this.data.forEach(element => {
         if (this.id) {
           element.id = this.id;
           element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
+        }
+        if (element.metaFilters) {
+          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
         }
         if (element.countEndPoint) {
           let url = element.countEndPoint;
@@ -102,8 +105,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
             this.rowCount[element.name] = this.revenueDrillDownParams ? parseInt(result.recordsTotal) : parseInt(result);
           });
         }
-      });
-    }   
+    });
   }
 
   getRowCount(name, url) {

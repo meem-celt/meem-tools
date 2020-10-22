@@ -49,4 +49,9 @@ export class Utility {
           }
         }
   }
+
+
+  static dateFormattingToDjangoStyle(date) {
+    return new Date(date).toISOString().split('T')[0];
+  }
 }
