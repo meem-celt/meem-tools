@@ -65,14 +65,12 @@ export class RevenuePipelineChartComponent implements OnInit {
         max = data[d];
       }
     }
-    console.log(data, this.resultData, max);
     if (max > 0) {
       this.barData.target = Math.round((Number(data.target) / max) * 100);
       this.barData.pipeline = 42;
       this.barData.booked = Math.round((Number(data.booked) / max) * 100);
       this.barData.projection = 50;
     }
-    console.log(this.barData, 'aaa');
   }
 
 
