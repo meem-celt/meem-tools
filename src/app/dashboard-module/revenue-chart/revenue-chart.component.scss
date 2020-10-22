@@ -5,7 +5,7 @@
     margin: 10px 0;
     flex-direction: column;
     background-color: $dashboard-widget-bg;
-    border-radius: 6px;
+    border-radius: 4px;
     .options-row {
         height: 50px;
         margin: 0 24px;
@@ -73,7 +73,6 @@
 
 .display-dropdown {
     display: block;
-    overflow-x: hidden;
 }
 
 .full-height {

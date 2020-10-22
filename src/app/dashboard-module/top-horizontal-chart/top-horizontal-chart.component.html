@@ -8,7 +8,7 @@
         </div>
         <div class="col-6 d-flex justify-content-end">
             <app-date-toggler [default]="true" (isYearly)="changeDateRange()"></app-date-toggler>
-            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+            <a (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
@@ -31,10 +31,6 @@
             <a class="link-btn t-12" (click)="resetFilters()">Reset</a>
         </div>
     </div>
-    <!-- Transitional Loader -->
-    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
-        <app-dashboard-loader></app-dashboard-loader>
-    </div>
     <div class="loadingAnim dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
         <div *ngIf="expand" class="row h-100">
             <div *ngFor="let chart of revenueGraphData; let i=index" class="col-4"
@@ -52,7 +48,7 @@
                 <app-dashboard-empty *ngIf="resultEmpty[i]"></app-dashboard-empty>
             </div>
         </div>
-        <div *ngIf="!expand" class="row h-100 d-block">
+        <div *ngIf="!expand" class="row h-100">
             <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphOptions"
                 [events]="revenueGraphEvents"></x-chartist>
             <app-dashboard-empty *ngIf="resultEmpty[0]"></app-dashboard-empty>

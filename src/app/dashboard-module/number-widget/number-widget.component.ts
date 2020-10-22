@@ -91,4 +91,5 @@ export class NumberWidgetComponent implements OnInit {
       this.resultArrived = true;
     })
   }
+
 }

@@ -25,9 +25,9 @@ export class InventoryWidgetComponent implements OnInit {
   initialLoad: boolean = false;
   currencyFormat: string;
 
-  inventory__sum = '0';
-  unfilled__sum = '0';
-  total__sum = '0';
+  inventory__sum = '';
+  unfilled__sum = '';
+  total__sum = '';
   params = {
     'report_parameters': {
       'date_range': {
