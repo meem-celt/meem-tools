@@ -29,47 +29,47 @@
         </div>
     </div>
     <div class="scroll-container">
-        <div class="row">
-            <div [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'col-12' : 'col-6'">
+        <div class="row m-0">
+            <div [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'dashboard-col-12' : 'dashboard-col-6'">
                 <app-revenue-chart
                     (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart>
             </div>
-            <div [hidden]="expand" class="col-6">
-                <div class="row">
-                    <div class="col-6">
+            <div [hidden]="expand" class="dashboard-col-6">
+                <div class="row m-0">
+                    <div class="dashboard-col-6 pl-0">
                         <app-number-widget></app-number-widget>
                     </div>
-                    <div class="col-6">
+                    <div class="dashboard-col-6 pr-0">
                         <app-revenue-progress-chart></app-revenue-progress-chart>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-12">
+                <div class="row m-0">
+                    <div class="dashboard-col-12 p-0">
                         <app-revenue-pipeline-chart></app-revenue-pipeline-chart>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div [hidden]="!(expand ? expandedComponent === 'revenue-bar-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-bar-chart' ? 'col-12' : 'col-6'">
+        <div class="row m-0">
+            <div [hidden]="!(expand ? expandedComponent === 'revenue-bar-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-bar-chart' ? 'dashboard-col-12' : 'dashboard-col-6'">
                 <app-revenue-bar-chart
                     (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-bar-chart>
             </div>
-            <div [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'col-12' : 'col-6'">
-                <div class="row">
-                    <div [hidden]="expand" class="col-6">
-                        <div class="row">
-                            <div class="col-12">
+            <div [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'dashboard-col-12' : 'dashboard-col-6'">
+                <div class="row m-0">
+                    <div [hidden]="expand" class="dashboard-col-6 pl-0">
+                        <div class="row m-0">
+                            <div class="col-12 p-0">
                                 <app-fill-rate-widget></app-fill-rate-widget>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-12">
+                        <div class="row m-0">
+                            <div class="col-12 p-0">
                                 <app-inventory-widget></app-inventory-widget>
                             </div>
                         </div>
                     </div>
-                    <div [hidden]="!(expand ? expandedComponent === 'top-horizontal-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'col-12' : 'col-6'">
+                    <div [hidden]="!(expand ? expandedComponent === 'top-horizontal-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'dashboard-col-12' : 'dashboard-col-6 pr-0'">
                         <app-top-horizontal-chart
                             (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-top-horizontal-chart>
                     </div>
