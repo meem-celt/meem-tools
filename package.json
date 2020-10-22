@@ -8,7 +8,8 @@
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
-    "merge": "ng build --configuration merge --base-href='/phoenix/'"
+    "merge": "ng build --configuration merge",
+    "dstv": "ng build --configuration dstv"
   },
   "private": true,
   "dependencies": {
