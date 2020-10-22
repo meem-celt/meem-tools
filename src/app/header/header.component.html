@@ -32,19 +32,19 @@
         [ngClass]="isScrollabled ? 'scroller': ''">
         <ul class="main-navigation">
           <li>
-            <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" containerClass="text-nowrap"
+            <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" triggers="hover" containerClass="text-nowrap"
               placement="right">
               <span class="icon2-add cg-color"></span>
             </a>
           </li>
           <li>
-            <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right"
+            <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" triggers="hover"
               (click)="openSearch()">
               <span class="icon2-search cg-color" style="color: #676976;"></span>
             </a>
           </li>
           <li>
-            <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body"
+            <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500">
               <span class="badge-round p-0"></span>
               <span class="icon2-mention cg-color "></span>
@@ -64,19 +64,19 @@
 
         <ul class="main-navigation">
           <li>
-            <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right" container="body"
+            <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500">
               <span class="icon2-pinboard cg-color"></span>
             </a>
           </li>
           <li>
-            <a tooltip="Settings" containerClass="text-nowrap" placement="right" container="body"
+            <a tooltip="Settings" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500" routerLink='/settings' routerLinkActive="active">
               <span class="icon2-settings cg-color"></span>
             </a>
           </li>
           <li>
-            <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500">
+            <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500" triggers="hover">
               <span class="icon2-support cg-color"></span>
             </a>
           </li>
