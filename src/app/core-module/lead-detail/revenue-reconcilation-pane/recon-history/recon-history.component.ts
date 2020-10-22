@@ -39,7 +39,6 @@ export class ReconHistoryComponent implements OnInit {
           this.reconReportHistoryByGoal = res.reverse();
           this.reconReportHistoryByGoal.map(report => {
              report.key = report.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2') ;
-             console.log(report.key)
              if(report.key === 'is RORevenue Value Locked') {
                 report.value = report.value === true ? 'Enabled' : 'Disabled';
              } else if(report.key === 'ro Revenue Value') {  

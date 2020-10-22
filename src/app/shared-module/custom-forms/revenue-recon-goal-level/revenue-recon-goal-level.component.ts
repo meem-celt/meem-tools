@@ -210,7 +210,6 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
       if (res) {
-        console.log("dkcjdnbcjnfj")
         this.snackbarService.add({
           msg: 'Recon Data Updated Succesfully',
           action: [{
