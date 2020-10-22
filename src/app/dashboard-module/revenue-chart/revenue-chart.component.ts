@@ -19,6 +19,7 @@ import { NumberFormat } from '../../_utility/NumberFormat';
   selector: 'app-revenue-chart',
   templateUrl: './revenue-chart.component.html',
   styleUrls: ['./revenue-chart.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueChartComponent implements OnInit {
 
@@ -267,7 +268,7 @@ export class RevenueChartComponent implements OnInit {
         label: 'name',
         url: `core/${newFilter}/?fields=id,name&`,
         placeHolder: `Search ${this.selectedDimension.label}`,
-        maxCheckAble: 1000,
+        maxCheckAble: 3,
         options: { 'id': 0, 'name': 'All' }
       })
     )

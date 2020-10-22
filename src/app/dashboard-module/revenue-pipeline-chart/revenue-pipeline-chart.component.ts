@@ -21,6 +21,7 @@ export class RevenuePipelineChartComponent implements OnInit {
     'bookedRevenue__sum': ''
   };
   today = new Date();
+  screenWidth: number;
   currencyFormat: string;
   barData = {
     'target': 0,
@@ -47,6 +48,7 @@ export class RevenuePipelineChartComponent implements OnInit {
 
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.getData();
+    this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -67,9 +69,9 @@ export class RevenuePipelineChartComponent implements OnInit {
     }
     if (max > 0) {
       this.barData.target = Math.round((Number(data.target) / max) * 100);
-      this.barData.pipeline = 42;
+      this.barData.pipeline = Math.round((Number(data.pipeline) / max) * 100);
       this.barData.booked = Math.round((Number(data.booked) / max) * 100);
-      this.barData.projection = 50;
+      this.barData.projection = Math.round((Number(data.projection) / max) * 100);
     }
   }
 
