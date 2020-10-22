@@ -16,6 +16,8 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   options: any[];
   firstOption: Options;
   maxCheckAble: number;
+  searchText: string = '';
+
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   // ngOnChanges(changes: SimpleChanges) {
@@ -64,7 +66,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   search(text) {
-    this.getData({ 'search': text });
+    this.searchText = text;
   }
 
   isChecked(id) {
