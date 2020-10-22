@@ -30,6 +30,9 @@ export class CampaignDetailComponent {
     loaded = false;
     metaDataLoaded = false;
 
+    goalClickId: number;
+    goalPaneToggle = false;
+
     constructor(private route: ActivatedRoute,
         private service: ApiService,
         private router: Router,
@@ -40,15 +43,17 @@ export class CampaignDetailComponent {
             this.getBaseData();
             this.getMetaData();
         });
+
+        this.dataShare.getGoalPane().subscribe(result => {
+            if (this.router.url === result['activeURL']) {
+                this.goalPaneToggle = result['isOpened'];
+                this.goalClickId = result['id'];
+            }
+        });
     }
 
     ngAfterViewInit() {
-        setTimeout(() => {
-            if (this.title.nativeElement) {
-                this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name, 'icon': 'icon2-campaign' });
-            }
-            this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
-        }, 500);
+        
     }
 
     getBaseData() {
@@ -58,6 +63,12 @@ export class CampaignDetailComponent {
         this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
             this.loaded = true;
+            setTimeout(() => {
+                if (this.title.nativeElement) {
+                    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name, 'icon': 'icon2-campaign' });
+                }
+                this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
+            }, 500);
         });
     }
 

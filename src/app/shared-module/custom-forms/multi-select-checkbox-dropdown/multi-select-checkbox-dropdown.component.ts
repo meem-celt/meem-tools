@@ -120,9 +120,8 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       if (index > -1) {
         values.push(this.options[index]);
       }
-      this.form.controls[this.fields.key].setValue(values);
     }
-    
+    this.form.controls[this.fields.key].setValue(values);
   };
 
   // Lazyload Callback

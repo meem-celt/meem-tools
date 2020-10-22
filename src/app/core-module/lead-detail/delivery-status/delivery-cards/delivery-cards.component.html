@@ -1,4 +1,4 @@
-<div class="d-flex justify-content-between">
+<div class="d-flex justify-content-between" *ngIf="fullLength > 0">
   <div class="d-flex flex-column justify-content-center overflow-hidden goal-delivery-cards" *ngIf="deliveryData">
     <div #widgetsContent1 class="overflow-hidden text-nowrap d-flex align-items-center h-50">
       <div class="info-widget d-flex align-items-between flex-column justify-content-start p-2" [style.border]="getStateBorder(data)"
@@ -25,4 +25,9 @@
         <i class="icon2-chevron-left cg-color" [style.opacity]="!leftScrollEnds ? 0.8 : 0.3" ></i>
     </div>
   </div>
+</div>
+
+<div *ngIf="fullLength === 0" class="d-flex flex-column justify-content-center align-items-center empty-state-height">
+  <img src="./assets/images/DashboardEmptyState.svg">
+  <div class="t-12 l-color mt-2">There is no data to show</div>
 </div>
