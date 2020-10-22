@@ -19,7 +19,6 @@ import { NumberFormat } from '../../_utility/NumberFormat';
   selector: 'app-revenue-chart',
   templateUrl: './revenue-chart.component.html',
   styleUrls: ['./revenue-chart.component.scss'],
-  animations: [topHalfLoadingAnimation]
 })
 export class RevenueChartComponent implements OnInit {
 

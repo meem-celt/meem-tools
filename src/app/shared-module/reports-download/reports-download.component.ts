@@ -25,7 +25,7 @@ export class ReportsDownloadComponent implements OnInit {
   }
 
   call(event) {
-    console.log(event);
+    // console.log(event);
   }
 
   close() {

@@ -18,13 +18,19 @@ export class DataShareService {
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     public dropDownData =  new BehaviorSubject<{}>({});
+    public orgLogoUpdated = new BehaviorSubject<boolean>(false);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
     }
-
     getToggleAddState() {
         return this.toggleAdd.asObservable();
+    }
+    toggleOrgLogoUpdated(state) {
+        this.orgLogoUpdated.next(state);
+    }
+    getOrgLogoUpdatedState() {
+        return this.orgLogoUpdated.asObservable();
     }
     toggleEditPaneState(state) {
         this.toggleEditPane.next(state);
