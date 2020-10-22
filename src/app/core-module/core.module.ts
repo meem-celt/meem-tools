@@ -42,6 +42,8 @@ import { RevenueReconcilationPaneComponent } from './lead-detail/revenue-reconci
 import { RevenueReconComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon.component';
 import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
 import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { SnackbarModule } from '../snackbar/snackbar.module';
 
 
 @NgModule({
@@ -90,6 +92,7 @@ import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
+    SnackbarModule,
   ],
   exports: [
     LeadGoalPaneComponent,
@@ -97,5 +100,8 @@ import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/
     RevenueReconcilationEditPaneComponent,
     RevenueReconcilationPaneComponent
   ],
+  providers: [
+    SnackbarService
+  ]
 })
 export class CoreModule { }

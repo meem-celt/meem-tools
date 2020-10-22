@@ -2,7 +2,7 @@
 
 
 // Color attribute 
-.dark-gary, .d-color {
+.dark-gray, .d-color {
     color: $dark-gray;
 }
 
@@ -10,7 +10,7 @@
     color: $mild-gray;
 }
 
-.light-gary, .l-color {
+.light-gray, .l-color {
     color: $light-gray !important;
 }
 
@@ -63,7 +63,7 @@
 
 
 // background-color
-.background-dark-gary, .bd-color {
+.background-dark-gray, .bd-color {
     background-color: $dark-gray;
 }
 
@@ -71,7 +71,7 @@
     background-color: $mild-gray;
 }
 
-.background-light-gary, .bl-color {
+.background-light-gray, .bl-color {
     background-color: $light-gray;
 }
 
@@ -101,6 +101,10 @@
 
 .background-live-green {
     background-color: $live-green !important;
+}
+
+.background-mirage-color, .bm-color {
+    background-color: $mirage-color !important;
 }
 
 .submit-button, .sb-button {
@@ -144,6 +148,15 @@
 	font-style: normal;
 	line-height: normal;
 	letter-spacing: normal;
+}
+
+.sub-header-16, .sbh-16 {
+    font-size: 16px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
 }
 
 .sub-header-14, .sbh-14 {
@@ -282,6 +295,14 @@
 
 .opacity-5, .op5 {
     opacity: 0.5;
+}
+
+.manatee-color, .mn-color {
+    color : #9798AC;
+}
+
+.echo-blue, .eb-color {
+    color: #B5B9CB;
 }
 
 .w-54 {

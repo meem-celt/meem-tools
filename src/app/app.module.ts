@@ -49,9 +49,7 @@ import { NotiticationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { DialogBoxService } from './dialog-box/service/dialog.service';
-import { RevenueDrillDownRoutingModule } from './revenue-drill-down/revenue-drill-down-routing.module';
-import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down/revenue-drill-down.component';
-
+import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @NgModule({
@@ -65,7 +63,6 @@ import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-do
     TruncatePipe,
     BreadcrumbComponent,
     ChangeProfileModalComponent,
-    RevenueDrillDownComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -88,7 +85,6 @@ import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-do
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
     DialogBoxModule,
-    RevenueDrillDownRoutingModule,
   ],
   providers: [
     ApiService,
@@ -106,6 +102,7 @@ import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-do
     MessagingService,
     NotiticationShare,
     DialogBoxService,
+    SnackbarService
   ],
   bootstrap: [
     AppComponent
