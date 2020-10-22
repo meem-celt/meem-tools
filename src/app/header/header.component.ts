@@ -6,6 +6,7 @@ import { BasicComponent } from '../search-module/basic/basic.component';
 import { MessagingService } from '../_services/messaging.service';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
+import { DataShareService } from '../_services/dataShare.service';
 
 @Component({
   selector: 'app-header',
@@ -15,6 +16,7 @@ import { ApiService } from '../_services/api.service';
 export class HeaderComponent implements OnInit {
 
   displayPicture: any;
+  orgLogo: any;
   name:string = '';
   @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
   @ViewChild('scrollElement', {static: false}) scrollElement: ElementRef;
@@ -23,15 +25,23 @@ export class HeaderComponent implements OnInit {
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
+    private dataShare: DataShareService,
     private modalService: BsModalService,
     private fcmService: MessagingService) { }
 
   ngOnInit(): void {
+    this.dataShare.getOrgLogoUpdatedState().subscribe(result => {
+      if (result) {
+        this.getUserDetails();
+        this.dataShare.toggleOrgLogoUpdated(false);
+      }
+    })
     this.getUserDetails();
   }
 
   getUserDetails() {
     this.apiService.getUserProfileDetails().subscribe(result => {
+      this.orgLogo = result.logo;
       this.name = result.first_name + ' ' + result.last_name;
       this.displayPicture = result.display_picture;
     })
