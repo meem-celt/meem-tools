@@ -1,4 +1,4 @@
-import { Component, SimpleChanges, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy, AfterViewInit, AfterViewChecked } from '@angular/core';
+import { Component, SimpleChanges, Input, Output, EventEmitter, ChangeDetectorRef, AfterViewChecked, OnChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
@@ -13,7 +13,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
   styleUrls: ['./goal-targeting.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class GoalTargetingComponent implements AfterViewInit, AfterViewChecked{
+export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
   @Output() public goalDetailsChange = new EventEmitter<boolean>();
   @Input() goalDetails: any;
   activePresetType: any = [];
@@ -58,10 +58,12 @@ export class GoalTargetingComponent implements AfterViewInit, AfterViewChecked{
     });
   }
 
-  ngAfterViewInit() {
-    this.getActivePreset();
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes.goalDetails && changes.goalDetails.currentValue) {
+      this.goalDetails = changes.goalDetails.currentValue;
+      this.getActivePreset();
+    }
   }
-
 
   setActiveTabOnload() {
     setTimeout(() => {
@@ -99,7 +101,7 @@ export class GoalTargetingComponent implements AfterViewInit, AfterViewChecked{
           this.loadForm(form_name);
           this.cdr.detectChanges();
         }
-        if (this.formLoadCounter = this.activePresetType.length) {
+        if (this.formLoadCounter % this.activePresetType.length === 0) {
           this.setActiveTabOnload();
         }
       });
