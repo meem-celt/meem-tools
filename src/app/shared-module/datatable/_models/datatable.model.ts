@@ -28,6 +28,13 @@ export class HoverIcon {
     action: string;
 }
 
+export class DTMeta {
+    type: string;
+    key: string;
+    value: string;
+    default: string;
+}
+
 export class DataTableConfirgurations {
     id: number;
     created_date: Date;
@@ -51,6 +58,7 @@ export class DataTableConfirgurations {
     footerTitle: string;
     hiddenFields: string;
     hoverIcons: HoverIcon[];
+    metaFilters: DTMeta[];
 }
 
 // export class DataTableConfirgurations {
