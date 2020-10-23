@@ -18,24 +18,12 @@ export class RevenueReconComponent implements OnInit {
   @Input() leadName: string;
   pageName;
   deliveryData = [];
-  stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
-  originalOrder = (): number => { return 0; }
-  bookedRevenue = 0;
-  deliveredRevenue = 0;
-  count;
   totalRevenueData;
   monthlyRevenueData;
   goalReconData
-  searchText: string = "";
-  searchInput = false;
-  uiElement = 'channels';
-  searchShowable: boolean = true;
-  campaignData;
   param = 'leadID';
   revenueDataFetch = false;
   goalDetailDataFetch = false;
-  private subject: Subject<any> = new Subject();
-  filters = {};
   currencyFormat: string;
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
