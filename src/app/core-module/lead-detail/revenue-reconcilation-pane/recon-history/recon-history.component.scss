@@ -26,3 +26,16 @@ th {
   top: 50%;
   left: 210px;
 }
+
+.history {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  max-height:75vh;
+  
+  tr:nth-child(odd) {
+     background-color: $ghost-white;
+  }
+  tr:nth-child(even) {
+     background-color: $white-color;
+  }
+}

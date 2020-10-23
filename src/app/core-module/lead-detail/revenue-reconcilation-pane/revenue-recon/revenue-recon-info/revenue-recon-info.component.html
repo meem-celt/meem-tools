@@ -25,8 +25,7 @@
     <div *ngIf = "deliveryData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No Goals To Be Displayed</div>
     <div class="mr-1 loadingAnim" style="overflow-y: scroll; overflow-x: hidden; height: calc(100vh - 400px)" *ngIf="deliveryData.length > 0">
       <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor goals" (click)="onClick(data.id, data.name)"
-        *ngFor="let data of deliveryData | filter:searchText;let i=index"
-        [style.background-color]="i%2 == 0 ? '#F8F9FF' : '#FFFFFF'" style="min-height: 65px;">
+        *ngFor="let data of deliveryData | filter:searchText;let i=index" style="min-height: 65px;">
         <span class="icon2-goals icon-size-20"></span>
         <div class="row d-flex flex-column w-50">
           <div class="t-14 d-color" appEllipses>{{data.name}}</div>
