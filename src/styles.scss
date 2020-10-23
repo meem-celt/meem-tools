@@ -2573,6 +2573,13 @@ main::after {
 	margin: 12px 0;
 }
 
+/* Dropdowns */
+.dropdown {
+	&:hover {
+		cursor: pointer;
+	}
+}
+
 /* Dropzone */
 .image-modal-dropzone-wrapper {
     border: 1px solid #bcc0d2;

@@ -13,6 +13,8 @@ import * as Chartist from 'chartist';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
+import { Utility } from '../../_helper/utils';
+import { toDate, startOfYear, add } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -62,8 +64,8 @@ export class RevenueBarChartComponent implements OnInit {
     'report_parameters': {
       'time_dimension': 'year',
       'date_range': {
-        'start_date': '2020-01-01',
-        'end_date': '2020-07-28'
+        'start_date': '',
+        'end_date': ''
       },
       'dimensions': ['advertiser'],
       'dimension_filters': [],
@@ -137,6 +139,10 @@ export class RevenueBarChartComponent implements OnInit {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+
+    // Set start and end dates
+    this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
+    this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
   }
 
   toggleExpand() {
