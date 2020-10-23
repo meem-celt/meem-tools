@@ -29,7 +29,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   minDigit: number = 2;
   urlId: String;
   loaded = false;
-  revenueDrillDownParams;
+  externalDatatableFilterParams;
 
 
   constructor(private service: ApiService,
@@ -47,7 +47,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     }
 
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
-      this.revenueDrillDownParams = changes.datatableFilterParams.currentValue;
+      this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
     }
   }
@@ -96,13 +96,13 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           if (this.urlId && !this.id) {
             url += this.urlId;
           }
-          if (this.revenueDrillDownParams) {
-            url = url + Object.entries(this.revenueDrillDownParams).map((el) => {
+          if (this.externalDatatableFilterParams) {
+            url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
               return el[0] + '=' + el[1];;
             }).join('&');
           }
           this.service.getTabCount(url).subscribe(result => {
-            this.rowCount[element.name] = this.revenueDrillDownParams ? parseInt(result.recordsTotal) : parseInt(result);
+            this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
           });
         }
     });

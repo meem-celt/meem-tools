@@ -20,9 +20,8 @@
       </tr>
     </thead>
     <tbody>
-      <div class="mr-1" style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
-        <tr class="row ml-0 mr-3 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index"
-          [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
+      <div class="mr-1 history">
+        <tr class="row ml-0 mr-3 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index">
           <td class="col-4 t-12 px-2 d-color mt-2 flex-column d-flex">
             <p class="m-0 p-0 flex-column" *ngIf="data.history_user__username">
               {{ data.history_user__username | titlecase }} </p>
@@ -59,10 +58,9 @@
       </tr>
     </thead>
     <tbody>
-      <div class="mr-1" style="overflow-y: scroll; overflow-x: hidden; max-height:75vh">
+      <div class="mr-1 history">
       <tr class="row ml-0 mr-3  report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
-        (click)="goalReconHistory(data.id,data.name)"
-        [ngStyle]="{'background-color': i%2 === 0 ? '#FFFFFF' : '#F8F9FF'}">
+       (click)="goalReconHistory(data.id,data.name)">
         <td class="col-2 t-12 px-2 d-color mt-3"> {{ data.id }} </td>
         <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
         <td class="col-4 t-12 px-2 d-color mt-3"> {{ data.history_time }} </td>

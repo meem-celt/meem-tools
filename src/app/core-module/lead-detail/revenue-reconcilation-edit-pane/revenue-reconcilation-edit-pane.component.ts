@@ -1,11 +1,11 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 
 @Component({
   selector: 'app-revenue-reconcilation-edit-pane',
   templateUrl: './revenue-reconcilation-edit-pane.component.html',
   styleUrls: ['./revenue-reconcilation-edit-pane.component.scss']
 })
-export class RevenueReconcilationEditPaneComponent implements OnInit {
+export class RevenueReconcilationEditPaneComponent implements OnInit, OnChanges {
   goalDetailInfo = {'page': 'goalDetail','editLevel' : 'leadPage'};
   contextualPageName: string;
   @Input() name;

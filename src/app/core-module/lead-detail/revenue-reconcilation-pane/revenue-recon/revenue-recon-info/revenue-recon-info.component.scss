@@ -30,3 +30,14 @@
     background-color: $light-gray;
 }
   
+.goals:nth-child(odd) {
+    background-color: $ghost-white;
+}
+
+.goals:nth-child(even) {
+    background-color: $white-color;
+}
+
+::-webkit-scrollbar-thumb:vertical {
+    background-color: $light-gray;
+}

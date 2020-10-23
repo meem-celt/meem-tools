@@ -499,16 +499,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
         break;
 
-
-      case (DatatableConfig.UNARCHIVE):
-        this.dialogData.title = 'UNARCHIVE';
-        this.dialogData.icon = 'icon-table-archive';
-        this.dialogData.message = 'Are you sure you want to unarchive ?';
-        this.dialogData.type = DatatableConfig.UNARCHIVE;
-        this.confirmDialog.openDialog();
-
-        break;
-
       case (DatatableConfig.LEADRECON):
         const leadId = this.swapRows[event.id].line_item__lead;
         const leadName = this.swapRows[event.id].line_item__lead__name;
