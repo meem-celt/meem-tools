@@ -355,4 +355,40 @@ export class ApiService {
     }
     return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
   }
+
+  getGoalReconReport(goalId):Observable<any> {
+    return this.http.get<any>(this.config.reports + 'reconReport/' + goalId + '/', {headers: this.headers})
+  }
+
+  getLeadReconReport(leadId):Observable<any> {
+    return this.http.get<any>(this.config.reports + 'reconReportByLead/' + leadId + '/', {headers: this.headers})
+  }
+
+  getreconReportHistoryByGoal(params):Observable<any> {
+    return this.http.get<any>(this.config.reports + 'reconReportHistory/?' + params, {headers: this.headers})
+  }
+  
+  getreconReportHistoryByLead(params):Observable<any> {
+    return this.http.get<any>(this.config.goal + '?'+ params + '&fields=id,name,modified_date&ordering=-modified_date', {headers: this.headers})
+  }
+
+  getdrillDownTotal(params):Observable<any> {
+    return this.http.get<any>(this.config.salesx + '/drillDownTotal/?' + params, {headers: this.headers})
+  }
+
+  setReconReport(goalId,data):Observable<any> {
+    return this.http.put<any>(this.config.reports + 'reconReport/' +  goalId + '/', data, {headers: this.headers})
+  }
+
+  getCurrentUserInfo():Observable<any> {
+    return this.http.get<any>(this.config.salesx + '/salesPerson/currentSalesPerson' + '/', {headers: this.headers})
+  }
+
+  getSalesPersonMetricData():Observable<any> {
+    return this.http.get<any>(this.config.core + '/salesPersonMetrics/?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
+  }
+
+  getBillableMetric():Observable<any> {
+    return this.http.get<any>(this.config.core + '/getBillableMetrics/', {headers: this.headers})
+  }
 }

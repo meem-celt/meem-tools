@@ -122,3 +122,7 @@
 ::ng-deep .bs-datepicker-head button.current {
     padding: 0 8px;
 }
+
+input:disabled, input[disabled]{
+    cursor:not-allowed !important;
+}

@@ -50,7 +50,7 @@ import { ChangeProfileModalComponent } from './header/change-profile-modal/chang
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { DialogBoxService } from './dialog-box/service/dialog.service';
-
+import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
 @NgModule({
@@ -104,6 +104,7 @@ import { DialogBoxService } from './dialog-box/service/dialog.service';
     MessagingService,
     NotiticationShare,
     DialogBoxService,
+    SnackbarService
   ],
   bootstrap: [
     AppComponent

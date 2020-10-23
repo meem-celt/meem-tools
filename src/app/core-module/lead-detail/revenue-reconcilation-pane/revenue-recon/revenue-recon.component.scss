@@ -1,0 +1,72 @@
+@import 'voiro-color';
+
+.revenue {
+    border-radius: 6px;;
+}
+.progress-bar{
+    height: 4px;
+    border-radius: 2px;
+    background-color: $bright-gray;
+}
+
+.progress{
+    border-radius: 2px;
+    background-color: $info_color;
+    z-index: 1;
+}
+
+.progress-label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 4px;
+}
+
+
+.table-border-bottom-left
+{
+    border: 1px solid $martinique-color;
+    border-bottom-left-radius: 6px;
+}
+
+.table-border-bottom-right
+{
+    border: 1px solid $mirage-color;
+    border-bottom-right-radius: 6px;
+}
+
+.note {
+    color: $olivetone-color;
+    background-color: rgb(255,215,64,0.3);
+}
+
+.header-start {
+    background-color: $martinique-color;
+    border: 1px solid $martinique-color;
+    border-top-left-radius: 6px;
+}
+
+.header {
+    color: $shadow-blue-color;
+    background-color: $mirage-color;
+}
+
+.header-last {
+    color: $shadow-blue-color;
+    background-color: $mirage-color;
+    border: 1px solid $mirage-color;
+    border-top-right-radius: 6px;
+}
+
+.main-col {
+    background-color: $martinique-color;
+}
+
+.seperator {
+    border-color: #3A405E !important;
+}
+
+.spinner {
+    top: 50%;
+    left: 210px;
+}

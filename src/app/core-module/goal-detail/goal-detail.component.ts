@@ -37,7 +37,16 @@ export class GoalDetailComponent implements OnInit {
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
-  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) { }
+  revenueReconcilationToggle: boolean;
+  goalDetailInfo: any;
+  contextualPageName: string;
+  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) {
+    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.revenueReconcilationToggle = result['isOpened'];
+      }
+    });
+  }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -71,6 +80,7 @@ export class GoalDetailComponent implements OnInit {
       this.leadData = result;
       this.loaded = true;
       this.leadOptionsCount = result['goalOptions'].length;
+      this.goalDetailInfo = { 'page': 'goalDetail', 'id': this.goalId };
       this.changeDetector.detectChanges();
         if (this.leadData) {
           setTimeout(() => {
@@ -144,5 +154,8 @@ export class GoalDetailComponent implements OnInit {
       this.getSummaryData();
     }
   }
- 
+
+  toggleRevenueReconcilation() {
+    this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
+  }
 }

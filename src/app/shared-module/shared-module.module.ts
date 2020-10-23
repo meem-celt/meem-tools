@@ -90,6 +90,8 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
+import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 
 
@@ -166,6 +168,7 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
     MonthRangePickerComponent,
     BottomHalfDirective,
     BasicDropdownComponent,
+    RevenueReconGoalLevelComponent,
     TrackerPartComponent,
   ],
   imports: [
@@ -182,6 +185,7 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
     SnackbarModule,
     TooltipModule.forRoot(),
     DialogBoxModule,
+    AccordionModule.forRoot() 
   ],
   exports: [
     TabsComponent,
@@ -205,7 +209,8 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
     FocusOnShowDirective,
     DropdownDirectionDirective,
     SkeltonLoaderComponent,
-    BottomHalfDirective
+    BottomHalfDirective,
+    RevenueReconGoalLevelComponent
   ],
   providers: [
     FormatNumberPipe,

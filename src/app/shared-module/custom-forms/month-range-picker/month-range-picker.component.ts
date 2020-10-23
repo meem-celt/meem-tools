@@ -53,7 +53,10 @@ export class MonthRangePickerComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
         this.datePickerRangeRef.nativeElement.value=null
-
+      } else {
+        const startMonth = `${new Date(val.split(',')[0]).toLocaleString('default', { month: 'short' })} '${new Date(val.split(',')[0]).getUTCFullYear() % 100}`;
+        const endMonth = `${new Date(val.split(',')[1]).toLocaleString('default', { month: 'short' })} '${new Date(val.split(',')[1]).getUTCFullYear() % 100}`;
+        this.datePickerRangeRef.nativeElement.value = `${startMonth} - ${endMonth}`;;
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
@@ -64,6 +67,13 @@ export class MonthRangePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+
+    if(this.fields.metaData && this.fields.metaData.defaultValue) {
+      const defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
+      const monthRange = `${new Date().toLocaleString('default', { month: 'short' })} '${new Date().getUTCFullYear() % 100}`;
+      this.datePickerRangeRef.nativeElement.value = `${monthRange} - ${monthRange}`;
+      this.onValueChange(defaultmonthRange);
+     }
   }
 
   ngOnChanges(changes) {
@@ -73,6 +83,9 @@ export class MonthRangePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
+    if(this.datepickerOpen) {
+      this.form.controls[this.fields.key].markAsTouched();
+    }
     let value = null
     if(event){
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]

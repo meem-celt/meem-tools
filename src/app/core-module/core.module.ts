@@ -37,6 +37,13 @@ import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pa
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
 import { ObjectStatusComponent } from './common/object-status/object-status.component';
+import { RevenueReconcilationEditPaneComponent } from './lead-detail/revenue-reconcilation-edit-pane/revenue-reconcilation-edit-pane.component';
+import { RevenueReconcilationPaneComponent } from './lead-detail/revenue-reconcilation-pane/revenue-reconcilation-pane.component';
+import { RevenueReconComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon.component';
+import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
+import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { SnackbarModule } from '../snackbar/snackbar.module';
 
 
 @NgModule({
@@ -71,6 +78,11 @@ import { ObjectStatusComponent } from './common/object-status/object-status.comp
     CampaignDetailComponent,
     TopHalfActionComponent,
     ObjectStatusComponent,
+    RevenueReconcilationEditPaneComponent,
+    RevenueReconcilationPaneComponent,
+    RevenueReconComponent,
+    RevenueReconInfoComponent,
+    ReconHistoryComponent,
   ],
   imports: [
     CommonModule,
@@ -80,6 +92,16 @@ import { ObjectStatusComponent } from './common/object-status/object-status.comp
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
+    SnackbarModule,
+  ],
+  exports: [
+    LeadGoalPaneComponent,
+    LeadLIPaneComponent,
+    RevenueReconcilationEditPaneComponent,
+    RevenueReconcilationPaneComponent
+  ],
+  providers: [
+    SnackbarService
   ]
 })
 export class CoreModule { }

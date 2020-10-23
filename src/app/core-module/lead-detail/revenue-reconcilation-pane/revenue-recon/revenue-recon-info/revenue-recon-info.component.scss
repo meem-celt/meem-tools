@@ -1,0 +1,39 @@
+@import 'voiro-color';
+
+.revenue {
+    border-radius: 6px;;
+}
+.progress-bar{
+    height: 4px;
+    border-radius: 2px;
+    background-color: $bright-gray;
+}
+
+.progress{
+    border-radius: 2px;
+    background-color: $info_color;
+    z-index: 1;
+}
+
+.progress-label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 4px;
+}
+
+.goals:hover {
+    background-color: $hue !important;
+}
+
+.goals:nth-child(odd) {
+    background-color: $ghost-white;
+}
+
+.goals:nth-child(even) {
+    background-color: $white-color;
+}
+
+::-webkit-scrollbar-thumb:vertical {
+    background-color: $light-gray;
+}
