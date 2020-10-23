@@ -1,7 +1,7 @@
 @import 'voiro-color';
 
 .card {
-    height: 272px;
+    min-height: 272px;
     border: none;
     background-color: $valhalla;
     .left {
