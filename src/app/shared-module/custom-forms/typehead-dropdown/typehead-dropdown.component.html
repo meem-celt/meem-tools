@@ -26,8 +26,8 @@
             </div>
             <input class="form-control h-100 pl-0" type="text" placeholder="Search" (input)="search($event.target.value)" autocomplete="off">
         </div>
-        <div style="margin-top: 10px;">
-            <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;" (scroll)="scroll()">
+        <div class="dropdown-scroller">
+            <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
                 <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
             </div>
             <div *ngIf="options.length == 0" class="t-12 d-color text-center"> No result found</div>

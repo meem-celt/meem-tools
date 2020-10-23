@@ -81,7 +81,6 @@ export class NumberWidgetComponent implements OnInit {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
-        console.log(result, 'aba');
         this.selectedMetricRevenue = result[this.selectedMetric.value + '__sum'];
         this.pipelineRevenue = result.pipeline__sum;
         let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
