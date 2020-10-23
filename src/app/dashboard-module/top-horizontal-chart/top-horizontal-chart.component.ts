@@ -39,21 +39,28 @@ export class TopHorizontalChartComponent implements OnInit {
   filterField: BaseInputField<any>[];
 
   defaultParams = {
-    'report_parameters': {
-      'time_dimension': 'year',
-      'date_range': {
-        'start_date': '2020-01-01',
-        'end_date': '2020-08-18'
+    "report_parameters": {
+      "time_dimension": "year",
+      "date_range": {
+        "start_date": "2020-01-01",
+        "end_date": "2020-10-23"
       },
-      'dimensions': [
-        'advertiser__name'
+      "dimensions": [
+        "advertiser__name"
       ],
-      'metrics': ['deliveredRevenue'],
-      'order_by': [
+      "metrics": [
+        "deliveredRevenue"
+      ],
+      "order_by": [
         {
-          'field_name': 'year'
+          "field_name": "deliveredRevenue__sum",
+          "sort_order": "descending"
         }
-      ]
+      ],
+      "pagination": {
+        "limit": 5,
+        "offset": 0
+      }
     }
   }
 
@@ -71,9 +78,9 @@ export class TopHorizontalChartComponent implements OnInit {
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
         if (value.length > 30)
-          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
         else
-          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
+          return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
       }
     },
     plugins: [

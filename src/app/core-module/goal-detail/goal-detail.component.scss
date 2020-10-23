@@ -134,3 +134,8 @@
 .icon-chevron-left::before {
   color: $primary-blue !important;
 }
+
+.scrollClass {
+  overflow-y: auto;
+  background-color: $white-color;
+}

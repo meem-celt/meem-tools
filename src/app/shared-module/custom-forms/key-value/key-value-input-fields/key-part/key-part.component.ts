@@ -30,20 +30,17 @@ export class KeyPartComponent {
       this.form.controls[this.fields.key]['id'] = id;
       this.form.controls[this.fields.key]['metaData'] = { 'id': id, 'excludedKey': [], 'includedKey': [] };
       let value = this.form.controls[this.fields.key].value;
-      if (Object.entries(value).length !== 0) {
+      if (value && Object.entries(value).length !== 0) {
         this.form.controls[this.fields.key]['metaData'].includedKey.push(value.id);
       }
-      this.keyChange.emit([value, this.form]);
+
+      this.keyChange.emit([value, this.form]);     
     }
     this.search('');
-    if (this.form.controls[this.fields.key].value.hasOwnProperty("id")
-      && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+    if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
-    } else {
-      if (!this.dropDown) {
-        this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
-      }
     }
+
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (this.form.status === 'DISABLED') {
         this.disableForm = true;
@@ -108,9 +105,11 @@ export class KeyPartComponent {
 
   setValue(value) {
     if (this.fields.key === 'key') {
-      const oldKey = this.form['key'].newKey;
-      this.form['key'].newKey = value.id;
-      this.form['key'].oldKey = oldKey;
+      if(this.form['key']) {
+        const oldKey = this.form['key'].newKey;
+        this.form['key'].newKey = value.id;
+        this.form['key'].oldKey = oldKey;
+      }
       this.keyChange.emit([value, this.form]);
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);

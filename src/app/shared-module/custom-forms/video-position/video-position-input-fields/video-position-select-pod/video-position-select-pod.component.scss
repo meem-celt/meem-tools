@@ -116,3 +116,7 @@ color: $cove-gray !important;
     border-top-left-radius: 6px;
 }
 }
+
+input:not(:placeholder-shown) {
+  color:  $dark-gray !important;
+}

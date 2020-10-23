@@ -3,6 +3,8 @@ import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
+import { Utility } from '../../_helper/utils';
+import { toDate, startOfMonth, startOfYear } from 'date-fns';
 
 @Component({
   selector: 'app-number-widget',
@@ -28,10 +30,9 @@ export class NumberWidgetComponent implements OnInit {
 
   params = {
     'report_parameters': {
-      'time_dimension': 'monthly',
       'date_range': {
-        'start_date': '2020-07-01',
-        'end_date': '2020-07-28'
+        'start_date': '',
+        'end_date': ''
       },
       'dimensions': [],
       'metrics': [this.selectedMetric.value, 'pipeline'],
@@ -46,22 +47,22 @@ export class NumberWidgetComponent implements OnInit {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+
+    // Set start and end dates
+    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+    this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
   }
 
   ngOnInit() {
   }
 
   changeDateRange(isYearly) {
-    let tzoffset = (new Date()).getTimezoneOffset() * 60000;
-    
     if (isYearly) {
-      this.params.report_parameters.time_dimension = 'year';
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), 0, 1).getTime() - tzoffset).toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
     } else {
-      this.params.report_parameters.time_dimension = 'monthly';
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), 3, 1).getTime() - tzoffset).toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     }
     this.getData();
   }
@@ -80,8 +81,8 @@ export class NumberWidgetComponent implements OnInit {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
-        this.selectedMetricRevenue = result[0][this.selectedMetric.value + '__sum'];
-        this.pipelineRevenue = result[0].pipeline__sum;
+        this.selectedMetricRevenue = result[this.selectedMetric.value + '__sum'];
+        this.pipelineRevenue = result.pipeline__sum;
         let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
         this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;

@@ -1,4 +1,4 @@
-import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, SimpleChanges, OnChanges, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
@@ -27,6 +27,7 @@ export class LineItemTargetingComponent implements OnChanges {
   tempCount = 0;
   @Input() lineItemDetails: any;
   loaded = false;
+  formLoaderCounter = 0;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -35,13 +36,12 @@ export class LineItemTargetingComponent implements OnChanges {
     this.form = this.fieldCS.toFormGroup([]);
   }
 
-
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.lineItemDetails && changes.lineItemDetails.currentValue !== undefined) {
-      this.form = this.fieldCS.toFormGroup([]);
+    if (changes.lineItemDetails && changes.lineItemDetails.currentValue) {
       this.lineItemDetails = changes.lineItemDetails.currentValue;
+      this.formLoaderCounter = 0;
+      this.form = this.fieldCS.toFormGroup([]);
       this.getActivePreset();
-      this.setActiveTabOnload();
     }
   }
 
@@ -49,7 +49,7 @@ export class LineItemTargetingComponent implements OnChanges {
     setTimeout(() => {
       this.onTabSelect('frequencytable');
       this.loaded = true;
-    }, 1000);
+    }, 500);
   }
 
 
@@ -57,7 +57,7 @@ export class LineItemTargetingComponent implements OnChanges {
     this.getFormValues();
     this.service.getTabMenuList('LineItemTargetingPreset').subscribe(result => {
       this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-      const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
+      const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0);
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
@@ -71,14 +71,14 @@ export class LineItemTargetingComponent implements OnChanges {
   getFormConfiguration(form_name, isLastForm) {
     if (form_name && form_name != '') {
       this.service.getFormGroupConfiguration(form_name).subscribe(result => {
+        this.formLoaderCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
           this.loadForm(form_name);
         }
-        // if (isLastForm) {
-        //   console.log(form_name);
-        //   this.onTabSelect('frequencytable');
-        // }
+        if (this.formLoaderCounter % this.activePresetType.length === 0) {
+          this.setActiveTabOnload();
+        }
       });
     }
   }
@@ -204,6 +204,29 @@ export class LineItemTargetingComponent implements OnChanges {
     return fields;
   }
 
+  processTrackerAndURL(fields) {
+    fields.forEach(field => {
+      const key = field.key;
+      if (field.key === "subBrand" || field.key === "estimatedReach" || field.key === "landingPageURL") {
+        if (field.metaData && field.metaData.key === field.key) {
+          field.value = this.lineItemDetails[field.metaData.name] ? this.lineItemDetails[field.metaData.name] : '';
+        }
+      }
+      if (field.key === 'trackerOption') {
+        if (field.metaData && field.metaData.trackerOptions) {
+          let value = [];
+          field.metaData.trackerOptions.map(el => {
+            if (this.lineItemDetails[key]) {
+              let options = { 'name': el.name, 'key': el.key, 'value': this.lineItemDetails[key] };
+              value.push(options);
+            }
+          });
+          field.value = value;
+        }
+      }
+    });
+    return fields;
+  }
 
   loadToFormControllerArray(processedFields) {
     this.form.addControl(this.formArrayName, this.fb.array([]));
@@ -235,6 +258,8 @@ export class LineItemTargetingComponent implements OnChanges {
           this.isFormArray = false;
           if (formName.toLowerCase().includes('demo')) {
             config.field = this.processDemographicsForDropdown(config.fields);
+          } else if (formName === 'trackersAndUrl') {
+            config.field = this.processTrackerAndURL(config.fields);
           } else {
             config.field = this.processIncludedDataForDropdown(config.fields, formName);
           }
@@ -289,6 +314,9 @@ export class LineItemTargetingComponent implements OnChanges {
       let content_language_include = this.form.controls['content_language_include'].value ? this.form.controls['content_language_include'].value.length : 0;
       let content_language_exclude = this.form.controls['content_language_exclude'].value ? this.form.controls['content_language_exclude'].value.length : 0;
       return "(" + content_language_include.toString() + ")  (" + content_language_exclude.toString() + ")";
+    } if (formName === 'trackersAndUrl' && this.form.controls.hasOwnProperty('trackerOption')) {
+      let tracker_options = this.form.controls['trackerOption'].value ? this.form.controls['trackerOption'].value.length : 0;
+      return "(" + tracker_options.toString() + ")";
     } else {
       return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
     }
@@ -389,5 +417,23 @@ export class LineItemTargetingComponent implements OnChanges {
       });
       return found;
     }
+  }
+
+  getExcludingParamsValue(formMeta) {
+    this.formFields.forEach(form => {
+      if (form.key !== formMeta.filterName) {
+        if (form.metaData) {
+          if (form.metaData.filterName === form.key) {
+            if (formMeta.includeControlValues) {
+              let excludeValues = formMeta.includeControlValues.filter(function (obj) { return form.metaData.excludeControlValues.indexOf(obj) == -1; });
+              form.metaData.excludeControlValues.push(...excludeValues);
+            } else if (formMeta.excludeControlValues) {
+              const index = form.metaData.excludeControlValues.indexOf(formMeta.excludeControlValues[0]);
+              if (index > -1) { form.metaData.excludeControlValues.splice(index, 1); }
+            }
+          }
+        }
+      }
+    });
   }
 }

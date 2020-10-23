@@ -92,6 +92,7 @@ import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 
 
 
@@ -168,6 +169,7 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
     BottomHalfDirective,
     BasicDropdownComponent,
     RevenueReconGoalLevelComponent,
+    TrackerPartComponent,
   ],
   imports: [
     CommonModule,

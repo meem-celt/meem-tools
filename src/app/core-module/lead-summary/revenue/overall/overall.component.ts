@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, isBefore, isAfter, addDays, subDays } from 'date-fns';
+import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, isBefore, isAfter, parse } from 'date-fns';
 import { RevenueGraphData } from '../revenue.component';
 import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -32,7 +32,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
     this.preference.getPreferences().subscribe(val => {
       const index = val.findIndex(el => el['name'] === 'initial_data_date');
       if (index > -1) {
-        this.initial_date = new Date(val[index]['value']);
+        this.initial_date = parse(val[index]['value'], "dd-MM-yyyy", new Date());
       }
     });
   }
@@ -129,7 +129,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
         } else {
           this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
         }
-        if (this.previousAction == 'right' && isAfter(new Date(this.data[0]['month']), new Date())) {
+        if ((this.previousAction == 'right' || this.previousAction == undefined) && isAfter(new Date(this.data[0]['month']), new Date())) {
           this.nextMidDate = null;
         } else {
           this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
