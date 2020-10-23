@@ -78,6 +78,10 @@ export class CampaignDetailComponent {
             this.metaData = result;
             this.metaDataLoaded = true;
             this.count = this.metaData.length;
+        }, (error) => {
+            this.metaData = [];
+            this.metaDataLoaded = true;
+            this.count = 0;
         });
     }
 

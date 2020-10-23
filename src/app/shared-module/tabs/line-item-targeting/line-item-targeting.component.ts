@@ -1,4 +1,4 @@
-import { Component, SimpleChanges, OnChanges, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, SimpleChanges, OnChanges, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
@@ -27,6 +27,7 @@ export class LineItemTargetingComponent implements OnChanges {
   tempCount = 0;
   @Input() lineItemDetails: any;
   loaded = false;
+  formLoaderCounter = 0;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -35,13 +36,12 @@ export class LineItemTargetingComponent implements OnChanges {
     this.form = this.fieldCS.toFormGroup([]);
   }
 
-
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.lineItemDetails && changes.lineItemDetails.currentValue !== undefined) {
-      this.form = this.fieldCS.toFormGroup([]);
+    if (changes.lineItemDetails && changes.lineItemDetails.currentValue) {
       this.lineItemDetails = changes.lineItemDetails.currentValue;
+      this.formLoaderCounter = 0;
+      this.form = this.fieldCS.toFormGroup([]);
       this.getActivePreset();
-      this.setActiveTabOnload();
     }
   }
 
@@ -49,7 +49,7 @@ export class LineItemTargetingComponent implements OnChanges {
     setTimeout(() => {
       this.onTabSelect('frequencytable');
       this.loaded = true;
-    }, 1000);
+    }, 500);
   }
 
 
@@ -57,7 +57,7 @@ export class LineItemTargetingComponent implements OnChanges {
     this.getFormValues();
     this.service.getTabMenuList('LineItemTargetingPreset').subscribe(result => {
       this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-      const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0)
+      const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0);
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
@@ -71,14 +71,14 @@ export class LineItemTargetingComponent implements OnChanges {
   getFormConfiguration(form_name, isLastForm) {
     if (form_name && form_name != '') {
       this.service.getFormGroupConfiguration(form_name).subscribe(result => {
+        this.formLoaderCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
           this.loadForm(form_name);
         }
-        // if (isLastForm) {
-        //   console.log(form_name);
-        //   this.onTabSelect('frequencytable');
-        // }
+        if (this.formLoaderCounter % this.activePresetType.length === 0) {
+          this.setActiveTabOnload();
+        }
       });
     }
   }
