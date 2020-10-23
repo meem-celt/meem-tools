@@ -19,6 +19,7 @@ export class RevenueProgressChartComponent implements OnInit {
     'bookedRevenue__sum': '',
     'target__sum': ''
   };
+  screenWidth: number;
   resultEmpty: boolean = false;
   initialLoad: boolean = false;
   currencyFormat: string;
