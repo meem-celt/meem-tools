@@ -229,6 +229,6 @@ export class MultiselectDropdownPositionComponent implements AfterViewInit {
 
   refreshDropdownData() {
     this.show = false;
-    this.search(' ');
+    this.search('');
   }
 }

@@ -47,7 +47,6 @@ export class TrackerPartComponent implements AfterViewInit {
     } else {
       val.push(value);
       this.form.controls[this.fields.key].setValue(val);
-      console.log(this.form.controls[this.fields.key].value)
     }
   }
 

@@ -95,3 +95,12 @@ color: $cove-gray !important;
 input:not(:placeholder-shown) {
   color:  $dark-gray !important;
 }
+
+.dropdown-scroller {
+  margin-top: 10px;
+}
+
+.typehead-dropdown-scroller {
+  max-height: 200px;
+  overflow-y: auto;
+}
