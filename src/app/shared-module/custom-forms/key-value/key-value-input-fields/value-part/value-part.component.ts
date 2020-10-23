@@ -14,7 +14,7 @@ export class ValuePartComponent {
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   @ViewChild('valueFeildArea', { static: false }) valueFeildArea: ElementRef;
   show = false;
-  options;
+  options = [];
   searchText: string = '';
 
   valueDropDown = [];
@@ -61,27 +61,35 @@ export class ValuePartComponent {
     }
   }
 
+  pushDataIntoDropdown(data) {
+    data.forEach(element => {
+      let exist = this.options.findIndex(o => o.id === element.id);
+      if (exist <= -1) {
+        this.options.push(element);
+      }
+    });
+  }
+
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     } else {
         if (this.form && this.form['key']) {
+          this.params['key_id'] = this.form['key']['newKey'];
           if (this.form['key']['newKey'] !== this.form['key']['oldKey']) {
-            this.params['key_id'] = this.form['key']['newKey'];
-            this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+           this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
               if (typeof (this.options) === 'object') {
-                this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id !== id && o.name !== o.name));
-                result.results.forEach(element => {
-                  let exist = this.options.findIndex(o => o.id === element.id);
-                  if (exist <= -1) {
-                    this.options.push(element);
-                  }
-                });
+                this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id !== id && o.name !== o.name));        
+                this.pushDataIntoDropdown(result.results);       
               }
               else {
                 this.options = result.results;
               }
+            });
+          } else {
+            this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+              this.pushDataIntoDropdown(result.results);
             });
           }
         }
@@ -115,20 +123,23 @@ export class ValuePartComponent {
         this.params['key_id'] = 'none';
       }
     }
-    this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-      this.options = result.results;
-      if (this.isMetaDataId && this.data) {
-        let filterIdsArr = [];
-        this.metaData.map(id => {
-          let res = result.results.find(o => o.id === id);
-          filterIdsArr.push(res[this.fields.metaData.param]);
-        });
-        this.data.includeControlValues = filterIdsArr;
-        this.data.existingValue = 'true';
-        this.isMetaDataId = false;
-        this.valueChange.emit(this.data);
-      }
-    });
+
+    if(this.params['key_id'] !== 'none') {
+      this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+        this.options = result.results;
+        if (this.isMetaDataId && this.data) {
+          let filterIdsArr = [];
+          this.metaData.map(id => {
+            let res = result.results.find(o => o.id === id);
+            filterIdsArr.push(res[this.fields.metaData.param]);
+          });
+          this.data.includeControlValues = filterIdsArr;
+          this.data.existingValue = 'true';
+          this.isMetaDataId = false;
+          this.valueChange.emit(this.data);
+        }
+      });
+    }
   }
 
   search(search) {
@@ -191,8 +202,8 @@ export class ValuePartComponent {
   }
 
   refreshDropdownData() {
-    // this.show = false;
-    // this.search(' ');
+    this.show = false;
+    this.search(' ');
   }
 
 }

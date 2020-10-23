@@ -6,7 +6,7 @@
         </app-skelton-loader>
         <div class="d-flex align-items-center loadingAnim" *ngIf="leadData && goalDetails && loaded">
           <div class="icon2-goals ic-24"></div>
-          <div class="p-1 ml-1 h-24 w-color text-nowrap  overflow-hidden header" appEllipses #title> {{ goalDetails.name }}</div>
+          <div class="p-1 ml-1 h-24 w-color text-nowrap  overflow-hidden header cursor" appEllipses #title> {{ goalDetails.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center">{{ goalDetails.id }}</div>
           <div class="p-1 ml-3 delivered-box t-10 text-nowrap text-uppercase" *ngIf="leadData.campaign && leadData.campaign && leadData.campaign.lead && leadData.campaign.lead.leadType "> 
               {{ leadData.campaign.lead.leadType.name | slice:0:1 }}

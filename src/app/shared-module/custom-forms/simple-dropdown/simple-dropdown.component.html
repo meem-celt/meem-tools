@@ -14,7 +14,7 @@
             </div>
         </div>
         <div class="col-12 dropdown-content" *ngIf="show">
-            <option class="dropdown-options" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+            <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
         </div>
     </div>
 </div>

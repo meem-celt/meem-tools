@@ -1,8 +1,8 @@
-<div [formGroup]="form" class="form-group ml-3">
+<div [formGroup]="form" class="form-group ml-0 mt-n5">
     <label class="mb-0 text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
     <br>
     <div class="d-flex justify-content-start">
-        <div class="radio mr-3 mt-2" *ngFor="let option of options;let i=index;">
+        <div class="radio mr-3 mt-0" *ngFor="let option of options;let i=index;">
             <input class="form-control" [id]="fields.key + i"
                 [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option.name ? true : false : false"
                 [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio"

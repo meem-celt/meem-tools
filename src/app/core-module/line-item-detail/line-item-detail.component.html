@@ -6,7 +6,7 @@
         </app-skelton-loader>
         <div class="d-flex align-items-center loadingAnim" *ngIf="data && loaded">
           <div class="icon2-line-item ic-24 w-color"></div>
-          <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name }}</div>
+          <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header cursor" appEllipses #title> {{ data.name }}</div>
           <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
         <app-object-status [filterKey]="'lineItem'" [id]="id"></app-object-status>
         </div>

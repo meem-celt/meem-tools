@@ -100,11 +100,13 @@ export class KeyValueComponent implements OnInit {
           keyForm.controls['values'].setValue([]);
         }
       }
-      if (value.id !== keyForm.key.newKey) {
+      if ( value && value.id !== keyForm.key.newKey) {
         keyForm.key = { 'newKey': value.id, 'oldKey': keyForm.key.newKey };
       }
     } else {
-      keyForm.key = { 'newKey': value.id, 'oldKey': value.id };
+      if(value) {
+        keyForm.key = { 'newKey': value.id, 'oldKey': value.id };
+      }
     }
   }
 
