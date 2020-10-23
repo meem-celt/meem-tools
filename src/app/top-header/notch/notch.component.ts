@@ -155,16 +155,17 @@ export class NotchComponent {
 
       let ticks= [0];
       let max = Math.max.apply(null, impList.concat(invList));
-      if (max = 0) {
+      if (max === 0) {
         max = 2;
       }
       max = NumberFormat.nFormatter(max, 2, 'en-US');
-      ticks.push(Math.ceil(Number((max.value*0.35).toFixed(2))));
-      ticks.push(Math.ceil(Number((max.value*0.70).toFixed(2))));
-      ticks.push(Math.ceil(max.value));
-
-      impList = impList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', max.si)) });
-      invList = invList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', max.si)) });
+      const maxSi = max.si;
+      const maxValue = max.value;
+      ticks.push(Math.ceil(Number((maxValue*0.35).toFixed(2))));
+      ticks.push(Math.ceil(Number((maxValue*0.70).toFixed(2))));
+      ticks.push(Math.ceil(maxValue));
+      impList = impList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', maxSi)) });
+      invList = invList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', maxSi)) });
 
       this.impGraph.series = [impList];
       this.inventoryGraph.series = [invList];
