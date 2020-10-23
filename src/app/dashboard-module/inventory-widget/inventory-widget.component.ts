@@ -8,8 +8,9 @@ import {
 import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { PrefrencesService } from '../../_services/preferences.service';
-
 import { NumberFormat } from '../../_utility/NumberFormat';
+import { Utility } from '../../_helper/utils';
+import { toDate, startOfMonth, startOfYear } from 'date-fns';
 
 @Component({
   selector: 'app-inventory-widget',
@@ -31,8 +32,8 @@ export class InventoryWidgetComponent implements OnInit {
   params = {
     'report_parameters': {
       'date_range': {
-        'start_date': '2020-07-01',
-        'end_date': '2020-07-28'
+        'start_date': '',
+        'end_date': ''
       },
       'metrics': [
         'inventory',
@@ -62,14 +63,12 @@ export class InventoryWidgetComponent implements OnInit {
   }
 
   changeDateRange(isYearly) {
-    let tzoffset = new Date().getTimezoneOffset() * 60000;
-    
     if (isYearly) {
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), 0, 1).getTime() - tzoffset).toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
     } else {
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = new Date(new Date(new Date().getFullYear(), new Date().getUTCMonth(), 1).getTime() - tzoffset).toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     }
     this.getData();
   }
