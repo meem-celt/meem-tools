@@ -198,6 +198,7 @@ export class TopHorizontalChartComponent implements OnInit {
       if (index === 0 && !this.expand) {
         this.getData(params, year, index);
       } else if (this.expand) {
+        this.defaultParams.report_parameters.pagination.limit = 10;
         this.getData(params, year, index);
       }
     })
@@ -227,24 +228,19 @@ export class TopHorizontalChartComponent implements OnInit {
 
       let newGraphLabels = [];
 
-      if (this.expand) {
-        result = result.sort((a, b) => b['deliveredRevenue__sum'] - a['deliveredRevenue__sum']).slice(0, 10);
-      } else {
-        result = result.sort((a, b) => b['deliveredRevenue__sum'] - a['deliveredRevenue__sum']).slice(0, 5);
-      }
-
       /* If this is the first graph, add labels */
       if (this.revenueGraphData[index]['series'].length === 0) {
-        newGraphLabels = result.map(x => x.advertiser__name);
+        result.forEach(x => newGraphLabels.push(x.advertiser__name));
         this.revenueGraphData[index]['labels'] = newGraphLabels;
       } else {
-        newGraphLabels = result.map(x => x.advertiser__name);
+        result.forEach(x => newGraphLabels.push(x.advertiser__name));
         if (newGraphLabels.length > this.revenueGraphData[index]['labels'].length) {
           this.revenueGraphData[index]['labels'] = newGraphLabels;
         }
       }
 
-      let revenueGraphList = result.map(x => x['deliveredRevenue__sum']);
+      let revenueGraphList = [];
+      result.forEach(x => revenueGraphList.push(x['deliveredRevenue__sum']));
 
       /* Chart Ticks */
       this.max_currency = Math.max.apply(null, revenueGraphList);
