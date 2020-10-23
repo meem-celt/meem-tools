@@ -22,7 +22,6 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardLoaderComponent } from './dashboard-loader/dashboard-loader.component';
 import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.component';
-import { DashboardLoaderComponent } from './dashboard-loader/dashboard-loader.component';
 
 @NgModule({
   declarations: [
