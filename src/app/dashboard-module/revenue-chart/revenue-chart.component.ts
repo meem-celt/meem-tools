@@ -185,9 +185,6 @@ export class RevenueChartComponent implements OnInit {
     });
 
     // Set start and end dates
-
-    let startOfYearDt = toDate(startOfYear(new Date()));
-
     this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
     this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
 

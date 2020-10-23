@@ -39,21 +39,28 @@ export class TopHorizontalChartComponent implements OnInit {
   filterField: BaseInputField<any>[];
 
   defaultParams = {
-    'report_parameters': {
-      'time_dimension': 'year',
-      'date_range': {
-        'start_date': '2020-01-01',
-        'end_date': '2020-08-18'
+    "report_parameters": {
+      "time_dimension": "year",
+      "date_range": {
+        "start_date": "2020-01-01",
+        "end_date": "2020-10-23"
       },
-      'dimensions': [
-        'advertiser__name'
+      "dimensions": [
+        "advertiser__name"
       ],
-      'metrics': ['deliveredRevenue'],
-      'order_by': [
+      "metrics": [
+        "deliveredRevenue"
+      ],
+      "order_by": [
         {
-          'field_name': 'year'
+          "field_name": "deliveredRevenue__sum",
+          "sort_order": "descending"
         }
-      ]
+      ],
+      "pagination": {
+        "limit": 5,
+        "offset": 0
+      }
     }
   }
 
