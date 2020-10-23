@@ -3,6 +3,8 @@ import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
+import { Utility } from '../../_helper/utils';
+import { toDate, startOfMonth } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-pipeline-chart',
@@ -14,6 +16,7 @@ export class RevenuePipelineChartComponent implements OnInit {
 
   initialLoad: boolean = false;
   resultEmpty: boolean = false;
+  screenWidth: number;
   resultData = {
     'projection__sum': '',
     'pipeline__sum': '',
@@ -21,7 +24,6 @@ export class RevenuePipelineChartComponent implements OnInit {
     'bookedRevenue__sum': ''
   };
   today = new Date();
-  screenWidth: number;
   currencyFormat: string;
   barData = {
     'target': 0,
@@ -33,8 +35,8 @@ export class RevenuePipelineChartComponent implements OnInit {
   params = {
     "report_parameters": {
       "date_range": {
-        "start_date": new Date().toISOString().split('T')[0],
-        "end_date": new Date().toISOString().split('T')[0]
+        "start_date": '',
+        "end_date": ''
       },
       "dimensions": [
       ],
@@ -47,11 +49,16 @@ export class RevenuePipelineChartComponent implements OnInit {
   }
 
   constructor(private service: ApiService, private preference: PrefrencesService) {
-    this.getData();
+    // Set start and end dates
+    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+    this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+    
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+
+    this.getData();
   }
 
   getWidth() {

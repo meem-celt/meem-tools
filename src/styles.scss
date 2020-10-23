@@ -2579,6 +2579,17 @@ main::after {
 	background: #EEEFF6;
 }
 
+.my-12 {
+	margin: 12px 0;
+}
+
+/* Dropdowns */
+.dropdown {
+	&:hover {
+		cursor: pointer;
+	}
+}
+
 /* Dropzone */
 .image-modal-dropzone-wrapper {
 	background: #fafaff;

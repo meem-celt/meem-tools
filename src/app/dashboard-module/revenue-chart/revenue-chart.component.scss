@@ -1,14 +1,14 @@
 @import 'voiro-color';
 
 .revenue-chart {
-    height: 420px;
-    margin: 10px 0;
+    height: 416px;
+    margin: 12px 0;
     flex-direction: column;
     background-color: $dashboard-widget-bg;
     border-radius: 6px;
     .options-row {
         height: 50px;
-        margin: 0 24px;
+        margin: 0 16px;
         border-bottom: 1px solid $dashboard-row-border;
         .col-6 {
             padding: 16px;
@@ -22,7 +22,7 @@
             padding: 0 8px;
         }
         .dr-col-sm {
-            width: 85px;
+            width: 90px;
             padding-right: 8px;
         }
         .expand-btn {
@@ -69,6 +69,10 @@
         padding: 16px;
         flex-grow: 1;
     }
+}
+
+.mt-15p {
+    margin-top: 1.25px;
 }
 
 .display-dropdown {

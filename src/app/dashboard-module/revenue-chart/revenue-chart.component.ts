@@ -11,6 +11,8 @@ import {
 } from 'chartist';
 import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
+import { Utility } from '../../_helper/utils';
+import { toDate, startOfYear, add } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
@@ -65,8 +67,8 @@ export class RevenueChartComponent implements OnInit {
     'report_parameters': {
       'time_dimension': 'monthly',
       'date_range': {
-        'start_date': '2020-01-01',
-        'end_date': '2020-08-09'
+        'start_date': '', 
+        'end_date': ''
       },
       'dimensions': [
       ],
@@ -181,6 +183,11 @@ export class RevenueChartComponent implements OnInit {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+
+    // Set start and end dates
+    this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
+    this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+
     this.changeDateRange();
   }
 
@@ -365,7 +372,6 @@ export class RevenueChartComponent implements OnInit {
 
   getData(passedParams, passedYear) {
     this.apiService.getDashboardMetrics(passedParams).subscribe(result => { 
-
       if (result.length === 0) {
         this.resultEmpty = true;
       } else {
@@ -380,13 +386,15 @@ export class RevenueChartComponent implements OnInit {
       let newGraphLabels = [];
       /* If this is the first graph, add labels */
       if (this.revenueGraphData.series.length === 0) {
-        newGraphLabels = result.map(x => x.monthly).sort();
-        this.revenueGraphData.labels = newGraphLabels;
-      } else {
-        newGraphLabels = result.map(x => x.monthly).sort();
-        if (newGraphLabels.length > this.revenueGraphData.labels.length) {
-          this.revenueGraphData.labels = newGraphLabels;
+        // Get the current year and add all months.
+        let startDate = passedParams.report_parameters.date_range.start_date;
+
+        for (let i = 0; i < 12; i++) {
+          let tp = add(new Date(startDate), {months: i}).toISOString().split('T')[0];
+          newGraphLabels.push(tp);
         }
+
+        this.revenueGraphData.labels = newGraphLabels;
       }
 
       let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);

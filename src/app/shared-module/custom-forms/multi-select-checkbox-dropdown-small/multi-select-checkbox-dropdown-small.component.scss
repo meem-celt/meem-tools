@@ -10,6 +10,10 @@
   }
 }
 
+.dropdown {
+  min-width: 200px;
+}
+
 .form-control {
   border: solid 1px $slate-gray;
   border-left: unset;
