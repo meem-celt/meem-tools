@@ -38,7 +38,11 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = result;
+      this.valueDropDown =  result ? result : [];
+      this.textareaTags = this.textareaTags.length !== 0 ? this.textareaTags.filter(o => this.valueDropDown.some(({ id, name }) => o.id === id )) : this.valueDropDown;
+      if(!result) {
+        this.textareaTags = [];
+      }
     });
     this.calculateTagsShowAble();
     this.overrideWidth();
@@ -50,7 +54,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.width = this.fields.metaData['width'];
     }
   }
-
+  
   calculateTagsShowAble() {
     if (this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
@@ -230,6 +234,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     
     this.updateValue(val);
     this.calculateTagsShowAble();
+    this.form.controls[this.fields.key].markAsTouched();
   }
 
   isSelect(id) {

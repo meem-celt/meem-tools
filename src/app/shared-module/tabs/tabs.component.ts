@@ -18,7 +18,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() public pageName;
   @Input() public displayData: any;
   @Output() public displayDataChange = new EventEmitter<any>();
-  @Input() public datatableFilterParams;
 
   data: any;
   active: string;
@@ -29,7 +28,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   minDigit: number = 2;
   urlId: String;
   loaded = false;
-  revenueDrillDownParams;
 
 
   constructor(private service: ApiService,
@@ -45,11 +43,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     if (changes.pageName && changes.pageName.currentValue !== undefined) {
       this.getData(changes.pageName.currentValue);
     }
-
-    if(changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
-      this.revenueDrillDownParams = changes.datatableFilterParams.currentValue;
-      this.getTabCount();
-   }
   }
 
 
@@ -96,22 +89,11 @@ export class TabsComponent implements OnChanges, AfterViewInit {
         if(this.urlId && !this.id) {
           url += this.urlId;
         }
-        if (element.countEndPoint) {
-          let url = element.countEndPoint;
-          if (this.urlId && !this.id) {
-            url += this.urlId;
-          }
-          if (this.revenueDrillDownParams) {
-            url = url + Object.entries(this.revenueDrillDownParams).map((el) => {
-              return el[0] + '=' + el[1];;
-            }).join('&');
-          }
-          this.service.getTabCount(url).subscribe(result => {
-            this.rowCount[element.name] = this.revenueDrillDownParams ? parseInt(result.recordsTotal) : parseInt(result);
-          });
-        }
-      });
-    }   
+        this.service.getTabCount(url).subscribe(result => {
+          this.rowCount[element.name] = (parseInt(result))
+        });
+      }
+    });
   }
 
   getRowCount(name, url) {
