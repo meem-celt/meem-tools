@@ -1,7 +1,7 @@
 import { Component, OnChanges, SimpleChanges, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { RevenueGraphData } from '../revenue.component';
-import { subMonths, format, startOfMonth, endOfMonth, addMonths, eachMonthOfInterval, isSameMonth, isSameYear, isBefore, isAfter } from 'date-fns';
+import { subMonths, format, startOfMonth, endOfMonth, addMonths, eachMonthOfInterval, isSameMonth, isSameYear, isBefore, isAfter, parse } from 'date-fns';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -39,7 +39,7 @@ export class SalesPersonComponent implements OnChanges {
     this.preference.getPreferences().subscribe(val => {
       const index = val.findIndex(el => el['name'] === 'initial_data_date');
       if (index > -1) {
-        this.initial_date = new Date(val[index]['value']);
+        this.initial_date = parse(val[index]['value'], "dd-MM-yyyy", new Date());
       }
     });
   }
@@ -376,7 +376,7 @@ export class SalesPersonComponent implements OnChanges {
           } else {
             this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
           }
-          if (this.previousAction == 'right' && isAfter(new Date(this.data[0]['month']), new Date())) {
+          if ((this.previousAction == 'right' || this.previousAction == undefined) && isAfter(new Date(this.data[0]['month']), new Date())) {
             this.nextMidDate = null;
           } else {
             this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
