@@ -59,14 +59,16 @@ export class FillRateWidgetComponent implements OnInit {
 
     // Get Fill Rate Updated Timestamp
     this.apiService.getFillRateUpdatedTime().subscribe(result => {
-      this.resultArrived = true;
       this.initialLoad = true;
-      if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
-        this.resultEmpty = false;
-        this.updatedTimeStamp = new Date(result.results[0].modified_date);
-      } else {
-        this.resultEmpty = true;
-      }
+      setTimeout(() => {
+        this.resultArrived = true;
+        if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
+          this.resultEmpty = false;
+          this.updatedTimeStamp = new Date(result.results[0].modified_date);
+        } else {
+          this.resultEmpty = true;
+        }
+      }, 500);
     })
   }
 }

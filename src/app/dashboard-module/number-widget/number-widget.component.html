@@ -9,7 +9,10 @@
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
         </div>
     </div>
-    <div class="h-100" *ngIf="!resultEmpty">
+    <div class="h-100" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
+    </div>
+    <div class="h-100" *ngIf="!resultEmpty && resultArrived">
         <div class="loadingAnim number-row row m-0">
             <span class="revenue-number">{{ selectedMetricRevenue }}</span>
         </div>

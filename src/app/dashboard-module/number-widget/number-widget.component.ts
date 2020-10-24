@@ -76,21 +76,24 @@ export class NumberWidgetComponent implements OnInit {
   getData() {
     this.selectedMetricRevenue = '';
     this.pipelineRevenue = '';
-    this.apiService.getDashboardMetrics(this.params).subscribe(result => {
-      if (result.length === 0) {
-        this.resultEmpty = true;
-      } else {
-        this.resultEmpty = false;
-        this.selectedMetricRevenue = result[this.selectedMetric.value + '__sum'];
-        this.pipelineRevenue = result.pipeline__sum;
-        let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
-        max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-        this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-        this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      }
-      this.initialLoad = true;
-      this.resultArrived = true;
-    })
+    this.resultArrived = false;
+    setTimeout(() => {
+      this.apiService.getDashboardMetrics(this.params).subscribe(result => {
+        if (result.length === 0) {
+          this.resultEmpty = true;
+        } else {
+          this.resultEmpty = false;
+          this.selectedMetricRevenue = result[this.selectedMetric.value + '__sum'];
+          this.pipelineRevenue = result.pipeline__sum;
+          let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
+          max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+          this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+          this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+        }
+        this.initialLoad = true;
+        this.resultArrived = true;
+      })
+    }, 500);
   }
 
 }

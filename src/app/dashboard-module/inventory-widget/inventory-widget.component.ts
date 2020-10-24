@@ -79,6 +79,7 @@ export class InventoryWidgetComponent implements OnInit {
     this.inventoryWidgetData.labels = [];
     this.apiService.getInventoryWidgetMetrics(this.params).subscribe(result => {
 
+      setTimeout(() => {
       // Check for result
       if (Array.isArray(result)) {
         this.resultEmpty = true;
@@ -111,6 +112,7 @@ export class InventoryWidgetComponent implements OnInit {
       }
       this.resultArrived = true;
       this.initialLoad = true;
+      }, 500);
     })
   }
 
