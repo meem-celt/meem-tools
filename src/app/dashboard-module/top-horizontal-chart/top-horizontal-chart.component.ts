@@ -196,6 +196,7 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       if (index === 0 && !this.expand) {
+        this.defaultParams.report_parameters.pagination.limit = 5;
         this.getData(params, year, index);
       } else if (this.expand) {
         this.defaultParams.report_parameters.pagination.limit = 10;
@@ -239,6 +240,7 @@ export class TopHorizontalChartComponent implements OnInit {
         }
       }
 
+
       let revenueGraphList = [];
       result.forEach(x => revenueGraphList.push(x['deliveredRevenue__sum']));
 
@@ -247,6 +249,9 @@ export class TopHorizontalChartComponent implements OnInit {
       this.max_currency = NumberFormat.nFormatter(this.max_currency, 0, this.currencyFormat);
 
       this.revenueGraphData[index]['series'].push({ name: passedYear, data: revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) }) });
+
+      this.revenueGraphData[index]['labels'] = this.revenueGraphData[index]['labels'].reverse();
+      this.revenueGraphData[index]['series'][0].data = this.revenueGraphData[index]['series'][0].data.reverse();
 
       this.revenueGraphOptions.axisX = {
         showGrid: true,
