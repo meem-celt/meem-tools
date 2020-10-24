@@ -17,14 +17,14 @@
         <span clickOutside (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true"
             class="d-inline-flex pl-0">
             <span *ngIf="searchShowable">
-                <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search ic-16 pl-0"
+                <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="ic-12 icon2-search ic-16 pl-0"
                         [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
             <span *ngIf="searchInput">
-                <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor" 
-                            (click)="filters['search']='';fetch(0);searchValue='';"></span>
-                <input class="material-text-field"  type="text" placeholder="Search" 
-                    (keyup)="onKeyUp($event)" [(ngModel)]="searchValue" appPrefixFocus>
+                <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
+                    (click)="filters['search']='';fetch(0);searchValue='';"></span>
+                <input class="material-text-field" type="text" placeholder="Search" (keyup)="onKeyUp($event)"
+                    [(ngModel)]="searchValue" appPrefixFocus>
             </span>
         </span>
     </span>
@@ -96,7 +96,6 @@
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
 
-
                 <!-- datatable pagination -->
                 <ngx-datatable-footer>
                     <ng-template ngx-datatable-footer-template let-rowCount="rowCount" let-pageSize="pageSize"
@@ -120,44 +119,46 @@
                     </ng-template>
                 </ngx-datatable-footer>
             </ngx-datatable>
-
         </div>
-    </div>
+        </div>
 </div>
-<div class="empty-state row mx-0 justify-content-center align-items-center mb-4"
-    *ngIf="rows.length  == 0 && !loadingIndicator && loaded">
-    <div *ngIf="getDictCount(this.filters) === 0;then emptyState else emptySearch"></div>
+        <div class="empty-state row mx-0 justify-content-center align-items-center mb-4"
+            *ngIf="rows.length  == 0 && !loadingIndicator && loaded">
+            <div *ngIf="getDictCount(this.filters) === 0;then emptyState else emptySearch"></div>
 
-    <ng-template #emptyState>
-        <img src="./assets/images/empty-state.svg" class="p-3">
-        <div class="text p-3 w-25">
-            <span class="sbh-20 d-color">Get Started!</span>
-            <span class="message t-12 d-color mt-2">Set the ball rolling by creating new {{ footerTitle }}</span>
-            <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create {{ footerTitle }}</button>
+            <ng-template #emptyState>
+                <img src="./assets/images/empty-state.svg" class="p-3">
+                <div class="text p-3 w-25">
+                    <span class="sbh-20 d-color">Get Started!</span>
+                    <span class="message t-12 d-color mt-2">Set the ball rolling by creating new
+                        {{ footerTitle }}</span>
+                    <button type="button" class="btn btn-primary btn-md mt-3" disabled>Create {{ footerTitle }}</button>
+                </div>
+            </ng-template>
+            <ng-template #emptySearch>
+                <img src="./assets/images/search-empty-state.svg" class="p-3">
+                <div class="text p-3 w-25">
+                    <span class="sbh-20 d-color">No results found!</span>
+                    <span class="message t-12 d-color mt-2">Looks like there are no entries matching your keyword, Retry
+                        using another keyword</span>
+                </div>
+            </ng-template>
         </div>
-    </ng-template>
-    <ng-template #emptySearch>
-        <img src="./assets/images/search-empty-state.svg" class="p-3">
-        <div class="text p-3 w-25">
-            <span class="sbh-20 d-color">No results found!</span>
-            <span class="message t-12 d-color mt-2">Looks like there are no entries matching your keyword, Retry
-                using another keyword</span>
-        </div>
-    </ng-template>
-</div>
 
-<div class="empty-state row mx-0 justify-content-center align-items-center mb-4" *ngIf="loadingIndicator && loaded">
-    <div class="d-flex flex-column justify-content-center  align-items-center" >
-        <div class="spinner-border" style="width: 3rem; height: 3rem;color: #228CFF;" role="status">
-            <span class="sr-only">Loading...</span>
+        <div class="empty-state row mx-0 justify-content-center align-items-center mb-4"
+            *ngIf="loadingIndicator && loaded">
+            <div class="d-flex flex-column justify-content-center  align-items-center">
+                <div class="spinner-border" style="width: 3rem; height: 3rem;color: #228CFF;" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div class="d-flex flex-column justify-content-center  align-items-center mt-5"
+                    *ngIf="footerTitle.length > 0">
+                    <span class="sbh-20 d-color">{{ getDictCount(this.filters) === 0 ? 'Fetching': 'Finding'}} your
+                        {{ footerTitle }}s</span>
+                    <span class="message t-12 d-color mt-2">This may take a moment.</span>
+                    <span class="message t-12 d-color mt-2">Please stay connected.</span>
+                </div>
+            </div>
         </div>
-        <div class="d-flex flex-column justify-content-center  align-items-center mt-5" *ngIf="footerTitle.length > 0">
-            <span class="sbh-20 d-color">{{ getDictCount(this.filters) === 0 ? 'Fetching': 'Finding'}} your
-                {{ footerTitle }}s</span>
-            <span class="message t-12 d-color mt-2">This may take a moment.</span>
-            <span class="message t-12 d-color mt-2">Please stay connected.</span>
-        </div>
-    </div>
-</div>
 
-<app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>
+        <app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>
