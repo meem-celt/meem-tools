@@ -58,13 +58,12 @@
   margin-top: 24px !important;
   width: 30% !important;
   float: right;
-  margin-right: 6px !important;
 }
 
 .submit-button {
   width: -webkit-fill-available;
   height: 32px;
-  margin: 0 16px 8px 16px;
+  margin: 0 16px 16px 16px;
   border-radius: 4px;
   font-size: 14px;
   background-color: $light-primary-blue;
@@ -82,7 +81,6 @@
 
 .display-sub-dropdown {
   max-width: 300px;
-  padding: 7px;
   display: block;
 }
 
