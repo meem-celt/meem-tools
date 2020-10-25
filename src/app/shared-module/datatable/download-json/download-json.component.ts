@@ -22,17 +22,17 @@ export class DownloadJSONComponent implements OnChanges {
 
   constructor(private modalService: BsModalService,
     private service: ApiService) {
-      this.downloadForm = new FormGroup({
-        file_name: new FormControl('', [Validators.required]),
-        format: new FormControl('csv', [Validators.required]),
-        preference: new FormControl('true', [Validators.required])
-      });
-      this.modalService.onShow.subscribe(() => {
-        this.isOpen = true;
-      });
-      this.modalService.onHide.subscribe(() => {
-        this.isOpen = false;
-      });
+    this.downloadForm = new FormGroup({
+      file_name: new FormControl('', [Validators.required]),
+      format: new FormControl('csv', [Validators.required]),
+      preference: new FormControl('true', [Validators.required])
+    });
+    this.modalService.onShow.subscribe(() => {
+      this.isOpen = true;
+    });
+    this.modalService.onHide.subscribe(() => {
+      this.isOpen = false;
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -46,6 +46,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   openModal(template: TemplateRef<any>) {
+    document.getElementsByTagName('body')[0].classList.remove('overflow-scroll-y');
     this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
   }
 
@@ -58,6 +59,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   cancel() {
+    document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
     this.modalRef.hide();
   }
 
@@ -99,6 +101,7 @@ export class DownloadJSONComponent implements OnChanges {
           console.error(error);
           this.createForm();
         });
+      document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
       this.modalRef.hide();
     }
   }
