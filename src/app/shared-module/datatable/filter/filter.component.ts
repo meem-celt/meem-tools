@@ -25,7 +25,7 @@ export class FilterComponent implements OnChanges {
   appliedDataTableSubFilter = {};
   key_mapping = [];
   appliedDataTableSubFilterKeySet = new Set()
-  datatable_filters: any;
+  datatable_filters: any = [];
   form: FormGroup;
   isCloseable: boolean;
 
@@ -116,7 +116,7 @@ export class FilterComponent implements OnChanges {
     delete this.filters[key];
     this.form.controls[datatable_filter['field_config']['key']].reset();
     this.reloadDatatable.emit(0);
-    event.stopPropagation();
+    $event.stopPropagation();
   }
 
   clearAllDatatableFilters($event) {
@@ -132,7 +132,7 @@ export class FilterComponent implements OnChanges {
   }
 
   datatable_sub_filter_popup_click($event) {
-    event.stopPropagation();
+    $event.stopPropagation();
   }
 
   @HostListener('document:mousedown', ['$event'])
