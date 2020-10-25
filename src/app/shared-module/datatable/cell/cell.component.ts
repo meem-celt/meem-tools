@@ -185,13 +185,13 @@ export class CellComponent implements AfterViewChecked, OnChanges {
   }
 
   getStyleColor(data) {
-    if(data === 'Completed/No delivery') {
+    if(data === 'High Performance') {
         return '#19D27E';
     } 
-    if(data === 'Completed / Over Delivered') {
+    if(data === 'At Risk') {
         return '#F40932';
     }
-    if(data === 'Completed / Under Delivered') {
+    if(data === 'On Track') {
       return '#979797';
     }
   }

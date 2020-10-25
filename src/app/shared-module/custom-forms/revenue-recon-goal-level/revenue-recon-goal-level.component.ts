@@ -48,7 +48,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         if (result['isOpened']) {
-          document.documentElement.style.setProperty('--height', '68vh');
+          document.documentElement.style.setProperty('--height', 'calc(100vh - 330px)');
         }
       }
     });
@@ -58,7 +58,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
           this.editMode = true;
           this.leadId = result['leadId'];
           this.leadPageName = result['leadPageName'];
-          document.documentElement.style.setProperty('--height', '60vh');
+          document.documentElement.style.setProperty('--height', 'calc(100vh - 440px)');
         }
       }
     });
@@ -131,8 +131,8 @@ export class RevenueReconGoalLevelComponent implements OnInit {
             this.formArr[i].data[0].controls["reconDateRange"].disable();
             this.formArr[i].data[0].controls["reconciledBookedRevenue"].setValue(this.subCampaignData[i].overriddenBookedRevenue);
             this.formArr[i].data[0].controls["reconciledDeliveredRevenue"].setValue(this.subCampaignData[i].overriddenDeliveredRevenue);
-            this.formArr[i].data[0].controls["actualBookedRevenue"].setValue(this.subCampaignData[i].bookedRevenueWithoutOverride);
-            this.formArr[i].data[0].controls["actualDeliveredRevenue"].setValue(this.subCampaignData[i].deliveredRevenueWithoutOverride);
+            this.formArr[i].data[0].controls["actualBookedRevenue"].setValue(this.subCampaignData[i].actual_booked_revenue);
+            this.formArr[i].data[0].controls["actualDeliveredRevenue"].setValue(this.subCampaignData[i].actual_delivered_revenue);
             this.overrideRevenueIdsArr[i].overrideBookedRevenue = this.subCampaignData[i].overrideBookedRevenue;
             this.overrideRevenueIdsArr[i].overrideDeliveredRevenue = this.subCampaignData[i].overrideDeliveredRevenue;
             this.overrideRevenueIdsArr[i]['month'] = `Month ${i + 1} - `;
@@ -189,11 +189,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     submissionData['subCampaign'] = [];
 
     this.formArr.forEach((form, index) => {
-      let campaign = {
-        "isOverriddenByPause": false,
-        "thirdPartyDeliveredValue": 0,
-        "exchangeRate": 1.0
-      };
+      let campaign = {};
       campaign['id'] = form.id;
       const formData = form.data[0];
 

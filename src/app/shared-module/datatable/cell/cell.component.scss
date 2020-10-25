@@ -15,9 +15,10 @@
 .end-action-buttons a {
     margin: 5px;
     text-decoration: none;
+    color: $light-gray;
     cursor: pointer;
     &:hover {
-        color: $primary-blue;
+        color: $primary-blue !important;
     }
 }
 
