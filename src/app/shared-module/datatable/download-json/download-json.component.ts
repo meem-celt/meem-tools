@@ -1,7 +1,9 @@
-import { Component, TemplateRef, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-download-json',
@@ -16,17 +18,23 @@ export class DownloadJSONComponent implements OnChanges {
   message: string;
   allowDownload = false;
   isOpen = false;
+  pageHeader: String;
 
   downloadForm: FormGroup;
 
 
   constructor(private modalService: BsModalService,
+    private renderer: Renderer2,
+    private dataShare: DataShareService,
     private service: ApiService) {
     this.downloadForm = new FormGroup({
       file_name: new FormControl('', [Validators.required]),
       format: new FormControl('csv', [Validators.required]),
       preference: new FormControl('true', [Validators.required])
     });
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.pageHeader = result['tooltipText'];
+    })
     this.modalService.onShow.subscribe(() => {
       this.isOpen = true;
     });
@@ -46,8 +54,13 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   openModal(template: TemplateRef<any>) {
-    document.getElementsByTagName('body')[0].classList.remove('overflow-scroll-y');
+    this.renderer.removeClass(document.body, 'overflow-scroll-y');
     this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
+    let currentDate = format(new Date(), 'ddMMMyy');
+    let currentTime = format(new Date(), 'HH:mm:ss');
+
+    this.downloadForm.controls.file_name.setValue(this.pageHeader + '_' + this.title + '_' + currentDate + '_' + currentTime);
+
   }
 
   createForm() {
@@ -59,7 +72,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   cancel() {
-    document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
+    this.renderer.addClass(document.body, 'overflow-scroll-y');
     this.modalRef.hide();
   }
 
@@ -77,7 +90,7 @@ export class DownloadJSONComponent implements OnChanges {
 
     var link = document.createElement('a');
     link.href = downloadData;
-    const value = this.downloadForm.value;
+    const value = this.downloadForm.value
     link.download = `${value.file_name}.${value.format}`;
     // this is necessary as link.click() does not work on the latest firefox
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
@@ -101,7 +114,7 @@ export class DownloadJSONComponent implements OnChanges {
           console.error(error);
           this.createForm();
         });
-      document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
+      this.renderer.removeClass(document.body, 'overflow-scroll-y');
       this.modalRef.hide();
     }
   }
