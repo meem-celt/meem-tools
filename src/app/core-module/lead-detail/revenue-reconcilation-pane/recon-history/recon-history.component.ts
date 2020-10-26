@@ -31,20 +31,20 @@ export class ReconHistoryComponent implements OnInit {
 
 
   getReportKeyValueChanges(report, reportChanges) {
-    report.key = reportChanges.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
     report.value = reportChanges.value;
-    if (reportChanges.key === 'is RORevenue Value Locked') {
+    if (reportChanges.key === 'isRORevenueValueLocked' || reportChanges.key === 'overrideDeliveredRevenue' || reportChanges.key === 'overrideBookedRevenue') {
       report.value = reportChanges.value === true ? 'Enabled' : 'Disabled';
     } else if (reportChanges.key === 'ro Revenue Value') {
       let max_currency = Math.max.apply(null, [reportChanges.value]);
       max_currency = NumberFormat.nFormatter(reportChanges.value, 0, this.currencyFormat);
       report.value = Number(NumberFormat.nFormatter(reportChanges.value, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
-    } else if (reportChanges.key === 'billable Metric') {
+    } else if (reportChanges.key === 'billableMetric') {
       this.service.getBillableMetric().subscribe(res => {
         const billableMetric = res.results.filter(el => el.id === reportChanges.value);
         report.value = billableMetric.length >= 1 ? billableMetric[0].name : ''
       });
     }
+    report.key = reportChanges.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
     return report;
   }
 
