@@ -14,6 +14,7 @@ import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear, add, format, getYear, parse } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
