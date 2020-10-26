@@ -1833,6 +1833,37 @@ i.icon.negotiation {
 	}
 }
 
+
+// CSS for Datepicker Chevrons
+.bs-datepicker-head {
+	.previous {
+		span {
+			font-size: unset !important;
+			color: transparent;
+			&::before {
+				font-family: 'icomoon';
+				content: "\e830";
+				font-size: 10px;
+				font-weight: bold;
+				color: $dark-gray;
+			}
+		}
+	}
+	.next {
+		span {
+			font-size: unset !important;
+			color: transparent;
+			&::after {
+				font-family: 'icomoon';
+				content: "\e82f";
+				font-size: 10px;
+				font-weight: bold;
+				color: $dark-gray;
+			}
+		}
+	}
+}
+
 // .bs-tooltip-top {
 // 	top: -10px !important;
 // }
