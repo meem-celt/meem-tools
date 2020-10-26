@@ -136,6 +136,7 @@ export class FilterComponent implements OnChanges {
       delete this.filters[key];
     }
     this.form.reset();
+    this.filterApplied = false;
     this.reloadDatatable.emit(0);
   }
 
