@@ -76,7 +76,7 @@
                 </app-input-fields>
                 <div *ngIf="field.key === 'reconciledBookedRevenue'">
                   <div class="custom-control custom-checkbox d-flex px-0 mx-0"
-                    style="position:absolute; left:195px;z-index: 1;">
+                    style="position:absolute; left:210px;z-index: 1;">
                     <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}"
                       type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideBookedRevenue"
                       (click)="overrideRevenue($event,j,'overrideBookedRevenue')"
@@ -97,7 +97,7 @@
                 </app-input-fields>
                 <div *ngIf="field.key === 'reconciledDeliveredRevenue'">
                   <div class="custom-control custom-checkbox d-flex px-0 mx-0"
-                    style="position:absolute; left:205px;z-index: 1;">
+                    style="position:absolute; left:225px;z-index: 1;">
                     <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}"
                       type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideDeliveredRevenue"
                       (click)="overrideRevenue($event,j,'overrideDeliveredRevenue')"

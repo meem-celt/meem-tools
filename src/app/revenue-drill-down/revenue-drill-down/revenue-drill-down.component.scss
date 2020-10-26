@@ -2,28 +2,6 @@
 .max {
     max-height: 20px;
 }
-::ng-deep .ngx-datatable.bootstrap .visible {
-    height: 67vh !important;
-}
-
-.empty-state {
-    z-index: 10;
-    .text {
-        display: grid;
-    }
-    min-height: 67vh !important;
-    border-radius: 0 0 6px 6px;
-    .message {
-        opacity: 0.5;
-        line-height: 1.58;
-    }
-
-    &::after {
-        content: "";
-        min-height: 100px;
-    }
-}
-
 
 .nav-link {
     padding-top: 0px !important;

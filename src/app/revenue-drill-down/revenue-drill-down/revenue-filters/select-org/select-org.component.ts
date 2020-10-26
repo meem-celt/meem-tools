@@ -1,6 +1,7 @@
 import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, ChangeDetectorRef, HostListener } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-select-org',
@@ -27,14 +28,14 @@ export class SelectOrgComponent implements AfterViewInit {
     this.search('');
     this.service.getCurrentUserInfo().subscribe(res => {
       this.form.controls[this.fields.key].setValue(res);
-        this.valueDropDown = res;
-        this.initial_state = false;
+      this.valueDropDown = res;
+      this.initial_state = false;
     });
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown =  result ? result : [];
+      this.valueDropDown = result ? result : [];
     });
     this.cdr.detectChanges();
   }
@@ -61,18 +62,24 @@ export class SelectOrgComponent implements AfterViewInit {
       return;
     }
     params['start'] = this.next;
-    if(this.searchText) {
+    if (this.searchText) {
       params['search'] = this.searchText;
     }
-    this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
-      this.options = this.options.concat(result.results);
-    });
-
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
       if (result['previous'] == null) {
-        this.options = result['results'];
+        this.options = result;
       } else {
-        this.options = this.options.concat(result['results']);
+        this.options = this.options.concat(result);
+      }
+      if (result['next'] !== null) {
+        this.next += 10;
+      } else {
+        this.next = null;
+      }
+    }, (error: HttpErrorResponse) => {
+      if (error.status === 400) {
+        this.options = [];
+        this.next = null;
       }
     });
   }
@@ -86,7 +93,7 @@ export class SelectOrgComponent implements AfterViewInit {
 
   setValue(value) {
     this.initial_state = false;
-    if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)){
+    if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
       this.show = !this.show;

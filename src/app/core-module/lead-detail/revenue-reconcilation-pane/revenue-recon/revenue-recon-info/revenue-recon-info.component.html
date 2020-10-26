@@ -1,7 +1,7 @@
 <div @bottom-half>
   <div class="row d-flex justify-content-between m-4 align-items-center loadingAnim">
     <div class="t-14 d-color">Goals  ({{ count }})</div>
-    <div class="col text-right">
+    <div class="col text-right" *ngIf="deliveryData.length > 0">
       <div class="row">
         <div class="col float-right px-0">
           <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData()"></app-filter>
@@ -29,7 +29,7 @@
       <span class="icon2-goals icon-size-20"></span>
       <div class="row d-flex flex-column w-50">
         <div class="t-14 d-color" appEllipses>{{data.name}}</div>
-        <div class="sbh-10 light-gray mt-1"> {{ data.id }} | NOT RECONCILED</div>
+        <div class="sbh-10 light-gray mt-1"> {{ data.id }} <span *ngIf = "data.isReconciled">| {{data.isReconciled}} </span></div>
       </div>
       <div class="" style="width: 25%;">
         <div class="progress-bar">
@@ -41,7 +41,7 @@
         </div>
       </div>
       <div class="t-10 light-gray">
-        7 hrs ago
+        {{ data.modified_date }}
       </div>
     </div>
   </div>

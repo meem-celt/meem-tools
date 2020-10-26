@@ -26,38 +26,60 @@ export class ReconHistoryComponent implements OnInit {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-   }
+  }
   ngOnInit(): void { }
 
 
+  getReportKeyValueChanges(report, reportChanges) {
+    report.key = reportChanges.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+    report.value = reportChanges.value;
+    if (reportChanges.key === 'is RORevenue Value Locked') {
+      report.value = reportChanges.value === true ? 'Enabled' : 'Disabled';
+    } else if (reportChanges.key === 'ro Revenue Value') {
+      let max_currency = Math.max.apply(null, [reportChanges.value]);
+      max_currency = NumberFormat.nFormatter(reportChanges.value, 0, this.currencyFormat);
+      report.value = Number(NumberFormat.nFormatter(reportChanges.value, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
+    } else if (reportChanges.key === 'billable Metric') {
+      this.service.getBillableMetric().subscribe(res => {
+        const billableMetric = res.results.filter(el => el.id === reportChanges.value);
+        report.value = billableMetric.length >= 1 ? billableMetric[0].name : ''
+      });
+    }
+    return report;
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageId && changes.pageId.currentValue) {
       if (changes.contextName.currentValue === 'Goal') {
         const params = { 'key': 'id', 'value': changes.pageId.currentValue };
         this.service.getreconReportHistoryByGoal(this.service.toQueryParams(params)).subscribe(res => {
+          const newReportHistoryArr = [];
           this.reconReportHistoryByGoal = res.reverse();
-          this.reconReportHistoryByGoal.map(report => {
-             report.key = report.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2') ;
-             if(report.key === 'is RORevenue Value Locked') {
-                report.value = report.value === true ? 'Enabled' : 'Disabled';
-             } else if(report.key === 'ro Revenue Value') {  
-              let max_currency = Math.max.apply(null, [report.value]);
-              max_currency = NumberFormat.nFormatter(report.value, 0, this.currencyFormat);
-              report.value = Number(NumberFormat.nFormatter(report.value, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
-              } else if (report.key === 'billable Metric') {
-                 this.service.getBillableMetric().subscribe(res => {
-                   const billableMetric = res.results.filter(el => el.id === report.value);
-                   report.value = billableMetric.length >= 1 ? billableMetric[0].name : ''
-                 });
-              }
-            });
+          this.reconReportHistoryByGoal.map((report, index) => {
+            if (report.changes.length > 1) {
+              report.changes.map((reportChanges, indexReport) => {
+                if (indexReport > 0) {
+                  let newReport = this.getReportKeyValueChanges(report, reportChanges);
+                  newReportHistoryArr.push({ 'index': index, 'data': newReport });
+                } else {
+                  this.getReportKeyValueChanges(report, reportChanges);
+                }
+              });
+            } else {
+              report.changes.map(reportChanges => {
+                this.getReportKeyValueChanges(report, reportChanges);
+              });
+            }
+          });
+          newReportHistoryArr.map(data => {
+            this.reconReportHistoryByGoal.splice(data.index, 0, data.data);
+          });
           this.reconReportHistoryByGoal.map(report => {
             this.getTimeDifference(report, report['history_date']);
           });
           setTimeout(res => {
             this.initialLoad = true;
-          },200);
+          }, 200);
         });
       } else if (changes.contextName.currentValue === 'Lead') {
         const params = { 'lineItem__lead': changes.pageId.currentValue };
@@ -68,7 +90,7 @@ export class ReconHistoryComponent implements OnInit {
           });
           setTimeout(res => {
             this.initialLoad = true;
-          },200);
+          }, 200);
         });
       }
     }

@@ -43,11 +43,11 @@
     <div class="row" *ngIf='loaded'>
         <div class="col loadingAnim">
             <ngx-datatable #table [style.max-height]="rows.length == 0 || loadingIndicator ? '35px': ''"
-                class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
-                [footerHeight]="60" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
-                (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
-                [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-                (select)="onSelect($event)">
+            class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
+            [footerHeight]="30" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
+            (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
+            [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
+            (select)="onSelect($event)">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">
