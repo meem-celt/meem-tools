@@ -9,7 +9,7 @@
             <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
                 <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
                 <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ml-2 table-delete-btn"><span
-                        class="icon-cross text"></span></a>
+                        class="icon2-cross text"></span></a>
             </span>
             <span class="more-text sbh-14 pb-color cursor" *ngIf="valueDropDown.length - textareaTags.length > 0">
                 + {{ valueDropDown.length - textareaTags.length }} more
@@ -48,7 +48,7 @@
                 <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
                     <span class="text">{{ val.name}}</span>
                     <a (click)="$event.preventDefault();delete(val.id);show=true;" class="ml-2 table-delete-btn"><span
-                            class="icon-cross text"></span></a>
+                            class="icon2-cross text" ></span></a>
                 </span>
             </div>
         </div>

@@ -1,12 +1,12 @@
 <div @bottom-half>
-    <div class="row d-flex justify-content-between m-4 align-items-center loadingAnim">
+    <div class="row d-flex justify-content-between m-4 align-items-center loadingAnim" style="min-height: 30px;">
       <div class="t-14 d-color">Goals  ({{ count }})</div>
       <div class="col text-right" *ngIf="deliveryData.length > 0">
         <div class="row">
           <div class="col float-right px-0">
             <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData()"></app-filter>
           </div>
-          <div [ngClass]="searchInput ? 'col-' : 'col-1'" class="float-right px-1">
+          <div [ngClass]="searchInput ? 'col-8' : 'col-2'" class="float-right">
             <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
               class="d-inline-flex pl-0">
               <span>
@@ -14,8 +14,7 @@
                   (keyup)="onKeyUp($event)">
               </span>
               <span *ngIf="searchShowable">
-                <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
-                    class="icon2-search cove-gray-color ic-20 pl-0"></span></a>
+                <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-search sg-color ic-16 pl-0"></span></a>
               </span>
             </span>
           </div>
@@ -23,25 +22,32 @@
       </div>
     </div>
     <div *ngIf = "deliveryData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No Goals To Be Displayed</div>
-    <div class="mr-1 loadingAnim" style="overflow-y: scroll; overflow-x: hidden; height: calc(100vh - 400px)" *ngIf="deliveryData.length > 0">
+      <div *ngIf="getFilterCount(deliveryData | filter:searchText) === 0" >
+        <div  class="text-center shb-14 text-uppercase blue-haze-color my-4">No Match Found
+        </div>
+      </div>
+    <div class="mr-1 loadingAnim" *ngIf="deliveryData.length > 0">
       <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor goals" (click)="onClick(data.id, data.name)"
         *ngFor="let data of deliveryData | filter:searchText;let i=index" style="min-height: 65px;">
-        <span class="icon2-goals icon-size-20"></span>
+        <span class="icon2-goals icon-size-20" ></span>
         <div class="row d-flex flex-column w-50">
-          <div class="t-14 d-color" appEllipses>{{data.name}}</div>
-          <div class="sbh-10 light-gray mt-1"> {{ data.id }} <span *ngIf = "data.isReconciled">| {{data.isReconciled}} </span></div>
+          <div class="t-14 d-color" style="max-width: 250px;" appEllipses>{{data.name}}</div>
+          <div class="sbh-10 light-gray mt-1"> {{ data.id }}
+            <span *ngIf = "data.isReconciled">| RECONCILED </span>
+            <span *ngIf = "!data.isReconciled">| NOT RECONCILED </span>
+          </div>
         </div>
         <div class="" style="width: 25%;">
           <div class="progress-bar">
-            <div class="progress" [style.width]="getPercentage(data.deliveredRevenue, data.bookedRevenue)"></div>
+            <div class="progress" [style.width.%] = "data.revenue.barPercentage"></div>
           </div>
           <div class="progress-label">
-            <div class="t-10 light-gray">{{ data.deliveredRevenue }}</div>
-            <div class="t-10 light-gray">{{ data.bookedRevenue }}</div>
+            <div class="t-10 light-gray">{{ data.revenue.left }}</div>
+            <div class="t-10 light-gray">{{ data.revenue.right }}</div>
           </div>
         </div>
         <div class="t-10 light-gray">
-          {{ data.modified_date }}
+          {{ data.modified_date | date: "dd MMM '''yy" }}
         </div>
       </div>
     </div>

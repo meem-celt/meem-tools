@@ -51,7 +51,7 @@
             <app-input-fields [fields]="field" [form]="form" *ngIf="field.key === 'metric'"></app-input-fields>
           </div>
         </div>
-        <div class="grid-container mt-3 mx-0" *ngIf="metaData.length > 0">
+        <div class="mt-3 mx-0 grid-container" *ngIf="metaData.length > 0">
           <div class="grid-item" *ngFor="let data of metaData">
             <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
             <div class="t-12 d-color" *ngIf="!data.value">-</div>
@@ -70,8 +70,9 @@
               <div class="d-flex flex-row flex-wrap justify-content-between rounded recon-form pb-3">
                 <div class="sbh-12 ml-3 mt-4 d-color"> {{ overrideRevenueIdsArr[j].month }}
                   {{ overrideRevenueIdsArr[j].monthName | date: "MMMM 'yyyy" }} </div>
-                <div *ngFor="let field of reconFormFields" class="mt-3"
-                  [ngClass]="{'flex-grow-1' : field.key === 'reconDateRange', 'col-12' : field.key === 'reconDateRange', 'col-6' : field.key !== 'reconDateRange'}">
+                <div *ngFor="let field of reconFormFields;let fieldIndex = index;" class="mt-3"
+                  [ngClass]="{'flex-grow-1' : field.key === 'reconDateRange',
+                   'col-12' : field.key === 'reconDateRange', 'col-5' : fieldIndex%2 !== 0, 'col-7' : fieldIndex%2 === 0}">
                   <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'reconDateRange'">
                   </app-input-fields>
                   <div *ngIf="field.key === 'reconciledBookedRevenue'">
@@ -79,7 +80,7 @@
                       style="position:absolute; left:210px;z-index: 1;">
                       <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}"
                         type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideBookedRevenue"
-                        (click)="overrideRevenue($event,j,'overrideBookedRevenue')"
+                        (click)="overrideRevenue($event,j,'overrideBookedRevenue');form.markAllAsTouched()"
                         [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
                       <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
                         for="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}" [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
@@ -100,7 +101,7 @@
                       style="position:absolute; left:225px;z-index: 1;">
                       <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}"
                         type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideDeliveredRevenue"
-                        (click)="overrideRevenue($event,j,'overrideDeliveredRevenue')"
+                        (click)="overrideRevenue($event,j,'overrideDeliveredRevenue');form.markAllAsTouched()"
                         [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
                       <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
                         for="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}" [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">

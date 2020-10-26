@@ -1,11 +1,11 @@
-<div class="container-fluid row col mx-0 flex-column p-0" >
-    <div class="top-half">
+<div class="container-fluid row col mx-0 p-0" >
+    <div class="top-half w-100">
         <div class="h-24 pw-color title-header">
            Revenue Drill-down
         </div>
-        <div class="top-half row mx-0 lead-row" >
-             <app-revenue-filters class="col-3 px-0 rounded" style="max-height:70vh;background-color: white; "(displayDataChange)="valueChangeDetect($event)"></app-revenue-filters>
-             <div class="col-9 pr-0" style="min-height:70vh">  
+        <div class="row mx-0 col-12 p-0">
+             <app-revenue-filters class="col-3 px-0 rounded" style="background-color: white; "(displayDataChange)="valueChangeDetect($event)" setRelativeHeight></app-revenue-filters>
+             <div class="col-9 pr-0" id="revenue-drilldown">  
                  <div class="d-flex col flex-column pr-0">
                      <div class="d-flex row" *ngIf="!expandTableView">
                         <div class="col-8" >
@@ -15,7 +15,7 @@
                             <app-revenue-reconciled [pipelineData] = "pipelineData"></app-revenue-reconciled>
                         </div>
                      </div>
-                     <div class="mx-0 p-0" [ngClass]="expandTableView? 'mt-0': 'mt-3'" >
+                     <div class="mx-0 p-0" [ngClass]="expandTableView? 'mt-0': 'mt-0'" >
                         <app-tabs [pageName]="page" [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs>
                     </div>
                  </div>

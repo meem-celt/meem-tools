@@ -6,7 +6,7 @@
 .progress-bar{
     height: 4px;
     border-radius: 2px;
-    background-color: $bright-gray;
+    background-color: #D4D9F0;
 }
 
 .progress{
@@ -36,4 +36,13 @@
 
 ::-webkit-scrollbar-thumb:vertical {
     background-color: $light-gray;
+}
+
+::placeholder {
+   color: $md-checkbox-border-color !important;
+}
+
+.material-text-field {
+    color: $dark-gray !important;
+   // color: $cove-gray !important;
 }
