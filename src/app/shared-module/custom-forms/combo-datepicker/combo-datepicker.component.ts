@@ -43,7 +43,6 @@ export class ComboDatepickerComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.onChange(this.datepickerOptions[0]);
   }
 
   closeable(event) {
