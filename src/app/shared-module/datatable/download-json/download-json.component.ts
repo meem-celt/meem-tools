@@ -51,6 +51,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   openModal(template: TemplateRef<any>) {
+    document.getElementsByTagName('body')[0].classList.remove('overflow-scroll-y');
     this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
   }
 
@@ -63,6 +64,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   cancel() {
+    document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
     this.modalRef.hide();
   }
 
@@ -104,6 +106,7 @@ export class DownloadJSONComponent implements OnChanges {
           console.error(error);
           this.createForm();
         });
+      document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
       this.modalRef.hide();
     }
   }

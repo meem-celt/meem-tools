@@ -23,6 +23,7 @@ export class FilterComponent implements OnChanges {
   filterInput = false;
   subMenuFilterInput = {};
   appliedDataTableSubFilter = {};
+  filterApplied = false;
   key_mapping = [];
   appliedDataTableSubFilterKeySet = new Set()
   datatable_filters = [];
@@ -106,6 +107,7 @@ export class FilterComponent implements OnChanges {
     }
 
     this.appliedDataTableSubFilter[i] = true;
+    this.filterApplied = true;
     this.appliedDataTableSubFilterKeySet.add(key);
     this.reloadDatatable.emit(0);
     
@@ -117,6 +119,7 @@ export class FilterComponent implements OnChanges {
   clear_datatable_sub_filter(event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     this.appliedDataTableSubFilter[i] = false;
+    this.filterApplied = false;
     this.appliedDataTableSubFilterKeySet.delete(key);
     delete this.filters[key];
     this.form.controls[datatable_filter['field_config']['key']].reset();
