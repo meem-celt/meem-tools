@@ -3,6 +3,7 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-download-json',
@@ -17,6 +18,7 @@ export class DownloadJSONComponent implements OnChanges {
   message: string;
   allowDownload = false;
   isOpen = false;
+  pageHeader: String;
 
   downloadForm: FormGroup;
 
@@ -30,7 +32,7 @@ export class DownloadJSONComponent implements OnChanges {
         preference: new FormControl('true', [Validators.required])
       });
       this.dataShare.getStickyHeaderTitle().subscribe(result =>  {
-        this.downloadForm.controls.file_name.setValue(result['tooltipText'] + '-' + new Date().toISOString().split('T')[0]);
+        this.pageHeader = result['tooltipText'];
       })
       this.modalService.onShow.subscribe(() => {
         this.isOpen = true;
@@ -53,6 +55,11 @@ export class DownloadJSONComponent implements OnChanges {
   openModal(template: TemplateRef<any>) {
     document.getElementsByTagName('body')[0].classList.remove('overflow-scroll-y');
     this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
+    let currentDate = format(new Date(), 'ddMMMyy');
+    let currentTime = format(new Date(), 'HH:mm:ss');
+
+    this.downloadForm.controls.file_name.setValue(this.pageHeader + '_' + this.title + '_' +currentDate + '_' + currentTime);
+
   }
 
   createForm() {
