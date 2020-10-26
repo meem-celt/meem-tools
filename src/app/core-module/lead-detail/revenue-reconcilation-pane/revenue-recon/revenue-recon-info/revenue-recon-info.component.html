@@ -22,7 +22,7 @@
       </div>
     </div>
     <div *ngIf = "deliveryData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No Goals To Be Displayed</div>
-      <div *ngIf="getFilterCount(deliveryData | filter:searchText) === 0" >
+      <div *ngIf="getFilterCount(deliveryData | filter:searchText) === 0 && searchText.length > 0" >
         <div  class="text-center shb-14 text-uppercase blue-haze-color my-4">No Match Found
         </div>
       </div>

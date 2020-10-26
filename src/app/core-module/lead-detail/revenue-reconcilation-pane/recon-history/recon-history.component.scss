@@ -28,10 +28,6 @@ th {
 }
 
 .history {
-  overflow-y: scroll;
-  overflow-x: hidden;
-  max-height:75vh;
-  
   tr:nth-child(odd) {
      background-color: $ghost-white;
   }

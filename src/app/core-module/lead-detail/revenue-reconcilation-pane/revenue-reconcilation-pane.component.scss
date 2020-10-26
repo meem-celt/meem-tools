@@ -20,7 +20,7 @@
 }
 
 .goal-pane {
-   height: calc(100vh - 250px);
+   height: var(--goalPaneHeight);
 }
 
 .lead-pane {

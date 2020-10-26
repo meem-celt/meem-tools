@@ -29,7 +29,22 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   leadNameClick;
 
   constructor(private api: ApiService,
-    private dataShare: DataShareService, private router: Router, ) { }
+    private dataShare: DataShareService, private router: Router, ) {
+      this.dataShare.getRevenueReconcilationPane().subscribe(result => {
+        if (this.router.url === result['activeURL']) {
+          if (result['isOpened']) {
+            document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 200px)');
+          }
+        }
+      });
+      this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
+        if (this.router.url === result['activeURL']) {
+          if (result['isOpened']) {
+            document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 250px)');
+          }
+        }
+      });
+     }
 
   ngOnInit(): void {
   }
@@ -66,7 +81,7 @@ export class RevenueReconcilationPaneComponent implements OnInit {
 
   titleData() {
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result['tooltipText']) {
+      if (result['tooltipText']  && !this.router.url.includes('revenueDrilldown')) {
         const name = this.goalName ? this.goalName : result['tooltipText']; // result['tooltipText']
         this.leadPageName = result['tooltipText'];
         this.data = { 'id': this.id, 'name': name };

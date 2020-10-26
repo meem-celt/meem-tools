@@ -19,6 +19,7 @@ export namespace DatatableConfig {
     export const PANE: string = 'pane';
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
+    export const REVENUEPANE = 'RevenueDrillDownPane'
 
     export const DATATABLE_LINK_ACTION: {} = {
         'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
@@ -38,6 +39,10 @@ export namespace DatatableConfig {
         'channels-detail': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id' },
         'revenuedrill-down': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'line_item__lead' },
         'Revenue Drill-Down' : {'type': LINK, 'url': 'core/campaignDetail/', 'id': 'line_item__campaignadtarget__campaign'},
+        'RevenueDrillDownPane' : {
+            'line items' : { 'type': REVENUEPANE, 'url': '' , 'id': 'line_item' },
+            'goals' : { 'type': REVENUEPANE, 'url': '' , 'id': 'line_item__campaignadtarget' },
+        },
         'campaignDetail': 
             {
                 'goals' : { 'type': PANE, 'url': GOALS },
