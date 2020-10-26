@@ -18,6 +18,7 @@ a {
     margin-top: 14px;
     .form-control {
         border: solid 1px #6c7499;
+        border-right: none;
         padding: 13px 8px;
     }
     .form-control::-webkit-input-placeholder {
@@ -32,15 +33,46 @@ a {
     border-color: #54a0ff;
 }
 
-.download-options-append {
-    .btn {
-        font-size: 14px;
-        font-weight: 500;
+/* The container <div> - needed to position the dropdown content */
+.dropdown {
+    position: relative;
+    background-color: $solitude-search;
+    min-width: 100px;
+    max-width: 100px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border: solid 1px #6c7499;
+    border-left: none;
+    // display: inline-block;
+  }
+  
+  /* Dropdown Content (Hidden by Default) */
+  .dropdown-content {
+    z-index: 100;
+    position: absolute;
+    border-radius: 4px;
+    box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
+    background-color: $white-color;
+    z-index: 1;
+    max-height: 250px;
+    overflow-y: auto;
+    top: 3em;
+    min-width: 100px;
+    max-width: 100px;
+  }
+  
+  .dropdown-item:hover {
+    color: $white-color;
+    background-color: $primary-blue;
+    i::before {
+      color: $white-color;
     }
-    .btn:hover {
-        color: #ffffff;
-    }
-}
+  }
+  
+  .active-item {
+    display: none !important;
+    // background-color: $pale-white-color;
+  }
 
 .dropdown-divider {
     background-color: #e9e9eb;
