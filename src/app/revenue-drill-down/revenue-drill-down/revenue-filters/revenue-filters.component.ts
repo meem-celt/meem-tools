@@ -57,6 +57,8 @@ export class RevenueFiltersComponent implements OnInit {
           if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
           this.form.controls[el.key].setValue(el.metaData.resetToDefaultValue);
           }
+        } else{
+          this.form.controls[el.key].reset();
         }
       }
     }); 
