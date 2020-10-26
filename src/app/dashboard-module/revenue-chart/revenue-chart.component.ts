@@ -12,9 +12,8 @@ import {
 import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add } from 'date-fns';
+import { toDate, startOfYear, add, format, getYear, parse } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
@@ -384,20 +383,31 @@ export class RevenueChartComponent implements OnInit {
       }
 
       let newGraphLabels = [];
+      let startDate = new Date(passedYear.value, 0, 1);
+
       /* If this is the first graph, add labels */
       if (this.revenueGraphData.series.length === 0) {
         // Get the current year and add all months.
-        let startDate = passedParams.report_parameters.date_range.start_date;
-
         for (let i = 0; i < 12; i++) {
-          let tp = add(new Date(startDate), {months: i}).toISOString().split('T')[0];
-          newGraphLabels.push(tp);
+          let tp = add(new Date(startDate), {months: i});
+          newGraphLabels.push(format(tp, 'MM'));
         }
 
         this.revenueGraphData.labels = newGraphLabels;
       }
 
-      let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
+      let revenueGraphList = [];
+      
+      for (let i = 0; i < 12; i++) {
+        let tp = format(add(new Date(startDate), {months: i}), 'yyyy-MM-dd');
+        let currentValue = result.findIndex(x => x.monthly === tp);
+        if (currentValue >= 0) {
+          revenueGraphList.push(result[currentValue][this.selectedMetric.value + '__sum'])
+        } else {
+          revenueGraphList.push(0);
+        }
+      }
+
       this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList, "data": revenueGraphList});
 
       // Temp array of all values to get max currency

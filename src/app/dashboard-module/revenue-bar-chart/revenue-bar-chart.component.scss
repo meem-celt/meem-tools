@@ -71,18 +71,16 @@
     }
     .graph-prev {
         cursor: pointer;
-        position: absolute;
-        bottom: 25px;
-        left: 65px;
-        font-size: 18px;
+        position: relative;
+        bottom: 40px;
+        left: 50px;
     }
     
     .graph-next {
         cursor: pointer;
-        position: absolute;
-        bottom: 25px;
-        right: 25px;
-        font-size: 18px;
+        position: relative;
+        bottom: 40px;
+        left: 97%;
     }
 }
 
