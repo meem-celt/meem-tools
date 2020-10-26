@@ -56,7 +56,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   next: boolean;
   previous: boolean;
   active = '';
-  loadingIndicator: boolean;
+  initialLoad: boolean = true;
+  loadingIndicator: boolean = false;
   filters: {} = {};
   sortingFilter: Array<Sorting> = new Array<Sorting>();
 
@@ -324,6 +325,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];
         this.loadingIndicator = false;
+        this.initialLoad = false;
         this.outputRowCount();
         this.getExpandSwapData();
         this.toggleMinHeight();
