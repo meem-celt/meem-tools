@@ -1,4 +1,4 @@
-import { Component, TemplateRef, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
@@ -24,22 +24,23 @@ export class DownloadJSONComponent implements OnChanges {
 
 
   constructor(private modalService: BsModalService,
+    private renderer: Renderer2,
     private dataShare: DataShareService,
     private service: ApiService) {
-      this.downloadForm = new FormGroup({
-        file_name: new FormControl('', [Validators.required]),
-        format: new FormControl('csv', [Validators.required]),
-        preference: new FormControl('true', [Validators.required])
-      });
-      this.dataShare.getStickyHeaderTitle().subscribe(result =>  {
-        this.pageHeader = result['tooltipText'];
-      })
-      this.modalService.onShow.subscribe(() => {
-        this.isOpen = true;
-      });
-      this.modalService.onHide.subscribe(() => {
-        this.isOpen = false;
-      });
+    this.downloadForm = new FormGroup({
+      file_name: new FormControl('', [Validators.required]),
+      format: new FormControl('csv', [Validators.required]),
+      preference: new FormControl('true', [Validators.required])
+    });
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.pageHeader = result['tooltipText'];
+    })
+    this.modalService.onShow.subscribe(() => {
+      this.isOpen = true;
+    });
+    this.modalService.onHide.subscribe(() => {
+      this.isOpen = false;
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -53,12 +54,12 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   openModal(template: TemplateRef<any>) {
-    document.getElementsByTagName('body')[0].classList.remove('overflow-scroll-y');
+    this.renderer.removeClass(document.body, 'overflow-scroll-y');
     this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
     let currentDate = format(new Date(), 'ddMMMyy');
     let currentTime = format(new Date(), 'HH:mm:ss');
 
-    this.downloadForm.controls.file_name.setValue(this.pageHeader + '_' + this.title + '_' +currentDate + '_' + currentTime);
+    this.downloadForm.controls.file_name.setValue(this.pageHeader + '_' + this.title + '_' + currentDate + '_' + currentTime);
 
   }
 
@@ -71,7 +72,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   cancel() {
-    document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
+    this.renderer.addClass(document.body, 'overflow-scroll-y');
     this.modalRef.hide();
   }
 
@@ -113,7 +114,7 @@ export class DownloadJSONComponent implements OnChanges {
           console.error(error);
           this.createForm();
         });
-      document.getElementsByTagName('body')[0].classList.add('overflow-scroll-y');
+      this.renderer.removeClass(document.body, 'overflow-scroll-y');
       this.modalRef.hide();
     }
   }

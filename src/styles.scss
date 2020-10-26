@@ -53,6 +53,11 @@ main {
 $color1: #f4f4f4;
 $color2: #3197EE;
 
+.overflow-hidden-x {
+	overflow-x: hidden;
+}
+
+
 html,
 body {
 	// background-image: radial-gradient(circle at 100% 100%, #2b2e43, #181a27);
@@ -63,8 +68,10 @@ body {
 	background-size: 100% var(--backgroundImageHeight);
 	background-repeat: no-repeat;
 	background-color: #dfdfe6;
+	padding-right: 0 !important;
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
+	width: 100vw !important;
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
@@ -392,7 +399,7 @@ header {
 
 
 main {
-	width: calc(100% - 70px);
+	width: calc(100vw - 70px);
 	float: right;
 	padding: 0 40px;
 	// position: relative;
@@ -400,7 +407,7 @@ main {
 	padding-top: 90px;
 
 	section.quick-header {
-		min-width: calc(#{$screen_width} - 70px);
+		min-width: calc(100vw - 70px);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
