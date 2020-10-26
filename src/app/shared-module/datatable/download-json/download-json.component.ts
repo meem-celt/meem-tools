@@ -1,4 +1,4 @@
-import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
+import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2, ChangeDetectorRef } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
@@ -16,14 +16,20 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() title: String;
   modalRef: BsModalRef;
   message: string;
+  showDropDown: boolean = false;
   allowDownload = false;
   isOpen = false;
   pageHeader: String;
 
   downloadForm: FormGroup;
 
+  fileTypeOptions = [
+    { label: '.csv', value: 'csv' },
+    { label: '.xlsx', value: 'xlsx' }
+  ]
 
   constructor(private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
     private renderer: Renderer2,
     private dataShare: DataShareService,
     private service: ApiService) {
@@ -52,6 +58,12 @@ export class DownloadJSONComponent implements OnChanges {
     }
     this.allowDownload = true;
   }
+
+  handleClick(value) {
+    this.downloadForm.controls.format.setValue(value);
+    this.showDropDown = false;
+  }
+
 
   openModal(template: TemplateRef<any>) {
     this.renderer.removeClass(document.body, 'overflow-scroll-y');
