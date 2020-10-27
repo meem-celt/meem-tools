@@ -18,3 +18,11 @@
         }
     }
 }
+
+.goal-pane {
+   height: var(--goalPaneHeight);
+}
+
+.lead-pane {
+   height: calc(100vh - 110px);
+}

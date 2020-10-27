@@ -18,7 +18,7 @@ export class RevenueDrillDownComponent implements OnInit {
   summaryData;
   revenueReconciledData;
   pipelineData = '';
-  datatableFilterParams = { startDate: format((new Date()), 'yyyy-MM-dd'), endDate: format((new Date()), 'yyyy-MM-dd'), dimension_id: 1, orgId: '', regionIds: [5] };
+  datatableFilterParams = {};
   revenueReconcilationToggle: boolean;
   revenueReconcilationEditToggle: boolean;
   lineItemClickId: number;
@@ -78,7 +78,7 @@ export class RevenueDrillDownComponent implements OnInit {
     this.dataShare.setStickyHeaderTitle({ 'ellipsesText': 'Revenue Drill-down', 'tooltipText': 'Revenue Drill-down' });
     this.service.getCurrentUserInfo().subscribe(res => {
       if(res.id) {
-        this.datatableFilterParams.orgId = res.id;
+        this.datatableFilterParams['orgId'] = res.id;
         this.getRevenueSummaryData(this.datatableFilterParams);
       }
     });

@@ -16,9 +16,9 @@ export class SetRelativeHeightDirective {
   }
 
   setRelativeHeight() {
+    let loop_counter = 0;
     let loop = setInterval(() => {
-      let loop_counter = 0;
-      if (Array.from(document.getElementsByClassName('datatable')).length) {
+      if (Array.from(document.getElementsByClassName('datatable')).length && !document.getElementById('revenue-drilldown')) {
         if (Array.from(document.getElementsByClassName('empty-state')).length) {
           this._elementRef.nativeElement.style.height = document.getElementsByClassName('datatable')[0].clientHeight + document.getElementsByClassName('empty-state')[0].clientHeight + 'px';
         } else {
@@ -31,12 +31,22 @@ export class SetRelativeHeightDirective {
         this._elementRef.nativeElement.style.height = document.getElementById('line-item-targeting-wrapper').clientHeight + 'px';
       } else if (document.getElementById('goal-targeting-wrapper')) {
         this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
+      } else if (document.getElementById('revenue-drilldown')) {
+        this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight - 12) + 'px';
+        if (document.getElementsByClassName('empty-state') && Array.from(document.getElementsByClassName('empty-state')).length) {
+          this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight) + 'px';
+        } else {
+          if (document.getElementsByClassName('datatable-footer') && document.getElementsByClassName('datatable-footer').length > 0) {
+            let height = document.getElementsByClassName('datatable-footer')[0].clientHeight + 12;
+            this._elementRef.nativeElement.style.height = document.getElementById('revenue-drilldown').clientHeight - height + 'px';
+          }
+        }
       }
-
       // Run the loop for 10 seconds.
       if (loop_counter >= 20) {
         clearInterval(loop);
       }
+      loop_counter = loop_counter + 1;
     }, 500);
   }
 }

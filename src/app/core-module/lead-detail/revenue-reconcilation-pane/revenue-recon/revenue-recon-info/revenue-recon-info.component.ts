@@ -45,10 +45,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   }
 
 
-  getPercentage(bookedRevenue, deliveredRevenue) {
-    return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
-  }
-
   onKeyUp(searchTextValue: string) {
     this.subject.next(searchTextValue);
   }
@@ -65,6 +61,10 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
       'isOpened': true, 'activeURL': this.router.url,
       'id': goalId, 'name': goalName, 'leadId': this.pageId, 'leadName': this.leadName
     });
+  }
+
+  getFilterCount(filterData) {
+    return filterData.length;
   }
 
 }
