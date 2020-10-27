@@ -49,6 +49,14 @@ main {
 	padding-left: 70px;
 }
 
+body:not(.modal-open){
+	padding-right: 0px !important;
+}
+
+.modal {
+	padding-right: 0;
+}
+
 // radio buttons
 $color1: #f4f4f4;
 $color2: #3197EE;
@@ -66,7 +74,6 @@ body {
 	padding-right: 0 !important;
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
-	width: 100% !important;
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
