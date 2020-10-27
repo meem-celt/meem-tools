@@ -320,8 +320,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.externalDatatableFilterParams) {
       this.tableApiURL = this.tableApiURL + this.service.toQueryParams(this.externalDatatableFilterParams);
     }
-    const fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    this.service.getDataTableRows(this.tableApiURL + fields + ',' + this.hiddenFields, offset, this.filters, this.limit)
+    let fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    fields = this.hiddenFields ? fields + ',' + this.hiddenFields : '';
+    this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
       .subscribe((result) => {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];

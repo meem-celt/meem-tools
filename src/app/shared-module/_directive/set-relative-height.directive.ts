@@ -32,12 +32,12 @@ export class SetRelativeHeightDirective {
       } else if (document.getElementById('goal-targeting-wrapper')) {
         this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
       } else if (document.getElementById('revenue-drilldown')) {
-        this._elementRef.nativeElement.style.height = document.getElementById('revenue-drilldown').clientHeight + 'px';
+        this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight - 12) + 'px';
         if (document.getElementsByClassName('empty-state') && Array.from(document.getElementsByClassName('empty-state')).length) {
-          this._elementRef.nativeElement.style.height = document.getElementById('revenue-drilldown').clientHeight + 'px';
+          this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight) + 'px';
         } else {
           if (document.getElementsByClassName('datatable-footer') && document.getElementsByClassName('datatable-footer').length > 0) {
-            let height = document.getElementsByClassName('datatable-footer')[0].clientHeight;
+            let height = document.getElementsByClassName('datatable-footer')[0].clientHeight + 12;
             this._elementRef.nativeElement.style.height = document.getElementById('revenue-drilldown').clientHeight - height + 'px';
           }
         }
