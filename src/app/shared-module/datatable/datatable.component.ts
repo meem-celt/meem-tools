@@ -140,7 +140,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
-      this.fetch(0);
+      if (this.tableApiURL) {
+        this.fetch(0);
+      }
     }
   }
 
@@ -552,6 +554,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
             }
             break;
+          case (DatatableConfig.REVENUEPANE):
+            if (this.footerTitle.toLowerCase().includes('goal')) {
+              const id = event.row['id'] ? event.row['id'] : event.row[action.id];
+              this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
+            } else {
+              const id = event.row['id'] ? event.row['id'] : event.row[action.id];
+              this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
+            }
+            break;  
         }
       }
     }

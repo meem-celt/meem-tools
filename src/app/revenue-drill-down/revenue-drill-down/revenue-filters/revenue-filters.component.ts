@@ -29,7 +29,8 @@ export class RevenueFiltersComponent implements OnInit {
   ngAfterViewInit() {
     setTimeout((res) => {
       this.initialLoad = true;
-    }, 500);
+      this.onSubmit();
+    }, 200);
   }
 
   getReport() {
@@ -38,32 +39,35 @@ export class RevenueFiltersComponent implements OnInit {
         const config = formConfig;
         this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
-        this.form.controls['drilldownDimension'].setValue({"id": 1,"name": "Sales Person","type": "DEVICE"});
-        this.form.controls['salesRegion'].setValue([{
-          "id": 5,
-          "name": "India",
-          "salesRegionCode": null,
-          "isActive": true,
-          "group": null
-      }]); 
+        this.formFields.forEach(el => {
+          if(el.key !== 'monthSelection' && el.key !== 'org') {
+            if(el.metaData && el.metaData.defaultValue) {
+              this.form.controls[el.key].setValue(el.metaData.defaultValue);
+            }
+          }
+        }); 
       });
     });
   }
 
   resetFieldsToDefault() {
+    this.formFields.forEach(el => {
+      if(el.key !== 'monthSelection' && el.key !== 'org') {
+        if(el.metaData && el.metaData.resetToDefaultValue) {
+          if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
+          this.form.controls[el.key].setValue(el.metaData.resetToDefaultValue);
+          }
+        } else{
+          this.form.controls[el.key].reset();
+        }
+      }
+    }); 
     const event = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
     this.form.controls['monthSelection'].setValue(new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]);
     this.service.getCurrentUserInfo().subscribe(res => {
       if (this.form.controls['org'].value.id !== res.id) {
         this.form.controls['org'].setValue(res);
       }
-      this.form.controls['salesRegion'].setValue([{
-        "id": 5,
-        "name": "India",
-        "salesRegionCode": null,
-        "isActive": true,
-        "group": null
-      }]);
     });
   }
  
@@ -93,9 +97,17 @@ export class RevenueFiltersComponent implements OnInit {
         if(this.form.controls[field.key].value) {
           submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
           submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
+        } else {
+          const defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
+          const value = new Date(defaultmonthRange[0].getTime() - defaultmonthRange[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(defaultmonthRange[1]).getTime() - endOfMonth(defaultmonthRange[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+          submissionData['startDate'] = value.split(',')[0];
+          submissionData['endDate'] = value.split(',')[1];
         }   
       }
     });
-    this.displayDataChange.emit(submissionData);
+    
+    if(Object.keys(submissionData).length === this.formFields.length){
+      this.displayDataChange.emit(submissionData);
+    }
   }
 }

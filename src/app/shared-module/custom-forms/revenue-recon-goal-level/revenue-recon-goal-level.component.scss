@@ -3,8 +3,6 @@
 .main-row {
   overflow-y: scroll;
   overflow-x: hidden;
-  max-height: var(--height);
-  min-height: var(--height);
 }
 
 hr {
@@ -51,7 +49,7 @@ hr {
 
   .grid-container {
     display: grid;
-    grid-template-columns: auto auto auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     border: 0.5px solid rgba($color: $dark-gray, $alpha: 0.2);
     grid-column-gap: 1px;
     grid-row-gap: 1px;

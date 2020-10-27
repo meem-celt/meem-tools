@@ -26,11 +26,11 @@
         </div>
     </div>
 
-    <div class="" *ngIf="tab === 1">
+    <div class="" *ngIf="tab === 1" [ngClass]="{'lead-pane' : contextName === 'Lead','goal-pane' : contextName === 'Goal'}" style="overflow-y: scroll;" >
         <app-revenue-recon [pageId]="id" [leadName]="leadNameClick" [contextName]="contextName"></app-revenue-recon>
     </div>
 
-    <div *ngIf="tab === 2">
+    <div *ngIf="tab === 2" style="height: calc(100vh - 200px);overflow-y: scroll;">
         <app-recon-history [pageId]="id" [contextName]="contextName" [leadName]="data.name"></app-recon-history>
     </div>
 </div>
