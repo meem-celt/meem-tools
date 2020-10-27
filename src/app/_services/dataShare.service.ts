@@ -21,6 +21,7 @@ export class DataShareService {
     public orgLogoUpdated = new BehaviorSubject<boolean>(false);
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
+    public isDataTableExpanded = new BehaviorSubject<boolean>(false);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -240,5 +241,13 @@ export class DataShareService {
 
     getRevenueReconcilationEditPane() {
         return this.revenueReconcilationEditPane.asObservable();
+    }
+   
+    togglDataTableExpanded(state) {
+        this.isDataTableExpanded.next(state);
+    }
+
+    getDataTableExpanded() {
+        return this.isDataTableExpanded.asObservable();
     }
 }    
