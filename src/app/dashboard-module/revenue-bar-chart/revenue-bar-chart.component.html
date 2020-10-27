@@ -27,7 +27,7 @@
                 <form [formGroup]="filterForm">
                     <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small-db>
-                    <button (click)="changeDateRange()"
+                    <button (click)="changeDateRange(); $event.stopPropagation()"
                         class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
                 </form>
             </div>
@@ -48,7 +48,7 @@
                 <form [formGroup]="filterForm">
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small>
-                    <button (click)="changeDrilldownOptions()"
+                    <button (click)="changeDrilldownOptions(); $event.stopPropagation()"
                         class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
                 </form>
             </div>
