@@ -53,11 +53,6 @@ main {
 $color1: #f4f4f4;
 $color2: #3197EE;
 
-.overflow-hidden-x {
-	overflow-x: hidden;
-}
-
-
 html,
 body {
 	// background-image: radial-gradient(circle at 100% 100%, #2b2e43, #181a27);
@@ -71,7 +66,7 @@ body {
 	padding-right: 0 !important;
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
-	width: 100vw !important;
+	width: 100% !important;
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
