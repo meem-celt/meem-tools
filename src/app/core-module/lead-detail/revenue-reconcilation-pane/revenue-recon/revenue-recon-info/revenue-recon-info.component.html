@@ -6,15 +6,18 @@
           <div class="col float-right px-0">
             <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData()"></app-filter>
           </div>
-          <div [ngClass]="searchInput ? 'col-8' : 'col-2'" class="float-right">
+          <div  class="float-right">
             <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
               class="d-inline-flex pl-0">
               <span>
                 <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
                   (keyup)="onKeyUp($event)">
               </span>
-              <span *ngIf="searchShowable">
-                <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-search sg-color ic-16 pl-0"></span></a>
+              <span *ngIf="searchShowable && searchText.length === 0">
+                <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-search sg-color cursor ic-16 pl-0"></span></a>
+              </span>
+              <span *ngIf="searchText.length > 0">
+                <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-cross sg-color ic-8 cursor pl-0"></span></a>
               </span>
             </span>
           </div>
@@ -33,8 +36,7 @@
         <div class="row d-flex flex-column w-50 pl-3">
           <div class="t-14 d-color" style="max-width: 250px;" appEllipses>{{data.name}}</div>
           <div class="sbh-10 light-gray mt-1"> {{ data.id }}
-            <span *ngIf = "data.isReconciled">| RECONCILED </span>
-            <span *ngIf = "!data.isReconciled">| NOT RECONCILED </span>
+            <span> {{ data.isReconciled ? '| RECONCILED' : '| NOT RECONCILED' }}  </span>
           </div>
         </div>
         <div class="w-25" style="min-width: 25%;">

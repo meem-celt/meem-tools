@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { endOfMonth } from 'date-fns';
+import { format, startOfMonth, endOfMonth } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-filters',
@@ -62,9 +62,9 @@ export class RevenueFiltersComponent implements OnInit {
           this.form.controls[el.key].reset();
         }
       }
-    }); 
-    const event = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
-    this.form.controls['monthSelection'].setValue(new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]);
+    });
+    let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
+    this.form.controls['monthSelection'].setValue(value);
     this.service.getCurrentUserInfo().subscribe(res => {
       if (this.form.controls['org'].value.id !== res.id) {
         this.form.controls['org'].setValue(res);
@@ -99,10 +99,8 @@ export class RevenueFiltersComponent implements OnInit {
           submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
           submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
         } else {
-          const defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
-          const value = new Date(defaultmonthRange[0].getTime() - defaultmonthRange[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(defaultmonthRange[1]).getTime() - endOfMonth(defaultmonthRange[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-          submissionData['startDate'] = value.split(',')[0];
-          submissionData['endDate'] = value.split(',')[1];
+          submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
+          submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
         }
       }
     });
