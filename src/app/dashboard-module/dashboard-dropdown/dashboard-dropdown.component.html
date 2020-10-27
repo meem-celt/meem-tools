@@ -1,5 +1,7 @@
 <div class="btn-group dashboard-dropdown" dropdown>
     <button
+        clickOutside
+        (clickOutside)="isExpanded = false"
         (click)="isExpanded = !isExpanded"
         [ngClass]="dashboardLarge ? 't-14' : 't-12'" 
         id="button-basic" dropdownToggle type="button" class="btn cg-color p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">

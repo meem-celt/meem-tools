@@ -19,6 +19,7 @@ export class DashboardDropdownComponent implements OnInit {
   constructor() { }
 
   handleOptionChange(option) {
+    this.isExpanded = false;
     this.selectedOption = option;
     this.optionChanged.emit(option);
   }
