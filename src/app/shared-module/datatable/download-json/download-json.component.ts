@@ -42,9 +42,13 @@ export class DownloadJSONComponent implements OnChanges {
       this.pageHeader = result['tooltipText'];
     })
     this.modalService.onShow.subscribe(() => {
+      this.renderer.removeClass(document.body, 'overflow-scroll-y');
+      this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')
       this.isOpen = true;
     });
     this.modalService.onHide.subscribe(() => {
+      this.renderer.addClass(document.body, 'overflow-scroll-y');
+      this.renderer.setStyle(document.body, 'width', '100%')
       this.isOpen = false;
     });
   }
@@ -66,8 +70,7 @@ export class DownloadJSONComponent implements OnChanges {
 
 
   openModal(template: TemplateRef<any>) {
-    this.renderer.removeClass(document.body, 'overflow-scroll-y');
-    this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md' });
+    this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered modal-md', animated: false });
     let currentDate = format(new Date(), 'ddMMMyy');
     let currentTime = format(new Date(), 'HH:mm:ss');
 
@@ -84,7 +87,6 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   cancel() {
-    this.renderer.addClass(document.body, 'overflow-scroll-y');
     this.modalRef.hide();
   }
 
@@ -126,7 +128,6 @@ export class DownloadJSONComponent implements OnChanges {
           console.error(error);
           this.createForm();
         });
-      this.renderer.removeClass(document.body, 'overflow-scroll-y');
       this.modalRef.hide();
     }
   }

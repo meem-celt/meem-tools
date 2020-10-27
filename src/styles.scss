@@ -49,14 +49,17 @@ main {
 	padding-left: 70px;
 }
 
+body:not(.modal-open){
+	padding-right: 0px !important;
+}
+
+.modal {
+	padding-right: 0;
+}
+
 // radio buttons
 $color1: #f4f4f4;
 $color2: #3197EE;
-
-.overflow-hidden-x {
-	overflow-x: hidden;
-}
-
 
 html,
 body {
@@ -71,7 +74,6 @@ body {
 	padding-right: 0 !important;
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;
-	width: 100vw !important;
 	position: relative;
 	opacity: 1;
 	transition: 1s opacity;
@@ -1542,6 +1544,34 @@ a#all_table_next {
 	}
 }
 
+.custom-control-input { 
+	outline: 0;
+    visibility: hidden;
+    width: 15px;
+    margin: 0;
+    display: block;
+    float: left;
+    font-size: inherit;
+}
+
+.custom-control-label::before {
+	width: 12px;
+    height: 12px;
+    background: transparent;
+    border: 1.2px solid #8990ad;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.custom-control-input:checked + .custom-control-label::after {
+	transform: translate(3px, 3.8px) rotate(-45deg);
+	width: 7px;
+	height: 3.5px;
+	border: 2px solid #fff;
+	border-top-style: none;
+	border-right-style: none;
+}
 
 // Buttons and button states
 .link-btn {

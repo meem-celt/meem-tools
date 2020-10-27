@@ -18,13 +18,13 @@ export class BackdropDirective implements OnInit, OnDestroy {
         this.renderer.appendChild(this.renderer.parentNode(this._elementRef.nativeElement), newElement);
         this.renderer.addClass(this._elementRef.nativeElement, 'pane-container');
         this.renderer.addClass(document.body, 'modal-open');
-        // // this.renderer.addClass(document.body, 'mr-1');
-        // this.renderer.removeClass(document.body, 'overflow-scroll-y');
+        this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')
+        this.renderer.removeClass(document.body, 'overflow-scroll-y');
     }
 
     ngOnDestroy() {
         this.renderer.removeClass(document.body, 'modal-open');
-        // // this.renderer.removeClass(document.body, 'mr-1');
-        // this.renderer.addClass(document.body, 'overflow-scroll-y');
+        this.renderer.setStyle(document.body, 'width', '100%')
+        this.renderer.addClass(document.body, 'overflow-scroll-y');
     }
 }
