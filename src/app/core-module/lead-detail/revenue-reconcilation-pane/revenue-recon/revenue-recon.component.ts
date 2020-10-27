@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs/internal/Subject';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -94,6 +95,7 @@ export class RevenueReconComponent implements OnInit {
             max = NumberFormat.nFormatter(max, 2, 'en-US');
             el.revenue.left  = Number(NumberFormat.nFormatter(el.revenue.left, 2, 'en-US', max.si)) + ' ' + max.symbol;
             el.revenue.right = Number(NumberFormat.nFormatter(el.revenue.right, 2, 'en-US', max.si)) + ' ' + max.symbol;
+            el = ReconReportsTimeConversion.getTimeDifference(el,el.modified_date);
             return el;
           }
         });

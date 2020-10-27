@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -75,7 +76,7 @@ export class ReconHistoryComponent implements OnInit {
             this.reconReportHistoryByGoal.splice(data.index, 0, data.data);
           });
           this.reconReportHistoryByGoal.map(report => {
-            this.getTimeDifference(report, report['history_date']);
+            report = ReconReportsTimeConversion.getTimeDifference(report, report['history_date']);
           });
           setTimeout(res => {
             this.initialLoad = true;
@@ -86,7 +87,7 @@ export class ReconHistoryComponent implements OnInit {
         this.service.getreconReportHistoryByLead(this.service.toQueryParams(params)).subscribe(res => {
           this.reconReportHistoryByLead = res['results'].reverse();
           this.reconReportHistoryByLead.map(report => {
-            this.getTimeDifference(report, report['modified_date']);
+            report = ReconReportsTimeConversion.getTimeDifference(report, report['modified_date']);
           });
           setTimeout(res => {
             this.initialLoad = true;
@@ -103,45 +104,4 @@ export class ReconHistoryComponent implements OnInit {
     });
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
   }
-
-  getTimeDifference(report, history_date) {
-    let hourDiff = new Date().getTime() - new Date(history_date).getTime(); //in ms
-    let secDiff = hourDiff / 1000; //in s
-    let minDiff = hourDiff / 60 / 1000; //in minutes
-    let hDiff = hourDiff / 3600 / 1000; //in hours
-    let humanReadable = {};
-    humanReadable['hours'] = Math.floor(hDiff);
-    humanReadable['minutes'] = Math.floor(minDiff - 60 * humanReadable['hours']);
-    if (hDiff >= 24) {
-      const dayDiff = Math.floor(Math.floor(hDiff) / 24);
-      if (dayDiff > 7) {
-        const week = Math.floor(dayDiff / 7);
-        if (week > 4) {
-          let monthsDiff = (new Date().getFullYear() - new Date(history_date).getFullYear()) * 12;
-          monthsDiff += new Date().getMonth();
-          monthsDiff -= new Date(history_date).getMonth();
-          monthsDiff <= 0 ? 0 : monthsDiff;
-          if (monthsDiff > 12) {
-            const years = Math.floor(monthsDiff / 12);
-            report['history_time'] = years <= 1 ? `${Math.floor(monthsDiff / 12)} year ago` : `${Math.floor(monthsDiff / 12)} years ago`;
-          } else {
-            report['history_time'] = monthsDiff <= 1 ? `${monthsDiff} month ago` : `${monthsDiff} months ago`;
-          }
-        } else {
-          report['history_time'] = week <= 1 ? `${week} week ago` : `${week} weeks ago`;
-        }
-      } else { // days
-        const days = Math.floor(Math.floor(hDiff) / 24);
-        report['history_time'] = days <= 1 ? `${days} day ago` : `${days} days ago`;
-      }
-    } else {
-      if (Math.floor(hDiff) > 0) { // hours
-        const hours = Math.floor(hDiff);
-        report['history_time'] = hours <= 1 ? `${hours} hr ago` : `${hours} hrs ago`;
-      } else { // minutes or seconds
-        let minutes = Math.floor(minDiff - 60 * humanReadable['hours']);
-        report['history_time'] = minutes > 0 ? `${minutes} minutes ago` : ` ${Math.floor(secDiff - ((60 * 60 * humanReadable['hours']) + (60 * humanReadable['minutes'])))} seconds ago`;
-      }
-    }
-  }
-}
+}  

@@ -8,7 +8,10 @@ export class SetRelativeHeightDirective {
   constructor(private _elementRef: ElementRef, private dataShare: DataShareService) {
     this.dataShare.getTabChanged().subscribe(result => {
       this.setRelativeHeight();
-    })
+    });
+    this.dataShare.getDataTableExpanded().subscribe(resuult => {
+      this.setRelativeHeight();
+    });
   }
 
   ngAfterViewInit() {
@@ -32,7 +35,7 @@ export class SetRelativeHeightDirective {
       } else if (document.getElementById('goal-targeting-wrapper')) {
         this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
       } else if (document.getElementById('revenue-drilldown')) {
-        this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight - 12) + 'px';
+        this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight) + 'px';
         if (document.getElementsByClassName('empty-state') && Array.from(document.getElementsByClassName('empty-state')).length) {
           this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight) + 'px';
         } else {
