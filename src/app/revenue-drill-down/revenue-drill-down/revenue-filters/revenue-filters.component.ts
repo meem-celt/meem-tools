@@ -47,6 +47,8 @@ export class RevenueFiltersComponent implements OnInit {
           }
         }); 
       });
+      // submit data on first load by default
+      this.onSubmit();
     });
   }
 
@@ -106,8 +108,6 @@ export class RevenueFiltersComponent implements OnInit {
       }
     });
     
-    if(Object.keys(submissionData).length === this.formFields.length){
-      this.displayDataChange.emit(submissionData);
-    }
+    this.displayDataChange.emit(submissionData);
   }
 }
