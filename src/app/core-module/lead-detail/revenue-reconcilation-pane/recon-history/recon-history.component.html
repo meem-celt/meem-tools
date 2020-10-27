@@ -1,7 +1,7 @@
 <div class="position-absolute w-100 h-100 spinner" *ngIf="!initialLoad">
     <div class="d-flex text-center align-items-center">
       <span class="spinner-border text-primary align-middle"></span>
-      <span class="p-3 t-12 ts6 d-color ">Fetching Results</span>
+      <span class="p-3 t-12 ts6 d-color ">Fetching History</span>
     </div>
   </div>
   <div class="ml-4" *ngIf="contextName === 'Goal' && initialLoad" @bottom-half>
@@ -36,12 +36,12 @@
               <p class="m-0 p-0 t-10"> to <span class="d-color t-12">{{ data.value }} </span></p>
             </td>
           </tr>
+          <div *ngIf="reconReportHistoryByGoal.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
         </div>
       </tbody>
     </table>
     <div *ngIf = "reconReportHistoryByGoal.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No History To Be Displayed</div>
   </div>
-  
   <div class="ml-4" *ngIf="contextName === 'Lead' && initialLoad"  @bottom-half>
     <table class="col mt-0 mb-2 mr-4 loadingAnim" *ngIf="reconReportHistoryByLead.length > 0">
       <thead>
@@ -65,9 +65,9 @@
           <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
           <td class="col-4 t-12 px-2 d-color mt-3"> {{ data.history_time }} </td>
         </tr>
+        <div *ngIf="reconReportHistoryByLead.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
         </div>
       </tbody>
     </table>
     <div *ngIf = "reconReportHistoryByLead.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No History To Be Displayed</div>
   </div>
-  

@@ -15,7 +15,7 @@
                             <app-revenue-reconciled [pipelineData] = "pipelineData"></app-revenue-reconciled>
                         </div>
                      </div>
-                     <div class="mx-0 p-0" [ngClass]="expandTableView? 'mt-0': 'mt-0'" >
+                     <div class="mx-0 p-0">
                         <app-tabs [pageName]="page" [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs>
                     </div>
                  </div>
