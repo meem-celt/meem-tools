@@ -1,0 +1,46 @@
+export class DatatableState {
+    public static getLoadingState(title, searchStateWord) {
+        let extra = '';
+        if (title) {
+            extra = `
+            <div class="d-flex flex-column justify-content-center  align-items-center mt-5">
+                <span class="sbh-20 d-color">${searchStateWord} your ${title}s</span>
+                <span class="message t-12 d-color mt-2 op5">This may take a moment.</span>
+                <span class="message t-12 d-color mt-2 op5">Please stay connected.</span>
+            </div>
+            `
+        }
+        return `
+            <div class="d-flex justify-content-center align-items-center h-100">
+                <div class="d-flex flex-column justify-content-center  align-items-center" >
+                    <div class="spinner-border" style="" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    ${extra}
+                </div>
+            </div>
+        `
+    }
+
+    public static getEmptyState(title) {
+        return `
+            <img src="./assets/images/empty-state.svg" class="p-3">
+            <div class="text p-3 w-25">
+                <div class="sbh-20 d-color">Get Started!</div>
+                <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating new ${title} </div>
+                <div class="btn btn-primary btn-md mt-3 cursor-disabled op5">Create ${title} </div>
+            </div>
+        `;
+    }
+
+    public static getEmptyStateSearch() {
+        return `
+            <img src="./assets/images/search-empty-state.svg" class="p-3">
+            <div class="text p-3 w-25">
+                <div class="sbh-20 d-color">No results found!</div>
+                <div class="message t-12 d-color mt-2 op5">Looks like there are no entries matching your keyword, Retry
+                    using another keyword</div>
+            </div>
+        `;
+    }
+}

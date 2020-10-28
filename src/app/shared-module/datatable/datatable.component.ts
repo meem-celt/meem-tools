@@ -16,6 +16,7 @@ import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DTMeta } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
+import { DatatableState } from './datatable-state';
 
 
 @Component({
@@ -502,6 +503,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   onActivate(event) {
     if (event.type == 'click' && event.cellIndex != 0) {
       let action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
+      console.log(this.dataTableTitle, action)
       if (this.dataTableTitle.toLowerCase() in action) {
         action = action[this.dataTableTitle.toLowerCase()];
       }
@@ -579,5 +581,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
     const diff = this.getIds(this.rows).filter(e => this.getIds(this.selected).indexOf(e) !== -1);
     this.selectAllOnPage[this.page] = diff.length === this.rows.length ? true : false;
+  }
+
+  get emptyMessage() {
+    if (this.loadingIndicator && this.loaded) {
+      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching': 'Finding');
+    } else if (this.rows.length  == 0 && !this.loadingIndicator && this.loaded) {
+      if (this.getDictCount(this.filters) === 0) {
+        return DatatableState.getEmptyState(this.footerTitle);
+      } else {
+        return DatatableState.getEmptyStateSearch();
+      }
+    }
   }
 }

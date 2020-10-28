@@ -124,23 +124,18 @@
  }
 
 
-
-.empty-state {
-    z-index: 10;
-    .text {
-        display: grid;
-    }
+::ng-deep .empty-row {
     background-color: $white-color;
     min-height: calc(var(--height));
-    border-radius: 0 0 6px 6px;
-    .message {
-        opacity: 0.5;
-        line-height: 1.58;
-    }
-
-    &::after {
-        content: "";
-        min-height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+        color: #228CFF;
     }
 }
 
