@@ -2,7 +2,7 @@
 <div class="position-absolute w-100 h-100 spinner" *ngIf="!revenueDataFetch && !goalDetailDataFetch && pageName === 'Lead'">
   <div class="d-flex text-center align-items-center">
     <span class="spinner-border text-primary align-middle"></span>
-    <span class="p-3 t-12 ts6 d-color ">Fetching Results</span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching Recon Details</span>
   </div>
 </div>
 <div class="mx-3" *ngIf="totalRevenueData && monthlyRevenueData && revenueDataFetch && goalDetailDataFetch" @top-half>
@@ -54,6 +54,6 @@
   </table>
 </div>
 <app-revenue-recon-info [pageId]="pageId" [deliveryData]="deliveryData" [leadName]="leadName"
-  *ngIf="pageName === 'Lead' && revenueDataFetch && goalDetailDataFetch"></app-revenue-recon-info>
+ *ngIf="pageName === 'Lead' && revenueDataFetch && goalDetailDataFetch"></app-revenue-recon-info>
 <app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" *ngIf="pageName === 'Goal'">
 </app-revenue-recon-goal-level>
