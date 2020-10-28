@@ -365,6 +365,8 @@ export class RevenueChartComponent implements OnInit {
           'operator_string': 'or'
         }
       ]
+    } else {
+      this.defaultParams.report_parameters.dimension_filters = [];
     }
 
     this.changeDateRange();

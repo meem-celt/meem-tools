@@ -6,9 +6,9 @@
                 <a (click)="sort(headerColumn.orderingField, '')" href="Javascript:;" class="table-sort-asc sorting" [hidden]="!over"></a>
                 <a (click)="sort(headerColumn.orderingField, '-')" href="Javascript:;" class="table-sort-desc sorting" [hidden]="!over"></a>
             </span>
-            <div class="expander-icon">
-                <a *ngIf="isExpandableCheck && isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5" [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
-            </div>
         </div>
     </div>
 </span>
+<div class="expander-icon">
+    <a *ngIf="isExpandableCheck && isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5" [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
+</div>

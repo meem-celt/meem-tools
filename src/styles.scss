@@ -409,7 +409,7 @@ main {
 	padding-top: 90px;
 
 	section.quick-header {
-		min-width: calc(100vw - 70px);
+		min-width: calc(100% - 70px);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -417,7 +417,7 @@ main {
 		margin-bottom: 16px;
 		margin: 0 -40px;
 		// padding: 0 60px;
-		position: fixed;
+		position: absolute;
 		width: calc(100% - 70px);
 		top: 0;
 		z-index: 999;
@@ -2207,7 +2207,7 @@ app-tabs {
 
 .material-text-field {
     background: none;
-    color: $md-checkbox-border-color;
+    color: $dark-gray;
     display: block;
     width: 100%;
     border: none;
