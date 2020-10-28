@@ -1,120 +1,130 @@
 <header class="h-100">
   <div>
-  <div class="site-logo-wrapper col">
-    <img *ngIf="orgLogo" [src]="orgLogo" alt="Organization Logo" />
-    <img *ngIf="!orgLogo" src="./assets/images/voiro_logo.svg" alt="Voiro logo" />
+    <div class="site-logo-wrapper col">
+      <img *ngIf="orgLogo" [src]="orgLogo" alt="Organization Logo" />
+      <img *ngIf="!orgLogo" src="./assets/images/voiro_logo.svg" alt="Voiro logo" />
+    </div>
+    <nav class="main_nav">
+      <div class="top-nav">
+        <ul class="main-navigation pinned-links">
+          <li>
+            <a tooltip="Dashboard" container="body" containerClass="text-nowrap" triggers="hover"
+              routerLink="/dashboard" placement="right" routerLinkActive="active">
+              <span class="icon2-dashboard cg-color"></span>
+            </a>
+          </li>
+          <li>
+            <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
+              routerLink='/core' routerLinkActive="active">
+              <span class="icon2-leads cg-color"></span>
+            </a>
+          </li>
+          <li>
+            <a tooltip="Channels" container="body" placement="right" triggers="hover" routerLink='/channels'
+              routerLinkActive="active">
+              <span class="icon2-channels cg-color"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <hr>
+      <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" (mouseleave)="isScrollabled=false"
+        [ngClass]="isScrollabled ? 'scroller': ''">
+        <ul class="main-navigation">
+          <li>
+            <a tooltip="Create new" container="body" triggers="hover" [adaptivePosition]="false" delay="500"
+              containerClass="text-nowrap" placement="right">
+              <span class="icon2-add"></span>
+            </a>
+          </li>
+          <li>
+            <a tooltip="Search" container="body" triggers="hover" [adaptivePosition]="false" delay="500"
+              placement="right" (click)="openSearch()">
+              <span class="icon2-search cg-color" style="color: #676976;"></span>
+            </a>
+          </li>
+          <li>
+            <a tooltip="Mentions & More" triggers="hover" containerClass="text-nowrap" placement="right"
+              container="body" [adaptivePosition]="false" delay="500">
+              <span class="badge-round p-0"></span>
+              <span class="icon2-mention cg-color "></span>
+            </a>
+          </li>
+          <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              <span class="icon2-tool cg-color"></span>
+            </a>
+            <ul *dropdownMenu class="dropdown-menu menu-right top">
+              <div class="sbh-14 d-color p-3">Tools</div>
+              <li role="menuitem"><a class="dropdown-item" href="#" routerLink='/revenueDrilldown'>Revenue
+                  Drill-down</a></li>
+            </ul>
+          </li>
+        </ul>
+
+        <ul class="main-navigation">
+          <li>
+            <a tooltip="Pin-Board" containerClass="text-nowrap" triggers="hover" placement="right" container="body"
+              [adaptivePosition]="false" delay="500">
+              <span class="icon2-pinboard cg-color"></span>
+            </a>
+          </li>
+          <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownSettings="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              <span class="icon2-settings cg-color"></span>
+            </a>
+            <ul *dropdownMenu class="dropdown-menu menu-right bottom">
+              <div class="sbh-14 d-color p-3">Settings</div>
+              <li role="menuitem" (mouseenter)="dpinner.show()" dropdown [isAnimated]="false" placement="right"
+                container="body" #dpinner="bs-dropdown">
+                <a class="dropdown-item px-2 py-0" dropdownToggle data-toggle="tooltip" title="test">
+                  <div class="d-flex justify-content-between align-items-center w-100">
+                    <span class="mx-2 py-2">Admin</span>
+                    <span class="icon-chevron-right"></span>
+                  </div>
+                </a>
+                <ul *dropdownMenu class="dropdown-menu" (mouseleave)="dpinner.hide()">
+                  <li role="menuitem"><a class="dropdown-item" href="#">Upload Logo</a></li>
+                  <li role="menuitem"><a class="dropdown-item" href="#">Set Landing Page</a></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <a tooltip="Support" placement="right" container="body" triggers="hover" [adaptivePosition]="false"
+              delay="500">
+              <span class="icon-support2 cg-color"></span>
+            </a>
+          </li>
+          <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownProfile="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              <img src="./assets/images/avatar.svg" alt="avatar">
+            </a>
+            <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">
+              <div class="profile-dropdown p-4">
+                <span class="profile-img rounded-circle">
+                  <img class="rounded-circle" [src]="displayPicture" alt="Display Picture" width="70px" />
+                  <span (click)="openChangeModal()" class="icon2-edit ic-10"></span>
+                </span>
+                <span class="username ">{{ name }}</span>
+                <!-- <span class="identifier">OPS Manager</span> -->
+              </div>
+              <div class="logout-container">
+                <button class="btn logout-btn" (click)="logout()">Logout</button>
+                <!-- <button type="button" class="btn reset-btn">Reset password</button> -->
+              </div>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </nav>
   </div>
-  <nav class="main_nav">
-    <div class="top-nav">
-      <ul class="main-navigation pinned-links">
-        <li>
-          <a tooltip="Dashboard" container="body" containerClass="text-nowrap" triggers="hover" routerLink="/dashboard" placement="right" routerLinkActive="active">
-            <span class="icon2-dashboard cg-color"></span>
-          </a>
-        </li>
-        <li>
-          <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap" routerLink='/core' routerLinkActive="active">
-            <span class="icon2-leads cg-color"></span>
-          </a>
-        </li>
-        <li>
-          <a tooltip="Channels" container="body" placement="right" triggers="hover" routerLink='/channels' routerLinkActive="active">
-            <span class="icon2-channels cg-color"></span>
-          </a>
-        </li>
-      </ul>
-    </div>
-    <hr>
-    <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" 
-            (mouseleave)="isScrollabled=false" [ngClass]="isScrollabled ? 'scroller': ''">
-      <ul class="main-navigation" >
-        <li>
-          <a tooltip="Create new" container="body" triggers="hover" [adaptivePosition]="false" delay="500" containerClass="text-nowrap" placement="right"  >
-            <span class="icon2-add"></span>
-          </a>
-        </li>
-        <li>
-          <a tooltip="Search" container="body" triggers="hover" [adaptivePosition]="false" delay="500" placement="right" (click)="openSearch()">
-            <span class="icon2-search cg-color" style="color: #676976;"></span>
-          </a>
-        </li>
-        <li>
-          <a tooltip="Mentions & More" triggers="hover" containerClass="text-nowrap" placement="right" container="body" [adaptivePosition]="false" delay="500">
-            <span class="badge-round p-0"></span>
-            <span class="icon2-mention cg-color "></span>
-          </a>
-        </li>
-        <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right" triggers="mouseenter:mouseleave mouseenter:click" 
-                    container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon2-tool cg-color"></span>
-          </a>
-          <ul *dropdownMenu class="dropdown-menu menu-right top">
-            <div class="sbh-14 d-color p-3">Tools</div>
-            <li role="menuitem"><a class="dropdown-item" href="#" routerLink='/revenueDrilldown'>Revenue Drill-down</a></li>
-          </ul>
-        </li>
-      </ul>
-    
-      <ul class="main-navigation">
-        <li>
-          <a tooltip="Pin-Board" containerClass="text-nowrap" triggers="hover" placement="right" container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon2-pinboard cg-color"></span>
-          </a>
-        </li>
-        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownSettings="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownSettings.isOpen ? '' : 'Settings'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
-                  container="body" [adaptivePosition]="false" delay="500">
-            <span class="icon2-settings cg-color"></span>
-          </a>
-          <ul *dropdownMenu class="dropdown-menu menu-right bottom">
-            <div class="sbh-14 d-color p-3">Settings</div>
-            <li role="menuitem" (mouseenter)="dpinner.show()"  dropdown [isAnimated]="false" placement="right" container="body" #dpinner="bs-dropdown">
-              <a class="dropdown-item px-2 py-0" dropdownToggle data-toggle="tooltip" title="test">
-                <div class="d-flex justify-content-between align-items-center w-100">
-                  <span class="mx-2 py-2">Admin</span>
-                  <span class="icon-chevron-right"></span>
-                </div>
-              </a>
-              <ul *dropdownMenu class="dropdown-menu" (mouseleave)="dpinner.hide()">
-                <li role="menuitem"><a class="dropdown-item" href="#">Upload Logo</a></li>
-                <li role="menuitem"><a class="dropdown-item" href="#">Set Landing Page</a></li>
-              </ul>
-            </li>
-          </ul>
-        </li>
-        <li>
-          <a tooltip="Support" placement="right" container="body" triggers="hover" [adaptivePosition]="false" delay="500">
-            <span class="icon-support2 cg-color"></span>
-          </a>
-        </li>
-        <li class="dropdown" dropdown container="body"  [isAnimated]="false" #dropdownProfile="bs-dropdown">
-          <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right" triggers="mouseenter:mouseleave mouseenter:click"
-                  container="body" [adaptivePosition]="false" delay="500">
-            <img src="./assets/images/avatar.svg" alt="avatar">
-          </a>
-          <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">
-            <div class="profile-dropdown p-4">
-              <span class="profile-img rounded-circle">
-                <img class="rounded-circle" [src]="displayPicture" alt="Display Picture" width="70px"/>
-                <span (click)="openChangeModal()" class="pencil-icon"></span>
-              </span>
-              <span class="username ">{{ name }}</span>
-              <!-- <span class="identifier">OPS Manager</span> -->
-            </div>
-            <div class="logout-container">
-              <button class="btn logout-btn" (click)="logout()">Logout</button>
-              <!-- <button type="button" class="btn reset-btn">Reset password</button> -->
-            </div>
-          </ul>
-        </li>
-      </ul>
-    </div>
-  </nav>
-</div>
   <div class="top-shadow">
     <div class="divider "></div>
-    <img src="./assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px"/>
+    <img src="./assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px" />
   </div>
 </header>
 
