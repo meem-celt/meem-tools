@@ -30,10 +30,10 @@
       </div>
     </div>
     <div class="ml-2 grid-container">
-      <div class="grid-item" *ngFor="let data of meta">
+      <div class="grid-item" *ngFor="let data of meta" [ngClass]="data.name ? '': 'p-0'">
         <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
-        <div class="t-12 d-color" *ngIf="!data.value">-</div>
         <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
+      <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
       </div>
     </div>
     <div class="pane-tabs">
