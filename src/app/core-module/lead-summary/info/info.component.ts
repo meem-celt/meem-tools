@@ -26,7 +26,7 @@ export class InfoComponent implements OnInit {
         for (var key in this.data[keys]) {
           if (this.data[keys].hasOwnProperty(key)) {
             let temp = this.data[keys][key];
-            this.data[keys][key] = (temp).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false});
+            this.data[keys][key] = temp; //(temp).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false});
           }
         }
       }
