@@ -234,7 +234,6 @@ accordion-group {
 }
 
 .meta-empty-box {
-  color: $white-color;
   background-image: 
     repeating-linear-gradient(
       135deg,
@@ -243,5 +242,16 @@ accordion-group {
       $valhalla 1px,
       $valhalla 12px /* determines size */
     );
+  -webkit-font-smoothing: antialiased;
+}
+
+.meta-empty-box-white {
+  color: $white-color;
+  background-image: repeating-linear-gradient(
+    135deg, 
+    #8990ad, 
+    #8990ad 0.5px, 
+    #ffffff 0px, 
+    #ffffff 12px);
   -webkit-font-smoothing: antialiased;
 }

@@ -409,7 +409,7 @@ main {
 	padding-top: 90px;
 
 	section.quick-header {
-		min-width: calc(100vw - 70px);
+		min-width: calc(100% - 70px);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
