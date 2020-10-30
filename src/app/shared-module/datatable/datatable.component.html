@@ -54,11 +54,18 @@
 
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
-                        <div class="md-checkbox">
-                            <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked()"
+                        <div class="md-checkbox" *ngIf="isHeaderChecked || !isIndeterminate">
+                            <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked"
                                 (change)="selectAll($event)">
                             <label for="check_box_th"></label>
                         </div>
+                        <div class="custom-control custom-checkbox" *ngIf="isIndeterminate">
+                            <input type="checkbox" class="custom-control-input" id="check_box_th" [checked]="isHeaderChecked"
+                                    (change)="selectAll($event)" [indeterminate]="isIndeterminate" >
+                            <label class="custom-control-label" for="check_box_th">Default checked</label>
+                        </div>
+                        <!-- <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked"
+                                (change)="selectAll($event)" [indeterminate]="isIndeterminate" *ngIf="isIndeterminate"> -->
                     </ng-template>
 
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
@@ -120,7 +127,6 @@
                         </ng-template>
                     </ngx-datatable-footer>
             </ngx-datatable>
-
         </div>
     </div>
 </div>

@@ -29,9 +29,6 @@ import { GoalMetadataComponent } from './goal-detail/goal-metadata/goal-metadata
 import { GoalDeliveryStatusComponent } from './goal-detail/goal-delivery-status/goal-delivery-status.component';
 import { GoalSummaryComponent } from './goal-detail/goal-summary/goal-summary.component';
 import { OverallComponent } from './lead-summary/revenue/overall/overall.component';
-import { SalesPersonComponent } from './lead-summary/revenue/sales-person/sales-person.component';
-import { AdvertiserComponent } from './lead-summary/revenue/advertiser/advertiser.component';
-import { AgencyComponent } from './lead-summary/revenue/agency/agency.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
@@ -44,6 +41,7 @@ import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-p
 import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
+import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
 
 
 @NgModule({
@@ -69,9 +67,6 @@ import { SnackbarModule } from '../snackbar/snackbar.module';
     GoalDeliveryStatusComponent,
     GoalSummaryComponent,
     OverallComponent,
-    SalesPersonComponent,
-    AdvertiserComponent,
-    AgencyComponent,
     CampaignDetailComponent,
     LeadGoalPaneComponent,
     RevenueChartToggleComponent,
@@ -83,6 +78,7 @@ import { SnackbarModule } from '../snackbar/snackbar.module';
     RevenueReconComponent,
     RevenueReconInfoComponent,
     ReconHistoryComponent,
+    RevenueGraphComponent,
   ],
   imports: [
     CommonModule,

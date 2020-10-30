@@ -47,9 +47,12 @@
         <div class="overall_revenue_graph">
             <div [ngSwitch]="activeTarget">
                 <app-overall *ngSwitchCase="'overall'" [expand]="expand"></app-overall>
-                <app-sales-person *ngSwitchCase="'salesPerson'" [expand]="expand"></app-sales-person>
-                <app-advertiser *ngSwitchCase="'advertiser'" [expand]="expand"></app-advertiser>
-                <app-agency *ngSwitchCase="'agency'" [expand]="expand"></app-agency>
+                <app-revenue-graph *ngSwitchCase="'salesPerson'" [expand]="expand" [dimensions]="'salesPerson__user__username'"
+                    [fieldControllerName]="'salesPerson'" [formName]="'salesPersonRevenueGraph'"></app-revenue-graph>
+                <app-revenue-graph *ngSwitchCase="'advertiser'" [expand]="expand" [dimensions]="'advertiser__name'"
+                    [fieldControllerName]="'advertiser'" [formName]="'advertiserRevenueGraph'"></app-revenue-graph>
+                <app-revenue-graph *ngSwitchCase="'agency'" [expand]="expand" [dimensions]="'agency__name'"
+                    [fieldControllerName]="'agency'" [formName]="'agencyRevenueGraph'"></app-revenue-graph>
             </div>
         </div>
     </div>

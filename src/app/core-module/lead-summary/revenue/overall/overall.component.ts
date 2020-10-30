@@ -1,9 +1,10 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, isBefore, isAfter, parse } from 'date-fns';
+import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth, parse } from 'date-fns';
 import { RevenueGraphData } from '../revenue.component';
 import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { RevenueGraphUtlity } from '../revenue-graph-utility';
 
 @Component({
   selector: 'app-overall',
@@ -110,31 +111,9 @@ export class OverallComponent implements OnChanges, AfterViewInit {
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
       this.data = this.getFormatedData(dateRange, result);
-      if (result.length > 0) {
-        if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())
-            && (this.previousAction === 'right' || this.previousAction == undefined) && isAfter(new Date(this.data[0]['month']), new Date())) {
-          this.nextMidDate = null;
-        } else {
-          this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
-        }
-        if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))
-            && (this.previousAction === 'left' || this.previousAction == undefined) && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
-          this.previousMidDate = null;
-        } else {
-          this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
-        }
-      } else {
-        if (this.previousAction == 'left' && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
-          this.previousMidDate = null;
-        } else {
-          this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
-        }
-        if ((this.previousAction == 'right' || this.previousAction == undefined) && isAfter(new Date(this.data[0]['month']), new Date())) {
-          this.nextMidDate = null;
-        } else {
-          this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
-        }
-      }
+      const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
+      this.previousMidDate = response.previousMidDate;
+      this.nextMidDate = response.nextMidDate;
     });
   }
 }

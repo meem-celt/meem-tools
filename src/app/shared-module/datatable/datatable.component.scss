@@ -151,3 +151,10 @@
     right: 15px;
     top: 6px;
 }
+
+.custom-checkbox .custom-control-label::before {
+    border-radius: 2px;
+}
+.custom-control-label::after {
+    top: 3px;
+}
