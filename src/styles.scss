@@ -44,10 +44,6 @@ $md-checkmark-width: 2px;
 $md-checkmark-color: #fff;
 $md-checkbox-label-padding: 9px;
 
-main {
-	display: block;
-	padding-left: 70px;
-}
 
 // radio buttons
 $color1: #f4f4f4;
@@ -141,6 +137,7 @@ span.badge-round {
 	position: absolute;
 	top: 10px;
 	right: 10px;
+	padding: 0;
 }
 
 span.badge-round-front {
@@ -167,7 +164,7 @@ header {
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	z-index: 111;
+	z-index: 1020;
 
 	.site-logo-wrapper {
 		max-height: 38px;
@@ -394,38 +391,39 @@ header {
 main {
 	width: calc(100% - 70px);
 	float: right;
-	padding: 0 40px;
+	// padding: 0 40px;
 	// position: relative;
 	// overflow: hidden;
-	padding-top: 90px;
+	// padding-top: 90px;
 
-	section.quick-header {
-		min-width: calc(#{$screen_width} - 70px);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		color: white;
-		margin-bottom: 16px;
-		margin: 0 -40px;
-		// padding: 0 60px;
-		position: fixed;
-		width: calc(100% - 70px);
+	.quick-header {
+		// width: calc(100% - 70px);
+		// float: right;
+		// height: auto;
+		// padding: 0 40px;
+		// position: relative;
+		// overflow: hidden;
+		// padding-top: 90px;
+
+
+		// display: flex;
+		// align-items: center;
+		// justify-content: space-between;
+		// color: $white-color;
+		// margin-bottom: 16px;
+		// margin: 0 -40px;
+		// padding: 0 40px;
+		position: sticky;
 		top: 0;
 		z-index: 999;
-		padding-bottom: 10px;
+		padding-bottom: 16px;
 
 		// transition: all 0.3s ease-in;
 		&.sticky {
-			background-image: radial-gradient(circle at 100% 100%, #2b2e43, #181a27);
+			background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
 			// background-size: 100vh 100vh;r
-			box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23);
+			box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
 
-		}
-
-		.top-quick-links ul li {
-			display: flex;
-			align-items: center;
-			justify-content: center;
 		}
 	}
 

@@ -13,7 +13,7 @@ import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimat
     styleUrls: ['./lead-detail.component.scss'],
     animations: [titleLoadingAnimation, topHalfLoadingAnimation, bottomHalfLoadingAnimation],
     host: {
-      class:'container-fluid p-0'
+      class:'d-flex container-fluid'
   }
 })
 

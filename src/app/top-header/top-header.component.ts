@@ -81,7 +81,7 @@ export class TopHeaderComponent implements OnInit {
 
   @HostListener("window:scroll", [])
   onWindowScroll() {
-    this.sticky = window.pageYOffset >= 1;
+    this.sticky = window.pageYOffset >= 20;
     if (this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.hide(); }
   }
   @HostListener('mouseenter') onMouseEnter() {

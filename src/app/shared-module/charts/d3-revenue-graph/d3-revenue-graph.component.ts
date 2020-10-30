@@ -226,8 +226,8 @@ export class D3RevenueGraphComponent implements OnChanges {
       const strLength = str.length;
       const translateY = Number(str.substring(10, strLength - 1).split(',')[1]) + paddingTop; // add "CR" prefix to y-axis label
       if (parseInt(el.querySelector('text').innerHTML) !== 0) {
-        const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
-        el.querySelector('text').innerHTML = valYPoint + " " + currenyFormat;
+        // const valYPoint = (parseInt(el.querySelector('text').innerHTML)).toLocaleString('en-US', { minimumIntegerDigits: minYDigitLength, useGrouping: false });
+        el.querySelector('text').innerHTML = el.querySelector('text').innerHTML + " " + currenyFormat;
         el.querySelector('text').style.fill = '#e5e7ef';
       } else {
           el.querySelector('text').innerHTML = "";

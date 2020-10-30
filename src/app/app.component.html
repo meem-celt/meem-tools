@@ -1,6 +1,6 @@
 <div *ngIf="loaded">
     <app-header *ngIf='!isLoginPage'></app-header>
-    <main *ngIf='!isLoginPage' class="row mx-0 flex-column min-vh-100">
+    <main *ngIf='!isLoginPage' class="mx-0 min-vh-100 pt-0">
         <app-top-header></app-top-header>
         <router-outlet></router-outlet>
     </main>

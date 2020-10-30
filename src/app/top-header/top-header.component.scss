@@ -1,35 +1,5 @@
 @import 'voiro-color';
 
-::ng-deep section.quick-header {
-    width: calc(100% - 70px);
-    float: right;
-    height: auto;
-    padding: 0 40px;
-    position: relative;
-    overflow: hidden;
-    padding-top: 90px;
-
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: $white-color;
-    margin-bottom: 16px;
-    margin: 0 -40px;
-    padding: 0 40px;
-    position: fixed;
-    top: 0;
-    z-index: 999;
-    padding-bottom: 10px;
-
-    // transition: all 0.3s ease-in;
-    &.sticky {
-        background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
-        // background-size: 100vh 100vh;r
-        box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
-
-    }
-}
 .day {
     letter-spacing: 0.67;
 }
@@ -68,6 +38,7 @@
 
 .edit-side-pane-open {
     width: 30%;
+    min-width: 432px;
 }
 
 .edit-side-pane-close {

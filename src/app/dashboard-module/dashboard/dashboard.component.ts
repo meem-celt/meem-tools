@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   host: {
-    class: 'container-fluid p-0'
+    class: 'd-flex container-fluid'
   }
 })
 export class DashboardComponent implements OnInit {
