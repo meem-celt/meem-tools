@@ -44,6 +44,9 @@ hr {
   .performance-button{
     border: 1px solid #228cff;
     background-color: $valhalla;
+    & :hover {
+      cursor: not-allowed;
+    }
   }
 
 }
