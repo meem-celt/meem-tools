@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   host: {
-    class: 'container-fluid p-0'
+    class: 'd-flex container-fluid'
   }
 })
 export class DashboardComponent implements OnInit {

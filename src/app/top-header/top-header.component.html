@@ -1,5 +1,5 @@
 <section class="quick-header" [ngClass]="sticky?'sticky':''">
-    <div class="container-fluid p-0">
+    <div class="container-fluid">
         <div class="top-quick-details">
             <div class="today-date">
                 <p id="date" class="date pw-color text-nowrap">{{ dateString | date: "dd MMM '''yy" }}</p>
@@ -7,8 +7,8 @@
             </div>
             <app-notch></app-notch>
             <div class="top-quick-links">
-                <ul class="d-flex flex-row mb-0 p-0 justify-content-end">
-                    <li>
+                <ul class="d-flex flex-row mb-0 p-0 justify-content-end align-items-center">
+                    <li class="d-flex align-items-center">
                         <i class="live_badge"></i>
                         <a class="live-now sbh-12 text-nowrap">Live view</a>
                     </li>

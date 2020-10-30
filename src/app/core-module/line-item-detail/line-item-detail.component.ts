@@ -16,7 +16,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
   styleUrls: ['./line-item-detail.component.scss'],
   animations: [titleLoadingAnimation],
   host: {
-    class: 'container-fluid p-0'
+    class: 'd-flex container-fluid'
   }
 })
 export class LineItemDetailComponent {

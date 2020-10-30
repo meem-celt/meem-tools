@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
   templateUrl: './channels.component.html',
   styleUrls: ['./channels.component.scss'],
   host: {
-    class:'container-fluid p-0'
+    class:'d-flex container-fluid'
   }
 })
 export class ChannelsComponent {

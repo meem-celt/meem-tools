@@ -12,7 +12,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
   styleUrls: ['./goal-detail.component.scss'],
   animations: [titleLoadingAnimation],
   host: {
-    class:'row mx-0 px-0 col flex-column align-content-center'
+    class:'d-flex container-fluid'
  } 
 })
 export class GoalDetailComponent implements OnInit {
