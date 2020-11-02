@@ -60,6 +60,8 @@ export class RevenueBarChartComponent implements OnInit {
 
   expand: boolean = false;
   resultTotal: number = 0;
+  maxCurrency: any;
+  currentMax: number = 0;
   resultEmpty: boolean = false;
   defaultParams = {
     'report_parameters': {
@@ -331,26 +333,40 @@ export class RevenueBarChartComponent implements OnInit {
     this.apiService.getDashboardMetrics(params).subscribe(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
-
-      if (this.revenueGraphData.labels.length === 0) {
-        newGraphLabels = result.map(x => x[this.selectedDimension.filterValue]).sort();
-        this.revenueGraphData.labels = newGraphLabels;
-      }
-
       let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
 
-      /* Chart Ticks */
-      let max_currency = Math.max.apply(null, revenueGraphList);
-      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+      if (this.revenueGraphData.labels.length === 0) {
+        newGraphLabels = result.map(x => x[this.selectedDimension.filterValue]);
+        this.revenueGraphData.labels = newGraphLabels;
+      } else {
+        revenueGraphList = new Array(this.defaultParams.report_parameters.pagination.limit).fill(0);
+        result.forEach(x => {
+          let index = this.revenueGraphData.labels.findIndex(y => y === x[this.selectedDimension.filterValue]);
+          if (index > -1) {
+            revenueGraphList[index] = x[this.selectedMetric.value + '__sum'];
+          }
+        })
+      }
 
-      this.revenueGraphData.series.push({ "name": passedYear.value, "data": revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, max_currency.si)) }) });
+
+      /* Chart Ticks */
+      let max_now = Math.max.apply(null, revenueGraphList);
+
+      if (max_now > this.currentMax) {
+        this.currentMax = max_now;
+        this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
+      }
+
+
+      this.revenueGraphData.series.push({ "name": passedYear.value, "data": revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) }) });
+
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value, index, label) => {
           let str_value = value.toString();
           if (str_value.length > 4) {
             str_value = str_value.substring(0, str_value.length - 1); 
           }
-          return str_value + ' ' + max_currency.symbol;
+          return str_value + ' ' + this.maxCurrency.symbol;
         }
       }
 
