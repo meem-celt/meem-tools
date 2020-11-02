@@ -14,12 +14,15 @@
     </div>
     <div *ngIf="expand" class="row options-row m-0">
         <!-- Date Range Dropdown -->
-        <div class="dropdown col-3 d-flex align-items-center py-3" clickOutside (clickOutside)="dateRangeOpen = false">
+        <div class="dropdown col-3 d-flex align-items-center py-3" 
+            (click)="dateRangeOpen = true"
+            clickOutside 
+            (clickOutside)="dateRangeOpen = false">
             <span class="l-color icon2-calendar"></span>
             <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">
                 {{ selectedYear }}</div>
-            <span class="cursor" [ngClass]="dateRangeOpen ? 'chevron-up' : 'chevron-down'"
-                (click)="dateRangeOpen = !dateRangeOpen"></span>
+            <span class="cursor ic-12 cg-color" [ngClass]="dateRangeOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
+                (click)="dateRangeOpen = true"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeOpen ? 'display-dropdown':''">
                 <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
                 </app-multi-select-checkbox-dropdown-small-db>
