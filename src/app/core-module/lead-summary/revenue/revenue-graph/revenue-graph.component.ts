@@ -1,32 +1,35 @@
-import { Component, OnChanges, Input, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { addMonths, subMonths, parse, startOfMonth, eachMonthOfInterval, isSameMonth, endOfMonth, format, isSameYear, isBefore, isAfter } from 'date-fns';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { RevenueGraphData } from '../revenue.component';
-import { subMonths, addMonths, format, startOfMonth, endOfMonth, eachMonthOfInterval, isSameMonth, isSameYear, isBefore, isAfter, parse } from 'date-fns';
-import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { RevenueGraphUtlity } from '../revenue-graph-utility';
+import { RevenueGraphData } from '../revenue.component';
 
 @Component({
-  selector: 'app-agency',
-  templateUrl: './agency.component.html',
-  styleUrls: ['./agency.component.scss']
+  selector: 'app-revenue-graph',
+  templateUrl: './revenue-graph.component.html',
+  styleUrls: ['./revenue-graph.component.scss']
 })
-export class AgencyComponent implements OnChanges {
-
+export class RevenueGraphComponent implements OnChanges {
   @Input() expand: boolean = false;
+  @Input() fieldControllerName;
+  @Input() formName: string;
+  @Input() dimensions: string;
 
   dropDownOpen = false;
   username = 'All';
-  dropDownForm: FormGroup = this.fieldCS.toFormGroup([]);
+  dropDownForm: FormGroup;
   dropdownField: BaseInputField<any>[];
-  fieldControllerName = 'agency';
+  
 
   data: RevenueGraphData[];
   currentMonth = false;
   currentMidDate: Date | number = new Date();
   previousMidDate: Date | number = subMonths(new Date(), 7);
-  nextMidDate: Date | number = addMonths(this.currentMidDate, this.expand ? 14 : 7);
+  nextMidDate: Date | number = addMonths(this.currentMidDate, this.expand ? 14 : 7);;
   previousAction: String;
   offset = 0;
 
@@ -36,7 +39,6 @@ export class AgencyComponent implements OnChanges {
     private fieldCS: FieldControlService,
     private preference: PrefrencesService) {
     // this.loadSalesPerson();
-    this.createNewForm();
     this.preference.getPreferences().subscribe(val => {
       const index = val.findIndex(el => el['name'] === 'initial_data_date');
       if (index > -1) {
@@ -45,8 +47,21 @@ export class AgencyComponent implements OnChanges {
     });
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.expand && changes.expand.currentValue !== undefined) {
+      this.data = [];
+      this.previousAction = null;
+    }
+    if (changes.fieldControllerName && changes.fieldControllerName.currentValue !== undefined) {
+      console.log(this.dimensions, this.formName, this.fieldControllerName)
+      this.dropDownForm = this.fieldCS.toFormGroup([]);
+      this.createNewForm();
+      this.loadSalesPerson();
+    }
+  }
+
   createNewForm() {
-    this.api.getFormGroupConfiguration('agencyRevenueGraph').subscribe(result=> {
+    this.api.getFormGroupConfiguration(this.formName).subscribe(result=> {
       if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
         this.dropdownField = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
         this.dropDownForm = this.fieldCS.toExistingGroup(this.dropDownForm, this.dropdownField);
@@ -54,38 +69,26 @@ export class AgencyComponent implements OnChanges {
     });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.expand && changes.expand.currentValue !== undefined) {
-      this.data = [];
-      this.previousAction = null;
-      this.loadSalesPerson();
-    }
-  }
-
   setCurrentDate() {
     this.currentMidDate = new Date();
   }
 
   loadData(event) {
+    // console.log(event);
     this.currentMidDate = event.date;
     this.previousAction = event.action;
     this.toggleORload();
   }
 
   toggleORload() {
+    // this.offset = 0;
     this.loadPageNation();
     this.loadSalesPerson();
   }
 
-  toggle(event) {
-    this.currentMonth = event;
-    if (this.currentMonth) {
-      this.offset=0;
-      this.toggleORload();
-    } else {
-      this.setCurrentDate();
-      this.toggleORload();
-    }
+  applyButton() {
+    this.updateName();
+    this.toggleORload();
   }
 
   monthWise() {
@@ -120,14 +123,25 @@ export class AgencyComponent implements OnChanges {
     return name;
   }
 
+  toggle(event) {
+    this.currentMonth = event;
+    if (this.currentMonth) {
+      this.offset=0;
+      this.toggleORload();
+    } else {
+      this.setCurrentDate();
+      this.toggleORload();
+    }
+  }
+
   updateName() {
     // this.currentMidDate = this.offset;
-    const data = this.dropDownForm.controls[this.fieldControllerName].value;
-    if (data.length > 1) {
-      this.username = 'Multiple';
-    } else {
-      this.username = this.getName(data[0].name);
-    }
+      const data = this.dropDownForm.controls[this.fieldControllerName].value;
+      if (data.length > 1) {
+        this.username = 'Multiple';
+      } else {
+        this.username = this.getName(data[0].name);
+      }
   }
 
   loadPageNation() {
@@ -152,9 +166,8 @@ export class AgencyComponent implements OnChanges {
     setTimeout(() => {
       this.loadSalesPerson();
       this.updateName();
-    }, 500);
+    }, 100);
   }
-
 
   finalDataToGraph(data) {
     if (this.currentMonth) {
@@ -213,7 +226,7 @@ export class AgencyComponent implements OnChanges {
       "dimension_filters": [
         {
           "filters": [{
-            "field": "agency",
+            "field": this.fieldControllerName,
             "value": null,
             "operator_string": "=",
             "include": false
@@ -233,13 +246,13 @@ export class AgencyComponent implements OnChanges {
             "dimension_filters": [
               {
                 "filters": [{
-                  "field": "agency__in",
+                  "field": this.fieldControllerName + "__in",
                   "value": temp,
                   "operator_string": "=",
                   "include": true
                 },
                 {
-                  "field": "agency",
+                  "field": this.fieldControllerName,
                   "value": null,
                   "operator_string": "=",
                   "include": false
@@ -275,7 +288,7 @@ export class AgencyComponent implements OnChanges {
           "target"
         ],
         "dimensions": [
-          "agency__name"
+          this.dimensions
         ],
         "pagination": {
           "limit": this.expand ? 15 : 7,
@@ -285,13 +298,14 @@ export class AgencyComponent implements OnChanges {
     };
     params = this.getSalePersonDimensionFilter(params);
 
+
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
       let temp = [];
       result.forEach(element => {
         const t = {
           month: '',
-          label: element.agency__name,
+          label: element[this.dimensions],
           target: element.target__sum,
           booked: element.bookedRevenue__sum,
           delivered: element.deliveredRevenue__sum
@@ -307,6 +321,7 @@ export class AgencyComponent implements OnChanges {
         } else {
           this.nextMidDate = null;
           this.previousMidDate = + this.offset;
+
         }
       }
     });
@@ -355,31 +370,10 @@ export class AgencyComponent implements OnChanges {
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
       this.data = this.getFormatedData(dateRange, result);
-        if (result.length > 0) {
-          if (result[0] && !isSameMonth(new Date(dateRange['end_date']), new Date(result[0]['monthly'])) && isAfter(new Date(dateRange['end_date']), new Date())
-              && (this.previousAction === 'right' || this.previousAction == undefined) && isAfter(new Date(this.data[0]['month']), new Date())) {
-            this.nextMidDate = null;
-          } else {
-            this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
-          }
-          if (result[result.length - 1] && !isSameMonth(new Date(dateRange['start_date']), new Date(result[result.length - 1]['monthly']))
-              && (this.previousAction === 'left' || this.previousAction == undefined) && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
-            this.previousMidDate = null;
-          } else {
-            this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
-          }
-        } else {
-          if (this.previousAction == 'left' && isBefore(new Date(this.data[this.data.length - 1]['month']), this.initial_date)) {
-            this.previousMidDate = null;
-          } else {
-            this.previousMidDate = subMonths(this.currentMidDate, this.expand ? 14 : 7);
-          }
-          if ((this.previousAction == 'right' || this.previousAction == undefined) && isAfter(new Date(this.data[0]['month']), new Date())) {
-            this.nextMidDate = null;
-          } else {
-            this.nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);
-          }
-        }
+      const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
+      this.previousMidDate = response.previousMidDate;
+      this.nextMidDate = response.nextMidDate;
     });
   }
+
 }

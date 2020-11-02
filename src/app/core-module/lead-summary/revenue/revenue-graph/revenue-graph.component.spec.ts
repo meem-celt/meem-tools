@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AdvertiserComponent } from './advertiser.component';
+import { RevenueGraphComponent } from './revenue-graph.component';
 
-describe('AdvertiserComponent', () => {
-  let component: AdvertiserComponent;
-  let fixture: ComponentFixture<AdvertiserComponent>;
+describe('RevenueGraphComponent', () => {
+  let component: RevenueGraphComponent;
+  let fixture: ComponentFixture<RevenueGraphComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ AdvertiserComponent ]
+      declarations: [ RevenueGraphComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AdvertiserComponent);
+    fixture = TestBed.createComponent(RevenueGraphComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
