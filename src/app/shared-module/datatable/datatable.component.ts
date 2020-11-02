@@ -576,7 +576,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   selectAll(event) {
-    if (!this.selectAllOnPage[this.page]) {
+    if (this.isIndeterminate) {
+      this.rows.map(user => {
+        this.selected = this.selected.filter((selected) => selected.id !== user.id);
+      });
+
+      this.selectAllOnPage[this.page] = false;
+    } else if (!this.selectAllOnPage[this.page]) {
       // Unselect all so we don't get duplicates.
 
       if (this.selected.length > 0) {
@@ -604,9 +610,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return row.id;
   }
 
-  isHeaderChecked() {
+  get isHeaderChecked() {
     if (this.selectAllOnPage && this.page in this.selectAllOnPage) {
       return this.selectAllOnPage[this.page];
+    }
+    return false;
+  }
+
+  get isIndeterminate() {
+    if (!this.isHeaderChecked) {
+      const currentPageIds = this.rows.map(el => el.id);
+      const selectedIds = this.selected.map(el => el.id);
+      const isAnySelected = currentPageIds.some(el => selectedIds.includes(el));
+      return !!this.selected?.length && !this.isHeaderChecked && isAnySelected;
     }
     return false;
   }

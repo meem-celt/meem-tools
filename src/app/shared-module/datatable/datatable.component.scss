@@ -152,3 +152,12 @@
     right: 15px;
     top: 6px;
 }
+
+.custom-checkbox .custom-control-label::before {
+    border-radius: 2px;
+    width: 12px;
+    height: 12px;
+}
+.custom-control-label::after {
+    top: 2px;
+}
