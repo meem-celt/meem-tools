@@ -20,6 +20,7 @@ export class RevenueGraphComponent implements OnChanges {
   @Input() dimensions: string;
 
   dropDownOpen = false;
+  loader = false;
   username = 'All';
   dropDownForm: FormGroup;
   dropdownField: BaseInputField<any>[];
@@ -348,6 +349,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   callSalesPersonAPI(date) {
+    this.loader = true;
     const dateRange = this.getOverallDates(date);
     let params = {
       "report_parameters": {
@@ -369,11 +371,11 @@ export class RevenueGraphComponent implements OnChanges {
 
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
+      this.loader = false;
       this.data = this.getFormatedData(dateRange, result);
       const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
       this.previousMidDate = response.previousMidDate;
       this.nextMidDate = response.nextMidDate;
     });
   }
-
 }
