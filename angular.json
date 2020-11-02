@@ -27,7 +27,7 @@
               "src/favicon.ico",
               "src/assets",
               "src/firebase-messaging-sw.js",
-              "src/manifest.json" 
+              "src/manifest.json"
             ],
             "stylePreprocessorOptions": {
               "includePaths": [
@@ -136,6 +136,35 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.voot.ts"
+                }
+              ],
+              "baseHref": "/phoenix/",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "150kb",
+                  "maximumError": "150kb"
+                }
+              ]
+            },
+            "zee5": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.zee5.ts"
                 }
               ],
               "baseHref": "/phoenix/",
