@@ -22,7 +22,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
   previousMidDate = subMonths(new Date(), 7);
   nextMidDate: any;
   previousAction: String;
-  loaded = false;
+  loader = false;
   initial_date = new Date('01-01-2016');
 
   constructor(private api: ApiService,
@@ -91,6 +91,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
   }
 
   requestData(date) {
+    this.loader = true;
     const dateRange = this.getOverallDates(date);
     let params = {
       "report_parameters": {
@@ -114,6 +115,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
       const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
       this.previousMidDate = response.previousMidDate;
       this.nextMidDate = response.nextMidDate;
+      this.loader = false;
     });
   }
 }
