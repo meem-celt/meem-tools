@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -11,10 +11,12 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 
   @Input() fields: any;
   @Input() form: FormGroup;
+  @ViewChild('scrollMe') private myScrollContainer: ElementRef;
 
   data: any;
   options: any[];
   firstOption: Options;
+  offset: number = 0;
   maxCheckAble: number;
   height: string = '';
 
@@ -44,13 +46,23 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   getData(params = {}) {
-    params['limit'] = 20;
-    this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
-      this.options = result.results;
-      if (this.firstOption) {
-        this.options.splice(0, 0, this.firstOption);
-      }
-    });
+    if (params['search']) {
+      this.service.getTypeHeadSearch(this.fields.url + 'search=' + params['search'] + '&limit=10&start=' + this.offset).subscribe((result) => {
+        this.options = result.results;
+      });
+    } else {
+      this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
+        if (this.offset === 0) {
+          this.options = [];
+          this.options.push.apply(this.options, [...result.results]);
+        } else {
+          this.options.push.apply(this.options, [...result.results]);
+        }
+        if (this.firstOption) {
+          this.options.splice(0, 0, this.firstOption);
+        }
+      });
+    }
   }
 
   search(text) {
@@ -105,6 +117,17 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         }
         this.form.controls[this.fields.key].setValue(data);
       }
+    }
+  }
+
+
+  // Lazyload Callback
+  onScroll(event) {
+    let element = this.myScrollContainer.nativeElement;
+    let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
+    if (atBottom) {
+      this.offset += 10;
+      this.getData();
     }
   }
 }
