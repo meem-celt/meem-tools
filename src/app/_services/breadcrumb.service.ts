@@ -9,7 +9,7 @@ export class BreadcrumbService {
     private breadcrumbStates = new BehaviorSubject<Breadcrumb[]>([]);
 
     addBreadcrumb(breadcrumb) {
-        let breadcrumbArray = this.breadcrumbStates.getValue();
+        let breadcrumbArray = this.breadcrumbStates.getValue() ? this.breadcrumbStates.getValue() : [];
         let baseBreadcrumbs = ['Lead Summary', 'Channels', 'Dashboard'];
         let index;
 
