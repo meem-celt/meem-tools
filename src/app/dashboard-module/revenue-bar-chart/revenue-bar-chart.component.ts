@@ -59,6 +59,7 @@ export class RevenueBarChartComponent implements OnInit {
   selectedDrilldown = '';
 
   expand: boolean = false;
+  resultTotal: number = 0;
   resultEmpty: boolean = false;
   defaultParams = {
     'report_parameters': {
@@ -109,10 +110,10 @@ export class RevenueBarChartComponent implements OnInit {
         lower_line.style.strokeDasharray = '0';
         lower_line.style.opacity = '1'
       }
-      if (data.type === 'bar') {
+      if (data.type === 'bar' && data.value.y > 0) {
         data.group.append(new Chartist.Svg('rect', {
           x: data.x2 - 11,
-          y: data.y2 - 2,
+          y: data.y2 - 3,
           height: 5,
           width: 22,
           rx: 2,
@@ -214,6 +215,7 @@ export class RevenueBarChartComponent implements OnInit {
     }
 
     let selectedYears = this.filterForm.controls['year-bar'].value;
+    this.resultTotal = 0;
 
     // Make defaultParams for each of the years and call the API.
     selectedYears.forEach(year => {
@@ -327,17 +329,10 @@ export class RevenueBarChartComponent implements OnInit {
 
   getData(params, passedYear) {
     this.apiService.getDashboardMetrics(params).subscribe(result => {
-
-      if (result.length === 0) {
-        this.resultEmpty = true;
-      } else {
-        this.resultEmpty = false;
-      }
-
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
 
-      if (this.revenueGraphData.series.length === 0) {
+      if (this.revenueGraphData.labels.length === 0) {
         newGraphLabels = result.map(x => x[this.selectedDimension.filterValue]).sort();
         this.revenueGraphData.labels = newGraphLabels;
       }
@@ -358,7 +353,26 @@ export class RevenueBarChartComponent implements OnInit {
           return str_value + ' ' + max_currency.symbol;
         }
       }
+
+      // Check for empty 
+      this.revenueGraphData.series.forEach(series => {
+        if (series.data.length > 0) {
+          this.resultTotal += series.data.reduce((x, it) => {
+            return x + it;
+          })
+        } else {
+          this.resultTotal += 0;
+        }
+      })
+
+      if (this.resultTotal === 0) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+      }
+
       setTimeout(() => {
+        this.revenueGraphData.series.sort((a, b) => b.name - a.name);
         this.resultArrived = true;
         this.initialLoad = true;
         this.cdr.detectChanges();
