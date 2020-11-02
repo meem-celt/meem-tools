@@ -63,6 +63,7 @@ export class RevenueChartComponent implements OnInit {
 
   expand: boolean = false;
   resultEmpty: boolean = false;
+  resultTotal: number = 0;
   defaultParams = {
     'report_parameters': {
       'time_dimension': 'monthly',
@@ -240,6 +241,7 @@ export class RevenueChartComponent implements OnInit {
     }
 
     let selectedYears = this.filterForm.controls['year'].value;
+    this.resultTotal = 0;
 
     // Make defaultParams for each of the years and call the API.
     selectedYears.forEach((year, index) => {
@@ -374,12 +376,6 @@ export class RevenueChartComponent implements OnInit {
 
   getData(passedParams, passedYear) {
     this.apiService.getDashboardMetrics(passedParams).subscribe(result => { 
-      if (result.length === 0) {
-        this.resultEmpty = true;
-      } else {
-        this.resultEmpty = false;
-      }
-
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {
         result = this.reduceResponse(result);
@@ -438,6 +434,20 @@ export class RevenueChartComponent implements OnInit {
           return str_value + ' ' + this.max_currency.symbol;
         }
       }
+
+      // Check for empty 
+      this.revenueGraphData.series.forEach(series => {
+        this.resultTotal += series.data.reduce((x, it) => {
+          return x + it;
+        })
+      })
+
+      if (this.resultTotal === 0) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+      }
+
       setTimeout(() => {
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
         this.resultArrived = true;

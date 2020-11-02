@@ -25,7 +25,6 @@ export class TopHorizontalChartComponent implements OnInit {
   type: ChartType = 'Bar';
   initialLoad: boolean = false;
   resultArrived: boolean = false;
-  max_currency: any;
 
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
 
@@ -101,30 +100,35 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       if (data.type === 'bar') {
+        let max_currency = Math.max.apply(null, data.series.actualData);
+        max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+
         if (data.series.name.id === 0) {
           data.group.elem('text', {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
             style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
-          }).text(data.value.x + this.max_currency.symbol);
+          }).text(data.value.x + max_currency.symbol);
         } else {
           data.group.elem('text', {
             x: data.x1 + 24,
             y: ((data.y1 + data.y2) / 2) + 3,
             style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
-          }).text(data.value.x + this.max_currency.symbol);
+          }).text(data.value.x + max_currency.symbol);
         }
 
-        // Rounded bars
-        data.group.append(new Chartist.Svg('rect', {
-          x: data.x2 - 5,
-          y: data.y2 - 11,
-          height: 22,
-          width: 15,
-          rx: 2,
-          ry: 2,
-          fill: ''
-        }, 'ct-bar-top'));
+        if (data.value.x > 0) {
+          // Rounded bars
+          data.group.append(new Chartist.Svg('rect', {
+            x: data.x2 - 5,
+            y: data.y2 - 11,
+            height: 22,
+            width: 15,
+            rx: 2,
+            ry: 2,
+            fill: ''
+          }, 'ct-bar-top'));
+        }
       }
     }
   }
@@ -245,10 +249,10 @@ export class TopHorizontalChartComponent implements OnInit {
       result.forEach(x => revenueGraphList.push(x['deliveredRevenue__sum']));
 
       /* Chart Ticks */
-      this.max_currency = Math.max.apply(null, revenueGraphList);
-      this.max_currency = NumberFormat.nFormatter(this.max_currency, 0, this.currencyFormat);
+      let max_currency = Math.max.apply(null, revenueGraphList);
+      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
 
-      this.revenueGraphData[index]['series'].push({ name: passedYear, data: revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) }) });
+      this.revenueGraphData[index]['series'].push({ actualData: revenueGraphList, name: passedYear, data: revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, max_currency.si)) }) });
 
       this.revenueGraphData[index]['labels'] = this.revenueGraphData[index]['labels'].reverse();
       this.revenueGraphData[index]['series'][0].data = this.revenueGraphData[index]['series'][0].data.reverse();
@@ -257,7 +261,7 @@ export class TopHorizontalChartComponent implements OnInit {
         showGrid: true,
         showLabel: true,
         labelInterpolationFnc: (value) => {
-          return '<span class="ct-label">' + value.toString() + this.max_currency.symbol + "</span>";
+          return '<span class="ct-label">' + value.toString() + max_currency.symbol + "</span>";
         }
       }
 
