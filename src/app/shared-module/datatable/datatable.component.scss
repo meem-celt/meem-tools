@@ -154,7 +154,9 @@
 
 .custom-checkbox .custom-control-label::before {
     border-radius: 2px;
+    width: 12px;
+    height: 12px;
 }
 .custom-control-label::after {
-    top: 3px;
+    top: 2px;
 }
