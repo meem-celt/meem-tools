@@ -42,6 +42,7 @@ import { ObjectStatusComponent } from './common/object-status/object-status.comp
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
+import { CommonPaneModule } from '../common-pane/common-pane.module';
 
 
 @NgModule({
@@ -88,6 +89,7 @@ import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/reve
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
     SnackbarModule,
+    CommonPaneModule
   ],
   exports: [
     LeadGoalPaneComponent,

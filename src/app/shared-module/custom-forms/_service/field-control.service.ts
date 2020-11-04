@@ -64,6 +64,17 @@ export class FieldControlService {
     return formGroup;
   }
 
+  removeExistingFormControlUsingKey(formGroup: FormGroup, keys: string[]) {
+    keys.forEach(key => {
+      formGroup.removeControl(key);
+    });
+    return formGroup;
+  }
+
+  removeExistingFormObjectsUsingKey(formObjects: BaseInputField<any>[], keys: string[]) {
+    return formObjects.filter(el => !keys.includes(el.key));
+  }
+
   toFormFieldObjectsSingle(field: any) {
     let control;
     switch (field['controlType']) {
@@ -136,6 +147,15 @@ export class FieldControlService {
 
   toFormFieldObjects(json: any[]) {
     let fields: BaseInputField<any>[] = [];
+    json.forEach(field => {
+      let control = this.toFormFieldObjectsSingle(field);
+      if (control !== null)
+        fields.push(control);
+    });
+    return fields;
+  }
+
+  toExistignFormFieldObjects(fields, json: any[]) {
     json.forEach(field => {
       let control = this.toFormFieldObjectsSingle(field);
       if (control !== null)

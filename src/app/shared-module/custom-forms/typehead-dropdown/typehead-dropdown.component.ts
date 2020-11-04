@@ -102,6 +102,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   search(search) {
     this.searchText = search;
     if (this.fields.url) {
+      this.next = 0;
       this.getData();
     }
   }
