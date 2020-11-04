@@ -140,7 +140,10 @@ export class FilterComponent implements OnChanges {
     this.reloadDatatable.emit(0);
   }
 
-  datatable_sub_filter_popup_click($event) {
+  datatable_sub_filter_popup_click($event, field) {
+    if ($event.target.getAttribute('id') !== field.key) {
+      this.dataShare.togglDropDownStateForFilter(true);
+    }
     $event.stopPropagation();
   }
 
