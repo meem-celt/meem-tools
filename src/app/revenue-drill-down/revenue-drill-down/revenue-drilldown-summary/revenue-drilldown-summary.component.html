@@ -19,7 +19,7 @@
                     style="z-index: 11;">
                 </div>
                 <div *ngIf="screenWidth <= 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>
-                <div *ngIf="screenWidth > 1366" class="arrow-target" [style.left.%]="barData.target - 1.3"></div>
+                <div *ngIf="screenWidth > 1366" class="arrow-target" [style.left.%]="barData.target - 1.7"></div>
                 <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
                     style="z-index: 10;">
                 </div>
@@ -28,9 +28,9 @@
                 <div *ngIf="barData.projection == barData.booked" class="booked-projection" [style.width.%]="barData.booked" style="z-index: 10;"></div>
                 <div *ngIf="barData.projection != barData.booked" class="projection" [style.width.%]="barData.projection"></div>
                 <div *ngIf="screenWidth <= 1366" class="arrow-projection" [style.left.%]="barData.projection - 2"></div>
-                <div *ngIf="screenWidth > 1366" class="arrow-projection" [style.left.%]="barData.projection - 1.3"></div>
+                <div *ngIf="screenWidth > 1366" class="arrow-projection" [style.left.%]="barData.projection - 1.7"></div>
                 <div *ngIf="screenWidth <= 1366" class="arrow-booked" [style.left.%]="barData.booked - 2"></div>
-                <div *ngIf="screenWidth > 1366" class="arrow-booked" [style.left.%]="barData.booked - 1.3"></div>
+                <div *ngIf="screenWidth > 1366" class="arrow-booked" [style.left.%]="barData.booked - 1.7"></div>
                 <div class="delivered" [style.width.%]="barData.delivered"></div>
             </div>
             <div class="chart-labels row w-color t-12">
