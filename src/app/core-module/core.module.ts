@@ -15,7 +15,6 @@ import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-
 import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
-import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component';
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
@@ -57,7 +56,6 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     DeliveryStatusComponent,
     DeliveryCardsComponent,
     CampaignSummaryPaneComponent,
-    LeadPaneComponent,
     PaneCloseDirective,
     LeadLIPaneComponent,
     LineItemDetailComponent,
