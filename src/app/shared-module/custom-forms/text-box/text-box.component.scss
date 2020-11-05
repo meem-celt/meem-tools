@@ -86,3 +86,8 @@ input:not(:placeholder-shown) {
 input:disabled, input[disabled]{
     cursor:not-allowed !important;
 }
+
+.form-control:focus  {
+    border-color: $primary-blue !important;
+    border-width: 2px !important;
+}

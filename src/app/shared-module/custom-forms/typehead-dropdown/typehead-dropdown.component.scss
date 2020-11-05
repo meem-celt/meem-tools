@@ -104,3 +104,8 @@ input:not(:placeholder-shown) {
   max-height: 200px;
   overflow-y: auto;
 }
+
+.field-outline  {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
+}
