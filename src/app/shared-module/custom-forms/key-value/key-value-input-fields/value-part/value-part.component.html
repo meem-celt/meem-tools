@@ -6,7 +6,7 @@
         <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
     <div>
-        <div class="add-on rounded" (click)="show = !show" #valueFeildArea>
+        <div class="add-on rounded" (click)="show = !show" #valueFeildArea [style.opacity]="show ? '0.3' : '1'">
             <input type="text" [placeholder]="fields.placeHolder" class="form-control input-field"
                 *ngIf="valueDropDown.length == 0">
             <div class="input-group-btn d-flex flex-wrap input-field" *ngIf="valueDropDown.length > 0">
