@@ -31,11 +31,11 @@ export class ApiService {
   }
 
   postLead(data): Observable<any> {
-    return this.http.post<any>(this.config.leadMetadata, data, { headers: this.headers });
+    return this.http.post<any>(this.config.lead, data, { headers: this.headers });
   }
 
   patchLead(id, data): Observable<any> {
-    return this.http.patch<any>(this.config.leadMetadata + id + '/', data, { headers: this.headers });
+    return this.http.patch<any>(this.config.lead + id + '/', data, { headers: this.headers });
   }
 
   getTodaySection(): Observable<TodaySummary> {
@@ -95,16 +95,16 @@ export class ApiService {
     return this.http.get<Notch>(this.config.notchData, { headers: this.headers });
   }
   getLeadMetadata(id): Observable<any> {
-    return this.http.get<any>(this.config.leadMetadata + id + '/get_meta/', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
   }
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.leadMetadata + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead', { headers: this.headers });
   }
   getLeadEditFormData(id): Observable<any> {
-    return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
   }
 
   getGoalDeliveryData(queryString): Observable<GoalStateObject> {
@@ -349,9 +349,9 @@ export class ApiService {
 
   getLead(url, params = {}): Observable<any> {
     if (url != '') {
-      url = this.config.leadMetadata + url + '/?';
+      url = this.config.lead + url + '/?';
     } else {
-      url = this.config.leadMetadata + '?';
+      url = this.config.lead + '?';
     }
     return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
   }

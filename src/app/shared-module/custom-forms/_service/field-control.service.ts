@@ -219,6 +219,38 @@ export class FieldControlService {
     return formFields;
   }
 
+  toValues(formFields: BaseInputField<any>[], formValue: any) {
+    let values = {};
+    formFields.forEach((field) => {
+      switch (field['controlType']) {
+        case (InputFieldConfig.textbox):
+          values[field['key']] = formValue[field['key']];
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          if (formValue[field['key']] && 'id' in formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']]['id'];
+          }
+          break;
+        case (InputFieldConfig.datepickerRange):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.progressChips):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.tag):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']].map(el =>el.id);
+          }
+          break;
+      }
+    });
+    return values;
+  }
+
   toArrayOfFormFieldObjects(fieldArray: any) {
     let processedArray = [];
     for (let index = 0; index < fieldArray.length; index++) {

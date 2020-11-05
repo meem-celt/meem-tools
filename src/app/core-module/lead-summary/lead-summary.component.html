@@ -15,5 +15,5 @@
 </div>
 
 <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [title]="'Create Lead'" [formName]="'createLead'" *ngIf="addButtonToggle" appPaneClose></app-side-pane>
+    <app-side-pane [formName]="'createLead'" *ngIf="addButtonToggle" appPaneClose></app-side-pane>
 </div>
