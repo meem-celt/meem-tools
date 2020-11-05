@@ -1,6 +1,6 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
     <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
-    <div (clickOutside)="isFocused = false;isSearchFocused = false">
+    <div (clickOutside)="isFocused = false;isSearchFocused = false;show=false">
       <div class="input-group add-on input-field" (click)="show = !show;search('');isFocused = true">
         <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()"
           [placeholder]="fields.placeHolder" readonly="readonly"
