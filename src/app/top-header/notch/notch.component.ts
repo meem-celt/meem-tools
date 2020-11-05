@@ -216,6 +216,7 @@ export class NotchComponent {
       let targetStyle = window.getComputedStyle(this.booked.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
       this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
     }
   }
 }

@@ -48,10 +48,10 @@ export class RevenueDrilldownSummaryComponent {
     if (changes.summaryData && changes.summaryData.currentValue !== undefined) {
       this.initialLoad = false;
       this.barData = {
-        'target': 10,
-        'booked': 20,
-        'delivered': 5,
-        'projection': 20
+        'target': 0,
+        'booked': 0,
+        'delivered': 0,
+        'projection': 0
       }  
       this.getData(changes.summaryData.currentValue);
     }

@@ -19,7 +19,6 @@
                     style="z-index: 11;" #target>
                 </div>
                 <div class="arrow-target" #targetArrow [style.left.px]= "setArrowPosition()"></div>
-
                 <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
                     style="z-index: 10;" #booked>
                 </div>
@@ -27,11 +26,8 @@
                     style="z-index: 10;" #booked></div>
                 <div *ngIf="barData.projection == barData.booked" class="booked-projection" [style.width.%]="barData.booked" style="z-index: 10;" #bookedProjection></div>
                 <div *ngIf="barData.projection != barData.booked" class="projection" [style.width.%]="barData.projection" #projection></div>
-               
                 <div class="arrow-projection" #projectionArrow [style.left.px]= "setArrowPosition()"></div>
-
                 <div class="arrow-booked" #bookedArrow [style.left.px]= "setArrowPosition()"></div>
-               
                 <div class="delivered" [style.width.%]="barData.delivered"></div>
             </div>
             <div class="chart-labels row w-color t-12">
