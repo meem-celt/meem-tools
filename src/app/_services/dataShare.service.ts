@@ -254,7 +254,7 @@ export class DataShareService {
         return this.isDataTableExpanded.asObservable();
     }
 
-    togglDropDownStateForFilter(state) {
+    toggleDropDownStateForFilter(state) {
         this.isShowDropDown.next(state);
     }
 
