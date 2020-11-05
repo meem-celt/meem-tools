@@ -17,14 +17,14 @@
         </div>
         <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options">
             <div class="col-5 border-right">
-                <div class="input-group inside mb-2 mt-3">
+                <div class="input-group inside mb-2 mt-3" (clickOutside)="isSearchFocused = false" [ngClass]="isSearchFocused ? 'field-outline' : ''">
                     <div class="input-group-prepend">
-                        <span class="input-group-text">
+                        <span class="input-group-text" [ngClass]="isSearchFocused ? 'field-outline' : ''">
                             <i class="icon ic-12 icon2-search"></i>
                         </span>
                     </div>
                     <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-                        (input)="search($event.target.value)" autocomplete="off" appPrefixFocus>
+                        (input)="search($event.target.value)" autocomplete="off" appPrefixFocus (click)="isSearchFocused = true" [ngClass]="isSearchFocused ? 'field-outline' : ''">
                 </div>
                 <div class="mb-2" style="height:200px; overflow-y: auto;">
                     <!-- <option class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"

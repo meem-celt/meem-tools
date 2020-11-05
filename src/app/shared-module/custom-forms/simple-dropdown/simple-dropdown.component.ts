@@ -12,6 +12,7 @@ export class SimpleDropdownComponent implements OnInit {
   operatorValue;
   options = [{'name': 'IS'},{'name': 'IS NOT'}];
   show = false;
+  isFocused = false;
   constructor() { }
 
   ngOnInit() {

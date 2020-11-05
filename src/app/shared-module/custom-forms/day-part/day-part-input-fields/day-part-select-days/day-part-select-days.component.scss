@@ -131,3 +131,8 @@ label {
 .error-label {
  color: #FF5252;
 }
+
+.field-outline  {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
+}
