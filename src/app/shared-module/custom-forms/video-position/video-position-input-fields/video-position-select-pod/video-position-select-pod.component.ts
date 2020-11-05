@@ -18,6 +18,8 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
   searchText: string = '';
   @Output() keyChange = new EventEmitter();
   disableForm = false;
+  isSearchFocused = false;
+  isFocused = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {

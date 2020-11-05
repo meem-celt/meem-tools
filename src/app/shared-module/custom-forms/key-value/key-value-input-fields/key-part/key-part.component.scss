@@ -116,3 +116,8 @@ label {
 input:not(:placeholder-shown) {
   color:  $dark-gray !important;
 }
+
+.field-outline  {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
+}

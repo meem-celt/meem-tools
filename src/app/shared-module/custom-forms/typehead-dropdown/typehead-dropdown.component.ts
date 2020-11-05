@@ -18,6 +18,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   searchText: string = '';
   next = 0;
   initial_state = true;
+  isSearchFocused = false;
+  isFocused = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {

@@ -1,25 +1,25 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
     <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
-    <div clickOutside (clickOutside)="refreshDropdownData()">
-      <div class="input-group add-on input-field" (click)="show = !show">
+    <div (clickOutside)="isFocused = false;isSearchFocused = false">
+      <div class="input-group add-on input-field" (click)="show = !show;search('');isFocused = true">
         <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()"
           [placeholder]="fields.placeHolder" readonly="readonly"
-          [ngClass]="{'placeHolder': fields.placeHolder === getValue()}">
-        <div class="input-group-btn">
+          [ngClass]="{'placeHolder': fields.placeHolder === getValue(),'field-outline' : isFocused}">
+        <div class="input-group-btn" [ngClass]="isFocused ? 'field-outline' : ''">
           <button class="btn btn-default">
             <span class="dropdown-icon icon-size-8"></span>
           </button>
         </div>
       </div>
       <div class="col-12 dropdown-content" *ngIf="show && !disableForm">
-        <div class="input-group inside mb-2">
+        <div class="input-group inside mb-2" (clickOutside)="isSearchFocused = false">
           <div class="input-group-prepend">
-            <span class="input-group-text">
+            <span class="input-group-text" [ngClass]="isSearchFocused ? 'field-outline' : ''">
               <i class="icon ic-12 icon2-search"></i>
             </span>
           </div>
           <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-            (input)="search($event.target.value)" autocomplete="off">
+            (input)="search($event.target.value)" autocomplete="off" (click)="isSearchFocused = true;isFocused=false" [ngClass]="isSearchFocused ? 'field-outline' : ''">
         </div>
         <option class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.name}}
         </option>
