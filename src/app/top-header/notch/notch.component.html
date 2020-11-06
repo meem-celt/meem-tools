@@ -6,15 +6,13 @@
   <div class="d-flex flex-column justify-content-between mr-3">
     <div class="progress_chart_wrapper">
       <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
-        style="z-index: 11;"></div>
-      <div *ngIf="screenWidth <= 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>
-      <div *ngIf="screenWidth > 1366" class="arrow-target" [style.left.%]="barData.target - 2"></div>
+        style="z-index: 11;" #target></div>
+      <div class="arrow-target" #targetArrow [style.left.px]= "setArrowPosition()"></div>
       <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
-        style="z-index: 10;"></div>
+        style="z-index: 10;" #booked></div>
       <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
-        style="z-index: 10;"></div>
-      <div *ngIf="screenWidth <= 1366" class="arrow-booked" [style.left.%]="barData.booked - 2"></div>
-      <div *ngIf="screenWidth > 1366" class="arrow-booked" [style.left.%]="barData.booked - 2"></div>
+        style="z-index: 10;" #booked></div>
+      <div  class="arrow-booked" #bookedArrow [style.left.px]= "setArrowPosition()"></div> 
       <div class="delivered" [style.width.%]="barData.delivered"></div>
     </div>
     <div class="d-flex justify-content-between">
