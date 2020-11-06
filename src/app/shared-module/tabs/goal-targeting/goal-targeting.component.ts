@@ -612,4 +612,28 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
       }
     });
   }
+
+
+  resetForm() {
+    this.service.getGoalTargetingData(this.goalId).subscribe(result => {
+      console.log(result);
+      this.activePresetType.forEach(preset => {
+        if(preset.form__name === 'frequencyCapping') {
+
+        } else if (preset.form__name === 'keyValueTargeting') {
+
+        } else if (preset.form__name === 'dayPartTargeting') {
+
+        } else if (preset.form__name === 'videoPositionTargeting') {
+
+        } else {
+          this.formValues[preset.form__name] = [];
+          this.formValues[preset.form__name] = result[preset.form__name];
+          console.log(preset.form__name,this.formValues[preset.form__name])
+         // this.formValues[preset.form__name] = result[preset.form__name];
+         // console.log(this.formValues[preset.form__name])
+        } 
+      });
+    });
+  }
 }
