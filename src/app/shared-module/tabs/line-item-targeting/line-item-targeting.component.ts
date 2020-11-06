@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-line-item-targeting',
@@ -28,10 +29,12 @@ export class LineItemTargetingComponent implements OnChanges {
   @Input() lineItemDetails: any;
   loaded = false;
   formLoaderCounter = 0;
+  tabList;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private fb: FormBuilder) {
+    private fb: FormBuilder,
+    private dataShare: DataShareService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -58,6 +61,7 @@ export class LineItemTargetingComponent implements OnChanges {
     this.service.getTabMenuList('LineItemTargetingPreset').subscribe(result => {
       this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
       const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0);
+      this.tabList = presets;
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
@@ -114,6 +118,7 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   addIncludedPresetToFormValues(included: any) {
+
     included.forEach(preset => {
       const preset_code = preset.type.code;
       if (!this.formValues[preset_code]) {
@@ -204,20 +209,20 @@ export class LineItemTargetingComponent implements OnChanges {
     return fields;
   }
 
-  processTrackerAndURL(fields) {
+  processTrackerAndURL(fields,lineItemDetails) {
     fields.forEach(field => {
       const key = field.key;
       if (field.key === "subBrand" || field.key === "estimatedReach" || field.key === "landingPageURL") {
         if (field.metaData && field.metaData.key === field.key) {
-          field.value = this.lineItemDetails[field.metaData.name] ? this.lineItemDetails[field.metaData.name] : '';
+          field.value = lineItemDetails[field.metaData.name] ? lineItemDetails[field.metaData.name] : '';
         }
       }
       if (field.key === 'trackerOption') {
         if (field.metaData && field.metaData.trackerOptions) {
           let value = [];
           field.metaData.trackerOptions.map(el => {
-            if (this.lineItemDetails[key]) {
-              let options = { 'name': el.name, 'key': el.key, 'value': this.lineItemDetails[key] };
+            if (lineItemDetails[el.key]) {
+              let options = { 'name': el.name, 'key': el.key, 'value': lineItemDetails[key] };
               value.push(options);
             }
           });
@@ -259,7 +264,7 @@ export class LineItemTargetingComponent implements OnChanges {
           if (formName.toLowerCase().includes('demo')) {
             config.field = this.processDemographicsForDropdown(config.fields);
           } else if (formName === 'trackersAndUrl') {
-            config.field = this.processTrackerAndURL(config.fields);
+            config.field = this.processTrackerAndURL(config.fields,this.lineItemDetails);
           } else {
             config.field = this.processIncludedDataForDropdown(config.fields, formName);
           }
@@ -434,6 +439,55 @@ export class LineItemTargetingComponent implements OnChanges {
           }
         }
       }
+    });
+  }
+
+  resetForm() {
+    this.service.getTargetingTabLineItemDetails(this.lineItemDetails.lineItem.id).subscribe(results => {
+      this.tabList.map(tab => {
+        if (tab === 'frequencytable') {
+          this.formValues["frequencytable"] = results.lineItemDetails['lineItemFrequencyCaps'];
+          this.dataShare.toggleTargetingReset({ 'isReset': true, 'data': this.formValues['frequencytable'], 'formName': 'frequencytable' });
+        } else if (tab === 'trackersAndUrl') {
+          let config = this.allFormConfigurations[this.activeTabName][0];
+          let fields = this.processTrackerAndURL(config.fields, results.lineItemDetails);
+          fields.forEach(field => {
+            let value = field.value;
+            this.form.controls[field.key].setValue(value);
+          });
+        } else {
+          Object.keys(this.formValues).forEach(key => {
+            if (key !== 'frequencytable') {
+              this.formValues[key]['included'] = [];
+              this.formValues[key]['excluded'] = [];
+            }
+          });
+          var included = results.lineItemDetails['includedTargetingPresets'];
+          this.addIncludedPresetToFormValues(included);
+          var excluded = results.lineItemDetails['excludedTargetingPresets'];
+          this.addExcludedPresetToFormValues(excluded);
+          this.tabList.forEach(key => {
+  
+            let fields;
+            if (key !== 'frequencytable') {
+              const formConfig = this.allFormConfigurations[key];
+              if (key !== 'demographics') {
+                fields = this.processIncludedDataForDropdown(formConfig[0].fields, key);
+                fields.forEach(field => {
+                  let value = field.value;
+                  this.form.controls[field.key].setValue(value);
+                });
+              } else {
+                fields = this.processDemographicsForDropdown(formConfig[0].fields);
+                fields.forEach(field => {
+                  let value = field.value;
+                  this.form.controls[field.key].setValue(value);
+                });
+              }
+            }
+          });
+        }
+      });
     });
   }
 }

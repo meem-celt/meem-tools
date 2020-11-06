@@ -2,6 +2,7 @@ import { Component, Input, AfterViewInit, SimpleChanges, ɵConsole, OnInit, Outp
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-form-array',
   templateUrl: './form-array.component.html',
@@ -26,7 +27,7 @@ export class FormArrayComponent implements AfterViewInit {
   @Output() isDayPartTargetingValid = new EventEmitter();
 
 
-  constructor(private fieldCS: FieldControlService) {
+  constructor(private fieldCS: FieldControlService,private dataShare: DataShareService) {
 
   }
 
@@ -36,6 +37,29 @@ export class FormArrayComponent implements AfterViewInit {
       this.form.addControl(this.formArrayName, this.array)
       this.addItem()
     }
+
+    this.dataShare.getTargetingReset().subscribe(res => {
+      if (res['isReset']) {
+        console.log(res);
+        console.log(this.formArrayName)
+        this.array = this.form.get(res['formName']) as FormArray;
+        let length = this.array.value.length;
+        for (let i = 0; i <= length - 1; i++) {
+          this.array.removeAt(0);
+        }
+        let valueLength = res['data'].length;
+        for (let i = 0; i <= valueLength - 1; i++) {
+          this.addItem();
+        }
+        this.array.controls.forEach((form, index) => {
+          Object.keys(res['data'][index]).forEach(el => {
+            if (el in this.form.controls[res['formName']]['controls'][index].controls) {
+              this.form.controls[res['formName']]['controls'][index].controls[el].setValue(res['data'][index][el]);
+            }
+          })
+        });
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
