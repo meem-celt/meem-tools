@@ -4,34 +4,42 @@
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
         <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
-    <div (clickOutside)="refreshDropdownData()">
-    <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
-        <input class="form-control" [id]="fields.key" [value]="getValue()" [ngClass]="initial_state ? 'placeholder-color' : ''"
-                [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">
-        <div class="input-group-btn">
-            <button class="btn btn-default h-100">
-                <span [ngClass]="show? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
-            </button>
-        </div>
-    </div>
-    <div class="form-group" *ngIf="fields.disabled">
-        <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key" [placeholder]="fields.placeHolder" disabled>
-    </div>
-    <div class="col-12 dropdown-content" *ngIf="show">
-        <div class="input-group inside h32">
-            <div class="input-group-prepend h-100">
-                <span class="input-group-text" id="basic-addon1" style="border-right: none;">
-                    <i class="icon ic-12 icon2-search"></i>
-                </span>
+    <div (clickOutside)="show = false;">
+        <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
+            <input class="form-control" [id]="fields.key" [value]="getValue()"
+                [ngClass]="initial_state ? 'placeholder-color' : ''" [placeholder]="fields.placeHolder"
+                [formControlName]="fields.key" readonly="readonly">
+            <div class="input-group-btn" [ngClass]="show ? 'outline-button' : ''">
+                <button class="btn btn-default h-100">
+                    <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
+                </button>
             </div>
-            <input class="form-control h-100 pl-0" type="text" placeholder="Search" (input)="search($event.target.value)" autocomplete="off">
         </div>
-        <div class="dropdown-scroller">
-            <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
-                <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+        <div class="form-group" *ngIf="fields.disabled">
+            <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key"
+                [placeholder]="fields.placeHolder" disabled>
+        </div>
+        <div class="col-12 dropdown-content" *ngIf="show">
+            <div class="input-group inside h32">
+                <div class="input-group-prepend h-100">
+                    <span class="input-group-text" id="basic-addon1" style="border-right: none;">
+                        <i class="icon icon-search"></i>
+                    </span>
+                </div>
+                <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)"
+                    autocomplete="off">
             </div>
-            <div *ngIf="options.length == 0" class="t-12 d-color text-center"> No result found</div>
+            <div class="dropdown-scroller">
+                <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
+                    <span class="spinner-border text-primary align-middle"></span>
+                </div>
+                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller"
+                    (scroll)="scroll()"  *ngIf="fetchDropdOwnData">
+                    <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
+                        {{opt.name}}</option>
+                </div>
+                <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center"> No result found</div>
+            </div>
         </div>
-    </div>
     </div>
 </div>

@@ -28,6 +28,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   width = "max-width: 80%; left: 10%;";
 
   dropDownOpen = false;
+  fetchDropdOwnData = false;
+  @ViewChild('scrollBottom') private scrollBottom: ElementRef;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
@@ -79,6 +81,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     } else {
+        if (!this.show) {
+          this.fetchDropdOwnData = false;
+        } 
         if (this.fields && this.fields.metaData && this.fields.metaData.filterName && this.fields.metaData.param) {
           let excludeValues = [];
           if (this.fields.metaData.filterName === this.fields.key) {
@@ -156,6 +161,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
+          this.fetchDropdOwnData = true;
         //  this.options = [];
           this.options = this.options.concat(result.results);
           this.setParamsForFilteringData();
@@ -229,9 +235,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       val.push(value);
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
+      this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       this.valueChange.emit(excludedata);
     }
-    
     this.updateValue(val);
     this.calculateTagsShowAble();
     this.form.controls[this.fields.key].markAsTouched();

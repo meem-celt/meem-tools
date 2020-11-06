@@ -43,9 +43,9 @@
   color: $dark-gray;
   line-height: 1.5rem;
   &:hover {
-    // color: $primary-blue;
-    background-color: $option-white;
-  }
+    color: $option-white !important;
+    background-color: $primary-blue;
+  } 
 }
 
 .form-control[readonly] {
@@ -103,4 +103,12 @@ input:not(:placeholder-shown) {
 .typehead-dropdown-scroller {
   max-height: 200px;
   overflow-y: auto;
+}
+
+.form-control:focus {
+  border-color:$primary-blue;
+}
+
+.outline-button {
+  border-color:$primary-blue;
 }

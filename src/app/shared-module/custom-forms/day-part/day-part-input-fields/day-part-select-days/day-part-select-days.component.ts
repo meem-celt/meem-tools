@@ -26,6 +26,7 @@ export class DayPartSelectDaysComponent  {
   @Output() dayChange = new EventEmitter();
   @Output() dayRemove = new EventEmitter();
   dropDownOpen = false;
+  fetchDropdOwnData = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
@@ -36,7 +37,11 @@ export class DayPartSelectDaysComponent  {
       this.valueDropDown = this.form.controls[this.fields.key].value;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = result;
+      this.valueDropDown =  result ? result : [];
+      this.textareaTags = this.textareaTags.length !== 0 ? this.textareaTags.filter(o => this.valueDropDown.some(({ id, name }) => o.id === id )) : this.valueDropDown;
+      if(!result) {
+        this.textareaTags = [];
+      }
     });
     this.cdr.detectChanges();
   }
@@ -64,6 +69,10 @@ export class DayPartSelectDaysComponent  {
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
+    } else {
+      if (!this.show) {
+        this.fetchDropdOwnData = false;
+      }
     }
   }
 
@@ -87,6 +96,7 @@ export class DayPartSelectDaysComponent  {
     }
     this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
       this.options = result.results;
+      this.fetchDropdOwnData = true;
       if (this.isMetaDataId && this.data) {
         let filterIdsArr = [];
         this.metaData.map(id => {
@@ -166,10 +176,5 @@ export class DayPartSelectDaysComponent  {
     val.splice(index, 1);
     this.textareaTags.splice(indexTextareaTags, 1);
     this.updateValue(val);
-  }
-
-  refreshDropdownData() {
-    this.show = false;
-    this.search('');
   }
 }

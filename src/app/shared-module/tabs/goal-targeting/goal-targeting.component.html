@@ -7,7 +7,8 @@
             class="p-3 cursor" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''"
             [style.background]="isTabActive(presetType.form__name) ? '#f2f3f9' : ''" >
             <div class="d-flex justify-content-between align-items-center"> 
-                <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
+                <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'"
+                [innerHTML]="getCount(presetType.form__name, presetType.name)"></span>
                 <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color op5"></span>
             </div>
         </div>
