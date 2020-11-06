@@ -39,9 +39,7 @@ export class FormArrayComponent implements AfterViewInit {
     }
 
     this.dataShare.getTargetingReset().subscribe(res => {
-      if (res['isReset']) {
-        console.log(res);
-        console.log(this.formArrayName)
+      if (res['isReset'] && (res['formName'] === 'frequencyCapping' || res['formName'] === 'frequencytable')) {
         this.array = this.form.get(res['formName']) as FormArray;
         let length = this.array.value.length;
         for (let i = 0; i <= length - 1; i++) {
@@ -58,6 +56,7 @@ export class FormArrayComponent implements AfterViewInit {
             }
           })
         });
+        this.dataShare.toggleTargetingReset({ 'isReset': false, 'data': res['data'], 'formName': res['formName'] });
       }
     });
   }

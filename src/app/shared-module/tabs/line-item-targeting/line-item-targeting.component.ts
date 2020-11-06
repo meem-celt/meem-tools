@@ -30,6 +30,7 @@ export class LineItemTargetingComponent implements OnChanges {
   loaded = false;
   formLoaderCounter = 0;
   tabList;
+  formReloaded = true;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -443,7 +444,9 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   resetForm() {
+    this.formReloaded = false;
     this.service.getTargetingTabLineItemDetails(this.lineItemDetails.lineItem.id).subscribe(results => {
+      this.formReloaded = true;
       this.tabList.map(tab => {
         if (tab === 'frequencytable') {
           this.formValues["frequencytable"] = results.lineItemDetails['lineItemFrequencyCaps'];

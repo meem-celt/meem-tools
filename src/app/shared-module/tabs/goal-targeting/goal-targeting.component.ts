@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import * as uuid from 'uuid';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-goal-targeting',
@@ -41,12 +42,14 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
   isInvalid = false;
   loaded = false;
   formLoadCounter = 0;
+  formReloaded = true;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private cdr : ChangeDetectorRef,
-    private snackbarService:SnackbarService) {
+    private snackbarService:SnackbarService,
+    private dataShare: DataShareService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
   }
@@ -615,25 +618,34 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
 
 
   resetForm() {
+    this.formReloaded = false;
     this.service.getGoalTargetingData(this.goalId).subscribe(result => {
-      console.log(result);
       this.activePresetType.forEach(preset => {
         if(preset.form__name === 'frequencyCapping') {
-
-        } else if (preset.form__name === 'keyValueTargeting') {
-
+          this.formValues["frequencyCapping"] = result['frequencyCapping'];
+          this.dataShare.toggleTargetingReset({ 'isReset': true, 'data': this.formValues['frequencyCapping'], 'formName': 'frequencyCapping' });
+        } else if (preset.form__name === 'keyValueTargeting' || preset.form__name === 'videoPositionTargeting') {
+          this.formValues[preset.form__name] = [];
+          this.formValues[preset.form__name] = result[preset.form__name];
+          this.dataShare.toggleTargetingReset({ 'isReset': true, 'data': this.formValues[preset.form__name], 'formName': preset.form__name });
         } else if (preset.form__name === 'dayPartTargeting') {
-
-        } else if (preset.form__name === 'videoPositionTargeting') {
-
+          this.formValues[preset.form__name] = [];
+          this.formValues[preset.form__name] = result[preset.form__name];
+          this.dataShare.toggleTargetingReset({ 'isReset': true, 'data': this.formValues[preset.form__name], 'formName': preset.form__name });
         } else {
           this.formValues[preset.form__name] = [];
           this.formValues[preset.form__name] = result[preset.form__name];
-          console.log(preset.form__name,this.formValues[preset.form__name])
-         // this.formValues[preset.form__name] = result[preset.form__name];
-         // console.log(this.formValues[preset.form__name])
+          const formConfig = this.allFormConfigurations[preset.form__name];
+          let fields = this.processIncludedDataForDropdown(formConfig[0].fields, preset.form__name);
+          fields.forEach(field => {
+            let value = field.value;
+            this.form.controls[field.key].setValue(value);
+          });
         } 
       });
+      setTimeout(res => {
+        this.formReloaded = true;
+      },1500) 
     });
   }
 }
