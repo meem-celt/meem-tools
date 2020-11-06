@@ -104,11 +104,3 @@ input:not(:placeholder-shown) {
   max-height: 200px;
   overflow-y: auto;
 }
-
-.form-control:focus {
-  border-color:$primary-blue;
-}
-
-.outline-button {
-  border-color:$primary-blue;
-}
