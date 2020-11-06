@@ -26,6 +26,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   disabledValue: string;
   setHeight: string = 'h40';
+  isDatePickerRange = false;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
@@ -52,6 +53,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getHeight();
+    this.checkIsDatePickerRange();
     this.fields["queryOperator"] = "__range";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
@@ -83,6 +85,22 @@ export class DateRangePickerComponent implements AfterViewInit {
       }
     }
     this.cdr.detectChanges();
+  }
+
+  checkIsDatePickerRange() {
+    if (this.fields['controlType'] === "datepickerRange") {
+      this.isDatePickerRange = true;
+    }
+  }
+
+  get isLabelShowAble(): boolean {
+    if (this.isDatePickerRange && this.fields.showLabel) {
+      return true;
+    } else if (this.fields.showLabel && !this.preselect) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   getHeight() {

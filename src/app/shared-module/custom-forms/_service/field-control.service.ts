@@ -233,7 +233,25 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.datepickerRange):
           if (formValue[field['key']]) {
-            values[field['key']] = formValue[field['key']];
+            if ('metaData' in field && 'range_keys' in field.metaData) {
+              const dates = formValue[field['key']].split(",");
+              if (dates.length === 2) {
+                let temp = {};
+                if ('start_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
+                } else {
+                  console.log("error in admin config");
+                }
+                if ('end_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['end_date'] as string] = dates[1];
+                } else {
+                  console.log("error in admin config");
+                }
+                values = Object.assign(values, temp);
+              }
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
           }
           break;
         case (InputFieldConfig.progressChips):

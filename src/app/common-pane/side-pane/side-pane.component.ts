@@ -24,6 +24,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   form: FormGroup;
   isSave = false;
   isUpdate = false;
+  addMore: string = "";
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -56,24 +57,28 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
+  getFormValues() {
+    this.api.getLead('457')
+  }
+
   loadForm(formData) {
     formData.forEach(fields => {
       if(!this.initialLoad) {
-        this.setInitialFormData(fields);
+        this.initialLoad = true;
+        this.title = fields.title;
+      }
+      if (fields.isMainForm) {
+        this.formSubmitUrl = fields.url;
+        this.isSave = fields.isSave;
+        this.isUpdate = fields.isUpdate;
+      }
+      if (fields.showAddMore) {
+        this.addMore = fields.showAddMore;
       }
       this.fields = this.fieldCS.toExistignFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-      this.form.updateValueAndValidity();
     });
     this.dynamicValueChangeListener(formData);
-  }
-
-  setInitialFormData(fields) {
-    this.initialLoad = true;
-    this.title = fields.title;
-    this.formSubmitUrl = fields.url;
-    this.isSave = fields.isSave;
-    this.isUpdate = fields.isUpdate;
   }
 
   setFormOrderingState(formData) {
@@ -96,7 +101,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   deleteFormOrderingStateUsingFormOrder(formOrder) {
-    this.formFieldOrderingState = this.formFieldOrderingState.filter(el => el.formOrder !== formOrder);
+    this.formFieldOrderingState = this.formFieldOrderingState.filter(el => el.formOrder <= formOrder);
   }
 
   dynamicValueChangeListener(formData) {
@@ -107,11 +112,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
             if (value) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
-                const keys = this.formFieldOrderingState.filter(el => el.formOrder === currentLevel[0].formOrder + 1).map(el => el.key);
-                this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder + 1);
+                const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);
+                this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
               }
+              this.addMore = "";
               const additionalFormName = field['key'].toString().concat('_', value['name'].toString());
               this.getFormConfigurations(additionalFormName);
             }
@@ -128,6 +134,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   reset() {
     this.form = this.fieldCS.toFormGroup([]);
     this.fields = [];
+    this.formFieldOrderingState = [];
     this.getFormConfigurations(this.formName);
   }
 
@@ -136,6 +143,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.form.valid) {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
       console.log(values);
+      console.log(this.formSubmitUrl);
+      this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
+        console.log(result);
+      });
     }
 
     // if(this.form.valid){

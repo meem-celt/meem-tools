@@ -19,6 +19,7 @@
             <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
                 <div class="side-pane-content px-3" style="height: calc(100vh - 200px); overflow-y: auto;">
                     <app-input-fields *ngFor="let field of fields" [fields]="field" [form]="form"></app-input-fields>
+                    <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">+ add more</div>
                 </div>
 
                 <footer class="footer mx-3">
