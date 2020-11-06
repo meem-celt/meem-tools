@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -47,6 +47,11 @@ export class RevenuePipelineChartComponent implements OnInit {
       ]
     }
   }
+
+  @ViewChild('target') target: ElementRef;
+  @ViewChild('projection') projection: ElementRef;
+  @ViewChild('targetArrow') targetArrow: ElementRef;
+  @ViewChild('projectionArrow') projectionArrow: ElementRef;
 
   constructor(private service: ApiService, private preference: PrefrencesService) {
     // Set start and end dates
@@ -107,5 +112,18 @@ export class RevenuePipelineChartComponent implements OnInit {
   }
 
   ngOnInit() {
+  }
+
+  setArrowPosition() {
+    if (this.target) {
+      let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+    }
+    if (this.projection) {
+      let targetStyle = window.getComputedStyle(this.projection.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+    }
   }
 }

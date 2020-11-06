@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges } from '@angular/core';
+import { Component, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -29,6 +29,13 @@ export class RevenueDrilldownSummaryComponent {
     'projection': 0
   }
   screenWidth: number;
+  @ViewChild('target') target: ElementRef;
+  @ViewChild('booked') booked: ElementRef;
+  @ViewChild('projection') projection: ElementRef;
+  @ViewChild('bookedProjection') bookedProjection: ElementRef;
+  @ViewChild('targetArrow') targetArrow: ElementRef;
+  @ViewChild('bookedArrow') bookedArrow: ElementRef;
+  @ViewChild('projectionArrow') projectionArrow: ElementRef;
 
   constructor(private preference: PrefrencesService) {
     this.screenWidth = window.screen.width;
@@ -86,5 +93,28 @@ export class RevenueDrilldownSummaryComponent {
   }
 
   ngOnInit() {
+  }
+
+  setArrowPosition() {
+    if (this.target) {
+      let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+    }
+    if (this.booked) {
+      let targetStyle = window.getComputedStyle(this.booked.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 3) + 'px');
+    }
+    if (this.projection) {
+      let targetStyle = window.getComputedStyle(this.projection.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+    }
+    if (this.bookedProjection) {
+      let targetStyle = window.getComputedStyle(this.bookedProjection.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+    }
   }
 } 
