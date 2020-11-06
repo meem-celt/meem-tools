@@ -97,43 +97,17 @@ export class KeyPartComponent {
   }
 
   getData(params = {}) {
-    // if (this.next == null) {
-    //   return;
-    // }
-  //  params['start'] = this.next;
     if (this.searchText) {
       params['search'] = this.searchText;
     }
     this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
       this.fetchDropdOwnData = true;
       this.options = result.results;
-    //   if (result['previous'] == null) {
-    //     this.options = result['results'];
-    //   } else {
-    //     this.options = this.options.concat(result['results']);
-    //   }
-    //   this.options.filter(el => {
-    //     if (el.id === this.valueDropDown['id']) {
-    //       this.valueDropDown = el;
-    //     }
-    //   });
-    //   if (result['next'] !== null) {
-    //     this.next += 10;
-    //   } else {
-    //     this.next = null;
-    //   }
-    // }, (error: HttpErrorResponse) => {
-    //   if (error.status === 400) {
-    //     this.options = [];
-    //     this.next = null;
-    //   }
     });
   }
 
   search(search) {
     this.searchText = search;
-  //  this.next = 0;
-   // this.getData();
    if (this.form.controls[this.fields.key]['metaData']) {
     const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
     let params = {};
