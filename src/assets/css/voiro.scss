@@ -266,3 +266,8 @@ i.targeting_count_icon {
   margin-left: 5px;
   vertical-align: middle;
 }
+  
+.field-focus {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
+}

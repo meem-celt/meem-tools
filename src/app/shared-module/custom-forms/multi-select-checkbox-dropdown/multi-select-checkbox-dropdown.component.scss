@@ -76,12 +76,24 @@
 
 
 .input-group-prepend {
-  border: 1px solid $light-gray;
-  border-top-left-radius: 6px;
-  border-bottom-left-radius: 6px;
-  border-right: none;
+  .input-group-text {
+    border: 1px solid $light-gray;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-right: none;
+  }
 }
 
 .form-control {
   border-left: none;
+}
+
+.input-group-prepend {
+  .input-group-text {
+    background-color: transparent;
+    border: solid 1px $slate-gray;
+    border-right: unset;
+    border-bottom-left-radius: 6px;
+    border-top-left-radius: 6px;
+  }
 }

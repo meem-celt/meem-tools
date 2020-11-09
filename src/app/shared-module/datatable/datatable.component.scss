@@ -116,7 +116,7 @@
     overflow: hidden;
     border-bottom-left-radius: 6px;
     border-bottom-right-radius: 6px;
-    width: unset !important;
+    width: 100% !important;
  }
 
  ::ng-deep .datatable-header-inner {
@@ -160,4 +160,8 @@
 }
 .custom-control-label::after {
     top: 2px;
+}
+
+.material-text-field {
+    color: white !important;
 }

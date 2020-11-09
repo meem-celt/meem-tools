@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, ViewChild, ElementRef, Renderer2 } from '@angular/core';
 import {
   IChartistAnimationOptions,
   IChartistData,
@@ -87,8 +87,13 @@ export class NotchComponent {
     },
   };
 
+  @ViewChild('target') target: ElementRef;
+  @ViewChild('booked') booked: ElementRef;
+  @ViewChild('targetArrow') targetArrow: ElementRef;
+  @ViewChild('bookedArrow') bookedArrow: ElementRef;
+
   constructor(private service: ApiService,
-    private preference: PrefrencesService) {
+    private preference: PrefrencesService, private renderer: Renderer2) {
     this.getData();
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
@@ -199,6 +204,20 @@ export class NotchComponent {
       this.loaded = true;
     }, 500);
     this.isTooltip = true;
+  }
+
+  setArrowPosition() {
+    if (this.target) {
+      let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+    }
+    if (this.booked) {
+      let targetStyle = window.getComputedStyle(this.booked.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+    }
   }
 }
 

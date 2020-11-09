@@ -8,7 +8,7 @@
         <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
             <input class="form-control" [id]="fields.key" [value]="getValue()"
                 [ngClass]="initial_state ? 'placeholder-color' : ''" [placeholder]="fields.placeHolder"
-                [formControlName]="fields.key" readonly="readonly">
+                [formControlName]="fields.key" readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
                 <button class="btn btn-default h-100">
                     <span [ngClass]="show ? 'icon-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
@@ -27,7 +27,7 @@
                     </span>
                 </div>
                 <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)"
-                    autocomplete="off">
+                    autocomplete="off" appFieldFocus>
             </div>
             <div class="dropdown-scroller">
                 <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
