@@ -24,7 +24,7 @@ export class FieldFocusDirective {
           this.renderer.addClass(this.cell.nativeElement.nextElementSibling, this.className)
         }
       }
-      if (this.cell.nativeElement.previousElementSibling.children) {
+      if (this.cell.nativeElement.previousElementSibling && this.cell.nativeElement.previousElementSibling.children) {
         this.renderer.addClass(this.cell.nativeElement.previousElementSibling.children[0], this.className)
       }
     }
@@ -35,7 +35,7 @@ export class FieldFocusDirective {
     if (this.cell.nativeElement.nextElementSibling) {
       this.renderer.removeClass(this.cell.nativeElement.nextElementSibling, this.className)
     }
-    if (this.cell.nativeElement.previousElementSibling.children) {
+    if (this.cell.nativeElement.previousElementSibling && this.cell.nativeElement.previousElementSibling.children) {
       this.renderer.removeClass(this.cell.nativeElement.previousElementSibling.children[0], this.className)
     }
   }
