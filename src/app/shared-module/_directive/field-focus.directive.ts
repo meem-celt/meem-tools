@@ -18,23 +18,25 @@ export class FieldFocusDirective {
 
   @HostListener('focus', ['$event']) onFocus(e) {
     if (e) {
-      this.renderer.addClass(this.cell.nativeElement, this.className)
-      if (this.cell.nativeElement.nextSibling) {
-        this.renderer.addClass(this.cell.nativeElement.nextSibling, this.className)
+      this.renderer.addClass(this.cell.nativeElement, this.className);
+      if (this.cell.nativeElement.nextElementSibling) {
+        if(this.cell.nativeElement.nextElementSibling.className && this.cell.nativeElement.nextElementSibling.className.includes('input-group-btn')) {
+          this.renderer.addClass(this.cell.nativeElement.nextElementSibling, this.className)
+        }
       }
-      if (this.cell.nativeElement.previousSibling.children) {
-        this.renderer.addClass(this.cell.nativeElement.previousSibling.children[0], this.className)
+      if (this.cell.nativeElement.previousElementSibling.children) {
+        this.renderer.addClass(this.cell.nativeElement.previousElementSibling.children[0], this.className)
       }
     }
   }
 
   @HostListener("blur") onBlur() {
     this.renderer.removeClass(this.cell.nativeElement, this.className)
-    if (this.cell.nativeElement.nextSibling) {
-      this.renderer.removeClass(this.cell.nativeElement.nextSibling, this.className)
+    if (this.cell.nativeElement.nextElementSibling) {
+      this.renderer.removeClass(this.cell.nativeElement.nextElementSibling, this.className)
     }
-    if (this.cell.nativeElement.previousSibling.children) {
-      this.renderer.removeClass(this.cell.nativeElement.previousSibling.children[0], this.className)
+    if (this.cell.nativeElement.previousElementSibling.children) {
+      this.renderer.removeClass(this.cell.nativeElement.previousElementSibling.children[0], this.className)
     }
   }
 }

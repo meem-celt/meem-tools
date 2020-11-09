@@ -5,7 +5,7 @@
             *ngIf="!fields.disabled">
             <input class="form-control" [id]="fields.key" [value]="getValue()"
                 [ngClass]="{'placeholder-color' : initial_state}"
-                [placeholder]="fields.placeHolder" [formControlName]="fields.key" readonly="readonly">
+                [placeholder]="fields.placeHolder" [formControlName]="fields.key" readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
                 <button class="btn btn-default h-100">
                     <span class="icon2-dropdown ic-20"></span>

@@ -213,7 +213,8 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent
+    RevenueReconGoalLevelComponent,
+    FieldFocusDirective
   ],
   providers: [
     FormatNumberPipe,
