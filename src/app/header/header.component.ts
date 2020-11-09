@@ -59,6 +59,19 @@ export class HeaderComponent implements OnInit {
     })
   }
 
+  openCreateWizard(type) {
+    switch(type) {
+      case 'lead': 
+        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'leadWizard', 'title': 'Lead'});
+        break;
+      case 'line-item': 
+        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item'});
+        break;
+      default:
+        break;
+    }
+  }
+
   logout() {
     this.fcmService.removeDevice();
     this.authService.logout();

@@ -33,7 +33,7 @@ import { DownloadJSONComponent } from './datatable/download-json/download-json.c
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
-import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from './dialog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
@@ -93,6 +93,10 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
 import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
+import { WizardComponent } from './wizard/wizard.component';
+import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
+import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
+import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
 
 
 
@@ -170,6 +174,10 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
     RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
+    WizardComponent,
+    WizardTabComponent,
+    WizardSummaryPaneComponent,
+    WizardFormPaneComponent,
   ],
   imports: [
     CommonModule,
@@ -211,7 +219,8 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent
+    RevenueReconGoalLevelComponent,
+    WizardComponent
   ],
   providers: [
     FormatNumberPipe,

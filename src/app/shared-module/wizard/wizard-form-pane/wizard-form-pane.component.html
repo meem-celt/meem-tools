@@ -1,0 +1,17 @@
+<div class="rounded bw-color h-100 d-flex flex-column wizard-form-pane">
+    <div class="header sbh-14 d-color row m-0">
+        Enter {{ name }}
+    </div>
+    <div *ngIf="formFields.length > 0" class="form-fields flex-grow-1">
+        <div class="col-4 p-0 mb-4" *ngFor="let field of formFields">
+            <app-input-fields [fields]="field" [form]="form">
+            </app-input-fields>
+        </div>
+    </div>
+    <div class="footer row m-0">
+        <button class="btn wizard-btn">
+            Next
+            <span class="ml-1 icon2-chevron-right ic-16"></span>
+        </button>
+    </div>
+</div>

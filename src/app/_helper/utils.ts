@@ -16,6 +16,12 @@ export class Utility {
         return colors[Math.floor(Math.random() * colors.length)];
     }
 
+    static camelCaseToSentenceCase(str) {
+      let result = str.replace( /([A-Z])/g, " $1" );
+      let finalResult = result.charAt(0).toUpperCase() + result.slice(1);
+      return finalResult;
+    }
+
     static toISOLocal(d) {
       var z  = n =>  ('0' + n).slice(-2);
       var zz = n => ('00' + n).slice(-3);

@@ -1,0 +1,41 @@
+<ng-template #wizardModal>
+    <div class="wizard-modal bw-color">
+        <div class="header">
+            <div class="row m-0">
+                <div class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+                <div class="col-1 p-0">
+                    <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                        <img src="./assets/icons/ModalCross.svg" />
+                    </button>
+                </div>
+            </div>
+            <div class="row m-0 mt-1">
+                <span class="icon2-leads ic-5 cg-color"></span>
+                <span class="sbh-12 cg-color ml-1">Hindustan_Aug_2019 | Hindustan Unilever ltd | Lux</span>
+            </div>
+            <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
+                <div class="col" *ngFor="let wizardTab of wizardTabs">
+                    <app-wizard-tab 
+                        [name]="wizardTab.name" 
+                        [order]="wizardTab.orderingNumber" 
+                        [controlType]="wizardTab.controlType">
+                    </app-wizard-tab>
+                </div>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="row h-100 m-0">
+                <div class="col-9 p-0 pr-2 flex-grow-1">
+                    <app-wizard-form-pane
+                        [name]="activeTabFormName"
+                        [formFields]="activeTabFormFields"
+                    >
+                    </app-wizard-form-pane>
+                </div>
+                <div class="col-3 p-0 pl-2 flex-grow-1">
+                    <app-wizard-summary-pane></app-wizard-summary-pane>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

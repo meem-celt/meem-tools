@@ -6,6 +6,7 @@ import { Injectable } from "@angular/core";
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
+    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': 0, 'item': ''});
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
@@ -18,11 +19,17 @@ export class DataShareService {
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
-    public dropDownData =  new BehaviorSubject<{}>({});
+    private dropDownData =  new BehaviorSubject<{}>({});
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
-    public isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private isDataTableExpanded = new BehaviorSubject<boolean>(false);
 
+    toggleWizardState(state) {
+        this.toggleWizard.next(state);
+    }
+    getWizardState() {
+        return this.toggleWizard.asObservable();
+    }
     toggleAddState(state) {
         this.toggleAdd.next(state);
     }
