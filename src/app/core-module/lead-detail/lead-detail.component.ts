@@ -115,7 +115,6 @@ export class LeadDetailComponent implements OnInit {
         this.service.getLeadCaptionData(this.id).subscribe(result => {
           this.data = result;
           this.loaded = true;
-          result.leadOptions = result.leadOptions.split(",");
           this.leadOptionsCount = result.leadOptions.length;
           this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
           this.changeDetector.detectChanges();
