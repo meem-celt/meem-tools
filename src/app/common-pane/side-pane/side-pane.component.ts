@@ -5,7 +5,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { OrderingState } from '../_models/common-pane.models';
+import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 
 
 @Component({
@@ -25,6 +25,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isSave = false;
   isUpdate = false;
   addMore: string = "";
+  successSnackbarMessage?: SnackBarMessage;
+  errorSnackbarMessage?: SnackBarMessage;
+  isSavePressed: boolean;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -57,9 +60,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
-  getFormValues() {
-    this.api.getLead('457')
-  }
+  // getFormValues() {
+  //   this.api.getLead('457')
+  // }
 
   loadForm(formData) {
     formData.forEach(fields => {
@@ -71,6 +74,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
         this.formSubmitUrl = fields.url;
         this.isSave = fields.isSave;
         this.isUpdate = fields.isUpdate;
+        this.successSnackbarMessage = fields.success_snackbar;
+        this.errorSnackbarMessage = fields.error_snackbar;
       }
       if (fields.showAddMore) {
         this.addMore = fields.showAddMore;
@@ -142,31 +147,38 @@ export class SidePaneComponent implements OnInit, OnChanges {
     // console.log(this.form);
     if (this.form.valid) {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
-      console.log(values);
-      console.log(this.formSubmitUrl);
       this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
-        console.log(result);
+        this.snackbarService.add({
+          iconClass: this.successSnackbarMessage.icon_class,
+          msg: this.successSnackbarMessage.message,
+          timeout: this.successSnackbarMessage.time_out,
+          action: [{
+            text: "Close",
+            onClick: (snack) => {
+              console.log(snack);
+              // this.snackbarService.remove(snack.id);
+            }
+          }]
+        });
+        if (this.isSavePressed) {
+          this.dataShare.toggleReloadDatatable(true);
+          this.closeNav();
+        }
+        this.reset();
+        this.cdr.detectChanges();
+      }, (error) => {
+        this.snackbarService.add({
+          iconClass: this.errorSnackbarMessage.icon_class,
+          msg: this.errorSnackbarMessage.message,
+          timeout: this.errorSnackbarMessage.time_out,
+          action: [{
+            text: "Close",
+            onClick: (snack) => {
+              this.snackbarService.remove(snack);
+            }
+          }]
+        });
       });
     }
-
-    // if(this.form.valid){
-    //   this.api.postLead(data).subscribe(result => {
-    //     // add snackbar with success and failure
-    //     // console.log(result);
-    //     // this.leadUpdated.emit(true);
-    //     this.snackbarService.add({
-    //       iconClass: 'icon-approved',
-    //       msg: 'Lead created successfully',
-    //       action: [{
-    //         text: 'close'
-    //       }],
-    //       timeout: 5000
-    //     });
-    //     this.form.reset();
-    //     this.dataShare.toggleReloadDatatable(true);
-    //     this.closeNav();
-    //     this.cdr.detectChanges();
-    //   });
-    // }
   }
 }

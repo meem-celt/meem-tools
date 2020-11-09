@@ -5,6 +5,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 // module local components
 import { SidePaneComponent } from './side-pane/side-pane.component';
+import { SnackbarModule } from '../snackbar/snackbar.module';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
 
 
 @NgModule({
@@ -12,10 +14,14 @@ import { SidePaneComponent } from './side-pane/side-pane.component';
   imports: [
     CommonModule,
     SharedModuleModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    SnackbarModule
   ],
   exports: [
     SidePaneComponent
+  ],
+  providers: [
+    SnackbarService
   ]
 })
 export class CommonPaneModule { }

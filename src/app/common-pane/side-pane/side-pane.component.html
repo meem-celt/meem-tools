@@ -24,9 +24,9 @@
 
                 <footer class="footer mx-3">
                     <div class="d-flex justify-content-end">
-                        <button *ngIf="isSave" type="submit" [disabled]="!form.valid"
+                        <button *ngIf="isSave" type="submit" [disabled]="!form.valid" (click)="isSavePressed=false;"
                             class="btn btn-link btn-lg">Save & Create New</button>
-                        <button type="submit" [disabled]="!form.valid"
+                        <button type="submit" [disabled]="!form.valid" (click)="isSavePressed=true;"
                             class="btn btn-primary btn-lg"> {{ title }}</button>
                     </div>
                 </footer>
@@ -39,3 +39,5 @@
         </div>
     </div>
 </div>
+
+<app-snackbar></app-snackbar>
