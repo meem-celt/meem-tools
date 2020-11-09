@@ -13,7 +13,12 @@
         </div>
     </div>
     <div class="p-0 loadingAnim" [style.visibility]="formLoaded ? 'visible' : 'hidden'" style="width: calc(100% - 200px);">
-        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
+        <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
+            <div class="d-flex text-center align-items-center">
+              <span class="spinner-border text-primary align-middle"></span>
+            </div>
+        </div>
+        <form [formGroup]="form" autocomplete="off" >
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
                 <div class="t-14 d-color">
                     {{tabName}}
@@ -23,7 +28,7 @@
                 </div>
             </div>
             <br>
-            <div class="form-elements">
+            <div class="form-elements" [style.visibility]="formReloaded ? 'visible' : 'hidden'">
                 <div class="px-3">
                     <div *ngIf="!isFormArray">
                         <div *ngIf="formFields">
@@ -48,9 +53,9 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-1 p-3 border-top">
-                <button type="reset" [disabled]="isInvalid" class="btn btn-link btn-md pr-3 pb-color shadow-none">Cancel</button>
+                <button class="btn btn-link btn-md pr-3 pb-color shadow-none" (click)="resetForm()">Cancel</button>
                 <button type="submit" [disabled]="isInvalid"
-                    class="btn btn-primary submit-button sbh-14 apply-btn-right">Update</button>
+                    class="btn btn-primary submit-button sbh-14 apply-btn-right" (click)="onSubmit()" >Update</button>
             </div>
         </form>
     </div>

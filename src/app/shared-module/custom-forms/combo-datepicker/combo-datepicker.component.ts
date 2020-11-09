@@ -45,6 +45,15 @@ export class ComboDatepickerComponent implements OnInit {
   ngOnInit() {
   }
 
+  ngAfterViewInit() {
+    this.dataShare.getDropDownStateForFilter().subscribe(res => {
+    if(res){
+      this.showDropDown = false;
+      this.showDropDown1 = false;
+    }
+   });
+  }
+
   closeable(event) {
     this.dataShare.toggleIsDirectiveClose(event);
   }
@@ -129,5 +138,4 @@ export class ComboDatepickerComponent implements OnInit {
         this.daterange = true;
     }
   }
-
 }

@@ -22,6 +22,8 @@ export class DataShareService {
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
     public isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
+    public isShowDropDown = new BehaviorSubject<boolean>(false);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -252,4 +254,19 @@ export class DataShareService {
     getDataTableExpanded() {
         return this.isDataTableExpanded.asObservable();
     }
+
+    toggleTargetingReset(state) {
+        this.targetingReset.next(state);
+    }
+    
+    getTargetingReset() {
+        return this.targetingReset.asObservable();
+    }   
+    toggleDropDownStateForFilter(state) {
+        this.isShowDropDown.next(state);
+    }
+
+    getDropDownStateForFilter() {
+        return this.isShowDropDown.asObservable();
+    }  
 }    
