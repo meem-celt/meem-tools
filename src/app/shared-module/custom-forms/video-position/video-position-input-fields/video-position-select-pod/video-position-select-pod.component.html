@@ -1,10 +1,10 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
     <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
-    <div clickOutside (clickOutside)="refreshDropdownData()">
+    <div (clickOutside)="show=false">
       <div class="input-group add-on input-field"(click)="show = !show; search('')">
         <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()"
           [placeholder]="fields.placeHolder" readonly="readonly"
-          [ngClass]="{'placeHolder': fields.placeHolder === getValue()}">
+          [ngClass]="{'placeHolder': fields.placeHolder === getValue()}" appFieldFocus>
         <div class="input-group-btn">
           <button class="btn btn-default">
             <span class="dropdown-icon icon-size-8"></span>
@@ -12,14 +12,14 @@
         </div>
       </div>
       <div class="col-12 dropdown-content" *ngIf="show && !disableForm">
-        <div class="input-group inside mb-2" *ngIf = "fields.key === 'midrollIndex'">
+        <div class="input-group inside mb-2" *ngIf = "fields.key === 'midrollIndex'"  >
           <div class="input-group-prepend">
             <span class="input-group-text">
               <i class="icon ic-12 icon2-search"></i>
             </span>
           </div>
           <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-            (input)="search($event.target.value)" autocomplete="off">
+            (input)="search($event.target.value)" autocomplete="off" appFieldFocus >
         </div>
         <option class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.name}}
         </option>
