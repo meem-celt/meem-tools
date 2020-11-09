@@ -28,8 +28,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   width = "max-width: 80%; left: 10%;";
 
   dropDownOpen = false;
-  isSearchFocused = false;
-  isFocused = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }

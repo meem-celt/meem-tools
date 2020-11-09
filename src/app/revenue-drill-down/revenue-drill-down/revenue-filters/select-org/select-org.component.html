@@ -1,12 +1,12 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6">{{ fields.label }}</label>
-    <div (clickOutside)="isFocused = false;isSearchFocused = false;show=false">
-        <div class="input-group add-on input-field" (click)="show = !show;isFocused=true;isSearchFocused=false"
+    <div>
+        <div class="input-group add-on input-field" (click)="show = !show;"
             *ngIf="!fields.disabled">
             <input class="form-control" [id]="fields.key" [value]="getValue()"
-                [ngClass]="{'placeholder-color' : initial_state, 'field-outline' : isFocused}"
+                [ngClass]="{'placeholder-color' : initial_state}"
                 [placeholder]="fields.placeHolder" [formControlName]="fields.key" readonly="readonly">
-            <div class="input-group-btn" [ngClass]="isFocused ? 'field-outline' : ''">
+            <div class="input-group-btn">
                 <button class="btn btn-default h-100">
                     <span class="icon2-dropdown ic-20"></span>
                 </button>
@@ -17,16 +17,14 @@
                 [placeholder]="fields.placeHolder" [formControlName]="fields.key">
         </div>
         <div class="col-12 dropdown-content" *ngIf="show">
-            <div class="input-group inside h32" (clickOutside)="isSearchFocused = false">
+            <div class="input-group inside h32">
                 <div class="input-group-prepend h-100">
-                    <span class="input-group-text" id="basic-addon1" style="border-right: none;"
-                        [ngClass]="isSearchFocused ? 'field-outline' : ''">
+                    <span class="input-group-text" id="basic-addon1" style="border-right: none;">
                         <i class="icon ic-12 icon2-search"></i>
                     </span>
                 </div>
                 <input class="form-control  h-100 pl-0" type="text" placeholder="Search"
-                    (input)="search($event.target.value)" autocomplete="off"
-                    (click)="isSearchFocused = true;isFocused=false" [ngClass]="isSearchFocused ? 'field-outline' : ''">
+                    (input)="search($event.target.value)" autocomplete="off" appFieldFocus>
             </div>
             <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;"
                 (scroll)="scroll()">

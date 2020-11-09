@@ -63,6 +63,7 @@ export class FilterComponent implements OnChanges {
 
   datatable_filters_show_hide(event, datatable_filter, i){
     var open_or_close = !this.subMenuFilterInput[i];
+    this.dataShare.toggleDropDownStateForFilter(true);
     this.closeAll();
     this.subMenuFilterInput[i] = open_or_close;
     event.stopPropagation();

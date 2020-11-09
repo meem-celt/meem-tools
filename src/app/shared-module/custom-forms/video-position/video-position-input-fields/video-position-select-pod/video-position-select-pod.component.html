@@ -1,25 +1,25 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
     <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
-    <div (clickOutside)="isFocused = false;isSearchFocused = false;show=false">
-      <div class="input-group add-on input-field"(click)="show = !show; search('');isFocused = true;">
+    <div (clickOutside)="show=false">
+      <div class="input-group add-on input-field"(click)="show = !show; search('')">
         <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()"
           [placeholder]="fields.placeHolder" readonly="readonly"
-          [ngClass]="{'placeHolder': fields.placeHolder === getValue(),'field-outline' : isFocused}">
-        <div class="input-group-btn" [ngClass]="isFocused ? 'field-outline' : ''">
+          [ngClass]="{'placeHolder': fields.placeHolder === getValue()}" appFieldFocus>
+        <div class="input-group-btn">
           <button class="btn btn-default">
             <span class="dropdown-icon icon-size-8"></span>
           </button>
         </div>
       </div>
       <div class="col-12 dropdown-content" *ngIf="show && !disableForm">
-        <div class="input-group inside mb-2" *ngIf = "fields.key === 'midrollIndex'"  (clickOutside)="isSearchFocused = false">
+        <div class="input-group inside mb-2" *ngIf = "fields.key === 'midrollIndex'"  >
           <div class="input-group-prepend">
-            <span class="input-group-text"  [ngClass]="isSearchFocused ? 'field-outline' : ''">
+            <span class="input-group-text">
               <i class="icon ic-12 icon2-search"></i>
             </span>
           </div>
           <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-            (input)="search($event.target.value)" autocomplete="off"  (click)="isSearchFocused = true;isFocused=false" [ngClass]="isSearchFocused ? 'field-outline' : ''">
+            (input)="search($event.target.value)" autocomplete="off" appFieldFocus >
         </div>
         <option class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.name}}
         </option>

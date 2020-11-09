@@ -26,8 +26,6 @@ export class ValuePartComponent {
   @Output() dayChange = new EventEmitter();
   @Output() dayRemove = new EventEmitter();
   dropDownOpen = false;
-  isSearchFocused = false;
-  isFocused = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
