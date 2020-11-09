@@ -18,6 +18,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
   searchText: string = '';
   @Output() keyChange = new EventEmitter();
   disableForm = false;
+  fetchDropdOwnData = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -60,14 +61,18 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
       }
 
       if (this.fields.key === 'positionType') {
-        const positionSelected = this.valueDropDown['name'];
-        this.form['positionSelected'] = positionSelected;
-        if (!this.form['_parent']['positionSelectedId']) {
-          this.form['_parent']['positionSelectedId'] = [this.valueDropDown['name']];
-        } else {
-          if (!this.form['_parent']['positionSelectedId'].includes(this.valueDropDown['name'])) {
-            this.form['_parent']['positionSelectedId'].push(this.valueDropDown['name']);
+        if(val) {
+          const positionSelected = this.valueDropDown['name'];
+          this.form['positionSelected'] = positionSelected;
+          if (!this.form['_parent']['positionSelectedId']) {
+            this.form['_parent']['positionSelectedId'] = [this.valueDropDown['name']];
+          } else {
+            if (!this.form['_parent']['positionSelectedId'].includes(this.valueDropDown['name'])) {
+              this.form['_parent']['positionSelectedId'].push(this.valueDropDown['name']);
+            }
           }
+        } else{
+          this.valueDropDown = '';
         }
       }
     });
@@ -79,6 +84,9 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     } else {
+      if (!this.show) {
+        this.fetchDropdOwnData = false;
+      }
       if (this.fields.key === 'positionType') {
         if (this.form['_parent']['positionSelectedId']) {
           const excludedName = this.form['_parent']['positionSelectedId'];
@@ -88,6 +96,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
           }
           this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
             this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+            this.fetchDropdOwnData = true;
           });
         }
       }
@@ -107,12 +116,14 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
               }
               this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
                 this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+                this.fetchDropdOwnData = true;
               });
             }
           } else {
             let params = {};
             this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
               this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id !== id));
+              this.fetchDropdOwnData = true;
             });
           }
         }
@@ -122,22 +133,24 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
 
 
   getValue() {
-    if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] && this.form['positionSelected'] !== 'MIDROLL') {
-      this.valueDropDown = { 'index': 0, 'name': 'Any' };
-      this.form.controls[this.fields.key].setValue((this.valueDropDown['index']).toString());
-      this.disableForm = true;
-    } else if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] === 'MIDROLL') {
-      this.disableForm = false;
-      if (!this.form['_parent']['Midroll']) {
-        if (this.form.value.midrollIndex) {
-          this.form['_parent']['Midroll'] = [this.form.value.midrollIndex];
+    if(this.valueDropDown) {
+      if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] && this.form['positionSelected'] !== 'MIDROLL') {
+        this.valueDropDown = { 'index': 0, 'name': 'Any' };
+        this.form.controls[this.fields.key].setValue((this.valueDropDown['index']).toString());
+        this.disableForm = true;
+      } else if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] === 'MIDROLL') {
+        this.disableForm = false;
+        if (!this.form['_parent']['Midroll']) {
+          if (this.form.value.midrollIndex) {
+            this.form['_parent']['Midroll'] = [this.form.value.midrollIndex];
+          }
+        } else {
+          if (this.form.value.midrollIndex && !this.form['_parent']['Midroll'].includes(this.form.value.midrollIndex)) {
+            this.form['_parent']['Midroll'].push(this.form.value.midrollIndex);
+          }
         }
-      } else {
-        if (this.form.value.midrollIndex && !this.form['_parent']['Midroll'].includes(this.form.value.midrollIndex)) {
-          this.form['_parent']['Midroll'].push(this.form.value.midrollIndex);
-        }
+  
       }
-
     }
 
     if (this.valueDropDown) {
@@ -154,6 +167,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
     }
     this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
       this.options = result.results;
+      this.fetchDropdOwnData = true;
       if (this.fields.key === 'midrollIndex') {
         if (this.options) {
           let obj = this.options.find(o => o.index.toString() === this.form.controls[this.fields.key].value);
@@ -188,9 +202,19 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
     this.show = !this.show;
   }
 
-  refreshDropdownData() {
-    this.show = false;
-    this.search(' ');
+  @HostListener('scroll') scroll() {
+    let obj = document.getElementById('typehead-dropdown-scroller');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+      this.getData();
+    }
+  }
+
+  isSelect(opt) {
+    if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
+      return true;
+    }
+    return false;
   }
 
 }

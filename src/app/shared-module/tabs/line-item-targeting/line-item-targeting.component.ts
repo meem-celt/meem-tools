@@ -286,7 +286,7 @@ export class LineItemTargetingComponent implements OnChanges {
     }
   }
 
-  getCount(formName) {
+  getCount(formName,name) {
     if (formName === 'geo') {
       let included = 0, excluded = 0;
       if (this.form.controls.hasOwnProperty('geoincluded')) {
@@ -295,30 +295,68 @@ export class LineItemTargetingComponent implements OnChanges {
       if (this.form.controls.hasOwnProperty('geoexcluded')) {
         excluded = this.form.controls['geoexcluded'].value ? this.form.controls['geoexcluded'].value.length : 0;
       }
-      return "(".concat(included.toString(), ") (", excluded.toString(), ")");
+      if(included > 0 || excluded > 0) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      } else {
+        return `${name}`;
+      }
     } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
       const age = this.form.controls['age'].value ? this.form.controls['age'].value.length : 0;
       const gender = this.form.controls['gender'].value ? this.form.controls['gender'].value.length : 0;
-      return "(" + age.toString() + ")  (" + gender.toString() + ")";
+      if(age > 0 || gender > 0) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      }  else {
+        return `${name}`;
+      }
     } if (formName === 'frequencytable') {
-      return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
+      let length = this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0;
+      if(length > 0) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      }  else {
+        return `${name}`;
+      }
     } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
       let content_title_include = this.form.controls['content_title_include'].value ? this.form.controls['content_title_include'].value.length : 0;
       let content_title_exclude = this.form.controls['content_title_exclude'].value ? this.form.controls['content_title_exclude'].value.length : 0;
-      return "(" + content_title_include.toString() + ")  (" + content_title_exclude.toString() + ")";
+      if(content_title_include > 0 || content_title_exclude > 0) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      } else {
+        return `${name}`;
+      }
     } if(formName === 'sbu' && this.form.controls.hasOwnProperty('sbu_include') && this.form.controls.hasOwnProperty('sbu_exclude')) {
       let sbu_include = this.form.controls['sbu_include'].value ? this.form.controls['sbu_include'].value.length : 0;
       let sbu_exclude = this.form.controls['sbu_exclude'].value ? this.form.controls['sbu_exclude'].value.length : 0;
-      return "(" + sbu_include.toString() + ")  (" + sbu_exclude.toString() + ")";
+      if(sbu_include > 0 || sbu_exclude > 0) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      } else {
+        return `${name}`;
+      }
     } if(formName === 'language' && this.form.controls.hasOwnProperty('content_language_include') && this.form.controls.hasOwnProperty('content_language_exclude')) {
       let content_language_include = this.form.controls['content_language_include'].value ? this.form.controls['content_language_include'].value.length : 0;
       let content_language_exclude = this.form.controls['content_language_exclude'].value ? this.form.controls['content_language_exclude'].value.length : 0;
-      return "(" + content_language_include.toString() + ")  (" + content_language_exclude.toString() + ")";
+      if(content_language_include > 0 || content_language_exclude > 0) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      } else {
+        return `${name}`;
+      }
     } if (formName === 'trackersAndUrl' && this.form.controls.hasOwnProperty('trackerOption')) {
+      let isFormHasValue = false;
+      if(this.form.controls['estimatedReach'].value || this.form.controls['subBrand'].value || this.form.controls['landingPageURL'].value) {
+        isFormHasValue = true;
+      }
       let tracker_options = this.form.controls['trackerOption'].value ? this.form.controls['trackerOption'].value.length : 0;
-      return "(" + tracker_options.toString() + ")";
+      if(tracker_options > 0 || isFormHasValue) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      } else {
+        return `${name}`;
+      }
     } else {
-      return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
+      let length = this.formValues[formName] ? this.formValues[formName].length : 0;
+      if(length > 0) {
+        return `${name} <i class="targeting_count_icon icon"></i>`;
+      }  else {
+        return `${name}`;
+      }
     }
   }
 
@@ -400,8 +438,8 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
     submissionData['lineItemFrequencyCaps'] = t;
-    
-    this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
+    console.log(this.lineItemDetails)
+    this.service.patchLineItem(this.lineItemDetails.lineItem.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);
     });

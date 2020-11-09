@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import * as uuid from 'uuid';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-goal-targeting',
@@ -46,7 +47,7 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private cdr : ChangeDetectorRef,
-    private snackbarService:SnackbarService) {
+    private snackbarService:SnackbarService, private shareService: DataShareService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
   }
@@ -305,6 +306,7 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
         }
       });
     } else {
+      console.log(processedFields)
       this.form.addControl(this.formArrayName, this.fb.array([]));
       processedFields.forEach(element => {
         (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
@@ -360,10 +362,12 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
     return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
   }
 
-  getCount(formName) {
+  getCount(formName, name) {
     if (this.allFormConfigurations[formName] && this.allFormConfigurations[formName][0].form.name === formName) {
       if (this.allFormConfigurations[formName][0].isArray) {
         let length;
+        let tabsCount = '';
+        let isCount = false;
         if (formName === 'keyValueTargeting') {
           if (this.formValues["keyValueTargeting"] && !this.keyValuesTargeting) {
             length = this.formValues["keyValueTargeting"].length;
@@ -371,10 +375,18 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
             length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
           }
         } else if (formName === 'dayPartTargeting') {
-          if (this.formValues["dayPartTargeting"] && this.formValues["dayPartTargeting"].dayParts && !this.dayPartTargetingValues) {
+          if (this.formValues["dayPartTargeting"] && this.formValues["dayPartTargeting"].dayParts && !this.dayPartTargetingValues) {   
             length = this.formValues["dayPartTargeting"].dayParts.length;
           } else {
-            length = this.dayPartTargetingValues ? this.dayPartTargetingValues.length : 0;
+            let dayPartLength = 0;
+            if(this.dayPartTargetingValues) {
+              this.dayPartTargetingValues.forEach(element => {
+                if(element.days.length > 0) {
+                  dayPartLength += 1;
+                }
+              });
+            }
+            length = dayPartLength;
           }
         } else {
           length = this.form.controls[this.allFormConfigurations[formName][0].form.name] ? this.form.controls[this.allFormConfigurations[formName][0].form.name].value.length : 0;
@@ -385,15 +397,29 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
             }
           }
         }
-        return "(".concat(length, ")");
+        if (length > 0) { isCount = true; }
+        if (isCount) {
+          tabsCount += `${name} <i class="targeting_count_icon icon"></i>`;
+        } else {
+          tabsCount += `${name}`;
+        }
+        return tabsCount;
       } else {
         let length = '';
+        let tabsCount = '';
+        let isCount = false;
         this.allFormConfigurations[formName][0].fields.forEach(el => {
           let key = el.key;
           let val = this.form.value[key] ? this.form.value[key].length : 0;
+          if(val > 0) { isCount = true;}
           length = length.concat("(" + val, ")");
         });
-        return length;
+        if(isCount) {
+          tabsCount += `${name} <i class="targeting_count_icon"></i>`;
+        } else {
+          tabsCount += `${name}`;
+        }
+        return (tabsCount);
       }
     }
   }

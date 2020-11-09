@@ -16,8 +16,6 @@
   z-index: 1;
   padding-top: 1rem;
   padding-bottom: 1rem;
-  max-height: 200px;
-  overflow-y: auto;
 }
 
 .input-group-btn {
@@ -56,6 +54,10 @@
   letter-spacing: normal;
   color: $dark-gray;
   line-height: 1.5rem;
+  &:hover {
+    color: $option-white !important;
+    background-color: $primary-blue;
+  } 
 }
 
 .form-control[readonly] {
@@ -115,4 +117,13 @@ label {
 
 input:not(:placeholder-shown) {
   color:  $dark-gray !important;
+}
+
+.dropdown-scroller {
+  margin-top: 10px;
+}
+
+.typehead-dropdown-scroller {
+  max-height: 200px;
+  overflow-y: auto;
 }

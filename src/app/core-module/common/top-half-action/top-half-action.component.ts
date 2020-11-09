@@ -8,8 +8,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./top-half-action.component.scss']
 })
 export class TopHalfActionComponent implements OnInit {
-  reconTab: boolean;
+  reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
+  includeReconIconRoutes = ['leadDetail','goalDetail'];
   hideIcon = false;
 
   constructor(
@@ -20,14 +21,11 @@ export class TopHalfActionComponent implements OnInit {
       if (router.url.includes(route)) {
         this.hideIcon = true;
       }
-    })
-    this.router.events.forEach((event) => {
-      if (event instanceof NavigationEnd) {
-        if (event['url'].includes('/leadDetail') || event.url.includes('/goalDetail')) {
-          this.reconTab = true;
-        } else {
-          this.reconTab = false;
-        }
+    });
+
+    this.includeReconIconRoutes.forEach(route => {
+      if (router.url.includes(route)) {
+        this.reconIcon = true;
       }
     });
   }
