@@ -179,6 +179,7 @@ export class ValuePartComponent {
         this.textareaTags.splice(textareaIndex, 1);
       }
     } else {
+      this.cdr.detectChanges();
       this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       val.push(value);
     }
