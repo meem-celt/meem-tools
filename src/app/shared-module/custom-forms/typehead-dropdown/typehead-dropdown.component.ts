@@ -72,6 +72,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
+  get fieldControl() {
+    return this.form.get(this.fields.key);
+  }
+
   getData(params = {}) {
     if (this.next == null) {
       return;

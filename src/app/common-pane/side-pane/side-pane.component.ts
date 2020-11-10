@@ -148,18 +148,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.form.valid) {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
       this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
-        this.snackbarService.add({
-          iconClass: this.successSnackbarMessage.icon_class,
-          msg: this.successSnackbarMessage.message,
-          timeout: this.successSnackbarMessage.time_out,
-          action: [{
-            text: "Close",
-            onClick: (snack) => {
-              console.log(snack);
-              // this.snackbarService.remove(snack.id);
-            }
-          }]
-        });
+        this.showSnackBar(this.successSnackbarMessage);
         if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
           this.closeNav();
@@ -167,18 +156,22 @@ export class SidePaneComponent implements OnInit, OnChanges {
         this.reset();
         this.cdr.detectChanges();
       }, (error) => {
-        this.snackbarService.add({
-          iconClass: this.errorSnackbarMessage.icon_class,
-          msg: this.errorSnackbarMessage.message,
-          timeout: this.errorSnackbarMessage.time_out,
-          action: [{
-            text: "Close",
-            onClick: (snack) => {
-              this.snackbarService.remove(snack);
-            }
-          }]
-        });
+        this.showSnackBar(this.errorSnackbarMessage);
       });
     }
+  }
+
+  showSnackBar(message: SnackBarMessage) {
+    this.snackbarService.add({
+      iconClass: message.icon_class,
+      msg: message.message,
+      timeout: message.time_out,
+      action: [{
+        text: "Close",
+        onClick: (snack) => {
+          this.snackbarService.remove(snack);
+        }
+      }]
+    });
   }
 }
