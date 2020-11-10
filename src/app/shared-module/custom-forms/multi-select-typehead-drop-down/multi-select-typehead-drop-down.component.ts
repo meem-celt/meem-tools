@@ -163,8 +163,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         if (result.results.length > 0) {
           this.fetchDropdOwnData = true;
         //  this.options = [];
-        // console.log(this.options)
-        //   console.log(result.results)
           this.options = this.options.concat(result.results);
           this.setParamsForFilteringData();
           if (this.isMetaDataId && this.data) {
@@ -178,6 +176,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             this.isMetaDataId = false;
             this.valueChange.emit(this.data);
           }
+        } else {
+          this.fetchDropdOwnData = true;
         }
         if (result['next'] !== null) {
           this.next += 10;
