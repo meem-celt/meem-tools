@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-header-cell',
@@ -17,6 +17,7 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() endColumnType: any;
   @Input() columnKey: any;
   @Input() draggable: boolean = false;
+  @Input() isExpand:boolean;
 
   expand = false;
   isExpandableCheck = false;
@@ -24,12 +25,15 @@ export class HeaderCellComponent implements AfterViewInit {
   over = false;
 
   constructor(private cdref: ChangeDetectorRef, private dataShare: DataShareService) {
-    this.dataShare.getDataTableExpanded().subscribe(expandState => {
-      this.expand = expandState;
-    });
   }
   ngAfterViewInit() {
     this.reCalculateEndExpand();
+  }
+
+  ngOnChanges(changes:SimpleChanges) {
+    if(changes && changes.isExpand) {
+       this.expand = changes.isExpand.currentValue;
+    }
   }
 
   toggleTableView() {
