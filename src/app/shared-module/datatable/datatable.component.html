@@ -90,7 +90,7 @@
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
                             (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
                             [draggable]="columnDraggable" [columnKey]="column.name"
-                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName"></app-header-cell>
+                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName" [isExpand] = "expand"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
 
