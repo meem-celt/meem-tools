@@ -93,7 +93,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.options = this.options.concat(result['results']);
       }
       this.options.filter(el => {
-        if (el.id === this.valueDropDown['id']) {
+        if (this.valueDropDown && el.id === this.valueDropDown['id']) {
           this.valueDropDown = el;
         }
       });

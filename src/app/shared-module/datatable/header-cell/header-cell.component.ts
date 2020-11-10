@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-header-cell',
   templateUrl: './header-cell.component.html',
@@ -22,7 +23,10 @@ export class HeaderCellComponent implements AfterViewInit {
 
   over = false;
 
-  constructor(private cdref: ChangeDetectorRef) {
+  constructor(private cdref: ChangeDetectorRef, private dataShare: DataShareService) {
+    this.dataShare.getDataTableExpanded().subscribe(expandState => {
+      this.expand = expandState;
+    });
   }
   ngAfterViewInit() {
     this.reCalculateEndExpand();

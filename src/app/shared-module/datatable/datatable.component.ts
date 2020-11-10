@@ -425,6 +425,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   toggleTableView(event) {
     this.expand = !this.expand;
+    this.dataShare.togglDataTableExpanded(this.expand);
     this.limit = this.expand ? 20 : 10;
     // this.fetch(this.offset);
     this.swapData();
@@ -433,7 +434,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.tableConfig();
     this.resetTable();
     this.loadingIndicator = true;
-    this.cdr.detectChanges();
   }
 
   swapData() {
