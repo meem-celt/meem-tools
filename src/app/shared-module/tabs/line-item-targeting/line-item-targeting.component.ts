@@ -438,7 +438,6 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
     submissionData['lineItemFrequencyCaps'] = t;
-    console.log(this.lineItemDetails)
     this.service.patchLineItem(this.lineItemDetails.lineItem.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);

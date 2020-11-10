@@ -177,7 +177,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             this.valueChange.emit(this.data);
           }
         } else {
-          this.valueDropDown = [];
+          this.fetchDropdOwnData = true;
         }
         if (result['next'] !== null) {
           this.next += 10;
@@ -235,6 +235,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       val.push(value);
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
+      this.cdr.detectChanges();
       this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       this.valueChange.emit(excludedata);
     }

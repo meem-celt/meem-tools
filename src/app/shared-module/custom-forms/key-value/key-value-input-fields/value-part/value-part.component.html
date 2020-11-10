@@ -7,9 +7,9 @@
     </label>
     <div (clickOutside)="show = false;">
         <div class="add-on rounded" (click)="show = !show; search('')" #valueFeildArea [style.opacity]="show ? '0.3' : '1'">
-            <input type="text" [placeholder]="fields.placeHolder" class="form-control input-field"
+            <input type="text" [placeholder]="fields.placeHolder" class="form-control input-field cursor"
                 *ngIf="valueDropDown.length == 0">
-            <div class="input-group-btn d-flex flex-wrap input-field" *ngIf="valueDropDown.length > 0">
+            <div class="input-group-btn d-flex flex-wrap input-field cursor" *ngIf="valueDropDown.length > 0">
                 <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0"
                     *ngFor="let val of textareaTags">
                     <span class="text">{{ val.name}}</span>
@@ -21,7 +21,7 @@
                 </span>
             </div>
         </div>
-        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options">
+        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options && params && params['key_id'] !== 'none'">
             <div class="col-12" style="min-height: 280px;" *ngIf="!fetchDropdOwnData" >
                 <div class="spinner text-center" style="padding-top: 140px;">
                     <span class="spinner-border text-primary align-middle"></span>
