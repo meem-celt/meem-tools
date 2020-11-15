@@ -8,9 +8,9 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class WizardTabComponent implements OnInit {
 
+@Input() public activeTabIndex: number;
 @Input() public name: string;
 @Input() public order: number;
-@Input() public controlType: string;
 
   constructor(
     private service: ApiService
@@ -18,6 +18,7 @@ export class WizardTabComponent implements OnInit {
 
   ngOnInit(): void {
   }
+
 
   // component will only emit and event on change of the tab.
 }

@@ -8,10 +8,6 @@
     background-color: $patten-blue;
 }
 
-.control-label {
-    visibility: hidden;
-}
-
 // ::ng-deep .bs-datepicker-container{
 //     padding: 0;
 //     box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
@@ -115,9 +111,9 @@
     }
 }
 
-.control-label {
-    visibility: hidden;
-}
+// .control-label {
+//     visibility: hidden;
+// }
 
 ::ng-deep .bs-datepicker-head button.current {
     padding: 0 8px;

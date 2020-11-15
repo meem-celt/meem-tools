@@ -2,16 +2,20 @@
     <div class="header sbh-14 d-color row m-0">
         Enter {{ name }}
     </div>
-    <div *ngIf="formFields.length > 0" class="form-fields flex-grow-1">
-        <div class="col-4 p-0 mb-4" *ngFor="let field of formFields">
-            <app-input-fields [fields]="field" [form]="form">
-            </app-input-fields>
+    <div class="form-fields flex-grow-1">
+        <div [ngSwitch]="controlType">
+            <app-basic-details *ngSwitchCase="'basicDetailsComponent'"></app-basic-details>
+            <app-rate-details *ngSwitchCase="'rateDetailsComponent'"></app-rate-details>
         </div>
     </div>
     <div class="footer row m-0">
-        <button class="btn wizard-btn">
+        <button (click)="handleTabChanged('l')" class="btn wizard-btn">
+            <span class="mr-1 icon2-chevron-left ic-10"></span>
+            Prev
+        </button>
+        <button (click)="handleTabChanged('r')" class="btn wizard-btn">
             Next
-            <span class="ml-1 icon2-chevron-right ic-16"></span>
+            <span class="ml-1 icon2-chevron-right ic-10"></span>
         </button>
     </div>
 </div>

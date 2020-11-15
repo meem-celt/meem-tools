@@ -1,4 +1,4 @@
-<div class="wizard-tab" [ngClass]="order === 0 ? 'active' : ''">
+<div class="wizard-tab" [ngClass]="order === activeTabIndex ? 'active' : ''">
     <span class="number-oval">{{ order + 1 }}</span>
     <span class="sbh-12">{{ name }}</span>
 </div>

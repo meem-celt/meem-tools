@@ -1,0 +1,14 @@
+<div class="form-fields flex-grow-1 rate-details">
+    <div class="row">
+        <div class="col-3">
+            <form [formGroup]="form" *ngIf="formFields.length > 0" autocomplete="off">
+                <div class="col-12 mb-4" *ngFor="let field of formFields">
+                    <app-input-fields [fields]="field" [form]="form">
+                    </app-input-fields>
+                </div>
+            </form>
+        </div>
+        <div class="col-9 rate-card-wrapper">
+        </div>
+    </div>
+</div>

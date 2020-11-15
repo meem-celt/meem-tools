@@ -1,7 +1,5 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
-import { Utility } from '../../../_helper/utils';
 
 @Component({
   selector: 'app-wizard-form-pane',
@@ -13,16 +11,15 @@ export class WizardFormPaneComponent implements OnInit {
   form: FormGroup;
 
   @Input() public name;
-  @Input() public formFields;
+  @Input() public controlType: string;
+  @Output() public tabChanged = new EventEmitter<String>();
 
   constructor(
-    private fieldCS: FieldControlService,
   ) {
-    this.form = this.fieldCS.toFormGroup([]);
   }
 
-  ngOnChanges(changes) {
-    this.name = Utility.camelCaseToSentenceCase(changes.name.currentValue);
+  handleTabChanged(dir) {
+    this.tabChanged.emit(dir);
   }
 
   ngOnInit(): void {

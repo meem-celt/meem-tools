@@ -3,7 +3,6 @@ import { Subscription } from 'rxjs';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from '../../_services/dataShare.service';
-import { Utility } from '../../_helper/utils';
 
 @Component({
   selector: 'app-wizard',
@@ -19,8 +18,9 @@ export class WizardComponent implements OnInit {
   wizardTitle: string = ''
 
   // Active Tab Fields & Name
+  activeTab = {};
+  activeTabIndex = 0;
   activeTabFormName:string = '';
-  activeTabFormFields = []
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
 
@@ -43,17 +43,23 @@ export class WizardComponent implements OnInit {
   getTabs(pageName) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       this.wizardTabs = result[0].tab;
-      this.getFormValues(this.wizardTabs[0].controlType)
+
+      // Set initial state for the wizard
+      this.activeTab = this.wizardTabs[this.activeTabIndex];
+      this.activeTabFormName = this.activeTab['name'];
     });
   }
 
-
-  getFormValues(formGroup) {
-    this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
-      this.activeTabFormName = result.results[0].array_name;
-      this.activeTabFormFields = result.results[0].fields;
-    })
+  handleTabChanged(val) {
+    if (val === 'l' && this.activeTabIndex > 0) {
+      this.activeTabIndex = this.activeTabIndex - 1;
+    } else if (val === 'r' && this.activeTabIndex < this.wizardTabs.length) {
+      this.activeTabIndex = this.activeTabIndex + 1;
+    }
+    this.activeTab = this.wizardTabs[this.activeTabIndex];
+    this.activeTabFormName = this.activeTab['name'];
   }
+
 
   closeModal() {
     this.modalRef.hide();

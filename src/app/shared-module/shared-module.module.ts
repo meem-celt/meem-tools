@@ -97,6 +97,8 @@ import { WizardComponent } from './wizard/wizard.component';
 import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
 import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
 import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
+import { BasicDetailsComponent } from './wizard/basic-details/basic-details.component';
+import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
 
 
 
@@ -178,6 +180,8 @@ import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-p
     WizardTabComponent,
     WizardSummaryPaneComponent,
     WizardFormPaneComponent,
+    BasicDetailsComponent,
+    RateDetailsComponent,
   ],
   imports: [
     CommonModule,
