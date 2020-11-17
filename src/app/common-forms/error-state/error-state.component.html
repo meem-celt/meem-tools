@@ -1,0 +1,14 @@
+<div *ngIf="fieldControl.invalid && (fieldControl.dirty)" class="text-danger text-capitaliaze">
+    <div *ngIf="fieldControl.errors.required">
+        {{ fields.label }} is required.
+    </div>
+    <div *ngIf="fieldControl.errors.minlength">
+        {{ fields.label }} must be at least 4 characters long.
+    </div>
+    <div *ngIf="fieldControl.errors.maxlength">
+        {{ fields.label }} must be at most 100 characters long.
+    </div>
+    <div *ngIf="fieldControl.errors.forbiddenName">
+        {{ fields.label }} cannot be Bob.
+    </div>
+</div>

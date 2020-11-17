@@ -15,7 +15,9 @@
             <hr class="my-2">
           </div>
         <div class="d-flex flex-column">
-            <button type="button" class="btn btn-link btn-sm d-flex align-items-center justify-content-end px-0 mx-3" (click)="reset()">Reset</button>
+            <div class="d-flex align-items-center justify-content-end px-0 mx-3">
+                <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset</button>
+            </div>
             <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
                 <div class="side-pane-content px-3" style="height: calc(100vh - 200px); overflow-y: auto;">
                     <app-input-fields *ngFor="let field of fields" [fields]="field" [form]="form"></app-input-fields>

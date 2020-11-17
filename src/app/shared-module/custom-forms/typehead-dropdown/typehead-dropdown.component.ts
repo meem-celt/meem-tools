@@ -40,6 +40,22 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
+    this.setDefaultValue();
+    this.setSearchFilterByKey();
+
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown =  result ? result : [];
+    });
+    this.cdr.detectChanges();
+  }
+
+  setDefaultValue() {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValue']) {
+      this.valueDropDown = this.fields.metaData['initialDefaultValue'];
+    }
+  }
+
+  setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
       this.form.controls[this.fields.metaData['filterByKey']].valueChanges.subscribe((value) => {
         this.next = 0;
@@ -48,11 +64,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.getData(param);
       });
     }
-
-    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown =  result ? result : [];
-    });
-    this.cdr.detectChanges();
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -72,8 +83,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
-  get fieldControl() {
-    return this.form.get(this.fields.key);
+  get activeId() {
+    return this.valueDropDown ? this.valueDropDown['id'] : null;
   }
 
   getData(params = {}) {

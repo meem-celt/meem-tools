@@ -5,20 +5,5 @@
         <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
     <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
-    <div *ngIf="fieldControl.invalid && (fieldControl.dirty || fieldControl.touched)"
-        class="text-danger text-capitaliaze">
-    
-        <div *ngIf="fieldControl.errors.required">
-            {{ fields.label }} is required.
-        </div>
-        <div *ngIf="fieldControl.errors.minlength">
-            {{ fields.label }} must be at least 4 characters long.
-        </div>
-        <div *ngIf="fieldControl.errors.maxlength">
-            {{ fields.label }} must be at most 100 characters long.
-        </div>
-        <div *ngIf="fieldControl.errors.forbiddenName">
-            {{ fields.label }} cannot be Bob.
-        </div>
-  </div>
+    <app-error-state [form]="form" [fields]="fields"></app-error-state>
 </div>

@@ -255,3 +255,8 @@ accordion-group {
     #ffffff 12px);
   -webkit-font-smoothing: antialiased;
 }
+
+.active-typehead-option {
+  background-color: rgba($color: $primary-blue, $alpha: 0.2);
+  color: $primary-blue;
+}
