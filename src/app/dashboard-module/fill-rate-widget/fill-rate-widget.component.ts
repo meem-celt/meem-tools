@@ -53,7 +53,11 @@ export class FillRateWidgetComponent implements OnInit {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
-        this.fillRate = result.fillRate__sum;
+        if (result.fillRate__sum) {
+          this.fillRate = result.fillRate__sum;
+        } else {
+          this.fillRate = 0;
+        }
       }
     })
 
