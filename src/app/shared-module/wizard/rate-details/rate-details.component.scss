@@ -2,6 +2,29 @@
 
 .rate-details {
     .rate-card-wrapper {
+        padding: 16px;
         background-color: $option-white;
+        .top-row {
+            margin: 0;
+            margin-bottom: 16px;
+        }
+        .search-row {
+            .input-group-prepend {
+                border: 1px solid $light-gray;
+                border-right: none;
+                border-top-left-radius: 6px;
+                border-bottom-left-radius: 6px;
+            }
+            .form-control {
+                border-left: none;
+            }
+        }
+        .tree-wrapper {
+            margin: 0;
+            margin-top: 20px;
+        }
+    }
+    .left-col {
+        padding: 24px;
     }
 }

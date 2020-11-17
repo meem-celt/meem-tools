@@ -1,5 +1,4 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-wizard-tab',
@@ -13,7 +12,6 @@ export class WizardTabComponent implements OnInit {
 @Input() public order: number;
 
   constructor(
-    private service: ApiService
   ) { }
 
   ngOnInit(): void {

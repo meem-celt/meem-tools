@@ -12,6 +12,7 @@ export class BasicDetailsComponent implements OnInit {
 
   form: FormGroup;
   formFields = [];
+  title = 'basicDetailsComponent';
 
   constructor(
     private fieldCS: FieldControlService,
@@ -21,7 +22,7 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.getFormValues('basicDetailsComponent');
+    this.getFormValues(this.title);
   }
 
   getFormValues(formGroup) {
