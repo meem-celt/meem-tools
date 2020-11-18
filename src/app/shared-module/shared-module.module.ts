@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
+import { TreeModule } from '@circlon/angular-tree-component';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
@@ -99,6 +99,8 @@ import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-
 import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
 import { BasicDetailsComponent } from './wizard/basic-details/basic-details.component';
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
+import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
+import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
 
 
 
@@ -182,6 +184,8 @@ import { RateDetailsComponent } from './wizard/rate-details/rate-details.compone
     WizardFormPaneComponent,
     BasicDetailsComponent,
     RateDetailsComponent,
+    RateCardTreeComponent,
+    RateMatrixModalComponent,
   ],
   imports: [
     CommonModule,
@@ -192,6 +196,7 @@ import { RateDetailsComponent } from './wizard/rate-details/rate-details.compone
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    TreeModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,

@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { KEYS, TREE_ACTIONS, IActionMapping, ITreeOptions, TreeNode } from '@circlon/angular-tree-component';
+import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal.component';
 
 
 @Component({
@@ -12,7 +13,9 @@ export class RateCardTreeComponent implements OnInit {
 
   level = 0;
   parent = 0;
+  rateCardResult = null;
 
+  @ViewChild('rateMatrixModal', {static: false}) rateMatrixModal: RateMatrixModalComponent;
   constructor(private service: ApiService) { }
 
   nodes;
@@ -25,6 +28,18 @@ export class RateCardTreeComponent implements OnInit {
 
   ngOnInit(): void {
     this.getNodes();
+  }
+
+  handleRadioChange(evt, node) {
+    let target = evt.target;
+    if (target.checked) {
+      this.service.getRateCardValues(node.id).subscribe(result => {
+        this.rateCardResult = result;
+        this.rateMatrixModal.openModal();
+      })
+    } else {
+      this.rateCardResult = null;
+    }
   }
 
   getNodes() {

@@ -224,6 +224,26 @@ export class ApiService {
     return this.http.get<any>(this.config.searchHistory + '?fields=value,content_type&start=' + length, { headers: this.headers });
   }
 
+  getRateCardElements(params) {
+    let promise = new Promise((resolve, reject) => {
+      this.http
+        .get(this.config.rateCardJourney + params, { headers: this.headers })
+        .toPromise()
+        .then(res => {
+          res['results'].forEach(it => it['hasChildren'] = true);
+          resolve(res['results'])
+        })
+        .catch(err => {
+          reject(err)
+        })
+    })
+    return promise;
+  }
+
+  getRateCardValues(id): Observable<any> {
+    return this.http.get<any>(this.config.rateCardValues + id + '/journey/', { headers: this.headers });
+  }
+
   getAdvanceSearchFilter(contentType): Observable<any> {
     return this.http.get<any>(this.config.advanceSearchFilters + contentType, { headers: this.headers });
   }

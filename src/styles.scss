@@ -2,6 +2,7 @@
 @import '~@swimlane/ngx-datatable/index.css';
 @import '~@swimlane/ngx-datatable/themes/bootstrap.scss';
 @import '~@swimlane/ngx-datatable/assets/icons.css';
+@import '~@circlon/angular-tree-component/css/angular-tree-component.css';
 
 @import 'icomoon';
 @import 'icomoon-2';
@@ -2669,4 +2670,72 @@ main::after {
 
 .my-12 {
 	margin: 12px 0;
+}
+
+/* Rate Card Tree */
+.rate-card-tree {
+	padding: 0 12px;
+	.node-wrapper {
+		align-items: center;
+	}
+
+	.node-content-wrapper {
+		font-size: 12px;
+		color: $dark-gray;
+		display: block;
+		padding: 10px 5px;
+	}
+
+    .node-content-wrapper, .tree-children {
+        position: relative;
+      }
+      
+      .node-content-wrapper::before, .tree-children::after {
+        content: "";
+        position: absolute;
+      }
+      
+      .node-content-wrapper::before {
+		border-bottom: 2px solid #828ba9;
+		border-left: 2px solid #828ba9;
+		border-bottom-left-radius: 6px;
+		height: 18px;
+		top: 1px;
+		width: 55px;
+		left: -70px;
+      }
+      
+      .tree-node-level-1 > tree-node-wrapper > .node-wrapper > .node-content-wrapper::before {
+        display: none;
+      }
+      
+      .tree-node-leaf > .node-wrapper > .node-content-wrapper::before {
+        width: 25px;
+	  }
+	  
+	  .tree-children {
+		  padding-left: 60px;
+	  }
+      
+      .tree-children::after {
+        border-left: 1px solid #828ba9;
+        height: 100%;
+        top: -15px;
+        left: -15px;
+      }
+      
+      tree-node:last-child > .tree-node > .tree-children::after {
+        border-left: none;
+      }
+	  
+	  .toggle-children-wrapper {
+		  position: relative;
+		  top: 0;
+	  }
+
+      .toggle-children {
+		z-index: 1;
+		opacity: 0.5;
+	  }
+	
 }
