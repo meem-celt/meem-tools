@@ -25,11 +25,6 @@ export class ProgressChipsComponent implements AfterViewInit {
         this.hoverIndex = 0;
       }
     });
-    if (this.fields.value) {
-      this.active = this.options.findIndex(p => p.key == this.fields.value) + 1;
-      this.hoverIndex = this.active;
-      this.cdref.detectChanges();
-    }
     this.getOptions();
   }
 
@@ -37,8 +32,17 @@ export class ProgressChipsComponent implements AfterViewInit {
     this.api.getTypeHeadSearch(this.fields.url).subscribe((result) => {
       if (result.results) {
         this.options = result.results;
+        this.setActiveChip();
       }
     });
+  }
+
+  setActiveChip() {
+    if (this.fields.value) {
+      this.active = this.options.findIndex(p => p.id == this.fields.value.id) + 1;
+      this.hoverIndex = this.active;
+      this.cdref.detectChanges();
+    }
   }
 
   hoverChip(index) {

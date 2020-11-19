@@ -15,6 +15,7 @@ import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 })
 export class SidePaneComponent implements OnInit, OnChanges {
   @Input() formName: string;
+  @Input() id: number;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -28,6 +29,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   successSnackbarMessage?: SnackBarMessage;
   errorSnackbarMessage?: SnackBarMessage;
   isSavePressed: boolean;
+  previousValues: {} = {};
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -50,6 +52,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.initialLoad = false;
       this.formName = changes.formName.currentValue;
       this.getFormConfigurations(this.formName);
+    }
+    if (changes.id && changes.id.currentValue) {
+      this.id = changes.id.currentValue;
     }
   }
 
@@ -82,8 +87,25 @@ export class SidePaneComponent implements OnInit, OnChanges {
       }
       this.fields = this.fieldCS.toExistignFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+      this.getEditData();
     });
     this.dynamicValueChangeListener(formData);
+  }
+
+  getEditData() {
+    if (this.formSubmitUrl && this.id) {
+      let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
+      const params = {
+        "fields": keys.join(","),
+        "depth": 1
+      };
+      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
+        // formFields = this.fieldCS.setDisabledState(formFields, false);
+        this.fields = this.fieldCS.toFormFieldObjects(formFields);
+        this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+      });
+    }
   }
 
   setFormOrderingState(formData) {
@@ -114,7 +136,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
-            if (value) {
+            if (value && !this.checkIsPreviousSame(field['key'], value)) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
                 const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);
@@ -132,8 +154,25 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
+  checkIsPreviousSame(key, value) {
+    if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
+      if (this.previousValues[key] === value['id']) {
+        return true;
+      } else {
+        this.previousValues[key] = value['id'];
+        return false;
+      }
+    }
+    Object.assign(this.previousValues, {[key]: value['id']});
+    return false;
+  }
+
   closeNav() {
-    this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
+    if (this.id) {
+      this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
+    } else {
+      this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
+    }
   }
 
   reset() {
@@ -147,17 +186,31 @@ export class SidePaneComponent implements OnInit, OnChanges {
     // console.log(this.form);
     if (this.form.valid) {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
-      this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
-        this.showSnackBar(this.successSnackbarMessage);
-        if (this.isSavePressed) {
-          this.dataShare.toggleReloadDatatable(true);
-          this.closeNav();
-        }
-        this.reset();
-        this.cdr.detectChanges();
-      }, (error) => {
-        this.showSnackBar(this.errorSnackbarMessage);
-      });
+      if (this.id) {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe((result) => {
+          this.showSnackBar(this.successSnackbarMessage);
+          if (this.isSavePressed) {
+            this.dataShare.toggleReloadDatatable(true);
+            this.closeNav();
+          }
+          this.reset();
+          this.cdr.detectChanges();
+        }, (error) => {
+          this.showSnackBar(this.errorSnackbarMessage);
+        });
+      } else {
+        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
+          this.showSnackBar(this.successSnackbarMessage);
+          if (this.isSavePressed) {
+            this.dataShare.toggleReloadDatatable(true);
+            this.closeNav();
+          }
+          this.reset();
+          this.cdr.detectChanges();
+        }, (error) => {
+          this.showSnackBar(this.errorSnackbarMessage);
+        });
+      }
     }
   }
 

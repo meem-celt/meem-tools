@@ -178,6 +178,26 @@ export class FieldControlService {
     return formFields;
   }
 
+  setValueToFormControl(formGroup: FormGroup, formFields, value=null) {
+    formFields.forEach(field => {
+      if (formGroup.get(field['key'])) {
+      switch (field['controlType']) {
+        case (InputFieldConfig.datepickerRange):
+          if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
+            const startKey = field.metaData['range_keys']['start_date'];
+            const endKey = field.metaData['range_keys']['end_date'];
+            formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+          }
+          break;
+        default:
+          formGroup.controls[field['key']].setValue(field['value']);
+          break;
+        }
+      }
+    });
+    return formGroup;
+  }
+
   populateFormData(formFields: any[], leadFormData: any = {}) {
     for (let i = 0; i < formFields.length; i++) {
       if (formFields[i]['key'] in leadFormData) {
@@ -282,5 +302,20 @@ export class FieldControlService {
   toArrayController(arrayName: string, form: FormGroup, fields: FormGroup) {
     form.addControl(arrayName, this.fb.array([fields]));
     return form;
+  }
+
+  getMetaKeys(fields) {
+    let keys = [];
+    fields.forEach(field => {
+      switch (field['controlType']) {
+        case(InputFieldConfig.datepickerRange):
+        if ('metaData' in field && 'range_keys' in field.metaData) {
+            keys.push(field.metaData['range_keys']['start_date'])
+            keys.push(field.metaData['range_keys']['end_date'])
+          }
+          break;
+      }
+    });
+    return keys;
   }
 }

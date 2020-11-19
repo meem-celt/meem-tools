@@ -56,9 +56,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.checkIsDatePickerRange();
     this.fields["queryOperator"] = "__range";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val==null){
-        this.datePickerRangeRef.nativeElement.value=null
-
+      if (val === null){
+        this.datePickerRangeRef.nativeElement.value = null;
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
@@ -125,6 +124,10 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   getDateValue() {
     if (this.form.controls[this.fields.key]) {
+      if (this.preselect === undefined && this.form.controls[this.fields.key].value) {
+        const dates = this.form.controls[this.fields.key].value.split(",")
+        this.preselect = [new Date(dates[0]), new Date(dates[1])];
+      }
       return this.form.controls[this.fields.key].value;
     } else {
       return this.tempDate;

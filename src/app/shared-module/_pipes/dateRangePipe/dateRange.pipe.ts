@@ -16,7 +16,7 @@ export class DateRangePipe implements PipeTransform {
             dates.push(format(new Date(date), "dd MMM").concat(" '", format(new Date(date), "yy")));
           }
         });
-        return dates.join(" - ")
+        return dates.join(" - ");
       } else {
         return null;
       }

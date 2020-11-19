@@ -21,7 +21,6 @@ import { LineItemDetailComponent } from './line-item-detail/line-item-detail.com
 import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
-import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { GoalMetadataComponent } from './goal-detail/goal-metadata/goal-metadata.component';
@@ -60,7 +59,6 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     LeadLIPaneComponent,
     LineItemDetailComponent,
     LineItemTargetingSummaryComponent,
-    LeadEditComponent,
     GoalDetailComponent,
     GoalMetadataComponent,
     GoalDeliveryStatusComponent,
