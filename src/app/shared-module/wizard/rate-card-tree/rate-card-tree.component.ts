@@ -1,6 +1,6 @@
-import { Component, ViewChild, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit, Input } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
-import { KEYS, TREE_ACTIONS, IActionMapping, ITreeOptions, TreeNode } from '@circlon/angular-tree-component';
+import { ITreeOptions, TreeComponent, TreeModel, TreeNode } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal.component';
 
 
@@ -15,6 +15,11 @@ export class RateCardTreeComponent implements OnInit {
   parent = 0;
   rateCardResult = null;
 
+  @Input() collapseAll: boolean;
+  @Input() expandAll: boolean;
+  @Input() searchString: string;
+
+  @ViewChild('tree', {static: false}) treeComponent: TreeComponent
   @ViewChild('rateMatrixModal', {static: false}) rateMatrixModal: RateMatrixModalComponent;
   constructor(private service: ApiService) { }
 
@@ -25,6 +30,22 @@ export class RateCardTreeComponent implements OnInit {
     },
   };
 
+
+  ngOnChanges(changes) {
+    if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
+      this.treeComponent.treeModel.collapseAll();
+    }
+    if (changes && changes.expandAll && changes.expandAll.currentValue === true) {
+      this.treeComponent.treeModel.expandAll();
+    }
+    if (changes && changes.searchString) {
+      if (changes.searchString.currentValue.length > 0) {
+        this.getNodesWithSearch(this.searchString)
+      } else {
+        this.getNodes();
+      }
+    }
+  } 
 
   ngOnInit(): void {
     this.getNodes();
@@ -40,6 +61,13 @@ export class RateCardTreeComponent implements OnInit {
     } else {
       this.rateCardResult = null;
     }
+  }
+
+  getNodesWithSearch(search) {
+    let params = `?search=${search}`;
+    this.service.getRateCardElements(params).then(cards => {
+      this.nodes = cards;
+    })
   }
 
   getNodes() {

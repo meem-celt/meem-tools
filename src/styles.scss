@@ -2726,7 +2726,16 @@ main::after {
       
       tree-node:last-child > .tree-node > .tree-children::after {
         border-left: none;
-      }
+	  }
+	  
+	  .toggle-children-wrapper-expanded .toggle-children {
+		width: 24px;
+		height: 24px;
+		left: 6px;
+		opacity: 1;
+		transform: none;
+		background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgICA8ZGVmcz4KICAgICAgICA8cGF0aCBpZD0iN3Z5NnhudGloYSIgZD0iTTggMS4yMDdWNy41YzAgLjI3Ni0uMjI0LjUtLjUuNUgxLjIwN2MtLjI3NiAwLS41LS4yMjQtLjUtLjUgMC0uMTMzLjA1My0uMjYuMTQ3LS4zNTRMNy4xNDYuODU0Yy4xOTYtLjE5Ni41MTItLjE5Ni43MDggMCAuMDkzLjA5My4xNDYuMjIuMTQ2LjM1M3oiLz4KICAgIDwvZGVmcz4KICAgIDxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICAgICAgPHBhdGggZD0iTTAgMEgyNFYyNEgweiIvPgogICAgICAgIDxwYXRoIGQ9Ik0yNCAwdjI0SDBWMGgyNHptLTIgMkgydjIwaDIwVjJ6IiBvcGFjaXR5PSIuNSIvPgogICAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDggOCkiPgogICAgICAgICAgICA8bWFzayBpZD0ibjF1MTdsZ3Z5YiIgZmlsbD0iIzAwMCI+CiAgICAgICAgICAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiM3dnk2eG50aWhhIi8+CiAgICAgICAgICAgIDwvbWFzaz4KICAgICAgICAgICAgPHVzZSBmaWxsPSIjODk5MEFEIiB4bGluazpocmVmPSIjN3Z5NnhudGloYSIvPgogICAgICAgICAgICA8cGF0aCBmaWxsPSIjRTVFN0VGIiBkPSJNLTggLThIMTZWMTZILTh6IiBtYXNrPSJ1cmwoI24xdTE3bGd2eWIpIi8+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4K");
+	  }
 	  
 	  .toggle-children-wrapper {
 		  position: relative;

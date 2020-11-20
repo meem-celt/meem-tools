@@ -1,5 +1,6 @@
 <div [formGroup]="form" class="form-group">
-  <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6">{{fields.label}}</label>
+  <label [attr.for]="fields.key" *ngIf="fields.showLabel && fields.key !== 'lineItemAdType'" class="ts6">{{fields.label}}</label>
+  <label [attr.for]="fields.key" *ngIf="fields.showLabel && fields.key === 'lineItemAdType'" class="text-uppercase ts6">{{fields.label}}</label>
   <br>
   <div class="d-flex justify-content-start">
       <div class="radio m-0 mr-3" *ngFor="let option of options;let i=index;">

@@ -14,8 +14,8 @@
                     Select Rate Card
                 </div>
                 <div class="col-6 p-0 d-flex justify-content-end">
-                    <button class="btn link-btn t-12">Collapse tree</button>
-                    <button class="btn link-btn t-12">Expand all</button>
+                    <button (click)="collapseAll = true" class="btn link-btn t-12">Collapse tree</button>
+                    <button (click)="expandAll = true" class="btn link-btn t-12">Expand all</button>
                 </div>
             </div>
             <div class="row m-0 search-row"> 
@@ -26,11 +26,11 @@
                       </button>
                     </div>
                     <input type="hidden" />
-                    <input class="form-control pl-0 t-10 sg-color h-100" type="text" placeholder="Search Rate Card"/>
+                    <input (keyup)="searchRateCard($event)" class="form-control pl-0 t-10 sg-color h-100" type="text" placeholder="Search Rate Card"/>
                 </div>
             </div>
             <div class="row t-12 tree-wrapper">
-                <app-rate-card-tree></app-rate-card-tree>
+                <app-rate-card-tree [collapseAll]="collapseAll" [expandAll]="expandAll" [searchString]="searchString"></app-rate-card-tree>
             </div>
         </div>
     </div>
