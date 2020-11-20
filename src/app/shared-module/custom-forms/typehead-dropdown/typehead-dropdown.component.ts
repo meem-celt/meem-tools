@@ -32,6 +32,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
     } else {
+      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
+          && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+        this.setIDName();
+      }
       if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
         this.initial_state = false;
@@ -53,6 +57,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValue']) {
       this.valueDropDown = this.fields.metaData['initialDefaultValue'];
     }
+  }
+
+  setIDName() {
+    const params = {"id": this.form.controls[this.fields.key].value["id"]};
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      if (result.results && result.results.length > 0) {
+        this.valueDropDown = result.results[0];
+      }
+    });
   }
 
   setSearchFilterByKey() {

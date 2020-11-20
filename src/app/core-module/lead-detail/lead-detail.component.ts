@@ -176,6 +176,10 @@ export class LeadDetailComponent implements OnInit {
       this.expand = !this.expand;
     }
 
+    reloadPage(event) {
+      this.getLeadData();
+    }
+
     toggleRevenueReconcilation() {
       this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
     }

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -14,6 +14,7 @@ import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
   styleUrls: ['./side-pane.component.scss']
 })
 export class SidePaneComponent implements OnInit, OnChanges {
+  @Output() public closed = new EventEmitter<boolean>();
   @Input() formName: string;
   @Input() id: number;
   title: string = "";
@@ -168,6 +169,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   closeNav() {
+    this.closed.emit(true);
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {

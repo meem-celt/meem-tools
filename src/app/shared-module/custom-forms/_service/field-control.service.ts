@@ -48,9 +48,27 @@ export class FieldControlService {
     return new FormGroup(group);
   }
 
+  getValidatorList(field: BaseInputField<any>) {
+    let validator = [];
+    if (field.required) {
+      validator.push(Validators.required);
+    }
+    if (field.minLength > 0) {
+      validator.push(Validators.minLength(field.minLength));
+    }
+    if (field.maxLength > 0) {
+      validator.push(Validators.minLength(field.maxLength));
+    }
+    if (field.regex.length > 0) {
+      validator.push(Validators.pattern(field.regex));
+    }
+    return validator;
+  }
+
 
   toExistingGroupSingle(formGroup: FormGroup, field: BaseInputField<any>) {
-    let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+    // let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+    let control = new FormControl(field.value || '', this.getValidatorList(field));
     formGroup.addControl(field.key, control);
     return formGroup;
   }
@@ -58,7 +76,8 @@ export class FieldControlService {
   toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
       const value = {value: field.value, disabled: field.disabled};
-      let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
+      // let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
+      let control = new FormControl(field.value || '', this.getValidatorList(field));
       formGroup.addControl(field.key, control);
     });
     return formGroup;
@@ -189,6 +208,9 @@ export class FieldControlService {
             formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
           }
           break;
+        case (InputFieldConfig.progressChips):
+          formGroup.controls[field['key']].setValue(field['value']['id']);
+          break;
         default:
           formGroup.controls[field['key']].setValue(field['value']);
           break;
@@ -247,7 +269,7 @@ export class FieldControlService {
           values[field['key']] = formValue[field['key']];
           break;
         case (InputFieldConfig.typeheadDropdown):
-          if (formValue[field['key']] && 'id' in formValue[field['key']]) {
+          if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
             values[field['key']] = formValue[field['key']]['id'];
           }
           break;

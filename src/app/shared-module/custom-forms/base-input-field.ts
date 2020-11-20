@@ -13,6 +13,10 @@ export class BaseInputField<T> {
   disabled: boolean;
   showIsOptional: boolean;
   showIsRequired: boolean;
+  errorLabel: string;
+  minLength: number;
+  maxLength: number;
+  regex: string;
 
   constructor(options: {
     value?: T,
@@ -27,8 +31,12 @@ export class BaseInputField<T> {
     queryOperator?: String,
     metaData?: JSON,
     disabled?: boolean,
-    showIsOptional?: boolean
-    showIsRequired?: boolean
+    showIsOptional?: boolean,
+    showIsRequired?: boolean,
+    errorLabel?: string,
+    minLength?: number,
+    maxLength?: number,
+    regex?: string
   } = {}) {
     this.value = options.value;
     this.key = options.key || '';
@@ -44,5 +52,9 @@ export class BaseInputField<T> {
     this.disabled = options.disabled || false;
     this.showIsOptional = options.showIsOptional || false;
     this.showIsRequired = options.showIsRequired || false;
+    this.errorLabel = options.errorLabel || '';
+    this.minLength = options.minLength || 0;
+    this.maxLength = options.maxLength || 0;
+    this.regex = options.regex || '';
   }
 }
