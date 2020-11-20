@@ -36,8 +36,8 @@
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
   
     </div>
-    <div class="d-flex w-100">
-      <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
+    <div class="d-flex w-100 meta-delivery-comp">
+      <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
       <metadata [data_dict]="data_dict" class="mr-2"  *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
       [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54'"></metadata>
       <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'leadID'" (expandEvent)="onExpandDeliveryStatus($event)"
@@ -53,27 +53,26 @@
       <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'leadID'"></app-campaign-summary-pane>
     </div>
   </div>
-  <div *ngIf="lineItemPaneToggle" class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
+  <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle" ></app-lead-li-pane>
   </div>
   <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">
     <app-lead-edit [id]="id" (leadUpdated)="getLeadData()"></app-lead-edit>
   </div>
 
-  <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+  <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose ></app-lead-goal-pane>
   </div>
 
-  <div *ngIf="revenueReconcilationToggle" class="side-pane"
-    [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+  <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
     <app-revenue-reconcilation-pane (name)="contextualPageName=$event;" [parameters]="leadDetailInfo"
-      [reconTab]="reconTab"></app-revenue-reconcilation-pane>
+      [reconTab]="reconTab"  *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
   </div>
   
-  <div *ngIf="revenueReconcilationEditToggle" class="side-pane"
+  <div class="side-pane"
     [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
     <app-revenue-reconcilation-edit-pane [name]="goalClickName" [goalId]="goalClickId" [reconEditTab]="reconEditTab"
-      [leadDetailInfo]="leadDetailInfo"></app-revenue-reconcilation-edit-pane>
+      [leadDetailInfo]="leadDetailInfo" *ngIf="revenueReconcilationEditToggle"></app-revenue-reconcilation-edit-pane>
   </div>
 </div>
 <app-snackbar></app-snackbar>

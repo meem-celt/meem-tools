@@ -92,7 +92,7 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-          <app-skelton-loader *ngIf="!revenueLoaded" height="256" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
+          <app-skelton-loader *ngIf="!revenueLoaded" height="259" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
@@ -105,9 +105,9 @@
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 p-0" *ngIf="!expandTableView">
-        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF" class="summary-pane"></app-skelton-loader>
         <app-channels-campaign-summary-pane *ngIf="summaryLoaded" setRelativeHeight [data]="advertiserSummaryData"
-          [filters]="filters" style="display: block;margin-top: 45px">
+          [filters]="filters" class="summary-pane">
         </app-channels-campaign-summary-pane>
       </div>
     </div>

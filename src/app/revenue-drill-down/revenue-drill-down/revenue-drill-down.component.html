@@ -25,20 +25,21 @@
     </div>
 </div>
 
-<div *ngIf="lineItemPaneToggle" class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
+<div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle" ></app-lead-li-pane>
   </div>
   
-  <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+  <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
   </div>
 
-  <div *ngIf="revenueReconcilationToggle" class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+  <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
     <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
-    [parameters]="leadDetailInfo" [reconTab] = "reconTab"></app-revenue-reconcilation-pane>
+    [parameters]="leadDetailInfo" [reconTab] = "reconTab" *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
 </div>
 
-<div *ngIf = "revenueReconcilationEditToggle" class="side-pane" [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-  <app-revenue-reconcilation-edit-pane [leadDetailInfo] = "leadInfoAtGoalLevel" [name]="goalClickName" [goalId]="goalClickId" [reconEditTab] = "reconEditTab"></app-revenue-reconcilation-edit-pane>
+<div class="side-pane" [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+  <app-revenue-reconcilation-edit-pane [leadDetailInfo] = "leadInfoAtGoalLevel" [name]="goalClickName"
+   [goalId]="goalClickId" [reconEditTab] = "reconEditTab" *ngIf="revenueReconcilationEditToggle"></app-revenue-reconcilation-edit-pane>
 </div>
 <app-snackbar></app-snackbar>

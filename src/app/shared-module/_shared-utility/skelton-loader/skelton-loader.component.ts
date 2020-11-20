@@ -19,6 +19,7 @@ export class SkeltonLoaderComponent {
     const myStyles = {
       'width.px': this.width ? this.width : '',
       'height.px': this.height ? this.height : '',
+      'height': this.height ? this.height : '',
       'border-radius': this.circle ? '50%' : '',
       'margin-left.px': this.left ? this.left : '',
       'margin-top.px': this.top ? this.top : '',
