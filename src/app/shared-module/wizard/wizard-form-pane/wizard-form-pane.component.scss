@@ -15,9 +15,16 @@
         .wizard-btn {
             width: 80px;
             height: 32px;
+            font-size: 14px;
+            font-weight: 500;
             border-radius: 6px;
             border: 1px solid $primary-blue;
             color: $primary-blue;
+        }
+        .prev-btn {
+            padding: 0;
+            color: $cove-gray;
+            border: 1px solid $cove-gray;
         }
     }
 }

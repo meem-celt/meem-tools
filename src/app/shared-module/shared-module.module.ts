@@ -229,7 +229,7 @@ import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix
     BottomHalfDirective,
     SkeltonLoaderComponent,
     RevenueReconGoalLevelComponent,
-    WizardComponent
+    WizardComponent,
   ],
   providers: [
     FormatNumberPipe,

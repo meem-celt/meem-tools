@@ -23,12 +23,19 @@ export class DataShareService {
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private wizardId = new BehaviorSubject<number>(null);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
     }
     getWizardState() {
         return this.toggleWizard.asObservable();
+    }
+    setWizardId(state) {
+        this.wizardId.next(state)
+    }
+    getWizardId() {
+        return this.wizardId.asObservable();
     }
     toggleAddState(state) {
         this.toggleAdd.next(state);

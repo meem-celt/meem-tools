@@ -2674,77 +2674,61 @@ main::after {
 
 /* Rate Card Tree */
 .rate-card-tree {
-	padding: 0 12px;
-	.node-wrapper {
-		align-items: center;
-	}
-
-	.node-content-wrapper {
-		font-size: 12px;
-		color: $dark-gray;
-		display: block;
-		padding: 10px 5px;
-	}
-
-    .node-content-wrapper, .tree-children {
-        position: relative;
-      }
-      
-      .node-content-wrapper::before, .tree-children::after {
-        content: "";
-        position: absolute;
-      }
-      
-      .node-content-wrapper::before {
-		border-bottom: 2px solid #828ba9;
-		border-left: 2px solid #828ba9;
-		border-bottom-left-radius: 6px;
-		height: 18px;
-		top: 1px;
-		width: 55px;
-		left: -70px;
-      }
-      
-      .tree-node-level-1 > tree-node-wrapper > .node-wrapper > .node-content-wrapper::before {
-        display: none;
-      }
-      
-      .tree-node-leaf > .node-wrapper > .node-content-wrapper::before {
-        width: 25px;
+	.node-content-wrapper, .tree-children {
+		position: relative;
 	  }
 	  
+	  .node-content-wrapper::before, .tree-children::after {
+		content: "";
+		position: absolute;
+	  }
+
 	  .tree-children {
-		  padding-left: 60px;
-	  }
-      
-      .tree-children::after {
-        border-left: 1px solid #828ba9;
-        height: 100%;
-        top: -15px;
-        left: -15px;
-      }
-      
-      tree-node:last-child > .tree-node > .tree-children::after {
-        border-left: none;
-	  }
-	  
-	  .toggle-children-wrapper-expanded .toggle-children {
-		width: 24px;
-		height: 24px;
-		left: 6px;
-		opacity: 1;
-		transform: none;
-		background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgICA8ZGVmcz4KICAgICAgICA8cGF0aCBpZD0iN3Z5NnhudGloYSIgZD0iTTggMS4yMDdWNy41YzAgLjI3Ni0uMjI0LjUtLjUuNUgxLjIwN2MtLjI3NiAwLS41LS4yMjQtLjUtLjUgMC0uMTMzLjA1My0uMjYuMTQ3LS4zNTRMNy4xNDYuODU0Yy4xOTYtLjE5Ni41MTItLjE5Ni43MDggMCAuMDkzLjA5My4xNDYuMjIuMTQ2LjM1M3oiLz4KICAgIDwvZGVmcz4KICAgIDxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICAgICAgPHBhdGggZD0iTTAgMEgyNFYyNEgweiIvPgogICAgICAgIDxwYXRoIGQ9Ik0yNCAwdjI0SDBWMGgyNHptLTIgMkgydjIwaDIwVjJ6IiBvcGFjaXR5PSIuNSIvPgogICAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDggOCkiPgogICAgICAgICAgICA8bWFzayBpZD0ibjF1MTdsZ3Z5YiIgZmlsbD0iIzAwMCI+CiAgICAgICAgICAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiM3dnk2eG50aWhhIi8+CiAgICAgICAgICAgIDwvbWFzaz4KICAgICAgICAgICAgPHVzZSBmaWxsPSIjODk5MEFEIiB4bGluazpocmVmPSIjN3Z5NnhudGloYSIvPgogICAgICAgICAgICA8cGF0aCBmaWxsPSIjRTVFN0VGIiBkPSJNLTggLThIMTZWMTZILTh6IiBtYXNrPSJ1cmwoI24xdTE3bGd2eWIpIi8+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4K");
-	  }
-	  
-	  .toggle-children-wrapper {
-		  position: relative;
-		  top: 0;
+		  padding-left: 52px;
 	  }
 
-      .toggle-children {
+	  .node-content-wrapper {
+		  height: 20px;
+		  margin-bottom: 16px;
+	  }
+
+	  .node-content-wrapper:hover,
+	  .node-content-wrapper-focused {
+		  border: 1px solid $primary-blue;
+		  border-radius: 6px;
+	  }
+	  
+	  .node-content-wrapper::before {
+		border-bottom: 1px solid lightgrey;
+		border-left: 1px solid lightgrey;
+		border-bottom-left-radius: 6px;
+		height: 38px;
+		top: -29px;
+		width: 52px;
+		left: -60px;
+	  }
+	  
+	  .tree-node-level-1 > tree-node-wrapper > .node-wrapper > .node-content-wrapper::before {
+		display: none;
+	  }
+	  
+	  .tree-node-leaf > .node-wrapper > .node-content-wrapper::before {
+		width: 25px;
+	  }
+	  
+	  .tree-children::after {
+		border-left: 1px solid lightgrey;
+		height: 100%;
+		top: -15px;
+		left: -15px;
+	  }
+	  
+	  tree-node:last-child > .tree-node > .tree-children::after {
+		border-left: none;
+	  }
+	  
+	  .toggle-children {
 		z-index: 1;
 		opacity: 0.5;
-	  }
-	
+	  }	
 }
