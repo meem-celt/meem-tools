@@ -6,27 +6,11 @@ import { Pipe, PipeTransform } from '@angular/core';
 export class TypeIconPipe implements PipeTransform {
 
   transform(value: any): any {
-    let ico_type: string;
-    switch (value) {
-      case ('p'):
-      case ('Preferred Deal'):
-        ico_type = 'P';
-        break;
-      case ('pg'):
-      case ('Programmatic Guaranteed'):
-        ico_type = 'PG';
-        break;
-      case ('d'):
-      case ('Direct'):
-        ico_type = 'D';
-        break;
-      
-      default:
-        ico_type = 'P';
-        break;
+    let ico_type: string = 'd';
+    if (value) {
+      ico_type = value.split(" ").map(el => el.charAt(0)).join('');
     }
-
-    return `<div class="sbh-10 d-color icon-type"> ${ico_type} </div>`;
+    return `<div class="sbh-10 d-color icon-type text-capitalize"> ${ico_type} </div>`;
   }
 
 }
