@@ -3,7 +3,7 @@
     <div class="top-half w-100 p-0" *ngIf="!expandTableView">
       <div class="caption row" @title>
         <div class="col-6">
-          <div class="t-10" style="color: #8990ad">Brand</div>
+          <div class="t-10" style="color: #8990ad" [hidden]="sticky">Brand</div>
           <div class="d-flex align-items-center" *ngIf="!brandLoaded">
             <app-skelton-loader *ngIf="!brandLoaded" width="30" height="30" circle="true" backgroundColor="#2E3146"
               backgroundAnimationColor="#22263C">
@@ -12,7 +12,7 @@
               backgroundAnimationColor="#22263C">
             </app-skelton-loader>
           </div>
-          <div class="d-flex align-items-center loadingAnim" *ngIf="brand && brandLoaded">
+          <div class="d-flex align-items-center loadingAnim" *ngIf="brand && brandLoaded && !sticky">
             <img class="oval rounded-circle" [src]="brand.logoImage" *ngIf="brand.logoImage">
             <div
               class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"

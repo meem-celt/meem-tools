@@ -8,21 +8,25 @@ export class TypeIconPipe implements PipeTransform {
   transform(value: any): any {
     let ico_type: string;
     switch (value) {
-      case('p'):
-        ico_type = 'icon-type_p';
+      case ('p'):
+      case ('Preferred Deal'):
+        ico_type = 'P';
         break;
-      case('pg'):
-        ico_type = 'icon-type_pg';
+      case ('pg'):
+      case ('Programmatic Guaranteed'):
+        ico_type = 'PG';
         break;
-      case('d'):
-        ico_type = 'icon-type_d';
+      case ('d'):
+      case ('Direct'):
+        ico_type = 'D';
         break;
       
       default:
-        ico_type = 'icon-type_p';
+        ico_type = 'P';
         break;
     }
-    return `<span class="type-icon ${ico_type}"><span class="path1"></span><span class="path2"></span></span>`;
+
+    return `<div class="sbh-10 d-color icon-type"> ${ico_type} </div>`;
   }
 
 }

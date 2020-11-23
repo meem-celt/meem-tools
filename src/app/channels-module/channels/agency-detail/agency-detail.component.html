@@ -3,7 +3,7 @@
     <div class="top-half w-100 p-0" *ngIf="!expandTableView">
       <div class="caption row" @title>
         <div class="col-6">
-          <div class="t-10" style="color: #8990ad">Agency</div>
+          <div class="t-10" style="color: #8990ad" [hidden]="sticky">Agency</div>
           <div class="d-flex align-items-center" *ngIf="!agencyLoaded">
             <app-skelton-loader *ngIf="!agencyLoaded" width="30" height="30" circle="true" backgroundColor="#2E3146"
               backgroundAnimationColor="#22263C">
@@ -65,7 +65,7 @@
           <app-skelton-loader *ngIf="!agencyLoaded" height="161" backgroundColor="#2E3146" bottom="0" top="16"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
-          <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="agencyMetaData && agencyLoaded" @top-half>
+          <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="agencyMetaData && agencyLoaded && !sticky" @top-half>
             <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim"
               *ngFor="let data of agencyMetaData">
               <div class="d-flex pw-color text-nowrap text-12 mb-2" *ngIf="data.value && data.value!='0'" appEllipses>

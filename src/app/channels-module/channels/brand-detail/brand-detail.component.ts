@@ -31,11 +31,16 @@ export class BrandDetailComponent implements OnInit {
   brandLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
+  sticky = false;
 
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+    private breadcrumbService: BreadcrumbService, private router: Router) { 
+      this.dataShare.getToggleSticky().subscribe(result => {
+        this.sticky = result;
+      });
+    }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];

@@ -23,6 +23,9 @@ export class DashboardComponent implements OnInit {
     private dataShare: DataShareService
     ) {
     this.dataShare.setStickyHeaderTitle(this.title);
+    this.dataShare.getToggleSticky().subscribe(result => {
+      this.sticky = result;
+    });
   }
 
   handleExpandDashboardGraph(event) {

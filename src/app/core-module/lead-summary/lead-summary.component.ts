@@ -3,6 +3,7 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
@@ -30,10 +31,10 @@ export class LeadSummaryComponent implements OnInit {
           this.addButtonToggle = result['isOpened'];
         }
       });
-      // this.dataShare.getToggleSticky().subscribe(result => {
-      //   this.sticky = result;
-      // });
     }
+    this.dataShare.getToggleSticky().subscribe(result => {
+      this.sticky = result;
+    });
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
 

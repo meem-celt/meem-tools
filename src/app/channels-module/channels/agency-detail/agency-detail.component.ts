@@ -31,11 +31,16 @@ export class AgencyDetailComponent implements OnInit {
   agencyLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
+  sticky = false;
 
  
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+    private breadcrumbService: BreadcrumbService, private router: Router) {
+      this.dataShare.getToggleSticky().subscribe(result => {
+        this.sticky = result;
+      });
+     }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {

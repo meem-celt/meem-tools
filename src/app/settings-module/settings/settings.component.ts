@@ -17,6 +17,7 @@ export class SettingsComponent implements OnInit {
   @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
   logo: any;
   title = 'Settings';
+  sticky = false;
 
   constructor(
     private dataShare: DataShareService,
@@ -24,6 +25,9 @@ export class SettingsComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private router: Router
   ) {
+    this.dataShare.getToggleSticky().subscribe(result => {
+      this.sticky = result;
+    });
   }
 
   ngOnInit(): void {

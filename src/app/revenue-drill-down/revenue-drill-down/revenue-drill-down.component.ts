@@ -10,7 +10,7 @@ import { subMonths, format, startOfMonth, endOfMonth } from 'date-fns';
   templateUrl: './revenue-drill-down.component.html',
   styleUrls: ['./revenue-drill-down.component.scss'],
   host: {
-    class:'row col mx-0 flex-column align-content-center '
+    class:'d-flex container-fluid'
   }
 })
 export class RevenueDrillDownComponent implements OnInit {
@@ -33,6 +33,7 @@ export class RevenueDrillDownComponent implements OnInit {
   reconEditTab;
   reconTab;
   expandTableView = false;
+  sticky = false;
 
 
   constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, ) {
@@ -71,6 +72,9 @@ export class RevenueDrillDownComponent implements OnInit {
       if (result['id']) {
         this.goalClickId = result['id'].toString();
       }
+    });
+    this.dataShare.getToggleSticky().subscribe(result => {
+      this.sticky = result;
     });
   }
 

@@ -40,11 +40,15 @@ export class GoalDetailComponent implements OnInit {
   revenueReconcilationToggle: boolean;
   goalDetailInfo: any;
   contextualPageName: string;
+  sticky = false;
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) {
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.revenueReconcilationToggle = result['isOpened'];
       }
+    });
+    this.dataShare.getToggleSticky().subscribe(result => {
+      this.sticky = result;
     });
   }
 

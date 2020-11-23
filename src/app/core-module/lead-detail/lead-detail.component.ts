@@ -45,6 +45,7 @@ export class LeadDetailComponent implements OnInit {
     goalClickName :String;
     reconEditTab;
     reconTab;
+    sticky = false;
     
     @ViewChild('leadOptions') leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -92,6 +93,11 @@ export class LeadDetailComponent implements OnInit {
             this.goalClickId = result['id'].toString();
           }
         });
+        this.dataShare.getToggleSticky().subscribe(result => {
+          if(this.data) {
+            this.sticky = result;
+          }
+        });
         this.page = DatatableConfig.LEAD_DETAILS;
     }
 
@@ -129,7 +135,7 @@ export class LeadDetailComponent implements OnInit {
               this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
             }
             setTimeout(() => {
-              this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title?.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'icon2-leads'});
+              this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'icon2-leads'});
             }, 300);
           }
       });

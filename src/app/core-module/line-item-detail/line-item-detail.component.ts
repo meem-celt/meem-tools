@@ -41,6 +41,7 @@ export class LineItemDetailComponent {
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
+  sticky = false;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -64,6 +65,9 @@ export class LineItemDetailComponent {
       this.getData();
       this.getMetaData();
       this.getLineItemDetails();
+    });
+    this.dataShare.getToggleSticky().subscribe(result => {
+      this.sticky = result;
     });
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
