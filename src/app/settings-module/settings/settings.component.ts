@@ -17,21 +17,16 @@ export class SettingsComponent implements OnInit {
   @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
   logo: any;
   title = 'Settings';
-  sticky = false;
 
   constructor(
     private dataShare: DataShareService,
     private apiService: ApiService,
     private breadcrumbService: BreadcrumbService,
     private router: Router
-  ) {
-    this.dataShare.getToggleSticky().subscribe(result => {
-      this.sticky = result;
-    });
-  }
+  ) {}
 
   ngOnInit(): void {
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     this.getUserDetails();

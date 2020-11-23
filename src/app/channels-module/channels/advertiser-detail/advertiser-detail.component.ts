@@ -32,14 +32,10 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  sticky = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) {
-      this.dataShare.getToggleSticky().subscribe(result => {
-        this.sticky = result;
-      });
      }
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -79,7 +75,7 @@ export class AdvertiserDetailComponent implements OnInit {
       this.advertiserLoaded = true;
       this.changeDetector.detectChanges();
       if(this.advertiser) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.advertiser.name});
+        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.advertiser, 'name':'Advertiser'});
         this.breadcrumbService.addBreadcrumb({type: 'Advertiser Detail', label: this.advertiser.name, url: this.router.url });
       }
     },

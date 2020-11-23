@@ -31,15 +31,11 @@ export class BrandDetailComponent implements OnInit {
   brandLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  sticky = false;
 
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) { 
-      this.dataShare.getToggleSticky().subscribe(result => {
-        this.sticky = result;
-      });
     }
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -79,7 +75,7 @@ export class BrandDetailComponent implements OnInit {
       this.brandLoaded = true;
       this.changeDetector.detectChanges();
       if(this.brand) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.brand, 'name':'Brand'});
         this.breadcrumbService.addBreadcrumb({type: 'Brand Detail', label: this.brand.name, url: this.router.url });
       }
     },

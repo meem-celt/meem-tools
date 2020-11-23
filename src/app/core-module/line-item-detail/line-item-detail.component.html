@@ -2,14 +2,6 @@
   <div class="top-half p-0 w-100" *ngIf="!expandTableView">
     <div class="sbh-24 w-color d-flex justify-content-between w-100 caption" @title>
       <div class="col-6 pl-0 h-100" >
-        <app-skelton-loader *ngIf="!loaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
-        </app-skelton-loader>
-        <div class="d-flex align-items-center loadingAnim" *ngIf="data && loaded && !sticky">
-          <div class="icon2-line-item ic-24 w-color"></div>
-          <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header cursor" appEllipses #title> {{ data.name }}</div>
-          <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
-        <app-object-status [filterKey]="'lineItem'" [id]="id"></app-object-status>
-        </div>
         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
         </app-skelton-loader>
         <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">

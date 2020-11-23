@@ -33,7 +33,7 @@ export class RevenueDrillDownComponent implements OnInit {
   reconEditTab;
   reconTab;
   expandTableView = false;
-  sticky = false;
+  title = 'Revenue Drill-down';
 
 
   constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, ) {
@@ -73,13 +73,10 @@ export class RevenueDrillDownComponent implements OnInit {
         this.goalClickId = result['id'].toString();
       }
     });
-    this.dataShare.getToggleSticky().subscribe(result => {
-      this.sticky = result;
-    });
   }
 
   ngOnInit(): void {
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': 'Revenue Drill-down', 'tooltipText': 'Revenue Drill-down' });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.service.getCurrentUserInfo().subscribe(res => {
       if(res.id) {
         this.datatableFilterParams['orgId'] = res.id;
