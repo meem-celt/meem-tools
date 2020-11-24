@@ -35,7 +35,8 @@ export class AgencyDetailComponent implements OnInit {
  
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+    private breadcrumbService: BreadcrumbService, private router: Router) {
+     }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {
@@ -76,7 +77,7 @@ export class AgencyDetailComponent implements OnInit {
       this.agencyLoaded = true;
       this.changeDetector.detectChanges();
       if(this.agency) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.agency.name});
+        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.agency, 'name':'Agency'});
         this.breadcrumbService.addBreadcrumb({type: 'Agency Detail', label: this.agency.name, url: this.router.url });
       }
     },

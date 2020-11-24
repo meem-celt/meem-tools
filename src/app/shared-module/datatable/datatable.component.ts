@@ -532,7 +532,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   onActivate(event) {
     if (event.type == 'click' && event.cellIndex != 0) {
       let action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
-      console.log(this.dataTableTitle, action)
       if (this.dataTableTitle.toLowerCase() in action) {
         action = action[this.dataTableTitle.toLowerCase()];
       }

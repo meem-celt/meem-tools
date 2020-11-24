@@ -112,7 +112,7 @@ export class LeadDetailComponent implements OnInit {
       });
     }
     getData() {
-        this.service.getLeadCaptionData(this.id).subscribe(result => {
+      this.service.getLeadCaptionData(this.id).subscribe(result => {
           this.data = result;
           this.loaded = true;
           result.leadOptions = result.leadOptions.split(",");
@@ -129,7 +129,10 @@ export class LeadDetailComponent implements OnInit {
               this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
             }
             setTimeout(() => {
-              this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title?.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'icon2-leads'});
+              this.dataShare.setStickyHeaderTitle({
+                'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,
+                'filterKey': 'id'
+              });
             }, 300);
           }
       });

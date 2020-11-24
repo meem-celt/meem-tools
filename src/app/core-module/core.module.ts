@@ -93,7 +93,8 @@ import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/reve
     LeadGoalPaneComponent,
     LeadLIPaneComponent,
     RevenueReconcilationEditPaneComponent,
-    RevenueReconcilationPaneComponent
+    RevenueReconcilationPaneComponent,
+    ObjectStatusComponent
   ],
   providers: [
     SnackbarService
