@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase ts6">
+    <label [attr.for]="fields.key" class="text-uppercase ts6 d-flex justify-content-between">
         <span>{{ fields.label }}</span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
         <span *ngIf="fields.showIsRequired">REQUIRED</span>

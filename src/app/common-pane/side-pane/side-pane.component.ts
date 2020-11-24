@@ -20,6 +20,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
   title: string = "";
   subTitle;
   initialLoad = false;
+  loader = false;
+  isFormReset = false;
   formSubmitUrl: string;
 
   fields: any[] = [];
@@ -31,6 +33,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   errorSnackbarMessage?: SnackBarMessage;
   isSavePressed: boolean;
   previousValues: {} = {};
+  currentValues: {} = {};
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -51,6 +54,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formName && changes.formName.currentValue) {
       this.initialLoad = false;
+      this.loader = false;
       this.formName = changes.formName.currentValue;
       this.getFormConfigurations(this.formName);
     }
@@ -66,14 +70,13 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
-  // getFormValues() {
-  //   this.api.getLead('457')
-  // }
-
   loadForm(formData) {
     formData.forEach(fields => {
       if(!this.initialLoad) {
         this.initialLoad = true;
+        if (this.id === undefined || this.id === null) {
+          this.loader = true;
+        }
         this.title = fields.title;
       }
       if (fields.isMainForm) {
@@ -94,19 +97,42 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   getEditData() {
-    if (this.formSubmitUrl && this.id) {
+    let dynamicFieldsKey = [];
+    if (this.formSubmitUrl && this.id && !this.isFormReset) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
+      for (let i = 0; i < keys.length; i++) {
+        if (this.previousValues.hasOwnProperty(keys[i])) {
+          dynamicFieldsKey.push(keys[i]);
+          delete keys[i];
+        }
+      }
+      keys = keys.filter(el => !(el in dynamicFieldsKey));
       const params = {
         "fields": keys.join(","),
         "depth": 1
       };
+      this.loader = false;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
-        // formFields = this.fieldCS.setDisabledState(formFields, false);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        setTimeout(() => {
+          this.loader = true;
+        }, 200);
       });
     }
+  }
+
+  updateDynamicFieldsToNewValues(dynamicFieldsKey, results) {
+    dynamicFieldsKey.forEach(element => {
+      if (this.currentValues.hasOwnProperty(element) && results.hasOwnProperty(element)) {
+        results[element] = this.currentValues[element];
+      } else if (this.currentValues.hasOwnProperty(element)) {
+        Object.assign(results, {[element] : this.currentValues[element]});
+      }
+    });
+    return results;
   }
 
   setFormOrderingState(formData) {
@@ -137,6 +163,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
+            Object.assign(this.currentValues, {[field['key']]: value});
             if (value && !this.checkIsPreviousSame(field['key'], value)) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
@@ -154,6 +181,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       });
     });
   }
+
 
   checkIsPreviousSame(key, value) {
     if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
@@ -180,6 +208,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   reset() {
     this.form = this.fieldCS.toFormGroup([]);
     this.fields = [];
+    this.isFormReset = true;
     this.formFieldOrderingState = [];
     this.getFormConfigurations(this.formName);
   }
