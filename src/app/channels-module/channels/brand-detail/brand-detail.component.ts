@@ -35,7 +35,8 @@ export class BrandDetailComponent implements OnInit {
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+    private breadcrumbService: BreadcrumbService, private router: Router) { 
+    }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -74,7 +75,7 @@ export class BrandDetailComponent implements OnInit {
       this.brandLoaded = true;
       this.changeDetector.detectChanges();
       if(this.brand) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.brand, 'name':'Brand'});
         this.breadcrumbService.addBreadcrumb({type: 'Brand Detail', label: this.brand.name, url: this.router.url });
       }
     },

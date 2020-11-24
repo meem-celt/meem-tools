@@ -10,7 +10,7 @@ import { subMonths, format, startOfMonth, endOfMonth } from 'date-fns';
   templateUrl: './revenue-drill-down.component.html',
   styleUrls: ['./revenue-drill-down.component.scss'],
   host: {
-    class:'row col mx-0 flex-column align-content-center '
+    class:'d-flex container-fluid'
   }
 })
 export class RevenueDrillDownComponent implements OnInit {
@@ -33,6 +33,7 @@ export class RevenueDrillDownComponent implements OnInit {
   reconEditTab;
   reconTab;
   expandTableView = false;
+  title = 'Revenue Drill-down';
 
 
   constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, ) {
@@ -75,7 +76,7 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': 'Revenue Drill-down', 'tooltipText': 'Revenue Drill-down' });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.service.getCurrentUserInfo().subscribe(res => {
       if(res.id) {
         this.datatableFilterParams['orgId'] = res.id;

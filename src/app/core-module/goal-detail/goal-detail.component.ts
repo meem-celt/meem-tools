@@ -82,12 +82,15 @@ export class GoalDetailComponent implements OnInit {
       this.leadOptionsCount = result['goalOptions'].length;
       this.goalDetailInfo = { 'page': 'goalDetail', 'id': this.goalId };
       this.changeDetector.detectChanges();
-        if (this.leadData) {
-          setTimeout(() => {
-            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 
-              'tooltipText': this.goalDetails.name , 'icon' : 'icon2-goals'});
-          }, 300);
-        }
+      if (this.leadData) {
+        setTimeout(() => {
+          this.goalDetails['leadData'] = this.leadData;
+          this.dataShare.setStickyHeaderTitle({
+            'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,
+            'filterKey': 'lineItem__campaignadtarget'
+          });
+        }, 300);
+      }
     });
   }
 

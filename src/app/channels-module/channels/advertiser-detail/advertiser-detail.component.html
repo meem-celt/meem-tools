@@ -3,29 +3,6 @@
     <div class="top-half w-100 p-0">
       <div class="caption row" @title>
         <div class="col-6">
-          <div class="t-10 ts6" style="color: #8990ad">Advertiser</div>
-          <div class="d-flex align-items-center" *ngIf="!advertiserLoaded">
-            <app-skelton-loader *ngIf="!advertiserLoaded" width="30" height="30" circle="true" backgroundColor="#2E3146"
-              backgroundAnimationColor="#22263C">
-            </app-skelton-loader>
-            <app-skelton-loader *ngIf="!advertiserLoaded" width="600" height="30" backgroundColor="#2E3146"
-              backgroundAnimationColor="#22263C">
-            </app-skelton-loader>
-          </div>
-          <div class="d-flex align-items-center loadingAnim" *ngIf='advertiser && advertiserLoaded'>
-            <img class="oval rounded-circle" [src]="advertiser.logoImage" *ngIf="advertiser.logoImage">
-            <div
-              class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
-              *ngIf="!advertiser.logoImage" [style.background-color]="advertiser.background_color">
-              {{ advertiser.name | slice: 0:1 }}</div>
-            <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title>
-              {{ advertiser.name }}</div>
-            <div class="p-1 ml-3 id-box t-10 text-center">{{ advertiser.id }}</div>
-            <div class="d-flex" *ngIf="!advertiser.isHidden">
-              <i class="live_badge ml-3 "></i>
-              <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
-            </div>
-          </div>
           <app-skelton-loader *ngIf="!advertiserLoaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
