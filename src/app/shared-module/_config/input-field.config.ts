@@ -19,4 +19,5 @@ export namespace InputFieldConfig {
     export const monthRangePicker: string = 'monthRangePicker';
     export const radio: string = 'radio';
     export const basicDropdown:string = 'basicDropdown';
+    export const discountCalculator:string = 'discountCalculator';
 }

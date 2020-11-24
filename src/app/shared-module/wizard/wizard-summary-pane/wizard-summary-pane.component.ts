@@ -31,7 +31,6 @@ export class WizardSummaryPaneComponent {
       }
     });
     this.dataShare.getWizardRightClick().subscribe(clicked => {
-      console.log(clicked, 'a');
       if (clicked) {
         this.updateSummaryPane();
       }

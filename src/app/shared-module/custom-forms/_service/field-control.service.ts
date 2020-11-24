@@ -18,6 +18,7 @@ import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
 import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker-field';
+import { DiscountCalculatorField } from '../discount-calculator/discount-calculator.field';
 import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
 import { MonthPickerField } from '../month-picker/month-picker';
 import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
@@ -126,6 +127,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.basicDropdown):
         control = new BasicDropdownField(field);
+        break;
+      case (InputFieldConfig.discountCalculator):
+        control = new DiscountCalculatorField(field);
         break;
       default:
         control = null;
@@ -243,6 +247,7 @@ export class FieldControlService {
             }
           }
           break;
+        case (InputFieldConfig.radio): 
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']];

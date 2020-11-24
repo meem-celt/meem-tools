@@ -101,6 +101,7 @@ import { BasicDetailsComponent } from './wizard/basic-details/basic-details.comp
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
+import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 
 
 
@@ -186,6 +187,7 @@ import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix
     RateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
+    DiscountCalculatorComponent,
   ],
   imports: [
     CommonModule,
