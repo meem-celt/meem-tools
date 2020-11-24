@@ -55,6 +55,6 @@
   </div>
 </div>
 
-<div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+<div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle" ></app-lead-goal-pane>
 </div>

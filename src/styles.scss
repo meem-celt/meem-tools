@@ -2125,7 +2125,7 @@ i.icon.negotiation {
 	background-color: #fff; /* Black*/
 	overflow-x: hidden; /* Disable horizontal scroll */
 	// padding-top: 60px; /* Place content 60px from the top */
-	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
+	transition: 0.2s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
 .b-none {
@@ -2680,4 +2680,8 @@ main::after {
 
 .my-12 {
 	margin: 12px 0;
+}
+
+.channels-top-half {
+	height: 259px;
 }
