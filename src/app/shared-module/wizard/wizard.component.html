@@ -28,6 +28,8 @@
                 <div class="col-9 p-0 pr-2 flex-grow-1">
                     <app-wizard-form-pane
                         (tabChanged)="handleTabChanged($event)"
+                        [first]="activeTabIndex === 0 ? true : false"
+                        [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
                         [name]="activeTabFormName"
                         [controlType]="activeTab['controlType']">
                     </app-wizard-form-pane>
@@ -36,6 +38,20 @@
                     <app-wizard-summary-pane></app-wizard-summary-pane>
                 </div>
             </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #closeConfirmModal>
+    <div class="close-confirm-modal bw-color">
+        <div class="modal-body p-4">
+            <div class="row">
+                <div class="col">
+                    Are you sure you want to discard this line item?
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0">
+            <button (click)="confirmModalCloseFunc()" class="btn modal-btn btn-primary">Yes</button>
         </div>
     </div>
 </ng-template>

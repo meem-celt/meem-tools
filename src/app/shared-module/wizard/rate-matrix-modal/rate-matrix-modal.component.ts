@@ -1,6 +1,6 @@
-import { Component, ViewChild, Output, EventEmitter, Input } from '@angular/core';
+import { Component, ViewChild, Input } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
-import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-rate-matrix-modal',
@@ -14,7 +14,7 @@ export class RateMatrixModalComponent  {
   @Input() result: any;
   @ViewChild('rateMatrixModal', { static: true }) rateMatrixModal;
   constructor(
-    private service: ApiService,
+    private dataShare: DataShareService,
     private modalService: BsModalService
   ) { }
 
@@ -28,6 +28,12 @@ export class RateMatrixModalComponent  {
       this.result = changes.result.currentValue;
       this.loading = false;
     }
+  }
+
+  setRateCard(rateCard) {
+    let obj = {...this.result, rateCard}
+    this.dataShare.setRateCardJourney(obj);
+    this.closeModal();
   }
 
   openModal() {

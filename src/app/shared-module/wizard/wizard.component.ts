@@ -10,7 +10,8 @@ import { DataShareService } from '../../_services/dataShare.service';
   styleUrls: ['./wizard.component.scss']
 })
 export class WizardComponent implements OnInit {
-  modalRef: BsModalRef;
+  modalRef1: BsModalRef;
+  modalRef2: BsModalRef;
   wizardStateSubscription: Subscription;
 
   // Wizard Tabs
@@ -23,6 +24,7 @@ export class WizardComponent implements OnInit {
   activeTabFormName:string = '';
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
+  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   constructor(
     private modalService: BsModalService,
@@ -60,13 +62,19 @@ export class WizardComponent implements OnInit {
     this.activeTabFormName = this.activeTab['name'];
   }
 
+  confirmModalCloseFunc() {
+    this.modalService.hide(22);
+    this.modalService.hide(12);
+  }
 
   closeModal() {
-    this.modalRef.hide();
+    localStorage.removeItem('lineItem');
+    this.activeTab = 0;
+    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md'});
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.wizardModal, { class: 'modal-lg m-0' });
+    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0' });
   }
 
   ngOnDestroy() {

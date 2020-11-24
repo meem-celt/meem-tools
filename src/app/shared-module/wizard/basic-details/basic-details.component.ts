@@ -1,6 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 
 @Component({
@@ -10,15 +11,23 @@ import { FieldControlService } from '../../../shared-module/custom-forms/_servic
 })
 export class BasicDetailsComponent implements OnInit {
 
+  @Input() submitForm: boolean;
+
+  fields: any[] = [];
   form: FormGroup;
-  formFields = [];
   title = 'basicDetailsComponent';
 
   constructor(
     private fieldCS: FieldControlService,
+    private dataShare: DataShareService,
     private service: ApiService,
   ) {
     this.form = this.fieldCS.toFormGroup([]);
+    this.dataShare.getWizardRightClick().subscribe(click => {
+      if (click) {
+        this.onSubmit();
+      }
+    })
   }
 
   ngOnInit(): void {
@@ -27,9 +36,21 @@ export class BasicDetailsComponent implements OnInit {
 
   getFormValues(formGroup) {
     this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
-      this.formFields = result.results[0].fields;
-      this.form = this.fieldCS.toFormGroup(this.formFields);  
+      if (Array.isArray(result.results)) {
+        this.loadForm(result.results);
+      }
     })
   }
 
+  onSubmit() {
+      const values = this.fieldCS.toValues(this.fields, this.form.value);
+      localStorage.setItem('lineItem', JSON.stringify(values));
+  }
+
+  loadForm(formData) {
+    formData.forEach(fields => {
+      this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
+      this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+    });
+  }
 }

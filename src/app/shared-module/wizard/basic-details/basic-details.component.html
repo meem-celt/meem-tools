@@ -1,6 +1,6 @@
 <div class="form-fields flex-grow-1">
-    <form [formGroup]="form" *ngIf="formFields.length > 0"  autocomplete="off">
-        <div class="col-4 p-0 mb-4" *ngFor="let field of formFields">
+    <form [formGroup]="form" *ngIf="fields.length > 0"  autocomplete="off">
+        <div class="col-4 p-0 mb-4" *ngFor="let field of fields">
             <app-input-fields [fields]="field" [form]="form">
             </app-input-fields>
         </div>

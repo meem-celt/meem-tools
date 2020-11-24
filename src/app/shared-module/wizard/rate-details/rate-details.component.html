@@ -1,8 +1,16 @@
 <div class="rate-details h-100">
     <div class="row m-0 h-100">
         <div class="col-3 px-0 left-col">
-            <form [formGroup]="form" *ngIf="formFields.length > 0" autocomplete="off">
-                <div class="col-12 mb-4" *ngFor="let field of formFields">
+            <div class="col-12 p-0 mb-4">
+                <label style="padding-left: 15px" class="text-uppercase ts6">Select Rate Type</label>
+                <div class="rate-card-radio radio m-0 mb-4">
+                    <input class="form-control" [checked]="true" type="radio">
+                    <label style="color:#2f325a" class="radio-label cursor t-12">Choose from Rate Card</label>
+                    <span class="ic-10 mt-1 float-right icon2-chevron-right"></span>
+                </div>
+            </div>
+            <form [formGroup]="form" *ngIf="fields.length > 0" autocomplete="off">
+                <div class="col-12 mb-4" *ngFor="let field of fields">
                     <app-input-fields [fields]="field" [form]="form">
                     </app-input-fields>
                 </div>

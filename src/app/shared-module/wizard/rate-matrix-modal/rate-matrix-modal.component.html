@@ -11,13 +11,13 @@
                 <thead>
                     <tr>
                         <th class="sbh-10 text-uppercase ts6 l-color" scope="col">Targeting</th>
-                        <th *ngFor="let dm of result.dimensions" class="sbh-10 text-uppercase ts6 l-color" scope="col">{{ dm.name }}</th>
+                        <th *ngFor="let dm of result.dimensions" class="sbh-10 text-uppercase text-center ts6 l-color" scope="col">{{ dm.name }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr *ngFor="let metric of result.metrics">
                         <td class="t-12 d-color">{{ metric.name }}</td>
-                        <td *ngFor="let dm of result.dimensions" class="t-12 d-color">{{ result.rateCards[dm.id][metric.id]['value'] }}</td>
+                        <td *ngFor="let dm of result.dimensions" class="t-12 d-color td-vals"><span (click)="setRateCard(result.rateCards[dm.id][metric.id])" class="matrix-btn">{{ result.rateCards[dm.id][metric.id]['value'] }}</span></td>
                     </tr>
                 </tbody>
             </table>

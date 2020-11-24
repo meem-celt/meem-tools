@@ -144,6 +144,15 @@ export class FieldControlService {
     return fields;
   }
 
+  toExistingFormFieldObjects(fields, json: any[]) {
+    json.forEach(field => {
+      let control = this.toFormFieldObjectsSingle(field);
+      if (control !== null)
+        fields.push(control);
+    });
+    return fields;
+  }
+
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       field['value'] = values[field['key']];
@@ -153,7 +162,7 @@ export class FieldControlService {
 
   setDisabledState(formFields, flag) {
     formFields.forEach(field => {
-      field['disabled'] = flag;
+        field['disabled'] = flag;
     });
     return formFields;
   }
@@ -197,6 +206,56 @@ export class FieldControlService {
       }
     }
     return formFields;
+  }
+
+  toValues(formFields: BaseInputField<any>[], formValue: any) {
+    let values = {};
+    formFields.forEach((field) => {
+      switch (field['controlType']) {
+        case (InputFieldConfig.textbox):
+          values[field['key']] = formValue[field['key']];
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          if (formValue[field['key']] && 'id' in formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']]['id'];
+          }
+          break;
+        case (InputFieldConfig.datepickerRange):
+          if (formValue[field['key']]) {
+            if ('metaData' in field && 'range_keys' in field.metaData) {
+              const dates = formValue[field['key']].split(",");
+              if (dates.length === 2) {
+                let temp = {};
+                if ('start_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
+                } else {
+                  console.log("error in admin config");
+                }
+                if ('end_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['end_date'] as string] = dates[1];
+                } else {
+                  console.log("error in admin config");
+                }
+                values = Object.assign(values, temp);
+              }
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
+        case (InputFieldConfig.progressChips):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.tag):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']].map(el =>el.id);
+          }
+          break;
+      }
+    });
+    return values;
   }
 
   toArrayOfFormFieldObjects(fieldArray: any) {

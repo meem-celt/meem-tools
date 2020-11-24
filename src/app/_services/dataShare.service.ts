@@ -24,6 +24,8 @@ export class DataShareService {
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private wizardId = new BehaviorSubject<number>(null);
+    private wizardRightClick = new BehaviorSubject<boolean>(false);
+    private selectedRateCardJourney = new BehaviorSubject<{}>({});
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -36,6 +38,18 @@ export class DataShareService {
     }
     getWizardId() {
         return this.wizardId.asObservable();
+    }
+    getWizardRightClick() {
+        return this.wizardRightClick.asObservable();
+    }
+    setWizardRightClick(state) {
+        this.wizardRightClick.next(state);
+    }
+    getRateCardJourney() {
+        return this.selectedRateCardJourney.asObservable();
+    }
+    setRateCardJourney(state) {
+        this.selectedRateCardJourney.next(state);
     }
     toggleAddState(state) {
         this.toggleAdd.next(state);

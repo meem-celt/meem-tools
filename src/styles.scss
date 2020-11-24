@@ -1871,6 +1871,10 @@ i.icon.negotiation {
 
 
 // CSS for Datepicker Chevrons
+.bs-datepicker {
+	left: 90px !important;
+}
+
 .bs-datepicker-head {
 	.previous {
 		span {
@@ -2145,6 +2149,7 @@ label {
 }
 
 .form-control {
+	font-size: 12px;
 	color: #2f325a !important;
 	background-color: transparent;
     border-radius: 6px;
