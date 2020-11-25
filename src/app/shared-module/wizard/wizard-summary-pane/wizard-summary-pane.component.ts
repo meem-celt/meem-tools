@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
@@ -16,6 +16,8 @@ import { WizardService } from '../_service/wizard.service';
 export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
+
+  @Output() public closeModals = new EventEmitter<boolean>();
 
   form: FormGroup;
 
@@ -53,20 +55,23 @@ export class WizardSummaryPaneComponent {
   }
 
   ngOnChanges(changes) {
-    console.log(changes, changes.last);
   }
 
   updateSummaryPane() {
     setTimeout(() => {
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
 
-      this.discount = ((this.lineItemdata.actualRate - this.lineItemdata.negotiatedRate) / (this.lineItemdata.actualRate)) * 100;
+      this.discount = ((this.lineItemdata.originalRate - this.lineItemdata.rate) / (this.lineItemdata.originalRate)) * 100;
     }, 500);
   }
 
   saveWizardItem() {
-    let temp = this.wizardService.toFormSubmitValue(this.lineItemdata);
-    console.log(temp, 'aaa');
+    let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata);
+    this.service.createLineItem(formatted_data).subscribe(result => {
+      if (result) {
+        this.closeModals.emit(true);
+      }
+    })
   }
 
 

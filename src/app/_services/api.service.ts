@@ -248,6 +248,10 @@ export class ApiService {
     return this.http.get<any>(this.config.rateCardValues + id + '/journey/', { headers: this.headers });
   }
 
+  createLineItem(data): Observable<any> {
+    return this.http.post<any>(this.config.lineItem, data, { headers: this.headers });
+  }
+
   getAdvanceSearchFilter(contentType): Observable<any> {
     return this.http.get<any>(this.config.advanceSearchFilters + contentType, { headers: this.headers });
   }
