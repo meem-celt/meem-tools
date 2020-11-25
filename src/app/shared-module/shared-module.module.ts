@@ -104,6 +104,7 @@ import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.co
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TimepickerAppendComponent } from './custom-forms/timepicker-append/timepicker-append.component';
+import { TargetingComponent } from './tabs/targeting/targeting.component';
 
 
 
@@ -192,6 +193,7 @@ import { TimepickerAppendComponent } from './custom-forms/timepicker-append/time
     RateMatrixModalComponent,
     DiscountCalculatorComponent,
     TimepickerAppendComponent,
+    TargetingComponent,
   ],
   imports: [
     CommonModule,
