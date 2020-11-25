@@ -193,7 +193,7 @@ export class ApiService {
   }
 
   patchLineItem(id, data) {
-    return this.http.put(this.config.lineItemPatch + id + '/', data, { headers: this.headers });
+    return this.http.patch(this.config.lineItemPatch + id + '/', data, { headers: this.headers });
   }
 
   postBaseURL(url, data) {

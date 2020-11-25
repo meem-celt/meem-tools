@@ -21,6 +21,7 @@ export class RateDetailsComponent implements OnInit {
   // Expand and Collapse Booleans
   expandAll: boolean = false;
   collapseAll: boolean = false;
+  formLoaded: boolean = false;
 
   // Rate Card Id & Journey
   selectedRateCardId = {};
@@ -36,7 +37,8 @@ export class RateDetailsComponent implements OnInit {
   ) {
     this.form = this.fieldCS.toFormGroup([]);
     this.dataShare.getWizardRightClick().subscribe(click => {
-      if (click) {
+      let data = JSON.parse(localStorage.getItem('lineItem'));
+      if (click && !data.rateCard) {
         this.onSubmit();
       }
     })
@@ -62,8 +64,7 @@ export class RateDetailsComponent implements OnInit {
 
   // Set Form Values Based on rate card selection
   setFormValues() {
-    if (Object.entries(this.selectedRateCardJourney).length > 0) {
-      console.log(this.selectedRateCardJourney, 'a');
+    if (Object.entries(this.selectedRateCardJourney).length > 0 && this.formLoaded) {
       this.form.get('rateCard').setValue(this.selectedRateCardJourney['journey']);
       this.form.get('originalRate').setValue(this.selectedRateCardJourney['rateCard']['value']);
     }
@@ -119,6 +120,8 @@ export class RateDetailsComponent implements OnInit {
         }
       })
     }
+    this.formLoaded = true;
+    this.setFormValues();
   }
 
 }

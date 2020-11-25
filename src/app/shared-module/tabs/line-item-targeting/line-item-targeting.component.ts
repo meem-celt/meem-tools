@@ -47,6 +47,8 @@ export class LineItemTargetingComponent implements OnChanges {
       this.lineItemDetails = changes.lineItemDetails.currentValue;
       this.formLoaderCounter = 0;
 
+      console.log(this.lineItemDetails, 'a');
+
       // If updated from line item wizard, only update targeting.
       if (changes.isUpdate && changes.isUpdate.currentValue === false) {
         this.form = this.fieldCS.toFormGroup([]);
@@ -440,7 +442,7 @@ export class LineItemTargetingComponent implements OnChanges {
     }
     submissionData['lineItemFrequencyCaps'] = t;
 
-    this.service.patchLineItem(this.lineItemDetails.lineItem.id, submissionData).subscribe(result => {
+    this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);
       this.snackbarService.add({

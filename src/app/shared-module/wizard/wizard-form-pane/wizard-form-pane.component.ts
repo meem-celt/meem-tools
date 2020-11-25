@@ -30,6 +30,9 @@ export class WizardFormPaneComponent implements OnInit {
     if (dir === 'r') {
       this.nextClicked = true;
       this.dataShare.setWizardRightClick(true);
+    } else {
+      this.nextClicked = false;
+      this.dataShare.setWizardRightClick(false);
     }
   }
 

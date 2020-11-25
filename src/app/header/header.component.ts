@@ -65,6 +65,7 @@ export class HeaderComponent implements OnInit {
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'leadWizard', 'title': 'Lead'});
         break;
       case 'line-item': 
+        localStorage.removeItem('lineItem');
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item'});
         break;
       default:

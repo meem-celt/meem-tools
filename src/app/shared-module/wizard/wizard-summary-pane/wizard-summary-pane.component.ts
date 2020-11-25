@@ -69,7 +69,7 @@ export class WizardSummaryPaneComponent {
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata);
     this.service.createLineItem(formatted_data).subscribe(result => {
       if (result) {
-        let obj = { lineItem: result }
+        let obj = { lineItem: result, id: result.targeting_id}
         this.lineItemCreated.emit(obj);
       }
     })

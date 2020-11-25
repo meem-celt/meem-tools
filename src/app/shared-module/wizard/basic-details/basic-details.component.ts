@@ -43,8 +43,13 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   onSubmit() {
-      const values = this.form.getRawValue();
-      localStorage.setItem('lineItem', JSON.stringify(values));
+    const values = this.form.getRawValue();
+
+    // Get the initial object, append new values, and set it back to local storage.
+    let currentVal = JSON.parse(localStorage.getItem('lineItem'));
+    let newVal = { ...currentVal, ...values }
+
+    localStorage.setItem('lineItem', JSON.stringify(newVal));
   }
 
   loadForm(formData) {
