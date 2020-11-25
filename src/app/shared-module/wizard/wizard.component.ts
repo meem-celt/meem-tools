@@ -14,6 +14,9 @@ export class WizardComponent implements OnInit {
   modalRef2: BsModalRef;
   wizardStateSubscription: Subscription;
 
+  // Created Line Item Object
+  lineItemCreate = {};
+
   // Wizard Tabs
   wizardTabs = [];
   wizardTitle: string = ''
@@ -60,6 +63,11 @@ export class WizardComponent implements OnInit {
     }
     this.activeTab = this.wizardTabs[this.activeTabIndex];
     this.activeTabFormName = this.activeTab['name'];
+  }
+
+  handleCreateSuccess(data) {
+    this.lineItemCreate = data;
+    this.confirmModalCloseFunc();
   }
 
   confirmModalCloseFunc() {

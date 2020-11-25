@@ -46,7 +46,12 @@ export class LineItemTargetingComponent implements OnChanges {
     if (changes.lineItemDetails && changes.lineItemDetails.currentValue) {
       this.lineItemDetails = changes.lineItemDetails.currentValue;
       this.formLoaderCounter = 0;
-      this.form = this.fieldCS.toFormGroup([]);
+
+      // If updated from line item wizard, only update targeting.
+      if (changes.isUpdate && changes.isUpdate.currentValue === false) {
+        this.form = this.fieldCS.toFormGroup([]);
+      }
+
       this.getActivePreset();
     }
     if (changes.isReset && changes.isReset.currentValue) {
@@ -357,6 +362,9 @@ export class LineItemTargetingComponent implements OnChanges {
     let submissionData = {};
     let data = {};
     Object.assign(data, this.form.value);
+
+    console.log(this.form.value, 'form value');
+
     // included
     let t = [];
     if (data.hasOwnProperty('gender') && data['gender']) {
@@ -431,6 +439,7 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
     submissionData['lineItemFrequencyCaps'] = t;
+
     this.service.patchLineItem(this.lineItemDetails.lineItem.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);

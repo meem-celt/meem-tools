@@ -17,7 +17,7 @@ export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
 
-  @Output() public closeModals = new EventEmitter<boolean>();
+  @Output() public lineItemCreated = new EventEmitter<{}>();
 
   form: FormGroup;
 
@@ -69,7 +69,8 @@ export class WizardSummaryPaneComponent {
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata);
     this.service.createLineItem(formatted_data).subscribe(result => {
       if (result) {
-        this.closeModals.emit(true);
+        let obj = { lineItem: result }
+        this.lineItemCreated.emit(obj);
       }
     })
   }

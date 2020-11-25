@@ -27,6 +27,7 @@
             <div class="row h-100 m-0">
                 <div class="col-9 p-0 pr-2 flex-grow-1">
                     <app-wizard-form-pane
+                        [displayData]="lineItemCreate"
                         (tabChanged)="handleTabChanged($event)"
                         [first]="activeTabIndex === 0 ? true : false"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
@@ -36,7 +37,7 @@
                 </div>
                 <div class="col-3 p-0 pl-2 flex-grow-1">
                     <app-wizard-summary-pane
-                        (closeModals)="confirmModalCloseFunc()"
+                        (lineItemCreated)="handleCreateSuccess($event)"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false">
                     </app-wizard-summary-pane>
                 </div>

@@ -11,11 +11,13 @@ export class WizardFormPaneComponent implements OnInit {
 
   form: FormGroup;
   nextClicked: boolean = false;
+  isUpdate: boolean = false;
 
   @Input() public name;
   @Input() public first: boolean;
   @Input() public last:boolean;
   @Input() public controlType: string;
+  @Input() public displayData;
   @Output() public tabChanged = new EventEmitter<String>();
 
   constructor(
@@ -28,6 +30,12 @@ export class WizardFormPaneComponent implements OnInit {
     if (dir === 'r') {
       this.nextClicked = true;
       this.dataShare.setWizardRightClick(true);
+    }
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.displayData && Object.entries(changes.displayData.currentValue).length > 0)  {
+      this.isUpdate = true;
     }
   }
 
