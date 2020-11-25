@@ -71,6 +71,7 @@ import { VideoPositionInputFieldsComponent } from './custom-forms/video-position
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { DateRangeTimePipe } from './_pipes/dateRangeTimePipe/dateRangeTime.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
@@ -102,6 +103,7 @@ import { RateDetailsComponent } from './wizard/rate-details/rate-details.compone
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
+import { TimepickerAppendComponent } from './custom-forms/timepicker-append/timepicker-append.component';
 
 
 
@@ -149,6 +151,7 @@ import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
+    DateRangeTimePipe,
     TimePickerComponent,
     BackdropDirective,
     NumberFormatPipe,
@@ -188,6 +191,7 @@ import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/
     RateCardTreeComponent,
     RateMatrixModalComponent,
     DiscountCalculatorComponent,
+    TimepickerAppendComponent,
   ],
   imports: [
     CommonModule,

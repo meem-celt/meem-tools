@@ -65,11 +65,11 @@ export class WizardComponent implements OnInit {
   confirmModalCloseFunc() {
     this.modalService.hide(22);
     this.modalService.hide(12);
+    localStorage.removeItem('lineItem');
+    this.activeTabIndex = 0;
   }
 
   closeModal() {
-    localStorage.removeItem('lineItem');
-    this.activeTab = 0;
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md'});
   }
 

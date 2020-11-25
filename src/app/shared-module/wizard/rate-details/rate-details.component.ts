@@ -2,7 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { debounceTime } from 'rxjs/operators'; 
+import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 
 @Component({
@@ -41,8 +41,10 @@ export class RateDetailsComponent implements OnInit {
       }
     })
     this.dataShare.getRateCardJourney().subscribe(result => {
-      this.selectedRateCardJourney = result;
-      this.setFormValues();
+      if (Object.entries(result).length > 0) {
+        this.selectedRateCardJourney = result;
+        this.setFormValues();
+      }
     })
   }
 
@@ -61,24 +63,24 @@ export class RateDetailsComponent implements OnInit {
   // Set Form Values Based on rate card selection
   setFormValues() {
     if (Object.entries(this.selectedRateCardJourney).length > 0) {
-      this.form.get('selectedRateCard').setValue(this.selectedRateCardJourney['journey']['name']);
-      this.form.get('actualRate').setValue(this.selectedRateCardJourney['rateCard']['value']);
-      // this.form.get('actualRate').setValue(this.selectedRateCardId['value']);
+      console.log(this.selectedRateCardJourney, 'a');
+      this.form.get('rateCard').setValue(this.selectedRateCardJourney['journey']);
+      this.form.get('originalRate').setValue(this.selectedRateCardJourney['rateCard']['value']);
     }
   }
 
   onSubmit() {
-      const values = this.fieldCS.toValues(this.fields, this.form.value);
+    const values = this.form.getRawValue();
 
-      // Get the initial object, append new values, and set it back to local storage.
-      let currentVal = JSON.parse(localStorage.getItem('lineItem'));
-      let newVal = {...currentVal, ...values}
+    // Get the initial object, append new values, and set it back to local storage.
+    let currentVal = JSON.parse(localStorage.getItem('lineItem'));
+    let newVal = { ...currentVal, ...values }
 
-      localStorage.setItem('lineItem', JSON.stringify(newVal));
+    localStorage.setItem('lineItem', JSON.stringify(newVal));
   }
 
   setDisabledInputs() {
-    let disabledInputs = ['selectedRateCard', 'actualRate', 'lineItemOriginalValue', 'lineItemNegotiatedValue'];
+    let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value'];
 
     disabledInputs.forEach(input => {
       this.form.get(input).disable();
@@ -101,12 +103,22 @@ export class RateDetailsComponent implements OnInit {
       .valueChanges
       .pipe(debounceTime(500))
       .subscribe(val => {
-      if (val.negotiatedRate && val.rateDetailsQuantity) {
-        this.form.get('lineItemOriginalValue').setValue(this.form.get('actualRate').value * val.rateDetailsQuantity);
-        this.form.get('lineItemNegotiatedValue').setValue(val.negotiatedRate * val.rateDetailsQuantity);
-      }
-    })
+        if (val.rate && val.quantity) {
+          this.form.get('original_value').setValue(this.form.get('originalRate').value * val.quantity);
+          this.form.get('value').setValue(val.rate * val.quantity);
+        }
+      })
 
+    if (localStorage.getItem('lineItem')) {
+      let values = JSON.parse(localStorage.getItem('lineItem'));
+      let valueKeys = Object.keys(values);
+
+      Object.keys(this.form.controls).forEach(key => {
+        if (valueKeys.includes(key)) {
+          this.form.get(key).setValue(values[key]);
+        }
+      })
+    }
   }
 
 }

@@ -14,6 +14,7 @@ import { HttpClientService } from './_services/http-client.service';
 import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
+import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 
@@ -35,6 +36,7 @@ import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
+import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -81,6 +83,7 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
     SnackbarModule,
     SearchModule,
     BsDatepickerModule.forRoot(),
+    TimepickerModule.forRoot(),
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
@@ -96,6 +99,7 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
     CacheService,
     DataShareService,
     BreadcrumbService,
+    WizardService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     // { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },

@@ -7,7 +7,7 @@
     <div class="input-group">
         <input class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
         <div class="input-group-append h-40">
-           {{ discount }} %
+           {{ discount | number: '.1-2' }} %
         </div>
     </div>
 </div>

@@ -1,14 +1,16 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, ComponentFactoryResolver, Injector, ApplicationRef, EmbeddedViewRef, Renderer2 } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
+import { TimepickerAppendComponent } from '../timepicker-append/timepicker-append.component';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import subDays  from 'date-fns/subDays';
+import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-date-range-picker',
   templateUrl: './date-range-picker.component.html',
-  styleUrls: ['./date-range-picker.component.scss']
+  styleUrls: ['./date-range-picker.component.scss'],
+  entryComponents: [TimepickerAppendComponent]
 })
 export class DateRangePickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
@@ -16,18 +18,25 @@ export class DateRangePickerComponent implements AfterViewInit {
   @Input() form: FormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
+
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
+  appendTime = null;
 
   bsConfig: Partial<BsDatepickerConfig>;
-  
+
 
   disabledValue: string;
   setHeight: string = 'h40';
 
   constructor(private dataShare: DataShareService,
+    private resolver: ComponentFactoryResolver,
+    private renderer: Renderer2,
+    private injector: Injector,
+    private appRef: ApplicationRef,
     private cdr: ChangeDetectorRef) {
     this.bsConfig = Object.assign({},
       {
@@ -45,6 +54,15 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (!event) {
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
+
+      if (this.fields.metaData && this.fields.metaData.appendTimepicker) {
+        const factory = this.resolver.resolveComponentFactory(TimepickerAppendComponent);
+        const componentRef = factory.create(this.injector);
+        this.appRef.attachView(componentRef.hostView);
+        const domElem = (componentRef.hostView as EmbeddedViewRef<any>).rootNodes[0] as HTMLElement;
+
+        this.renderer.appendChild(document.getElementsByClassName('bs-datepicker-container')[0], domElem);
+      }
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
@@ -54,8 +72,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.getHeight();
     this.fields["queryOperator"] = "__range";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val==null){
-        this.datePickerRangeRef.nativeElement.value=null
+      if (val == null) {
+        this.datePickerRangeRef.nativeElement.value = null
 
       }
     });
@@ -67,6 +85,14 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+
+    // If timepicker-append is passed, subscribe to the timepicker value.
+    if (this.fields.metaData && this.fields.metaData.appendTimepicker) {
+      this.dataShare.getTimepickerAppendTime().subscribe(result => {
+        this.appendTime = result;
+      })
+    }
+
     this.cdr.detectChanges();
   }
 
@@ -94,10 +120,20 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   onValueChange(event) {
     let value = null
-    if(event){
-      value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+    if (event) {
+
+      if (this.appendTime) {
+        event[0].setHours(this.appendTime.startTime.getHours());
+        event[0].setMinutes(this.appendTime.startTime.getMinutes());
+        event[1].setHours(this.appendTime.endTime.getHours());
+        event[1].setMinutes(this.appendTime.endTime.getMinutes());
+
+        value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString() + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString()
+      } else {
+        value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+      }
+      this.form.controls[this.fields.key].setValue(value);
     }
-    this.form.controls[this.fields.key].setValue(value);
   }
 
   getDateValue() {

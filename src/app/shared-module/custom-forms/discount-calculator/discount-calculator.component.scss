@@ -11,7 +11,6 @@ input:focus::placeholder {
 .form-control {
     height: unset;
     color: $navbar_bg !important;  
-    border-right: none;
 }
 
 ::placeholder {

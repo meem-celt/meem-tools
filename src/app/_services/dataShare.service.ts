@@ -26,6 +26,7 @@ export class DataShareService {
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<boolean>(false);
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
+    private timepickerAppendTime = new BehaviorSubject<{}>({'startTime': null, 'endTime': null});
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -50,6 +51,12 @@ export class DataShareService {
     }
     setRateCardJourney(state) {
         this.selectedRateCardJourney.next(state);
+    }
+    getTimepickerAppendTime() {
+        return this.timepickerAppendTime.asObservable();
+    }
+    setTimepickerAppendTime(state) {
+        this.timepickerAppendTime.next(state);
     }
     toggleAddState(state) {
         this.toggleAdd.next(state);

@@ -35,7 +35,9 @@
                     </app-wizard-form-pane>
                 </div>
                 <div class="col-3 p-0 pl-2 flex-grow-1">
-                    <app-wizard-summary-pane></app-wizard-summary-pane>
+                    <app-wizard-summary-pane
+                        [last]="activeTabIndex === wizardTabs.length - 1 ? true : false">
+                    </app-wizard-summary-pane>
                 </div>
             </div>
         </div>

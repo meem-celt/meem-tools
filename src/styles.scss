@@ -2737,3 +2737,17 @@ main::after {
 		opacity: 0.5;
 	  }	
 }
+
+.bs-timepicker-field {
+	border: none;
+	border-radius: 0;
+    border-bottom: 1px solid #2f325a;
+}
+
+td > .btn-link {
+	display: none;
+}
+
+td > .btn-default {
+	font-size: 12px;
+}

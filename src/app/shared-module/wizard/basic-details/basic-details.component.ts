@@ -43,7 +43,7 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   onSubmit() {
-      const values = this.fieldCS.toValues(this.fields, this.form.value);
+      const values = this.form.getRawValue();
       localStorage.setItem('lineItem', JSON.stringify(values));
   }
 
@@ -52,5 +52,15 @@ export class BasicDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
+    if (localStorage.getItem('lineItem')) {
+      let values = JSON.parse(localStorage.getItem('lineItem'));
+      let valueKeys = Object.keys(values);
+
+      Object.keys(this.form.controls).forEach(key => {
+        if (valueKeys.includes(key)) {
+          this.form.get(key).setValue(values[key]);
+        }
+      })
+    }
   }
 }

@@ -1,0 +1,10 @@
+<div class="timepicker-append row">
+    <div class="col-6">
+        <div class="l-color text-uppercase sbh-10 text-div">Start Time</div>
+        <timepicker [(ngModel)]="startTime" (ngModelChange)="callbackOnChange()"></timepicker>
+    </div>
+    <div class="col-6 justify-content-end">
+        <div class="l-color text-uppercase sbh-10 text-div">End Time</div>
+        <timepicker [(ngModel)]="endTime" (ngModelChange)="callbackOnChange()"></timepicker>
+    </div>
+</div>
