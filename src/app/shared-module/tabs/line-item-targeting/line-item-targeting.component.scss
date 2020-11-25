@@ -6,7 +6,7 @@
 
 .white-background{
     background-color: $white-color;
-    min-height: 40vh;
+    min-height: 425px;
 }
 
 ul {
@@ -25,3 +25,8 @@ ul {
   max-height: 300px;
   margin: 0 auto;
 }
+
+.spinner {
+  top: 50%;
+  left: 500px;
+} 

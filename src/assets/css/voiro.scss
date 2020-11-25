@@ -255,3 +255,14 @@ accordion-group {
     #ffffff 12px);
   -webkit-font-smoothing: antialiased;
 }
+
+i.targeting_count_icon {
+	width: 6px;
+	height: 6px;
+	background-color: $primary-blue !important;
+	display: inline-block;
+	border-radius: 50%;
+  position: relative;
+  margin-left: 5px;
+  vertical-align: middle;
+}
