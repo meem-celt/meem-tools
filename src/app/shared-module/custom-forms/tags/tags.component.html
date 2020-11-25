@@ -17,7 +17,7 @@
                     </button>
                 </div>
             </div>
-            <option class="dropdown-options t-12 d-color cursor" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
+            <option class="dropdown-options t-12 d-color cursor py-2" [ngClass]="isSelected(opt) ? 'active': ''" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
         </div>
     </div>
 </div>

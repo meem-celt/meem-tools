@@ -119,7 +119,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         setTimeout(() => {
           this.loader = true;
-        }, 200);
+        }, 1200);
       });
     }
   }

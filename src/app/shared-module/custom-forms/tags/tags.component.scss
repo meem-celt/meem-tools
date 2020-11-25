@@ -67,9 +67,8 @@
     overflow-y: auto;
 }
 
-.dropdown-options {
-    padding: 0.3rem;
-    line-height: 1.5rem;
+.dropdown-options:hover {
+    background-color: rgba($primary-blue, 0.2);
 }
 
 .form-control[readonly] {
@@ -78,4 +77,8 @@
 
 .icon {
     cursor: pointer;
+}
+
+.active {
+    background-color: rgba($primary-blue, 0.2);
 }
