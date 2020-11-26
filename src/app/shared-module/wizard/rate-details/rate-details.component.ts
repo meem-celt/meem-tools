@@ -100,7 +100,6 @@ export class RateDetailsComponent implements OnInit {
 
   onSubmit() {
     // Set visited state 
-    console.log(this.visitStateArr, 'rate-dt');
     this.wizardService.setEditModesTabVisited(this.visitStateArr);
 
     const values = this.form.getRawValue();
