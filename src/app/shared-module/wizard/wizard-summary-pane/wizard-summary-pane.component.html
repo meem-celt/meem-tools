@@ -62,7 +62,7 @@
                 <span class="cursor ml-40">Creatives</span> -->
             </div>
         </div>
-        <div *ngIf="loadTargeting" style="height: calc(100vh - 400px)">
+        <div *ngIf="loadTargeting" style="min-height: 40vh">
             <app-line-item-targeting-summary [mode]="'dark'" [id]="id" (lineItemCount)="lineItemCount=$event;">
             </app-line-item-targeting-summary>
         </div>
