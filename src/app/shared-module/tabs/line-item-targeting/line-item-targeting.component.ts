@@ -319,11 +319,13 @@ export class LineItemTargetingComponent implements OnChanges {
         let lineItemDetails = JSON.parse(localStorage.getItem('lineItem'));
         let lineItemDetailKeys = Object.keys(lineItemDetails);
 
-        Object.keys(this.form.controls).forEach(key => {
-          if (lineItemDetailKeys.includes(key)) {
-            this.form.get(key).setValue(lineItemDetails[key]);
-          }
-        })
+        if (this.form && this.form.controls) {
+          Object.keys(this.form.controls).forEach(key => {
+            if (lineItemDetailKeys.includes(key)) {
+              this.form.get(key).setValue(lineItemDetails[key]);
+            }
+          })
+        }
       }
     }
   }

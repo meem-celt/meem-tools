@@ -13,14 +13,14 @@
             <div class="grid-item">
                 <span>
                     <div class="t-12 w-color mb-1">
-                        {{ lineItemdata ? (lineItemdata['lineItemDateRange'] | dateRangeTimeFormat) : '-'}}</div>
+                        {{ lineItemDate | dateRangeTimeFormat }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start-End</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
                     <div class="t-12 w-color mb-1">
-                        {{ lineItemdata ? (lineItemdata['lineItemAdType'] && lineItemdata['lineItemAdType']['name']) : '-' }}
+                        {{ lineItemdata && lineItemdata['lineItemAdType'] ? lineItemdata['lineItemAdType'] : '-' }}
                     </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Type</div>
                 </span>
@@ -28,7 +28,7 @@
             <div class="grid-item">
                 <span>
                     <div class="t-12 w-color mb-1 text-nowrap  overflow-hidden" appEllipses>
-                        {{ lineItemdata && lineItemdata['rateCard'] ? lineItemdata['rateCard']['name'] : '-' }}</div>
+                        {{ rateCardName }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate Card</div>
                 </span>
             </div>
@@ -43,7 +43,7 @@
             <div class="grid-item">
                 <span>
                     <div class="t-12 w-color mb-1">
-                        {{ lineItemdata && lineItemdata['rate'] ? (discount | number: '.1-2') : '-' }}</div>
+                        {{ lineItemdata && lineItemdata['value'] ? (discount | number: '.1-2') : '-' }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Discount</div>
                 </span>
             </div>

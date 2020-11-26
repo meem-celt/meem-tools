@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { parse } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -24,6 +25,8 @@ export class WizardSummaryPaneComponent {
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: any;
+  lineItemDate:string = '';
+  rateCardName:string = '';
   discount: number;
   lineItemCount: number;
   currencyFormat: string;
@@ -56,14 +59,40 @@ export class WizardSummaryPaneComponent {
 
   ngOnChanges(changes) {
     if (changes && changes.id && changes.id.currentValue) {
+      this.service.getLineItem(changes.id.currentValue, '').subscribe(result => {
+        this.lineItemdata = result;
+        this.setRateCardName();
+        this.setTimeString();
+      })
       this.loadTargetingComponent();
     }
+  }
+
+  setTimeString() {
+    let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
+    let startTime = parse(this.lineItemdata['startTime'], 'HH:mm:ss', new Date())
+    startDate.setHours(startTime.getHours());
+    startDate.setMinutes(startTime.getMinutes());
+
+    let endDate = parse(this.lineItemdata['endDate'], 'yyyy-MM-dd', new Date());
+    let endTime = parse(this.lineItemdata['endTime'], 'HH:mm:ss', new Date())
+    endDate.setHours(endTime.getHours());
+    endDate.setMinutes(endTime.getMinutes());    
+
+    this.lineItemDate = new Date(startDate.getTime() - startDate.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endDate.getTime() - endDate.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+  }
+
+  setRateCardName() {
+    this.service.getRateCardValues(this.lineItemdata.rateCard).subscribe(result => {
+      this.rateCardName = result['path'][0]['name'];
+    })
   }
 
   updateSummaryPane() {
     setTimeout(() => {
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
-
+      this.setRateCardName();
+      this.setTimeString();
       this.discount = ((this.lineItemdata.originalRate - this.lineItemdata.rate) / (this.lineItemdata.originalRate)) * 100;
     }, 500);
   }
