@@ -48,6 +48,13 @@ export class RateDetailsComponent implements OnInit {
       this.visitStateArr = result;
     })
 
+    this.dataShare.getWizardRightClick().subscribe(click => {
+      let data = JSON.parse(localStorage.getItem('lineItem'));
+      if (click && !data.rateCard) {
+        this.onSubmit();
+      }
+    })
+
     this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result;
@@ -138,6 +145,8 @@ export class RateDetailsComponent implements OnInit {
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
       let valueKeys = Object.keys(values);
+
+      console.log(values, valueKeys, 'abc');
 
       Object.keys(this.form.controls).forEach(key => {
         if (valueKeys.includes(key)) {
