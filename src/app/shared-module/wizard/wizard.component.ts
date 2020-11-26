@@ -56,12 +56,12 @@ export class WizardComponent implements OnInit {
   }
 
   ngOnInit(): void {
-
   }
 
   getTabs(pageName) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       this.wizardTabs = result[0].tab;
+      console.log('here?');
       this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
 
       // Set initial state for the wizard
@@ -92,16 +92,16 @@ export class WizardComponent implements OnInit {
   }
 
   confirmModalCloseFunc() {
+    this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
+
     this.modalService.hide(22);
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
     this.activeTabIndex = 0;
 
-    this.wizardService.getSubmitted().subscribe(result => {
-      if (result) {
-        this.router.navigate(['/core/lineItemDetail/', this.id]);
-      }
-    })
+    if (this.id) {
+      this.router.navigate(['/core/lineItemDetail/', this.id]);
+    }
   }
 
   closeModal() {
@@ -109,6 +109,7 @@ export class WizardComponent implements OnInit {
   }
 
   openModal() {
+    this.dataShare.setWizardRightClick(false);
     this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0' });
   }
 

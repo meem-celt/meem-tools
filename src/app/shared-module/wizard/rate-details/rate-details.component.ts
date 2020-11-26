@@ -100,6 +100,7 @@ export class RateDetailsComponent implements OnInit {
 
   onSubmit() {
     // Set visited state 
+    console.log(this.visitStateArr, 'rate-dt');
     this.wizardService.setEditModesTabVisited(this.visitStateArr);
 
     const values = this.form.getRawValue();
@@ -145,8 +146,6 @@ export class RateDetailsComponent implements OnInit {
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
       let valueKeys = Object.keys(values);
-
-      console.log(values, valueKeys, 'abc');
 
       Object.keys(this.form.controls).forEach(key => {
         if (valueKeys.includes(key)) {
