@@ -52,6 +52,8 @@ export class RateDetailsComponent implements OnInit {
       let data = JSON.parse(localStorage.getItem('lineItem'));
       if (click && !data.rateCard) {
         this.onSubmit();
+      } else {
+        this.onSubmit();
       }
     })
 
@@ -69,6 +71,7 @@ export class RateDetailsComponent implements OnInit {
 
   ngOnChanges(changes) {
     if (changes && changes.id && this.visitStateArr.length > 0) {
+      console.log(this.visitStateArr, 'aaa', this.index);
       if (!this.visitStateArr[this.index]) {
         this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
@@ -109,7 +112,6 @@ export class RateDetailsComponent implements OnInit {
     let newVal = { ...currentVal, ...values }
 
     localStorage.setItem('lineItem', JSON.stringify(newVal));
-    localStorage.setItem('editMode', 'true');
   }
 
   setDisabledInputs() {
