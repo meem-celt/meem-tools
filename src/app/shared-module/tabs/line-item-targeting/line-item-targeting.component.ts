@@ -5,6 +5,7 @@ import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { WizardService } from '../../wizard/_service/wizard.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-line-item-targeting',
@@ -27,6 +28,7 @@ export class LineItemTargetingComponent implements OnChanges {
   formLoaded = false;
   // arrayGroup: [];
   formValues: {} = {};
+  visitStateArr: [] = [];
   tempCount = 0;
   @Input() lineItemDetails: any;
   loaded = false;
@@ -37,9 +39,17 @@ export class LineItemTargetingComponent implements OnChanges {
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
+    private dataShare: DataShareService,
     private wizardService: WizardService,
     private fb: FormBuilder,
-    private snackbarService:SnackbarService) {
+    private snackbarService: SnackbarService) {
+    this.wizardService.getEditModesTabsVisited().subscribe(result => {
+      this.visitStateArr = result;
+    })
+
+    this.dataShare.getWizardRightClick().subscribe(click => {
+      this.onSubmitForWizard();
+    })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -82,15 +92,28 @@ export class LineItemTargetingComponent implements OnChanges {
     this.getFormValues();
     this.service.getTabMenuList('LineItemTargetingPreset').subscribe(result => {
       this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-      const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0);
+      const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
         if (preset) {
-          this.getFormConfiguration(preset, i == lastItem-1 ? true : false);
+          this.getFormConfiguration(preset, i == lastItem - 1 ? true : false);
         }
       }
     });
+  }
+
+  onSubmitForWizard() {
+    // Set visited state 
+    this.wizardService.setEditModesTabVisited(this.visitStateArr);
+
+    const values = this.form ? this.form.getRawValue() : {};
+
+    // Get the initial object, append new values, and set it back to local storage.
+    let currentVal = JSON.parse(localStorage.getItem('lineItem'));
+    let newVal = { ...currentVal, ...values }
+
+    localStorage.setItem('lineItem', JSON.stringify(newVal));
   }
 
   getFormConfiguration(form_name, isLastForm) {
@@ -292,6 +315,16 @@ export class LineItemTargetingComponent implements OnChanges {
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
       };
+      if (localStorage.getItem('lineItem')) {
+        let lineItemDetails = JSON.parse(localStorage.getItem('lineItem'));
+        let lineItemDetailKeys = Object.keys(lineItemDetails);
+
+        Object.keys(this.form.controls).forEach(key => {
+          if (lineItemDetailKeys.includes(key)) {
+            this.form.get(key).setValue(lineItemDetails[key]);
+          }
+        })
+      }
     }
   }
 
@@ -314,12 +347,12 @@ export class LineItemTargetingComponent implements OnChanges {
   isFormEmpty(formFields) {
     let isFormValid = false;
     formFields.some(el => {
-      if(this.form.value[el.key] && this.form.value[el.key].length) {
+      if (this.form.value[el.key] && this.form.value[el.key].length) {
         isFormValid = true;
         return isFormValid;
       }
     });
-   return isFormValid;
+    return isFormValid;
   }
 
   showFormMarker(formName) {
@@ -363,6 +396,7 @@ export class LineItemTargetingComponent implements OnChanges {
   onSubmit() {
     let submissionData = {};
     let data = {};
+    
     Object.assign(data, this.form.value);
 
     // included
@@ -372,74 +406,74 @@ export class LineItemTargetingComponent implements OnChanges {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('age') && data['age']) {
+    if (data.hasOwnProperty('age') && data['age']) {
       data['age'].forEach(ele => {
         t.push(ele['id']);
       });
     }
 
-    if(data.hasOwnProperty('geo_include') && data['geo_include']) {
+    if (data.hasOwnProperty('geo_include') && data['geo_include']) {
       data['geo_include'].forEach(ele => {
         t.push(ele['id']);
       });
     }
 
-    if(data.hasOwnProperty('content_title_include') && data['content_title_include']) {
+    if (data.hasOwnProperty('content_title_include') && data['content_title_include']) {
       data['content_title_include'].forEach(ele => {
         t.push(ele['id']);
       });
     }
 
-    if(data.hasOwnProperty('content_language_include') && data['content_language_include']) {
+    if (data.hasOwnProperty('content_language_include') && data['content_language_include']) {
       data['content_language_include'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('sbu_include') && data['sbu_include']) {
+    if (data.hasOwnProperty('sbu_include') && data['sbu_include']) {
       data['sbu_include'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    
+
     submissionData['includedTargetingPresets'] = t;
-    
+
     // excluded
     t = [];
-    if(data.hasOwnProperty('geo_exclude') && data['geo_exclude']) {
+    if (data.hasOwnProperty('geo_exclude') && data['geo_exclude']) {
       data['geo_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('content_title_exclude') && data['content_title_exclude']) {
+    if (data.hasOwnProperty('content_title_exclude') && data['content_title_exclude']) {
       data['content_title_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('content_language_exclude') && data['content_language_exclude']) {
+    if (data.hasOwnProperty('content_language_exclude') && data['content_language_exclude']) {
       data['content_language_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
-    if(data.hasOwnProperty('sbu_exclude') && data['sbu_exclude']) {
+    if (data.hasOwnProperty('sbu_exclude') && data['sbu_exclude']) {
       data['sbu_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
     submissionData['excludedTargetingPresets'] = t;
-    
+
     // frequency caps
     t = [];
-    if(data.hasOwnProperty('frequencytable') && data['frequencytable']) {
+    if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
       data['frequencytable'].forEach(ele => {
         const d = {
-          'timeUnit' : ele['timeUnit']['id'],
+          'timeUnit': ele['timeUnit']['id'],
           'impressions': ele.impressions
         };
         t.push(d)
       });
     }
     submissionData['lineItemFrequencyCaps'] = t;
-    
+
     this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);
@@ -449,7 +483,7 @@ export class LineItemTargetingComponent implements OnChanges {
           {
             text: "Close",
             onClick: () => {
-              this.snackbarService.clear();  
+              this.snackbarService.clear();
             }
           }],
         timeout: 2000
@@ -458,11 +492,11 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   isTrackerAndUrl(formFields) {
-    if(formFields) {
+    if (formFields) {
       let found = false;
       formFields.forEach(field => {
-        if(field.key === 'trackerOption') {
-           found = true;
+        if (field.key === 'trackerOption') {
+          found = true;
         }
       });
       return found;
