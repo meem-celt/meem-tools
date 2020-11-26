@@ -14,6 +14,8 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   activePresets: JSON;
   table: Array<{}>;
   isOpenStates = {};
+
+  @Input() mode: string;
   @Input() header = "";
   @Input() id: number;
   @Input() change: number;
@@ -76,12 +78,22 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       });
     }
     if (frequencySelected.length > 0) {
-      frequencyTableHTML += `
+      if (this.mode === 'dark') {
+        frequencyTableHTML += `
+        <div class="d-flex align-items-center">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
+          <div class="t-12 w-color op8">${frequencySelected.join(", ")} </div>
+        <div>
+      `;
+      } else {
+        frequencyTableHTML += `
         <div class="d-flex align-items-center">
           <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
           <div class="t-12 d-color op8">${frequencySelected.join(", ")} </div>
         <div>
       `;
+      }
+
     }
     return frequencyTableHTML;
   }

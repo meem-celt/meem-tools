@@ -2738,6 +2738,17 @@ main::after {
 	  }	
 }
 
+.bg-dark-mode {
+	background-color: #22263c;
+	.panel {
+		background-color: #22263c;
+	}
+	accordion-group .card {
+		border-bottom: 1px solid #4a5070;;
+	}
+}
+
+/* Timepicker Styles */
 .bs-timepicker-field {
 	border: none;
 	border-radius: 0;

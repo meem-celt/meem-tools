@@ -2,7 +2,8 @@
     <div class="wizard-modal bw-color">
         <div class="header">
             <div class="row m-0">
-                <div class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+                <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+                <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
                 <div class="col-1 p-0">
                     <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                         <img src="./assets/icons/ModalCross.svg" />
@@ -24,10 +25,12 @@
             </div>
         </div>
         <div class="modal-body">
-            <div class="row h-100 m-0">
+            <div class="row m-0">
                 <div class="col-9 p-0 pr-2 flex-grow-1">
                     <app-wizard-form-pane
-                        [displayData]="lineItemCreate"
+                        [id]="id"
+                        [index]="activeTabIndex"
+                        [displayData]="dataObj"
                         (tabChanged)="handleTabChanged($event)"
                         [first]="activeTabIndex === 0 ? true : false"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
@@ -37,6 +40,7 @@
                 </div>
                 <div class="col-3 p-0 pl-2 flex-grow-1">
                     <app-wizard-summary-pane
+                        [id]="id"
                         (lineItemCreated)="handleCreateSuccess($event)"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false">
                     </app-wizard-summary-pane>

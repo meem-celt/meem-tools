@@ -171,6 +171,36 @@ export class FieldControlService {
     return formFields;
   }
 
+  setValueToFormControl(formGroup: FormGroup, formFields, value=null) {
+    formFields.forEach(field => {
+      if (formGroup.get(field['key'])) {
+      switch (field['controlType']) {
+        case (InputFieldConfig.datepickerRange):
+          if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
+            if (field.metaData['appendTimepicker']) {
+              const startKey = field.metaData['range_keys']['start_date'];
+              const endKey = field.metaData['range_keys']['end_date'];
+
+              formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+            } else {
+              const startKey = field.metaData['range_keys']['start_date'];
+              const endKey = field.metaData['range_keys']['end_date'];
+              formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+            }
+          }
+          break;
+        case (InputFieldConfig.progressChips):
+          formGroup.controls[field['key']].setValue(field['value']['id']);
+          break;
+        default:
+          formGroup.controls[field['key']].setValue(field['value']);
+          break;
+        }
+      }
+    });
+    return formGroup;
+  }
+
   populateFormData(formFields: any[], leadFormData: any = {}) {
     for (let i = 0; i < formFields.length; i++) {
       if (formFields[i]['key'] in leadFormData) {

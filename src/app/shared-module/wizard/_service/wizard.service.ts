@@ -1,8 +1,25 @@
+import { BehaviorSubject } from "rxjs";
 import { Injectable } from '@angular/core';
 
 @Injectable()
 export class WizardService {
     constructor() {}
+
+    private editModeTabsVisited= new BehaviorSubject<[]>([]);
+    private submitted = new BehaviorSubject<boolean>(false);
+
+    getSubmitted() {
+        return this.submitted.asObservable();
+    }
+    setSubmitted(state) {
+        this.submitted.next(state);
+    }
+    getEditModesTabsVisited() {
+        return this.editModeTabsVisited.asObservable();
+    }
+    setEditModesTabVisited(state) {
+        this.editModeTabsVisited.next(state);
+    }
 
     toFormSubmitValue(formValue: any) {
         let value = {};

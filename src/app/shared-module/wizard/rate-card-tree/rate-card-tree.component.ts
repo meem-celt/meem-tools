@@ -1,6 +1,6 @@
 import { Component, ViewChild, OnInit, Input } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
-import { ITreeOptions, TreeComponent, TreeModel, TreeNode } from '@circlon/angular-tree-component';
+import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal.component';
 
 
@@ -11,6 +11,8 @@ import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal
 })
 export class RateCardTreeComponent implements OnInit {
 
+  treeState: ITreeState;
+
   level = 0;
   parent = 0;
   rateCardResult = null;
@@ -18,6 +20,8 @@ export class RateCardTreeComponent implements OnInit {
   @Input() collapseAll: boolean;
   @Input() expandAll: boolean;
   @Input() searchString: string;
+  @Input() rateCardId: number;
+  @Input() rateCardValue: number;
 
   @ViewChild('tree', {static: false}) treeComponent: TreeComponent
   @ViewChild('rateMatrixModal', {static: false}) rateMatrixModal: RateMatrixModalComponent;
@@ -32,6 +36,9 @@ export class RateCardTreeComponent implements OnInit {
 
 
   ngOnChanges(changes) {
+    if (changes && changes.rateCardId) {
+      this.preselectRateCard(changes.rateCardId.currentValue);
+    }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
       this.treeComponent.treeModel.collapseAll();
     }
@@ -61,6 +68,29 @@ export class RateCardTreeComponent implements OnInit {
     } else {
       this.rateCardResult = null;
     }
+  }
+
+  preselectRateCard(id) {
+    this.service.getRateCardValues(id).subscribe(result => {
+      let path = result['path'];
+      
+      let expandedNodeIds = {};
+
+      path.forEach(node => {
+        expandedNodeIds[node.id] = true;
+      })
+
+
+      this.treeState = {
+        ...this.treeState,
+        focusedNodeId: id,
+        expandedNodeIds
+      }
+
+      setTimeout(() => {
+        this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
+      }, 1000);
+    })
   }
 
   getNodesWithSearch(search) {

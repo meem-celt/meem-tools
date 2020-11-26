@@ -12,6 +12,8 @@ export class RateMatrixModalComponent  {
   loading: boolean = false;
 
   @Input() result: any;
+  @Input() value: number;
+
   @ViewChild('rateMatrixModal', { static: true }) rateMatrixModal;
   constructor(
     private dataShare: DataShareService,
@@ -27,6 +29,9 @@ export class RateMatrixModalComponent  {
     if (changes && changes.result) {
       this.result = changes.result.currentValue;
       this.loading = false;
+    }
+    if (changes && changes.value) {
+      this.value = changes.value.currentValue;
     }
   }
 

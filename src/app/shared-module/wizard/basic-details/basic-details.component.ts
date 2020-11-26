@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
+import { WizardService } from '../_service/wizard.service';
 
 @Component({
   selector: 'app-basic-details',
@@ -12,13 +13,17 @@ import { FieldControlService } from '../../../shared-module/custom-forms/_servic
 export class BasicDetailsComponent implements OnInit {
 
   @Input() submitForm: boolean;
+  @Input() id: number;
+  @Input() index;
 
   fields: any[] = [];
   form: FormGroup;
+  visitStateArr = [];
   title = 'basicDetailsComponent';
 
   constructor(
     private fieldCS: FieldControlService,
+    private wizardService: WizardService,
     private dataShare: DataShareService,
     private service: ApiService,
   ) {
@@ -28,6 +33,22 @@ export class BasicDetailsComponent implements OnInit {
         this.onSubmit();
       }
     })
+    this.wizardService.getEditModesTabsVisited().subscribe(result => {
+      this.visitStateArr = result;
+    })
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.id && this.visitStateArr.length > 0) {
+      if (!this.visitStateArr[this.index]) {
+        this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
+          let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
+          this.fields = this.fieldCS.toFormFieldObjects(formFields);
+          this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+          this.visitStateArr[this.index] = true;
+        }) 
+      }
+    }
   }
 
   ngOnInit(): void {
@@ -43,6 +64,9 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   onSubmit() {
+    // Set visited state 
+    this.wizardService.setEditModesTabVisited(this.visitStateArr);
+
     const values = this.form.getRawValue();
 
     // Get the initial object, append new values, and set it back to local storage.

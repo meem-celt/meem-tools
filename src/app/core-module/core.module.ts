@@ -19,7 +19,7 @@ import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component'
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
-import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
+// import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
@@ -60,7 +60,7 @@ import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/reve
     PaneCloseDirective,
     LeadLIPaneComponent,
     LineItemDetailComponent,
-    LineItemTargetingSummaryComponent,
+    // LineItemTargetingSummaryComponent,
     LeadEditComponent,
     GoalDetailComponent,
     GoalMetadataComponent,

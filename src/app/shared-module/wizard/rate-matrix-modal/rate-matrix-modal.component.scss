@@ -38,6 +38,14 @@
                 tr:nth-child(even) {
                     background-color: #f8f9ff;
                 }
+                .matrix-btn-active {
+                    padding: 4px 8px;
+                    width: 40px;
+                    height: 24px;
+                    border-radius: 6px;
+                    background-color: $primary-blue;
+                    color: $white-color;
+                }
                 .matrix-btn {
                     &:hover {
                         padding: 4px 8px;

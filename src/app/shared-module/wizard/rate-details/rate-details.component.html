@@ -26,19 +26,22 @@
                     <button (click)="expandAll = true" class="btn link-btn t-12">Expand all</button>
                 </div>
             </div>
-            <div class="row m-0 search-row"> 
+            <div class="row m-0 search-row">
                 <div class="input-group">
                     <div class="input-group-prepend h-100">
-                      <button class="btn btn-default">
-                        <i class="icon ic-12 icon2-search"></i>
-                      </button>
+                        <button class="btn btn-default">
+                            <i class="icon ic-12 icon2-search"></i>
+                        </button>
                     </div>
                     <input type="hidden" />
-                    <input (keyup)="searchRateCard($event)" class="form-control pl-0 t-10 sg-color h-100" type="text" placeholder="Search Rate Card"/>
+                    <input (keyup)="searchRateCard($event)" class="form-control pl-0 t-10 sg-color h-100" type="text"
+                        placeholder="Search Rate Card" />
                 </div>
             </div>
             <div class="row t-12 tree-wrapper">
-                <app-rate-card-tree [collapseAll]="collapseAll" [expandAll]="expandAll" [searchString]="searchString"></app-rate-card-tree>
+                <app-rate-card-tree [rateCardValue]="selectedRateCardValue" [rateCardId]="selectedRateCardId"
+                    [collapseAll]="collapseAll" [expandAll]="expandAll" [searchString]="searchString">
+                </app-rate-card-tree>
             </div>
         </div>
     </div>

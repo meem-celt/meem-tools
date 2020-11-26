@@ -51,10 +51,13 @@ export class WizardSummaryPaneComponent {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-    
+    this.wizardService.setSubmitted(false);
   }
 
   ngOnChanges(changes) {
+    if (changes && changes.id && changes.id.currentValue) {
+      this.loadTargetingComponent();
+    }
   }
 
   updateSummaryPane() {
@@ -67,12 +70,23 @@ export class WizardSummaryPaneComponent {
 
   saveWizardItem() {
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata);
-    this.service.createLineItem(formatted_data).subscribe(result => {
-      if (result) {
-        let obj = { lineItem: result, id: result.targeting_id}
-        this.lineItemCreated.emit(obj);
-      }
-    })
+    this.wizardService.setSubmitted(true);
+
+    if (!this.id) {
+      this.service.createLineItem(formatted_data).subscribe(result => {
+        if (result) {
+          let obj = { lineItem: result, id: result.targeting_id}
+          this.lineItemCreated.emit(obj);
+        }
+      })
+    } else {
+      this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
+        if (result) {
+          let obj = { lineItem: result, id: result.targeting_id}
+          this.lineItemCreated.emit(obj);
+        }
+      })
+    }
   }
 
 

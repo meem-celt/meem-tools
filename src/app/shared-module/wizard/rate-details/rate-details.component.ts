@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
+import { WizardService } from '../_service/wizard.service';
 
 @Component({
   selector: 'app-rate-details',
@@ -13,9 +14,13 @@ import { FieldControlService } from '../../../shared-module/custom-forms/_servic
 export class RateDetailsComponent implements OnInit {
 
   @Input() submitForm: boolean;
+  @Input() id: number;
+  @Input() index;
 
-  form: FormGroup;
   fields: any[] = [];
+  form: FormGroup;
+  visitStateArr = [];
+
   title = 'rateDetailsComponent';
 
   // Expand and Collapse Booleans
@@ -24,7 +29,8 @@ export class RateDetailsComponent implements OnInit {
   formLoaded: boolean = false;
 
   // Rate Card Id & Journey
-  selectedRateCardId = {};
+  selectedRateCardId = null;
+  selectedRateCardValue = null;
   selectedRateCardJourney = {};
 
   // Search String
@@ -33,15 +39,15 @@ export class RateDetailsComponent implements OnInit {
   constructor(
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
+    private wizardService: WizardService,
     private service: ApiService,
   ) {
     this.form = this.fieldCS.toFormGroup([]);
-    this.dataShare.getWizardRightClick().subscribe(click => {
-      let data = JSON.parse(localStorage.getItem('lineItem'));
-      if (click && !data.rateCard) {
-        this.onSubmit();
-      }
+
+    this.wizardService.getEditModesTabsVisited().subscribe(result => {
+      this.visitStateArr = result;
     })
+
     this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result;
@@ -52,6 +58,21 @@ export class RateDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getFormValues(this.title);
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.id && this.visitStateArr.length > 0) {
+      if (!this.visitStateArr[this.index]) {
+        this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
+          let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
+          this.fields = this.fieldCS.toFormFieldObjects(formFields);
+          this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+          this.selectedRateCardValue = result['originalRate'];
+          this.selectedRateCardId = result['rateCard'];
+        })
+        this.visitStateArr[this.index] = true;
+      }
+    }
   }
 
   getFormValues(formGroup) {
@@ -71,6 +92,9 @@ export class RateDetailsComponent implements OnInit {
   }
 
   onSubmit() {
+    // Set visited state 
+    this.wizardService.setEditModesTabVisited(this.visitStateArr);
+
     const values = this.form.getRawValue();
 
     // Get the initial object, append new values, and set it back to local storage.
@@ -78,6 +102,7 @@ export class RateDetailsComponent implements OnInit {
     let newVal = { ...currentVal, ...values }
 
     localStorage.setItem('lineItem', JSON.stringify(newVal));
+    localStorage.setItem('editMode', 'true');
   }
 
   setDisabledInputs() {

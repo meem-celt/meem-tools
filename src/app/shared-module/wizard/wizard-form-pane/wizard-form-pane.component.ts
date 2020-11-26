@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { WizardService } from '../_service/wizard.service';
 
 @Component({
   selector: 'app-wizard-form-pane',
@@ -14,6 +15,8 @@ export class WizardFormPaneComponent implements OnInit {
   isUpdate: boolean = false;
 
   @Input() public name;
+  @Input() public id;
+  @Input() public index;
   @Input() public first: boolean;
   @Input() public last:boolean;
   @Input() public controlType: string;
@@ -21,12 +24,15 @@ export class WizardFormPaneComponent implements OnInit {
   @Output() public tabChanged = new EventEmitter<String>();
 
   constructor(
-    private dataShare: DataShareService
+    private dataShare: DataShareService,
+    private wizardService: WizardService,
   ) {
+    this.wizardService.getSubmitted().subscribe(result => {
+      this.isUpdate = result;
+    })
   }
 
   handleTabChanged(dir) {
-    this.tabChanged.emit(dir);
     if (dir === 'r') {
       this.nextClicked = true;
       this.dataShare.setWizardRightClick(true);
@@ -34,13 +40,14 @@ export class WizardFormPaneComponent implements OnInit {
       this.nextClicked = false;
       this.dataShare.setWizardRightClick(false);
     }
+    this.tabChanged.emit(dir);
   }
 
-  ngOnChanges(changes) {
-    if (changes && changes.displayData && Object.entries(changes.displayData.currentValue).length > 0)  {
-      this.isUpdate = true;
-    }
-  }
+  // ngOnChanges(changes) {
+  //   if (changes && changes.displayData && Object.entries(changes.displayData.currentValue).length > 0)  {
+  //     this.isUpdate = true;
+  //   }
+  // }
 
   ngOnInit(): void {
   }

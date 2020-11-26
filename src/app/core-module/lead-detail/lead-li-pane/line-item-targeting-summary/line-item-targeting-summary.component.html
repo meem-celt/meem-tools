@@ -1,10 +1,11 @@
 <app-skelton-loader *ngIf="!loaded && header" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div class="w-100 bg-white"  *ngIf="loaded && !header" @bottom-half>
-  <div class="overflow-auto loadingAnim h-100">
-    <accordion *ngFor="let element of table; let i = index;">
+<div [ngClass]="mode === 'dark' ? 'bg-dark-mode' : 'bg-white'" class="w-100" *ngIf="loaded && !header" @bottom-half>
+  <div [ngClass]="mode === 'dark' ? 'bg-dark-mode' : ''" class="overflow-auto loadingAnim h-100">
+    <accordion [ngClass]="mode === 'dark' ? 'bg-dark-mode' : ''" *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
-        <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">
-          <div class="float-left d-color t-12 text-captilize">{{element.displayName}}</div>
+        <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading
+          type="button">
+          <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="float-left t-12 text-captilize">{{element.displayName}}</div>
           <span class="float-right pull-right">
             <span class="cg-color ic-16" [ngClass]="isOpenStates[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
           </span>
@@ -14,20 +15,22 @@
     </accordion>
   </div>
 </div>
-<div setRelativeHeight class="w-100 bg-white overflow-hidden"  *ngIf="loaded && header" @bottom-half>
+<div setRelativeHeight class="w-100 bg-white overflow-hidden" *ngIf="loaded && header" @bottom-half>
   <div class="p-3 header">
-    <span class="ml-2 sbh-14 d-color" >{{header}}</span>
+    <span [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="ml-2 sbh-14 d-color">{{header}}</span>
   </div>
   <div class="overflow-auto loadingAnim" style="overflow-x: hidden; height: calc(100% - 50px);">
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
-        <button class="btn w-100 mx-0 mb-1 d-flex justify-content-between align-items-center px-2" accordion-heading type="button">
-          <div class="float-left d-color sbh-12 text-captilize">{{element.displayName}}</div>
+        <button class="btn w-100 mx-0 mb-1 d-flex justify-content-between align-items-center px-2" accordion-heading
+          type="button">
+          <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="float-left sbh-12 text-captilize">
+            {{element.displayName}}</div>
           <span class="float-right pull-right">
             <span class="cg-color ic-16" [ngClass]="isOpenStates[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
           </span>
         </button>
-         <div class="mx-2" [innerHTML]="element.table"></div>
+        <div class="mx-2" [innerHTML]="element.table"></div>
       </accordion-group>
     </accordion>
   </div>

@@ -12,51 +12,64 @@
         <div class="grid-container">
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">-</div>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata ? (lineItemdata['lineItemDateRange'] | dateRangeTimeFormat) : '-'}}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start-End</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">{{ lineItemdata ? (lineItemdata['lineItemAdType'] && lineItemdata['lineItemAdType']['name']) : '-' }}</div>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata ? (lineItemdata['lineItemAdType'] && lineItemdata['lineItemAdType']['name']) : '-' }}
+                    </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Type</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1 text-nowrap  overflow-hidden" appEllipses>{{ lineItemdata && lineItemdata['rateCard'] ? lineItemdata['rateCard']['name'] : '-' }}</div>
+                    <div class="t-12 w-color mb-1 text-nowrap  overflow-hidden" appEllipses>
+                        {{ lineItemdata && lineItemdata['rateCard'] ? lineItemdata['rateCard']['name'] : '-' }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate Card</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">{{ lineItemdata && lineItemdata['rate'] ? lineItemdata['rate'] / lineItemdata['quantity'] : '-'}}</div>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata && lineItemdata['rate'] ? lineItemdata['rate'] / lineItemdata['quantity'] : '-'}}
+                    </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate (INR) / Qty</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">{{ lineItemdata && lineItemdata['rate'] ? (discount | number: '.1-2') : '-' }}</div>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata && lineItemdata['rate'] ? (discount | number: '.1-2') : '-' }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Discount</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">{{ lineItemdata && lineItemdata['value'] ? lineItemdata['value'] : '-' }}</div>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata && lineItemdata['value'] ? lineItemdata['value'] : '-' }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Value (INR)</div>
                 </span>
             </div>
         </div>
         <div class="pane-tabs">
-            <div class="ml-2 mt-4 t-12 pb-2 cg-color d-flex align-items-center justify-content-around disabled-state">
-                <span class="cursor active">Targeting</span>
-                <span class="cursor">Documents</span>
-                <span class="cursor">Creatives</span>
+            <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
+                <span class="cursor active " (click)="loadTargetingComponent();">Targeting ({{lineItemCount}})</span>
+                <!-- <span class="cursor ml-40">Documents</span>
+                <span class="cursor ml-40">Creatives</span> -->
             </div>
+        </div>
+        <div *ngIf="loadTargeting" style="height: calc(100vh - 400px)">
+            <app-line-item-targeting-summary [mode]="'dark'" [id]="id" (lineItemCount)="lineItemCount=$event;">
+            </app-line-item-targeting-summary>
         </div>
     </div>
     <div class="footer">
         <button [disabled]="!last" (click)="saveWizardItem()" class="btn link-btn">Save & Create Another</button>
-        <button [disabled]="!last" (click)="saveWizardItem()" class="btn btn-primary">Create Line Item</button>
+        <button [disabled]="!last" (click)="saveWizardItem()"
+            class="btn btn-primary">{{ id ? 'Update Line Item' : 'Create Line Item'}}</button>
     </div>
 </div>

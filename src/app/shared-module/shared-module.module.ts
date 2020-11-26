@@ -37,6 +37,7 @@ import { ConfirmDialogComponent } from './dialog/confirm-dialog/confirm-dialog.c
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
+import { LineItemTargetingSummaryComponent } from '../core-module/lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
@@ -136,6 +137,7 @@ import { TargetingComponent } from './tabs/targeting/targeting.component';
     ValueRangeComponent,
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
+    LineItemTargetingSummaryComponent,
     EllipsesDirective,
     GoalTargetingComponent,
     SimpleDropdownComponent,
@@ -238,6 +240,7 @@ import { TargetingComponent } from './tabs/targeting/targeting.component';
     SkeltonLoaderComponent,
     RevenueReconGoalLevelComponent,
     WizardComponent,
+    LineItemTargetingSummaryComponent,
   ],
   providers: [
     FormatNumberPipe,

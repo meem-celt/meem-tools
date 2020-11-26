@@ -4,6 +4,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { WizardService } from '../../wizard/_service/wizard.service';
 
 @Component({
   selector: 'app-line-item-targeting',
@@ -36,6 +37,7 @@ export class LineItemTargetingComponent implements OnChanges {
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
+    private wizardService: WizardService,
     private fb: FormBuilder,
     private snackbarService:SnackbarService) {
     this.formValues = new Object();
@@ -46,8 +48,6 @@ export class LineItemTargetingComponent implements OnChanges {
     if (changes.lineItemDetails && changes.lineItemDetails.currentValue) {
       this.lineItemDetails = changes.lineItemDetails.currentValue;
       this.formLoaderCounter = 0;
-
-      console.log(this.lineItemDetails, 'a');
 
       // If updated from line item wizard, only update targeting.
       if (changes.isUpdate && changes.isUpdate.currentValue === false) {
@@ -365,8 +365,6 @@ export class LineItemTargetingComponent implements OnChanges {
     let data = {};
     Object.assign(data, this.form.value);
 
-    console.log(this.form.value, 'form value');
-
     // included
     let t = [];
     if (data.hasOwnProperty('gender') && data['gender']) {
@@ -441,7 +439,7 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
     submissionData['lineItemFrequencyCaps'] = t;
-
+    
     this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);

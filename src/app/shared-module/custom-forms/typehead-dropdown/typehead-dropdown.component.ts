@@ -32,6 +32,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
     } else {
+      if (this.form.controls[this.fields.key].value && !this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
+        this.setIDName();
+      }
+      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
+          && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+        this.setIDName();
+      }
       if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
         this.initial_state = false;
@@ -40,6 +47,33 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
+    this.setDefaultValue();
+    this.setSearchFilterByKey();
+
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown =  result ? result : [];
+    });
+    this.cdr.detectChanges();
+  }
+
+  setDefaultValue() {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValue'] 
+        && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+          this.form.controls[this.fields.key].value === "")) {
+      this.valueDropDown = this.fields.metaData['initialDefaultValue'];
+    }
+  }
+
+  setIDName() {
+    const params = {"id": this.form.controls[this.fields.key].value["id"]};
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      if (result.results && result.results.length > 0) {
+        this.valueDropDown = result.results[0];
+      }
+    });
+  }
+
+  setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
       this.form.controls[this.fields.metaData['filterByKey']].valueChanges.subscribe((value) => {
         this.next = 0;
@@ -48,11 +82,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.getData(param);
       });
     }
-
-    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown =  result ? result : [];
-    });
-    this.cdr.detectChanges();
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -70,6 +99,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     } else {
       return this.fields.placeHolder;
     }
+  }
+
+  get activeId() {
+    return this.valueDropDown ? this.valueDropDown['id'] : null;
   }
 
   getData(params = {}) {
@@ -102,6 +135,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   search(search) {
     this.searchText = search;
     if (this.fields.url) {
+      this.next = 0;
       this.getData();
     }
   }

@@ -1,8 +1,10 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from '../../_services/dataShare.service';
+import { WizardService } from './_service/wizard.service';
 
 @Component({
   selector: 'app-wizard',
@@ -15,7 +17,10 @@ export class WizardComponent implements OnInit {
   wizardStateSubscription: Subscription;
 
   // Created Line Item Object
-  lineItemCreate = {};
+  dataObj = {};
+
+  // Edit Id
+  id = null;
 
   // Wizard Tabs
   wizardTabs = [];
@@ -32,12 +37,17 @@ export class WizardComponent implements OnInit {
   constructor(
     private modalService: BsModalService,
     private service: ApiService,
-    private dataShare: DataShareService
-  ) { }
-
-  ngOnInit(): void {
+    private router: Router,
+    private dataShare: DataShareService,
+    private wizardService: WizardService
+  ) {
     this.wizardStateSubscription = this.dataShare.getWizardState().subscribe(state => {
       if (state['open']) {
+        if (state['id']) {
+          this.id = state['id'];
+        } else {
+          this.id = null;
+        }
         this.openModal();
         this.getTabs(state['type'])
         this.wizardTitle = state['title'];
@@ -45,9 +55,14 @@ export class WizardComponent implements OnInit {
     })
   }
 
+  ngOnInit(): void {
+
+  }
+
   getTabs(pageName) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       this.wizardTabs = result[0].tab;
+      this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
 
       // Set initial state for the wizard
       this.activeTab = this.wizardTabs[this.activeTabIndex];
@@ -63,10 +78,16 @@ export class WizardComponent implements OnInit {
     }
     this.activeTab = this.wizardTabs[this.activeTabIndex];
     this.activeTabFormName = this.activeTab['name'];
+
+    if (this.activeTabFormName === 'Targeting') {
+      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+        this.dataObj = result.lineItemDetails;
+      })
+    }
   }
 
   handleCreateSuccess(data) {
-    this.lineItemCreate = data;
+    this.dataObj = data;
     this.confirmModalCloseFunc();
   }
 
@@ -75,6 +96,12 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
     this.activeTabIndex = 0;
+
+    this.wizardService.getSubmitted().subscribe(result => {
+      if (result) {
+        this.router.navigate(['/core/lineItemDetail/', this.id]);
+      }
+    })
   }
 
   closeModal() {

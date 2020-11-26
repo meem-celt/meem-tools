@@ -168,7 +168,13 @@ export class TopHeaderComponent implements OnInit {
     this.dataShare.toggleAddState({'isOpened': true, 'activeURL': this.router.url});
   }
   toggleEdit() {
-    this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
+    if (this.router.url.includes('lineItem')) {
+      let routes = this.router.url.split('/');
+      let id = routes[routes.length - 1];
+      this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': 'lineItemWizard', 'title': 'Line Item'});
+    } else {
+      this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
+    }
   }
 
   isNotificationRead(params = {}) {
