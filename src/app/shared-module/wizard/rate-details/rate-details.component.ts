@@ -27,6 +27,7 @@ export class RateDetailsComponent implements OnInit {
   expandAll: boolean = false;
   collapseAll: boolean = false;
   formLoaded: boolean = false;
+  setPrependColor: boolean = false;
 
   // Rate Card Id & Journey
   selectedRateCardId = null;

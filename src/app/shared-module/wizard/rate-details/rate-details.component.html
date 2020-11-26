@@ -29,12 +29,12 @@
             <div class="row m-0 search-row">
                 <div class="input-group">
                     <div class="input-group-prepend h-100">
-                        <button class="btn btn-default">
+                        <button [ngClass]="setPrependColor ? 'bg-white' : ''" class="btn btn-default" style="margin-left: 2px;">
                             <i class="icon ic-12 icon2-search"></i>
                         </button>
                     </div>
                     <input type="hidden" />
-                    <input (keyup)="searchRateCard($event)" class="form-control pl-0 t-10 sg-color h-100" type="text"
+                    <input (focus)="setPrependColor = true" (blur)="setPrependColor = false" (keyup)="searchRateCard($event)" class="form-control pl-0 t-10 sg-color h-100" type="text"
                         placeholder="Search Rate Card" />
                 </div>
             </div>

@@ -19,6 +19,7 @@ export class DiscountCalculatorComponent implements OnInit {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
     }
+    this.calculateDiscount();
   }
 
   calculateDiscount() {

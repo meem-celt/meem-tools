@@ -6,7 +6,7 @@ import { Injectable } from "@angular/core";
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': 0, 'item': ''});
+    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': ''});
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);

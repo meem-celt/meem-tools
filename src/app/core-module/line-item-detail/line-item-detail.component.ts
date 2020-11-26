@@ -47,7 +47,7 @@ export class LineItemDetailComponent {
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
-    private changeDetector : ChangeDetectorRef) {
+    private changeDetector: ChangeDetectorRef) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -59,6 +59,16 @@ export class LineItemDetailComponent {
         this.editButtonToggle = result['isOpened'];
       }
     });
+    this.dataShare.getWizardState().subscribe(result => {
+      if (result['open'] === false && result['type'] === 'lineItemWizard') {
+        setTimeout(() => {
+          this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+            this.router.navigate(['core/lineItemDetail', this.id]);
+          });
+          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': ''});
+        }, 500);
+      }
+    })
     this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
       this.getData();
@@ -68,7 +78,7 @@ export class LineItemDetailComponent {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
-  
+
   getLineItemDetails() {
     this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
       if (results && results.lineItemDetails) {
@@ -86,24 +96,26 @@ export class LineItemDetailComponent {
       // }
       this.changeDetector.detectChanges();
 
-      if(this.data) {
+      if (this.data) {
         setTimeout(() => {
-          this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 
-            'tooltipText': this.data.name , 'icon' : 'icon2-line-item'});
+          this.dataShare.setStickyHeaderTitle({
+            'ellipsesText': this.title.nativeElement.innerText,
+            'tooltipText': this.data.name, 'icon': 'icon2-line-item'
+          });
         }, 300);
       }
-      this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })
+      this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url })
       // this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
-      
+
     });
   }
   getMetaData() {
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
-        this.data_dict = result;
-        this.metaDataLoaded = true;
-        this.count = Object.keys(this.data_dict).length;
-      },
-      error => {this.data_dict= [];}
+      this.data_dict = result;
+      this.metaDataLoaded = true;
+      this.count = Object.keys(this.data_dict).length;
+    },
+      error => { this.data_dict = []; }
     );
   }
 
@@ -149,6 +161,6 @@ export class LineItemDetailComponent {
     if (event) {
       // this.getLineItemDetails();
       this.counter++;
-    } 
+    }
   }
 }
