@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -13,6 +13,7 @@ import { WizardService } from '../_service/wizard.service';
 })
 export class RateDetailsComponent implements OnInit {
 
+  @Output() public formValid = new EventEmitter<boolean>();
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
@@ -68,6 +69,9 @@ export class RateDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getFormValues(this.title);
+    this.form.valueChanges.subscribe(() => {
+      this.formValid.emit(this.form.valid);
+    })
   }
 
   ngOnChanges(changes) {

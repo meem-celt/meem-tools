@@ -10,6 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class WizardFormPaneComponent implements OnInit {
 
   form: FormGroup;
+  formValid: boolean = false;
   nextClicked: boolean = false;
   isUpdate: boolean = false;
 
@@ -31,6 +32,10 @@ export class WizardFormPaneComponent implements OnInit {
     if (changes && changes.displayData && changes.displayData.currentValue['customDisplayData'] === true) {
       this.isUpdate = true;
     }
+  }
+
+  setValidation(status) {
+    this.formValid = status;
   }
 
   handleTabChanged(dir) {
