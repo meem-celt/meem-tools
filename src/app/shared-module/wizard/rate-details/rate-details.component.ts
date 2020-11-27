@@ -19,6 +19,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() index;
 
   fields: any[] = [];
+  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney';
   form: FormGroup;
   visitStateArr = [];
 
@@ -77,7 +78,7 @@ export class RateDetailsComponent implements OnInit {
   ngOnChanges(changes) {
     if (changes && changes.id && this.visitStateArr.length > 0) {
       if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
-        this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
+        this.service.getLineItem(changes.id.currentValue, this.params).subscribe(result => {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
           this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
