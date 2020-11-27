@@ -96,7 +96,7 @@ export class RateDetailsComponent implements OnInit {
   // Set Form Values Based on rate card selection
   setFormValues() {
     if (Object.entries(this.selectedRateCardJourney).length > 0 && this.formLoaded) {
-      this.form.get('rateCard').setValue(this.selectedRateCardJourney['path'][0]['id']);
+      this.form.get('rateCard').setValue(this.selectedRateCardJourney['journey']);
       this.form.get('originalRate').setValue(this.selectedRateCardJourney['rateCard']['value']);
     }
   }
@@ -153,9 +153,6 @@ export class RateDetailsComponent implements OnInit {
           this.form.get(key).setValue(values[key]);
         }
       })
-
-      this.selectedRateCardValue = values['originalRate'];
-      this.selectedRateCardId = values['rateCard'];
     }
     this.formLoaded = true;
     this.setFormValues();
