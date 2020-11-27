@@ -55,6 +55,8 @@ export class WizardService {
                     value['endTime'] = value['endTime'].split('.')[0];
                     break;
                 case 'name':
+                case 'value':
+                case 'original_value':
                 case 'originalRate':
                 case 'quantity':
                 case 'rate':
