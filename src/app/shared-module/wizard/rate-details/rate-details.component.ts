@@ -161,8 +161,8 @@ export class RateDetailsComponent implements OnInit {
       })
 
       if (values['rateCard'] && values['rate']) {
-        this.selectedRateCardId = typeof values['rateCard'] === 'string' ? values['rateCard'] : values['rateCard']['id'];
-        this.selectedRateCardValue = values['rate'];
+        this.selectedRateCardId = typeof values['rateCard'] === 'number' ? values['rateCard'] : values['rateCard']['id'];
+        this.selectedRateCardValue = values['originalRate'];
       }
     }
     this.formLoaded = true;

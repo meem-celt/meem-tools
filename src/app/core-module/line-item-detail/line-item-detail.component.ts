@@ -6,6 +6,7 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -28,6 +29,7 @@ export class LineItemDetailComponent {
   expandDeliveryStatus = false;
   addButtonToggle: boolean;
   editButtonToggle: boolean;
+  isSubmitted: boolean = false;
   expandTableView = false;
   data_dict: {};
   header = "Line Item Targeting Summary";
@@ -43,6 +45,7 @@ export class LineItemDetailComponent {
     private router: Router,
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
+    private wizardService: WizardService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -56,8 +59,11 @@ export class LineItemDetailComponent {
         this.editButtonToggle = result['isOpened'];
       }
     });
+    this.wizardService.getSubmitted().subscribe(result => {
+      this.isSubmitted = result;
+    })
     this.dataShare.getWizardState().subscribe(result => {
-      if (result['open'] === false && result['type'] === 'lineItemWizard' && result['id'] !== null) {
+      if (result['open'] === false && result['type'] === 'lineItemWizard' && result['id'] !== null && this.isSubmitted) {
         setTimeout(() => {
           this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
             this.router.navigate(['core/lineItemDetail', this.id]);
