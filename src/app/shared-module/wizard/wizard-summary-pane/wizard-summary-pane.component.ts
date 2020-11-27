@@ -83,9 +83,11 @@ export class WizardSummaryPaneComponent {
   }
 
   setRateCardName() {
-    this.service.getRateCardValues(this.lineItemdata.rateCard).subscribe(result => {
-      this.rateCardName = result['path'][0]['name'];
-    })
+    if (this.lineItemdata && this.lineItemdata.rateCard) {
+      this.service.getRateCardValues(this.lineItemdata.rateCard).subscribe(result => {
+        this.rateCardName = result['path'][0]['name'];
+      })
+    }
   }
 
   updateSummaryPane() {
