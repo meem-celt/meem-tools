@@ -77,7 +77,7 @@ export class FieldControlService {
     fields.forEach(field => {
       const value = {value: field.value, disabled: field.disabled};
       // let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
-      let control = new FormControl(field.value || '', this.getValidatorList(field));
+      let control = new FormControl(value || '', this.getValidatorList(field));
       formGroup.addControl(field.key, control);
     });
     return formGroup;
@@ -193,6 +193,15 @@ export class FieldControlService {
   setDisabledState(formFields, flag) {
     formFields.forEach(field => {
       field['disabled'] = flag;
+    });
+    return formFields;
+  }
+
+  setDisabledOnUpdate(formFields, flag) {
+    formFields.forEach(field => {
+      if (flag && field.isDisabledOnUpdate) {
+        field['disabled'] = true;
+      }
     });
     return formFields;
   }

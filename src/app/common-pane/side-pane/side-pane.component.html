@@ -15,11 +15,11 @@
             <hr class="my-2">
           </div>
         <div class="d-flex flex-column">
-            <div class="d-flex align-items-center justify-content-end px-0 mx-4">
+            <div class="d-flex align-items-center justify-content-end px-0 mx-4" *ngIf="isSave">
                 <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset</button>
             </div>
             <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
-                <div class="side-pane-content px-4 pb-0" style="height: calc(100vh - 185px); overflow-y: auto;">
+                <div class="side-pane-content px-4 pb-0" style="overflow-y: auto;" [style.height]="isSave ? 'calc(100vh - 185px)' : 'calc(100vh - 160px)'">
                     <app-input-fields *ngFor="let field of fields" [fields]="field" [form]="form"></app-input-fields>
                     <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">+ add more</div>
                 </div>
