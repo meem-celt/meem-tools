@@ -116,6 +116,7 @@ export class WizardSummaryPaneComponent {
         }
       })
     }
+    this.dataShare.setTimepickerAppendTime({'startTime': null, 'endTime': null});
   }
 
 

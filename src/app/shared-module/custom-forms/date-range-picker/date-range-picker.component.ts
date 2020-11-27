@@ -45,7 +45,8 @@ export class DateRangePickerComponent implements AfterViewInit {
         isAnimated: true,
         rangeSeparator: ' - ',
         adaptivePosition: true,
-        showWeekNumbers: false
+        showWeekNumbers: false,
+        returnFocusToInput: true
       });
   }
 
@@ -128,7 +129,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         event[1].setHours(this.appendTime.endTime.getHours());
         event[1].setMinutes(this.appendTime.endTime.getMinutes());
 
-        value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+        value = new Date(event[0].getTime()).toISOString() + "," + new Date(event[1].getTime()).toISOString();
       } else {
         value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
       }

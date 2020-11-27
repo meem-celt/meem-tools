@@ -11,7 +11,12 @@ export class TimepickerAppendComponent implements OnInit {
   startTime:any;
   endTime:any;
 
-  constructor(private dataShare: DataShareService) { }
+  constructor(private dataShare: DataShareService) {
+    this.dataShare.getTimepickerAppendTime().subscribe(obj => {
+      this.startTime = obj['startTime'];
+      this.endTime = obj['endTime'];
+    })
+  }
 
   ngOnInit(): void {
   }
