@@ -36,6 +36,7 @@ export class LineItemTargetingComponent implements OnChanges {
   formReloaded = true;
   @Input() isReset;
   @Input() isUpdate;
+  @Input() h100;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,

@@ -6,7 +6,7 @@
         <div class="h-100" [ngSwitch]="controlType">
             <app-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [index]="index"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" [id]="id" [index]="index"></app-rate-details>
-            <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [lineItemDetails]="displayData" [isUpdate]="isUpdate"></app-line-item-targeting>
+            <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [lineItemDetails]="displayData" [isUpdate]="isUpdate" [h100]="'true'"></app-line-item-targeting>
         </div>
     </div>
     <div class="footer row m-0">
