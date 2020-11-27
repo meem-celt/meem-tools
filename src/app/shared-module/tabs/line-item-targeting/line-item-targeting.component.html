@@ -1,4 +1,9 @@
-<app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded && insideWizard">
+    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>
 <div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'h-100' : ''" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">

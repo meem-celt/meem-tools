@@ -81,6 +81,7 @@ export class RateDetailsComponent implements OnInit {
           this.selectedRateCardId = result['rateCard'];
         })
         this.visitStateArr[this.index] = true;
+        this.formLoaded = true;
       }
     }
   }

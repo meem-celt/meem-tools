@@ -19,6 +19,7 @@ export class BasicDetailsComponent implements OnInit {
   fields: any[] = [];
   form: FormGroup;
   visitStateArr = [];
+  loaded: boolean = false;
   title = 'basicDetailsComponent';
 
   constructor(
@@ -46,6 +47,7 @@ export class BasicDetailsComponent implements OnInit {
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
           this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.visitStateArr[this.index] = true;
+          this.loaded = true;
         }) 
       }
     }
@@ -91,5 +93,6 @@ export class BasicDetailsComponent implements OnInit {
         }
       })
     }
+    this.loaded = true;
   }
 }
