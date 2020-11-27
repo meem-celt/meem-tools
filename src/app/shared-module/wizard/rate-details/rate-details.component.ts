@@ -111,7 +111,6 @@ export class RateDetailsComponent implements OnInit {
     this.wizardService.setEditModesTabVisited(this.visitStateArr);
 
     const values = this.form.getRawValue();
-    console.log(values, 'abcd');
 
     // Get the initial object, append new values, and set it back to local storage.
     let currentVal = JSON.parse(localStorage.getItem('lineItem'));
