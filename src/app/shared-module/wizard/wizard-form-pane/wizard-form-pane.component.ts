@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { WizardService } from '../_service/wizard.service';
 
 @Component({
   selector: 'app-wizard-form-pane',
@@ -24,13 +23,12 @@ export class WizardFormPaneComponent implements OnInit {
   @Output() public tabChanged = new EventEmitter<String>();
 
   constructor(
-    private dataShare: DataShareService,
-    private wizardService: WizardService,
+    private dataShare: DataShareService
   ) {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.displayData && Object.keys(changes.displayData.currentValue).length > 0) {
+    if (changes && changes.displayData && Object.keys(changes.displayData.currentValue).length === 2) {
       this.isUpdate = true;
     }
   }
@@ -45,12 +43,6 @@ export class WizardFormPaneComponent implements OnInit {
     }
     this.tabChanged.emit(dir);
   }
-
-  // ngOnChanges(changes) {
-  //   if (changes && changes.displayData && Object.entries(changes.displayData.currentValue).length > 0)  {
-  //     this.isUpdate = true;
-  //   }
-  // }
 
   ngOnInit(): void {
   }
