@@ -501,6 +501,7 @@ export class LineItemTargetingComponent implements OnChanges {
         this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
           this.router.navigate(['core/lineItemDetail', this.lineItemDetails['lineItem']['id']]);
           this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': ''});
+          this.wizardService.setClearDisplayData(true);
         });        
       }
 

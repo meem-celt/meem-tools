@@ -57,6 +57,12 @@ export class WizardComponent implements OnInit {
         this.wizardTitle = state['title'];
       }
     })
+
+    this.wizardService.getClearDisplayData().subscribe(result => {
+      if (result) {
+        this.dataObj = {};
+      }
+    })
   }
 
   ngOnInit(): void {
