@@ -320,11 +320,13 @@ export class LineItemTargetingComponent implements OnChanges {
         let lineItemDetailKeys = Object.keys(lineItemDetails);
 
         if (this.form && this.form.controls) {
-          Object.keys(this.form.controls).forEach(key => {
-            if (lineItemDetailKeys.includes(key)) {
-              this.form.get(key).setValue(lineItemDetails[key]);
-            }
-          })
+          setTimeout(() => {
+            Object.keys(this.form.controls).forEach(key => {
+              if (lineItemDetailKeys.includes(key)) {
+                this.form.get(key).setValue(lineItemDetails[key]);
+              }
+            })
+          }, 1000);
         }
       }
     }
@@ -398,7 +400,7 @@ export class LineItemTargetingComponent implements OnChanges {
   onSubmit() {
     let submissionData = {};
     let data = {};
-    
+
     Object.assign(data, this.form.value);
 
     // included
