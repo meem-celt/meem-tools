@@ -4,9 +4,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
-import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
@@ -60,12 +57,12 @@ export class LineItemDetailComponent {
       }
     });
     this.dataShare.getWizardState().subscribe(result => {
-      if (result['open'] === false && result['type'] === 'lineItemWizard') {
+      if (result['open'] === false && result['type'] === 'lineItemWizard' && result['id'] !== null) {
         setTimeout(() => {
           this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
             this.router.navigate(['core/lineItemDetail', this.id]);
+            this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': ''});
           });
-          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': ''});
         }, 500);
       }
     })

@@ -27,9 +27,12 @@ export class WizardFormPaneComponent implements OnInit {
     private dataShare: DataShareService,
     private wizardService: WizardService,
   ) {
-    this.wizardService.getSubmitted().subscribe(result => {
-      this.isUpdate = result;
-    })
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.displayData && Object.keys(changes.displayData.currentValue).length > 0) {
+      this.isUpdate = true;
+    }
   }
 
   handleTabChanged(dir) {

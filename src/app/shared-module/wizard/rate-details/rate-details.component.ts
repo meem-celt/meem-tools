@@ -72,7 +72,7 @@ export class RateDetailsComponent implements OnInit {
 
   ngOnChanges(changes) {
     if (changes && changes.id && this.visitStateArr.length > 0) {
-      if (!this.visitStateArr[this.index]) {
+      if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
         this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
           this.fields = this.fieldCS.toFormFieldObjects(formFields);

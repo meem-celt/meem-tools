@@ -112,17 +112,17 @@ export class WizardComponent implements OnInit {
 
   confirmModalCloseFunc() {
     this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
-    this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item' });
+    this.dataShare.toggleWizardState({ 'open': false, 'id': this.id, 'type': 'lineItemWizard', 'title': 'Line Item' });
 
     this.modalService.hide(22);
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
     this.activeTabIndex = 0;
 
-    if (this.id) {
+    if (this.id !== null) {
       this.router.navigate(['/core/lineItemDetail/', this.id]);
     }
-  }
+  } 
 
   closeModal() {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });

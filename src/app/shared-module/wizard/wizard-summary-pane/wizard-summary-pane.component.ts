@@ -104,7 +104,7 @@ export class WizardSummaryPaneComponent {
     if (!this.id) {
       this.service.createLineItem(formatted_data).subscribe(result => {
         if (result) {
-          let obj = { lineItem: result, id: result.targeting_id}
+          let obj = { lineItem: result, id: result.targeting_id};
           this.lineItemCreated.emit(obj);
         }
       })

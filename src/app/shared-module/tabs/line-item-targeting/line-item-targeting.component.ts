@@ -1,5 +1,6 @@
 import { Component, SimpleChanges, OnChanges, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -35,11 +36,12 @@ export class LineItemTargetingComponent implements OnChanges {
   formLoaderCounter = 0;
   formReloaded = true;
   @Input() isReset;
-  @Input() isUpdate;
-  @Input() h100;
+  @Input() isUpdate: boolean = false;
+  @Input() insideWizard;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
+    private router: Router,
     private dataShare: DataShareService,
     private wizardService: WizardService,
     private fb: FormBuilder,
@@ -493,6 +495,15 @@ export class LineItemTargetingComponent implements OnChanges {
           }],
         timeout: 2000
       });
+
+      //Refresh the page.
+      if (this.insideWizard) {
+        this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+          this.router.navigate(['core/lineItemDetail', this.lineItemDetails['lineItem']['id']]);
+          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': ''});
+        });        
+      }
+
     });
   }
 
