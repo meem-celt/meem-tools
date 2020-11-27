@@ -45,8 +45,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         isAnimated: true,
         rangeSeparator: ' - ',
         adaptivePosition: true,
-        showWeekNumbers: false,
-        returnFocusToInput: true
+        showWeekNumbers: false
       });
   }
 
