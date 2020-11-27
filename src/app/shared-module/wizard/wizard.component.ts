@@ -19,6 +19,9 @@ export class WizardComponent implements OnInit {
   // Created Line Item Object
   dataObj = {};
 
+  // Caption
+  caption: string = '';
+
   // Edit Id
   id = null;
 
@@ -29,7 +32,7 @@ export class WizardComponent implements OnInit {
   // Active Tab Fields & Name
   activeTab = {};
   activeTabIndex = 0;
-  activeTabFormName:string = '';
+  activeTabFormName: string = '';
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
@@ -45,6 +48,7 @@ export class WizardComponent implements OnInit {
       if (state['open']) {
         if (state['id']) {
           this.id = state['id'];
+          this.getCaptionDetails(state['type']);
         } else {
           this.id = null;
         }
@@ -56,6 +60,22 @@ export class WizardComponent implements OnInit {
   }
 
   ngOnInit(): void {
+  }
+
+  getCaptionDetails(type) {
+    if (type === 'lineItemWizard') {
+      this.service.getLineItemCaptionData(this.id).subscribe(result => {
+        if (result.lead && result.lead.advertiser) {
+          this.caption = result.lead.advertiser.name; 
+        }
+        if (result.lead && result.lead.brand) {
+          this.caption += ` | ${result.lead.brand.name}`
+        }
+        if (result.lineItemOption) {
+          this.caption += ` | ${result.lineItemOption.name}`;
+        }
+      })
+    }
   }
 
   getTabs(pageName) {
@@ -92,7 +112,7 @@ export class WizardComponent implements OnInit {
 
   confirmModalCloseFunc() {
     this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
-    this.dataShare.toggleWizardState({'open': false, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item'});
+    this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item' });
 
     this.modalService.hide(22);
     this.modalService.hide(12);
@@ -105,7 +125,7 @@ export class WizardComponent implements OnInit {
   }
 
   closeModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md'});
+    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
 
   openModal() {

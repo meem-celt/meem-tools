@@ -10,9 +10,9 @@
                     </button>
                 </div>
             </div>
-            <div class="row m-0 mt-1">
+            <div *ngIf="caption" class="row m-0 mt-1">
                 <span class="icon2-leads ic-5 cg-color"></span>
-                <span class="sbh-12 cg-color ml-1">Hindustan_Aug_2019 | Hindustan Unilever ltd | Lux</span>
+                <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
             </div>
             <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
                 <div class="col" *ngFor="let wizardTab of wizardTabs">
