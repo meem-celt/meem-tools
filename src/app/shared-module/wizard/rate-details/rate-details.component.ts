@@ -51,12 +51,7 @@ export class RateDetailsComponent implements OnInit {
     })
 
     this.dataShare.getWizardRightClick().subscribe(click => {
-      let data = JSON.parse(localStorage.getItem('lineItem'));
-      if (click && !data.rateCard) {
-        this.onSubmit();
-      } else {
-        this.onSubmit();
-      }
+      this.onSubmit();
     })
 
     this.dataShare.getRateCardJourney().subscribe(result => {

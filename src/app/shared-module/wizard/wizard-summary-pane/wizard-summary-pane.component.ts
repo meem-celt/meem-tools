@@ -61,7 +61,7 @@ export class WizardSummaryPaneComponent {
     if (changes && changes.id && changes.id.currentValue) {
       this.service.getLineItem(changes.id.currentValue, '').subscribe(result => {
         this.lineItemdata = result;
-        this.discount = ((this.lineItemdata.originalRate - this.lineItemdata.rate) / (this.lineItemdata.originalRate)) * 100;
+        this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
         this.setRateCardName();
         this.setTimeString();
       })
@@ -92,9 +92,9 @@ export class WizardSummaryPaneComponent {
   updateSummaryPane() {
     setTimeout(() => {
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
+      this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
       this.setRateCardName();
       this.setTimeString();
-      this.discount = ((this.lineItemdata.originalRate - this.lineItemdata.rate) / (this.lineItemdata.originalRate)) * 100;
     }, 500);
   }
 
