@@ -13,7 +13,7 @@
             <div class="grid-item">
                 <span>
                     <div class="t-12 w-color mb-1">
-                        {{ lineItemDate | dateRangeTimeFormat }}</div>
+                        {{ lineItemdata ? (lineItemDate | dateRangeTimeFormat) : '-'}}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start-End</div>
                 </span>
             </div>
@@ -27,23 +27,25 @@
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1 text-nowrap  overflow-hidden" appEllipses>
+                    <div class="t-12 w-color mb-1">
                         {{ rateCardName }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate Card</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">
-                        {{ lineItemdata && lineItemdata['rate'] ? lineItemdata['rate'] / lineItemdata['quantity'] : '-'}}
+                    <div class="t-12 w-color mb-2">
+                        {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' + lineItemdata['quantity']) : '-'}}
                     </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate (INR) / Qty</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">
-                        {{ lineItemdata && lineItemdata['value'] ? (discount | number: '.1-2') : '-' }}</div>
+                    <div [ngClass]="discount > 0 ? 'danger-color' : 'success-color'" class="t-12 mb-1">
+                        {{ lineItemdata && lineItemdata['value'] ? (discount | number: '.1-2') : '0' }} %
+                        <span [ngClass]="discount > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span>
+                    </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Discount</div>
                 </span>
             </div>

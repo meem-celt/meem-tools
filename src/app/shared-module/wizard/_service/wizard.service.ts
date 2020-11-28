@@ -34,6 +34,7 @@ export class WizardService {
         Object.keys(formValue).forEach(key => {
             switch (key) {
                 case 'billable_metric':
+                case 'lineItemOption':
                 case 'lead':
                 case 'brand':
                     value[key] = formValue[key].id;

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { parse } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -14,7 +14,7 @@ import { WizardService } from '../_service/wizard.service';
   styleUrls: ['./wizard-summary-pane.component.scss']
 })
 
-export class WizardSummaryPaneComponent {
+export class WizardSummaryPaneComponent implements OnInit {
   @Input() last: boolean;
   @Input() id: number;
 
@@ -25,9 +25,9 @@ export class WizardSummaryPaneComponent {
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: any;
-  lineItemDate:string = '';
-  rateCardName:string = '';
-  discount: number;
+  lineItemDate:string = '-';
+  rateCardName:string = '-';
+  discount: number = 0;
   lineItemCount: number;
   currencyFormat: string;
   
@@ -61,6 +61,7 @@ export class WizardSummaryPaneComponent {
     if (changes && changes.id && changes.id.currentValue) {
       this.service.getLineItem(changes.id.currentValue, '').subscribe(result => {
         this.lineItemdata = result;
+        this.discount = ((this.lineItemdata.originalRate - this.lineItemdata.rate) / (this.lineItemdata.originalRate)) * 100;
         this.setRateCardName();
         this.setTimeString();
       })
@@ -83,10 +84,8 @@ export class WizardSummaryPaneComponent {
   }
 
   setRateCardName() {
-    if (this.lineItemdata && this.lineItemdata.rateCard) {
-      this.service.getRateCardValues(this.lineItemdata.rateCard).subscribe(result => {
-        this.rateCardName = result['path'][0]['name'];
-      })
+    if (this.lineItemdata && this.lineItemdata.rateDetails) {
+     this.rateCardName = this.lineItemdata.rateDetails;
     }
   }
 

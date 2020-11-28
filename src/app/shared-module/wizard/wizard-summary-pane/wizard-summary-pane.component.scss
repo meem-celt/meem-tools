@@ -56,3 +56,9 @@
         align-self: flex-end;
     }
 }
+
+.transform-icon::before {
+        content: "";
+        display: inline-block;
+        transform: rotate(180deg);       
+}
