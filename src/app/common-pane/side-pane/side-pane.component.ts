@@ -221,10 +221,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (this.id) {
         this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
-          if (this.isSavePressed) {
+          // if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);
-            this.closeNav();
-          }
+          // }
+          this.closeNav();
           this.reset();
           this.cdr.detectChanges();
         }, (error) => {
