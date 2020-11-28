@@ -106,8 +106,7 @@ import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TimepickerAppendComponent } from './custom-forms/timepicker-append/timepicker-append.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
-
-
+import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
 
 @NgModule({
   declarations: [
@@ -196,6 +195,7 @@ import { TargetingComponent } from './tabs/targeting/targeting.component';
     DiscountCalculatorComponent,
     TimepickerAppendComponent,
     TargetingComponent,
+    DateRangePickerWithTimepickerComponent
   ],
   imports: [
     CommonModule,

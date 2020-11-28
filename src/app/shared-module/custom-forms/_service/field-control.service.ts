@@ -19,12 +19,11 @@ import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-
 import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
 import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker-field';
 import { DiscountCalculatorField } from '../discount-calculator/discount-calculator.field';
+import { DatePickerRangeWithTimepickerField } from '../date-range-picker-with-timepicker/datepicker-range-with-timepicker-field';
 import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
 import { MonthPickerField } from '../month-picker/month-picker';
 import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
 import { BasicDropdownField } from '../basic-dropdown/basic-dropdown';
-
-
 
 
 @Injectable()
@@ -42,7 +41,7 @@ export class FieldControlService {
     let group: any = {};
 
     fields.forEach(field => {
-      const value = {value: field.value, disabled: field.disabled};
+      const value = { value: field.value, disabled: field.disabled };
       group[field.key] = field.required ? new FormControl(value || '', Validators.required)
         : new FormControl(value || '');
     });
@@ -58,7 +57,7 @@ export class FieldControlService {
 
   toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
-      const value = {value: field.value, disabled: field.disabled};
+      const value = { value: field.value, disabled: field.disabled };
       let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
       formGroup.addControl(field.key, control);
     });
@@ -112,7 +111,7 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.timePicker):
         control = new TimePickerField(field);
-          break;
+        break;
       case (InputFieldConfig.comboFormDatepicker):
         control = new ComboFormDatepickerField(field);
         break;
@@ -130,6 +129,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.discountCalculator):
         control = new DiscountCalculatorField(field);
+        break;
+      case (InputFieldConfig.datepickerRangeWithTimepicker):
+        control = new DatePickerRangeWithTimepickerField(field);
         break;
       default:
         control = null;
@@ -166,35 +168,43 @@ export class FieldControlService {
 
   setDisabledState(formFields, flag) {
     formFields.forEach(field => {
-        field['disabled'] = flag;
+      field['disabled'] = flag;
     });
     return formFields;
   }
 
-  setValueToFormControl(formGroup: FormGroup, formFields, value=null) {
+  setValueToFormControl(formGroup: FormGroup, formFields, value = null) {
     formFields.forEach(field => {
       if (formGroup.get(field['key'])) {
-      switch (field['controlType']) {
-        case (InputFieldConfig.datepickerRange):
-          if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
-            if (field.metaData['appendTimepicker']) {
+        switch (field['controlType']) {
+          case (InputFieldConfig.datepickerRange):
+            if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
+              if (field.metaData['appendTimepicker']) {
+                const startKey = field.metaData['range_keys']['start_date'];
+                const endKey = field.metaData['range_keys']['end_date'];
+
+                formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+              } else {
+                const startKey = field.metaData['range_keys']['start_date'];
+                const endKey = field.metaData['range_keys']['end_date'];
+                formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+              }
+            }
+            break;
+          case (InputFieldConfig.datepickerRangeWithTimepicker):
+            if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
               const startKey = field.metaData['range_keys']['start_date'];
               const endKey = field.metaData['range_keys']['end_date'];
 
               formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
-            } else {
-              const startKey = field.metaData['range_keys']['start_date'];
-              const endKey = field.metaData['range_keys']['end_date'];
-              formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
             }
-          }
-          break;
-        case (InputFieldConfig.progressChips):
-          formGroup.controls[field['key']].setValue(field['value']['id']);
-          break;
-        default:
-          formGroup.controls[field['key']].setValue(field['value']);
-          break;
+            break;
+          case (InputFieldConfig.progressChips):
+            formGroup.controls[field['key']].setValue(field['value']['id']);
+            break;
+          default:
+            formGroup.controls[field['key']].setValue(field['value']);
+            break;
         }
       }
     });
@@ -277,7 +287,7 @@ export class FieldControlService {
             }
           }
           break;
-        case (InputFieldConfig.radio): 
+        case (InputFieldConfig.radio):
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']];
@@ -285,7 +295,7 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.tag):
           if (formValue[field['key']]) {
-            values[field['key']] = formValue[field['key']].map(el =>el.id);
+            values[field['key']] = formValue[field['key']].map(el => el.id);
           }
           break;
       }
