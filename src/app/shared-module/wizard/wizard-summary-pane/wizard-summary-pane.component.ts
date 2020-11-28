@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { parse } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -14,7 +14,7 @@ import { WizardService } from '../_service/wizard.service';
   styleUrls: ['./wizard-summary-pane.component.scss']
 })
 
-export class WizardSummaryPaneComponent implements OnInit {
+export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
 
