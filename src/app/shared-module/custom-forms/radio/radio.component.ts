@@ -23,16 +23,16 @@ export class RadioComponent implements AfterViewInit {
   getOptions() {
     this.service.getBaseURL(this.fields.url).subscribe(result => {
       this.options = result['results'];
-      if (this.fields.metaData['defaultValue']) {
+      if (this.fields.metaData['defaultValue'] && !this.form.controls[this.fields.key].value) {
         const option = this.options.filter(el => el.name === this.fields.metaData['defaultValue']);
         if (option.length > 0) {
-          this.form.controls[this.fields.key].setValue(option[0]);
+          this.form.controls[this.fields.key].setValue(option[0].id);
         }
       }
     });
   }
 
   setValue(option) {
-    this.form.controls[this.fields.key].setValue(option);
+    this.form.controls[this.fields.key].setValue(option.id);
   }
 }
