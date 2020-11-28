@@ -21,7 +21,7 @@ export class RateCardTreeComponent implements OnInit {
   @Input() expandAll: boolean;
   @Input() searchString: string;
   @Input() rateCardId: number;
-  @Input() rateCardValue: number;
+  @Input() rateCardJourney: number;
 
   @ViewChild('tree', {static: false}) treeComponent: TreeComponent
   @ViewChild('rateMatrixModal', {static: false}) rateMatrixModal: RateMatrixModalComponent;
@@ -36,8 +36,8 @@ export class RateCardTreeComponent implements OnInit {
 
 
   ngOnChanges(changes) {
-    if (changes && changes.rateCardId && changes.rateCardId.currentValue !== null) {
-      this.preselectRateCard(changes.rateCardId.currentValue);
+    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue.length > 0) {
+      this.preselectRateCard(changes.rateCardJourney.currentValue);
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
       this.treeComponent.treeModel.collapseAll();
@@ -70,27 +70,23 @@ export class RateCardTreeComponent implements OnInit {
     }
   }
 
-  preselectRateCard(id) {
-    this.service.getRateCardValues(id).subscribe(result => {
-      let path = result['path'];
-      
-      let expandedNodeIds = {};
+  preselectRateCard(path) {
+    let expandedNodeIds = {};
 
-      path.forEach(node => {
-        expandedNodeIds[node.id] = true;
-      })
-
-
-      this.treeState = {
-        ...this.treeState,
-        focusedNodeId: id,
-        expandedNodeIds
-      }
-
-      setTimeout(() => {
-        this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
-      }, 1000);
+    path.forEach(node => {
+      expandedNodeIds[node.id] = true;
     })
+
+
+    this.treeState = {
+      ...this.treeState,
+      focusedNodeId: path[0],
+      expandedNodeIds
+    }
+
+    setTimeout(() => {
+      this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
+    }, 1000);
   }
 
   getNodesWithSearch(search) {

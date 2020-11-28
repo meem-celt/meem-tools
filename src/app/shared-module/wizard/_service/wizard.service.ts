@@ -3,9 +3,9 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class WizardService {
-    constructor() {}
+    constructor() { }
 
-    private editModeTabsVisited= new BehaviorSubject<[]>([]);
+    private editModeTabsVisited = new BehaviorSubject<[]>([]);
     private submitted = new BehaviorSubject<boolean>(false);
     private clearDisplayData = new BehaviorSubject<boolean>(false);
 
@@ -32,9 +32,8 @@ export class WizardService {
         let value = {};
 
         Object.keys(formValue).forEach(key => {
-            switch(key) {
+            switch (key) {
                 case 'billable_metric':
-                case 'rateCard':
                 case 'lead':
                 case 'brand':
                     value[key] = formValue[key].id;
@@ -56,6 +55,7 @@ export class WizardService {
                     break;
                 case 'name':
                 case 'value':
+                case 'rateCard':
                 case 'original_value':
                 case 'originalRate':
                 case 'quantity':

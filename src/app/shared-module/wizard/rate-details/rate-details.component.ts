@@ -33,7 +33,6 @@ export class RateDetailsComponent implements OnInit {
 
   // Rate Card Id & Journey
   selectedRateCardId = null;
-  selectedRateCardValue = null;
   selectedRateCardJourney = {};
 
   // Search String
@@ -62,7 +61,8 @@ export class RateDetailsComponent implements OnInit {
 
     this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
-        this.selectedRateCardJourney = result;
+        this.selectedRateCardJourney = result['path'];
+        this.selectedRateCardId = result;
         this.setFormValues();
       }
     })
@@ -82,11 +82,13 @@ export class RateDetailsComponent implements OnInit {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
           this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
-          this.selectedRateCardValue = result['originalRate'];
+          this.selectedRateCardJourney = result['rateJourney'];
           this.selectedRateCardId = result['rateCard'];
         })
         this.visitStateArr[this.index] = true;
-        this.formLoaded = true;
+        setTimeout(() => {
+          this.formLoaded = true;
+        }, 1200);
       }
     }
   }
@@ -101,9 +103,9 @@ export class RateDetailsComponent implements OnInit {
 
   // Set Form Values Based on rate card selection
   setFormValues() {
-    if (Object.entries(this.selectedRateCardJourney).length > 0 && this.formLoaded) {
-      this.form.get('rateCard').setValue(this.selectedRateCardJourney['journey']);
-      this.form.get('originalRate').setValue(this.selectedRateCardJourney['rateCard']['value']);
+    if (Object.entries(this.selectedRateCardId).length > 0 && this.formLoaded) {
+      this.form.get('rateCard').setValue(this.selectedRateCardId['rateCard']['id']);
+      this.form.get('originalRate').setValue(this.selectedRateCardId['rateCard']['value']);
     }
   }
 
@@ -162,10 +164,11 @@ export class RateDetailsComponent implements OnInit {
 
       if (values['rateCard'] && values['rate']) {
         this.selectedRateCardId = typeof values['rateCard'] === 'number' ? values['rateCard'] : values['rateCard']['id'];
-        this.selectedRateCardValue = values['originalRate'];
       }
     }
-    this.formLoaded = true;
+    setTimeout(() => {
+      this.formLoaded = true;
+    }, 1200);
     this.setFormValues();
   }
 
