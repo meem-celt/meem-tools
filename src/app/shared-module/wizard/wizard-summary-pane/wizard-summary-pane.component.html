@@ -19,7 +19,7 @@
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">
+                    <div class="t-12 w-color mb-3">
                         {{ lineItemdata && lineItemdata['lineItemAdType'] ? lineItemdata['lineItemAdType']['name'] : '-' }}
                     </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Type</div>
@@ -27,14 +27,14 @@
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-1">
+                    <div class="t-12 w-color mb-1 text-nowrap overflow-hidden" appEllipses>
                         {{ rateCardName }}</div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate Card</div>
                 </span>
             </div>
             <div class="grid-item">
                 <span>
-                    <div class="t-12 w-color mb-2">
+                    <div class="t-12 w-color mb-1">
                         {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' + lineItemdata['quantity']) : '-'}}
                     </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate (INR) / Qty</div>
@@ -70,8 +70,8 @@
         </div>
     </div>
     <div class="footer">
-        <button [disabled]="!last" (click)="saveWizardItem()" class="btn link-btn">Save & Create Another</button>
-        <button [disabled]="!last" (click)="saveWizardItem()"
+        <button [disabled]="!last" (click)="saveWizardItem(true)" class="btn link-btn">Save & Create Another</button>
+        <button [disabled]="!last" (click)="saveWizardItem(false)"
             class="btn btn-primary">{{ id ? 'Update Line Item' : 'Create Line Item'}}</button>
     </div>
 </div>

@@ -51,7 +51,9 @@ export class LineItemTargetingComponent implements OnChanges {
     })
 
     this.dataShare.getWizardRightClick().subscribe(click => {
-      this.onSubmitForWizard();
+      if (click) {
+        this.onSubmitForWizard();
+      }
     })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
@@ -485,7 +487,7 @@ export class LineItemTargetingComponent implements OnChanges {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);
       this.snackbarService.add({
-        msg: 'LineItem Targeting Updated',
+        msg: 'Line Item targeting has been updated.',
         action: [
           {
             text: "Close",
@@ -500,7 +502,7 @@ export class LineItemTargetingComponent implements OnChanges {
       if (this.insideWizard) {
         this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
           this.router.navigate(['core/lineItemDetail', this.lineItemDetails['lineItem']['id']]);
-          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': ''});
+          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
           this.wizardService.setClearDisplayData(true);
         });        
       }

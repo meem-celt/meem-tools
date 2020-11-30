@@ -67,7 +67,7 @@ export class LineItemDetailComponent {
         setTimeout(() => {
           this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
             this.router.navigate(['core/lineItemDetail', this.id]);
-            this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': ''});
+            this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
           });
         }, 500);
       }

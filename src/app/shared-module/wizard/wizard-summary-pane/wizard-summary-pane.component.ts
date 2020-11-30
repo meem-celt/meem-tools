@@ -72,20 +72,26 @@ export class WizardSummaryPaneComponent {
   }
 
   setTimeString() {
-    let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
-    let startTime = parse(this.lineItemdata['startTime'], 'HH:mm:ss', new Date())
-    startDate.setHours(startTime.getHours());
-    startDate.setMinutes(startTime.getMinutes());
 
-    let endDate = parse(this.lineItemdata['endDate'], 'yyyy-MM-dd', new Date());
-    let endTime = parse(this.lineItemdata['endTime'], 'HH:mm:ss', new Date())
-    endDate.setHours(endTime.getHours());
-    endDate.setMinutes(endTime.getMinutes());    
+    if (this.lineItemdata['startDate'] && this.lineItemdata['endDate']) {
+      let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
+      let startTime = parse(this.lineItemdata['startTime'], 'HH:mm:ss', new Date())
+      startDate.setHours(startTime.getHours());
+      startDate.setMinutes(startTime.getMinutes());  
+  
+      let endDate = parse(this.lineItemdata['endDate'], 'yyyy-MM-dd', new Date());
+      let endTime = parse(this.lineItemdata['endTime'], 'HH:mm:ss', new Date())
+      endDate.setHours(endTime.getHours());
+      endDate.setMinutes(endTime.getMinutes());    
 
-    this.lineItemDate = new Date(startDate.getTime() - startDate.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endDate.getTime() - endDate.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+      this.lineItemDate = new Date(startDate.getTime()).toISOString().split('T')[0] + "," + new Date(endDate.getTime()).toISOString().split('T')[0]
+    } else {
+      this.lineItemDate = this.lineItemdata['lineItemDateRange'];
+    }
   }
 
   setRateCardName() {
+    console.log(this.lineItemdata, 'a');
     if (this.lineItemdata && this.lineItemdata.rateDetails) {
      this.rateCardName = this.lineItemdata.rateDetails;
     }
@@ -102,7 +108,7 @@ export class WizardSummaryPaneComponent {
     }, 500);
   }
 
-  saveWizardItem() {
+  saveWizardItem(createAnother) {
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata);
     this.wizardService.setSubmitted(true);
 
@@ -120,7 +126,7 @@ export class WizardSummaryPaneComponent {
               }],
             timeout: 2000
           });
-          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true};
+          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
           this.lineItemCreated.emit(obj);
         }
       })
@@ -138,7 +144,7 @@ export class WizardSummaryPaneComponent {
               }],
             timeout: 2000
           });
-          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true}
+          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
           this.lineItemCreated.emit(obj);
         }
       })

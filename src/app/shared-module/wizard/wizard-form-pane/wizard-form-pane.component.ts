@@ -31,6 +31,8 @@ export class WizardFormPaneComponent implements OnInit {
   ngOnChanges(changes) {
     if (changes && changes.displayData && changes.displayData.currentValue['customDisplayData'] === true) {
       this.isUpdate = true;
+    } else {
+      this.isUpdate = false;
     }
   }
 
