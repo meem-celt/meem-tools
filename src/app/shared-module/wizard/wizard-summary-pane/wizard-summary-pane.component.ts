@@ -7,6 +7,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { WizardService } from '../_service/wizard.service';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-wizard-summary-pane',
@@ -34,6 +35,7 @@ export class WizardSummaryPaneComponent {
 
   constructor(
     private dataShare: DataShareService,
+    private snackbarService: SnackbarService,
     private router: Router,
     private wizardService: WizardService,
     private fieldCS: FieldControlService,
@@ -105,6 +107,17 @@ export class WizardSummaryPaneComponent {
     if (!this.id) {
       this.service.createLineItem(formatted_data).subscribe(result => {
         if (result) {
+          this.snackbarService.add({
+            msg: 'Line item has been created.',
+            action: [
+              {
+                text: "Close",
+                onClick: () => {
+                  this.snackbarService.clear();
+                }
+              }],
+            timeout: 2000
+          });
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true};
           this.lineItemCreated.emit(obj);
         }
@@ -112,6 +125,17 @@ export class WizardSummaryPaneComponent {
     } else {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
         if (result) {
+          this.snackbarService.add({
+            msg: 'Line Item has been  updated.',
+            action: [
+              {
+                text: "Close",
+                onClick: () => {
+                  this.snackbarService.clear();
+                }
+              }],
+            timeout: 2000
+          });
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true}
           this.lineItemCreated.emit(obj);
         }
