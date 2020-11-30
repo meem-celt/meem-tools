@@ -81,7 +81,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       frequencyTableHTML += `
         <div class="d-flex align-items-center">
           <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-          <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${frequencySelected.join(", ")} </div>
+          <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${frequencySelected.join(", ")} </div>
         <div>
       `;
     }
@@ -154,21 +154,21 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">CITY</div>
-            <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${cityStr} </div>
+            <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${cityStr} </div>
           </div>`;
       }
       if (state) {
         geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">STATE</div>
-            <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${state} </div>
+            <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${state} </div>
           </div>`;
       }
       if (others) {
         geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">OTHERS</div>
-            <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${others} </div>
+            <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${others} </div>
           </div>`;
       }
     }
@@ -191,7 +191,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-              <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${presetList.join(', ')} </div>
+              <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -204,7 +204,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-              <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${presetList.join(', ')} </div>
+              <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -220,7 +220,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-uppercase">${presetDetails.displayName}</div>
-              <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${presetList.join(', ')} </div>
+              <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
             </div>`;
         }
       }
