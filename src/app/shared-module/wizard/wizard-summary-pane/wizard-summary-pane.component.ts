@@ -31,7 +31,7 @@ export class WizardSummaryPaneComponent {
   discount: number = 0;
   lineItemCount: number;
   currencyFormat: string;
-  
+  typeName: string;
 
   constructor(
     private dataShare: DataShareService,
@@ -65,6 +65,7 @@ export class WizardSummaryPaneComponent {
         this.lineItemdata = result;
         this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
         this.setRateCardName();
+        this.setTypeName();
         this.setTimeString();
       })
       this.loadTargetingComponent();
@@ -75,7 +76,6 @@ export class WizardSummaryPaneComponent {
   }
 
   setTimeString() {
-
     if (this.lineItemdata['startDate'] && this.lineItemdata['endDate']) {
       let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
       let startTime = parse(this.lineItemdata['startTime'], 'HH:mm:ss', new Date())
@@ -91,6 +91,12 @@ export class WizardSummaryPaneComponent {
     } else {
       this.lineItemDate = this.lineItemdata['lineItemDateRange'];
     }
+  }
+
+  setTypeName() {
+    this.service.getLineItemOptions().subscribe(result => {
+      this.typeName = result.results.find(item => item.id === this.lineItemdata['lineItemOption'])['name'];
+    })
   }
 
   setRateCardName() {
@@ -113,6 +119,7 @@ export class WizardSummaryPaneComponent {
         this.lineItemdata['rate'] = rate;
         this.lineItemdata['quantity'] = quantity;
         this.lineItemdata['value'] = value;
+        this.setTypeName();
       }
       this.setTimeString();
     }, 500);

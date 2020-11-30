@@ -256,6 +256,10 @@ export class ApiService {
     return this.http.patch<any>(this.config.lineItem + id + '/', data, { headers: this.headers });
   }
 
+  getLineItemOptions(): Observable<any> {
+    return this.http.get<any>(this.config.lineItemOptions, { headers: this.headers })
+  }
+
   getAdvanceSearchFilter(contentType): Observable<any> {
     return this.http.get<any>(this.config.advanceSearchFilters + contentType, { headers: this.headers });
   }
