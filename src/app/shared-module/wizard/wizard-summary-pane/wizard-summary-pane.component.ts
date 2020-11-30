@@ -94,7 +94,9 @@ export class WizardSummaryPaneComponent {
   updateSummaryPane() {
     setTimeout(() => {
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
-      this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
+      if (this.lineItemdata['originalRate']) {
+        this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
+      }
       this.setRateCardName();
       this.setTimeString();
     }, 500);

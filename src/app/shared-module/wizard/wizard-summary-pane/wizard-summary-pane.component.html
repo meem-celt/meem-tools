@@ -43,7 +43,7 @@
             <div class="grid-item">
                 <span>
                     <div [ngClass]="discount > 0 ? 'danger-color' : 'success-color'" class="t-12 mb-1">
-                        {{ lineItemdata && lineItemdata['value'] ? (discount | number: '.1-2') : '0' }} %
+                        {{ discount ? (discount | number: '.1-2') : '0' }} %
                         <span [ngClass]="discount > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span>
                     </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Discount</div>
