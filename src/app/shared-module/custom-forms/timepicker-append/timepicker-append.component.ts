@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './timepicker-append.component.html',
   styleUrls: ['./timepicker-append.component.scss']
 })
-export class TimepickerAppendComponent implements OnInit {
+export class TimepickerAppendComponent  {
 
   startTime:any;
   endTime:any;
@@ -16,9 +16,6 @@ export class TimepickerAppendComponent implements OnInit {
       this.startTime = obj['startTime'];
       this.endTime = obj['endTime'];
     })
-  }
-
-  ngOnInit(): void {
   }
 
   callbackOnChange() {

@@ -7,7 +7,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './wizard-form-pane.component.html',
   styleUrls: ['./wizard-form-pane.component.scss']
 })
-export class WizardFormPaneComponent implements OnInit {
+export class WizardFormPaneComponent  {
 
   form: FormGroup;
   formValid: boolean = false;
@@ -50,8 +50,4 @@ export class WizardFormPaneComponent implements OnInit {
     }
     this.tabChanged.emit(dir);
   }
-
-  ngOnInit(): void {
-  }
-
 }

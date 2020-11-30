@@ -86,12 +86,14 @@ export class WizardComponent implements OnInit {
 
   getTabs(pageName) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
-      this.wizardTabs = result[0].tab;
-      this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
-
-      // Set initial state for the wizard
-      this.activeTab = this.wizardTabs[this.activeTabIndex];
-      this.activeTabFormName = this.activeTab['name'];
+      if (Array.isArray(result) && result.length > 0) {
+        this.wizardTabs = result[0].tab;
+        this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
+  
+        // Set initial state for the wizard
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
+        this.activeTabFormName = this.activeTab['name'];
+      }
     });
   }
 

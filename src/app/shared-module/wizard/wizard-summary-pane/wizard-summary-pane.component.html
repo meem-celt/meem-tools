@@ -64,7 +64,7 @@
                 <span class="cursor ml-40">Creatives</span> -->
             </div>
         </div>
-        <div *ngIf="loadTargeting" style="max-height: 50vh; overflow-y: scroll;">
+        <div *ngIf="loadTargeting" style="max-height: 50vh; overflow-y: auto;">
             <app-line-item-targeting-summary [mode]="'dark'" [id]="id" (lineItemCount)="lineItemCount=$event;">
             </app-line-item-targeting-summary>
         </div>

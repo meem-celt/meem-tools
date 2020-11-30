@@ -78,22 +78,12 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       });
     }
     if (frequencySelected.length > 0) {
-      if (this.mode === 'dark') {
-        frequencyTableHTML += `
+      frequencyTableHTML += `
         <div class="d-flex align-items-center">
           <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-          <div class="t-12 w-color op8">${frequencySelected.join(", ")} </div>
+          <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${frequencySelected.join(", ")} </div>
         <div>
       `;
-      } else {
-        frequencyTableHTML += `
-        <div class="d-flex align-items-center">
-          <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-          <div class="t-12 d-color op8">${frequencySelected.join(", ")} </div>
-        <div>
-      `;
-      }
-
     }
     return frequencyTableHTML;
   }
@@ -161,49 +151,25 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
 
     if (cityStr || state || others) {
       if (cityStr) {
-        if (this.mode === 'dark') {
-          geoTableHTML += `
+        geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">CITY</div>
-            <div class="t-12 w-color op8">${cityStr} </div>
+            <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${cityStr} </div>
           </div>`;
-        } else {
-          geoTableHTML += `
-          <div class="d-flex align-items-center">
-            <div class="sbh-10 ts6 l-color targeting-sub-title">CITY</div>
-            <div class="t-12 d-color op8">${cityStr} </div>
-          </div>`;
-        }
       }
       if (state) {
-        if (this.mode === 'dark') {
-          geoTableHTML += `
+        geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">STATE</div>
-            <div class="t-12 w-color op8">${state} </div>
+            <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${state} </div>
           </div>`;
-        } else {
-          geoTableHTML += `
-          <div class="d-flex align-items-center">
-            <div class="sbh-10 ts6 l-color targeting-sub-title">STATE</div>
-            <div class="t-12 d-color op8">${state} </div>
-          </div>`;
-        }
       }
       if (others) {
-        if (this.mode === 'dark') {
-          geoTableHTML += `
+        geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">OTHERS</div>
-            <div class="t-12 w-color op8">${others} </div>
+            <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${others} </div>
           </div>`;
-        } else {
-          geoTableHTML += `
-          <div class="d-flex align-items-center">
-            <div class="sbh-10 ts6 l-color targeting-sub-title">OTHERS</div>
-            <div class="t-12 d-color op8">${others} </div>
-          </div>`;
-        }
       }
     }
     return geoTableHTML;
@@ -222,19 +188,11 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          if (this.mode === 'dark') {
-            tableContructBody += `
+          tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-              <div class="t-12 w-color op8">${presetList.join(', ')} </div>
+              <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${presetList.join(', ')} </div>
             </div>`;
-          } else {
-            tableContructBody += `
-            <div class="d-flex align-items-center">
-              <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
-            </div>`;
-          }
         }
       }
       if (excludedPreset) {
@@ -243,19 +201,11 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          if (this.mode === 'dark') {
-            tableContructBody += `
+          tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-              <div class="t-12 w-color op8">${presetList.join(', ')} </div>
+              <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${presetList.join(', ')} </div>
             </div>`;
-          } else {
-            tableContructBody += `
-            <div class="d-flex align-items-center">
-              <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
-            </div>`;
-          }
         }
       }
     }
@@ -267,19 +217,11 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
-          if (this.mode === 'dark') {
-            tableContructBody += `
+          tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-uppercase">${presetDetails.displayName}</div>
-              <div class="t-12 w-color op8">${presetList.join(', ')} </div>
+              <div [ngClass]="mode === 'dark' ? 'w-color' : 'd-color'" class="t-12 op8">${presetList.join(', ')} </div>
             </div>`;
-          } else {
-            tableContructBody += `
-            <div class="d-flex align-items-center">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-uppercase">${presetDetails.displayName}</div>
-              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
-            </div>`;
-          }
         }
       }
     }

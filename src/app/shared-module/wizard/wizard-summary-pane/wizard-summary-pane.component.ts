@@ -95,17 +95,25 @@ export class WizardSummaryPaneComponent {
 
   setRateCardName() {
     if (this.lineItemdata && this.lineItemdata.rateDetails) {
-     this.rateCardName = this.lineItemdata.rateDetails;
+     this.rateCardName = this.lineItemdata.rateDetails.split('/')[1];
+    } 
+    if (this.lineItemdata && this.lineItemdata['rateCardJourney']) {
+      this.rateCardName = this.lineItemdata['rateCardJourney'][0]['name'];
     }
   }
 
   updateSummaryPane() {
     setTimeout(() => {
+      let { rate, quantity, value} = this.lineItemdata;
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
       if (this.lineItemdata['originalRate']) {
+        this.setRateCardName();
         this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
+      } else {
+        this.lineItemdata['rate'] = rate;
+        this.lineItemdata['quantity'] = quantity;
+        this.lineItemdata['value'] = value;
       }
-      this.setRateCardName();
       this.setTimeString();
     }, 500);
   }
