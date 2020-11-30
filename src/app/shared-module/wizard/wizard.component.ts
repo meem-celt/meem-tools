@@ -126,7 +126,6 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(22);
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
-    this.resetData();
 
     if (this.id !== null && !this.dataObj['createAnother']) {
       this.router.navigate(['/core/lineItemDetail/', this.id]);
@@ -138,7 +137,6 @@ export class WizardComponent implements OnInit {
   resetData() {
     this.wizardTabs = [];
     this.wizardTitle = '';
-    this.dataObj = {};
   
     // Active Tab Fields & Name
     this.activeTab = {};
@@ -151,6 +149,8 @@ export class WizardComponent implements OnInit {
   }
 
   openModal() {
+    this.resetData();
+    this.dataObj = {};
     this.dataShare.setWizardRightClick(false);
     this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0' });
   }
