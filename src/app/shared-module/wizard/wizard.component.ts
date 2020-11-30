@@ -124,7 +124,7 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(22);
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
-    this.activeTabIndex = 0;
+    this.resetData();
 
     if (this.id !== null && !this.dataObj['createAnother']) {
       this.router.navigate(['/core/lineItemDetail/', this.id]);
@@ -132,6 +132,16 @@ export class WizardComponent implements OnInit {
       this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
     }
   } 
+
+  resetData() {
+    this.wizardTabs = [];
+    this.wizardTitle = ''
+  
+    // Active Tab Fields & Name
+    this.activeTab = {};
+    this.activeTabIndex = 0;
+    this.activeTabFormName = '';
+  }
 
   closeModal() {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });

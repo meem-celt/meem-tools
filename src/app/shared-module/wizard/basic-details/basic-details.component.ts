@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { WizardService } from '../_service/wizard.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-basic-details',
@@ -21,7 +22,9 @@ export class BasicDetailsComponent implements OnInit {
   form: FormGroup;
   visitStateArr = [];
   loaded: boolean = false;
+  localIndex = 0;
   title = 'basicDetailsComponent';
+  rightClickSubscription: Subscription;
 
   constructor(
     private fieldCS: FieldControlService,
@@ -30,8 +33,8 @@ export class BasicDetailsComponent implements OnInit {
     private service: ApiService,
   ) {
     this.form = this.fieldCS.toFormGroup([]);
-    this.dataShare.getWizardRightClick().subscribe(click => {
-      if (click) {
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(click => {
+      if (click && this.index === this.localIndex) {
         this.onSubmit();
       }
     })
@@ -75,7 +78,7 @@ export class BasicDetailsComponent implements OnInit {
     // Set visited state 
     this.wizardService.setEditModesTabVisited(this.visitStateArr);
 
-    const values = this.form.getRawValue();
+    let values = this.form.getRawValue();
 
     // Get the initial object, append new values, and set it back to local storage.
     let currentVal = JSON.parse(localStorage.getItem('lineItem'));
@@ -102,5 +105,9 @@ export class BasicDetailsComponent implements OnInit {
     setTimeout(() => {
       this.loaded = true;
     }, 1200);
+  }
+
+  ngOnDestroy () {
+    this.rightClickSubscription.unsubscribe();
   }
 }

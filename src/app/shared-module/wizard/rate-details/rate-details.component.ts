@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { WizardService } from '../_service/wizard.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-rate-details',
@@ -24,12 +25,16 @@ export class RateDetailsComponent implements OnInit {
   visitStateArr = [];
 
   title = 'rateDetailsComponent';
+  localIndex = 1;
 
   // Expand and Collapse Booleans
   expandAll: boolean = false;
   collapseAll: boolean = false;
   formLoaded: boolean = false;
   setPrependColor: boolean = false;
+
+  rightClickSubscription: Subscription;
+  rateCardSubscription: Subscription;
 
   // Rate Card Id & Journey
   selectedRateCardId = null;
@@ -50,13 +55,13 @@ export class RateDetailsComponent implements OnInit {
       this.visitStateArr = result;
     })
 
-    this.dataShare.getWizardRightClick().subscribe(click => {
-      if (click) {
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(click => {
+      if (click && this.index === this.localIndex) {
         this.onSubmit();
       }
     })
 
-    this.dataShare.getRateCardJourney().subscribe(result => {
+    this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result['path'];
         this.selectedRateCardId = result;
@@ -86,6 +91,10 @@ export class RateDetailsComponent implements OnInit {
         setTimeout(() => {
           this.formLoaded = true;
         }, 1200);
+      } else {
+        this.form.reset();
+        this.selectedRateCardId = null;
+        this.selectedRateCardJourney = {};
       }
     }
   }
@@ -100,7 +109,7 @@ export class RateDetailsComponent implements OnInit {
 
   // Set Form Values Based on rate card selection
   setFormValues() {
-    if (Object.entries(this.selectedRateCardId).length > 0 && this.formLoaded) {
+    if (this.selectedRateCardId && Object.entries(this.selectedRateCardId).length > 0 && this.formLoaded) {
       this.form.get('rateCard').setValue(this.selectedRateCardId['rateCard']['id']);
       this.form.get('originalRate').setValue(this.selectedRateCardId['rateCard']['value']);
     }
@@ -110,11 +119,11 @@ export class RateDetailsComponent implements OnInit {
     // Set visited state 
     this.wizardService.setEditModesTabVisited(this.visitStateArr);
 
-    const values = this.form.getRawValue();
+    let values = this.form.getRawValue();
 
     // Get the initial object, append new values, and set it back to local storage.
     let currentVal = JSON.parse(localStorage.getItem('lineItem'));
-    let newVal = { ...currentVal, ...values }
+    let newVal = { ...currentVal, ...values, rateCardJourney: this.selectedRateCardJourney}
 
     localStorage.setItem('lineItem', JSON.stringify(newVal));
   }
@@ -161,12 +170,18 @@ export class RateDetailsComponent implements OnInit {
 
       if (values['rateCard'] && values['rate']) {
         this.selectedRateCardId = typeof values['rateCard'] === 'number' ? values['rateCard'] : values['rateCard']['id'];
+        this.selectedRateCardJourney = values['rateCardJourney'];
       }
     }
     setTimeout(() => {
       this.formLoaded = true;
     }, 1200);
     this.setFormValues();
+  }
+
+  ngOnDestroy() {
+    this.rightClickSubscription.unsubscribe();
+    this.rateCardSubscription.unsubscribe();
   }
 
 }

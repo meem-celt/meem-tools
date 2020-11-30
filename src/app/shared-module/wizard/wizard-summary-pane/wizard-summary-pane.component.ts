@@ -68,6 +68,9 @@ export class WizardSummaryPaneComponent {
         this.setTimeString();
       })
       this.loadTargetingComponent();
+    } else if (changes && changes.id && changes.id.currentValue === null) {
+      this.lineItemdata = {};
+      this.discount = 0;
     }
   }
 
@@ -91,7 +94,6 @@ export class WizardSummaryPaneComponent {
   }
 
   setRateCardName() {
-    console.log(this.lineItemdata, 'a');
     if (this.lineItemdata && this.lineItemdata.rateDetails) {
      this.rateCardName = this.lineItemdata.rateDetails;
     }
@@ -150,11 +152,11 @@ export class WizardSummaryPaneComponent {
       })
     }
     this.dataShare.setTimepickerAppendTime({'startTime': null, 'endTime': null});
+    this.dataShare.setRateCardJourney({});
   }
 
 
   loadTargetingComponent(){
     this.loadTargeting = true;
   }
-
 }

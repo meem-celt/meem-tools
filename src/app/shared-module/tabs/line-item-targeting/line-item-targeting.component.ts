@@ -7,6 +7,7 @@ import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utilit
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { WizardService } from '../../wizard/_service/wizard.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-line-item-targeting',
@@ -27,6 +28,9 @@ export class LineItemTargetingComponent implements OnChanges {
   arrayGroup: FormGroup;
   activeTabName: string;
   formLoaded = false;
+  localIndex = 2;
+  rightClickSubscription: Subscription;
+
   // arrayGroup: [];
   formValues: {} = {};
   visitStateArr: [] = [];
@@ -38,6 +42,7 @@ export class LineItemTargetingComponent implements OnChanges {
   @Input() isReset;
   @Input() isUpdate: boolean = false;
   @Input() insideWizard;
+  @Input() index;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -50,8 +55,8 @@ export class LineItemTargetingComponent implements OnChanges {
       this.visitStateArr = result;
     })
 
-    this.dataShare.getWizardRightClick().subscribe(click => {
-      if (click) {
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(click => {
+      if (click && this.index === this.localIndex) {
         this.onSubmitForWizard();
       }
     })
@@ -112,7 +117,7 @@ export class LineItemTargetingComponent implements OnChanges {
     // Set visited state 
     this.wizardService.setEditModesTabVisited(this.visitStateArr);
 
-    const values = this.form ? this.form.getRawValue() : {};
+    let values = this.form ? this.form.getRawValue() : {};
 
     // Get the initial object, append new values, and set it back to local storage.
     let currentVal = JSON.parse(localStorage.getItem('lineItem'));
@@ -550,5 +555,9 @@ export class LineItemTargetingComponent implements OnChanges {
         this.getActivePreset();
       }
     });
+  }
+
+  ngOnDestroy() {
+    this.rightClickSubscription.unsubscribe();
   }
 }
