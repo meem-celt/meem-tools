@@ -137,7 +137,8 @@ export class WizardComponent implements OnInit {
 
   resetData() {
     this.wizardTabs = [];
-    this.wizardTitle = ''
+    this.wizardTitle = '';
+    this.dataObj = {};
   
     // Active Tab Fields & Name
     this.activeTab = {};
