@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="form-group mb-5">
     <label [attr.for]="fields.key">{{fields.label}}</label>
     <br>
-    <span class="tag badge badge-pill badge-primary" *ngFor="let val of badges">
+    <span class="tag badge badge-pill badge-primary py-2 mr-2" *ngFor="let val of badges">
         <span class="text">{{ val.name }}</span>
         <a (click)="delete(val.id)" class="text cursor">x</a>
     </span>
