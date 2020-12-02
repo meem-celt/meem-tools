@@ -60,13 +60,16 @@ export class AdvertiserDetailComponent implements OnInit {
       Object.entries(data).map(entry => {
         let key = entry[0];
         const value = entry[1];
-;        if (key === 'advertiserType' || key === 'vertical' || key === 'salesPerson') {
-          if(value) {
+        if (key === 'advertiserType' || key === 'vertical' || key === 'salesPerson') {
+          if (value) {
             if (key === 'advertiserType') {
-              this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'].charAt(0) + value['name'].slice(1,value['name'].length).toLowerCase() : value['user'] ? value['user'].username : '' });
+              this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'].charAt(0) + value['name'].slice(1, value['name'].length).toLowerCase() : value['user'] ? value['user'].username : '' });
             } else {
               this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'] ? value['user'].username : '' });
             }
+            this.count++;
+          } else {
+            this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': '' });
             this.count++;
           }
         }

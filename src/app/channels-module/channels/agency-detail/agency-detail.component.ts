@@ -62,7 +62,7 @@ export class AgencyDetailComponent implements OnInit {
         let key = entry[0];
         const value = entry[1];
         if (key === 'masterAgency' || key === 'salesPerson') {
-          if(value) {
+          if (value) {
             if (value['name']) {
               this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
               this.count++;
@@ -70,10 +70,13 @@ export class AgencyDetailComponent implements OnInit {
               this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['user'].username });
               this.count++;
             }
+          } else {
+            this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': '' });
+            this.count++;
           }
         }
         this.end = this.count > 3 ? 5 : 2;
-      });
+      }); 
       this.agencyLoaded = true;
       this.changeDetector.detectChanges();
       if(this.agency) {

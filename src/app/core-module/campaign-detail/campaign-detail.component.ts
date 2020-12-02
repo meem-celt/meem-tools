@@ -64,9 +64,10 @@ export class CampaignDetailComponent {
             this.data = result;
             this.loaded = true;
             setTimeout(() => {
-                if (this.title.nativeElement) {
-                    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 'tooltipText': this.data.name, 'icon': 'icon2-campaign' });
-                }
+                this.dataShare.setStickyHeaderTitle({
+                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id,
+                    'filterKey': 'id'
+                 });
                 this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
             }, 500);
         });

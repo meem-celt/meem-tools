@@ -64,14 +64,20 @@ export class BrandDetailComponent implements OnInit {
           if (value) {
             this.count++;
             this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
-          }
-          if (value['salesPerson']) {
-            this.brandMetaData.push({ 'name': 'sales Person', 'value': value['salesPerson'].user.username });
+            if (value['salesPerson']) {
+              this.brandMetaData.push({ 'name': 'sales Person', 'value': value['salesPerson'].user.username });
+              this.count++;
+            } else {
+              this.brandMetaData.push({ 'name': 'sales Person', 'value': '' });
+              this.count++;
+            }
+          } else {
+            this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': '' });
             this.count++;
           }
         }
         this.end = this.count > 3 ? 5 : 2;
-      });
+      }); 
       this.brandLoaded = true;
       this.changeDetector.detectChanges();
       if(this.brand) {
