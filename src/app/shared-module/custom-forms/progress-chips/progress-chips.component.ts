@@ -39,18 +39,18 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   setActiveChip() {
     if (this.fields.value) {
-      this.active = this.options.findIndex(p => p.id == this.fields.value.id) + 1;
+      this.active = this.options.findIndex(p => p.id == this.fields.value.id);
       this.hoverIndex = this.active;
       this.cdref.detectChanges();
     }
   }
 
   hoverChip(index) {
-    this.active = index + 1;
+    this.active = index;
   }
 
   mouseEnter(index) {
-    this.hoverIndex = index + 1;
+    this.hoverIndex = index;
   }
 
   mouseLeave() {
