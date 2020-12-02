@@ -17,15 +17,19 @@ export class ChangeImageModalComponent {
   newImage: any;
   image64: any;
   files: NgxFileDropEntry[] = [];
+  isDefaultImage: Boolean = false;
+  formValid: Boolean = false;
 
-	@Output() public imageChanged = new EventEmitter<Boolean>();
+  @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
   constructor(
     private dataShare: DataShareService,
     private snackbarService: SnackbarService,
     private apiService: ApiService,
     private modalService: BsModalService
-  ) { }
+  ) { 
+    this.snackbarService.clear();
+  }
 
   dropped(files: NgxFileDropEntry[]) {
     this.fileDropped = true;
@@ -36,6 +40,7 @@ export class ChangeImageModalComponent {
         fileEntry.file((file: File) => {
           let reader = new FileReader();
           this.newImage = file;
+          this.formValid = true;
           // reader.addEventListener("load", () => {
           //   preview.src = reader.result;
           // }, false);
@@ -52,6 +57,7 @@ export class ChangeImageModalComponent {
   reuploadImage() {
     this.fileDropped = false;
     this.newImage = null;
+    this.formValid = false;
   }
 
   closeModal() {
@@ -64,23 +70,32 @@ export class ChangeImageModalComponent {
   }
 
   uploadImage() {
-    let logo = new File([base64ToFile(this.image64)], 'New-Logo.png');
-
-    let form = new FormData();
-    form.append('logo', logo, 'New-logo.png');
-
+    let form;
+    if(this.isDefaultImage) {
+      form = {'logo': null};
+    } else {
+      if (this.image64) {
+        form = new FormData();
+        let logo = new File([base64ToFile(this.image64)], 'New-Logo.png');
+        form.append('logo', logo, 'New-logo.png');
+      }
+    }
     this.apiService.uploadOrgLogo(form).subscribe(result => {
-      this.closeModal();
-      this.imageChanged.emit(true);
-      this.dataShare.toggleNewOrgLogo(true);
-      this.snackbarService.add({
-        iconClass: 'icon-approved',
-        msg: 'Organization logo has been changed successfully',
-        action: [{
-          text: 'close'
-        }],
-        timeout: 5000
-      });
+      if (result) {
+        let msg = this.isDefaultImage ? 'Organization logo has been reset to default successfully!' : 'Organization logo has been changed successfully!';
+        this.closeModal();
+        this.imageChanged.emit(true);
+        this.dataShare.toggleNewOrgLogo(true);
+        this.isDefaultImage = false;
+        this.snackbarService.add({
+          iconClass: 'icon-approved',
+          msg: msg,
+          action: [{
+            text: 'close'
+          }],
+          timeout: 5000
+        });
+      }
     })
   }
 }
