@@ -42,7 +42,7 @@ export class DownloadJSONComponent implements OnChanges {
       if(result['title']) {
         this.pageHeader = result['title'];
       }
-      if(result['data']) {
+      if(result['data'] && result['data'].name) {
         this.pageHeader = result['data'].name;
       }
     }); 
