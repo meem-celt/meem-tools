@@ -57,35 +57,24 @@ export class BrandDetailComponent implements OnInit {
       if (!this.brand.logoImage) {
         this.brand['background_color'] = this.dataShare.getRandomColor();
       }
-      Object.entries(data).map(entry => {
-        let key = entry[0];
-        const value = entry[1];
-        if (key === 'advertiser') {
-          if (value) {
-            this.count++;
-            this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
-            if (value['salesPerson']) {
-              this.brandMetaData.push({ 'name': 'sales Person', 'value': value['salesPerson'].user.username });
-              this.count++;
-            } else {
-              this.brandMetaData.push({ 'name': 'sales Person', 'value': '' });
-              this.count++;
-            }
-          } else {
-            this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': '' });
-            this.count++;
-          }
-        }
-        this.end = this.count > 3 ? 5 : 2;
-      }); 
-      this.brandLoaded = true;
       this.changeDetector.detectChanges();
       if(this.brand) {
         this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.brand, 'name':'Brand'});
         this.breadcrumbService.addBreadcrumb({type: 'Brand Detail', label: this.brand.name, url: this.router.url });
       }
-    },
-    error => {this.brandMetaData = [];});
+    });
+
+    this.service.getChannelsMetaData('brand', this.id, 'advertiser,vertical,salesPerson').subscribe(res => {
+      this.brandLoaded = true;
+      let metaDataKeys = Object.keys(res);
+      for (let key of metaDataKeys) {
+        this.brandMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        this.count++;
+      }
+      this.end = this.count > 3 ? 5 : 2;
+    }, error => {
+    this.brandMetaData = [];
+    });
   }
 
   getBrandRevenueData() {

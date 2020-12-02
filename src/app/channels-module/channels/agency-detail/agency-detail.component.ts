@@ -58,34 +58,24 @@ export class AgencyDetailComponent implements OnInit {
       if (!this.agency.logoImage) {
         this.agency['background_color'] = this.dataShare.getRandomColor();
       }
-      Object.entries(data).map(entry => {
-        let key = entry[0];
-        const value = entry[1];
-        if (key === 'masterAgency' || key === 'salesPerson') {
-          if (value) {
-            if (value['name']) {
-              this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
-              this.count++;
-            } else if (value['user'] && value['user'].username) {
-              this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['user'].username });
-              this.count++;
-            }
-          } else {
-            this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': '' });
-            this.count++;
-          }
-        }
-        this.end = this.count > 3 ? 5 : 2;
-      }); 
-      this.agencyLoaded = true;
       this.changeDetector.detectChanges();
       if(this.agency) {
         this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.agency, 'name':'Agency'});
         this.breadcrumbService.addBreadcrumb({type: 'Agency Detail', label: this.agency.name, url: this.router.url });
       }
-    },
-    error => {this.agencyMetaData = [];}
-    );
+    });
+
+    this.service.getChannelsMetaData('agency', this.id, 'masterAgency,salesPerson').subscribe(res => {
+      this.agencyLoaded = true;
+      let metaDataKeys = Object.keys(res);
+      for (let key of metaDataKeys) {
+        this.agencyMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        this.count++;
+      }
+      this.end = this.count > 3 ? 5 : 2;
+    }, error => {
+    this.agencyMetaData = [];
+    });
   }
 
   getAgencyRevenueData() {
