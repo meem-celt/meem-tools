@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, Input } from '@angular/core';
+import { Component, ViewChild, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal.component';
@@ -23,6 +23,7 @@ export class RateCardTreeComponent implements OnInit {
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
 
+  @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
   @ViewChild('tree', {static: false}) treeComponent: TreeComponent
   @ViewChild('rateMatrixModal', {static: false}) rateMatrixModal: RateMatrixModalComponent;
   constructor(private service: ApiService) { }
@@ -41,9 +42,11 @@ export class RateCardTreeComponent implements OnInit {
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
       this.treeComponent.treeModel.collapseAll();
+      this.resetExpandCollapse.emit(true);
     }
     if (changes && changes.expandAll && changes.expandAll.currentValue === true) {
       this.treeComponent.treeModel.expandAll();
+      this.resetExpandCollapse.emit(true);
     }
     if (changes && changes.searchString) {
       if (changes.searchString.currentValue.length > 0) {
@@ -59,14 +62,16 @@ export class RateCardTreeComponent implements OnInit {
   }
 
   handleRadioChange(evt, node) {
-    let target = evt.target;
-    if (target.checked) {
-      this.service.getRateCardValues(node.id).subscribe(result => {
-        this.rateCardResult = result;
-        this.rateMatrixModal.openModal();
-      })
-    } else {
-      this.rateCardResult = null;
+    if (evt) {
+      let target = evt['target'];
+      if (target['checked']) {
+        this.service.getRateCardValues(node.id).subscribe(result => {
+          this.rateCardResult = result;
+          this.rateMatrixModal.openModal();
+        })
+      } else {
+        this.rateCardResult = null;
+      }
     }
   }
 

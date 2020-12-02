@@ -99,8 +99,10 @@ export class WizardComponent implements OnInit {
 
   handleTabChanged(val) {
     if (val === 'l' && this.activeTabIndex > 0) {
+      this.dataShare.setWizardRightClick({ 'currentIndex': this.activeTabIndex, 'nextIndex': this.activeTabIndex - 1 });
       this.activeTabIndex = this.activeTabIndex - 1;
     } else if (val === 'r' && this.activeTabIndex < this.wizardTabs.length) {
+      this.dataShare.setWizardRightClick({ 'currentIndex': this.activeTabIndex, 'nextIndex': this.activeTabIndex + 1 });
       this.activeTabIndex = this.activeTabIndex + 1;
     }
     this.activeTab = this.wizardTabs[this.activeTabIndex];
@@ -151,7 +153,7 @@ export class WizardComponent implements OnInit {
   openModal() {
     this.resetData();
     this.dataObj = {};
-    this.dataShare.setWizardRightClick(false);
+    this.dataShare.setWizardRightClick({right : false, index: 0 });
     this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0' });
   }
 

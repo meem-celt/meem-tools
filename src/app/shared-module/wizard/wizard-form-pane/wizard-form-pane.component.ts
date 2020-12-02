@@ -29,6 +29,9 @@ export class WizardFormPaneComponent  {
   }
 
   ngOnChanges(changes) {
+    if (changes && changes.index && changes.index.currentValue !== changes.index.previousValue) {
+      this.index = changes.index.currentValue;
+    }
     if (changes && changes.displayData && changes.displayData.currentValue['customDisplayData'] === true) {
       this.isUpdate = true;
     } else {
@@ -43,10 +46,8 @@ export class WizardFormPaneComponent  {
   handleTabChanged(dir) {
     if (dir === 'r') {
       this.nextClicked = true;
-      this.dataShare.setWizardRightClick(true);
     } else {
       this.nextClicked = false;
-      this.dataShare.setWizardRightClick(false);
     }
     this.tabChanged.emit(dir);
   }

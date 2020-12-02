@@ -55,9 +55,18 @@ export class RateDetailsComponent implements OnInit {
       this.visitStateArr = result;
     })
 
-    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(click => {
-      if (click && this.index === this.localIndex) {
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
+      if (state['currentIndex'] === this.localIndex) {
         this.onSubmit();
+      } else if (state['nextIndex'] === this.localIndex) {
+        let values = JSON.parse(localStorage.getItem('lineItem'));
+        let valueKeys = Object.keys(values);
+  
+        Object.keys(this.form.controls).forEach(key => {
+          if (valueKeys.includes(key)) {
+            this.form.get(key).setValue(values[key]);
+          }
+        })
       }
     })
 
@@ -77,6 +86,13 @@ export class RateDetailsComponent implements OnInit {
     })
   }
 
+  resetExpandCollapse(event) {
+    if (event) {
+      this.expandAll = false;
+      this.collapseAll = false;
+    }
+  }
+
   ngOnChanges(changes) {
     if (changes && changes.id && this.visitStateArr.length > 0) {
       if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
@@ -92,9 +108,11 @@ export class RateDetailsComponent implements OnInit {
           this.formLoaded = true;
         }, 1200);
       } else {
-        this.form.reset();
-        this.selectedRateCardId = null;
-        this.selectedRateCardJourney = {};
+        if (changes.id.currentValue === null) {
+          this.form.reset();
+          this.selectedRateCardId = null;
+          this.selectedRateCardJourney = {};
+        }
       }
     }
   }
@@ -123,7 +141,7 @@ export class RateDetailsComponent implements OnInit {
 
     // Get the initial object, append new values, and set it back to local storage.
     let currentVal = JSON.parse(localStorage.getItem('lineItem'));
-    let newVal = { ...currentVal, ...values, rateCardJourney: this.selectedRateCardJourney}
+    let newVal = { ...currentVal, ...values, rateCardJourney: this.selectedRateCardJourney }
 
     localStorage.setItem('lineItem', JSON.stringify(newVal));
   }

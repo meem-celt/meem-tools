@@ -30,10 +30,11 @@ export class LineItemTargetingComponent implements OnChanges {
   formLoaded = false;
   localIndex = 2;
   rightClickSubscription: Subscription;
+  rightClickState = {};
 
   // arrayGroup: [];
   formValues: {} = {};
-  visitStateArr: [] = [];
+  visitStateArr = [];
   tempCount = 0;
   @Input() lineItemDetails: any;
   loaded = false;
@@ -55,18 +56,27 @@ export class LineItemTargetingComponent implements OnChanges {
       this.visitStateArr = result;
     })
 
-    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(click => {
-      if (click && this.index === this.localIndex) {
-        this.onSubmitForWizard();
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
+      this.rightClickState = state;
+      if (state['currentIndex'] === this.localIndex) {
+        this.onSubmit(true);
       }
     })
+
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.lineItemDetails && changes.lineItemDetails.currentValue) {
-      this.lineItemDetails = changes.lineItemDetails.currentValue;
+      // If navigated from another tab, make sure local changes are taken.
+      if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
+        let values = JSON.parse(localStorage.getItem('lineItem'));
+        this.lineItemDetails = values;
+      } else {
+        this.lineItemDetails = changes.lineItemDetails.currentValue;
+      }
+
       this.formLoaderCounter = 0;
 
       // If updated from line item wizard, only update targeting.
@@ -83,7 +93,7 @@ export class LineItemTargetingComponent implements OnChanges {
     }
     if (changes.isUpdate && changes.isUpdate.currentValue) {
       if (changes.isUpdate.currentValue) {
-        this.onSubmit();
+        this.onSubmit(false);
       }
     }
   }
@@ -94,7 +104,7 @@ export class LineItemTargetingComponent implements OnChanges {
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
-    }, 500);
+    }, 1200);
   }
 
 
@@ -111,19 +121,6 @@ export class LineItemTargetingComponent implements OnChanges {
         }
       }
     });
-  }
-
-  onSubmitForWizard() {
-    // Set visited state 
-    this.wizardService.setEditModesTabVisited(this.visitStateArr);
-
-    let values = this.form ? this.form.getRawValue() : {};
-
-    // Get the initial object, append new values, and set it back to local storage.
-    let currentVal = JSON.parse(localStorage.getItem('lineItem'));
-    let newVal = { ...currentVal, ...values }
-
-    localStorage.setItem('lineItem', JSON.stringify(newVal));
   }
 
   getFormConfiguration(form_name, isLastForm) {
@@ -325,20 +322,6 @@ export class LineItemTargetingComponent implements OnChanges {
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
       };
-      if (localStorage.getItem('lineItem')) {
-        let lineItemDetails = JSON.parse(localStorage.getItem('lineItem'));
-        let lineItemDetailKeys = Object.keys(lineItemDetails);
-
-        if (this.form && this.form.controls) {
-          setTimeout(() => {
-            Object.keys(this.form.controls).forEach(key => {
-              if (lineItemDetailKeys.includes(key)) {
-                this.form.get(key).setValue(lineItemDetails[key]);
-              }
-            })
-          }, 1000);
-        }
-      }
     }
   }
 
@@ -407,112 +390,213 @@ export class LineItemTargetingComponent implements OnChanges {
     return isFormValid;
   }
 
-  onSubmit() {
-    let submissionData = {};
-    let data = {};
+  onSubmit(forWizard) {
+    if (forWizard) {
+      let data = {};
+      let localStorageData = {};
+      Object.assign(data, this.form.value);
 
-    Object.assign(data, this.form.value);
-
-    // included
-    let t = [];
-    if (data.hasOwnProperty('gender') && data['gender']) {
-      data['gender'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    if (data.hasOwnProperty('age') && data['age']) {
-      data['age'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-
-    if (data.hasOwnProperty('geo_include') && data['geo_include']) {
-      data['geo_include'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-
-    if (data.hasOwnProperty('content_title_include') && data['content_title_include']) {
-      data['content_title_include'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-
-    if (data.hasOwnProperty('content_language_include') && data['content_language_include']) {
-      data['content_language_include'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    if (data.hasOwnProperty('sbu_include') && data['sbu_include']) {
-      data['sbu_include'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-
-    submissionData['includedTargetingPresets'] = t;
-
-    // excluded
-    t = [];
-    if (data.hasOwnProperty('geo_exclude') && data['geo_exclude']) {
-      data['geo_exclude'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    if (data.hasOwnProperty('content_title_exclude') && data['content_title_exclude']) {
-      data['content_title_exclude'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    if (data.hasOwnProperty('content_language_exclude') && data['content_language_exclude']) {
-      data['content_language_exclude'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    if (data.hasOwnProperty('sbu_exclude') && data['sbu_exclude']) {
-      data['sbu_exclude'].forEach(ele => {
-        t.push(ele['id']);
-      });
-    }
-    submissionData['excludedTargetingPresets'] = t;
-
-    // frequency caps
-    t = [];
-    if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
-      data['frequencytable'].forEach(ele => {
-        const d = {
-          'timeUnit': ele['timeUnit']['id'],
-          'impressions': ele.impressions
-        };
-        t.push(d)
-      });
-    }
-    submissionData['lineItemFrequencyCaps'] = t;
-
-    this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
-      this.lineItemDetails = result;
-      this.lineItemDetailsChange.emit(true);
-      this.snackbarService.add({
-        msg: 'Line Item targeting has been updated.',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 2000
-      });
-
-      //Refresh the page.
-      if (this.insideWizard) {
-        this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-          this.router.navigate(['core/lineItemDetail', this.lineItemDetails['lineItem']['id']]);
-          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
-          this.wizardService.setClearDisplayData(true);
-        });        
+      // included
+      let t = [];
+      if (data.hasOwnProperty('gender') && data['gender']) {
+        data['gender'].forEach(ele => {
+          let type = { 'code': 'gender' };
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+      if (data.hasOwnProperty('age') && data['age']) {
+        data['age'].forEach(ele => {
+          let type = { 'code': 'age' };
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
       }
 
-    });
+      if (data.hasOwnProperty('geo_include') && data['geo_include']) {
+        data['geo_include'].forEach(ele => {
+          let type = { 'code': 'geo_include' };
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+
+      if (data.hasOwnProperty('content_title_include') && data['content_title_include']) {
+        data['content_title_include'].forEach(ele => {
+          let type = { 'code': 'content_title_include' }
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+
+      if (data.hasOwnProperty('content_language_include') && data['content_language_include']) {
+        data['content_language_include'].forEach(ele => {
+          let type = { 'code': 'content_language_include' }
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+      if (data.hasOwnProperty('sbu_include') && data['sbu_include']) {
+        data['sbu_include'].forEach(ele => {
+          let type = { 'code': 'sbu_include' }
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+
+      localStorageData['includedTargetingPresets'] = t;
+
+      // excluded
+      t = [];
+      if (data.hasOwnProperty('geo_exclude') && data['geo_exclude']) {
+        data['geo_exclude'].forEach(ele => {
+          let type = { 'code': 'geo_exclude' }
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+      if (data.hasOwnProperty('content_title_exclude') && data['content_title_exclude']) {
+        data['content_title_exclude'].forEach(ele => {
+          let type = { 'code': 'content_title_exclude' }
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+      if (data.hasOwnProperty('content_language_exclude') && data['content_language_exclude']) {
+        data['content_language_exclude'].forEach(ele => {
+          let type = { 'code': 'content_language_exclude' }
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+      if (data.hasOwnProperty('sbu_exclude') && data['sbu_exclude']) {
+        data['sbu_exclude'].forEach(ele => {
+          let type = { 'code': 'sbu_exclude' }
+          t.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+        });
+      }
+      localStorageData['excludedTargetingPresets'] = t;
+
+      // frequency caps
+      t = [];
+      if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
+        data['frequencytable'].forEach(ele => {
+          const d = {
+            'timeUnit': ele['timeUnit']['id'],
+            'impressions': ele.impressions
+          };
+          t.push(d)
+        });
+      }
+      localStorageData['lineItemFrequencyCaps'] = t;
+
+      // Set visited state 
+      this.visitStateArr[this.localIndex] = true;
+      this.wizardService.setEditModesTabVisited(this.visitStateArr);
+
+      // Get the initial object, append new values, and set it back to local storage.
+      let currentVal = JSON.parse(localStorage.getItem('lineItem'));
+
+      let newVal = { ...currentVal, ...localStorageData }
+
+      localStorage.setItem('lineItem', JSON.stringify(newVal));
+    } else {
+      let submissionData = {};
+      let data = {};
+
+      Object.assign(data, this.form.value);
+
+      // included
+      let t = [];
+      if (data.hasOwnProperty('gender') && data['gender']) {
+        data['gender'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+      if (data.hasOwnProperty('age') && data['age']) {
+        data['age'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+
+      if (data.hasOwnProperty('geo_include') && data['geo_include']) {
+        data['geo_include'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+
+      if (data.hasOwnProperty('content_title_include') && data['content_title_include']) {
+        data['content_title_include'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+
+      if (data.hasOwnProperty('content_language_include') && data['content_language_include']) {
+        data['content_language_include'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+      if (data.hasOwnProperty('sbu_include') && data['sbu_include']) {
+        data['sbu_include'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+
+      submissionData['includedTargetingPresets'] = t;
+
+      // excluded
+      t = [];
+      if (data.hasOwnProperty('geo_exclude') && data['geo_exclude']) {
+        data['geo_exclude'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+      if (data.hasOwnProperty('content_title_exclude') && data['content_title_exclude']) {
+        data['content_title_exclude'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+      if (data.hasOwnProperty('content_language_exclude') && data['content_language_exclude']) {
+        data['content_language_exclude'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+      if (data.hasOwnProperty('sbu_exclude') && data['sbu_exclude']) {
+        data['sbu_exclude'].forEach(ele => {
+          t.push(ele['id']);
+        });
+      }
+      submissionData['excludedTargetingPresets'] = t;
+
+      // frequency caps
+      t = [];
+      if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
+        data['frequencytable'].forEach(ele => {
+          const d = {
+            'timeUnit': ele['timeUnit']['id'],
+            'impressions': ele.impressions
+          };
+          t.push(d)
+        });
+      }
+      submissionData['lineItemFrequencyCaps'] = t;
+
+      this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
+        this.lineItemDetails = result;
+        this.lineItemDetailsChange.emit(true);
+        this.snackbarService.add({
+          msg: 'Line Item targeting has been updated.',
+          action: [
+            {
+              text: "Close",
+              onClick: () => {
+                this.snackbarService.clear();
+              }
+            }],
+          timeout: 2000
+        });
+
+        //Refresh the page.
+        if (this.insideWizard) {
+          this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+            this.router.navigate(['core/lineItemDetail', this.lineItemDetails['lineItem']['id']]);
+            this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
+            this.wizardService.setClearDisplayData(true);
+          });
+        }
+      });
+    }
   }
 
   isTrackerAndUrl(formFields) {

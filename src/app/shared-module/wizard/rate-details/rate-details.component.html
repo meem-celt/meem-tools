@@ -45,7 +45,7 @@
             </div>
             <div class="row t-12 tree-wrapper">
                 <app-rate-card-tree [rateCardJourney]="selectedRateCardJourney" [rateCardId]="selectedRateCardId"
-                    [collapseAll]="collapseAll" [expandAll]="expandAll" [searchString]="searchString">
+                    [collapseAll]="collapseAll" [expandAll]="expandAll" (resetExpandCollapse)="resetExpandCollapse($event)" [searchString]="searchString">
                 </app-rate-card-tree>
             </div>
         </div>

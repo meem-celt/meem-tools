@@ -33,11 +33,22 @@ export class BasicDetailsComponent implements OnInit {
     private service: ApiService,
   ) {
     this.form = this.fieldCS.toFormGroup([]);
-    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(click => {
-      if (click && this.index === this.localIndex) {
+
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
+      if (state['currentIndex'] === this.localIndex) {
         this.onSubmit();
+      } else if (state['nextIndex'] === this.localIndex) {
+        let values = JSON.parse(localStorage.getItem('lineItem'));
+        let valueKeys = Object.keys(values);
+  
+        Object.keys(this.form.controls).forEach(key => {
+          if (valueKeys.includes(key)) {
+            this.form.get(key).setValue(values[key]);
+          }
+        })
       }
     })
+
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
       this.visitStateArr = result;
     })
