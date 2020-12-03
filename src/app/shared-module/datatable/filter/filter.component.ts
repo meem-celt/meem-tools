@@ -102,6 +102,7 @@ export class FilterComponent implements OnChanges {
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
+    key = ((key === 'tentativeStartDate' || key === 'tentativeEndDate') && value.indexOf(',') > -1) ? key.concat('__range') : key;
     if (Array.isArray(value)) {
       this.filters[key] = value.map(el => el["id"]);
     } else {
