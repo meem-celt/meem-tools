@@ -31,12 +31,12 @@
         </div>
 
         <!-- For Lead page -->
-        <div class="p-1 ml-3 t-10 delivered-box text-uppercase" *ngIf="pageDetails.data.leadType" [hidden]="sticky">
+        <div class="p-1 ml-3 t-10 delivered-box text-uppercase" *ngIf="pageDetails.data.leadType && pageDetails.data.leadType.name" [hidden]="sticky">
             {{ pageDetails.data.leadType.name | slice:0:1 }}</div>
 
         <!-- For Goal page  -->
         <div class="p-1 ml-3 delivered-box t-10 text-nowrap text-uppercase" [hidden]="sticky" *ngIf="pageDetails.data.leadData && pageDetails.data.leadData.campaign && pageDetails.data.leadData.campaign
-            && pageDetails.data.leadData.campaign.lead && pageDetails.data.leadData.campaign.lead.leadType">
+            && pageDetails.data.leadData.campaign.lead && pageDetails.data.leadData.campaign.lead.leadType && pageDetails.data.leadData.campaign.lead.leadType.name">
             {{ pageDetails.data.leadData.campaign.lead.leadType.name | slice:0:1 }}
         </div>
         

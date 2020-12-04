@@ -48,7 +48,9 @@ export class RevenueFiltersComponent implements OnInit {
         }); 
       });
       // submit data on first load by default
-      this.onSubmit();
+      if(this.formFields) {
+        this.onSubmit();
+      } 
     });
   }
 

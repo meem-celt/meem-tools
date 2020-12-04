@@ -20,8 +20,7 @@ export class AgencyDetailComponent implements OnInit {
   expandTableView = false;
   end = 5;
   count = 0;
-  feild = 'agency__id';
-  revenueData;
+  field = 'agency__id';
   expandRevenue: boolean = false;
   filters = {};
   tagEnd = 3;
@@ -43,7 +42,6 @@ export class AgencyDetailComponent implements OnInit {
       this.id = params['id'];
     });
     this.getAgency();
-    this.getAgencyRevenueData();
     this.getAgencySummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -75,13 +73,6 @@ export class AgencyDetailComponent implements OnInit {
       this.end = this.count > 3 ? 5 : 2;
     }, error => {
     this.agencyMetaData = [];
-    });
-  }
-
-  getAgencyRevenueData() {
-    this.service.getChannelsAgencyDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-      this.revenueLoaded = true;
     });
   }
 

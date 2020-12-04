@@ -48,11 +48,11 @@
     <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle" ></app-lead-li-pane>
   </div>
   <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">
-    <app-lead-edit [id]="id" (leadUpdated)="getLeadData()"></app-lead-edit>
+    <app-lead-edit [id]="id" (leadUpdated)="getLeadData()" *ngIf="editButtonToggle"></app-lead-edit>
   </div>
 
   <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose ></app-lead-goal-pane>
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
   </div>
 
   <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">

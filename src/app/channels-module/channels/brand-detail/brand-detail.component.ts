@@ -20,8 +20,7 @@ export class BrandDetailComponent implements OnInit {
   expandTableView = false;
   end = 5;
   count = 0;
-  feild = 'brand__id';
-  revenueData;
+  field = 'brand__id';
   expandRevenue: boolean = false;
   filters = {};
   tagEnd = 3;
@@ -42,7 +41,6 @@ export class BrandDetailComponent implements OnInit {
       this.id = params['id'];
     });
     this.getBrand();
-    this.getBrandRevenueData();
     this.getBrandSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -74,13 +72,6 @@ export class BrandDetailComponent implements OnInit {
       this.end = this.count > 3 ? 5 : 2;
     }, error => {
     this.brandMetaData = [];
-    });
-  }
-
-  getBrandRevenueData() {
-    this.service.getChannelsBrandDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-      this.revenueLoaded = true;
     });
   }
 

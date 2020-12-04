@@ -19,8 +19,7 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserSummaryData;
   page = DatatableConfig.ADVERTISER;
   expandTableView = false;
-  feild = 'advertiser__id';
-  revenueData;
+  field = 'advertiser__id';
   expandRevenue: boolean = false;
   end = 2;
   count = 0;
@@ -42,7 +41,6 @@ export class AdvertiserDetailComponent implements OnInit {
       this.id = params['id'];
     });
     this.getAdvertiser();
-    this.getAdvertiserRevenueData();
     this.getAdvertiserSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -74,13 +72,6 @@ export class AdvertiserDetailComponent implements OnInit {
       this.end = this.count > 3 ? 5 : 2;
     }, error => {
     this.advertiserMetaData = [];
-    });
-  }
-
-  getAdvertiserRevenueData() {
-    this.service.getChannelsAdvertiserDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-      this.revenueLoaded = true;
     });
   }
   

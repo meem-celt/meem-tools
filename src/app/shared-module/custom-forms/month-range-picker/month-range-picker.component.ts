@@ -65,7 +65,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
       }
     });
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
-      if (res) {
+      if (res && !this.datepickerOpen) {
         this.datepicker.hide();
       }
     });

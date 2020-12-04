@@ -67,14 +67,9 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-          <app-skelton-loader *ngIf="!revenueLoaded" height="100%" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
-            backgroundAnimationColor="#22263C">
-          </app-skelton-loader>
-          <div class="loadingAnim" *ngIf="revenueLoaded">
-            <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
+            <app-channels-revenue [id]='id' [field]="field" [channelDimension] = 'field'
               (expandGraph)="expandRevenue = $event">
             </app-channels-revenue>
-          </div>
         </div>
       </div>
     </div>

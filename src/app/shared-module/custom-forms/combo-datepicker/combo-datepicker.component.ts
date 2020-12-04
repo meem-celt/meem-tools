@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { toDate, startOfWeek, startOfMonth, sub } from 'date-fns';
+import { toDate, startOfWeek, startOfMonth, sub, endOfMonth } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -38,6 +38,7 @@ export class ComboDatepickerComponent implements OnInit {
 
   inlastOption = this.inlastOptions[0];
   datepickerOption = this.datepickerOptions[0];
+  formValue;
 
   constructor(private dataShare: DataShareService) { 
   }
@@ -52,6 +53,10 @@ export class ComboDatepickerComponent implements OnInit {
       this.showDropDown1 = false;
     }
    });
+
+   // by default value set to today
+   this.formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+   this.form.controls[this.fields.key].setValue(this.formValue);
   }
 
   closeable(event) {
@@ -66,16 +71,19 @@ export class ComboDatepickerComponent implements OnInit {
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(sub(this.date_range_value[0], { days: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
+        this.formValue = this.getFormValue(this.date_range_value);
         break;
       case 'week':
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(sub(this.date_range_value[0], { weeks: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
+        this.formValue = this.getFormValue(this.date_range_value);
         break;
       case 'month':
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(sub(this.date_range_value[0], { months: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
+        this.formValue = this.getFormValue(this.date_range_value);
         break;
       default:
         break;
@@ -83,11 +91,14 @@ export class ComboDatepickerComponent implements OnInit {
     this.daterange = true;
     this.hideDatepicker = true;
     this.date_range_value = this.date_range_value.slice();
+    this.form.controls[this.fields.key].setValue(this.formValue);
   }
 
   onInLastInputChange(event) {
-    this.inlast_input_value = event.target.value;
-    this.onInlastChange(this.inlastOption);
+    if(event.target.value >= 0) {
+      this.inlast_input_value = event.target.value;
+      this.onInlastChange(this.inlastOption);
+    }
   }
 
   onChange(option) {
@@ -101,11 +112,13 @@ export class ComboDatepickerComponent implements OnInit {
       case 'today':
         this.daterange = false;
         this.date_value = toDate(this.date_value);
+        this.formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
         this.hideDatepicker = true;
         break;
       case 'yesterday':
         this.daterange = false;
         this.date_value = toDate(sub(this.date_value, { days: 1 }));
+        this.formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
         this.hideDatepicker = true;
         break;
       case 'between':
@@ -113,6 +126,7 @@ export class ComboDatepickerComponent implements OnInit {
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(startOfWeek(this.date_range_value[0]));
         this.date_range_value = this.date_range_value.slice();
+        this.formValue = this.getFormValue(this.date_range_value);
         this.hideDatepicker = false;
         break;
       case 'week':
@@ -120,6 +134,7 @@ export class ComboDatepickerComponent implements OnInit {
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(startOfWeek(this.date_range_value[0]));
         this.date_range_value = this.date_range_value.slice();
+        this.formValue = this.getFormValue(this.date_range_value);
         this.hideDatepicker = true;
         break;
       case 'month':
@@ -127,6 +142,7 @@ export class ComboDatepickerComponent implements OnInit {
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(startOfMonth(this.date_range_value[0]));
         this.date_range_value = this.date_range_value.slice();
+        this.formValue = new Date(this.date_range_value[0].getTime() - this.date_range_value[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(this.date_range_value[1]).getTime() - endOfMonth(this.date_range_value[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
         this.hideDatepicker = true;
         break;
       case 'on':
@@ -137,5 +153,10 @@ export class ComboDatepickerComponent implements OnInit {
       default:
         this.daterange = true;
     }
+    this.form.controls[this.fields.key].setValue(this.formValue);
+  }
+
+  getFormValue(date_range) {
+    return new Date(date_range[0].getTime() - date_range[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," +  new Date(date_range[1].getTime() - date_range[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
   }
 }
