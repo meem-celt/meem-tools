@@ -67,7 +67,7 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-            <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData" [channelDimension] = 'feild'
+            <app-channels-revenue [id]='id' [field]="field" [channelDimension] = 'field'
               (expandGraph)="expandRevenue = $event"></app-channels-revenue>
         </div>
       </div>

@@ -68,21 +68,18 @@ export class ComboDatepickerComponent implements OnInit {
     this.inlastOption = option;
     switch(this.inlastOption.value) {
       case 'day':
-        console.log("day")
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(sub(this.date_range_value[0], { days: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
         this.formValue = this.getFormValue(this.date_range_value);
         break;
       case 'week':
-        console.log("week")
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(sub(this.date_range_value[0], { weeks: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();
         this.formValue = this.getFormValue(this.date_range_value);
         break;
       case 'month':
-        console.log("month")
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(sub(this.date_range_value[0], { months: this.inlast_input_value }));
         this.date_range_value = this.date_range_value.slice();

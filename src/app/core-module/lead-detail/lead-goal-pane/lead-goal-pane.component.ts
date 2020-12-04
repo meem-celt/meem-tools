@@ -37,13 +37,11 @@ export class LeadGoalPaneComponent {
   }
 
   getBaseData() {
-    if (this.id) {
       const params = { 'fields': 'id,name,server,revenue', 'depth': 1 };
       this.service.getGoal(this.id.toString(), params).subscribe(result => {
         this.goal = result;
         this.goalLoaded = true;
       });
-    }
   }
 
   getMeta() {

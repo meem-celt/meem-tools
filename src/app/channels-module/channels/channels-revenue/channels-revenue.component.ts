@@ -11,8 +11,7 @@ import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameY
 })
 export class ChannelsRevenueComponent {
   @Input() id;
-  @Input() feild;
-  @Input() revenueData;
+  @Input() field;
   @Input() channelDimension;
   @Output() public expandGraph = new EventEmitter<boolean>();
   currentMonth;
@@ -26,9 +25,6 @@ export class ChannelsRevenueComponent {
   params;
   end = 2;
   count = 0;
-  revenueByMonthLoaded = false;
-  revenueByYearLoaded = false;
-  revenueByOverallLoaded = false;
   startDate = '2016-01-01';
   dateRange;
   revenueParams;
@@ -37,13 +33,14 @@ export class ChannelsRevenueComponent {
   currentYearRange = { "start_date": format(startOfYear(new Date()), 'yyyy-MM-dd'), "end_date": format(toDate(new Date()), 'yyyy-MM-dd') };
   revenueRangeArr = ["overallDateRange", "currentMonthRange", "currentYearRange"];
   channelRevenueData = { "overall": 0, "current_month": 0, "current_year": 0 };
+  revenueDataLoaded = false;
 
   constructor(private service: ApiService, private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue !== undefined) {
       this.filters = new filters();
-      this.filters.field = this.feild;
+      this.filters.field = this.field;
       this.filters.value = this.id;
       this.salesPersonMetric = new report_parameters();
       this.salesPersonMetric.dimension_filters[0].filters[0] = this.filters;
@@ -55,22 +52,18 @@ export class ChannelsRevenueComponent {
       this.revenueParams.dimension_filters[0].filters[0].value = this.id;
       this.revenueParams.dimension_filters[0].filters[0]['field'] = this.channelDimension;
 
-      this.revenueRangeArr.forEach(element => {
+      this.revenueRangeArr.some(element => {
         if (element === 'overallDateRange') {
           this.revenueParams.date_range = this.overallDateRange;
-          this.getRevenueData(this.revenueParams, 'revenueByOverallLoaded', 'overall');
+          this.getRevenueData(this.revenueParams, 'overall');
         } else if (element === 'currentMonthRange') {
           this.revenueParams.date_range = this.currentMonthRange;
-          this.getRevenueData(this.revenueParams, 'revenueByMonthLoaded', 'current_month');
+          this.getRevenueData(this.revenueParams, 'current_month');
         } else {
           this.revenueParams.date_range = this.currentYearRange;
-          this.getRevenueData(this.revenueParams, 'revenueByYearLoaded', 'current_year');
+           this.getRevenueData(this.revenueParams, 'current_year');
         }
-      });
-
-    }
-    if (changes.revenueData && changes.revenueData.currentValue !== undefined) {
-      this.count = Object.keys(changes.revenueData.currentValue).length;
+      }); 
     }
   }
 
@@ -79,14 +72,14 @@ export class ChannelsRevenueComponent {
     this.expandGraph.emit(this.expand);
   }
 
-  getRevenueData(revenueParams, isRevenueLoaded, key) {
+  getRevenueData(revenueParams, key) {
     let parameters = { "report_parameters": revenueParams };
     this.service.getChannelsMonthlyRevenue(parameters).subscribe(res => {
-      this[isRevenueLoaded] = true;
+      this.revenueDataLoaded = true;
       if (res && res[0] && res[0].deliveredRevenue__sum) {
         this.channelRevenueData[key] = res[0].deliveredRevenue__sum;
       }
       this.count++;
-    }, err => { this[isRevenueLoaded] = true; this.count++; });
+    }, err => {this.count++; this.revenueDataLoaded = false;  return;});
   }
 }
