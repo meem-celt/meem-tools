@@ -60,4 +60,6 @@ export class AppConfig {
     public readonly salesx = this.gethost() + 'salesx';
     public readonly reports = this.gethost() + 'reports/';
     public readonly tabMenu = this.gethost() + 'cosmetix/tabMenuConfigurations/?noPagination=true&uiElement__name=';
+    public readonly pageComponentActions = this.gethost() + 'cosmetix/pageComponentActions/?noPagination=true';
+    public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
 }

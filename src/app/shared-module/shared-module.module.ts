@@ -93,6 +93,7 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
 import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
+import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 
 
 
@@ -170,6 +171,7 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
     RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
+    PageComponentActionDirective,
   ],
   imports: [
     CommonModule,
@@ -211,7 +213,8 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent
+    RevenueReconGoalLevelComponent,
+    PageComponentActionDirective
   ],
   providers: [
     FormatNumberPipe,

@@ -16,6 +16,7 @@ import { DataShareService } from './_services/dataShare.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
+import { PageComponentActionsService } from './_services/pageConfig.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -51,6 +52,7 @@ import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { DialogBoxService } from './dialog-box/service/dialog.service';
 import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
+import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -66,6 +68,7 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
     BreadcrumbComponent,
     ChangeProfileModalComponent,
     TexthighlightPipe,
+    CreateButtonComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -105,7 +108,8 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
     MessagingService,
     NotiticationShare,
     DialogBoxService,
-    SnackbarService
+    SnackbarService,
+    PageComponentActionsService,
   ],
   bootstrap: [
     AppComponent
