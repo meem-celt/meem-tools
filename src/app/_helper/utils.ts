@@ -71,4 +71,8 @@ export class Utility {
   static dateFormattingToDjangoStyle(date) {
     return new Date(date).toISOString().split('T')[0];
   }
+
+  static isPostiveNumber(value) {
+      return /^\d+$/.test(value);
+  }
 }

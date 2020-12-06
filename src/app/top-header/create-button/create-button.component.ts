@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-create-button',
@@ -7,6 +9,12 @@ import { Component } from '@angular/core';
 })
 export class CreateButtonComponent {
 
-  constructor() { }
+  constructor(private dataShare: DataShareService,
+    private router: Router) { }
+
+  toggle() {
+    // this.addToggle = !this.addToggle;
+    this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url });
+  }
 
 }

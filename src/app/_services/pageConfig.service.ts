@@ -13,12 +13,12 @@ export class PageComponentActionsService {
     ) { }
 
     getPageComponentActions(): Observable<PageComponentActions[]> {
-        const pref = this._http.get<PageComponentActions[]>({ url: this.config.pageComponentActions, cacheMins: 60 });
+        const pref = this._http.get<PageComponentActions[]>({ url: this.config.pageComponentActions, cacheMins: 2 });
         return pref;
     }
 
     getPagePermissions(): Observable<PageComponentActions[]> {
-        const pref = this._http.get<PageComponentActions[]>({ url: this.config.pagePermission, cacheMins: 60 });
+        const pref = this._http.get<PageComponentActions[]>({ url: this.config.pagePermission, cacheMins: 2 });
         return pref;
     }
 }
