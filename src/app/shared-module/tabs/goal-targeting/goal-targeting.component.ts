@@ -48,8 +48,7 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private cdr : ChangeDetectorRef,
-    private snackbarService:SnackbarService,
-    private dataShare: DataShareService) {
+    private snackbarService:SnackbarService, private dataShare: DataShareService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = new Object();
   }
@@ -73,6 +72,7 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
       this.onTabSelect('inventoryTargeting', 'Inventory Targeting');
       this.formLoaded = true;
       this.loaded = true;
+      this.formReloaded = true;
     }, 500);
   }
   
@@ -284,11 +284,11 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
     return this.form.get(this.formArrayName)['controls'][0];
   }
 
-  loadToFormControllerArray(processedFields) {
-    this.form.addControl(this.formArrayName, this.fb.array([]));
-    if (this.formArrayName === 'keyValueTargeting') {
+  loadToFormControllerArray(processedFields, formArrayName) {
+    this.form.addControl(formArrayName, this.fb.array([]));
+    if (formArrayName === 'keyValueTargeting') {
       this.keyValueForm = this.fb.group({
-        keyValueTargeting: this.fb.array([this.form.get(this.formArrayName)['controls'][0]])
+        keyValueTargeting: this.fb.array([this.form.get(formArrayName)['controls'][0]])
       });
       processedFields.forEach((keyValueSection, index) => {
         if (index === 0) {
@@ -308,12 +308,12 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
         }
       });
     } else {
-      this.form.addControl(this.formArrayName, this.fb.array([]));
+      this.form.addControl(formArrayName, this.fb.array([]));
       processedFields.forEach(element => {
-        (<FormArray>this.form.controls[this.formArrayName]).push(this.fieldCS.toFormGroup(element));
+        (<FormArray>this.form.controls[formArrayName]).push(this.fieldCS.toFormGroup(element));
       });
       if (processedFields.length === 0) {
-        (<FormArray>this.form.controls[this.formArrayName]).push(this.arrayGroup);
+        (<FormArray>this.form.controls[formArrayName]).push(this.arrayGroup);
       }
     }
   }
@@ -331,7 +331,7 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
             this.arrayGroup = this.fieldCS.toFormGroup(config.fields);
           }
           if (!this.form.controls[this.formArrayName]) {
-            this.loadToFormControllerArray(this.processFrequencyData(config.fields));
+            this.loadToFormControllerArray(this.processFrequencyData(config.fields),this.formArrayName);
           }
         }
         else if (config) {
@@ -363,40 +363,79 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
     return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
   }
 
-  getCount(formName) {
+    isFormEmpty(formFields) {
+      let isFormValid = false;
+      formFields.some(el => {
+        if(this.form.value[el.key] && this.form.value[el.key].length) {
+          isFormValid = true;
+          return isFormValid;
+        }
+      });
+     return isFormValid;
+  }
+
+  showFormMarker(formName) {
     if (this.allFormConfigurations[formName] && this.allFormConfigurations[formName][0].form.name === formName) {
       if (this.allFormConfigurations[formName][0].isArray) {
         let length;
+        let isFormValid = false;
         if (formName === 'keyValueTargeting') {
           if (this.formValues["keyValueTargeting"] && !this.keyValuesTargeting) {
-            length = this.formValues["keyValueTargeting"].length;
+            if (this.formValues["keyValueTargeting"].length > 0) { isFormValid = true; }
           } else {
-            length = this.keyValuesTargeting ? this.keyValuesTargeting.length : 0;
-          }
-        } else if (formName === 'dayPartTargeting') {
-          if (this.formValues["dayPartTargeting"] && this.formValues["dayPartTargeting"].dayParts && !this.dayPartTargetingValues) {
-            length = this.formValues["dayPartTargeting"].dayParts.length;
-          } else {
-            length = this.dayPartTargetingValues ? this.dayPartTargetingValues.length : 0;
-          }
-        } else {
-          length = this.form.controls[this.allFormConfigurations[formName][0].form.name] ? this.form.controls[this.allFormConfigurations[formName][0].form.name].value.length : 0;
-          if (length > 0) {
-            const value = this.form.controls[this.allFormConfigurations[formName][0].form.name].value[0];
-            if (Object.values(value).includes('')) {
-              length = 0;
+            if (this.keyValuesTargeting) {
+              if(!isFormValid) {
+                this.keyValuesTargeting.some(element => {
+                  let sectionKeyValue = [];
+                  element.data.some(data => {
+                    sectionKeyValue = this.setKeyValueForSubmission(data.value, sectionKeyValue);
+                    if(sectionKeyValue.length >= 1) {
+                      return isFormValid = true;
+                    }
+                  });
+                  if (isFormValid) { return isFormValid; }
+                });
+              }
+            } else {
+              isFormValid = false;
             }
           }
+        } else if (formName === 'dayPartTargeting') {
+          if (this.formValues["dayPartTargeting"] && this.formValues["dayPartTargeting"].dayParts && !this.dayPartTargetingValues) {   
+            length = this.formValues["dayPartTargeting"].dayParts.length;
+            if (length > 0) { isFormValid = true; }
+          } else {
+            if(this.dayPartTargetingValues) {
+              this.dayPartTargetingValues.some(element => {
+                if(element.days.length > 0) {
+                  return isFormValid = true;
+                }
+              });
+            }
+          }
+        } else {
+          let isFormControlValid = false;
+          this.form.controls[this.allFormConfigurations[formName][0].form.name].value.some(val => {
+            // check for the first feild having valid data and return
+            if (!isFormControlValid) {
+              Object.keys(val).forEach(key => {
+                if (val[key] !== undefined) {
+                  if (val[key] !== '' && val[key].length !== 0) {
+                    isFormControlValid = true;
+                  }
+                } else {
+                  isFormControlValid = false;
+                }
+              });
+              if (isFormControlValid) { isFormValid = true; }
+              return isFormValid;
+            }
+          });
         }
-        return "(".concat(length, ")");
+        return isFormValid;
       } else {
-        let length = '';
-        this.allFormConfigurations[formName][0].fields.forEach(el => {
-          let key = el.key;
-          let val = this.form.value[key] ? this.form.value[key].length : 0;
-          length = length.concat("(" + val, ")");
-        });
-        return length;
+        let isFormValid = this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
+        return (isFormValid);
       }
     }
   }
@@ -616,36 +655,15 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
     });
   }
 
-
   resetForm() {
     this.formReloaded = false;
     this.service.getGoalTargetingData(this.goalId).subscribe(result => {
-      this.activePresetType.forEach(preset => {
-        if(preset.form__name === 'frequencyCapping') {
-          this.formValues["frequencyCapping"] = result['frequencyCapping'];
-          this.dataShare.toggleTargetingReset({ 'isReset': true, 'data': this.formValues['frequencyCapping'], 'formName': 'frequencyCapping' });
-        } else if (preset.form__name === 'keyValueTargeting' || preset.form__name === 'videoPositionTargeting') {
-          this.formValues[preset.form__name] = [];
-          this.formValues[preset.form__name] = result[preset.form__name];
-          this.dataShare.toggleTargetingReset({ 'isReset': true, 'data': this.formValues[preset.form__name], 'formName': preset.form__name });
-        } else if (preset.form__name === 'dayPartTargeting') {
-          this.formValues[preset.form__name] = [];
-          this.formValues[preset.form__name] = result[preset.form__name];
-          this.dataShare.toggleTargetingReset({ 'isReset': true, 'data': this.formValues[preset.form__name], 'formName': preset.form__name });
-        } else {
-          this.formValues[preset.form__name] = [];
-          this.formValues[preset.form__name] = result[preset.form__name];
-          const formConfig = this.allFormConfigurations[preset.form__name];
-          let fields = this.processIncludedDataForDropdown(formConfig[0].fields, preset.form__name);
-          fields.forEach(field => {
-            let value = field.value;
-            this.form.controls[field.key].setValue(value);
-          });
-        } 
-      });
-      setTimeout(res => {
-        this.formReloaded = true;
-      },1500) 
+      this.goalDetails = result;
+      this.form = this.fieldCS.toFormGroup([]);
+      this.keyValuesTargeting = '';
+      this.dayPartTargetingValues = '';
+      this.formValues = {};
+      this.getActivePreset();
     });
   }
 }

@@ -39,12 +39,22 @@ export class VideoPositionComponent implements OnInit {
    }
 
   ngOnInit() {
+    this.array = this.form.get(this.formArrayName) as FormArray;
+    this.array.controls.map((el, index) => {
+      if (index === 0) {
+        this.array.controls[index]['showLabel'] = true;
+      } else {
+        this.array.controls[index]['showLabel'] = false;
+      }
+    });
   }
 
   addItem() {
     this.array = this.form.get(this.formArrayName) as FormArray;
     if (this.formFields) {
       this.array.push(this.fieldCS.toFormGroup(this.formFields));
+      let length = this.array.controls.length;
+      this.array.controls[length - 1]['showLabel'] = false;
     }
   }
 

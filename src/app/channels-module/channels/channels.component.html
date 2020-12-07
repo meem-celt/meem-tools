@@ -1,14 +1,13 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
     <div class="top-half">
-        <div class="h-24 pw-color" *ngIf="!sticky">{{ title }}</div>
-        <div class="row mx-0 mt-3" *ngIf="!expandDatatable">
-            <app-skelton-loader *ngIf="!advertiserLoaded" class="col-4 pl-0" height="255" backgroundColor="#2E3146"
+        <div class="row mx-0 mt-3 channel-details" *ngIf="!expandDatatable">
+            <app-skelton-loader *ngIf="!advertiserLoaded" class="col-4 pl-0" height="100%" backgroundColor="#2E3146"
                 backgroundAnimationColor="#22263C" bottom="0">
             </app-skelton-loader>
-            <app-skelton-loader *ngIf="!brandLoaded" class="col-4 pl-0" height="255" backgroundColor="#2E3146"
+            <app-skelton-loader *ngIf="!brandLoaded" class="col-4 pl-0" height="100%" backgroundColor="#2E3146"
                 backgroundAnimationColor="#22263C" bottom="0">
             </app-skelton-loader>
-            <app-skelton-loader *ngIf="!agencyLoaded" class="col-4 px-0" height="255" backgroundColor="#2E3146"
+            <app-skelton-loader *ngIf="!agencyLoaded" class="col-4 px-0" height="100%" backgroundColor="#2E3146"
                 backgroundAnimationColor="#22263C" bottom="0">
             </app-skelton-loader>
             <app-channels-card *ngIf="advertisers && advertiserLoaded" class="col-4 pl-0" [data]="advertisers"

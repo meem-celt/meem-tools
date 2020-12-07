@@ -3,29 +3,6 @@
     <div class="top-half w-100 p-0">
       <div class="caption row" @title>
         <div class="col-6">
-          <div class="t-10 ts6" style="color: #8990ad">Advertiser</div>
-          <div class="d-flex align-items-center" *ngIf="!advertiserLoaded">
-            <app-skelton-loader *ngIf="!advertiserLoaded" width="30" height="30" circle="true" backgroundColor="#2E3146"
-              backgroundAnimationColor="#22263C">
-            </app-skelton-loader>
-            <app-skelton-loader *ngIf="!advertiserLoaded" width="600" height="30" backgroundColor="#2E3146"
-              backgroundAnimationColor="#22263C">
-            </app-skelton-loader>
-          </div>
-          <div class="d-flex align-items-center loadingAnim" *ngIf='advertiser && advertiserLoaded'>
-            <img class="oval rounded-circle" [src]="advertiser.logoImage" *ngIf="advertiser.logoImage">
-            <div
-              class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
-              *ngIf="!advertiser.logoImage" [style.background-color]="advertiser.background_color">
-              {{ advertiser.name | slice: 0:1 }}</div>
-            <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title>
-              {{ advertiser.name }}</div>
-            <div class="p-1 ml-3 id-box t-10 text-center">{{ advertiser.id }}</div>
-            <div class="d-flex" *ngIf="!advertiser.isHidden">
-              <i class="live_badge ml-3 "></i>
-              <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
-            </div>
-          </div>
           <app-skelton-loader *ngIf="!advertiserLoaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
@@ -59,7 +36,7 @@
         </div> -->
       </div>
       <div class="row mx-0" *ngIf="!expandTableView">
-        <div class="col-5 p-0" *ngIf="advertiserMetaData && !expandRevenue">
+        <div class="col-5 p-0 channels-top-half" *ngIf="advertiserMetaData && !expandRevenue">
           <app-skelton-loader *ngIf="!advertiserLoaded" height="80" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
@@ -70,7 +47,7 @@
             <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim"
               *ngFor="let data of advertiserMetaData">
               <div class="d-flex pw-color text-nowrap text-12 mb-2" *ngIf="data.value && data.value!='0'" appEllipses>
-                {{data.value}}</div>
+                {{data.value.name}}</div>
               <div class="d-flex pw-color text-nowrap text-12 mb-2"
                 *ngIf="!data.value||data.value=='0'||data.value==' '">
                 -</div>
@@ -92,11 +69,8 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-          <app-skelton-loader *ngIf="!revenueLoaded" height="256" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
-            backgroundAnimationColor="#22263C">
-          </app-skelton-loader>
-          <app-channels-revenue [id]='id' [feild]="feild" [revenueData]="revenueData"
-            (expandGraph)="expandRevenue = $event" *ngIf='revenueLoaded'></app-channels-revenue>
+          <app-channels-revenue [id]='id' [field]="field" [channelDimension] = 'field'
+            (expandGraph)="expandRevenue = $event"></app-channels-revenue>
         </div>
       </div>
     </div>
@@ -105,9 +79,9 @@
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 p-0" *ngIf="!expandTableView">
-        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF" class="summary-pane"></app-skelton-loader>
         <app-channels-campaign-summary-pane *ngIf="summaryLoaded" setRelativeHeight [data]="advertiserSummaryData"
-          [filters]="filters" style="display: block;margin-top: 45px">
+          [filters]="filters" class="summary-pane">
         </app-channels-campaign-summary-pane>
       </div>
     </div>

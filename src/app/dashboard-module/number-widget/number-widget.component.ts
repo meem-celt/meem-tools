@@ -85,10 +85,15 @@ export class NumberWidgetComponent implements OnInit {
           this.resultEmpty = false;
           this.selectedMetricRevenue = result[this.selectedMetric.value + '__sum'];
           this.pipelineRevenue = result.pipeline__sum;
-          let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
-          max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-          this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-          this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+          if (this.selectedMetricRevenue && this.pipelineRevenue) {
+            let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
+            max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+            this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+            this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+          } else {
+            this.selectedMetricRevenue = "0";
+            this.pipelineRevenue = "0";
+          }
         }
         this.initialLoad = true;
         this.resultArrived = true;

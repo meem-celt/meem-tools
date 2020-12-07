@@ -54,7 +54,6 @@ export class RevenueGraphComponent implements OnChanges {
       this.previousAction = null;
     }
     if (changes.fieldControllerName && changes.fieldControllerName.currentValue !== undefined) {
-      console.log(this.dimensions, this.formName, this.fieldControllerName)
       this.dropDownForm = this.fieldCS.toFormGroup([]);
       this.createNewForm();
       this.loadSalesPerson();

@@ -93,12 +93,12 @@ export class RevenueProgressChartComponent implements OnInit {
         this.getWidth();
         let max_currency = Math.max.apply(null, [this.resultData['deliveredRevenue__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-        this.resultData['deliveredRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['deliveredRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-        this.resultData['bookedRevenue__sum'] = Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-        this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+        this.resultData['deliveredRevenue__sum'] = this.resultData['deliveredRevenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['deliveredRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
+        this.resultData['bookedRevenue__sum'] = this.resultData['bookedRevenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
+        this.resultData['target__sum'] = this.resultData['target__sum'] ? Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
       }
     })
-  }
+  } 
 
   ngOnInit() {
   }

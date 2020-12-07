@@ -4,6 +4,7 @@ import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { NotiticationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { Title } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-top-header',
@@ -31,10 +32,13 @@ export class TopHeaderComponent implements OnInit {
     private notificationShare: NotiticationShare,
     private api: ApiService,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private titleService: Title) {
       router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';
+          this.title = '';
+          this.toolTipText = '';
         }
       });
     }
@@ -44,14 +48,11 @@ export class TopHeaderComponent implements OnInit {
       this.editPencil = result;
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result.hasOwnProperty('tooltipText')) {
-        this.toolTipText = result['tooltipText'];
+      if(result['title']) {
+        this.titleService.setTitle(result['title']);
       }
-      if (result.hasOwnProperty('ellipsesText')) {
-        this.title = result['ellipsesText'];
-      }
-      if (result.hasOwnProperty('icon')) {
-        this.icon = result['icon'];
+      if(result['data'] && result['data'].name) {
+        this.titleService.setTitle(result['data'].name);
       }
     });
 
@@ -82,6 +83,7 @@ export class TopHeaderComponent implements OnInit {
   @HostListener("window:scroll", [])
   onWindowScroll() {
     this.sticky = window.pageYOffset >= 20;
+    this.dataShare.toggleSticky(this.sticky);
     if (this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.hide(); }
   }
   @HostListener('mouseenter') onMouseEnter() {
@@ -229,5 +231,8 @@ export class TopHeaderComponent implements OnInit {
         });
       });
   }
+  }
+
+  ngOnDestroy() {
   }
 }

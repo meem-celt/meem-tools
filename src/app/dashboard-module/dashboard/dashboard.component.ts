@@ -21,9 +21,7 @@ export class DashboardComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private router: Router,
     private dataShare: DataShareService
-    ) {
-    this.dataShare.setStickyHeaderTitle(this.title);
-  }
+    ) {  }
 
   handleExpandDashboardGraph(event) {
     this.expand = event.expand;
@@ -35,7 +33,7 @@ export class DashboardComponent implements OnInit {
     document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
     document.getElementById('footer-text').classList.remove('d-color');
     document.getElementById('footer-text').classList.add('l-color');
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Dashboard', label: this.title, url: this.router.url });
   }
 

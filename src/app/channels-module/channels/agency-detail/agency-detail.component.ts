@@ -20,8 +20,7 @@ export class AgencyDetailComponent implements OnInit {
   expandTableView = false;
   end = 5;
   count = 0;
-  feild = 'agency__id';
-  revenueData;
+  field = 'agency__id';
   expandRevenue: boolean = false;
   filters = {};
   tagEnd = 3;
@@ -35,14 +34,14 @@ export class AgencyDetailComponent implements OnInit {
  
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+    private breadcrumbService: BreadcrumbService, private router: Router) {
+     }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {
       this.id = params['id'];
     });
     this.getAgency();
-    this.getAgencyRevenueData();
     this.getAgencySummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -57,37 +56,23 @@ export class AgencyDetailComponent implements OnInit {
       if (!this.agency.logoImage) {
         this.agency['background_color'] = this.dataShare.getRandomColor();
       }
-      Object.entries(data).map(entry => {
-        let key = entry[0];
-        const value = entry[1];
-        if (key === 'masterAgency' || key === 'salesPerson') {
-          if(value) {
-            if (value['name']) {
-              this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
-              this.count++;
-            } else if (value['user'] && value['user'].username) {
-              this.agencyMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['user'].username });
-              this.count++;
-            }
-          }
-        }
-        this.end = this.count > 3 ? 5 : 2;
-      });
-      this.agencyLoaded = true;
       this.changeDetector.detectChanges();
       if(this.agency) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.agency.name});
+        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.agency, 'name':'Agency'});
         this.breadcrumbService.addBreadcrumb({type: 'Agency Detail', label: this.agency.name, url: this.router.url });
       }
-    },
-    error => {this.agencyMetaData = [];}
-    );
-  }
+    });
 
-  getAgencyRevenueData() {
-    this.service.getChannelsAgencyDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-      this.revenueLoaded = true;
+    this.service.getChannelsMetaData('agency', this.id, 'masterAgency,salesPerson').subscribe(res => {
+      this.agencyLoaded = true;
+      let metaDataKeys = Object.keys(res);
+      for (let key of metaDataKeys) {
+        this.agencyMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        this.count++;
+      }
+      this.end = this.count > 3 ? 5 : 2;
+    }, error => {
+    this.agencyMetaData = [];
     });
   }
 

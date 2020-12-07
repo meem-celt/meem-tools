@@ -19,8 +19,7 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserSummaryData;
   page = DatatableConfig.ADVERTISER;
   expandTableView = false;
-  feild = 'advertiser__id';
-  revenueData;
+  field = 'advertiser__id';
   expandRevenue: boolean = false;
   end = 2;
   count = 0;
@@ -35,13 +34,13 @@ export class AdvertiserDetailComponent implements OnInit {
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+    private breadcrumbService: BreadcrumbService, private router: Router) {
+     }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
     });
     this.getAdvertiser();
-    this.getAdvertiserRevenueData();
     this.getAdvertiserSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -56,36 +55,23 @@ export class AdvertiserDetailComponent implements OnInit {
       if (!this.advertiser.logoImage) {
         this.advertiser['background_color'] = this.dataShare.getRandomColor();
       }
-      Object.entries(data).map(entry => {
-        let key = entry[0];
-        const value = entry[1];
-;        if (key === 'advertiserType' || key === 'vertical' || key === 'salesPerson') {
-          if(value) {
-            if (key === 'advertiserType') {
-              this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'].charAt(0) + value['name'].slice(1,value['name'].length).toLowerCase() : value['user'] ? value['user'].username : '' });
-            } else {
-              this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'] ? value['user'].username : '' });
-            }
-            this.count++;
-          }
-        }
-        this.end = this.count > 3 ? 5 : 2;
-      });
-      this.advertiserLoaded = true;
       this.changeDetector.detectChanges();
       if(this.advertiser) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.advertiser.name});
+        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.advertiser, 'name':'Advertiser'});
         this.breadcrumbService.addBreadcrumb({type: 'Advertiser Detail', label: this.advertiser.name, url: this.router.url });
       }
-    },
-    error => {this.advertiserMetaData = [];}
-    );
-  }
+    });
 
-  getAdvertiserRevenueData() {
-    this.service.getChannelsAdvertiserDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-      this.revenueLoaded = true;
+    this.service.getChannelsMetaData('advertiser', this.id, 'advertiserType,vertical,salesPerson').subscribe(res => {
+      this.advertiserLoaded = true;
+      let metaDataKeys = Object.keys(res);
+      for (let key of metaDataKeys) {
+        this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        this.count++;
+      }
+      this.end = this.count > 3 ? 5 : 2;
+    }, error => {
+    this.advertiserMetaData = [];
     });
   }
   

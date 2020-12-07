@@ -112,23 +112,31 @@ export class LeadDetailComponent implements OnInit {
       });
     }
     getData() {
-        this.service.getLeadCaptionData(this.id).subscribe(result => {
+      this.service.getLeadCaptionData(this.id).subscribe(result => {
           this.data = result;
           this.loaded = true;
-          this.leadOptionsCount = result.leadOptions.length;
+          if(result.leadOptions) {
+            result.leadOptions = result.leadOptions.split(",");
+            this.leadOptionsCount = result.leadOptions.length;
+          }
           this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
           this.changeDetector.detectChanges();
           if (this.data) {
             this.data = result;
             this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
-            if(!result.leadOptions.value){
-              this.data.leadOptions.value = "";
-            }
-            else{
-              this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
+            if(result.leadOptions) {
+              if(!result.leadOptions.value){
+                this.data.leadOptions.value = "";
+              }
+              else {
+                this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
+              }
             }
             setTimeout(() => {
-              this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title?.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'icon2-leads'});
+              this.dataShare.setStickyHeaderTitle({
+                'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,
+                'filterKey': 'id'
+              });
             }, 300);
           }
       });

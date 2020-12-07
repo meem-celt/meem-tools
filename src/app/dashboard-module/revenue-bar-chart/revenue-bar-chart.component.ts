@@ -352,10 +352,10 @@ export class RevenueBarChartComponent implements OnInit {
       /* Chart Ticks */
       let max_now = Math.max.apply(null, revenueGraphList);
 
-      if (max_now > this.currentMax) {
+      if (max_now >= this.currentMax) {
         this.currentMax = max_now;
-        this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
       }
+      this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
 
 
       this.revenueGraphData.series.push({ "name": passedYear.value, "data": revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) }) });
@@ -371,17 +371,14 @@ export class RevenueBarChartComponent implements OnInit {
       }
 
       // Check for empty 
+      this.resultTotal = 0;
       this.revenueGraphData.series.forEach(series => {
-        if (series.data.length > 0) {
-          this.resultTotal += series.data.reduce((x, it) => {
-            return x + it;
-          })
-        } else {
-          this.resultTotal += 0;
+        if (series.data.length === 0) {
+          this.resultTotal = this.resultTotal + 1;
         }
       })
 
-      if (this.resultTotal === 0) {
+      if (this.resultTotal === this.revenueGraphData.series.length) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;

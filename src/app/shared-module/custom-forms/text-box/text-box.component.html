@@ -4,6 +4,6 @@
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
         <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
-    <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
-    <app-error-state [form]="form" [fields]="fields"></app-error-state>
+    <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
+     autocomplete="off" (input)="onInput($event)" appFieldFocus>
 </div>

@@ -1,29 +1,42 @@
- 
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6">{{ fields.label }}</label>
-    <div class="input-group add-on input-field" (click)="show = !show" *ngIf="!fields.disabled">
-        <input class="form-control" [id]="fields.key" [value]="getValue()" [ngClass]="initial_state ? 'placeholder-color' : ''"
-                [placeholder]="fields.placeHolder" [formControlName]="fields.key"  readonly="readonly">
-        <div class="input-group-btn">
-            <button class="btn btn-default h-100">
-                <span class="icon2-dropdown ic-20"></span>
-            </button>
-        </div>
-    </div>
-    <div class="form-group" *ngIf="fields.disabled">
-        <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key">
-    </div>
-    <div class="col-12 dropdown-content" *ngIf="show">
-        <div class="input-group inside">
-            <div class="input-group-prepend">
-                <span class="input-group-text" id="basic-addon1" style="border-right: none;">
-                    <i class="icon ic-12 icon2-search"></i>
-                </span>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">
+        <span>{{ fields.label }}</span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        <span *ngIf="fields.showIsRequired">REQUIRED</span>
+    </label>
+    <div>
+        <div class="input-group add-on input-field"
+            (click)="show = !show; search('')" *ngIf="!fields.disabled">
+            <input class="form-control cursor" [id]="fields.key" [value]="getValue()"
+                [ngClass]="{'placeholder-color' : initial_state}"
+                [placeholder]="fields.placeHolder" [formControlName]="fields.key" readonly="readonly" appFieldFocus>
+            <div class="input-group-btn">
+                <button class="btn btn-default h-100">
+                    <span [ngClass]="show? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
+                </button>
             </div>
-            <input class="form-control" type="text" placeholder="Search" (input)="search($event.target.value)">
         </div>
-        <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;" (scroll)="scroll()">
-            <option class="dropdown-options cursor" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.salesPersonName}} - {{opt.salesPersonType}}</option>
+        <div class="form-group" *ngIf="fields.disabled">
+            <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key"
+                [placeholder]="fields.placeHolder" disabled>
+        </div>
+        <div class="col-12 dropdown-content" *ngIf="show">
+            <div class="input-group inside h32">
+                <div class="input-group-prepend h-100">
+                    <span class="input-group-text" id="basic-addon1" >
+                        <i class="icon ic-12 icon2-search"></i>
+                    </span>
+                </div>
+                <input class="form-control h-100 pl-0" type="text" placeholder="Search"
+                    (input)="search($event.target.value)" autocomplete="off" appFieldFocus>
+            </div>
+            <div class="dropdown-scroller">
+                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
+                    <option class="dropdown-options cursor" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">
+                    {{opt.salesPersonName}} - {{opt.salesPersonType}}</option>
+                </div>
+                <div *ngIf="options.length == 0" class="t-12 d-color text-center"> No result found</div>
+            </div>
         </div>
     </div>
 </div>
