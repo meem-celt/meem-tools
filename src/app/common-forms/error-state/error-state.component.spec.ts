@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LeadPaneComponent } from './lead-pane.component';
+import { ErrorStateComponent } from './error-state.component';
 
-describe('LeadPaneComponent', () => {
-  let component: LeadPaneComponent;
-  let fixture: ComponentFixture<LeadPaneComponent>;
+describe('ErrorStateComponent', () => {
+  let component: ErrorStateComponent;
+  let fixture: ComponentFixture<ErrorStateComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LeadPaneComponent ]
+      declarations: [ ErrorStateComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LeadPaneComponent);
+    fixture = TestBed.createComponent(ErrorStateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

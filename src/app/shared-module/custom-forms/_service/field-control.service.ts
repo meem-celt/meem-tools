@@ -48,9 +48,27 @@ export class FieldControlService {
     return new FormGroup(group);
   }
 
+  getValidatorList(field: BaseInputField<any>) {
+    let validator = [];
+    if (field.required) {
+      validator.push(Validators.required);
+    }
+    if (field.minLength > 0) {
+      validator.push(Validators.minLength(field.minLength));
+    }
+    if (field.maxLength > 0) {
+      validator.push(Validators.minLength(field.maxLength));
+    }
+    if (field.regex.length > 0) {
+      validator.push(Validators.pattern(field.regex));
+    }
+    return validator;
+  }
+
 
   toExistingGroupSingle(formGroup: FormGroup, field: BaseInputField<any>) {
-    let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+    // let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
+    let control = new FormControl(field.value || '', this.getValidatorList(field));
     formGroup.addControl(field.key, control);
     return formGroup;
   }
@@ -58,10 +76,22 @@ export class FieldControlService {
   toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
       const value = {value: field.value, disabled: field.disabled};
-      let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
+      // let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
+      let control = new FormControl(value || '', this.getValidatorList(field));
       formGroup.addControl(field.key, control);
     });
     return formGroup;
+  }
+
+  removeExistingFormControlUsingKey(formGroup: FormGroup, keys: string[]) {
+    keys.forEach(key => {
+      formGroup.removeControl(key);
+    });
+    return formGroup;
+  }
+
+  removeExistingFormObjectsUsingKey(formObjects: BaseInputField<any>[], keys: string[]) {
+    return formObjects.filter(el => !keys.includes(el.key));
   }
 
   toFormFieldObjectsSingle(field: any) {
@@ -144,6 +174,15 @@ export class FieldControlService {
     return fields;
   }
 
+  toExistignFormFieldObjects(fields, json: any[]) {
+    json.forEach(field => {
+      let control = this.toFormFieldObjectsSingle(field);
+      if (control !== null)
+        fields.push(control);
+    });
+    return fields;
+  }
+
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       field['value'] = values[field['key']];
@@ -156,6 +195,38 @@ export class FieldControlService {
       field['disabled'] = flag;
     });
     return formFields;
+  }
+
+  setDisabledOnUpdate(formFields, flag) {
+    formFields.forEach(field => {
+      if (flag && field.isDisabledOnUpdate) {
+        field['disabled'] = true;
+      }
+    });
+    return formFields;
+  }
+
+  setValueToFormControl(formGroup: FormGroup, formFields, value=null) {
+    formFields.forEach(field => {
+      if (formGroup.get(field['key'])) {
+      switch (field['controlType']) {
+        case (InputFieldConfig.datepickerRange):
+          if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
+            const startKey = field.metaData['range_keys']['start_date'];
+            const endKey = field.metaData['range_keys']['end_date'];
+            formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+          }
+          break;
+        case (InputFieldConfig.progressChips):
+          formGroup.controls[field['key']].setValue(field['value']['id']);
+          break;
+        default:
+          formGroup.controls[field['key']].setValue(field['value']);
+          break;
+        }
+      }
+    });
+    return formGroup;
   }
 
   populateFormData(formFields: any[], leadFormData: any = {}) {
@@ -199,6 +270,56 @@ export class FieldControlService {
     return formFields;
   }
 
+  toValues(formFields: BaseInputField<any>[], formValue: any) {
+    let values = {};
+    formFields.forEach((field) => {
+      switch (field['controlType']) {
+        case (InputFieldConfig.textbox):
+          values[field['key']] = formValue[field['key']];
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
+            values[field['key']] = formValue[field['key']]['id'];
+          }
+          break;
+        case (InputFieldConfig.datepickerRange):
+          if (formValue[field['key']]) {
+            if ('metaData' in field && 'range_keys' in field.metaData) {
+              const dates = formValue[field['key']].split(",");
+              if (dates.length === 2) {
+                let temp = {};
+                if ('start_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
+                } else {
+                  console.log("error in admin config");
+                }
+                if ('end_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['end_date'] as string] = dates[1];
+                } else {
+                  console.log("error in admin config");
+                }
+                values = Object.assign(values, temp);
+              }
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
+        case (InputFieldConfig.progressChips):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.tag):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']].map(el =>el.id);
+          }
+          break;
+      }
+    });
+    return values;
+  }
+
   toArrayOfFormFieldObjects(fieldArray: any) {
     let processedArray = [];
     for (let index = 0; index < fieldArray.length; index++) {
@@ -212,5 +333,20 @@ export class FieldControlService {
   toArrayController(arrayName: string, form: FormGroup, fields: FormGroup) {
     form.addControl(arrayName, this.fb.array([fields]));
     return form;
+  }
+
+  getMetaKeys(fields) {
+    let keys = [];
+    fields.forEach(field => {
+      switch (field['controlType']) {
+        case(InputFieldConfig.datepickerRange):
+        if ('metaData' in field && 'range_keys' in field.metaData) {
+            keys.push(field.metaData['range_keys']['start_date'])
+            keys.push(field.metaData['range_keys']['end_date'])
+          }
+          break;
+      }
+    });
+    return keys;
   }
 }

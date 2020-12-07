@@ -27,4 +27,8 @@ export class TextBoxComponent implements OnInit {
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
   }
+
+  get fieldControl() {
+    return this.form.get(this.fields.key);
+  }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input } from '@angular/core';
+import { Component, OnInit, AfterViewInit, Input, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -16,10 +16,18 @@ export class TrackerPartComponent implements AfterViewInit {
   selectedItems: {} = {};
   valueDropDown;
 
-  constructor(private service: ApiService) { }
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.getData();
+    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if(val) {
+        this.valueDropDown = this.data.filter(o => val.some(({ id, name }) => o.name === name));
+      } else {
+        this.valueDropDown = [];
+      }
+    });
+    this.cdr.detectChanges();
   }
 
   getData() {
@@ -27,11 +35,8 @@ export class TrackerPartComponent implements AfterViewInit {
       if (result.results) {
         this.data = result.results.reverse();
         this.valueDropDown = this.data.filter(o => this.form.controls[this.fields.key].value.some(({ id, name }) => o.name === name));
-        this.form.controls[this.fields.key].setValue(this.valueDropDown)
+        this.form.controls[this.fields.key].setValue(this.valueDropDown);
       }
-    });
-
-    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
     });
   }
 

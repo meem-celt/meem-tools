@@ -51,3 +51,13 @@
         right: 7px !important;
     }
 }
+
+.rounded-inside-icon {
+    padding: 6px;
+    color: $white-color;
+    background-color: $primary-blue;
+    border-radius: 50px;
+    &:hover {
+        color: $cove-gray;
+    }
+}

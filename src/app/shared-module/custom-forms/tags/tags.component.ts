@@ -63,11 +63,24 @@ export class TagsComponent implements AfterViewInit {
   }
 
   addValue(value) {
-    if (this.form.controls[this.fields.key].value == null || this.form.controls[this.fields.key].value.length == 0) {
-      this.form.controls[this.fields.key].setValue([value]);
+    if (!this.isSelected(value)) {
+      if (this.form.controls[this.fields.key].value == null || this.form.controls[this.fields.key].value.length == 0) {
+        this.form.controls[this.fields.key].setValue([value]);
+      } else {
+        this.form.controls[this.fields.key].value.push(value);
+      }
     } else {
-      this.form.controls[this.fields.key].value.push(value);
+      this.form.controls[this.fields.key].setValue(this.form.controls[this.fields.key].value.filter(el => el.id !== value.id));
     }
     this.show = false;
+  }
+
+  isSelected(option) {
+    if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
+      if (this.form.controls[this.fields.key].value.map(el => el.id).includes(option.id)) {
+        return true;
+      }
+    }
+    return false;
   }
 }
