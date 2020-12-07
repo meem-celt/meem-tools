@@ -1,9 +1,13 @@
-import {Injectable} from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Subject } from 'rxjs';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class SnackbarService {
-  private snackService = new BehaviorSubject<any>(null);
+  // private snackService = new BehaviorSubject<any>(null);
+  private snackService = new Subject<any>();
+
 
   get() {
     return this.snackService.asObservable();
@@ -20,10 +24,10 @@ export class SnackbarService {
   }
 
   remove(id: string) {
-    this.snackService.next({action: 'remove', id: id});
+    this.snackService.next({ action: 'remove', id: id });
   }
 
   clear() {
-    this.snackService.next({action: 'clear'});
+    this.snackService.next({ action: 'clear' });
   }
 }

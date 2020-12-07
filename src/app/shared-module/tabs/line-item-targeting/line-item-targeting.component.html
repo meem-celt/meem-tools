@@ -11,6 +11,11 @@
         </div>
     </div>
     <div class="loadingAnim" *ngIf="form" style="width: calc(100% - 200px);">
+        <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
+            <div class="d-flex text-center align-items-center">
+              <span class="spinner-border text-primary align-middle"></span>
+            </div>
+        </div>
         <div class="p-3" *ngIf="getActiveFormName()">
             <div class="t-14 d-color">
                 Edit {{ getActiveFormName()['name'] }}
@@ -19,9 +24,9 @@
                 {{ getActiveFormName()['description'] }}
             </div>
         </div>
-        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
+        <form [formGroup]="form" autocomplete="off">
             <!-- <br> -->
-            <div class="form-elements">
+            <div class="form-elements" [style.visibility]="formReloaded ? 'visible' : 'hidden'">
                 <div class="p-3">
                     <div class="" *ngIf="isFormArray">
                         <div *ngIf="formFields">
@@ -46,8 +51,8 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-1 p-3 border-top" >
-                <button type="reset" [disabled]="!form.valid" class="btn btn-link btn-md pr-3">Cancel</button>
-                <button type="submit" [disabled]="!form.valid" class="btn btn-primary btn-md">Update</button>
+                <button class="btn btn-link btn-md pr-3" (click)="resetForm()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-md" (click)="onSubmit()">Update</button>
             </div>
         </form>
     </div>

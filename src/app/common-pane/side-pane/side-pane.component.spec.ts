@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LeadEditComponent } from './lead-edit.component';
+import { SidePaneComponent } from './side-pane.component';
 
-describe('LeadEditComponent', () => {
-  let component: LeadEditComponent;
-  let fixture: ComponentFixture<LeadEditComponent>;
+describe('SidePaneComponent', () => {
+  let component: SidePaneComponent;
+  let fixture: ComponentFixture<SidePaneComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LeadEditComponent ]
+      declarations: [ SidePaneComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LeadEditComponent);
+    fixture = TestBed.createComponent(SidePaneComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

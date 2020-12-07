@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -37,6 +37,11 @@ export class RevenueProgressChartComponent implements OnInit {
       'metrics': ['target','bookedRevenue','deliveredRevenue', 'pipeline'],
     }
   }
+
+  @ViewChild('target') target: ElementRef;
+  @ViewChild('booked') booked: ElementRef;
+  @ViewChild('targetArrow') targetArrow: ElementRef;
+  @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.changeDateRange(false);
@@ -96,6 +101,19 @@ export class RevenueProgressChartComponent implements OnInit {
   }
 
   ngOnInit() {
+  }
+
+  setArrowPosition() {
+    if (this.target) {
+      let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+    }
+    if (this.booked) {
+      let targetStyle = window.getComputedStyle(this.booked.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+    }
   }
 
 }

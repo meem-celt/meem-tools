@@ -18,7 +18,7 @@
           <div class="t-14 ship-clove-color pl-1"  *ngIf="data.brand && data.brand.name"> - {{ data.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions">
             <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
-              *ngFor="let option of data.leadOptions | slice:0:end">{{ option }}</div>
+              *ngFor="let option of data.leadOptions | slice:0:end">{{ option.name }}</div>
           </div>
           <div class="dropdown" *ngIf="data.leadOptions && leadOptionsCount - end > 0">
             <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = false">
@@ -56,8 +56,9 @@
   <div *ngIf="lineItemPaneToggle" class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
   </div>
-  <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">
-    <app-lead-edit [id]="id" (leadUpdated)="getLeadData()"></app-lead-edit>
+
+  <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [formName]="'editLead'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
   </div>
 
   <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">

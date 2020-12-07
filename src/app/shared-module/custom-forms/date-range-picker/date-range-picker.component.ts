@@ -26,6 +26,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   disabledValue: string;
   setHeight: string = 'h40';
+  isDatePickerRange = false;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
@@ -52,11 +53,11 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getHeight();
+    this.checkIsDatePickerRange();
     this.fields["queryOperator"] = "__range";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val==null){
-        this.datePickerRangeRef.nativeElement.value=null
-
+      if (val === null){
+        this.datePickerRangeRef.nativeElement.value = null;
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
@@ -67,6 +68,11 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+    this.dataShare.getDropDownStateForFilter().subscribe(res => {
+      if(res){
+        this.datepicker.hide();
+      }
+     });
     this.cdr.detectChanges();
   }
 
@@ -83,6 +89,22 @@ export class DateRangePickerComponent implements AfterViewInit {
       }
     }
     this.cdr.detectChanges();
+  }
+
+  checkIsDatePickerRange() {
+    if (this.fields['controlType'] === "datepickerRange") {
+      this.isDatePickerRange = true;
+    }
+  }
+
+  get isLabelShowAble(): boolean {
+    if (this.isDatePickerRange && this.fields.showLabel) {
+      return true;
+    } else if (this.fields.showLabel && !this.preselect) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   getHeight() {
@@ -102,6 +124,10 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   getDateValue() {
     if (this.form.controls[this.fields.key]) {
+      if (this.preselect === undefined && this.form.controls[this.fields.key].value) {
+        const dates = this.form.controls[this.fields.key].value.split(",")
+        this.preselect = [new Date(dates[0]), new Date(dates[1])];
+      }
       return this.form.controls[this.fields.key].value;
     } else {
       return this.tempDate;

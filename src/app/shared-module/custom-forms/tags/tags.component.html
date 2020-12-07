@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="form-group mb-5">
     <label [attr.for]="fields.key">{{fields.label}}</label>
     <br>
-    <span class="tag badge badge-pill badge-primary" *ngFor="let val of badges">
+    <span class="tag badge badge-pill badge-primary py-2 mr-2" *ngFor="let val of badges">
         <span class="text">{{ val.name }}</span>
         <a (click)="delete(val.id)" class="text cursor">x</a>
     </span>
@@ -17,7 +17,7 @@
                     </button>
                 </div>
             </div>
-            <option class="dropdown-options t-12 d-color cursor" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
+            <option class="dropdown-options t-12 d-color cursor py-2" [ngClass]="isSelected(opt) ? 'active': ''" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
         </div>
     </div>
 </div>
