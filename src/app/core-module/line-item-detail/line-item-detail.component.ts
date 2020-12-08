@@ -86,10 +86,12 @@ export class LineItemDetailComponent {
       // }
       this.changeDetector.detectChanges();
 
-      if(this.data) {
+      if (this.data) {
         setTimeout(() => {
-          this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 
-            'tooltipText': this.data.name , 'icon' : 'icon2-line-item'});
+          this.dataShare.setStickyHeaderTitle({
+            'page': 'summary', 'icon': 'icon2-line-item', 'data': this.data, 'id': this.id,
+            'filterKey': 'lineItem'
+          });
         }, 300);
       }
       this.breadcrumbService.addBreadcrumb({type: 'Line Item Detail', label: this.data.name, url: this.router.url })

@@ -20,8 +20,7 @@ export class BrandDetailComponent implements OnInit {
   expandTableView = false;
   end = 5;
   count = 0;
-  feild = 'brand__id';
-  revenueData;
+  field = 'brand__id';
   expandRevenue: boolean = false;
   filters = {};
   tagEnd = 3;
@@ -35,13 +34,13 @@ export class BrandDetailComponent implements OnInit {
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+    private breadcrumbService: BreadcrumbService, private router: Router) { 
+    }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
     });
     this.getBrand();
-    this.getBrandRevenueData();
     this.getBrandSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -56,35 +55,23 @@ export class BrandDetailComponent implements OnInit {
       if (!this.brand.logoImage) {
         this.brand['background_color'] = this.dataShare.getRandomColor();
       }
-      Object.entries(data).map(entry => {
-        let key = entry[0];
-        const value = entry[1];
-        if (key === 'advertiser') {
-          if (value) {
-            this.count++;
-            this.brandMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] });
-          }
-          if (value['salesPerson']) {
-            this.brandMetaData.push({ 'name': 'sales Person', 'value': value['salesPerson'].user.username });
-            this.count++;
-          }
-        }
-        this.end = this.count > 3 ? 5 : 2;
-      });
-      this.brandLoaded = true;
       this.changeDetector.detectChanges();
       if(this.brand) {
-        this.dataShare.setStickyHeaderTitle({'ellipsesText': this.title.nativeElement.innerText, 'tooltipText' : this.brand.name});
+        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.brand, 'name':'Brand'});
         this.breadcrumbService.addBreadcrumb({type: 'Brand Detail', label: this.brand.name, url: this.router.url });
       }
-    },
-    error => {this.brandMetaData = [];});
-  }
+    });
 
-  getBrandRevenueData() {
-    this.service.getChannelsBrandDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-      this.revenueLoaded = true;
+    this.service.getChannelsMetaData('brand', this.id, 'advertiser,vertical,salesPerson').subscribe(res => {
+      this.brandLoaded = true;
+      let metaDataKeys = Object.keys(res);
+      for (let key of metaDataKeys) {
+        this.brandMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        this.count++;
+      }
+      this.end = this.count > 3 ? 5 : 2;
+    }, error => {
+    this.brandMetaData = [];
     });
   }
 

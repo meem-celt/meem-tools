@@ -2,12 +2,12 @@
     <form [formGroup]="form">
         <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
             <div [formGroupName]="i">
-                <div class="row d-flex">
-                    <app-input-fields class="col-3" *ngFor="let field of formFields" [fields]="field" [form]="a">
+                <div class="row d-flex align-items-center">
+                    <app-input-fields class="col-3 field" *ngFor="let field of formFields" [fields]="field" [form]="a">
                     </app-input-fields>
-                    <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
-                        <span class="cross-icon icon-size-12 mr-2 mt-5"></span>
-                    </a>
+                    <div class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
+                        <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
+                    </div>
                 </div>
             </div>
         </div>

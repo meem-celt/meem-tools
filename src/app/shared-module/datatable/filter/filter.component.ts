@@ -55,6 +55,7 @@ export class FilterComponent implements OnChanges {
   }
 
   initialize_field(){
+    this.isFilterApplied();
     for (let i=0; i<this.datatable_filters.length; i++) {
       this.key_mapping[i] = this.fieldCS.toFormFieldObjectsSingle(this.datatable_filters[i].field_config);
       this.form = this.fieldCS.toExistingGroupSingle(this.form, this.key_mapping[i]);
@@ -63,6 +64,7 @@ export class FilterComponent implements OnChanges {
 
   datatable_filters_show_hide(event, datatable_filter, i){
     var open_or_close = !this.subMenuFilterInput[i];
+    this.dataShare.toggleDropDownStateForFilter(true);
     this.closeAll();
     this.subMenuFilterInput[i] = open_or_close;
     event.stopPropagation();
@@ -83,14 +85,14 @@ export class FilterComponent implements OnChanges {
   }
 
   filterShowHide(event) {
+    this.isFilterApplied();
     this.filterInput = !this.filterInput;
     this.closeAll();
-
   }
 
   getKey(datatable_filter, i){
     let key = datatable_filter['field_config']['key'];
-    if (this.key_mapping[i]["queryOperator"]){
+    if (this.key_mapping && this.key_mapping[i] && this.key_mapping[i]["queryOperator"]){
       key = key + this.key_mapping[i]["queryOperator"];
     }
     return key;
@@ -100,6 +102,7 @@ export class FilterComponent implements OnChanges {
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
+    key = ((key === 'tentativeStartDate' || key === 'tentativeEndDate') && value.indexOf(',') > -1) ? key.concat('__range') : key;
     if (Array.isArray(value)) {
       this.filters[key] = value.map(el => el["id"]);
     } else {
@@ -107,7 +110,7 @@ export class FilterComponent implements OnChanges {
     }
 
     this.appliedDataTableSubFilter[i] = true;
-    this.filterApplied = true;
+   // this.filterApplied = true;
     this.appliedDataTableSubFilterKeySet.add(key);
     this.reloadDatatable.emit(0);
     
@@ -133,6 +136,7 @@ export class FilterComponent implements OnChanges {
     }
 
     for (var it = this.appliedDataTableSubFilterKeySet.values(), key= null; key=it.next().value; ) {
+      this.appliedDataTableSubFilterKeySet.delete(key);
       delete this.filters[key];
     }
     this.form.reset();
@@ -172,5 +176,15 @@ export class FilterComponent implements OnChanges {
     for (let element_id in this.subMenuFilterInput) {
       this.subMenuFilterInput[element_id] = false;
     }
+  }
+
+  isFilterApplied() {
+    this.filterApplied = false;
+    this.datatable_filters.forEach((filter, i) => {
+      let key = this.getKey(filter, i);
+      if (this.appliedDataTableSubFilterKeySet && this.appliedDataTableSubFilterKeySet.has(key)) {
+        this.filterApplied = true;
+      }
+    });
   }
 }

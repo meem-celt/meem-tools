@@ -1,24 +1,25 @@
 <app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div id="goal-targeting-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
-    <div class="p-0 border-right loadingAnim" style="width: 200px;">
+    <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
+        <div class="d-flex text-center align-items-center">
+          <span class="spinner-border text-primary align-middle"></span>
+        </div>
+    </div>
+    <div class="p-0 border-right loadingAnim" style="width: 200px;" [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr class="mt-0">
         <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
             class="p-3 cursor" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''"
             [style.background]="isTabActive(presetType.form__name) ? '#f2f3f9' : ''" >
             <div class="d-flex justify-content-between align-items-center"> 
-                <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">{{presetType.name}}  {{ getCount(presetType.form__name) }} </span>
+                <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">
+                    {{ presetType.name }} <i class="targeting_count_icon icon"  *ngIf="showFormMarker(presetType.form__name)"></i></span>
                 <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color op5"></span>
             </div>
         </div>
     </div>
-    <div class="p-0 loadingAnim" [style.visibility]="formLoaded ? 'visible' : 'hidden'" style="width: calc(100% - 200px);">
-        <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
-            <div class="d-flex text-center align-items-center">
-              <span class="spinner-border text-primary align-middle"></span>
-            </div>
-        </div>
-        <form [formGroup]="form" autocomplete="off" >
+    <div class="p-0 loadingAnim" [style.visibility]="formReloaded ? 'visible' : 'hidden'" style="width: calc(100% - 200px);">
+        <form [formGroup]="form" autocomplete="off">
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
                 <div class="t-14 d-color">
                     {{tabName}}
@@ -53,9 +54,8 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-1 p-3 border-top">
-                <button class="btn btn-link btn-md pr-3 pb-color shadow-none" (click)="resetForm()">Cancel</button>
-                <button type="submit" [disabled]="isInvalid"
-                    class="btn btn-primary submit-button sbh-14 apply-btn-right" (click)="onSubmit()" >Update</button>
+                <button [disabled]="isInvalid" class="btn btn-link btn-md pr-3 pb-color shadow-none" (click)="resetForm()">Cancel</button>
+                <button [disabled]="isInvalid" class="btn btn-primary submit-button sbh-14 apply-btn-right" (click)="onSubmit()">Update</button>
             </div>
         </form>
     </div>

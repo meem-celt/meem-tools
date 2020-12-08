@@ -260,3 +260,19 @@ accordion-group {
   background-color: rgba($color: $primary-blue, $alpha: 0.2);
   color: $primary-blue;
 }
+  
+i.targeting_count_icon {
+	width: 6px;
+	height: 6px;
+	background-color: $primary-blue !important;
+	display: inline-block;
+	border-radius: 50%;
+  position: relative;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+  
+.field-focus {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
+}

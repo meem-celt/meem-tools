@@ -91,7 +91,8 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     LeadGoalPaneComponent,
     LeadLIPaneComponent,
     RevenueReconcilationEditPaneComponent,
-    RevenueReconcilationPaneComponent
+    RevenueReconcilationPaneComponent,
+    ObjectStatusComponent
   ],
   providers: [
     SnackbarService

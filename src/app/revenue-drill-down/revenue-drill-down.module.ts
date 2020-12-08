@@ -13,6 +13,7 @@ import { RevenueDrilldownSummaryComponent } from './revenue-drill-down/revenue-d
 import { RevenueFiltersComponent } from './revenue-drill-down/revenue-filters/revenue-filters.component';
 import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-org/select-org.component';
 import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
+import { FieldFocusDirective } from '../shared-module/_directive/field-focus.directive';
 
 @NgModule({
   declarations: [RevenueDrillDownComponent, RevenueDrilldownSummaryComponent, RevenueFiltersComponent, SelectOrgComponent, RevenueReconciledComponent],
@@ -26,7 +27,8 @@ import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconci
     FormsModule,
     ReactiveFormsModule,
     CoreModule,
-    SnackbarModule, 
+    SnackbarModule,
+    SharedModuleModule
   ],
   providers: [
     SnackbarService

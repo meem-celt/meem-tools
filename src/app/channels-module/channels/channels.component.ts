@@ -14,7 +14,6 @@ import { Router } from '@angular/router';
 })
 export class ChannelsComponent {
   title = 'Channels';
-  sticky = false;
   page = DatatableConfig.CHANNELS;
   expandDatatable = false;
 
@@ -27,11 +26,8 @@ export class ChannelsComponent {
 
   constructor(private dataShare: DataShareService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
-    this.dataShare.getToggleSticky().subscribe(result => {
-      this.sticky = result;
-    });
     this.getAdvertiser();
     this.getBrand();
     this.getAgency();

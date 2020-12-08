@@ -23,11 +23,10 @@ export class SettingsComponent implements OnInit {
     private apiService: ApiService,
     private breadcrumbService: BreadcrumbService,
     private router: Router
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     this.getUserDetails();
@@ -36,7 +35,11 @@ export class SettingsComponent implements OnInit {
 
   getUserDetails() {
     this.apiService.getUserProfileDetails().subscribe(result => {
-      this.logo = result.logo;
+      if(result.logo) {
+        this.logo = result.logo;
+      } else {
+        this.logo = './assets/images/voiro_logo.svg';
+      }
     })
   }
 

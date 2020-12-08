@@ -53,6 +53,10 @@ export class EllipsesDirective implements AfterViewInit {
     if (this.tooltip) { this.hide(); }
   }
 
+  scrollEvent = (event: any): void => {
+    if(event && this.tooltip) { this.hide(); }
+  }
+
   show() {
     this.create();
     this.setPosition();
@@ -66,9 +70,11 @@ export class EllipsesDirective implements AfterViewInit {
       this.renderer.removeChild(document.body, this.tooltip);
       this.tooltip = null;
     }, this.delay);
+    window.removeEventListener('scroll', this.scrollEvent, true);
   }
 
   create() {
+    window.addEventListener('scroll', this.scrollEvent, true);
     this.tooltip = this.renderer.createElement('span');
     this.renderer.appendChild(
       this.tooltip,

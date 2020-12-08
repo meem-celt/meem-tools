@@ -241,7 +241,6 @@ export class RevenueChartComponent implements OnInit {
     }
 
     let selectedYears = this.filterForm.controls['year'].value;
-    this.resultTotal = 0;
 
     // Make defaultParams for each of the years and call the API.
     selectedYears.forEach((year, index) => {
@@ -436,13 +435,14 @@ export class RevenueChartComponent implements OnInit {
       }
 
       // Check for empty 
+      this.resultTotal = 0;
       this.revenueGraphData.series.forEach(series => {
-        this.resultTotal += series.data.reduce((x, it) => {
-          return x + it;
-        })
+        if (series.data.length === 0) {
+          this.resultTotal = this.resultTotal + 1;
+        }
       })
 
-      if (this.resultTotal === 0) {
+      if (this.resultTotal === this.revenueGraphData.series.length) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;

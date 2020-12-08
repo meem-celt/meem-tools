@@ -95,6 +95,7 @@ import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
+import { FieldFocusDirective } from './_directive/field-focus.directive';
 
 
 
@@ -173,6 +174,7 @@ import { CommonFormsModule } from '../common-forms/common-forms.module';
     BasicDropdownComponent,
     TrackerPartComponent,
     PageComponentActionDirective,
+    FieldFocusDirective,
   ],
   imports: [
     CommonModule,
@@ -216,7 +218,8 @@ import { CommonFormsModule } from '../common-forms/common-forms.module';
     BottomHalfDirective,
     SkeltonLoaderComponent,
     RevenueReconGoalLevelComponent,
-    PageComponentActionDirective
+    PageComponentActionDirective,
+    FieldFocusDirective,
   ],
   providers: [
     FormatNumberPipe,
