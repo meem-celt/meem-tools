@@ -1,15 +1,15 @@
-<app-skelton-loader *ngIf="!pageDetailsLoaded && !channelLoader" width="600" height="30" backgroundColor="#2E3146"
-    backgroundAnimationColor="#22263C" top="16">
+<app-skelton-loader *ngIf="!pageDetailsLoaded && !channelLoader" width="600" height="38" backgroundColor="#2E3146"
+    backgroundAnimationColor="#22263C" top="16" mClass="mb-1">
 </app-skelton-loader>
 <div class="d-flex align-items-center" *ngIf="!pageDetailsLoaded && channelLoader" style="padding-top: 28px;">
     <app-skelton-loader *ngIf="!pageDetailsLoaded" width="30" height="30" circle="true" backgroundColor="#2E3146"
         backgroundAnimationColor="#22263C">
     </app-skelton-loader>
-    <app-skelton-loader *ngIf="!pageDetailsLoaded" width="600" height="30" backgroundColor="#2E3146"
+    <app-skelton-loader *ngIf="!pageDetailsLoaded" width="600" height="38" backgroundColor="#2E3146"
         backgroundAnimationColor="#22263C">
     </app-skelton-loader>
 </div>
-<div *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
+<div class="mb-1" *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
     <div *ngIf="pageDetails && pageDetails.data && pageDetails.page === 'summary'">
         <span *ngTemplateOutlet="mainContent"></span>
     </div>
