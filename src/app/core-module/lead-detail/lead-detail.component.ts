@@ -115,7 +115,7 @@ export class LeadDetailComponent implements OnInit {
       this.service.getLeadCaptionData(this.id).subscribe(result => {
           this.data = result;
           this.loaded = true;
-          if(result.leadOptions) {
+          if(result.leadOptions && typeof(result.leadOptions) === 'string') {
             result.leadOptions = result.leadOptions.split(",");
             this.leadOptionsCount = result.leadOptions.length;
           }
@@ -124,14 +124,6 @@ export class LeadDetailComponent implements OnInit {
           if (this.data) {
             this.data = result;
             this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
-            if(result.leadOptions) {
-              if(!result.leadOptions.value){
-                this.data.leadOptions.value = "";
-              }
-              else {
-                this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
-              }
-            }
             setTimeout(() => {
               this.dataShare.setStickyHeaderTitle({
                 'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,
