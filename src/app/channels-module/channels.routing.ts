@@ -5,13 +5,14 @@ import { ChannelsComponent } from './channels/channels.component';
 import { AdvertiserDetailComponent } from './channels/advertiser-detail/advertiser-detail.component';
 import { BrandDetailComponent } from './channels/brand-detail/brand-detail.component';
 import { AgencyDetailComponent } from './channels/agency-detail/agency-detail.component';
+import { AuthGuard } from '../_helper/auth.guard';
 
 
 const routes: Routes = [
-  { path: '', component: ChannelsComponent },
-  { path: 'advertiser/:id', component: AdvertiserDetailComponent },
-  { path: 'brand/:id', component: BrandDetailComponent },
-  { path: 'agency/:id', component: AgencyDetailComponent },
+  { path: '', component: ChannelsComponent, canActivate: [AuthGuard] },
+  { path: 'advertiser/:id', component: AdvertiserDetailComponent, canActivate: [AuthGuard] },
+  { path: 'brand/:id', component: BrandDetailComponent, canActivate: [AuthGuard] },
+  { path: 'agency/:id', component: AgencyDetailComponent, canActivate: [AuthGuard] },
   { path: '**', redirectTo: 'login' }
 ];
 

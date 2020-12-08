@@ -18,7 +18,7 @@
                         </a>
                     </li>
                     <li>
-                        <a tooltip="Reports" placement="bottom"  class="cursor" container="body" (click)="reportPane=!reportPane;">
+                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0" container="body" (click)="reportPane=!reportPane;" *appPageComponentAction="'reportPane'">
                             <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>
@@ -32,9 +32,7 @@
                         </a>
                     </li> -->
                     <li>
-                        <a tooltip="Create Lead" container="body" placement="bottom" class="rounded-inside-icon cursor" (click)="toggle()">
-                            <span class="icon2-add"></span>
-                        </a>
+                        <app-create-button></app-create-button>
                     </li>
                 </ul>
             </div>
