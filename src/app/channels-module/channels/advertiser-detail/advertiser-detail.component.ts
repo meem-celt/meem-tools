@@ -31,6 +31,7 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
+  metaDataParams = 'id,name,logoImage,tags';
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -47,7 +48,7 @@ export class AdvertiserDetailComponent implements OnInit {
   }
 
   getAdvertiser() {
-    this.service.getChannelsAdverstiserMetaDataById(this.id).subscribe(data => {
+    this.service.getChannelsAdverstiserMetaDataById(this.id,this.metaDataParams).subscribe(data => {
       this.advertiser = data;
       if(this.advertiser.tags) {
         this.tagCount = this.advertiser.tags.length;

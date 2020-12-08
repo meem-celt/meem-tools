@@ -252,20 +252,20 @@ export class ApiService {
     return this.http.get<any>(this.config.brand + id + '/get_oym_revenue/', { headers: this.headers });
   }
 
-  getChannelsAdverstiserMetaDataById(id): Observable<any> {
-    return this.http.get<any>(this.config.advertiser + id + '/?fields=id,name,logoImage,tags&depth=1', { headers: this.headers });
+  getChannelsAdverstiserMetaDataById(id,fields): Observable<any> {
+    return this.http.get<any>(this.config.advertiser + id + '/?fields=' + fields + '&depth=1', { headers: this.headers });
   }
 
   getChannelsMetaData(channel,id,fields): Observable<any> {
-    return this.http.get<any>(this.config[channel] + id + '/?fields='+fields + '&depth=1', { headers: this.headers });
+    return this.http.get<any>(this.config[channel] + id + '/?fields=' + fields + '&depth=1', { headers: this.headers });
   }
 
-  getChannelsAgencyMetaDataById(id): Observable<any> {
-    return this.http.get<any>(this.config.agency + id + '/?fields=id,name,logoImage,tags&depth=1', { headers: this.headers });
+  getChannelsAgencyMetaDataById(id,fields): Observable<any> {
+    return this.http.get<any>(this.config.agency + id + '/?fields=' + fields + '&depth=1', { headers: this.headers });
   }
 
-  getChannelsBrandMetaDataById(id): Observable<any> {
-    return this.http.get<any>(this.config.brand + id + '/?fields=id,name,logoImage,tags&depth=1', { headers: this.headers });
+  getChannelsBrandMetaDataById(id,fields): Observable<any> {
+    return this.http.get<any>(this.config.brand + id + '/?fields=' + fields + '&depth=1', { headers: this.headers });
   }
 
   getChannelsMonthlyRevenue(jsonRequest): Observable<any> {

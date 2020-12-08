@@ -30,6 +30,7 @@ export class AgencyDetailComponent implements OnInit {
   agencyLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
+  metaDataParams = 'id,name,logoImage,tags';
 
  
   constructor(private route: ActivatedRoute, private service: ApiService,
@@ -48,7 +49,7 @@ export class AgencyDetailComponent implements OnInit {
   }
 
   getAgency() {
-    this.service.getChannelsAgencyMetaDataById(this.id).subscribe(data => {
+    this.service.getChannelsAgencyMetaDataById(this.id,this.metaDataParams).subscribe(data => {
       this.agency = data;
       if(this.agency.tags) {
         this.tagCount = this.agency.tags.length;
