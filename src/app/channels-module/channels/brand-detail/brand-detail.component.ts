@@ -30,8 +30,8 @@ export class BrandDetailComponent implements OnInit {
   brandLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = 'id,name,logoImage,tags';
-
+  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  channelsMetaParams = { 'fields': 'advertiser,vertical,salesPerson', 'depth': '1' };
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -48,7 +48,7 @@ export class BrandDetailComponent implements OnInit {
   }
 
   getBrand() {
-    this.service.getChannelsBrandMetaDataById(this.id,this.metaDataParams).subscribe(data => {
+    this.service.getChannelsBrandMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.brand = data;
       if(this.brand.tags) {
         this.tagCount = this.brand.tags.length;
@@ -63,7 +63,7 @@ export class BrandDetailComponent implements OnInit {
       }
     });
 
-    this.service.getChannelsMetaData('brand', this.id, 'advertiser,vertical,salesPerson').subscribe(res => {
+    this.service.getChannelsMetaData('brand', this.id, this.service.toQueryParams(this.channelsMetaParams)).subscribe(res => {
       this.brandLoaded = true;
       let metaDataKeys = Object.keys(res);
       for (let key of metaDataKeys) {

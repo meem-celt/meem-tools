@@ -31,7 +31,8 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = 'id,name,logoImage,tags';
+  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -48,7 +49,7 @@ export class AdvertiserDetailComponent implements OnInit {
   }
 
   getAdvertiser() {
-    this.service.getChannelsAdverstiserMetaDataById(this.id,this.metaDataParams).subscribe(data => {
+    this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.advertiser = data;
       if(this.advertiser.tags) {
         this.tagCount = this.advertiser.tags.length;
@@ -63,7 +64,7 @@ export class AdvertiserDetailComponent implements OnInit {
       }
     });
 
-    this.service.getChannelsMetaData('advertiser', this.id, 'advertiserType,vertical,salesPerson').subscribe(res => {
+    this.service.getChannelsMetaData('advertiser', this.id, this.service.toQueryParams(this.channelsMetaParams)).subscribe(res => {
       this.advertiserLoaded = true;
       let metaDataKeys = Object.keys(res);
       for (let key of metaDataKeys) {
