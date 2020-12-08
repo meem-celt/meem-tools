@@ -30,8 +30,8 @@ export class AgencyDetailComponent implements OnInit {
   agencyLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-
- 
+  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  channelsMetaParams = { 'fields': 'masterAgency,salesPerson', 'depth': '1' };
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) {
@@ -48,7 +48,7 @@ export class AgencyDetailComponent implements OnInit {
   }
 
   getAgency() {
-    this.service.getChannelsAgencyMetaDataById(this.id).subscribe(data => {
+    this.service.getChannelsAgencyMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.agency = data;
       if(this.agency.tags) {
         this.tagCount = this.agency.tags.length;
@@ -63,7 +63,7 @@ export class AgencyDetailComponent implements OnInit {
       }
     });
 
-    this.service.getChannelsMetaData('agency', this.id, 'masterAgency,salesPerson').subscribe(res => {
+    this.service.getChannelsMetaData('agency', this.id, this.service.toQueryParams(this.channelsMetaParams)).subscribe(res => {
       this.agencyLoaded = true;
       let metaDataKeys = Object.keys(res);
       for (let key of metaDataKeys) {
