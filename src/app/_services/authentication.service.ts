@@ -5,6 +5,7 @@ import { map, tap } from 'rxjs/operators';
 import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../login/login';
+import { PageComponentActionsService } from './pageConfig.service';
 
 
 @Injectable({ providedIn: 'root' })
@@ -12,7 +13,9 @@ export class AuthenticationService {
     private currentUserSubject: BehaviorSubject<LoginModel>;
     public currentUser: Observable<LoginModel>;
 
-    constructor(private http: HttpClient, private config: AppConfig) {
+    constructor(private http: HttpClient,
+        private config: AppConfig,
+        private pageConfig: PageComponentActionsService) {
         this.currentUserSubject = new BehaviorSubject<LoginModel>(JSON.parse(localStorage.getItem('currentUser')));
         this.currentUser = this.currentUserSubject.asObservable();
     }
@@ -27,6 +30,8 @@ export class AuthenticationService {
                 // store user details and jwt token in local storage to keep user logged in between page refreshes
                 localStorage.setItem('currentUser', JSON.stringify(user));
                 this.currentUserSubject.next(user);
+                this.pageConfig.getPagePermissions(0).subscribe();
+                this.pageConfig.getPageComponentActions(0).subscribe();
                 return user;
         }));
     }
