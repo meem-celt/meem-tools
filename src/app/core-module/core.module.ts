@@ -36,7 +36,6 @@ import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-p
 import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
-import { ObjectStatusComponent } from './common/object-status/object-status.component';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
@@ -73,7 +72,6 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     ReconHistoryComponent,
     RevenueChartToggleComponent,
     TopHalfActionComponent,
-    ObjectStatusComponent,
     RevenueGraphComponent,
   ],
   imports: [
@@ -92,7 +90,6 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     LeadLIPaneComponent,
     RevenueReconcilationEditPaneComponent,
     RevenueReconcilationPaneComponent,
-    ObjectStatusComponent
   ],
   providers: [
     SnackbarService
