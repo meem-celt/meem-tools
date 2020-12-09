@@ -51,8 +51,8 @@ import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { DialogBoxService } from './dialog-box/service/dialog.service';
 import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
-import { CoreModule } from './core-module/core.module';
 import { TitleComponent } from './top-header/title/title.component';
+import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -69,6 +69,7 @@ import { TitleComponent } from './top-header/title/title.component';
     ChangeProfileModalComponent,
     TexthighlightPipe,
     TitleComponent,
+    ObjectStatusComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -90,8 +91,7 @@ import { TitleComponent } from './top-header/title/title.component';
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule,
-    CoreModule
+    DialogBoxModule
   ],
   providers: [
     ApiService,
