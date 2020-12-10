@@ -94,6 +94,7 @@ import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { TargetingComponent } from './tabs/targeting/targeting.component';
 
 
 
@@ -172,6 +173,7 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
     BasicDropdownComponent,
     TrackerPartComponent,
     FieldFocusDirective,
+    TargetingComponent,
   ],
   imports: [
     CommonModule,

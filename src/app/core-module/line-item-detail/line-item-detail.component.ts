@@ -41,6 +41,7 @@ export class LineItemDetailComponent {
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
+  preset = 'LineItemTargetingPreset';
 
   constructor(private route: ActivatedRoute,
     private router: Router,
