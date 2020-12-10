@@ -37,8 +37,6 @@ import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.c
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
-import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
-import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -125,9 +123,7 @@ import { TargetingComponent } from './tabs/targeting/targeting.component';
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     NonAjaxSearchPipe,
-    LineItemTargetingComponent,
     EllipsesDirective,
-    GoalTargetingComponent,
     SimpleDropdownComponent,
     KeyValueComponent,
     RadioComponent,
