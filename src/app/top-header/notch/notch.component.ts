@@ -44,8 +44,8 @@ export class NotchComponent {
     low: 0,
     showArea: false,
     chartPadding: {
-      top: 0,
-      bottom: 0,
+      top: 2,
+      bottom: 2,
       left: 2,
       right: 0
     },

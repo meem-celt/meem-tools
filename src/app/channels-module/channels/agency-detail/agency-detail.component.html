@@ -45,10 +45,10 @@
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="agencyMetaData && agencyLoaded" @top-half>
             <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim"
               *ngFor="let data of agencyMetaData">
-              <div class="d-flex pw-color text-nowrap text-12 mb-2" *ngIf="data.value && data.value!='0'" appEllipses>
+              <div class="d-flex pw-color text-nowrap text-12 mb-2" *ngIf="data.value && data.value!='0' && data.value.name" appEllipses>
                 {{data.value.name}}</div>
               <div class="d-flex pw-color text-nowrap text-12 mb-2"
-                *ngIf="!data.value||data.value=='0'||data.value==' '">
+                *ngIf="!data.value||data.value=='0'||data.value==' ' || !data.value.name">
                 -</div>
               <div class="d-flex sbh-10 l-color text-uppercase">{{data.name}}</div>
             </span>
