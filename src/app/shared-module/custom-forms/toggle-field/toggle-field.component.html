@@ -1,0 +1,11 @@
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        {{ fields.label }}
+    </div>
+    <label class="switch">
+        <input type="checkbox" id="togBtn" (change)="active=!active;change($event);">
+        <div class="slider round t-12">
+           <span class="on">ACTIVE</span><span class="off">INACTIVE</span>
+        </div>
+    </label>
+</div>

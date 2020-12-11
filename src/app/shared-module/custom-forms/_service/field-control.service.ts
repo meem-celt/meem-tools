@@ -22,6 +22,8 @@ import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-da
 import { MonthPickerField } from '../month-picker/month-picker';
 import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
 import { BasicDropdownField } from '../basic-dropdown/basic-dropdown';
+import { ImageUploadField } from '../image-upload/image-upload';
+import { ToggleField } from '../toggle-field/toggle-field';
 
 
 
@@ -156,6 +158,12 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.basicDropdown):
         control = new BasicDropdownField(field);
+        break;
+      case (InputFieldConfig.imageUpload):
+        control = new ImageUploadField(field);
+        break;
+      case (InputFieldConfig.toggle):
+        control = new ToggleField(field);
         break;
       default:
         control = null;
@@ -315,6 +323,10 @@ export class FieldControlService {
             values[field['key']] = formValue[field['key']].map(el =>el.id);
           }
           break;
+        default:
+          values[field['key']] = formValue[field['key']];
+          break;
+
       }
     });
     return values;

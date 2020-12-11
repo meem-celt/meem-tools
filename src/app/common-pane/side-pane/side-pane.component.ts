@@ -215,7 +215,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    // console.log(this.form);
     if (this.form.valid) {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
       if (this.id) {

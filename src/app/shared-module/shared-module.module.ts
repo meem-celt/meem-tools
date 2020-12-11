@@ -96,6 +96,8 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
+import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 
 
 
@@ -175,6 +177,8 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
     TrackerPartComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    ImageUploadComponent,
+    ToggleFieldComponent,
   ],
   imports: [
     CommonModule,

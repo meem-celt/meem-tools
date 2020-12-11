@@ -399,4 +399,8 @@ export class ApiService {
   getGoalListByLead(id):Observable<any> {
     return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&lineItem__lead=' +id, {headers: this.headers})
   }
+  
+  postGenericAttachments(data): Observable<any> {
+    return this.http.post(this.config.genericAttachments, data, {headers: new HttpHeaders() });
+  }
 }

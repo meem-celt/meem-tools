@@ -24,6 +24,8 @@ export class ChannelsComponent {
   brandLoaded = false;
   agencyLoaded = false;
 
+  createOpened = false;
+
   constructor(private dataShare: DataShareService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
@@ -31,6 +33,17 @@ export class ChannelsComponent {
     this.getAdvertiser();
     this.getBrand();
     this.getAgency();
+    this.createButton();
+  }
+
+  createButton() {
+    if (this.router.url === '/channels') {
+      this.dataShare.getToggleAddState().subscribe(result => {
+        if (this.router.url === result['activeURL']) {
+          this.createOpened = result['isOpened'];
+        }
+      });
+    }
   }
 
   toggleView(event) {
