@@ -18,7 +18,8 @@
                 <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
                     style="z-index: 11;" #target>
                 </div>
-                <div class="arrow-target" #targetArrow [style.left.px]= "setArrowPosition()"></div>
+                <div class="arrow-target" #targetArrow [style.left.px]= "setArrowPosition()" *ngIf="barData.projection != barData.target"></div>
+                <div class="arrow-target" #targetArrow [style.left.px]= "setArrowPosition()" *ngIf="barData.projection == barData.target"></div>
                 <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked"
                     style="z-index: 10;" #booked>
                 </div>
