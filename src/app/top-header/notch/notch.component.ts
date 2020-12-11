@@ -150,7 +150,7 @@ export class NotchComponent {
       this.resultData.inventory = Number(NumberFormat.nFormatter(this.resultData.inventory, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
       this.resultData.impressions = Number(NumberFormat.nFormatter(this.resultData.impressions, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
 
-      let impList =[10, 0, 30, 40, 20, 0, 80, 0] , invList = [10, 20, 60, 20, 40, 10, 0, 0];
+      let impList =[0, 0, 0, 0, 0, 0, 0, 0] , invList = [0, 0, 0, 0, 0, 0, 0, 0];
       if (result['daily_inventory_and_impressions'].length > 0) {
         this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
         impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
