@@ -18,6 +18,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() public pageName;
   @Input() public displayData: any;
   @Output() public displayDataChange = new EventEmitter<any>();
+  @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Input() public datatableFilterParams;
 
   data: any;
@@ -58,6 +59,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.activeControlType = activeTab.controlType;
     this.activeConfig = activeTab.dataConfig;
     this.dataShare.setTabChanged(true);
+    this.isSummaryPaneHidden.emit(false);
   }
 
   getData(page_name) {
@@ -116,6 +118,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
         }
       }
     }
+  }
+
+  hideSummaryPane(event) {
+    this.isSummaryPaneHidden.emit(event);
   }
 
   displayDataChangeDetech(event) {

@@ -1,0 +1,30 @@
+<ng-template #uploadModal>
+    <div class="upload-modal bw-color">
+        <div class="header">
+            <h4 class="sbh-14 d-color pull-left">{{ view_name }}</h4>
+            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                <img src="./assets/icons/ModalCross.svg" />
+            </button>
+        </div>
+        <div class="modal-body">
+                <div class="row m-0" style="min-height: 460px">
+                    <!-- Upload Column -->
+                    <div class="col-5 p-0">
+                        <app-upload-component (currentFileIndex)="setActiveFileIndex($event)" (fileUploaded)="handleFileUpload($event)"></app-upload-component>
+                    </div>
+                    <!-- Form Column -->
+                    <div *ngIf="files.length > 0 && overallForm.length > 0" class="col-7">
+                        <div class="sbh-14 d-color mb-3">Document Details</div>
+                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFileIndex]">
+                        </app-input-fields>
+                    </div>
+                </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-end">
+            <div>
+                <button (click)="closeModal()" class="btn cancel-btn sbh-14">Cancel</button>
+                <button (click)="submitForm()" class="btn btn-primary save-btn ml-2 sbh-14">Done</button>
+            </div>
+        </div>
+    </div>
+</ng-template>

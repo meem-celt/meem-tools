@@ -6,6 +6,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxFileDropModule } from 'ngx-file-drop';
+import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { ImageCropperModule } from 'ngx-image-cropper';
 
 import { CommonDatatableComponent } from './datatable/datatable.component';
@@ -71,6 +72,7 @@ import { VideoPositionInputFieldsComponent } from './custom-forms/video-position
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
@@ -94,8 +96,10 @@ import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
-
-
+import { UploadModalComponent } from './upload-modal/upload-modal.component';
+import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
+import { UploadComponent } from './upload-component/upload-component.component';
+import { FilePreviewComponent } from './file-preview/file-preview.component';
 
 @NgModule({
   declarations: [
@@ -139,6 +143,7 @@ import { CommonFormsModule } from '../common-forms/common-forms.module';
     ClickOutsideDirective,
     SetRelativeHeightDirective,
     FormatCurrencyPipe,
+    FileSizePipe,
     ComboDatepickerComponent,
     DateRangePipe,
     TimePickerComponent,
@@ -171,12 +176,17 @@ import { CommonFormsModule } from '../common-forms/common-forms.module';
     RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
+    UploadModalComponent,
+    DatatableDocumentsComponent,
+    UploadComponent,
+    FilePreviewComponent,
   ],
   imports: [
     CommonModule,
     NgxDatatableModule,
     ReactiveFormsModule,
     NgxFileDropModule,
+    NgxDocViewerModule,
     ImageCropperModule,
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
@@ -204,6 +214,7 @@ import { CommonFormsModule } from '../common-forms/common-forms.module';
     FilterPipe,
     ClickOutsideDirective,
     FormatCurrencyPipe,
+    FileSizePipe,
     BackdropDirective,
     NumberFormatPipe,
     SetRelativeHeightDirective,

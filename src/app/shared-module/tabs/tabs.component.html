@@ -12,4 +12,5 @@
     [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
     <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [lineItemDetails]="displayData" (lineItemDetailsChange)="displayDataChangeDetech($event)"></app-line-item-targeting>
     <app-goal-targeting *ngSwitchCase="'goalTargetingComponent'" [goalDetails]="displayData" (goalDetailsChange)="displayDataChangeDetech($event)"></app-goal-targeting>
+    <app-datatable-documents *ngSwitchCase="'datatableDocumentsComponent'" (hideSummaryPane)="hideSummaryPane($event)"></app-datatable-documents>
 </span>

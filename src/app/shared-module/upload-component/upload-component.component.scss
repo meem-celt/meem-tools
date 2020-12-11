@@ -1,0 +1,55 @@
+@import 'voiro-color';
+
+.left-file-preview {
+    height: 108px;
+    padding: 14px 24px; 
+    display: flex;
+    cursor: pointer;
+    .left-file-preview-inner {
+        border: 1px dashed $shadow-blue-color;
+        border-radius: 6px;
+        flex-grow: 1;
+        display: flex;
+        padding: 8px;
+        .file-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            border-radius: 6px;
+            background-color: rgba(108,115,153,0.5);
+            display: flex;
+            justify-content: center;
+            .image-preview {
+                align-self: center;
+                height: 48px;
+                width: 32px;
+            }
+        }
+        .file-details-wrapper {
+            padding: 0 8px;
+        }
+    }
+}
+
+// Active File
+.active-file {
+    background-color: $option-white;
+}
+
+.remove-oval {
+    border-radius: 50%;
+    height: 18px;
+    width: 18px;
+    color: $white-color;
+    font-size: 14px;
+    background-color: $danger_color;
+    position: absolute;
+    font-weight: bold;
+    right: 14px;
+    display: block;
+    text-align: center;
+}
+
+.active-icon {
+    position: absolute;
+    right: 10px;
+}

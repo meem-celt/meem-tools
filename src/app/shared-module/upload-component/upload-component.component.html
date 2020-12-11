@@ -1,0 +1,34 @@
+<ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)">
+    <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+        <div class="row mt-4 mb-4">
+          <img src="/assets/icons/Upload.svg" />
+          <div class="ml-3 mt-2 t-12 d-color">
+              <span class="pb-color"><a style="cursor: pointer" (click)="openFileSelector()">Upload files </a></span>or just drag and drop.
+              <br>
+              <span class="t-10 cg-color">Supported formats: jpeg, png, tiff</span>
+          </div>
+        </div>
+    </ng-template>
+</ngx-file-drop>
+
+<!-- Preview Array -->
+<div *ngIf="filesArray.length > 0">
+    <div
+        (click)="setActiveTab(i)" 
+        *ngFor="let file of filesArray; let i = index" 
+        class="left-file-preview" 
+        [ngClass]="i === activeIndex ? 'active-file' : ''">
+        <div class="left-file-preview-inner">
+            <div class="file-icon-wrapper">
+                <img *ngIf="file.type.includes('image')" class="image-preview" [src]="file['url']" />
+                <img *ngIf="!file.type.includes('image')" class="image-preview" src="/assets/icons/FileIcon.png" />
+            </div>
+            <div class="file-details-wrapper">
+                <div style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>{{ file.name }}</div>
+                <div class="cg-color t-10">{{ file.size | fileSize }}</div>
+            </div>
+        </div>
+        <span (click)="removeFile(i)" class="remove-oval">-</span>
+        <span *ngIf="i === activeIndex" class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
+    </div>
+</div>

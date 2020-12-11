@@ -1,0 +1,47 @@
+@import 'voiro-color';
+
+#datatable-documents-wrapper { 
+    .left-col {
+        padding: 24px;
+        border-right: 1px solid $gainsboro;
+        .add-button {
+            border: 1px solid $primary-blue;
+            border-radius: 50%;
+            height: 24px;
+            width: 24px;
+            padding: 2px 3px;
+            position: relative;
+            bottom: 4px;
+            cursor: pointer;
+            .icon2-add {
+                color: $primary-blue;
+                font-weight: bold;
+            }
+            &:hover {
+                background-color: $primary-blue;
+                .icon2-add {
+                    color: $white-color;
+                }
+            }
+        }
+        .doc-preview-wrapper {
+            width: 240px;
+            height: 384px;
+            border: 1px solid $gainsboro;
+            border-radius: 6px;
+            padding: 16px;
+            .doc-preview-wrapper-inner {
+                background-color: $white-lilac;
+                border: 1px solid $primary-blue;
+                border-radius: 6px;
+                height: 144px;
+            }
+            .details-wrapper {
+                border: 1px solid $white-lilac;
+                border-radius: 6px;
+                height: 40px;
+                padding: 8px;
+            }
+        }
+    }
+}

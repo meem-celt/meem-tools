@@ -1,0 +1,49 @@
+<app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+    <div class="loadingAnim left-col" style="width: calc(100% - 250px)">
+        <div class="row m-0">
+            <span class="sbh-14 d-color">RO Document (02)</span>
+            <a (click)="openUploadModal()" class="ml-3 add-button">
+                <span class="icon2-add"></span>
+            </a>
+        </div>
+        <div class="row m-0 mt-2">
+            <div class="doc-preview-wrapper">
+                <div (click)="openFilePreviewModal()" class="doc-preview-wrapper-inner">
+                    <!-- Icon + pdf, trigger file preview here -->
+                </div>
+                <div class="row mt-2">
+                    <div class="col-7 sbh-10 d-color">
+                        Tiktok_40sec_North
+                    </div>
+                    <div class="col-5 text-right t-10 d-color">
+                        INR 60CR
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-12 t-10 l-color">
+                        19 Sep '19 | 123456
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12 sbh-10 ts6 l-color text-uppercase">
+                        LINE ITEMS (01)
+                    </div>
+                </div>
+                <div class="row m-0 mt-2 details-wrapper">
+                    <div class="col-12 p-0 t-10 d-color">
+                        Ticktok_Tier2Cities_20 sep19                    
+                    </div>
+                    <div class="col-12 p-0 t-10 l-color">
+                        123400
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="loadingAnim right-col" style="width: 250px"></div>
+</div>
+
+<!-- Upload Modal -->
+<app-upload-modal #uploadModal></app-upload-modal>
+<app-file-preview #filePreviewModal></app-file-preview>
