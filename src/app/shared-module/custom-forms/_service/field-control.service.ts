@@ -19,6 +19,7 @@ import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-
 import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
 import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker-field';
 import { DiscountCalculatorField } from '../discount-calculator/discount-calculator.field';
+import { UploadButtonField } from '../upload-button/upload-button.field';
 import { DatePickerRangeWithTimepickerField } from '../date-range-picker-with-timepicker/datepicker-range-with-timepicker-field';
 import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
 import { MonthPickerField } from '../month-picker/month-picker';
@@ -129,6 +130,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.discountCalculator):
         control = new DiscountCalculatorField(field);
+        break;
+      case (InputFieldConfig.uploadButton):
+        control = new UploadButtonField(field);
         break;
       case (InputFieldConfig.datepickerRangeWithTimepicker):
         control = new DatePickerRangeWithTimepickerField(field);

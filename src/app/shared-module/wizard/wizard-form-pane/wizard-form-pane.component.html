@@ -7,6 +7,7 @@
             <app-basic-details *ngSwitchCase="'basicDetailsComponent'" (formValid)="setValidation($event)" [id]="id" [index]="index"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id" [index]="index"></app-rate-details>
             <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [lineItemDetails]="displayData" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index"></app-line-item-targeting>
+            <app-line-item-documents *ngSwitchCase="'lineItemDocumentsComponent'" (formValid)="setValidation($event)" [id]="id" [index]="index"></app-line-item-documents>
         </div>
     </div>
     <div class="footer row m-0">
@@ -14,7 +15,7 @@
             <span class="mr-1 icon2-chevron-left ic-10"></span>
             Previous
         </button>
-        <button *ngIf="!last" [disabled]="!formValid" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto">
+        <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto">
             Next
             <span class="ml-1 icon2-chevron-right ic-10"></span>
         </button>

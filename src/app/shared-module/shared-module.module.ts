@@ -107,6 +107,8 @@ import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/
 import { TimepickerAppendComponent } from './custom-forms/timepicker-append/timepicker-append.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
+import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
+import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
 
 @NgModule({
   declarations: [
@@ -195,7 +197,9 @@ import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-rang
     DiscountCalculatorComponent,
     TimepickerAppendComponent,
     TargetingComponent,
-    DateRangePickerWithTimepickerComponent
+    DateRangePickerWithTimepickerComponent,
+    LineItemDocumentsComponent,
+    UploadButtonComponent
   ],
   imports: [
     CommonModule,
