@@ -17,6 +17,8 @@ export class LeadSummaryComponent implements OnInit {
   hide = false;
   page: string;
   title = "Lead List & Summary";
+  paneKey: string;
+
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
@@ -26,6 +28,7 @@ export class LeadSummaryComponent implements OnInit {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           this.addButtonToggle = result['isOpened'];
+          this.paneKey = result['key'];
         }
       });
     }

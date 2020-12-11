@@ -25,6 +25,7 @@ export class ChannelsComponent {
   agencyLoaded = false;
 
   createOpened = false;
+  activePaneKey: string;
 
   constructor(private dataShare: DataShareService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
@@ -41,6 +42,7 @@ export class ChannelsComponent {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           this.createOpened = result['isOpened'];
+          this.activePaneKey = result['key'];
         }
       });
     }
