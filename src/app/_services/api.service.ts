@@ -393,7 +393,7 @@ export class ApiService {
   }
 
   getBillableMetric():Observable<any> {
-    return this.http.get<any>(this.config.core + '/billableMetrics/', {headers: this.headers})
+    return this.http.get<any>(this.config.core + '/billableMetric/?fields=id,name&start=0', {headers: this.headers})
   }
 
   getGoalListByLead(id):Observable<any> {

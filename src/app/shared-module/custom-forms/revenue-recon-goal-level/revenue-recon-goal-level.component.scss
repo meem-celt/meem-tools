@@ -88,22 +88,25 @@ hr {
   left: 210px;
 }
 
-::ng-deep accordion-group {
-  .card {
-    margin-top: 0px;
-    margin-bottom: 21px;
-  
-    .panel-heading {
-      margin-left: 0px;
-    }
-
-    .panel-body {
-      margin-left: 0px;
-      margin-right: 12px;
-    }
-  } 
-}
-
 .recon-button {
   position: fixed !important; right: 0; bottom: 0;
+}
+
+::ng-deep .main-row {
+  accordion-group .card .card-header {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  accordion-group .card .card-body {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  accordion-group .card .panel-body {
+    margin-left: 0px;
+    margin-right: 12px;
+  }
+}
+
+.goal-recon {
+  height: calc(100vh - 400px);
 }
