@@ -14,11 +14,13 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
 
   data: any;
-  options: any[];
+  options: any[] = [];
   firstOption: Options;
   offset: number = 0;
   maxCheckAble: number;
   height: string = '';
+
+  searchTerm = '';
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) { }
@@ -45,10 +47,15 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
     }
   }
 
-  getData(params = {}) {
-    if (params['search']) {
-      this.service.getTypeHeadSearch(this.fields.url + 'search=' + params['search'] + '&limit=10&start=' + this.offset).subscribe((result) => {
-        this.options = result.results;
+  getData() {
+    if (this.searchTerm) {
+      this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
+        if (this.offset === 0) {
+          this.options = [];
+          this.options.push.apply(this.options, [...result.results]);
+        } else {
+          this.options.push.apply(this.options, [...result.results]);
+        }
       });
     } else {
       this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
@@ -58,7 +65,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         } else {
           this.options.push.apply(this.options, [...result.results]);
         }
-        if (this.firstOption) {
+        if (this.firstOption && this.offset === 0) {
           this.options.splice(0, 0, this.firstOption);
         }
       });
@@ -66,7 +73,11 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   search(text) {
-    this.getData({ 'search': text });
+    this.searchTerm = text;
+    if (!text) {
+      this.offset = 0;
+    }
+    this.getData();
   }
 
   isChecked(id) {
