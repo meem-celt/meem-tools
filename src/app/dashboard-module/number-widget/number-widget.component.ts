@@ -82,6 +82,9 @@ export class NumberWidgetComponent implements OnInit {
         if (result.length === 0) {
           this.resultEmpty = true;
         } else {
+          if (typeof result === "object" && !Array.isArray(result) && result !== null) {
+            result = [result];
+          }
           this.resultEmpty = false;
           this.selectedMetricRevenue = result[0][this.selectedMetric.value + '__sum'];
           this.pipelineRevenue = result[0]['pipeline__sum'];

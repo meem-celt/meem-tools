@@ -94,6 +94,9 @@ export class RevenuePipelineChartComponent implements OnInit {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
+        if (typeof result === "object" && !Array.isArray(result) && result !== null) {
+          result = [result];
+        }
         this.resultData = result[0];
         let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);

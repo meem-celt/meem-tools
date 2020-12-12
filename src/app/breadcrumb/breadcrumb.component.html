@@ -10,7 +10,7 @@
       <span class="ts6 sbh-10" breadcrumbCollapse>{{'  ' + breadcrumb.label }} &nbsp; </span><span>/&nbsp;</span>
     </a>
     <a *ngIf="l && !breadcrumb.base" [routerLink]="breadcrumb.url">
-      <span class="ts6 sbh-10" breadcrumbCollapse>{{'  ' + breadcrumb.label}} &nbsp; </span>
+      <span class="ts6 sbh-10" breadcrumbCollapse>&nbsp;{{'  ' + breadcrumb.label}} &nbsp; </span>
     </a>
     <a *ngIf="l && breadcrumb.base" [routerLink]="breadcrumb.url">
       <span class="ts6 sbh-10 text-uppercase l-color">Today</span>

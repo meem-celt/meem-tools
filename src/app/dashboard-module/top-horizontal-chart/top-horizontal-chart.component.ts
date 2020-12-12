@@ -102,36 +102,46 @@ export class TopHorizontalChartComponent implements OnInit {
       if (data.type === 'bar') {
         let max_currency = Math.max.apply(null, data.series.actualData);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-
         if (data.series.name.id === 0) {
-
-          if (data.x2 - data.x1 >= 40) {
+          if (data.x2 - data.x1 === 0) {
+            data.group.elem('text', {
+              x: data.x1 + 14,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else if (data.x2 - data.x1 >= 40) {
             data.group.elem('text', {
               x: data.x1 + 24,
               y: ((data.y1 + data.y2) / 2) + 3,
               style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
             }).text(data.value.x + max_currency.symbol);
           } else {
-            if (this.expand) {
-              data.group.elem('text', {
-                x: data.x1 + 60,
-                y: ((data.y1 + data.y2) / 2) + 3,
-                style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
-              }).text(data.value.x + max_currency.symbol);
-            } else {
-              data.group.elem('text', {
-                x: data.x1 + 75,
-                y: ((data.y1 + data.y2) / 2) + 3,
-                style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
-              }).text(data.value.x + max_currency.symbol);
-            }
+            data.group.elem('text', {
+              x: data.x1 + 75,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
           }
         } else {
-          data.group.elem('text', {
-            x: data.x1 + 24,
-            y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
-          }).text(data.value.x + max_currency.symbol);
+          if (data.x2 - data.x1 === 0) {
+            data.group.elem('text', {
+              x: data.x1 + 14,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else if (data.x2 - data.x1 >= 40) {
+            data.group.elem('text', {
+              x: data.x1 + 24,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else {
+            data.group.elem('text', {
+              x: data.x1 + 75,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          }
         }
 
         if (data.value.x > 0) {
@@ -260,7 +270,6 @@ export class TopHorizontalChartComponent implements OnInit {
           this.revenueGraphData[index]['labels'] = newGraphLabels;
         }
       }
-
 
       let revenueGraphList = [];
       result.forEach(x => revenueGraphList.push(x['deliveredRevenue__sum']));
