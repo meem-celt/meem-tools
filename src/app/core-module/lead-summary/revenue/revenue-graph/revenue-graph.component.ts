@@ -49,13 +49,14 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.expand && changes.expand.currentValue !== undefined) {
-      this.data = [];
-      this.previousAction = null;
-    }
     if (changes.fieldControllerName && changes.fieldControllerName.currentValue !== undefined) {
       this.dropDownForm = this.fieldCS.toFormGroup([]);
       this.createNewForm();
+      this.loadSalesPerson();
+    }
+    if (changes.expand && changes.expand.currentValue !== undefined) {
+      this.data = [];
+      this.previousAction = null;
       this.loadSalesPerson();
     }
   }
