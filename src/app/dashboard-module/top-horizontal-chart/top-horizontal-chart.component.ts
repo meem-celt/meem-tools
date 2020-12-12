@@ -104,11 +104,20 @@ export class TopHorizontalChartComponent implements OnInit {
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
 
         if (data.series.name.id === 0) {
-          data.group.elem('text', {
-            x: data.x1 + 24,
-            y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
-          }).text(data.value.x + max_currency.symbol);
+
+          if (data.x2 - data.x1 >= 40) {
+            data.group.elem('text', {
+              x: data.x1 + 24,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else {
+            data.group.elem('text', {
+              x: data.x1 + 60,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          }
         } else {
           data.group.elem('text', {
             x: data.x1 + 24,
@@ -120,7 +129,7 @@ export class TopHorizontalChartComponent implements OnInit {
         if (data.value.x > 0) {
           // Rounded bars
           data.group.append(new Chartist.Svg('rect', {
-            x: data.x2 - 5,
+            x: data.x2 - 2,
             y: data.y2 - 11,
             height: 22,
             width: 15,
