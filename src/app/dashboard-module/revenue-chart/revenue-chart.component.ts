@@ -243,22 +243,22 @@ export class RevenueChartComponent implements OnInit {
     let selectedYears = this.filterForm.controls['year'].value;
 
     // Make defaultParams for each of the years and call the API.
-    selectedYears.forEach((year, index) => {
+    for (let i = 0; i < selectedYears.length; i++) {
       let params = Object.assign({}, this.defaultParams);
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
 
-      if (year.value < currentYear) {
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
-        params.report_parameters.date_range.end_date = year.value + '-12-31';
+      if (selectedYears[i].value < currentYear) {
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
       } else {
         let today = new Date();
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, year);
-    })
+      this.getData(params, selectedYears[i]);
+    }
   }
 
   changeMetric(value) {
@@ -374,7 +374,7 @@ export class RevenueChartComponent implements OnInit {
   }
 
   getData(passedParams, passedYear) {
-    this.apiService.getDashboardMetrics(passedParams).subscribe(result => { 
+    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => { 
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {
         result = this.reduceResponse(result);

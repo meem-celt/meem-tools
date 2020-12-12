@@ -39,10 +39,10 @@ export class RevenueBarChartComponent implements OnInit {
 
   /* Dimension Filter Options */
   dimensionFilterOptions = [
-    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' } ,
-    {label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
-    {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
-    {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
+    { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
+    { label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
+    { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
+    { label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons' }
   ];
 
   selectedMetric = this.dropdownMetrics[2];
@@ -220,22 +220,22 @@ export class RevenueBarChartComponent implements OnInit {
     this.resultTotal = 0;
 
     // Make defaultParams for each of the years and call the API.
-    selectedYears.forEach(year => {
+    for (let i = 0; i < selectedYears.length; i++) {
       let params = Object.assign({}, this.defaultParams);
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
 
-      if (year.value < currentYear) {
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
-        params.report_parameters.date_range.end_date = year.value + '-12-31';
+      if (selectedYears[i].value < currentYear) {
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
       } else {
         let today = new Date();
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, year);
-    })
+      this.getData(params, selectedYears[i]);
+    }
   }
 
   changeMetric(value) {
@@ -330,7 +330,7 @@ export class RevenueBarChartComponent implements OnInit {
   }
 
   getData(params, passedYear) {
-    this.apiService.getDashboardMetrics(params).subscribe(result => {
+    this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
@@ -364,7 +364,7 @@ export class RevenueBarChartComponent implements OnInit {
         labelInterpolationFnc: (value, index, label) => {
           let str_value = value.toString();
           if (str_value.length > 4) {
-            str_value = str_value.substring(0, str_value.length - 1); 
+            str_value = str_value.substring(0, str_value.length - 1);
           }
           return str_value + ' ' + this.maxCurrency.symbol;
         }
