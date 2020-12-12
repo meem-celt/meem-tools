@@ -237,6 +237,12 @@ export class RevenueGraphComponent implements OnChanges {
     }
   }
 
+  get isValidForm() {
+    return this.dropDownForm && this.dropDownForm.controls[this.fieldControllerName] 
+              && this.dropDownForm.controls[this.fieldControllerName].value
+              && this.dropDownForm.controls[this.fieldControllerName].value.length > 0;
+  }
+
   getSalePersonDimensionFilter(params) {
     if (this.dropDownForm.controls[this.fieldControllerName] && this.dropDownForm.controls[this.fieldControllerName].value) {
       let val = this.dropDownForm.controls[this.fieldControllerName].value;
