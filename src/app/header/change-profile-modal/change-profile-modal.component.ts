@@ -88,7 +88,10 @@ export class ChangeProfileModalComponent {
           iconClass: 'icon-approved',
           msg: msg,
           action: [{
-            text: 'close'
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();  
+            }
           }],
           timeout: 5000
         });
