@@ -17,6 +17,8 @@ export class ChangeProfileModalComponent {
   newImage: any;
   image64: any;
   files: NgxFileDropEntry[] = [];
+  isDefaultImage: Boolean = false;
+  formValid: Boolean = false;
 
 	@Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeProfileModal', { static: true }) changeProfileModal;
@@ -25,7 +27,9 @@ export class ChangeProfileModalComponent {
     private snackbarService: SnackbarService,
     private apiService: ApiService,
     private modalService: BsModalService
-  ) { }
+  ) {
+    this.snackbarService.clear();
+   }
 
   dropped(files: NgxFileDropEntry[]) {
     this.fileDropped = true;
@@ -36,6 +40,7 @@ export class ChangeProfileModalComponent {
         fileEntry.file((file: File) => {
           let reader = new FileReader();
           this.newImage = file;
+          this.formValid = true;
           reader.readAsDataURL(file);
         })
       }
@@ -49,6 +54,7 @@ export class ChangeProfileModalComponent {
   reuploadImage() {
     this.fileDropped = false;
     this.newImage = null;
+    this.formValid = false;
   }
 
   closeModal() {
@@ -61,22 +67,32 @@ export class ChangeProfileModalComponent {
   }
 
   uploadImage() {
-    let display_picture = new File([base64ToFile(this.image64)], 'New_Display_Picture.png');
-
-    let form = new FormData();
-    form.append('display_picture', display_picture, 'New_Display_Picture.png');
+    let form;
+    if (this.isDefaultImage) {
+      form = {'display_picture': null};
+    } else {
+      if (this.image64) {
+        form = new FormData();
+        let display_picture = new File([base64ToFile(this.image64)], 'New_Display_Picture.png');
+        form.append('display_picture', display_picture, 'New_Display_Picture.png');
+      }
+    }
 
     this.apiService.editUserProfile(form).subscribe(result => {
-      this.closeModal();
-      this.imageChanged.emit(true);
-      this.snackbarService.add({
-        iconClass: 'icon-approved',
-        msg: 'Your profile picture has been changed successfully.',
-        action: [{
-          text: 'close'
-        }],
-        timeout: 5000
-      });
+      if (result) {
+        let msg = this.isDefaultImage ? 'Your profile picture has been reset to default successfully!' : 'Your profile picture has been changed successfully!';
+        this.closeModal();
+        this.imageChanged.emit(true);
+        this.isDefaultImage = false;
+        this.snackbarService.add({
+          iconClass: 'icon-approved',
+          msg: msg,
+          action: [{
+            text: 'close'
+          }],
+          timeout: 5000
+        });
+      }
     })
   }
 }

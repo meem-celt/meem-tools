@@ -51,9 +51,15 @@ export class ContextualReportsComponent implements OnChanges {
   getData() {
     if (this.page == 'leadDetail') {
       this.contextName = 'Lead';
-      this.dataShare.getStickyHeaderTitle().subscribe(result=> {
-        const name = result['tooltipText']; // result['tooltipText']
-        this.data = {'id': this.id, 'name': name };
+      this.dataShare.getStickyHeaderTitle().subscribe(result => {
+        let name;
+        if (result['title']) {
+          name = result['title'];
+        }
+        if (result['data'] && result['data'].name) {
+          name = result['data'].name;
+        }
+        this.data = { 'id': this.id, 'name': name };
         this.name.emit(name);
       });
     }

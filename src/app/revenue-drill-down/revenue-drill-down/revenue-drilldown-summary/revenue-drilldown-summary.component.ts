@@ -104,7 +104,10 @@ export class RevenueDrilldownSummaryComponent {
     if (this.booked) {
       let targetStyle = window.getComputedStyle(this.booked.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 3) + 'px');
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      if(this.barData.booked === this.barData.target) {
+        this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      }
     }
     if (this.projection) {
       let targetStyle = window.getComputedStyle(this.projection.nativeElement, null);

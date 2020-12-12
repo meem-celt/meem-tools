@@ -30,18 +30,20 @@
               </image-cropper>
           </div>
           <div class="modal-footer d-flex justify-content-between">
-              <div [hidden]="fileDropped" class="t-12 custom-control custom-checkbox">
-                <input type="checkbox" class="custom-control-input" id="default" [checked]="false">
-                <label class="custom-control-label t-12 d-color" for="default" >Display default profile picture</label>
-              </div>
-              <div [hidden]="!fileDropped" class="t-12">
-                <img [src]="image64" class="img-thumbnail img-preview-thumbnail rounded-circle p-0" alt="Preview"/>
-                <span class="ml-2 sbh-14 sg-color">Preview</span> 
-              </div>
-              <div>
-                  <button (click)="closeModal()" class="btn cancel-btn sbh-14">Cancel</button>
-                  <button (click)="uploadImage()" class="btn btn-primary save-btn ml-2 sbh-14">Save Changes</button>
-              </div>
+            <div [hidden]="fileDropped" class="t-12 custom-control custom-checkbox">
+              <input type="checkbox" class="custom-control-input" id="default" [checked]="isDefaultImage"
+                (change)="isDefaultImage = !isDefaultImage;isDefaultImage ? formValid = true: formValid = false">
+              <label class="custom-control-label t-12 d-color" for="default">Display default logo</label>
+            </div>
+            <div [hidden]="!fileDropped" class="t-12">
+              <img [src]="image64" class="img-thumbnail img-preview-thumbnail rounded-circle p-0" alt="Preview" />
+              <span class="ml-2 sbh-14 sg-color">Preview</span>
+            </div>
+            <div>
+              <button (click)="closeModal()" class="btn cancel-btn sbh-14">Cancel</button>
+              <button (click)="uploadImage()" [disabled]="!formValid" class="btn btn-primary save-btn ml-2 sbh-14">Save
+                Changes</button>
+            </div>
           </div>
     </div>
 </ng-template>

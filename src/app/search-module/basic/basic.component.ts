@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2 } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -47,13 +47,15 @@ export class BasicComponent implements AfterViewInit {
    private dataShare: DataShareService,
    private highlight:  TexthighlightPipe,
    private renderer: Renderer2,
-   private cell: ElementRef) {
+   private cell: ElementRef,
+   private cdr: ChangeDetectorRef) {
      this.getActiveSearchModels();
  }
  
  ngAfterViewInit() {
    setTimeout(() => this.inputSearchField.nativeElement.focus());
    this.onKeySearch();
+   this.cdr.detectChanges();
  }
  
  onKeySearch(event: any = null) {
@@ -136,16 +138,20 @@ export class BasicComponent implements AfterViewInit {
  
  getModelWiseResult() {
    if (this.searchInput.value) {
+     this.isSearchEmpty = true;
      this.searchModels.forEach(model => {
        model['SearchResultLength'] = 3;
        const searchTerm = model.url + this.searchInput.value;
        this.api.getBaseURL(searchTerm).subscribe(result => {
          this.modelSearchResult[model.model] = result['results'];
-         this.isSearchEmpty = result['results'].length > 0 ? false : true;
+         if(result['results'].length > 0) {
+          this.isSearchEmpty = false;
+         }
        });
        setTimeout(res => {
-         this.basicSearchFetch = true;
-       },500)
+        this.basicSearchFetch = true;
+        this.cdr.detectChanges();
+      },500);
      });
    }
  }
@@ -318,7 +324,7 @@ export class BasicComponent implements AfterViewInit {
  onMouseEnter(data, index) {
    if (data && data.toolTipText) {
      this.show(data.toolTipText, index);
-   } else if (data && data.value.toolTipText) {
+   } else if (data && data.value && data.value.toolTipText) {
      this.show(data.value.toolTipText, index);
    } else {
      if (this.tooltip) {
@@ -338,18 +344,20 @@ export class BasicComponent implements AfterViewInit {
    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
  }
  
- hide() {
-   this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-   this.renderer.removeClass(this.tooltip, 'tooltip');
-   window.setTimeout(() => {
-     this.renderer.removeChild(document.body, this.tooltip);
-     let doc = document.getElementsByClassName('ng-tooltip ng-tooltip-top');
-     for (let i = 0; i <= doc.length; i++) {
-       this.renderer.removeChild(document.body, doc[0]);
-     }
-     this.tooltip = null;
-   });
- }
+  hide() {
+    if (this.tooltip) {
+      this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
+      this.renderer.removeClass(this.tooltip, 'tooltip');
+      window.setTimeout(() => {
+        this.renderer.removeChild(document.body, this.tooltip);
+        let doc = document.getElementsByClassName('ng-tooltip ng-tooltip-top');
+        for (let i = 0; i <= doc.length; i++) {
+          this.renderer.removeChild(document.body, doc[0]);
+        }
+        this.tooltip = null;
+      });
+    }
+  }
  
  create(text) {
    this.tooltip = this.renderer.createElement('span');

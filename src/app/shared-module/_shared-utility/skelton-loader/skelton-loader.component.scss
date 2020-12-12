@@ -22,9 +22,13 @@
     background: linear-gradient(-45deg, transparent, #E5E7EF, transparent);
   }
 
+  .top-header::after {
+    background: linear-gradient(-45deg, transparent, #383B52, transparent);
+  }
+
   @keyframes loading {
     0% {
-      transform: translateX(0%);
+      transform: translateX(-10%);
     }
     100% {
       transform: translateX(100%);

@@ -35,7 +35,11 @@ export class SettingsComponent implements OnInit {
 
   getUserDetails() {
     this.apiService.getUserProfileDetails().subscribe(result => {
-      this.logo = result.logo;
+      if(result.logo) {
+        this.logo = result.logo;
+      } else {
+        this.logo = './assets/images/voiro_logo.svg';
+      }
     })
   }
 

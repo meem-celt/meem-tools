@@ -39,8 +39,13 @@ export class DownloadJSONComponent implements OnChanges {
       preference: new FormControl('true', [Validators.required])
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      this.pageHeader = result['tooltipText'];
-    })
+      if(result['title']) {
+        this.pageHeader = result['title'];
+      }
+      if(result['data'] && result['data'].name) {
+        this.pageHeader = result['data'].name;
+      }
+    }); 
     this.modalService.onShow.subscribe(() => {
       this.renderer.removeClass(document.body, 'overflow-scroll-y');
       this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')

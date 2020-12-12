@@ -19,8 +19,7 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserSummaryData;
   page = DatatableConfig.ADVERTISER;
   expandTableView = false;
-  feild = 'advertiser__id';
-  revenueData;
+  field = 'advertiser__id';
   expandRevenue: boolean = false;
   end = 2;
   count = 0;
@@ -32,6 +31,8 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
+  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -42,14 +43,13 @@ export class AdvertiserDetailComponent implements OnInit {
       this.id = params['id'];
     });
     this.getAdvertiser();
-    this.getAdvertiserRevenueData();
     this.getAdvertiserSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }
 
   getAdvertiser() {
-    this.service.getChannelsAdverstiserMetaDataById(this.id).subscribe(data => {
+    this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.advertiser = data;
       if(this.advertiser.tags) {
         this.tagCount = this.advertiser.tags.length;
@@ -57,36 +57,23 @@ export class AdvertiserDetailComponent implements OnInit {
       if (!this.advertiser.logoImage) {
         this.advertiser['background_color'] = this.dataShare.getRandomColor();
       }
-      Object.entries(data).map(entry => {
-        let key = entry[0];
-        const value = entry[1];
-;        if (key === 'advertiserType' || key === 'vertical' || key === 'salesPerson') {
-          if(value) {
-            if (key === 'advertiserType') {
-              this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'].charAt(0) + value['name'].slice(1,value['name'].length).toLowerCase() : value['user'] ? value['user'].username : '' });
-            } else {
-              this.advertiserMetaData.push({ 'name': key.split(/(?=[A-Z])/).join(' '), 'value': value['name'] ? value['name'] : value['user'] ? value['user'].username : '' });
-            }
-            this.count++;
-          }
-        }
-        this.end = this.count > 3 ? 5 : 2;
-      });
-      this.advertiserLoaded = true;
       this.changeDetector.detectChanges();
       if(this.advertiser) {
         this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.advertiser, 'name':'Advertiser'});
         this.breadcrumbService.addBreadcrumb({type: 'Advertiser Detail', label: this.advertiser.name, url: this.router.url });
       }
-    },
-    error => {this.advertiserMetaData = [];}
-    );
-  }
+    });
 
-  getAdvertiserRevenueData() {
-    this.service.getChannelsAdvertiserDetailById(this.id).subscribe(result => {
-      this.revenueData = result;
-      this.revenueLoaded = true;
+    this.service.getChannelsMetaData('advertiser', this.id, this.service.toQueryParams(this.channelsMetaParams)).subscribe(res => {
+      this.advertiserLoaded = true;
+      let metaDataKeys = Object.keys(res);
+      for (let key of metaDataKeys) {
+        this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        this.count++;
+      }
+      this.end = this.count > 3 ? 5 : 2;
+    }, error => {
+    this.advertiserMetaData = [];
     });
   }
   

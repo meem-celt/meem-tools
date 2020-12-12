@@ -2,20 +2,7 @@
     <div class="top-half p-0 w-100" *ngIf="!expandTableView">
         <div class="caption d-flex w-100" @title>
             <div class="col-6 pl-0 h-100">
-                <app-skelton-loader *ngIf="!loaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
-                </app-skelton-loader>
                 <app-skelton-loader *ngIf="!loaded" width="200" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-                <div class="d-flex align-items-center loadingAnim" *ngIf="data && loaded">
-                    <div><span class="icon2-campaign icon-size-24 w-color mr-2"></span></div>
-                    <div class="h-24 w-color text-nowrap  overflow-hidden header" appEllipses #title>
-                        {{ data.name }}</div>
-                    <div class="p-1 ml-3 id-box t-10 text-center">{{ data.id }}</div>
-                    <div class="p-1 ml-3 id-box t-10" *ngFor="let adServer of data.adServer">{{ adServer }}</div>
-                    <div class="d-flex" *ngFor="let state of data.object_state">
-                        <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
-                        <div class="px-1 t-12 live font-weight-bold" *ngIf="state.name ===  'Live'">LIVE</div>
-                    </div>
-                </div>
                 <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="data && loaded">
                     <div class="t-14 ship-clove-color" *ngIf="data.lead && data.lead.advertiser"> {{ data.lead.advertiser.name }}
                     </div>

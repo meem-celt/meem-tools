@@ -48,15 +48,11 @@ export class TopHeaderComponent implements OnInit {
       this.editPencil = result;
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result.hasOwnProperty('tooltipText')) {
-        this.toolTipText = result['tooltipText'];
-        this.titleService.setTitle(result['tooltipText']);
+      if(result['title']) {
+        this.titleService.setTitle(result['title']);
       }
-      if (result.hasOwnProperty('ellipsesText')) {
-        this.title = result['ellipsesText'];
-      }
-      if (result.hasOwnProperty('icon')) {
-        this.icon = result['icon'];
+      if(result['data'] && result['data'].name) {
+        this.titleService.setTitle(result['data'].name);
       }
     });
 

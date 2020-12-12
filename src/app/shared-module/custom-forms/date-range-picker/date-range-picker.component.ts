@@ -68,7 +68,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
-      if(res){
+      if(res && !this.datepickerOpen){
         this.datepicker.hide();
       }
      });

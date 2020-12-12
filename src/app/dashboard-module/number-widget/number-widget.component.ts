@@ -83,8 +83,8 @@ export class NumberWidgetComponent implements OnInit {
           this.resultEmpty = true;
         } else {
           this.resultEmpty = false;
-          this.selectedMetricRevenue = result[this.selectedMetric.value + '__sum'];
-          this.pipelineRevenue = result.pipeline__sum;
+          this.selectedMetricRevenue = result[0][this.selectedMetric.value + '__sum'];
+          this.pipelineRevenue = result[0]['pipeline__sum'];
           if (this.selectedMetricRevenue && this.pipelineRevenue) {
             let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
             max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);

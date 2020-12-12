@@ -90,11 +90,11 @@ export class RevenuePipelineChartComponent implements OnInit {
 
   getData() {
     this.service.getDashboardMetrics(this.params).subscribe((result) => {
-      if (Array.isArray(result)) {
+      if (Array.isArray(result) && result.length === 0) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
-        this.resultData = result;
+        this.resultData = result[0];
         let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
         this.resultData['projection__sum'] = this.resultData['bookedRevenue__sum'] + (0.5 * Number(this.resultData['pipeline__sum']));
