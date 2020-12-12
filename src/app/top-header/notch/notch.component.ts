@@ -31,6 +31,7 @@ export class NotchComponent {
   rangeDates = [];
   currencyFormat: string;
   screenWidth: number;
+  targetBookedSame = false;
 
   barData = {
     'target': 0,
@@ -122,6 +123,12 @@ export class NotchComponent {
       'booked': this.resultData.booked_revenue,
       'delivered': this.resultData.delivered_revenue
     }
+    if (data.booked === data.target) {
+      this.targetBookedSame = true;
+    } else {
+      this.targetBookedSame = false;
+    }
+    this.setArrowPosition();
     let max = 0;
     for (let d in data) {
       if (data[d] > max) {
@@ -179,7 +186,7 @@ export class NotchComponent {
       this.length = impList.length;
       const impData = {'name': 'impression', 'data': impList};
       const invData = {'name': 'inventory', 'data': invList};
-      this.hoverGraphData.series = [impData, invData];
+      this.hoverGraphData.series = [invData, impData];
       
       
       this.hoverGraphOptions.axisY = {
@@ -213,10 +220,12 @@ export class NotchComponent {
       this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
     }
     if (this.booked) {
-      let targetStyle = window.getComputedStyle(this.booked.nativeElement, null);
-      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
-      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+      let bookedStyle = window.getComputedStyle(this.booked.nativeElement, null);
+      let bookedRight = parseInt(bookedStyle.getPropertyValue("right").split('p')[0]);
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
+      if (this.targetBookedSame) {
+        this.targetArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
+      }
     }
   }
 }

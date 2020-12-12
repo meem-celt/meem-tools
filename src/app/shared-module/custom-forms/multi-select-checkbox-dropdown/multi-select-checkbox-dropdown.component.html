@@ -5,7 +5,7 @@
         <i class="icon ic-12 icon2-search"></i>
       </span>
   </div>
-    <input class="form-control pl-0 t-10 sg-color h-100" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
+    <input class="form-control pl-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
     (input)="search($event.target.value)" appFieldFocus/>
     <input type="hidden" [formControlName]="fields.key" appFieldFocus/>
   </div>
