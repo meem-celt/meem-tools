@@ -16,7 +16,7 @@
 
   <div [ngClass]="goalSummaryCount || goalSummaryCount == 0 ? 'd-block': 'd-none'">
     <div class="ml-2 d-flex justify-content-between align-items-center my-4" *ngIf="goal">
-      <div class="server-tag sbh-10 d-color bpw-color px-2 py-1"> {{ goal.server.name }} </div>
+      <div class="server-tag sbh-10 d-color bpw-color px-2 py-1" *ngIf="goal.server && goal.server.name"> {{ goal.server.name }} </div>
       <!-- <div class="cursor l-color t-12" *ngIf="goal && !goal.revenue.exist"><span class="icon2-pushed mr-2"></span>Push to
         Adserver</div> -->
     </div>
@@ -31,6 +31,7 @@
     </div>
     <div class="ml-2 grid-container">
       <div class="grid-item" *ngFor="let data of meta" [ngClass]="data.name ? '': 'p-0'">
+        <div class="t-12 d-color" *ngIf="!data.value">-</div>
         <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
         <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
       <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
