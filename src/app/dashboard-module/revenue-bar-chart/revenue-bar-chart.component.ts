@@ -132,7 +132,7 @@ export class RevenueBarChartComponent implements OnInit {
         key: 'year-bar',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -175,7 +175,7 @@ export class RevenueBarChartComponent implements OnInit {
         key: 'year-bar',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       }),
@@ -251,8 +251,8 @@ export class RevenueBarChartComponent implements OnInit {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'name-bar',
         label: 'name',
-        url: `core/${newFilter}/?fields=id,name&`,
-        placeHolder: `Search ${this.selectedDimension.label}`,
+        url: `core/${newFilter}/?fields=id,name&__isnull=false&`,
+        placeHolder: `Search`,
         maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }
       })
@@ -278,7 +278,7 @@ export class RevenueBarChartComponent implements OnInit {
         key: 'year-bar',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
