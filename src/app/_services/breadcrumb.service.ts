@@ -1,6 +1,7 @@
 import { BehaviorSubject } from "rxjs";
 import { Breadcrumb } from '../breadcrumb/breadcrumb';
 import { Injectable } from "@angular/core";
+import { BrandDetailComponent } from "../channels-module/channels/brand-detail/brand-detail.component";
 
 @Injectable()
 
@@ -18,7 +19,6 @@ export class BreadcrumbService {
         if (index > -1) {
             breadcrumbArray = breadcrumbArray.slice(0, index);
         }
-
         if (baseBreadcrumbs.includes(breadcrumb.type)) {
             breadcrumbArray = [];
             breadcrumb.base = true;

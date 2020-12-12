@@ -84,6 +84,9 @@ export class InventoryWidgetComponent implements OnInit {
       if (Array.isArray(result)) {
         this.resultEmpty = true;
       } else {
+        if (typeof result === "object" && !Array.isArray(result) && result !== null) {
+          result = [result];
+        }
         result = result[0];
         this.inventoryWidgetData.series = [
           { 'name': 'filled inventory', data: result.inventory__sum },
