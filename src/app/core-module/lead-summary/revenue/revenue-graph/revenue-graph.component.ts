@@ -277,6 +277,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   callSalesPersonCurrentMonthAPI() {
+    this.loader = true;
     let params = {
       "report_parameters": {
         "date_range": {
@@ -302,6 +303,7 @@ export class RevenueGraphComponent implements OnChanges {
 
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
+    this.loader = false;
       let temp = [];
       result.forEach(element => {
         const t = {

@@ -36,8 +36,8 @@ export class D3RevenueGraphComponent implements OnChanges {
     if(changes.hightlight && changes.hightlight.currentValue !== undefined) {
       this.hightlight = changes.hightlight.currentValue;
     }
+    this.checkIsEmptyCurrentMonth(this.data);
     setTimeout(() => {
-      this.checkIsEmptyCurrentMonth(this.data);
       this.drawChart(this.data);
     }, 200);
   }
