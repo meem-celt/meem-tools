@@ -6,7 +6,7 @@
       </span>
   </div>
     <input class="form-control pl-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
-    (input)="search($event.target.value)" appFieldFocus/>
+    (input)="search($event.target.value)" autocomplete="off" appFieldFocus/>
     <input type="hidden" [formControlName]="fields.key" appFieldFocus/>
   </div>
   <div #scrollMe (scroll)="onScroll($event)"  class="overflow-auto text-12 d-color scrollable-menu p-2">

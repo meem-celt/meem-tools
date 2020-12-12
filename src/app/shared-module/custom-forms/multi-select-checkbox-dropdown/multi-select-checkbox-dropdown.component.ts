@@ -73,7 +73,12 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       });
     } else {
       this.service.getTypeHeadSearch(this.fields.url + '&search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
-        this.options = result.results;
+        if (this.offset === 0) {
+          this.options = [];
+          this.options.push.apply(this.options, [...result.results]);
+        } else {
+          this.options.push.apply(this.options, [...result.results]);
+        }
       });
     }
   }

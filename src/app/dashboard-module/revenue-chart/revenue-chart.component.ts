@@ -274,7 +274,7 @@ export class RevenueChartComponent implements OnInit {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'name',
         label: 'name',
-        url: `core/${newFilter}/?fields=id,name&`,
+        url: `core/${newFilter}/?name__isnull=false&fields=id,name&`,
         placeHolder: `Search ${this.selectedDimension.label}`,
         maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }
