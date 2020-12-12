@@ -67,9 +67,11 @@ export class ChannelsComponent {
   setNameLogoKey(channelsType,data) {
     let namekey = channelsType.concat('__name');
     let logoKey = channelsType.concat('__logoImage');
+    let idKey = channelsType.concat('__id');
      data.forEach(res => {
       res['name'] =  res[namekey];
       res['logo'] =  res[logoKey] ? res[logoKey] : '';
+      res['id'] =  res[idKey] ? res[idKey] : '';
     });
   }
 }
