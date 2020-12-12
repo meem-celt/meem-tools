@@ -112,11 +112,19 @@ export class TopHorizontalChartComponent implements OnInit {
               style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
             }).text(data.value.x + max_currency.symbol);
           } else {
-            data.group.elem('text', {
-              x: data.x1 + 60,
-              y: ((data.y1 + data.y2) / 2) + 3,
-              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
-            }).text(data.value.x + max_currency.symbol);
+            if (this.expand) {
+              data.group.elem('text', {
+                x: data.x1 + 60,
+                y: ((data.y1 + data.y2) / 2) + 3,
+                style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+              }).text(data.value.x + max_currency.symbol);
+            } else {
+              data.group.elem('text', {
+                x: data.x1 + 75,
+                y: ((data.y1 + data.y2) / 2) + 3,
+                style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+              }).text(data.value.x + max_currency.symbol);
+            }
           }
         } else {
           data.group.elem('text', {
