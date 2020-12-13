@@ -91,8 +91,9 @@ export class ComboDatepickerComponent implements OnInit {
     this.daterange = true;
     this.hideDatepicker = true;
     this.date_range_value = this.date_range_value.slice();
-    if(this.fields.key === 'created_date__date' && this.formValue.indexOf(',') > -1) {
-      this.formValue = this.formValue.split(',').map(el => { if (!el.includes('"T00:00:00"')) { return el.concat("T00:00:00") }; }).join(', ');
+
+    if(this.fields.metaData && this.fields.metaData.date_time_filter && this.formValue.indexOf(',') > -1) {
+       this.formValue = this.formValue.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(', ');
     }
     this.form.controls[this.fields.key].setValue(this.formValue);
   }
@@ -156,8 +157,9 @@ export class ComboDatepickerComponent implements OnInit {
       default:
         this.daterange = true;
     }
-    if(this.fields.key === 'created_date__date' && this.formValue.indexOf(',') > -1) {
-      this.formValue = this.formValue.split(',').map(el => { if (!el.includes('"T00:00:00"')) { return el.concat("T00:00:00") }; }).join(', ');
+
+    if(this.fields.metaData && this.fields.metaData.date_time_filter && this.formValue.indexOf(',') > -1) {
+      this.formValue = this.formValue.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(', ');
     }
     this.form.controls[this.fields.key].setValue(this.formValue);
   }
