@@ -29,7 +29,7 @@ export class BreadcrumbCollapseDirective {
 
       // If there are more than 3 breadcrumbs shown, collapsible will be passed and the label will be replaced with ellipses.
       if (this.collapsible) {
-          this.truncatedText = '... / '
+          this.truncatedText = '...   '
       } else {
         this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
       }
