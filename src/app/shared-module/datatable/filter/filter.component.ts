@@ -97,12 +97,35 @@ export class FilterComponent implements OnChanges {
     }
     return key;
   }
+  
+  removeKeyFromAppliedFilterSet(key, datatable_filter) {
+    this.appliedDataTableSubFilterKeySet.delete(key);
+    delete this.filters[key];
+    this.form.controls[datatable_filter['field_config']['key']].reset();
+  }
 
+  checkkeyAlreadyInAppliedFilterSet(key, value, datatable_filter, ) {
+    if (value.indexOf(',') > -1) {
+      this.removeKeyFromAppliedFilterSet(key, datatable_filter);
+    } else {
+      if (datatable_filter['field_config']['metaData'] && datatable_filter['field_config']['metaData'].range_param) {
+        let rangeParams = datatable_filter['field_config']['metaData'].range_param;
+        this.removeKeyFromAppliedFilterSet(rangeParams, datatable_filter);
+      }
+    }
+  }
 
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
-    key = ((key === 'tentativeStartDate' || key === 'tentativeEndDate') && value.indexOf(',') > -1) ? key.concat('__range') : key;
+    if(typeof(value) !== 'object') {
+      this.checkkeyAlreadyInAppliedFilterSet(key,value,datatable_filter);
+    }
+    if (datatable_filter['field_config']['metaData'] && datatable_filter['field_config']['metaData'].range_param
+    && value && value.indexOf(',') > -1 ) {
+      let rangeParams = datatable_filter['field_config']['metaData'].range_param;
+      key = rangeParams;
+    }
     if (Array.isArray(value)) {
       this.filters[key] = value.map(el => el["id"]);
     } else {
@@ -121,6 +144,11 @@ export class FilterComponent implements OnChanges {
 
   clear_datatable_sub_filter(event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
+    if (datatable_filter['field_config']['metaData'] && datatable_filter['field_config']['metaData'].range_param ) {
+      let rangeParams = datatable_filter['field_config']['metaData'].range_param;
+      this.appliedDataTableSubFilterKeySet.delete(rangeParams);
+      delete this.filters[rangeParams];
+    }
     this.appliedDataTableSubFilter[i] = false;
     this.filterApplied = false;
     this.appliedDataTableSubFilterKeySet.delete(key);
@@ -182,7 +210,12 @@ export class FilterComponent implements OnChanges {
     this.filterApplied = false;
     this.datatable_filters.forEach((filter, i) => {
       let key = this.getKey(filter, i);
-      if (this.appliedDataTableSubFilterKeySet && this.appliedDataTableSubFilterKeySet.has(key)) {
+      let rangeParams;
+      if (filter['field_config']['metaData'] && filter['field_config']['metaData'].range_param) {
+        rangeParams = filter['field_config']['metaData'].range_param;
+      }
+      if (this.appliedDataTableSubFilterKeySet && (this.appliedDataTableSubFilterKeySet.has(key)
+        || this.appliedDataTableSubFilterKeySet.has(rangeParams))) {
         this.filterApplied = true;
       }
     });

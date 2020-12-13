@@ -18,11 +18,17 @@
         class="dropdown-item  d-flex justify-content-between align-items-center">
         <div>
           <span class="badge-round-front"
-            [ngClass]="appliedDataTableSubFilterKeySet.has(getKey(datatable_filter, i))?'':'applied-datatable-sub-filter'"></span>
+            [ngClass]="appliedDataTableSubFilterKeySet.has(getKey(datatable_filter, i))
+             || (datatable_filter['field_config']['metaData'] && 
+             datatable_filter['field_config']['metaData'].range_param && 
+             appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].range_param))?'':'applied-datatable-sub-filter'"></span>
           {{datatable_filter.field_config.label}}
         </div>
         <div class="small-link-button"
-          [ngClass]="appliedDataTableSubFilterKeySet.has(getKey(datatable_filter, i))?'':'applied-datatable-sub-filter'"
+          [ngClass]="appliedDataTableSubFilterKeySet.has(getKey(datatable_filter, i)) 
+          || (datatable_filter['field_config']['metaData'] && 
+          datatable_filter['field_config']['metaData'].range_param && 
+          appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].range_param))?'':'applied-datatable-sub-filter'"
           (click)="clear_datatable_sub_filter($event, datatable_filter, i)">Clear</div>
       </div>
       <div class="dropdown-menu dropdown-filter-sub-menu dropdown-menu-right p-0"
