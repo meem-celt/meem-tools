@@ -57,6 +57,7 @@ export class RevenueGraphComponent implements OnChanges {
     if (changes.expand && changes.expand.currentValue !== undefined) {
       this.data = [];
       this.previousAction = null;
+      this.thisMonth();
       this.loadSalesPerson();
     }
   }
