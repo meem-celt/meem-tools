@@ -23,7 +23,7 @@
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
                     (click)="filters['search']='';fetch(0);searchValue='';"></span>
-                <input class="material-text-field" type="text" placeholder="Search" (keyup)="onKeyUp($event)"
+                <input class="material-text-field" type="text" placeholder="Search" (ngModelChange)="onValueChanges($event)"
                     [(ngModel)]="searchValue" appPrefixFocus>
             </span>
         </span>
