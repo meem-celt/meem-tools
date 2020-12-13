@@ -78,10 +78,9 @@ export class InventoryWidgetComponent implements OnInit {
     this.inventoryWidgetData.series = [];
     this.inventoryWidgetData.labels = [];
     this.apiService.getInventoryWidgetMetrics(this.params).subscribe(result => {
-
       setTimeout(() => {
       // Check for result
-      if (Array.isArray(result)) {
+      if (Array.isArray(result) && result.length === 0) {
         this.resultEmpty = true;
       } else {
         if (typeof result === "object" && !Array.isArray(result) && result !== null) {
