@@ -110,7 +110,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchValue = searchTextValue.target.value;
       this.searchFilter(searchTextValue);
     });
     this.loadingIndicator = true;
@@ -172,12 +171,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return array.map(function (e) { return e.id; });
   }
 
-  onKeyUp(searchTextValue: string) {
-    this.subject.next(searchTextValue);
+  onValueChanges(e) {
+    this.subject.next(e);
   }
 
   searchFilter(event) {
-    const val = event.target.value.toLowerCase();
+    const val = event.toLowerCase();
     this.filters = [];
     if (val !== '') {
       this.filters['search'] = val;
