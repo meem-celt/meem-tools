@@ -8,7 +8,7 @@
             <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
         </div>
     </div>
-    <div class="d-block flex-column flex-grow-1" *ngIf="!resultArrived">
+    <div class="d-block flex-column flex-grow-1" *ngIf="!resultEmpty && !resultArrived">
         <app-dashboard-loader></app-dashboard-loader>
     </div>
     <div class="d-flex flex-column flex-grow-1" *ngIf="!resultEmpty && resultArrived">
@@ -19,7 +19,7 @@
             Updated at {{ updatedTimeStamp | date: 'h:mma' | lowercase }}
         </div>
     </div>
-    <div class="d-block flex-column flex-grow-1" *ngIf="resultEmpty">
+    <div class="d-block flex-column flex-grow-1" *ngIf="resultEmpty && resultArrived">
         <app-dashboard-empty></app-dashboard-empty>
     </div>
 </div>

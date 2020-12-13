@@ -4,7 +4,7 @@
     <div class="loadingAnim row options-row m-0">
         <div class="col-6">
             <span class="pw-color sbh-14">Top:</span>
-            <span class="l-color t-14 ml-1">Brand</span>
+            <span class="l-color t-14 ml-1">Advertiser</span>
         </div>
         <div class="col-6 d-flex justify-content-end">
             <app-date-toggler [default]="true" (isYearly)="changeDateRange()"></app-date-toggler>
@@ -50,13 +50,13 @@
                     </span>
                 </div>
                 <x-chartist *ngIf="!resultEmpty[i]"  [ngClass]="{'bar-series-0' : i===0, 'bar-series-1': i===1, 'bar-series-2': i===2}"
-                    [type]="type" [data]="chart" [options]="revenueGraphOptions" [events]="revenueGraphEvents">
+                    [type]="type" [data]="chart" [options]="chart['options']" [events]="revenueGraphEvents">
                 </x-chartist>
                 <app-dashboard-empty *ngIf="resultEmpty[i]"></app-dashboard-empty>
             </div>
         </div>
         <div *ngIf="!expand" class="row h-100 d-block">
-            <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphOptions"
+            <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphData[0]['options']"
                 [events]="revenueGraphEvents"></x-chartist>
             <app-dashboard-empty *ngIf="resultEmpty[0]"></app-dashboard-empty>
         </div>

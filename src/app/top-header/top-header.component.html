@@ -39,13 +39,9 @@
                 </ul>
             </div>
         </div>
-        <div class="w-50 d-flex align-items-center flex-row pw-color mt-3 title sticky-title" *ngIf="sticky">
-            <div *ngIf = "icon" [ngClass]="icon" class="mr-2 ic-24"></div>
-            <div class="h-24 w-50 text-nowrap cursor" #titleRef>
-                {{ title }}
-            </div>
-        </div>
+        <app-title [sticky]="sticky"></app-title>
     </div>
 </section>
-<app-reports-download (closePane)="reportPane=$event;isNotificationRead();" class="side-pane" *ngIf="reportPane"
-    [ngClass]="reportPane ? 'edit-side-pane-open' : 'edit-side-pane-close d-none'"></app-reports-download>
+<div class="side-pane" [ngClass]="reportPane ? 'side-pane-open' : 'side-pane-close'">
+    <app-reports-download (closePane)="reportPane=$event;isNotificationRead();" *ngIf="reportPane"></app-reports-download>
+</div>

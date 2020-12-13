@@ -86,3 +86,8 @@ input:not(:placeholder-shown) {
 input:disabled, input[disabled]{
     cursor:not-allowed !important;
 }
+
+::placeholder {
+    color: $cove-gray !important;
+    font-size: 12px;
+ }

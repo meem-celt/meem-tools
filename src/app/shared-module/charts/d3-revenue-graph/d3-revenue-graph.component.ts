@@ -36,8 +36,8 @@ export class D3RevenueGraphComponent implements OnChanges {
     if(changes.hightlight && changes.hightlight.currentValue !== undefined) {
       this.hightlight = changes.hightlight.currentValue;
     }
+    this.checkIsEmptyCurrentMonth(this.data);
     setTimeout(() => {
-      this.checkIsEmptyCurrentMonth(this.data);
       this.drawChart(this.data);
     }, 200);
   }
@@ -210,6 +210,9 @@ export class D3RevenueGraphComponent implements OnChanges {
       } else {
         if (innerHTML.length > 10) {
           el.querySelector('text').innerHTML = innerHTML.split(/[\s.]+/)[0];
+          if (innerHTML.split(/[\s.]+/)[0].length > 0) {
+            el.querySelector('text').innerHTML = innerHTML.split(/[\s.]+/)[0].substring(0, 7);
+          }
         }
       }
       let translateX = ((innerWidth/data.length) * index) + paddingLeft;

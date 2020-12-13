@@ -110,7 +110,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchValue = searchTextValue.target.value;
       this.searchFilter(searchTextValue);
     });
     this.loadingIndicator = true;
@@ -172,12 +171,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return array.map(function (e) { return e.id; });
   }
 
-  onKeyUp(searchTextValue: string) {
-    this.subject.next(searchTextValue);
+  onValueChanges(e) {
+    this.subject.next(e);
   }
 
   searchFilter(event) {
-    const val = event.target.value.toLowerCase();
+    const val = event.toLowerCase();
     this.filters = [];
     if (val !== '') {
       this.filters['search'] = val;
@@ -427,11 +426,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
     // this.fetch(this.offset);
-    this.table.recalculate();
-    this.table.recalculateColumns();
     this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
+    this.tableConfig();
+    this.resetTable();
+    this.loadingIndicator = true;
   }
 
   swapData() {
@@ -531,7 +531,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   onActivate(event) {
     if (event.type == 'click' && event.cellIndex != 0) {
       let action = DatatableConfig.DATATABLE_LINK_ACTION[this.uiElement];
-      console.log(this.dataTableTitle, action)
       if (this.dataTableTitle.toLowerCase() in action) {
         action = action[this.dataTableTitle.toLowerCase()];
       }

@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -83,7 +83,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
   getTabCount() {
-    this.data.forEach(element => {
+    if (this.data) {
+      this.data.forEach(element => {
         if (this.id) {
           element.id = this.id;
           element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
@@ -103,9 +104,11 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           }
           this.service.getTabCount(url).subscribe(result => {
             this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
+            this.getRowCount(element.name, element.countEndPoint)
           });
         }
-    });
+      });
+    }
   }
 
   getRowCount(name, url) {

@@ -252,16 +252,20 @@ export class ApiService {
     return this.http.get<any>(this.config.brand + id + '/get_oym_revenue/', { headers: this.headers });
   }
 
-  getChannelsAdverstiserMetaDataById(id): Observable<any> {
-    return this.http.get<any>(this.config.advertiser + id + '/', { headers: this.headers });
+  getChannelsAdverstiserMetaDataById(id,params): Observable<any> {
+    return this.http.get<any>(this.config.advertiser + id + '/?' + params, { headers: this.headers });
   }
 
-  getChannelsAgencyMetaDataById(id): Observable<any> {
-    return this.http.get<any>(this.config.agency + id + '/', { headers: this.headers });
+  getChannelsMetaData(channel,id,params): Observable<any> {
+    return this.http.get<any>(this.config[channel] + id + '/?' + params, { headers: this.headers });
   }
 
-  getChannelsBrandMetaDataById(id): Observable<any> {
-    return this.http.get<any>(this.config.brand + id + '/', { headers: this.headers });
+  getChannelsAgencyMetaDataById(id,params): Observable<any> {
+    return this.http.get<any>(this.config.agency + id + '/?' + params, { headers: this.headers });
+  }
+
+  getChannelsBrandMetaDataById(id,params): Observable<any> {
+    return this.http.get<any>(this.config.brand + id + '/?' + params, { headers: this.headers });
   }
 
   getChannelsMonthlyRevenue(jsonRequest): Observable<any> {
@@ -293,7 +297,7 @@ export class ApiService {
   }
 
   setGoalTargetingData(data) {
-    return this.http.post(this.config.targeting + 'createOrUpdateTargetingDFP/', data, { headers: this.headers });
+    return this.http.post(this.config.targeting + 'createOrUpdateTargetingDFPNew/', data, { headers: this.headers });
   }
   postReportDownload(jsonRequest): Observable<any> {
     return this.http.post<any>(this.config.reportsJob + 'generate_report/', jsonRequest, { headers: this.headers });
@@ -389,7 +393,7 @@ export class ApiService {
   }
 
   getBillableMetric():Observable<any> {
-    return this.http.get<any>(this.config.core + '/billableMetrics/', {headers: this.headers})
+    return this.http.get<any>(this.config.core + '/billableMetric/?fields=id,name&start=0', {headers: this.headers})
   }
 
   getGoalListByLead(id):Observable<any> {

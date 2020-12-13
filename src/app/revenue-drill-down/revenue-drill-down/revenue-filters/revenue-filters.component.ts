@@ -48,7 +48,9 @@ export class RevenueFiltersComponent implements OnInit {
         }); 
       });
       // submit data on first load by default
-      this.onSubmit();
+      if(this.formFields) {
+        this.onSubmit();
+      } 
     });
   }
 
@@ -75,37 +77,38 @@ export class RevenueFiltersComponent implements OnInit {
  
   onSubmit() {
     let submissionData = {
-      
+
     };
-    this.formFields.forEach(field => {
-      if(field.key === 'drilldownDimension') {
-        if(this.form.controls[field.key].value) {
-          submissionData['dimension_id'] = this.form.controls[field.key].value.id;
+    if (this.formFields) {
+      this.formFields.forEach(field => {
+        if (field.key === 'drilldownDimension') {
+          if (this.form.controls[field.key].value) {
+            submissionData['dimension_id'] = this.form.controls[field.key].value.id;
+          }
         }
-      }
-      if(field.key === 'salesRegion') {
-        if(this.form.controls[field.key].value) {
-          let data = [];
-        this.form.controls[field.key].value.map(el => {data.push((el.id).toString());});
-        submissionData['regionIds'] = data;
-        }  
-      }
-      if(field.key === 'org') {
-        if(this.form.controls[field.key].value) {
-          submissionData['orgId'] = this.form.controls[field.key].value.id;
+        if (field.key === 'salesRegion') {
+          if (this.form.controls[field.key].value) {
+            let data = [];
+            this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
+            submissionData['regionIds'] = data;
+          }
         }
-      }
-      if(field.key === 'monthSelection') {
-        if(this.form.controls[field.key].value) {
-          submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
-          submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
-        } else {
-          submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
-          submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
+        if (field.key === 'org') {
+          if (this.form.controls[field.key].value) {
+            submissionData['orgId'] = this.form.controls[field.key].value.id;
+          }
         }
-      }
-    });
-    
-    this.displayDataChange.emit(submissionData);
+        if (field.key === 'monthSelection') {
+          if (this.form.controls[field.key].value) {
+            submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
+            submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
+          } else {
+            submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
+            submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
+          }
+        }
+      });
+      this.displayDataChange.emit(submissionData);
+    }
   }
 }

@@ -398,7 +398,7 @@ header {
 
 
 main {
-	width: calc(100vw - 70px);
+	width: calc(100% - 70px);
 	float: right;
 	// padding: 0 40px;
 	// position: relative;
@@ -425,14 +425,15 @@ main {
 		position: sticky;
 		top: 0;
 		z-index: 999;
-		padding-bottom: 16px;
+		// margin-top: 0;
 
 		// transition: all 0.3s ease-in;
 		&.sticky {
 			background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
 			// background-size: 100vh 100vh;r
 			box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
-
+			padding-bottom: 16px;
+			margin-bottom: -16px;
 		}
 	}
 
@@ -1976,6 +1977,17 @@ i.icon.negotiation {
 	font-size: 16px;
 }
 
+.icon-type {
+	width: 29px;
+	height: 16px;
+	text-align: center;
+	background-color: #e3e7f5;
+	border-radius: 25px;
+	font-weight: 500;
+	letter-spacing: 1px;
+	font-family: "Roboto", sans-serif !important;
+ }
+ 
 //   progressbar
 .progress {
 	.progress-bar {
@@ -2114,7 +2126,7 @@ i.icon.negotiation {
 	background-color: #fff; /* Black*/
 	overflow-x: hidden; /* Disable horizontal scroll */
 	// padding-top: 60px; /* Place content 60px from the top */
-	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
+	transition: 0.2s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
 .b-none {
@@ -2669,6 +2681,10 @@ main::after {
 
 .my-12 {
 	margin: 12px 0;
+}
+
+.channels-top-half {
+	height: 259px;
 }
 
 /* Chartist Vertical Hint */

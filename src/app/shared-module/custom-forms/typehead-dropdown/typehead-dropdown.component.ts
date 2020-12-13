@@ -18,17 +18,18 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   searchText: string = '';
   next = 0;
   initial_state = true;
+  fetchDropdOwnData = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
-    // this.getData();
+    this.getData();
     this.search('');
-    if ( this.form.controls[this.fields.key].value 
-          && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
-          && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+    if (this.form.controls[this.fields.key].value
+      && this.form.controls[this.fields.key].value.hasOwnProperty("id")
+      && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
     } else {
@@ -44,13 +45,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.form.controls[this.fields.metaData['filterByKey']].valueChanges.subscribe((value) => {
         this.next = 0;
         let param = {};
-        param[this.fields.metaData['filterField']] = value.id; 
+        param[this.fields.metaData['filterField']] = value.id;
         this.getData(param);
       });
     }
 
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown =  result ? result : [];
+      this.valueDropDown = result ? result : [];
     });
     this.cdr.detectChanges();
   }
@@ -59,6 +60,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
+    } else {
+      if (!this.show) {
+        this.fetchDropdOwnData = false;
+      }
     }
 
   }
@@ -77,15 +82,21 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       return;
     }
     params['start'] = this.next;
-    if(this.searchText) {
+    if (this.searchText) {
       params['search'] = this.searchText;
     }
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
         this.options = result['results'];
       } else {
         this.options = this.options.concat(result['results']);
       }
+      this.options.filter(el => {
+        if (this.valueDropDown && el.id === this.valueDropDown['id']) {
+          this.valueDropDown = el;
+        }
+      });
       if (result['next'] !== null) {
         this.next += 10;
       } else {
@@ -102,26 +113,21 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   search(search) {
     this.searchText = search;
     if (this.fields.url) {
+      this.next = 0;
       this.getData();
     }
   }
 
   setValue(value) {
     this.initial_state = false;
-    if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)){
+    if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
       this.show = !this.show;
     }
   }
 
-  refreshDropdownData() {
-    this.show = false;
-    this.search('');
-  }
-
-  @HostListener('scroll')
-  scroll() {
+  @HostListener('scroll') scroll() {
     let obj = document.getElementById('typehead-dropdown-scroller');
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
@@ -129,4 +135,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
+  isSelect(opt) {
+    if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
+      return true;
+    }
+    return false;
+  }
 }

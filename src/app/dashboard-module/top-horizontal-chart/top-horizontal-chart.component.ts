@@ -65,14 +65,13 @@ export class TopHorizontalChartComponent implements OnInit {
 
   expand: boolean = false;
   resultEmpty = [false, false, false];
-  revenueGraphData = [{ series: [], labels: [] }, { series: [], labels: [] }, { series: [], labels: [] }];
   revenueGraphOptions: IBarChartOptions = {
     horizontalBars: true,
     height: '358px',
     width: '100%',
     axisY: {
       showGrid: false,
-      labelInterpolationFnc: (value, index, label) => {
+      labelInterpolationFnc: (value) => {
         let returnedStyle = this.getOvalStyle(value.charCodeAt(0) % 3);
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
@@ -86,6 +85,22 @@ export class TopHorizontalChartComponent implements OnInit {
       ChartistHTMLLabels()
     ]
   };
+  revenueGraphData = [
+    {
+      series: [],
+      labels: [],
+      options: Object.assign({}, this.revenueGraphOptions)
+    },
+    {
+      series: [],
+      labels: [],
+      options: Object.assign({}, this.revenueGraphOptions)
+    },
+    {
+      series: [],
+      labels: [],
+      options: Object.assign({}, this.revenueGraphOptions)
+    }];
   revenueGraphEvents: ChartEvent = {
     draw: (data) => {
       /* Set lower line to solid dash */
@@ -102,25 +117,52 @@ export class TopHorizontalChartComponent implements OnInit {
       if (data.type === 'bar') {
         let max_currency = Math.max.apply(null, data.series.actualData);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-
         if (data.series.name.id === 0) {
-          data.group.elem('text', {
-            x: data.x1 + 24,
-            y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
-          }).text(data.value.x + max_currency.symbol);
+          if (data.x2 - data.x1 === 0) {
+            data.group.elem('text', {
+              x: data.x1 + 14,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else if (data.x2 - data.x1 >= 40) {
+            data.group.elem('text', {
+              x: data.x1 + 24,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #2f325a; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else {
+            data.group.elem('text', {
+              x: data.x1 + 75,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          }
         } else {
-          data.group.elem('text', {
-            x: data.x1 + 24,
-            y: ((data.y1 + data.y2) / 2) + 3,
-            style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
-          }).text(data.value.x + max_currency.symbol);
+          if (data.x2 - data.x1 === 0) {
+            data.group.elem('text', {
+              x: data.x1 + 14,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else if (data.x2 - data.x1 >= 40) {
+            data.group.elem('text', {
+              x: data.x1 + 24,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          } else {
+            data.group.elem('text', {
+              x: data.x1 + 75,
+              y: ((data.y1 + data.y2) / 2) + 3,
+              style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
+            }).text(data.value.x + max_currency.symbol);
+          }
         }
 
         if (data.value.x > 0) {
           // Rounded bars
           data.group.append(new Chartist.Svg('rect', {
-            x: data.x2 - 5,
+            x: data.x2 - 2,
             y: data.y2 - 11,
             height: 22,
             width: 15,
@@ -159,11 +201,14 @@ export class TopHorizontalChartComponent implements OnInit {
   toggleExpand() {
     if (this.expand) {
       this.expand = false;
-      this.revenueGraphOptions.height = '358px';
+      this.revenueGraphData.forEach(chart => {
+        chart.options.height = '358px';
+      })
     } else {
       this.expand = true;
-      this.revenueGraphOptions.height = '598px';
-    }
+      this.revenueGraphData.forEach(chart => {
+        chart.options.height = '598px';
+      })    }
     this.resultArrived = false;
     this.expandDashboardGraph.emit({ component: 'top-horizontal-chart', expand: this.expand });
     this.changeDateRange();
@@ -173,7 +218,10 @@ export class TopHorizontalChartComponent implements OnInit {
     this.dateRangeOpen = false;
     this.resultArrived = false;
     // Clear out all series data. 
-    this.revenueGraphData = [{ series: [], labels: [] }, { series: [], labels: [] }, { series: [], labels: [] }];
+    this.revenueGraphData.forEach(chart => {
+      chart.series = [];
+      chart.labels = [];
+    })
 
     if (this.filterForm.controls['year-top-brand'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year-top-brand'].value.length + ' years';
@@ -244,7 +292,6 @@ export class TopHorizontalChartComponent implements OnInit {
         }
       }
 
-
       let revenueGraphList = [];
       result.forEach(x => revenueGraphList.push(x['deliveredRevenue__sum']));
 
@@ -257,18 +304,26 @@ export class TopHorizontalChartComponent implements OnInit {
       this.revenueGraphData[index]['labels'] = this.revenueGraphData[index]['labels'].reverse();
       this.revenueGraphData[index]['series'][0].data = this.revenueGraphData[index]['series'][0].data.reverse();
 
-      this.revenueGraphOptions.axisX = {
+      this.revenueGraphData[index]['options']['axisX'] = {
         showGrid: true,
         showLabel: true,
-        labelInterpolationFnc: (value) => {
-          return '<span class="ct-label">' + value.toString() + max_currency.symbol + "</span>";
+        labelInterpolationFnc: (value, index, labels) => {
+          if (index === labels.length - 1) {
+            return;
+          } else {
+            return '<span class="ct-label">' + value.toString() + max_currency.symbol + "</span>";
+          }
         }
       }
 
       if (this.expand) {
-        this.revenueGraphOptions.axisY.offset = 250;
+        this.revenueGraphData.forEach(chart => {
+          chart.options.axisY.offset = 250;
+        })
       } else {
-        this.revenueGraphOptions.axisY.offset = 200;
+        this.revenueGraphData.forEach(chart => {
+          chart.options.axisY.offset = 200;
+        })
       }
 
       setTimeout(() => {

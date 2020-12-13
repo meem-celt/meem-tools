@@ -16,3 +16,9 @@ export class dateRange {
     public start_date: string;
     public end_date: string;
 }
+export class channels_revnue_parameters {
+    public dimensions: Array<1> ;
+    public dimension_filters = [{'filters':[new filters()]}];
+    public metrics:Array<string> = ["deliveredRevenue"];
+    public date_range = new dateRange();
+}

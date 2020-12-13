@@ -5,7 +5,7 @@
         <input type="text" id="hour" name="lname"
             oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" autocomplete="off"
             maxlength="2" style="height: 25px;" (input)="setHourOnkeyPressed($event.target.value)" [value]='hours'
-            [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }">
+            [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }"  (keyup) = "setHourOnUpDownkeyPressed(hours,$event)">
         <span>:</span>
         <input type="text" id="minutes" name="lname" autocomplete="off" maxlength="2" style="height: 25px;"
             [value]='minutes' [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }"

@@ -1,6 +1,6 @@
 <span class="datatable-header-cell-wrapper">
-    <div class="datatable-header-cell-label ts6" [ngClass]="draggable? 'draggable': ''" scope="col"> 
-        <span style="cursor: pointer" (mouseover)="onOver(true)" (mouseout)="onOver(false)">{{ headerColumn.name }}</span>
+    <div class="datatable-header-cell-label ts6" [ngClass]="draggable? 'draggable': ''" scope="col" (mouseover)="onOver(true)" (mouseout)="onOver(false)"> 
+        <span style="cursor: pointer" >{{ headerColumn.name }}</span>
         <div class="sorting-controls" [style.width]="isExpandableCheck ? '40px' : '15px'">
             <span *ngIf="headerColumn.isSortable">
                 <a (click)="sort(headerColumn.orderingField, '')" href="Javascript:;" class="table-sort-asc sorting" [hidden]="!over"></a>

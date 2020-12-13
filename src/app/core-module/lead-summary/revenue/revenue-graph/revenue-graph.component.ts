@@ -20,6 +20,7 @@ export class RevenueGraphComponent implements OnChanges {
   @Input() dimensions: string;
 
   dropDownOpen = false;
+  loader = false;
   username = 'All';
   dropDownForm: FormGroup;
   dropdownField: BaseInputField<any>[];
@@ -48,14 +49,14 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes.fieldControllerName && changes.fieldControllerName.currentValue !== undefined) {
+      this.dropDownForm = this.fieldCS.toFormGroup([]);
+      this.createNewForm();
+      this.loadSalesPerson();
+    }
     if (changes.expand && changes.expand.currentValue !== undefined) {
       this.data = [];
       this.previousAction = null;
-    }
-    if (changes.fieldControllerName && changes.fieldControllerName.currentValue !== undefined) {
-      console.log(this.dimensions, this.formName, this.fieldControllerName)
-      this.dropDownForm = this.fieldCS.toFormGroup([]);
-      this.createNewForm();
       this.loadSalesPerson();
     }
   }
@@ -236,6 +237,12 @@ export class RevenueGraphComponent implements OnChanges {
     }
   }
 
+  get isValidForm() {
+    return this.dropDownForm && this.dropDownForm.controls[this.fieldControllerName] 
+              && this.dropDownForm.controls[this.fieldControllerName].value
+              && this.dropDownForm.controls[this.fieldControllerName].value.length > 0;
+  }
+
   getSalePersonDimensionFilter(params) {
     if (this.dropDownForm.controls[this.fieldControllerName] && this.dropDownForm.controls[this.fieldControllerName].value) {
       let val = this.dropDownForm.controls[this.fieldControllerName].value;
@@ -276,6 +283,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   callSalesPersonCurrentMonthAPI() {
+    this.loader = true;
     let params = {
       "report_parameters": {
         "date_range": {
@@ -301,6 +309,7 @@ export class RevenueGraphComponent implements OnChanges {
 
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
+    this.loader = false;
       let temp = [];
       result.forEach(element => {
         const t = {
@@ -348,6 +357,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   callSalesPersonAPI(date) {
+    this.loader = true;
     const dateRange = this.getOverallDates(date);
     let params = {
       "report_parameters": {
@@ -369,11 +379,11 @@ export class RevenueGraphComponent implements OnChanges {
 
     const url = "core/salesPersonMetrics/metrics/";
     this.api.postBaseURL(url, params).subscribe(result => {
+      this.loader = false;
       this.data = this.getFormatedData(dateRange, result);
       const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
       this.previousMidDate = response.previousMidDate;
       this.nextMidDate = response.nextMidDate;
     });
   }
-
 }

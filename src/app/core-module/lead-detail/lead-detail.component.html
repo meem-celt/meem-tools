@@ -2,15 +2,6 @@
   <div class="top-half p-0 w-100" *ngIf="!expandTableView">
     <div class="caption d-flex w-100" @title>
       <div class="col-6 pl-0 h-100" >
-        <app-skelton-loader *ngIf="!metaDataLoaded" width="600" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C">
-        </app-skelton-loader> 
-        <div class="d-flex align-items-center loadingAnim" *ngIf="data && metaDataLoaded">
-          <div class="icon2-leads ic-24 w-color"></div>
-          <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title> {{ data.name }}</div>
-          <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="id">{{ id }}</div>
-          <div class="p-1 ml-3 t-10 delivered-box text-uppercase" *ngIf="data.leadType">{{ data.leadType.name | slice:0:1 }}</div>
-          <app-object-status [filterKey]="'id'" [id]="id"></app-object-status>
-        </div>
         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
         </app-skelton-loader> 
         <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">
@@ -18,16 +9,16 @@
           <div class="t-14 ship-clove-color pl-1"  *ngIf="data.brand && data.brand.name"> - {{ data.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions">
             <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
-              *ngFor="let option of data.leadOptions | slice:0:end">{{ option }}</div>
+              *ngFor="let option of data.leadOptions | slice:0:end">{{ option.name }}</div>
           </div>
-          <div class="dropdown" *ngIf="data.leadOptions && leadOptionsCount - end > 0">
+          <div class="dropdown" *ngIf="data.leadOptions && data.leadOptions.length - end > 0">
             <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = false">
-              + {{leadOptionsCount - end }} More
+              + {{data.leadOptions.length - end }} More
             </div> 
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
               <div class="m-1 lead-options-2 py-1 px-2"
-                *ngFor="let option of data.leadOptions | slice: end:leadOptionsCount">
-                {{ option }}</div>
+                *ngFor="let option of data.leadOptions | slice: end:data.leadOptions.length">
+                {{ option.name }}</div>
             </div>
           </div>
         </div>
@@ -36,8 +27,8 @@
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
   
     </div>
-    <div class="d-flex w-100">
-      <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
+    <div class="d-flex w-100 meta-delivery-comp">
+      <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
       <metadata [data_dict]="data_dict" class="mr-2"  *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
       [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54'"></metadata>
       <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'leadID'" (expandEvent)="onExpandDeliveryStatus($event)"
@@ -53,27 +44,26 @@
       <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'leadID'"></app-campaign-summary-pane>
     </div>
   </div>
-  <div *ngIf="lineItemPaneToggle" class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-li-pane [id]="lineItemClickId" appPaneClose></app-lead-li-pane>
+  <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle" ></app-lead-li-pane>
   </div>
   <div class="side-pane" [ngClass]="editButtonToggle ? 'edit-side-pane-open' : 'edit-side-pane-close'">
-    <app-lead-edit [id]="id" (leadUpdated)="getLeadData()"></app-lead-edit>
+    <app-lead-edit [id]="id" (leadUpdated)="getLeadData()" *ngIf="editButtonToggle"></app-lead-edit>
   </div>
 
-  <div *ngIf="goalPaneToggle" class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose></app-lead-goal-pane>
+  <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
   </div>
 
-  <div *ngIf="revenueReconcilationToggle" class="side-pane"
-    [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
+  <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
     <app-revenue-reconcilation-pane (name)="contextualPageName=$event;" [parameters]="leadDetailInfo"
-      [reconTab]="reconTab"></app-revenue-reconcilation-pane>
+      [reconTab]="reconTab"  *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
   </div>
   
-  <div *ngIf="revenueReconcilationEditToggle" class="side-pane"
+  <div class="side-pane"
     [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
     <app-revenue-reconcilation-edit-pane [name]="goalClickName" [goalId]="goalClickId" [reconEditTab]="reconEditTab"
-      [leadDetailInfo]="leadDetailInfo"></app-revenue-reconcilation-edit-pane>
+      [leadDetailInfo]="leadDetailInfo" *ngIf="revenueReconcilationEditToggle"></app-revenue-reconcilation-edit-pane>
   </div>
 </div>
 <app-snackbar></app-snackbar>

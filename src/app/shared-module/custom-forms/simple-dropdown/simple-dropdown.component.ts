@@ -33,4 +33,11 @@ export class SimpleDropdownComponent implements OnInit {
     this.show = false;
   }
 
+  isSelect(opt) {
+    if (opt && opt.name === this.form.controls[this.fields.key].value) {
+      return true;
+    }
+    return false;
+  }
+
 }

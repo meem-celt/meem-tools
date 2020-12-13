@@ -50,6 +50,16 @@ export class SingleDatePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+    this.dataShare.getDropDownStateForFilter().subscribe(res => {
+      if (res && !this.datepickerOpen) {
+        this.datepicker.hide();
+      }
+    });
+    this.dataShare.getToggleCloseDatePicker().subscribe(event => {
+      if (this.datepicker) {
+        this.datepicker.hide();
+      }
+    });
     this.cdr.detectChanges();
   }
 

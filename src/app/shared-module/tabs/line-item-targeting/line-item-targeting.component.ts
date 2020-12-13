@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-line-item-targeting',
@@ -28,10 +29,12 @@ export class LineItemTargetingComponent implements OnChanges {
   @Input() lineItemDetails: any;
   loaded = false;
   formLoaderCounter = 0;
+  formReloaded = true;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private fb: FormBuilder) {
+    private fb: FormBuilder,
+    private snackbarService:SnackbarService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -49,6 +52,7 @@ export class LineItemTargetingComponent implements OnChanges {
     setTimeout(() => {
       this.onTabSelect('frequencytable');
       this.loaded = true;
+      this.formReloaded = true;
     }, 500);
   }
 
@@ -286,40 +290,53 @@ export class LineItemTargetingComponent implements OnChanges {
     }
   }
 
-  getCount(formName) {
-    if (formName === 'geo') {
-      let included = 0, excluded = 0;
-      if (this.form.controls.hasOwnProperty('geoincluded')) {
-        included = this.form.controls['geoincluded'].value ? this.form.controls['geoincluded'].value.length : 0;
+  isFormEmpty(formFields) {
+    let isFormValid = false;
+    formFields.some(el => {
+      if(this.form.value[el.key] && this.form.value[el.key].length) {
+        isFormValid = true;
+        return isFormValid;
       }
-      if (this.form.controls.hasOwnProperty('geoexcluded')) {
-        excluded = this.form.controls['geoexcluded'].value ? this.form.controls['geoexcluded'].value.length : 0;
-      }
-      return "(".concat(included.toString(), ") (", excluded.toString(), ")");
-    } if (formName.includes('demo')  && this.form.controls['age'] && this.form.controls['gender']) {
-      const age = this.form.controls['age'].value ? this.form.controls['age'].value.length : 0;
-      const gender = this.form.controls['gender'].value ? this.form.controls['gender'].value.length : 0;
-      return "(" + age.toString() + ")  (" + gender.toString() + ")";
-    } if (formName === 'frequencytable') {
-      return "(".concat(this.form.controls['frequencytable'] ? this.form.controls['frequencytable'].value.length : 0, ")");
-    } if(formName === 'content_title' && this.form.controls.hasOwnProperty('content_title_include') && this.form.controls.hasOwnProperty('content_title_exclude')) {
-      let content_title_include = this.form.controls['content_title_include'].value ? this.form.controls['content_title_include'].value.length : 0;
-      let content_title_exclude = this.form.controls['content_title_exclude'].value ? this.form.controls['content_title_exclude'].value.length : 0;
-      return "(" + content_title_include.toString() + ")  (" + content_title_exclude.toString() + ")";
-    } if(formName === 'sbu' && this.form.controls.hasOwnProperty('sbu_include') && this.form.controls.hasOwnProperty('sbu_exclude')) {
-      let sbu_include = this.form.controls['sbu_include'].value ? this.form.controls['sbu_include'].value.length : 0;
-      let sbu_exclude = this.form.controls['sbu_exclude'].value ? this.form.controls['sbu_exclude'].value.length : 0;
-      return "(" + sbu_include.toString() + ")  (" + sbu_exclude.toString() + ")";
-    } if(formName === 'language' && this.form.controls.hasOwnProperty('content_language_include') && this.form.controls.hasOwnProperty('content_language_exclude')) {
-      let content_language_include = this.form.controls['content_language_include'].value ? this.form.controls['content_language_include'].value.length : 0;
-      let content_language_exclude = this.form.controls['content_language_exclude'].value ? this.form.controls['content_language_exclude'].value.length : 0;
-      return "(" + content_language_include.toString() + ")  (" + content_language_exclude.toString() + ")";
-    } if (formName === 'trackersAndUrl' && this.form.controls.hasOwnProperty('trackerOption')) {
-      let tracker_options = this.form.controls['trackerOption'].value ? this.form.controls['trackerOption'].value.length : 0;
-      return "(" + tracker_options.toString() + ")";
-    } else {
-      return "(".concat(this.formValues[formName] ? this.formValues[formName].length : 0, ")");
+    });
+   return isFormValid;
+  }
+
+  showFormMarker(formName) {
+    let isFormValid = false;
+    if (formName === "content_title" || formName === "content_language" || formName === "sbu" || formName === 'geo') {
+      const include = formName + "_include";
+      const exclude = formName + "_exclude";
+      return Boolean(this.form.value[include] ? this.form.value[include].length : false)
+        || Boolean(this.form.value[exclude] ? this.form.value[exclude].length : false);
+    } else if (formName.includes('demo')) {
+      return Boolean(this.form.value['age'] ? this.form.value['age'].length : false)
+        || Boolean(this.form.value['gender'] ? this.form.value['gender'].length : false);
+    } else if (formName === 'trackersAndUrl') {
+      //isFormValid = this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
+      return Boolean(this.form.value['subBrand'] ? this.form.value['subBrand'].length : false)
+        || Boolean(this.form.value['estimatedReach'] ? this.form.value['estimatedReach'].length : false)
+        || Boolean(this.form.value['landingPageURL'] ? this.form.value['landingPageURL'].length : false)
+        || Boolean(this.form.value['trackerOption'] ? this.form.value['trackerOption'].length : false);
+    } else if (formName === 'frequencytable') {
+      let isFormControlValid = false;
+      this.form.value[formName].some(val => {
+        // check for the first feild having valid data and return
+        if (!isFormControlValid) {
+          Object.keys(val).forEach(key => {
+            if (val[key] !== undefined) {
+              if (val[key] !== '' && val[key].length !== 0) {
+                isFormControlValid = true;
+              }
+            } else {
+              isFormControlValid = false;
+            }
+          });
+          if (isFormControlValid) { isFormValid = true; }
+          return isFormValid;
+        }
+      });
     }
+    return isFormValid;
   }
 
   onSubmit() {
@@ -339,8 +356,8 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
 
-    if(data.hasOwnProperty('geoincluded') && data['geoincluded']) {
-      data['geoincluded'].forEach(ele => {
+    if(data.hasOwnProperty('geo_include') && data['geo_include']) {
+      data['geo_include'].forEach(ele => {
         t.push(ele['id']);
       });
     }
@@ -366,8 +383,8 @@ export class LineItemTargetingComponent implements OnChanges {
     
     // excluded
     t = [];
-    if(data.hasOwnProperty('geoexcluded') && data['geoexcluded']) {
-      data['geoexcluded'].forEach(ele => {
+    if(data.hasOwnProperty('geo_exclude') && data['geo_exclude']) {
+      data['geo_exclude'].forEach(ele => {
         t.push(ele['id']);
       });
     }
@@ -400,10 +417,20 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
     submissionData['lineItemFrequencyCaps'] = t;
-    
     this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);
+      this.snackbarService.add({
+        msg: 'LineItem Targeting Updated',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();  
+            }
+          }],
+        timeout: 2000
+      });
     });
   }
 
@@ -433,6 +460,18 @@ export class LineItemTargetingComponent implements OnChanges {
             }
           }
         }
+      }
+    });
+  }
+
+  resetForm() {
+    this.formReloaded = false;
+    this.service.getTargetingTabLineItemDetails(this.lineItemDetails.lineItem.id).subscribe(results => {
+      if (results && results.lineItemDetails) {
+        this.lineItemDetails = results.lineItemDetails;
+        this.form = this.fieldCS.toFormGroup([]);
+        this.formValues = {};
+        this.getActivePreset();
       }
     });
   }

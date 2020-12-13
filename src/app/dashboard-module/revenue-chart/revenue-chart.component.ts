@@ -175,7 +175,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -217,7 +217,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -242,25 +242,24 @@ export class RevenueChartComponent implements OnInit {
     }
 
     let selectedYears = this.filterForm.controls['year'].value;
-    this.resultTotal = 0;
 
     // Make defaultParams for each of the years and call the API.
-    selectedYears.forEach((year, index) => {
+    for (let i = 0; i < selectedYears.length; i++) {
       let params = Object.assign({}, this.defaultParams);
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
 
-      if (year.value < currentYear) {
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
-        params.report_parameters.date_range.end_date = year.value + '-12-31';
+      if (selectedYears[i].value < currentYear) {
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
       } else {
         let today = new Date();
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, year);
-    })
+      this.getData(params, selectedYears[i]);
+    }
   }
 
   changeMetric(value) {
@@ -276,8 +275,8 @@ export class RevenueChartComponent implements OnInit {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'name',
         label: 'name',
-        url: `core/${newFilter}/?fields=id,name&`,
-        placeHolder: `Search ${this.selectedDimension.label}`,
+        url: `core/${newFilter}/?name__isnull=false&fields=id,name&`,
+        placeHolder: `Search`,
         maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }
       })
@@ -304,7 +303,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -376,7 +375,7 @@ export class RevenueChartComponent implements OnInit {
   }
 
   getData(passedParams, passedYear) {
-    this.apiService.getDashboardMetrics(passedParams).subscribe(result => { 
+    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => { 
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {
         result = this.reduceResponse(result);
@@ -446,13 +445,14 @@ export class RevenueChartComponent implements OnInit {
       }
 
       // Check for empty 
+      this.resultTotal = 0;
       this.revenueGraphData.series.forEach(series => {
-        this.resultTotal += series.data.reduce((x, it) => {
-          return x + it;
-        })
+        if (series.data.length === 0) {
+          this.resultTotal = this.resultTotal + 1;
+        }
       })
 
-      if (this.resultTotal === 0) {
+      if (this.resultTotal === this.revenueGraphData.series.length) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
