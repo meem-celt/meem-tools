@@ -2,12 +2,12 @@
     backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div @top-half *ngIf="initialLoad" class="top-horizontal-chart d-flex" [ngClass]="expand ? 'full-height': ''">
     <div class="loadingAnim row options-row m-0">
-        <div class="col-6">
+        <div class="col-6 text-nowrap">
             <span class="pw-color sbh-14">Top:</span>
-            <span class="l-color t-14 ml-1">Advertiser</span>
+            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownDimensions" [defaultOption]="selectedDimension" (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
         </div>
         <div class="col-6 d-flex justify-content-end">
-            <app-date-toggler [default]="true" (isYearly)="changeDateRange()"></app-date-toggler>
+            <app-date-toggler [default]="defaultParams.report_parameters.time_dimension === 'year' ? true : false" (isYearly)="toggleMonthAndYear($event)"></app-date-toggler>
             <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
