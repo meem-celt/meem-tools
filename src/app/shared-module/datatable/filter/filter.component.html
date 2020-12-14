@@ -43,7 +43,8 @@
         </span>
         <div style="padding: 16px;">
           <app-input-fields [fields]="key_mapping[i]" [form]="form"></app-input-fields>
-          <button [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button"
+          <button [disabled]="!form.controls[key_mapping[i].key].value"
+            [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button"
             class="btn btn-primary submit-button sbh-14" (click)="applyDataTableFilter($event, datatable_filter, i)">
             Apply
           </button>
