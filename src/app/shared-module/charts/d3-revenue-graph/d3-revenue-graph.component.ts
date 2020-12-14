@@ -107,7 +107,7 @@ export class D3RevenueGraphComponent implements OnChanges {
 
     function createToolTip(d, i) {
       if (!d.label.includes('empty')) {
-        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
+        let html = '<div class="month t-10 w-color mt-1 mb-1 text-break">' + d.label + '</div>';
         html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + " " + currenyFormat + '</div></div>';
         html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + " " + currenyFormat + '</div></div>';
         html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + " " + currenyFormat + '</div></div>';

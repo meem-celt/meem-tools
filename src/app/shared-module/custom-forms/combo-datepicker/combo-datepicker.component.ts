@@ -38,7 +38,7 @@ export class ComboDatepickerComponent implements OnInit {
 
   inlastOption = this.inlastOptions[0];
   datepickerOption = this.datepickerOptions[0];
-  formValue;
+  formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
 
   constructor(private dataShare: DataShareService) { 
   }
@@ -55,7 +55,6 @@ export class ComboDatepickerComponent implements OnInit {
    });
 
    // by default value set to today
-   this.formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
    this.form.controls[this.fields.key].setValue(this.formValue);
   }
 
@@ -157,9 +156,8 @@ export class ComboDatepickerComponent implements OnInit {
       default:
         this.daterange = true;
     }
-
     if(this.fields.metaData && this.fields.metaData.date_time_filter && this.formValue.indexOf(',') > -1) {
-      this.formValue = this.formValue.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(', ');
+      this.formValue = this.formValue.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(',');
     }
     this.form.controls[this.fields.key].setValue(this.formValue);
   }
