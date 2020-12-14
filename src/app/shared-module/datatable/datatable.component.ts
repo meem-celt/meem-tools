@@ -110,6 +110,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchValue = searchTextValue;
       this.searchFilter(searchTextValue);
     });
     this.loadingIndicator = true;
