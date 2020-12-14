@@ -57,8 +57,7 @@ export class RevenueGraphComponent implements OnChanges {
     if (changes.expand && changes.expand.currentValue !== undefined) {
       this.data = [];
       this.previousAction = null;
-      this.thisMonth();
-      this.loadSalesPerson();
+      this.toggleORload();
     }
   }
 
@@ -138,12 +137,12 @@ export class RevenueGraphComponent implements OnChanges {
 
   updateName() {
     // this.currentMidDate = this.offset;
-      const data = this.dropDownForm.controls[this.fieldControllerName].value;
-      if (data.length > 1) {
-        this.username = 'Multiple';
-      } else {
-        this.username = this.getName(data[0].name);
-      }
+    const data = this.dropDownForm.controls[this.fieldControllerName].value;
+    if (data.length === 1) {
+      this.username = this.getName(data[0].name);
+    } else {
+      this.username = 'Multiple';
+    }
   }
 
   loadPageNation() {
@@ -168,7 +167,7 @@ export class RevenueGraphComponent implements OnChanges {
     setTimeout(() => {
       this.loadSalesPerson();
       this.updateName();
-    }, 100);
+    }, 300);
   }
 
   finalDataToGraph(data) {
