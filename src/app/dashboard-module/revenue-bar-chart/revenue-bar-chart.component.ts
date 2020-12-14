@@ -296,6 +296,14 @@ export class RevenueBarChartComponent implements OnInit {
     this.drilldownOpen = false;
     let dimensionFilters = [];
 
+    // Add null filter
+    let nullFilter = {
+      'field': this.selectedDimension.value,
+      'value': null,
+      'operator_string': '=',
+      'include': false
+    };
+
     if (this.filterForm.controls['name-bar'].value.length > 1) {
       this.selectedDrilldown = this.filterForm.controls['name-bar'].value.length + ' ' + this.selectedDimension.pluralForm;
     } else {
@@ -323,7 +331,12 @@ export class RevenueBarChartComponent implements OnInit {
         }
       ]
     } else {
-      this.defaultParams.report_parameters.dimension_filters = [];
+      dimensionFilters.push(nullFilter);
+      this.defaultParams.report_parameters.dimension_filters = [
+        {
+          'filters': dimensionFilters,
+        }
+      ]
     }
 
     this.changeDateRange();

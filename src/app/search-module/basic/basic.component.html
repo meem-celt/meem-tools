@@ -94,9 +94,9 @@
                     <div class="d-flex justify-content-between"
                         *ngIf="modelSearchResult[model.model] && modelSearchResult[model.model].length > 0">
                         <span class="text-uppercase sbh-10 l-color p-2 ts-6">{{ model.name }}
-                            ({{modelSearchResult[model.model].length}})</span>
+                            ({{modelSearchCount[model.model]}})</span>
                         <button type="button" class="btn btn-link t-10"
-                            (click)="model['SearchResultLength'] = modelSearchResult[model.model].length"
+                            (click)="showMore(model)"
                             *ngIf="modelSearchResult[model.model].length > 3 && model['SearchResultLength'] <= 3">Show
                             More</button>
                         <button type="button" class="btn btn-link t-10" (click)="model['SearchResultLength'] = 3"
