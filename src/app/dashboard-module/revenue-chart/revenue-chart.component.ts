@@ -12,7 +12,7 @@ import {
 import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add, format, getYear, parse } from 'date-fns';
+import { toDate, startOfYear, add, format } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
@@ -41,11 +41,11 @@ export class RevenueChartComponent implements OnInit {
 
   /* Dimension Filter Options */
   dimensionFilterOptions = [
-    {label: 'None', value: '', filterValue: '', pluralForm: ''},
-    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers'},
-    {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands'},
-    {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies'},
-    {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
+    { label: 'None', value: '', filterValue: '', pluralForm: '' },
+    { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
+    { label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
+    { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
+    { label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons' }
   ];
 
   selectedMetric = this.dropdownMetrics[1];
@@ -68,7 +68,7 @@ export class RevenueChartComponent implements OnInit {
     'report_parameters': {
       'time_dimension': 'monthly',
       'date_range': {
-        'start_date': '', 
+        'start_date': '',
         'end_date': ''
       },
       'dimensions': [
@@ -106,7 +106,7 @@ export class RevenueChartComponent implements OnInit {
       tooltipFnc: (meta, y, index) => {
         let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
         if (y) {
-          tooltips[index].style.visibility = 'visible'; 
+          tooltips[index].style.visibility = 'visible';
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
           document.querySelector<HTMLElement>('.db-tooltip').style.width = '84px';
           document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
@@ -114,7 +114,7 @@ export class RevenueChartComponent implements OnInit {
           return y + ' ' + this.max_currency.symbol + '<br><span class="db-tooltip-text-class">REVENUE</span>';
         } else {
           // Toggle visibility of all tooltips.
-          for (let i=0; i < 3; i++) {
+          for (let i = 0; i < 3; i++) {
             let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
             tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
           }
@@ -340,6 +340,14 @@ export class RevenueChartComponent implements OnInit {
     this.drilldownOpen = false;
     let dimensionFilters = [];
 
+    // Add null filter
+    let nullFilter = {
+      'field': this.selectedDimension.value,
+      'value': null,
+      'operator_string': '=',
+      'include': false
+    };
+
     if (this.filterForm.controls['name'].value.length > 1) {
       this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.pluralForm;
     } else {
@@ -352,7 +360,7 @@ export class RevenueChartComponent implements OnInit {
     if (this.selectedDrilldown !== 'All') {
       this.filterForm.controls['name'].value.forEach(val => {
         let filter = {
-          'field': this.selectedDimension.value + '__id',
+          'field': this.selectedDimension.value,
           'value': val.id,
           'operator_string': '=',
           'include': true
@@ -367,14 +375,19 @@ export class RevenueChartComponent implements OnInit {
         }
       ]
     } else {
-      this.defaultParams.report_parameters.dimension_filters = [];
+      dimensionFilters.push(nullFilter);
+      this.defaultParams.report_parameters.dimension_filters = [
+        {
+          'filters': dimensionFilters,
+        }
+      ]
     }
 
     this.changeDateRange();
   }
 
   getData(passedParams, passedYear) {
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => { 
+    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {
         result = this.reduceResponse(result);
@@ -387,7 +400,7 @@ export class RevenueChartComponent implements OnInit {
       if (this.revenueGraphData.series.length === 0) {
         // Get the current year and add all months.
         for (let i = 0; i < 12; i++) {
-          let tp = add(new Date(startDate), {months: i});
+          let tp = add(new Date(startDate), { months: i });
           newGraphLabels.push(format(tp, 'MM'));
         }
 
@@ -395,9 +408,9 @@ export class RevenueChartComponent implements OnInit {
       }
 
       let revenueGraphList = [];
-      
+
       for (let i = 0; i < 12; i++) {
-        let tp = format(add(new Date(startDate), {months: i}), 'yyyy-MM-dd');
+        let tp = format(add(new Date(startDate), { months: i }), 'yyyy-MM-dd');
         let currentValue = result.findIndex(x => x.monthly === tp);
         if (currentValue >= 0) {
           revenueGraphList.push(result[currentValue][this.selectedMetric.value + '__sum'])
@@ -406,7 +419,7 @@ export class RevenueChartComponent implements OnInit {
         }
       }
 
-      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList, "data": revenueGraphList});
+      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList, "data": revenueGraphList });
 
       // Temp array of all values to get max currency
       let temp = [];
@@ -428,7 +441,7 @@ export class RevenueChartComponent implements OnInit {
         labelInterpolationFnc: (value, index, label) => {
           let str_value = value.toString();
           if (str_value.length > 4) {
-            str_value = str_value.substring(0, str_value.length - 1); 
+            str_value = str_value.substring(0, str_value.length - 1);
           }
           return str_value + ' ' + this.max_currency.symbol;
         }
