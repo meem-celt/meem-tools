@@ -165,7 +165,7 @@ export class RevenueBarChartComponent implements OnInit {
 
   // Reset All Filters
   resetFilters() {
-    this.selectedMetric = this.dropdownMetrics[2  ];
+    this.selectedMetric = this.dropdownMetrics[2];
     this.selectedDimension = this.dimensionFilterOptions[0]
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
