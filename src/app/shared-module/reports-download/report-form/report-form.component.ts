@@ -231,7 +231,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
         this.snackbarService.add({
           msg: 'Report is Generating',
-          html: spinner + '<span class="ml-2 d-color sbh-14">Generating Report</span><span class="t-14 l-color">' + params['name'] + '</span>',
+          html: spinner + '<span class="ml-2 d-color sbh-14">Generating Report &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>',
           action: [{
             text: 'close'
           }],
