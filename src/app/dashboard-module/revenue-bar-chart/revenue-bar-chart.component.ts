@@ -165,7 +165,7 @@ export class RevenueBarChartComponent implements OnInit {
 
   // Reset All Filters
   resetFilters() {
-    this.selectedMetric = this.dropdownMetrics[1];
+    this.selectedMetric = this.dropdownMetrics[2];
     this.selectedDimension = this.dimensionFilterOptions[0]
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
@@ -194,12 +194,13 @@ export class RevenueBarChartComponent implements OnInit {
 
 
   actionPerformed(dir) {
-    if (dir === 'l') {
+    if (dir === 'l' && this.defaultParams.report_parameters.pagination.offset > 0) {
       this.defaultParams.report_parameters.pagination.offset -= 1;
-    } else {
+      this.changeDateRange();
+    } else if (dir === 'r' && (this.revenueGraphData.labels.length === this.defaultParams.report_parameters.pagination.limit)) {
       this.defaultParams.report_parameters.pagination.offset += 1;
+      this.changeDateRange();
     }
-    this.changeDateRange();
   }
 
   changeDateRange() {
@@ -259,6 +260,7 @@ export class RevenueBarChartComponent implements OnInit {
     )
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year-bar'].setValue(currentYearValue);
+    this.filterForm.controls['name-bar'].reset();
     this.filterForm.controls['name-bar'].setValue([{ 'id': 0, 'name': 'All' }])
     this.cdr.detectChanges();
   }
@@ -346,21 +348,21 @@ export class RevenueBarChartComponent implements OnInit {
     this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
-      let revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
+      let revenueGraphList = [];
 
       if (this.revenueGraphData.labels.length === 0) {
         newGraphLabels = result.map(x => x[this.selectedDimension.filterValue]);
+        revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
         this.revenueGraphData.labels = newGraphLabels;
       } else {
-        revenueGraphList = new Array(this.defaultParams.report_parameters.pagination.limit).fill(0);
+        revenueGraphList = new Array(this.revenueGraphData.labels.length).fill(0);
         result.forEach(x => {
           let index = this.revenueGraphData.labels.findIndex(y => y === x[this.selectedDimension.filterValue]);
           if (index > -1) {
             revenueGraphList[index] = x[this.selectedMetric.value + '__sum'];
-          }
+          } 
         })
       }
-
 
       /* Chart Ticks */
       let max_now = Math.max.apply(null, revenueGraphList);
@@ -399,6 +401,7 @@ export class RevenueBarChartComponent implements OnInit {
 
       setTimeout(() => {
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
+        // console.log(this.revenueGraphData, 'aa');
         this.resultArrived = true;
         this.initialLoad = true;
         this.cdr.detectChanges();

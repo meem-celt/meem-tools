@@ -12,6 +12,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   @Input() fields: any;
   @Input() form: FormGroup;
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
+  @ViewChild('name') private inputField: ElementRef;
 
   data: any;
   options: any[] = [];
@@ -29,6 +30,11 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   ngOnChanges(changes: SimpleChanges) {
     this.firstOption = changes.fields.currentValue.options;
     this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+    this.searchTerm = '';
+    this.options = [];
+    if (this.inputField) {
+      this.inputField.nativeElement.value = '';
+    }
     this.getData();
   }
 

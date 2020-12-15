@@ -38,7 +38,8 @@ export class TopHorizontalChartComponent implements OnInit {
   dropdownDimensions = [
     { label: 'Advertiser', value: 'advertiser__name' },
     { label: 'Brand', value: 'brand__name' },
-    { label: 'Agency', value: 'agency__name' }
+    { label: 'Agency', value: 'agency__name' },
+    { label: 'Salesperson', value: 'salesPerson__user__username' }
   ]
 
   selectedDimension = this.dropdownDimensions[0];
@@ -74,7 +75,7 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   expand: boolean = false;
-  resultEmpty = [false, false, false];
+  resultEmpty = [true, true, true];
   revenueGraphOptions: IBarChartOptions = {
     horizontalBars: true,
     height: '358px',
@@ -115,6 +116,7 @@ export class TopHorizontalChartComponent implements OnInit {
       labels: [],
       options: Object.assign({}, this.revenueGraphOptions)
     }];
+  resultData = [];
   revenueGraphEvents: ChartEvent = {
     draw: (data) => {
       /* Set lower line to solid dash */
@@ -132,7 +134,9 @@ export class TopHorizontalChartComponent implements OnInit {
         let max_currency = Math.max.apply(null, data.series.actualData);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
 
-        if (this.revenueGraphData[data.series.name.id]['labels'][data.index]) {
+        let current_index = this.revenueGraphData.findIndex(item => item.series[0]['name'].value === data.series.name.value);
+
+        if (this.revenueGraphData[current_index]['labels'][data.index]) {
           if (data.series.name.id === 0) {
             if (data.x2 - data.x1 === 0) {
               data.group.elem('text', {
@@ -277,6 +281,7 @@ export class TopHorizontalChartComponent implements OnInit {
   changeDateRange() {
     this.dateRangeOpen = false;
     this.resultArrived = false;
+    this.resultEmpty = [true, true, true];
     // Clear out all series data. 
     this.revenueGraphData.forEach(chart => {
       chart.series = [];
@@ -343,7 +348,6 @@ export class TopHorizontalChartComponent implements OnInit {
 
   getData(passedParams, passedYear, index) {
     this.apiService.getDashboardMetrics(passedParams).subscribe(result => {
-
       if (result.length === 0) {
         this.resultEmpty[index] = true;
       } else {
@@ -409,6 +413,13 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       setTimeout(() => {
+        if (this.expand) {
+          this.revenueGraphData.sort((a, b) => {
+            if (a.series.length > 0 && b.series.length > 0) {
+              return b.series[0]['name']['value'] - a.series[0]['name']['value'];
+            }
+          })
+        }
         this.initialLoad = true;
         this.resultArrived = true;
         this.cdr.detectChanges();

@@ -155,12 +155,9 @@
             }
         }
         .chart-labels {
-            margin: 0 24px;
+            margin: 0 34px 0 17px;
             .col-4 {
                 padding: 0;
-                &:last-of-type {
-                    justify-content: center;
-                }
             }
             .chart-indicator {
                 display: block;

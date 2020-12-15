@@ -7,7 +7,7 @@
             <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownDimensions" [defaultOption]="selectedDimension" (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
         </div>
         <div class="col-6 d-flex justify-content-end">
-            <app-date-toggler [default]="defaultParams.report_parameters.time_dimension === 'year' ? true : false" (isYearly)="toggleMonthAndYear($event)"></app-date-toggler>
+            <app-date-toggler *ngIf="resultArrived" [default]="defaultParams.report_parameters.time_dimension === 'year' ? true : false" (isYearly)="toggleMonthAndYear($event)"></app-date-toggler>
             <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
@@ -40,12 +40,12 @@
     </div>
     <div class="loadingAnim dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
         <div *ngIf="expand" class="row h-100">
-            <div *ngFor="let chart of revenueGraphData; let i=index" class="col-4"
+            <div *ngFor="let chart of revenueGraphData; let i=index" class="col"
                 style="border-right: 1px solid #1a1c2a">
                 <div *ngIf="!resultEmpty[i]" class="series-indicators">
                     <span class="t-12 cg-color indicator-wrapper">
                         <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}">
-                            {{chart.series[0].name.name}}
+                            {{chart.series[0]['name']['name']}}
                         </span>
                     </span>
                 </div>
