@@ -265,16 +265,16 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   toggleMonthAndYear(isYearly) {
-      if (isYearly) {
-        this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-        this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
-        this.defaultParams.report_parameters.time_dimension = 'year';
-      } else {
-        this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-        this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
-        this.defaultParams.report_parameters.time_dimension = 'monthly';
-      }
-      this.changeDateRange();
+    if (isYearly) {
+      this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
+      this.defaultParams.report_parameters.time_dimension = 'year';
+    } else {
+      this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+      this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+      this.defaultParams.report_parameters.time_dimension = 'monthly';
+    }
+    this.changeDateRange();
   }
 
 
@@ -348,7 +348,6 @@ export class TopHorizontalChartComponent implements OnInit {
 
   getData(passedParams, passedYear, index) {
     this.apiService.getDashboardMetrics(passedParams).subscribe(result => {
-
       if (result.length === 0) {
         this.resultEmpty[index] = true;
       } else {
@@ -414,8 +413,13 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       setTimeout(() => {
-        this.resultData = this.revenueGraphData.filter(item => item.series.length > 0);
-        this.resultData.sort((a, b) => b.series[0]['name']['value'] - a.series[0]['name']['value']);
+        if (this.expand) {
+          this.revenueGraphData.sort((a, b) => {
+            if (a.series.length > 0 && b.series.length > 0) {
+              return b.series[0]['name']['value'] - a.series[0]['name']['value'];
+            }
+          })
+        }
         this.initialLoad = true;
         this.resultArrived = true;
         this.cdr.detectChanges();

@@ -40,7 +40,7 @@
     </div>
     <div class="loadingAnim dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
         <div *ngIf="expand" class="row h-100">
-            <div *ngFor="let chart of resultData; let i=index" class="col-4"
+            <div *ngFor="let chart of revenueGraphData; let i=index" class="col"
                 style="border-right: 1px solid #1a1c2a">
                 <div *ngIf="!resultEmpty[i]" class="series-indicators">
                     <span class="t-12 cg-color indicator-wrapper">
@@ -56,7 +56,7 @@
             </div>
         </div>
         <div *ngIf="!expand" class="row h-100 d-block">
-            <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="resultData[0]" [options]="resultData[0]['options']"
+            <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphData[0]['options']"
                 [events]="revenueGraphEvents"></x-chartist>
             <app-dashboard-empty *ngIf="resultEmpty[0]"></app-dashboard-empty>
         </div>
