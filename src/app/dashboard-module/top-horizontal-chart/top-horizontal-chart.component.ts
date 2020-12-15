@@ -296,6 +296,8 @@ export class TopHorizontalChartComponent implements OnInit {
 
     let selectedYears = this.filterForm.controls['year-top-brand'].value;
 
+    selectedYears.sort((a,b) => b.value - a.value);
+    
     // Make defaultParams for each of the years and call the API.
     selectedYears.forEach((year, index) => {
       let params = Object.assign({}, this.defaultParams);
