@@ -192,8 +192,7 @@ export class FilterComponent implements OnChanges {
       this.closeAll();
 
       // Get list of applied filters
-      let appliedFilterKeys = Object.keys(this.filters).map(item => item.split('__')[0])
-      console.log(appliedFilterKeys)
+      let appliedFilterKeys = Object.keys(this.filters).map(item => item.split('__')[0]);
 
       // Loop through all the form controls, and reset only the ones which have not been applied.
       for (let key of Object.keys(this.form.controls)) {

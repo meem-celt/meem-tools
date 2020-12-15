@@ -28,7 +28,7 @@
         <option class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText"
           (click)="setValue(opt)" [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray'">{{opt.name}}
         </option>
-        <div *ngIf="options.length == 0" class="t-12 d-color text-center p-2"> No result found</div>
+        <div *ngIf="options.length == 0" class="t-12 d-color text-center p-2"> No Results Found</div>
       </div>
     </div>
   </div>
