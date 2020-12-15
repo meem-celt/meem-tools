@@ -97,7 +97,7 @@ export class RevenueBarChartComponent implements OnInit {
           return ''
         }
         if (value.length > 8)
-          return value.substring(0, 8).concat('...', value.substring(value.length - 3, value.length));
+          return value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length));
         else
           return value
       }
