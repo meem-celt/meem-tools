@@ -75,7 +75,7 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   expand: boolean = false;
-  resultEmpty = [false, false, false];
+  resultEmpty = [true, true, true];
   revenueGraphOptions: IBarChartOptions = {
     horizontalBars: true,
     height: '358px',
@@ -116,6 +116,7 @@ export class TopHorizontalChartComponent implements OnInit {
       labels: [],
       options: Object.assign({}, this.revenueGraphOptions)
     }];
+  resultData = [];
   revenueGraphEvents: ChartEvent = {
     draw: (data) => {
       /* Set lower line to solid dash */
@@ -133,7 +134,9 @@ export class TopHorizontalChartComponent implements OnInit {
         let max_currency = Math.max.apply(null, data.series.actualData);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
 
-        if (this.revenueGraphData[data.series.name.id]['labels'][data.index]) {
+        let current_index = this.revenueGraphData.findIndex(item => item.series[0]['name'].value === data.series.name.value);
+
+        if (this.revenueGraphData[current_index]['labels'][data.index]) {
           if (data.series.name.id === 0) {
             if (data.x2 - data.x1 === 0) {
               data.group.elem('text', {
@@ -262,22 +265,23 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   toggleMonthAndYear(isYearly) {
-    if (isYearly) {
-      this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
-      this.defaultParams.report_parameters.time_dimension = 'year';
-    } else {
-      this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
-      this.defaultParams.report_parameters.time_dimension = 'monthly';
-    }
-    this.changeDateRange();
+      if (isYearly) {
+        this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+        this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
+        this.defaultParams.report_parameters.time_dimension = 'year';
+      } else {
+        this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+        this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+        this.defaultParams.report_parameters.time_dimension = 'monthly';
+      }
+      this.changeDateRange();
   }
 
 
   changeDateRange() {
     this.dateRangeOpen = false;
     this.resultArrived = false;
+    this.resultEmpty = [true, true, true];
     // Clear out all series data. 
     this.revenueGraphData.forEach(chart => {
       chart.series = [];
@@ -410,6 +414,8 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       setTimeout(() => {
+        this.resultData = this.revenueGraphData.filter(item => item.series.length > 0);
+        this.resultData.sort((a, b) => b.series[0]['name']['value'] - a.series[0]['name']['value']);
         this.initialLoad = true;
         this.resultArrived = true;
         this.cdr.detectChanges();

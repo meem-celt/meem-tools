@@ -18,7 +18,7 @@ export class DateTogglerComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.default) {
+    if (changes && changes.default.currentValue !== changes.default.previousValue && changes.default.previousValue !== undefined) {
       this.default = changes.default.currentValue;
       this.isYearlyTrue(this.default);
     }
