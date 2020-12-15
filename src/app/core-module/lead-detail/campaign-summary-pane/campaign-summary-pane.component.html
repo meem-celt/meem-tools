@@ -1,8 +1,8 @@
 <app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div class="bw-color rounded h-100" id="result_panel" *ngIf="loaded" @bottom-half>
   <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
-    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns ({{ count }})</div>
-    <div class="col text-right">
+    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns ({{ getFilterCount(data | filter:searchText) }})</div>
+    <div class="col text-right" *ngIf="data.length > 0">
       <div class="row">
         <div class="col float-right px-0">
           <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getData(id)"></app-filter>
@@ -23,30 +23,37 @@
     </div>
   </div>
   <div class="search-results loadingAnim" style="height: calc(100% - 75px);">
-    <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [routerLink]="['/core/campaignDetail/', item.id]" >
-      <div class="col-8">
-        <div class="row">
-          <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>
-            {{ item.name }}
+    <div *ngIf="data.length >= 0 && getFilterCount(data | filter:searchText) > 0">
+      <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText"
+        [routerLink]="['/core/campaignDetail/', item.id]">
+        <div class="col-8">
+          <div class="row">
+            <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>
+              {{ item.name }}
+            </div>
+          </div>
+          <div class="row">
+            <div class="col display-id text-10 mg-color ellipsis-wrap">
+              {{ item.id }}
+            </div>
           </div>
         </div>
-        <div class="row">
-          <div class="col display-id text-10 mg-color ellipsis-wrap">
-            {{ item.id }}
-          </div>
-        </div>
-      </div>
-      <div class="col-4">
-        <div class="row">
-          <div class="state-pill sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center"
-            [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">
-            {{ item.state }}
+        <div class="col-4">
+          <div class="row">
+            <div class="state-pill sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center"
+              [style.background-color]="getBackGroundColor(item)" [style.color]="getTextColor(item)">
+              {{ item.state }}
+            </div>
           </div>
         </div>
       </div>
     </div>
     <div *ngIf="count == 0" class="text-uppercase text-center my-4 blue-haze-color">
-      No Campaigns 
+      No Campaigns
+    </div>
+    <div *ngIf="searchText.length > 0 && getFilterCount(data | filter:searchText) === 0">
+      <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
+      </div>
     </div>
   </div>
 </div>
