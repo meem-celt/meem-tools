@@ -141,20 +141,22 @@ export class BasicComponent implements AfterViewInit {
  getModelWiseResult() {
    if (this.searchInput.value) {
      this.isSearchEmpty = true;
+     let count = 0;
      this.searchModels.forEach(model => {
        model['SearchResultLength'] = 3;
        const searchTerm = model.url + this.searchInput.value;
        this.api.getBaseURL(searchTerm).subscribe(result => {
          this.modelSearchResult[model.model] = result['results'];
          this.modelSearchCount[model.model] = result['recordsTotal'];
+         count += 1;
          if(result['results'].length > 0) {
           this.isSearchEmpty = false;
          }
+          if (count === this.searchModels.length) {
+            this.basicSearchFetch = true;
+            this.cdr.detectChanges();
+          }
        });
-       setTimeout(res => {
-        this.basicSearchFetch = true;
-        this.cdr.detectChanges();
-      },500);
      });
    }
  }
