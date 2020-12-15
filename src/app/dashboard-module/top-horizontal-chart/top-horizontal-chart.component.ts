@@ -38,7 +38,8 @@ export class TopHorizontalChartComponent implements OnInit {
   dropdownDimensions = [
     { label: 'Advertiser', value: 'advertiser__name' },
     { label: 'Brand', value: 'brand__name' },
-    { label: 'Agency', value: 'agency__name' }
+    { label: 'Agency', value: 'agency__name' },
+    { label: 'Salesperson', value: 'salesPerson__user__username' }
   ]
 
   selectedDimension = this.dropdownDimensions[0];
