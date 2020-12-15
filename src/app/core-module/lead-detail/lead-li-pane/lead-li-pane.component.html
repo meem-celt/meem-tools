@@ -36,7 +36,7 @@
     </div>
     <div *ngIf="loadTargeting" style="height: calc(100vh - 400px);">
       <div  class="text-uppercase text-center my-4 blue-haze-color" *ngIf="lineItemCount === 0">
-        No Targeting 
+        No Targeting Available
       </div>
       <app-line-item-targeting-summary [id]="id" (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary>
     </div>
