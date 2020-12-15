@@ -81,4 +81,9 @@ export class CampaignSummaryPaneComponent implements OnChanges {
       return "#636681";
     }
   }
+
+  getFilterCount(filterData) {
+    const length = filterData[0] !== -1 ? filterData.length : 0;
+    return length;
+  }
 }

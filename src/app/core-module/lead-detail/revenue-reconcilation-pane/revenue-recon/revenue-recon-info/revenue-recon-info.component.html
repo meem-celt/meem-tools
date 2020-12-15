@@ -29,7 +29,7 @@
       <div  class="text-center shb-14 text-uppercase blue-haze-color my-4">No Result Found
       </div>
     </div>
-  <div class="mr-1 loadingAnim" *ngIf="deliveryData.length > 0">
+  <div class="mr-1 loadingAnim" *ngIf="deliveryData.length > 0 && getFilterCount(deliveryData | filter:searchText) > 0">
     <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor goals" (click)="onClick(data.id, data.name)"
       *ngFor="let data of deliveryData | filter:searchText;let i=index" style="min-height: 65px;">
       <span class="icon2-goals icon-size-20" ></span>
