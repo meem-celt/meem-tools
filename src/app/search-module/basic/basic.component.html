@@ -30,7 +30,7 @@
             </div>
             <input type="text" class="form-control" [formControl]="searchInput" (keyup)="onKeySearch($event)"
                 placeholder="Search for {{ placeholder }}" #inputSearchField />
-            <div class="input-group-append">
+            <div class="input-group-append ml-0">
                 <div class="d-flex">
                     <div class="text-capitalize cg-color sbh-10 mr-2 mt-1">{{ toggle ? 'Advanced':'Basic' }} </div>
                     <label class="switch" (click)="toggle = !toggle;toggleView();$event.preventDefault();">
