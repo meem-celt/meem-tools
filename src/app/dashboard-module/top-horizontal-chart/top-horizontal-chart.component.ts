@@ -39,7 +39,7 @@ export class TopHorizontalChartComponent implements OnInit {
     { label: 'Advertiser', value: 'advertiser__name' },
     { label: 'Brand', value: 'brand__name' },
     { label: 'Agency', value: 'agency__name' },
-    { label: 'Salesperson', value: 'salesPerson__user__username' }
+    { label: 'Salesperson', value: 'sales_person__user__name' }
   ]
 
   selectedDimension = this.dropdownDimensions[0];
@@ -59,11 +59,11 @@ export class TopHorizontalChartComponent implements OnInit {
       "dimensions": [this.selectedDimension.value],
       "dimension_filters": [],
       "metrics": [
-        "deliveredRevenue"
+        "delivered_revenue"
       ],
       "order_by": [
         {
-          "field_name": "deliveredRevenue__sum",
+          "field_name": "delivered_revenue__sum",
           "sort_order": "descending"
         }
       ],
@@ -84,7 +84,7 @@ export class TopHorizontalChartComponent implements OnInit {
       showGrid: false,
       scaleMinSpace: 1,
       labelInterpolationFnc: (value) => {
-        let returnedStyle = this.getOvalStyle(value.charCodeAt(0) % 3);
+        let returnedStyle = this.getOvalStyle(Math.floor(Math.random() * 3));
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
         if (value) {
@@ -152,7 +152,7 @@ export class TopHorizontalChartComponent implements OnInit {
               }).text(data.value.x + max_currency.symbol);
             } else {
               data.group.elem('text', {
-                x: data.x1 + 75,
+                x: data.x2 + 20,
                 y: ((data.y1 + data.y2) / 2) + 3,
                 style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
               }).text(data.value.x + max_currency.symbol);
@@ -172,7 +172,7 @@ export class TopHorizontalChartComponent implements OnInit {
               }).text(data.value.x + max_currency.symbol);
             } else {
               data.group.elem('text', {
-                x: data.x1 + 75,
+                x: data.x2 + 20,
                 y: ((data.y1 + data.y2) / 2) + 3,
                 style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
               }).text(data.value.x + max_currency.symbol);
@@ -185,7 +185,7 @@ export class TopHorizontalChartComponent implements OnInit {
               x: data.x2 - 2,
               y: data.y2 - 11,
               height: 22,
-              width: 15,
+              width: 4,
               rx: 2,
               ry: 2,
               fill: ''
@@ -373,7 +373,7 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       let revenueGraphList = [];
-      result.forEach(x => revenueGraphList.push(x['deliveredRevenue__sum']));
+      result.forEach(x => revenueGraphList.push(x['delivered_revenue__sum']));
 
       /* Chart Ticks */
       let max_currency = Math.max.apply(null, revenueGraphList);
@@ -396,10 +396,10 @@ export class TopHorizontalChartComponent implements OnInit {
         showGrid: true,
         showLabel: true,
         labelInterpolationFnc: (value, index, labels) => {
-          if (index === labels.length - 1) {
-            return;
-          } else {
+          if (index === 0) {
             return '<span class="ct-label">' + value.toString() + max_currency.symbol + "</span>";
+          } else {
+            return '<span style="display:block; margin-left: -9px" class="ct-label">' + value.toString() + max_currency.symbol + "</span>";
           }
         }
       }
