@@ -74,10 +74,10 @@ export class ChannelsRevenueComponent {
 
   getRevenueData(revenueParams, key) {
     let parameters = { "report_parameters": revenueParams };
-    this.service.getChannelsMonthlyRevenue(parameters).subscribe(res => {
+    this.service.postSalesMonthlyMetric(parameters).subscribe(res => {
       this.revenueDataLoaded = true;
-      if (res && res[0] && res[0].deliveredRevenue__sum) {
-        this.channelRevenueData[key] = res[0].deliveredRevenue__sum;
+      if (res && res[0] && res[0].delivered_revenue__sum) {
+        this.channelRevenueData[key] = res[0].delivered_revenue__sum;
       }
       this.count++;
     }, err => {this.count++; this.revenueDataLoaded = false;  return;});
