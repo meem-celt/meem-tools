@@ -5,6 +5,7 @@ import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
+import { SnackbarService } from './snackbar/service/snackbar.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -21,7 +22,8 @@ export class AppComponent {
     private modalService: BsModalService,
     private dataShare: DataShareService,
     private messagingService: MessagingService,
-    private breadcrumbService: BreadcrumbService) {
+    private breadcrumbService: BreadcrumbService,
+    private snackbar: SnackbarService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
@@ -47,6 +49,7 @@ export class AppComponent {
         this.modalService.hide(1);
       }
     });
+    this.showSnackBar();
   }
 
   callFCMService() {
@@ -61,6 +64,12 @@ export class AppComponent {
     if ((event.ctrlKey || event.metaKey) && event.keyCode == 83 && (event.shiftKey)) {
       this.modalService.show(BasicComponent, { class: 'search-modal rounded' });
     }
+  }
+
+  showSnackBar() {
+    this.dataShare.getSnackBarShow().subscribe((result: any) => {
+      this.snackbar.add(result);
+    });
   }
 
 }

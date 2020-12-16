@@ -198,13 +198,10 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
       if (res) {
-        this.snackbarService.add({
+        this.dataShare.setSnackbarShow({
           msg: 'Recon Data Updated Succesfully',
           action: [{
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();  
-              }
+              text: "Close"
           }],
           color: '#2F325A;',
           timeout: 2500
@@ -239,9 +236,5 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     } else {
       this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
     }
-  }
-
-  ngOnDestroy() {
-    this.snackbarService.clear();
   }
 }

@@ -196,7 +196,6 @@ export class TopHeaderComponent implements OnInit {
       const report = {
         'fields': 'id,name,alias,start_date,end_date,report_file,author'
       };
-      this.snackbarService.clear();
       this.api.getReportsJob(data['report_id'], report).subscribe(result => {
         let html;
         if (result['author'].toLowerCase() == 'you') {
@@ -204,35 +203,29 @@ export class TopHeaderComponent implements OnInit {
         } else {
           html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ml-3"></span>';
         }
-        this.snackbarService.add({
+        this.dataShare.setSnackbarShow({
           msg: 'Report ready for download',
           html: html,
           action: [
             {
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();  
-              }
+              text: "Close"
             },
             {
             text: 'Download',
             color: '#228cff',
-            onClick: ()=> {
+            onClick: (snack)=> {
               let a = document.createElement("a");
               document.body.appendChild(a);
               a.href = result['report_file'];
               a.click();
               document.body.removeChild(a);
               this.isNotificationRead();
-              this.snackbarService.clear();
+              this.snackbarService.remove(snack.id);
             }
           }],
           timeout: 5000
         });
       });
   }
-  }
-
-  ngOnDestroy() {
   }
 }
