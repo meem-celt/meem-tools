@@ -152,7 +152,7 @@ export class TopHorizontalChartComponent implements OnInit {
               }).text(data.value.x + max_currency.symbol);
             } else {
               data.group.elem('text', {
-                x: data.x1 + 75,
+                x: data.x2 + 20,
                 y: ((data.y1 + data.y2) / 2) + 3,
                 style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
               }).text(data.value.x + max_currency.symbol);
@@ -172,7 +172,7 @@ export class TopHorizontalChartComponent implements OnInit {
               }).text(data.value.x + max_currency.symbol);
             } else {
               data.group.elem('text', {
-                x: data.x1 + 75,
+                x: data.x2 + 20,
                 y: ((data.y1 + data.y2) / 2) + 3,
                 style: 'text-anchor: middle;fill: #fff; font-size: 10px; font-weight: 500'
               }).text(data.value.x + max_currency.symbol);
@@ -185,7 +185,7 @@ export class TopHorizontalChartComponent implements OnInit {
               x: data.x2 - 2,
               y: data.y2 - 11,
               height: 22,
-              width: 15,
+              width: 3,
               rx: 2,
               ry: 2,
               fill: ''

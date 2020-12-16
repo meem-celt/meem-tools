@@ -210,6 +210,7 @@ export class RevenueBarChartComponent implements OnInit {
     // Clear out all series data. 
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
+    this.currentMax = 0;
 
     if (this.filterForm.controls['year-bar'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years';
@@ -371,8 +372,6 @@ export class RevenueBarChartComponent implements OnInit {
         this.currentMax = max_now;
       }
       this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
-
-
       this.revenueGraphData.series.push({ "name": passedYear.value, "data": revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) }) });
 
       this.revenueGraphOptions.axisY = {

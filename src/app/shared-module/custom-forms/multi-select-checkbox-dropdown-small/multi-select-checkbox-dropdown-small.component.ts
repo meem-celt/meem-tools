@@ -64,7 +64,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         }
       });
     } else {
-      this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
+      this.service.getTypeHeadSearch(this.fields.url + 'limit=10&start=' + this.offset).subscribe((result) => {
         if (this.offset === 0) {
           this.options = [];
           this.options.push.apply(this.options, [...result.results]);
@@ -80,9 +80,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 
   search(text) {
     this.searchTerm = text;
-    if (!text) {
-      this.offset = 0;
-    }
+    this.offset = 0;
     this.getData();
   }
 

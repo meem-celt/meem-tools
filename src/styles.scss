@@ -2508,6 +2508,14 @@ main::after {
 	}
 }
 
+.top-horizontal-chart {
+	.dashboard-chart-wrapper {
+		.ct-grid.ct-horizontal {
+			opacity: 1;
+		}
+	}
+}
+
 // Dashboard Tooltip
 .db-tooltip {
 	visibility: hidden;
