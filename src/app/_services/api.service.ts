@@ -330,7 +330,7 @@ export class ApiService {
   }
 
   getDashboardMetrics(params): Observable<any> {
-    return this.http.post<any>(this.config.salesPersonMetric, params, { headers: this.headers })
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', params, { headers: this.headers })
   }
 
   getFillRateMetrics(params): Observable<any> {

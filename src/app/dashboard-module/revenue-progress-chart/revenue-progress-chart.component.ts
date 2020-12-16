@@ -15,8 +15,8 @@ import { toDate, startOfMonth, startOfYear } from 'date-fns';
 export class RevenueProgressChartComponent implements OnInit {
 
   resultData = {
-    'deliveredRevenue__sum': '',
-    'bookedRevenue__sum': '',
+    'delivered_revenue__sum': '',
+    'booked_revenue__sum': '',
     'target__sum': ''
   };
   resultEmpty: boolean = false;
@@ -34,7 +34,7 @@ export class RevenueProgressChartComponent implements OnInit {
         'start_date': '',
         'end_date': ''
       },
-      'metrics': ['target','bookedRevenue','deliveredRevenue', 'pipeline'],
+      'metrics': ['target','booked_revenue','delivered_revenue', 'pipeline'],
     }
   }
 
@@ -66,8 +66,8 @@ export class RevenueProgressChartComponent implements OnInit {
   getWidth() {
     const data = {
       'target': this.resultData['target__sum'],
-      'booked': this.resultData['bookedRevenue__sum'],
-      'delivered': this.resultData['deliveredRevenue__sum']
+      'booked': this.resultData['booked_revenue__sum'],
+      'delivered': this.resultData['delivered_revenue__sum']
     }
     let max = 0;
     for (let d in data) {
@@ -94,10 +94,10 @@ export class RevenueProgressChartComponent implements OnInit {
         }
         this.resultData = result[0];
         this.getWidth();
-        let max_currency = Math.max.apply(null, [this.resultData['deliveredRevenue__sum'], this.resultData['bookedRevenue__sum'], this.resultData['target__sum']]);
+        let max_currency = Math.max.apply(null, [this.resultData['delivered_revenue__sum'], this.resultData['booked_revenue__sum'], this.resultData['target__sum']]);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-        this.resultData['deliveredRevenue__sum'] = this.resultData['deliveredRevenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['deliveredRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
-        this.resultData['bookedRevenue__sum'] = this.resultData['bookedRevenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['bookedRevenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
+        this.resultData['delivered_revenue__sum'] = this.resultData['delivered_revenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['delivered_revenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
+        this.resultData['booked_revenue__sum'] = this.resultData['booked_revenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['booked_revenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
         this.resultData['target__sum'] = this.resultData['target__sum'] ? Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
       }
     })

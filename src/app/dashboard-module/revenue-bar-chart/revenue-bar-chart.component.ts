@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -33,8 +33,8 @@ export class RevenueBarChartComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'bookedRevenue' },
-    { label: 'Delivered', value: 'deliveredRevenue' }
+    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'Delivered', value: 'delivered_revenue' }
   ]
 
   /* Dimension Filter Options */
@@ -42,7 +42,7 @@ export class RevenueBarChartComponent implements OnInit {
     { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
     { label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
     { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
-    { label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons' }
+    { label: 'Salesperson', value: 'sales_person', filterValue: 'sales_person__user__name', pluralForm: 'salespersons' }
   ];
 
   selectedMetric = this.dropdownMetrics[2];
@@ -210,6 +210,7 @@ export class RevenueBarChartComponent implements OnInit {
     // Clear out all series data. 
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
+    this.currentMax = 0;
 
     if (this.filterForm.controls['year-bar'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years';
@@ -350,17 +351,37 @@ export class RevenueBarChartComponent implements OnInit {
       let newGraphLabels = [];
       let revenueGraphList = [];
 
-      if (this.revenueGraphData.labels.length === 0) {
-        newGraphLabels = result.map(x => x[this.selectedDimension.filterValue]);
-        revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
+      /* Logic to show empties */
+      if (this.filterForm.controls['name-bar'].value[0]['id'] !== 0) {
+        /* All is not selected, loop through everything and get the names */
+        this.filterForm.controls['name-bar'].value.forEach(item => {
+          newGraphLabels.push(item['name']);
+        })
         this.revenueGraphData.labels = newGraphLabels;
+      }
+
+      if (this.revenueGraphData.labels.length === 0) {
+        /* Check if labels are there */
+        if (newGraphLabels.length > 0) {
+          revenueGraphList = new Array[newGraphLabels.length].fill(0);
+          this.revenueGraphData.labels.forEach(label => {
+            let index = result.findIndex(x => x[this.selectedMetric.value + '__sum']);
+            if (index > -1) {
+              revenueGraphList[index] = result[index][this.selectedMetric.value + '__sum'];
+            }
+          })
+        } else {
+          revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
+          newGraphLabels = result.map(x => x[this.selectedDimension.filterValue]);
+          this.revenueGraphData.labels = newGraphLabels;
+        }
       } else {
         revenueGraphList = new Array(this.revenueGraphData.labels.length).fill(0);
         result.forEach(x => {
           let index = this.revenueGraphData.labels.findIndex(y => y === x[this.selectedDimension.filterValue]);
           if (index > -1) {
             revenueGraphList[index] = x[this.selectedMetric.value + '__sum'];
-          } 
+          }
         })
       }
 
@@ -371,8 +392,6 @@ export class RevenueBarChartComponent implements OnInit {
         this.currentMax = max_now;
       }
       this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
-
-
       this.revenueGraphData.series.push({ "name": passedYear.value, "data": revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) }) });
 
       this.revenueGraphOptions.axisY = {
