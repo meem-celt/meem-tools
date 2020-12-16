@@ -3,6 +3,8 @@ import { FormGroup, FormArray, FormBuilder, FormControl } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { Snack } from 'src/app/snackbar/model/snack.model';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 
 @Component({
@@ -38,7 +40,7 @@ export class DayPartComponent implements OnInit {
   sortedFormFields = [];
 
   constructor(private fb: FormBuilder, private fieldCS: FieldControlService,
-     private cdr : ChangeDetectorRef, private snackBar: SnackbarService) { }
+     private cdr : ChangeDetectorRef, private dataShare: DataShareService) { }
 
   ngOnInit() {
     this.formFields.forEach((el,index) => {
@@ -136,8 +138,9 @@ export class DayPartComponent implements OnInit {
       this.dayTimeValues.emit(this.dayPartValues);
     } else {
       this.deadLockErrorMessage = 'Please resolve the deadlock error first';
-      this.snackBar.add({'msg':'Please resolve the deadlock error first',
-      'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'});
+      const snackMsg: Snack = {'msg':'Please resolve the deadlock error first',
+      'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'};
+      this.dataShare.setSnackbarShow(snackMsg);
     }
   }
 
@@ -157,11 +160,10 @@ export class DayPartComponent implements OnInit {
     } else {
       if(this.excludeTimeIdArr[formIndex].errorMessage && this.excludeTimeIdArr[formIndex].errorMessage !== ''  ) {
         this.deadLockErrorMessage = 'Please resolve the deadlock error first';
-        this.snackBar.add({'msg':'Please resolve the deadlock error first',
+        this.dataShare.setSnackbarShow({'msg':'Please resolve the deadlock error first',
         'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'});
       } else {
         this.removeItem(index,formIndex);
-        this.snackBar.clear();
       }
     }
   }
@@ -553,7 +555,7 @@ export class DayPartComponent implements OnInit {
 
   setSnackBAr(msg) {
     if (msg !== '') {
-      this.snackBar.add({
+      this.dataShare.setSnackbarShow({
         'msg': msg,'timeout': 2000, 'action': [{ 'text': 'Dismiss', color: '#6C7499' }], 'color': '#2F325A;', 'iconClass': 'icon2-warning'
       });
     }
@@ -692,7 +694,6 @@ export class DayPartComponent implements OnInit {
                 });
                 if(this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage &&
                  this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage !== '') {
-                  this.snackBar.clear();
                   this.removeErrorFeild(formIndex);
                 }
                 this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
@@ -803,7 +804,6 @@ export class DayPartComponent implements OnInit {
                 });
                 if(this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage &&
                 this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage !== '') {
-                 this.snackBar.clear();
                  this.removeErrorFeild(formIndex);
                }
                 this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
