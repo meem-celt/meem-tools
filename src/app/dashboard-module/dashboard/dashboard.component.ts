@@ -24,8 +24,10 @@ export class DashboardComponent implements OnInit {
     ) {  }
 
   handleExpandDashboardGraph(event) {
-    this.expand = event.expand;
-    this.expandedComponent = event.component;
+    setTimeout(() => {
+      this.expand = event.expand;
+      this.expandedComponent = event.component;
+    }, 200);
   }
 
   ngOnInit() {

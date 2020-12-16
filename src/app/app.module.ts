@@ -109,7 +109,7 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
     MessagingService,
     NotiticationShare,
     DialogBoxService,
-    SnackbarService
+    SnackbarService,
   ],
   bootstrap: [
     AppComponent

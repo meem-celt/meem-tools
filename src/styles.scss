@@ -2272,8 +2272,6 @@ app-tabs {
 		display: block;
 		top: 0;
         transition: 0.2s;
-        font-size: 1rem;
-        color: $gray;
       }
       
       .form__field:focus {
@@ -2417,7 +2415,7 @@ main::after {
 		color: #6c7499;
 	}
 	.ct-label.ct-vertical.ct-start {
-		width: 32px !important;
+		width: 35px !important;
 	}
 	.ct-chart .ct-label.ct-horizontal {
 		text-anchor: middle;
@@ -2506,6 +2504,14 @@ main::after {
 		}
 		.ct-series-a .ct-bar-top {
 			fill: $light-gray;	
+		}
+	}
+}
+
+.top-horizontal-chart {
+	.dashboard-chart-wrapper {
+		.ct-grid.ct-horizontal {
+			opacity: 1;
 		}
 	}
 }

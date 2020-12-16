@@ -75,6 +75,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       this.service.getTypeHeadSearch(this.fields.url + '&search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
         if (this.offset === 0) {
           this.options = [];
+          this.addExtraOptions();
           this.options.push.apply(this.options, [...result.results]);
         } else {
           this.options.push.apply(this.options, [...result.results]);

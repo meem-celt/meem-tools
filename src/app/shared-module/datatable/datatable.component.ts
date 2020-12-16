@@ -91,6 +91,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   urlId: string;
   loaded = false;
   externalDatatableFilterParams;
+  tableConfigAPI: any;
+  dataAPI: any;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -110,6 +112,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchValue = searchTextValue;
       this.searchFilter(searchTextValue);
     });
     this.loadingIndicator = true;
@@ -273,7 +276,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
-    this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
+    if (this.tableConfigAPI) {
+      this.tableConfigAPI.unsubscribe();
+    }
+    this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if (result && result.dataURL && result.columns) {
         if (this.urlId) {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
@@ -346,7 +352,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
     let fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
     fields = this.hiddenFields ? fields + ',' + this.hiddenFields : '';
-    this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
+    if (this.dataAPI) {
+      this.dataAPI.unsubscribe();
+    }
+    this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
       .subscribe((result) => {
         this.count = result['recordsTotal'];
         this.rows = [...result['results']];

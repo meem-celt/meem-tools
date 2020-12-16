@@ -31,7 +31,7 @@
                 <label for="radio-1" class="radio-label cursor t-12 sg-color">Overall</label>
             </div>
             <div class="radio mt-4">
-                <input id="radio-2" name="targetBy" [formControl]="targetBy" value="salesPerson" type="radio">
+                <input id="radio-2" name="targetBy" [formControl]="targetBy" value="sales_person" type="radio">
                 <label for="radio-2" class="radio-label cursor t-12 sg-color">Salesperson</label>
             </div>
             <div class="radio mt-4">
@@ -47,8 +47,8 @@
         <div class="overall_revenue_graph">
             <div [ngSwitch]="activeTarget">
                 <app-overall *ngSwitchCase="'overall'" [expand]="expand"></app-overall>
-                <app-revenue-graph *ngSwitchCase="'salesPerson'" [expand]="expand" [dimensions]="'salesPerson__user__username'"
-                    [fieldControllerName]="'salesPerson'" [formName]="'salesPersonRevenueGraph'"></app-revenue-graph>
+                <app-revenue-graph *ngSwitchCase="'sales_person'" [expand]="expand" [dimensions]="'sales_person__user__name'"
+                    [fieldControllerName]="'sales_person'" [formName]="'salesPersonRevenueGraph'"></app-revenue-graph>
                 <app-revenue-graph *ngSwitchCase="'advertiser'" [expand]="expand" [dimensions]="'advertiser__name'"
                     [fieldControllerName]="'advertiser'" [formName]="'advertiserRevenueGraph'"></app-revenue-graph>
                 <app-revenue-graph *ngSwitchCase="'agency'" [expand]="expand" [dimensions]="'agency__name'"

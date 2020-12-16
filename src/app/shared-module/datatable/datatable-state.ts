@@ -27,7 +27,7 @@ export class DatatableState {
             <img src="./assets/images/empty-state.svg" class="p-3">
             <div class="text p-3 w-25">
                 <div class="sbh-20 d-color">Get Started!</div>
-                <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating new ${title} </div>
+                <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating a new <span class="text-lowercase">${title}</span></div>
                 <div class="btn btn-primary btn-md mt-3 cursor-disabled op5">Create ${title} </div>
             </div>
         `;

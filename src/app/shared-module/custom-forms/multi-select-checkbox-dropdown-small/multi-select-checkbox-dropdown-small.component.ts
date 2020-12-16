@@ -12,6 +12,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   @Input() fields: any;
   @Input() form: FormGroup;
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
+  @ViewChild('name') private inputField: ElementRef;
 
   data: any;
   options: any[] = [];
@@ -29,6 +30,11 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   ngOnChanges(changes: SimpleChanges) {
     this.firstOption = changes.fields.currentValue.options;
     this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+    this.searchTerm = '';
+    this.options = [];
+    if (this.inputField) {
+      this.inputField.nativeElement.value = '';
+    }
     this.getData();
   }
 
@@ -58,7 +64,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         }
       });
     } else {
-      this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
+      this.service.getTypeHeadSearch(this.fields.url + 'limit=10&start=' + this.offset).subscribe((result) => {
         if (this.offset === 0) {
           this.options = [];
           this.options.push.apply(this.options, [...result.results]);
@@ -74,9 +80,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 
   search(text) {
     this.searchTerm = text;
-    if (!text) {
-      this.offset = 0;
-    }
+    this.offset = 0;
     this.getData();
   }
 
@@ -135,7 +139,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   // Lazyload Callback
   onScroll(event) {
     let element = this.myScrollContainer.nativeElement;
-    let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
+    let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
     if (atBottom) {
       this.offset += 10;
       this.getData();

@@ -5,6 +5,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/typehead-dropdown-field';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-report-form',
@@ -30,7 +31,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
-    private snackbarService: SnackbarService) { }
+    private dataShare: DataShareService) { }
 
   ngOnInit() {
     this.baseForm();
@@ -229,9 +230,9 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.formChangeListener();
         // this.close.emit(true);
         const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-        this.snackbarService.add({
-          msg: 'Report is Generating',
-          html: spinner + '<span class="ml-2 d-color sbh-14">Generating Report</span><span class="t-14 l-color">' + params['name'] + '</span>',
+        this.dataShare.setSnackbarShow({
+          msg: '',
+          html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>',
           action: [{
             text: 'close'
           }],

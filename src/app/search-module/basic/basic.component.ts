@@ -36,6 +36,7 @@ export class BasicComponent implements AfterViewInit {
  basicSearchHistory: Array<any> = new Array<any>();
  modelWiseSeacrHistory: Array<any> = new Array<any>();
  modelSearchResult = {};
+ modelSearchCount = {};
  isSearchEmpty = true;
  basicSearchFetch = false;
  advanceSearchFetch = false;
@@ -97,7 +98,7 @@ export class BasicComponent implements AfterViewInit {
      results.forEach(result => {
        const t = {
          name: result['name'],
-         url: result['url'] + 'length=4&fields=id,name&search=',
+         url: result['url'] + 'search=',
          model: result['content_type']['model']
        };
        this.searchModels.push(t);
@@ -110,6 +111,7 @@ export class BasicComponent implements AfterViewInit {
    this.basicSearchHistory = [];
    this.advancedSearchResult = [];
    this.modelSearchResult = {};
+   this.modelSearchCount = {};
    this.nextUrl = 0;
  
    if (this.toggle) {
@@ -139,19 +141,22 @@ export class BasicComponent implements AfterViewInit {
  getModelWiseResult() {
    if (this.searchInput.value) {
      this.isSearchEmpty = true;
+     let count = 0;
      this.searchModels.forEach(model => {
        model['SearchResultLength'] = 3;
        const searchTerm = model.url + this.searchInput.value;
        this.api.getBaseURL(searchTerm).subscribe(result => {
          this.modelSearchResult[model.model] = result['results'];
+         this.modelSearchCount[model.model] = result['recordsTotal'];
+         count += 1;
          if(result['results'].length > 0) {
           this.isSearchEmpty = false;
          }
+          if (count === this.searchModels.length) {
+            this.basicSearchFetch = true;
+            this.cdr.detectChanges();
+          }
        });
-       setTimeout(res => {
-        this.basicSearchFetch = true;
-        this.cdr.detectChanges();
-      },500);
      });
    }
  }

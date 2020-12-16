@@ -1,9 +1,9 @@
-import {Injectable} from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
 
 @Injectable()
 export class SnackbarService {
-  private snackService = new BehaviorSubject<any>(null);
+  private snackService = new Subject<any>();
 
   get() {
     return this.snackService.asObservable();

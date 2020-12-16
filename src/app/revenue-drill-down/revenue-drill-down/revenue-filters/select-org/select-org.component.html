@@ -35,7 +35,7 @@
                     <option class="dropdown-options cursor" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">
                     {{opt.salesPersonName}} - {{opt.salesPersonType}}</option>
                 </div>
-                <div *ngIf="options.length == 0" class="t-12 d-color text-center"> No result found</div>
+                <div *ngIf="options.length == 0" class="t-12 d-color text-center"> No Results Found</div>
             </div>
         </div>
     </div>

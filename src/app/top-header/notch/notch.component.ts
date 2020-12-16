@@ -154,8 +154,10 @@ export class NotchComponent {
 
       let max_inv_imp = Math.max.apply(null, [this.resultData.inventory, this.resultData.impressions]);
       max_inv_imp = NumberFormat.nFormatter(max_inv_imp, 0, 'en-US');
-      this.resultData.inventory = Number(NumberFormat.nFormatter(this.resultData.inventory, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
-      this.resultData.impressions = Number(NumberFormat.nFormatter(this.resultData.impressions, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
+      const inventory = NumberFormat.nFormatter(this.resultData.inventory, 0, 'en-US');
+      const impressions = NumberFormat.nFormatter(this.resultData.impressions, 0, 'en-US');
+      this.resultData.inventory = Number(inventory['value']) + inventory['symbol'];
+      this.resultData.impressions = Number(impressions['value']) + impressions['symbol'];
 
       let impList =[0, 0, 0, 0, 0, 0, 0, 0] , invList = [0, 0, 0, 0, 0, 0, 0, 0];
       if (result['daily_inventory_and_impressions'].length > 0) {

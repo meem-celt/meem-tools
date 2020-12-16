@@ -64,7 +64,8 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   }
 
   getFilterCount(filterData) {
-    return filterData.length;
+    const length = filterData[0] !== -1 ? filterData.length : 0;
+    return length;
   }
 
 }
