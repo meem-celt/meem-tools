@@ -396,7 +396,7 @@ export class RevenueChartComponent implements OnInit {
         // Get the current year and add all months.
         for (let i = 0; i < 12; i++) {
           let tp = add(new Date(startDate), { months: i });
-          newGraphLabels.push(format(tp, 'MM'));
+          newGraphLabels.push(format(tp, 'MMM'));
         }
 
         this.revenueGraphData.labels = newGraphLabels;
