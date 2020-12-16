@@ -55,7 +55,7 @@
         <div class="bpw-color py-3 pt-4 pl-3 pr-1 rounded-right rounded-left"
             *ngIf="!toggle && !this.searchInput.value && basicSearchHistory.length > 0 && basicSearchFetch">
             <div class="d-flex justify-content-between">
-                <span class="text-uppercase sbh-10 l-color p-0 ts6">Recently Visited
+                <span class="text-uppercase sbh-10 l-color p-0 ts6 my-2">Recently Visited
                     ({{basicSearchHistory.length}})</span>
             </div>
             <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
