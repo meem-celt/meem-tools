@@ -16,6 +16,7 @@ export class RevenueFiltersComponent implements OnInit {
   formFields: any[];
   form: FormGroup;
   initialLoad = false;
+  isReset = false;
   @Output() public displayDataChange = new EventEmitter<any>();
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,) {
@@ -28,7 +29,6 @@ export class RevenueFiltersComponent implements OnInit {
 
   ngAfterViewInit() {
     setTimeout((res) => {
-      this.initialLoad = true;
       this.onSubmit();
     }, 200);
   }
@@ -45,6 +45,12 @@ export class RevenueFiltersComponent implements OnInit {
               this.form.controls[el.key].setValue(el.metaData.defaultValue);
             }
           }
+          if(el.key === 'org') {
+            this.service.getCurrentUserInfo().subscribe(res => {
+              this.form.controls[el.key].setValue(res);
+              this.initialLoad = true;
+            });
+          }
         }); 
       });
       // submit data on first load by default
@@ -55,6 +61,7 @@ export class RevenueFiltersComponent implements OnInit {
   }
 
   resetFieldsToDefault() {
+    this.isReset = true;
     this.formFields.forEach(el => {
       if(el.key !== 'monthSelection' && el.key !== 'org') {
         if(el.metaData && el.metaData.resetToDefaultValue) {
@@ -73,9 +80,14 @@ export class RevenueFiltersComponent implements OnInit {
         this.form.controls['org'].setValue(res);
       }
     });
+    setTimeout(res => {
+      this.onSubmit();
+      this.isReset = false;
+    },500);
   }
  
   onSubmit() {
+    console.log("hi")
     let submissionData = {
 
     };

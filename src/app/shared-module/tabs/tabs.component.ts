@@ -98,17 +98,25 @@ export class TabsComponent implements OnChanges, AfterViewInit {
             url += this.urlId;
           }
           if (this.externalDatatableFilterParams) {
-            url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-              return el[0] + '=' + el[1];;
-            }).join('&');
+            if(Object.keys(this.externalDatatableFilterParams).length > 0) {
+              url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                return el[0] + '=' + el[1];;
+              }).join('&');
+              this.getTotalCount(element,url);
+            }
+          } else {
+            this.getTotalCount(element,url);
           }
-          this.service.getTabCount(url).subscribe(result => {
-            this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
-            this.getRowCount(element.name, element.countEndPoint)
-          });
         }
       });
     }
+  }
+
+  getTotalCount(element,url) {
+    this.service.getTabCount(url).subscribe(result => {
+      this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
+      this.getRowCount(element.name, element.countEndPoint)
+    });
   }
 
   getRowCount(name, url) {

@@ -39,7 +39,7 @@
           <app-skelton-loader *ngIf="!agencyLoaded" height="80" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
-          <app-skelton-loader *ngIf="!agencyLoaded" height="161" backgroundColor="#2E3146" bottom="0" top="16"
+          <app-skelton-loader *ngIf="!agencyLoaded" height="162" backgroundColor="#2E3146" bottom="0" top="16"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="agencyMetaData && agencyLoaded" @top-half>
@@ -58,7 +58,7 @@
           </div>
           <div class="row mx-0" *ngIf="agencyLoaded" @top-half>
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim"
-              [style.height.px]="end > 3 ? '65' : '161'">
+              [style.height.px]="end > 3 ? '65' : '162'">
               <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="icon2-performance m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto">Performance Record</span>
