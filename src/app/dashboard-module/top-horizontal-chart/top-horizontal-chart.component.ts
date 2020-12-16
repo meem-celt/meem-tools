@@ -39,7 +39,7 @@ export class TopHorizontalChartComponent implements OnInit {
     { label: 'Advertiser', value: 'advertiser__name' },
     { label: 'Brand', value: 'brand__name' },
     { label: 'Agency', value: 'agency__name' },
-    { label: 'Salesperson', value: 'salesPerson__user__username' }
+    { label: 'Salesperson', value: 'salesPerson__user__name' }
   ]
 
   selectedDimension = this.dropdownDimensions[0];
@@ -396,10 +396,10 @@ export class TopHorizontalChartComponent implements OnInit {
         showGrid: true,
         showLabel: true,
         labelInterpolationFnc: (value, index, labels) => {
-          if (index === labels.length - 1) {
-            return;
-          } else {
+          if (index === 0) {
             return '<span class="ct-label">' + value.toString() + max_currency.symbol + "</span>";
+          } else {
+            return '<span style="display:block; margin-left: -9px" class="ct-label">' + value.toString() + max_currency.symbol + "</span>";
           }
         }
       }
