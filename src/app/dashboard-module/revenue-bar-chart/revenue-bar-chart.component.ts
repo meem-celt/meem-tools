@@ -33,8 +33,8 @@ export class RevenueBarChartComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'bookedRevenue' },
-    { label: 'Delivered', value: 'deliveredRevenue' }
+    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'Delivered', value: 'delivered_revenue' }
   ]
 
   /* Dimension Filter Options */
@@ -42,7 +42,7 @@ export class RevenueBarChartComponent implements OnInit {
     { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
     { label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
     { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
-    { label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__name', pluralForm: 'salespersons' }
+    { label: 'Salesperson', value: 'sales_person', filterValue: 'sales_person__user__name', pluralForm: 'salespersons' }
   ];
 
   selectedMetric = this.dropdownMetrics[2];

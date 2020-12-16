@@ -139,7 +139,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   // Lazyload Callback
   onScroll(event) {
     let element = this.myScrollContainer.nativeElement;
-    let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
+    let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
     if (atBottom) {
       this.offset += 10;
       this.getData();

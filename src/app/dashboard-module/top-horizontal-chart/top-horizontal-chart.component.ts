@@ -39,7 +39,7 @@ export class TopHorizontalChartComponent implements OnInit {
     { label: 'Advertiser', value: 'advertiser__name' },
     { label: 'Brand', value: 'brand__name' },
     { label: 'Agency', value: 'agency__name' },
-    { label: 'Salesperson', value: 'salesPerson__user__name' }
+    { label: 'Salesperson', value: 'sales_person__user__name' }
   ]
 
   selectedDimension = this.dropdownDimensions[0];
@@ -59,11 +59,11 @@ export class TopHorizontalChartComponent implements OnInit {
       "dimensions": [this.selectedDimension.value],
       "dimension_filters": [],
       "metrics": [
-        "deliveredRevenue"
+        "delivered_revenue"
       ],
       "order_by": [
         {
-          "field_name": "deliveredRevenue__sum",
+          "field_name": "delivered_revenue__sum",
           "sort_order": "descending"
         }
       ],
@@ -84,7 +84,7 @@ export class TopHorizontalChartComponent implements OnInit {
       showGrid: false,
       scaleMinSpace: 1,
       labelInterpolationFnc: (value) => {
-        let returnedStyle = this.getOvalStyle(value.charCodeAt(0) % 3);
+        let returnedStyle = this.getOvalStyle(Math.floor(Math.random() * 3));
         let wrapperClass = this.expand ? 'expanded-wrapper' : 'horizontal-chart-indicator-wrapper';
 
         if (value) {
@@ -373,7 +373,7 @@ export class TopHorizontalChartComponent implements OnInit {
       }
 
       let revenueGraphList = [];
-      result.forEach(x => revenueGraphList.push(x['deliveredRevenue__sum']));
+      result.forEach(x => revenueGraphList.push(x['delivered_revenue__sum']));
 
       /* Chart Ticks */
       let max_currency = Math.max.apply(null, revenueGraphList);
