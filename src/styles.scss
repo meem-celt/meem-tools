@@ -2719,7 +2719,7 @@ main::after {
 
 .hint-ct-point {
 	stroke-linecap: round;
-	stroke-width: 5px;
+	stroke-width: 2px;
 	margin-right: 4px;
 }
 
@@ -2733,8 +2733,9 @@ main::after {
   opacity: 0;
   min-width: 1em;
   min-height: 1em;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid #999;
+  background: rgba(34, 140, 255, 0.1);  
+  border: 1px solid $primary-blue;
+  border-radius: 3px;
   text-align: center;
   pointer-events: none;
   z-index: 0;
@@ -2743,7 +2744,7 @@ main::after {
   -o-transition: opacity .2s linear;
   transition: opacity .2s linear; }
   .chartist-verticalhint-highlight.verticalhint-show {
-	opacity: .25; 
+	opacity: 1; 
   }
 .ct-labels .ct-horizontal {
   cursor: pointer;

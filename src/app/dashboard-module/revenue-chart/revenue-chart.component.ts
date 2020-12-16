@@ -93,12 +93,6 @@ export class RevenueChartComponent implements OnInit {
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
-      // labelInterpolationFnc: function (value, index, label) {
-      //   if (value) {
-      //     const date = new Date(value.toString());
-      //     return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date);
-      //   }
-      // }
     },
     plugins: [ChartistTooltip({
       class: 'db-tooltip',
@@ -389,7 +383,7 @@ export class RevenueChartComponent implements OnInit {
         // Get the current year and add all months.
         for (let i = 0; i < 12; i++) {
           let tp = add(new Date(startDate), {months: i});
-          newGraphLabels.push(format(tp, 'MM'));
+          newGraphLabels.push(format(tp, 'MMM'));
         }
 
         this.revenueGraphData.labels = newGraphLabels;
