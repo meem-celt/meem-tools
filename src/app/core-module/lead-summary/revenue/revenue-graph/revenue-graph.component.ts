@@ -5,7 +5,6 @@ import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-fi
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { SalesMonthlyService } from 'src/app/_services/salesMonthly.service';
 import { RevenueGraphUtlity } from '../revenue-graph-utility';
 import { RevenueGraphData } from '../revenue.component';
 
@@ -25,7 +24,7 @@ export class RevenueGraphComponent implements OnChanges {
   username = 'All';
   dropDownForm: FormGroup;
   dropdownField: BaseInputField<any>[];
-  
+
 
   data: RevenueGraphData[];
   currentMonth = false;
@@ -39,8 +38,7 @@ export class RevenueGraphComponent implements OnChanges {
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
-    private preference: PrefrencesService,
-    private revenueAPI: SalesMonthlyService) {
+    private preference: PrefrencesService) {
     // this.loadSalesPerson();
     this.preference.getPreferences().subscribe(val => {
       const index = val.findIndex(el => el['name'] === 'initial_data_date');
@@ -64,7 +62,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   createNewForm() {
-    this.api.getFormGroupConfiguration(this.formName).subscribe(result=> {
+    this.api.getFormGroupConfiguration(this.formName).subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
         this.dropdownField = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
         this.dropDownForm = this.fieldCS.toExistingGroup(this.dropDownForm, this.dropdownField);
@@ -129,7 +127,7 @@ export class RevenueGraphComponent implements OnChanges {
   toggle(event) {
     this.currentMonth = event;
     if (this.currentMonth) {
-      this.offset=0;
+      this.offset = 0;
       this.toggleORload();
     } else {
       this.setCurrentDate();
@@ -240,9 +238,9 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   get isValidForm() {
-    return this.dropDownForm && this.dropDownForm.controls[this.fieldControllerName] 
-              && this.dropDownForm.controls[this.fieldControllerName].value
-              && this.dropDownForm.controls[this.fieldControllerName].value.length > 0;
+    return this.dropDownForm && this.dropDownForm.controls[this.fieldControllerName]
+      && this.dropDownForm.controls[this.fieldControllerName].value
+      && this.dropDownForm.controls[this.fieldControllerName].value.length > 0;
   }
 
   getSalePersonDimensionFilter(params) {
@@ -308,38 +306,31 @@ export class RevenueGraphComponent implements OnChanges {
     };
     params = this.getSalePersonDimensionFilter(params);
 
-    params['report_parameters']['metrics'] = ["target"];
-    this.revenueAPI.postSalesPersonMetrics(params).subscribe(salesPersonData => {
-      params['report_parameters']['metrics'] = ["booked_revenue", "delivered_revenue"];
-        this.revenueAPI.postSalesMonthlyMetrics(params).subscribe(salesMonthlyData => {
-            console.log(salesPersonData, salesMonthlyData)
-            const result = this.revenueAPI.mergeArray(salesPersonData, salesMonthlyData, this.dimensions);
-            console.log(result)
-            this.loader = false;
-            let temp = [];
-            result.forEach(element => {
-              const t = {
-                month: '',
-                label: element[this.dimensions],
-                target: element.target__sum,
-                booked: element.booked_revenue__sum,
-                delivered: element.delivered_revenue__sum
-              }
-              temp.push(t);
-            });
-            if (!(temp.length === 0 && this.offset > 0)) {
-              this.finalDataToGraph(temp);
-            } else {
-              if (this.previousAction === 'left') {
-                this.previousMidDate = null;
-                this.nextMidDate = - this.offset;
-              } else {
-                this.nextMidDate = null;
-                this.previousMidDate = + this.offset;
+    this.api.postSalesMonthlyMetric(params).subscribe(result => {
+      this.loader = false;
+      let temp = [];
+      result.forEach(element => {
+        const t = {
+          month: '',
+          label: element[this.dimensions],
+          target: element.target__sum,
+          booked: element.booked_revenue__sum,
+          delivered: element.delivered_revenue__sum
+        }
+        temp.push(t);
+      });
+      if (!(temp.length === 0 && this.offset > 0)) {
+        this.finalDataToGraph(temp);
+      } else {
+        if (this.previousAction === 'left') {
+          this.previousMidDate = null;
+          this.nextMidDate = - this.offset;
+        } else {
+          this.nextMidDate = null;
+          this.previousMidDate = + this.offset;
 
-              }
-            }
-        });
+        }
+      }
     });
   }
 
@@ -383,17 +374,12 @@ export class RevenueGraphComponent implements OnChanges {
       }
     };
     params = this.getSalePersonDimensionFilter(params);
-    params['report_parameters']['metrics'] = ["target"];
-    this.revenueAPI.postSalesPersonMetrics(params).subscribe(salesPersonData => {
-      params['report_parameters']['metrics'] = ["booked_revenue", "delivered_revenue"];
-        this.revenueAPI.postSalesMonthlyMetrics(params).subscribe(salesMonthlyData => {
-            const result = this.revenueAPI.mergeArray(salesPersonData, salesMonthlyData, "monthly");
-            this.loader = false;
-            this.data = this.getFormatedData(dateRange, result);
-            const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
-            this.previousMidDate = response.previousMidDate;
-            this.nextMidDate = response.nextMidDate;
-        });
+    this.api.postSalesMonthlyMetric(params).subscribe(result => {
+      this.loader = false;
+      this.data = this.getFormatedData(dateRange, result);
+      const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
+      this.previousMidDate = response.previousMidDate;
+      this.nextMidDate = response.nextMidDate;
     });
   }
 }

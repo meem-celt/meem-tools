@@ -268,9 +268,6 @@ export class ApiService {
     return this.http.get<any>(this.config.brand + id + '/?' + params, { headers: this.headers });
   }
 
-  getChannelsMonthlyRevenue(jsonRequest): Observable<any> {
-    return this.http.post<any>(this.config.salesPersonMetric, jsonRequest, { headers: this.headers });
-  }
 
   getAdvertiserSummary(id): Observable<any> {
     return this.http.get<any>(this.config.channelsSummaryPane + '?lead__advertiser=' + id, { headers: this.headers });
@@ -389,7 +386,7 @@ export class ApiService {
   }
 
   getSalesPersonMetricData():Observable<any> {
-    return this.http.get<any>(this.config.core + '/salesPersonMetrics/?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
+    return this.http.get<any>(this.config.salesMonthlyMetrics + '/?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
   }
 
   getBillableMetric():Observable<any> {
@@ -398,5 +395,9 @@ export class ApiService {
 
   getGoalListByLead(id):Observable<any> {
     return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&lineItem__lead=' +id, {headers: this.headers})
+  }
+
+  postSalesMonthlyMetric(data) {
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', data, { headers: this.headers });
   }
 }

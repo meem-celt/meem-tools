@@ -81,8 +81,8 @@ export class OverallComponent implements OnChanges, AfterViewInit {
         month: date,
         label: format(date, "MMM '''").concat(format(date, 'yy')),
         target: element ? element.target__sum : 0,
-        booked: element ? element.bookedRevenue__sum : 0,
-        delivered: element ? element.deliveredRevenue__sum : 0,
+        booked: element ? element.booked_revenue__sum : 0,
+        delivered: element ? element.delivered_revenue__sum : 0,
         isEmpty: element == null ? true : false
       }
       temp.push(t);
@@ -98,8 +98,8 @@ export class OverallComponent implements OnChanges, AfterViewInit {
         'time_dimension': "monthly",
         "date_range": dateRange,
         "metrics": [
-          "bookedRevenue",
-          "deliveredRevenue",
+          "booked_revenue",
+          "delivered_revenue",
           "target"
         ],
         "order_by": [
@@ -109,8 +109,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
         ]
       }
     };
-    const url = "core/salesPersonMetrics/metrics/";
-    this.api.postBaseURL(url, params).subscribe(result => {
+    this.api.postSalesMonthlyMetric(params).subscribe(result => {
       this.data = this.getFormatedData(dateRange, result);
       const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
       this.previousMidDate = response.previousMidDate;
