@@ -53,6 +53,7 @@ import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { TitleComponent } from './top-header/title/title.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
+import { SalesMonthlyService } from './_services/salesMonthly.service';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -109,7 +110,8 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
     MessagingService,
     NotiticationShare,
     DialogBoxService,
-    SnackbarService
+    SnackbarService,
+    SalesMonthlyService
   ],
   bootstrap: [
     AppComponent
