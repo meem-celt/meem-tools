@@ -23,6 +23,7 @@ export class DataShareService {
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
     public isDataTableExpanded = new BehaviorSubject<boolean>(false);
     public isShowDropDown = new BehaviorSubject<boolean>(false);
+    public snackBarShow = new BehaviorSubject<{}>(null);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -260,5 +261,13 @@ export class DataShareService {
 
     getDropDownStateForFilter() {
         return this.isShowDropDown.asObservable();
+    }
+
+    setSnackbarShow(state) {
+        this.snackBarShow.next(state);
+    }
+
+    getSnackBarShow() {
+        return this.snackBarShow.asObservable();
     }  
 }    

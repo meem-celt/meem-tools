@@ -142,14 +142,15 @@ export class DownloadJSONComponent implements OnChanges {
 
   showSnackBar(name) {
     const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-        this.snackbarService.add({
-          msg: '',
-          html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + name + '</span>',
-          action: [{
-            text: 'Dismiss'
-          }],
-          timeout: 3000
-        });
+    const snackMsg = {
+      msg: '',
+      html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + name + '</span>',
+      action: [{
+        text: 'Dismiss'
+      }],
+      timeout: 3000
+    };
+    this.dataShare.setSnackbarShow(snackMsg);
   }
 
 }

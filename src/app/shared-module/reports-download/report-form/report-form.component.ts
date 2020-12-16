@@ -233,7 +233,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
           msg: '',
           html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>',
           action: [{
-            text: 'close'
+            text: 'close',
+            onClick: () => {
+              this.snackbarService.clear();
+            }
           }],
           timeout: 2500
         });
