@@ -418,13 +418,13 @@ export class RevenueBarChartComponent implements OnInit {
         this.resultEmpty = false;
       }
 
+      this.revenueGraphData.series.sort((a, b) => b.name - a.name);
+
       setTimeout(() => {
-        this.revenueGraphData.series.sort((a, b) => b.name - a.name);
-        // console.log(this.revenueGraphData, 'aa');
         this.resultArrived = true;
         this.initialLoad = true;
         this.cdr.detectChanges();
-      }, 1000);
+      }, 2000);
     })
   }
 

@@ -10,6 +10,7 @@ import {
   ILineChartOptions,
 } from 'chartist';
 import * as Chartist from 'chartist';
+import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear, add, format } from 'date-fns';
@@ -92,12 +93,6 @@ export class RevenueChartComponent implements OnInit {
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
-      labelInterpolationFnc: function (value, index, label) {
-        if (value) {
-          const date = new Date(value.toString());
-          return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date);
-        }
-      }
     },
     plugins: [ChartistTooltip({
       class: 'db-tooltip',
@@ -437,6 +432,15 @@ export class RevenueChartComponent implements OnInit {
       this.revenueGraphData.series.forEach(series => {
         series.data = series.actualData.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) });
       })
+
+      // Vertical Hint
+      this.revenueGraphOptions.plugins.push(
+        ChartistVerticalHint({
+          valueSuffix: ' ' + this.max_currency.symbol,
+          seriesLabel: []
+        })
+      )
+
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value, index, label) => {
           let str_value = value.toString();

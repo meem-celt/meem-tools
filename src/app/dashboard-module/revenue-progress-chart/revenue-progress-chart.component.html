@@ -1,4 +1,5 @@
-<app-skelton-loader *ngIf="!initialLoad" height = "196" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<app-skelton-loader *ngIf="!initialLoad" height="196" mClass='my-12' backgroundColor="#2E3146"
+  backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div *ngIf="initialLoad" class="revenue-progress-chart rounded" @top-half>
   <div class="loadingAnim row options-row m-0">
     <div class="col">
@@ -9,18 +10,20 @@
       <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
     </div>
   </div>
-  <div *ngIf="barData && !resultEmpty" class="loadingAnim progress_chart_wrapper">
-    <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target" style="z-index: 11;" #target>
+  <div *ngIf="barData && !resultEmpty && resultArrived" class="loadingAnim progress_chart_wrapper">
+    <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target" style="z-index: 11;"
+      #target>
     </div>
-    <div class="arrow-target" #targetArrow [style.left.px]= "setArrowPosition()"></div>
-    <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;" #booked>
+    <div class="arrow-target" #targetArrow [style.left.px]="setArrowPosition()"></div>
+    <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;"
+      #booked>
     </div>
     <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
       style="z-index: 10;" #booked></div>
-    <div  class="arrow-booked" #bookedArrow [style.left.px]= "setArrowPosition()"></div>
+    <div class="arrow-booked" #bookedArrow [style.left.px]="setArrowPosition()"></div>
     <div class="delivered" [style.width.%]="barData.delivered"></div>
   </div>
-  <div *ngIf="resultData && !resultEmpty" class="loadingAnim results-container d-flex flex-column">
+  <div *ngIf="resultData && !resultEmpty && resultArrived" class="loadingAnim results-container d-flex flex-column">
     <div class="row m-0">
       <div class="col-6 t-10 target">Target</div>
       <div class="col-6 t-12 w-color text-right">{{ resultData.target__sum }}</div>
@@ -34,7 +37,10 @@
       <div class="col-6 t-12 w-color text-right">{{ resultData.delivered_revenue__sum }}</div>
     </div>
   </div>
-  <div class="h-100" *ngIf="resultEmpty">
+  <div class="h-100" *ngIf="!resultArrived">
+    <app-dashboard-loader></app-dashboard-loader>
+  </div>
+  <div class="h-100" *ngIf="resultEmpty && resultArrived">
     <app-dashboard-empty></app-dashboard-empty>
   </div>
 </div>
