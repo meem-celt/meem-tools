@@ -185,7 +185,7 @@ export class TopHorizontalChartComponent implements OnInit {
               x: data.x2 - 2,
               y: data.y2 - 11,
               height: 22,
-              width: 3,
+              width: 4,
               rx: 2,
               ry: 2,
               fill: ''
