@@ -19,6 +19,7 @@ export class RevenueProgressChartComponent implements OnInit {
     'booked_revenue__sum': '',
     'target__sum': ''
   };
+  resultArrived: boolean = false;
   resultEmpty: boolean = false;
   initialLoad: boolean = false;
   currencyFormat: string;
@@ -45,7 +46,6 @@ export class RevenueProgressChartComponent implements OnInit {
 
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.changeDateRange(false);
-    this.getData();
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -53,6 +53,7 @@ export class RevenueProgressChartComponent implements OnInit {
   }
 
   changeDateRange(isYearly) {
+    this.resultArrived = false;
     if (isYearly) {
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
       this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
@@ -99,6 +100,7 @@ export class RevenueProgressChartComponent implements OnInit {
         this.resultData['delivered_revenue__sum'] = this.resultData['delivered_revenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['delivered_revenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
         this.resultData['booked_revenue__sum'] = this.resultData['booked_revenue__sum'] ? Number(NumberFormat.nFormatter(this.resultData['booked_revenue__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
         this.resultData['target__sum'] = this.resultData['target__sum'] ? Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
+        this.resultArrived = true;
       }
     })
   } 
