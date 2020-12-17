@@ -295,6 +295,12 @@ export class RevenueGraphComponent implements OnChanges {
           "delivered_revenue",
           "target"
         ],
+        "order_by": [
+          {
+              "field_name": "delivered_revenue__sum",
+              "sort_order": "descending"
+          }
+        ],
         "dimensions": [
           this.dimensions
         ],
