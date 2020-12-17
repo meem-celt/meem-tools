@@ -14,8 +14,8 @@
               <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
                 (keyup)="onKeyUp($event)">
             </span>
-            <span *ngIf="searchShowable">
-              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="ic-12 icon2-search sg-color ic-16 pl-0"></span></a>
+            <span *ngIf="searchShowable && searchText.length >= 0">
+              <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-search sg-color cursor ic-16 pl-0"></span></a>
             </span>
           </span>
         </div>
@@ -49,7 +49,7 @@
       </div>
     </div>
     <div *ngIf="count == 0" class="text-uppercase text-center my-4 blue-haze-color">
-      No Campaigns
+      No Campaigns Associated
     </div>
     <div *ngIf="searchText.length > 0 && getFilterCount(data | filter:searchText) === 0">
       <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found

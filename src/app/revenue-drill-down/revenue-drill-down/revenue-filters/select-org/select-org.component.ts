@@ -26,13 +26,12 @@ export class SelectOrgComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     this.search('');
-    this.service.getCurrentUserInfo().subscribe(res => {
-      this.form.controls[this.fields.key].setValue(res);
-      this.valueDropDown = res;
-      this.initial_state = false;
-    });
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
+    }
+    if (this.form && this.form.controls && this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.initial_state = false;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result ? result : [];
