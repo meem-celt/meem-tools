@@ -180,7 +180,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   searchFilter(event) {
     const val = event.toLowerCase();
-    this.filters = [];
     if (val !== '') {
       this.filters['search'] = val;
     }
