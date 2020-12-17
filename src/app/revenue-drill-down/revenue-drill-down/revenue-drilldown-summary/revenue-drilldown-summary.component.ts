@@ -47,13 +47,15 @@ export class RevenueDrilldownSummaryComponent {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.summaryData && changes.summaryData.currentValue !== undefined) {
       this.initialLoad = false;
-      this.barData = {
-        'target': 0,
-        'booked': 0,
-        'delivered': 0,
-        'projection': 0
-      }  
-      this.getData(changes.summaryData.currentValue);
+      if (Object.keys(changes.summaryData.currentValue).length > 0) {
+        this.barData = {
+          'target': 0,
+          'booked': 0,
+          'delivered': 0,
+          'projection': 0
+        }
+        this.getData(changes.summaryData.currentValue);
+      }
     }
   }
 

@@ -40,6 +40,7 @@
 
   .overall_revenue_graph {
     width: calc(100% - 90px);
+    height: 206px;
   }
 
   .bg-color {
@@ -112,4 +113,8 @@ a {
 
 .bottom-test-box {
   border-bottom-left-radius: 6px;;
+}
+
+.revenue-summary {
+  margin-bottom: -1px;
 }
