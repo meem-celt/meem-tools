@@ -31,11 +31,14 @@
                     (input)="search($event.target.value)" autocomplete="off" appFieldFocus>
             </div>
             <div class="dropdown-scroller">
-                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
-                    <option class="dropdown-options cursor" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">
+                <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
+                    <span class="spinner-border text-primary align-middle"></span>
+                </div>
+                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()" *ngIf="fetchDropdOwnData">
+                    <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                     {{opt.salesPersonName}} - {{opt.salesPersonType}}</option>
                 </div>
-                <div *ngIf="options.length == 0" class="t-12 d-color text-center"> No Results Found</div>
+                <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center"> No Results Found</div>
             </div>
         </div>
     </div>
