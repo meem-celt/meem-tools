@@ -79,11 +79,9 @@ export class RevenueFiltersComponent implements OnInit {
       if (this.form.controls['org'].value.id !== res.id) {
         this.form.controls['org'].setValue(res);
       }
-    });
-    setTimeout(res => {
       this.onSubmit();
       this.isReset = false;
-    },500);
+    });
   }
  
   onSubmit() {
