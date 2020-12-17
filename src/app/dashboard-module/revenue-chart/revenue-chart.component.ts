@@ -263,6 +263,10 @@ export class RevenueChartComponent implements OnInit {
   }
 
   updateFilterField(newFilter) {
+    if (newFilter === 'sales_person') {
+      newFilter = 'salesPerson';
+    }
+    
     let currentYearValue = this.filterForm.controls['year'].value;
 
     this.filterField.push(
