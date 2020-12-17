@@ -150,7 +150,7 @@ export class RevenueChartComponent implements OnInit {
         var rect = new Chartist.Svg('line', {
           x1: data.x,
           x2: data.x,
-          y1: data.y + 5,
+          y1: data.y + 7,
           y2: data.axisY.chartRect.y1,
           'ct:index': data.index,
           style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1'
