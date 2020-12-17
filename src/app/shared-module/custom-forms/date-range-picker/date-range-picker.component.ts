@@ -4,6 +4,7 @@ import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/da
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays  from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
+import { InputFieldConfig } from '../../_config/input-field.config';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -117,5 +118,9 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
+  }
+
+  get isSameComponent() {
+    return this.fields.controlType === InputFieldConfig.datepickerRange;
   }
 }
