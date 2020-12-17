@@ -27,7 +27,7 @@ export class DashboardComponent implements OnInit {
     setTimeout(() => {
       this.expand = event.expand;
       this.expandedComponent = event.component;
-    }, 200);
+    }, 100);
   }
 
   ngOnInit() {

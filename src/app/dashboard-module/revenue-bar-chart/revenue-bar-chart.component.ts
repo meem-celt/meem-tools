@@ -392,39 +392,43 @@ export class RevenueBarChartComponent implements OnInit {
         this.currentMax = max_now;
       }
       this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
-      this.revenueGraphData.series.push({ "name": passedYear.value, "data": revenueGraphList.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) }) });
+      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList });
 
-      this.revenueGraphOptions.axisY = {
-        labelInterpolationFnc: (value, index, label) => {
-          let str_value = value.toString();
-          if (str_value.length > 4) {
-            str_value = str_value.substring(0, str_value.length - 1);
+      if (this.revenueGraphData.series.length === this.filterForm.controls['year-bar'].value.length) {
+        this.revenueGraphData.series.forEach(item => {
+          item["data"] = item["actualData"].map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) });
+        });
+        
+        this.revenueGraphData.series.sort((a, b) => b.name - a.name);
+
+        this.revenueGraphOptions.axisY = {
+          labelInterpolationFnc: (value) => {
+            let str_value = value.toString();
+            if (str_value.length > 4) {
+              str_value = str_value.substring(0, str_value.length - 1);
+            }
+            return str_value + ' ' + this.maxCurrency.symbol;
           }
-          return str_value + ' ' + this.maxCurrency.symbol;
         }
-      }
-
-      // Check for empty 
-      this.resultTotal = 0;
-      this.revenueGraphData.series.forEach(series => {
-        if (series.data.length === 0) {
-          this.resultTotal = this.resultTotal + 1;
+  
+        // Check for empty 
+        this.resultTotal = 0;
+        this.revenueGraphData.series.forEach(series => {
+          if (series.data.length === 0) {
+            this.resultTotal = this.resultTotal + 1;
+          }
+        })
+  
+        if (this.resultTotal === this.revenueGraphData.series.length) {
+          this.resultEmpty = true;
+        } else {
+          this.resultEmpty = false;
         }
-      })
-
-      if (this.resultTotal === this.revenueGraphData.series.length) {
-        this.resultEmpty = true;
-      } else {
-        this.resultEmpty = false;
-      }
-
-      this.revenueGraphData.series.sort((a, b) => b.name - a.name);
-
-      setTimeout(() => {
+  
         this.resultArrived = true;
         this.initialLoad = true;
         this.cdr.detectChanges();
-      }, 2000);
+      }
     })
   }
 

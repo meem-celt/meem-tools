@@ -4,7 +4,7 @@ export class DatatableState {
         if (title) {
             extra = `
             <div class="d-flex flex-column justify-content-center  align-items-center mt-5">
-                <span class="sbh-20 d-color">${searchStateWord} your ${title}s</span>
+                <span class="sbh-20 d-color">${searchStateWord} your ${title === 'Agency' ? 'Agencie' : title}s</span>
                 <span class="message t-12 d-color mt-2 op5">This may take a moment.</span>
                 <span class="message t-12 d-color mt-2 op5">Please stay connected.</span>
             </div>

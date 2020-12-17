@@ -79,9 +79,11 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   search(text) {
-    this.searchTerm = text;
-    this.offset = 0;
-    this.getData();
+    setTimeout(() => {
+      this.searchTerm = text;
+      this.offset = 0;
+      this.getData();
+    }, 500);
   }
 
   isChecked(id) {
