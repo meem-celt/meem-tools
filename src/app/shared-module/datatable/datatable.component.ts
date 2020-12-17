@@ -93,6 +93,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   externalDatatableFilterParams;
   tableConfigAPI: any;
   dataAPI: any;
+  dataURL:any;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -182,6 +183,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     const val = event.toLowerCase();
     if (val !== '') {
       this.filters['search'] = val;
+    } else {
+      this.filters['search'] = '';
     }
     this.fetch(0);
   }
@@ -282,8 +285,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (result && result.dataURL && result.columns) {
         if (this.urlId) {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
+          this.dataURL = result.dataURL + this.urlId;
         } else {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
+          this.dataURL = result.dataURL;
         }
         this.dataTableTitle = result.name;
         this.columns = result.columns;
@@ -347,7 +352,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
     this.rows = [];
     if (this.externalDatatableFilterParams) {
-      this.tableApiURL = this.tableApiURL + this.service.toQueryParams(this.externalDatatableFilterParams);
+      this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
     }
     let fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
     fields = this.hiddenFields ? fields + ',' + this.hiddenFields : '';

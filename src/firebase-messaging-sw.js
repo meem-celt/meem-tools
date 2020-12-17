@@ -43,7 +43,7 @@ self.addEventListener('notificationclick', function (event) {
   var data = event.notification.data;
   if (data && data.content_type) {
     if (data.content_type === 'reportjob') {
-      url += 'core?'
+      url += 'phoenix/core?'
     }
     url += 'notificationType='.concat(data.content_type);
   }
