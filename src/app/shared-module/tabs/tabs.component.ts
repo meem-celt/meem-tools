@@ -47,6 +47,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     }
 
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+      this.loaded = false;
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
     }
@@ -64,7 +65,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
         this.data = result[0].tab;
-        this.loaded = true;
         this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);
@@ -84,7 +84,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   getTabCount() {
     if (this.data) {
-      this.data.forEach(element => {
+      const totalTabs = this.data.length;
+      this.data.forEach((element,index) => {
         if (this.id) {
           element.id = this.id;
           element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
@@ -102,20 +103,23 @@ export class TabsComponent implements OnChanges, AfterViewInit {
               url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
                 return el[0] + '=' + el[1];;
               }).join('&');
-              this.getTotalCount(element,url);
+              this.getTotalCount(element,url,totalTabs,index);
             }
           } else {
-            this.getTotalCount(element,url);
+            this.getTotalCount(element,url,totalTabs,index);
           }
         }
       });
     }
   }
 
-  getTotalCount(element,url) {
+  getTotalCount(element,url,totalTabs,index) {
     this.service.getTabCount(url).subscribe(result => {
+      if(totalTabs === index + 1) {
+        this.loaded = true;
+      }
       this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
-      this.getRowCount(element.name, element.countEndPoint)
+      this.getRowCount(element.name, element.countEndPoint);
     });
   }
 
