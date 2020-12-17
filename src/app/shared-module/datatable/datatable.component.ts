@@ -183,6 +183,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     const val = event.toLowerCase();
     if (val !== '') {
       this.filters['search'] = val;
+    } else {
+      this.filters['search'] = '';
     }
     this.fetch(0);
   }
