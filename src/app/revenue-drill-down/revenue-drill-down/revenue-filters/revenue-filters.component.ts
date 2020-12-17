@@ -87,7 +87,6 @@ export class RevenueFiltersComponent implements OnInit {
   }
  
   onSubmit() {
-    console.log("hi")
     let submissionData = {
 
     };
