@@ -8,7 +8,7 @@
     </div>
     <input #name class="form-control t-10 pl-0 h-100" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
   </div>
-  <div #scrollMe (scroll)="onScroll($event)"  class="overflow-auto text-12 d-color scrollable-menu p-2" style="height: 150px;">
+  <div #scrollMe (scroll)="onScroll($event)"  class="overflow-auto text-12 d-color scrollable-menu" style="height: 150px;">
     <div *ngIf="options.length === 0" class="d-flex align-items-center justify-content-center d-color sbh-12">No Results Found.</div>
     <ng-template [ngIf]="options.length > 0">
       <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" *ngFor="let opt of options" >
