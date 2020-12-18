@@ -83,6 +83,12 @@ export class ContextualReportsComponent implements OnChanges {
     this.close.emit(event);
   }
 
+  submitReport(ev) {
+    if (ev) {
+      this.tab = 2;
+    }
+  }
+
   markReportsRead() {
     const params = { 'content_type__model': 'reportjob' };
     this.api.putNotification('notificationData/markAllRead/?'.concat(this.api.toQueryParams(params))).subscribe();

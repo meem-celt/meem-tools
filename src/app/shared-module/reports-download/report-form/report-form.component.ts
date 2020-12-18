@@ -13,7 +13,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./report-form.component.scss']
 })
 export class ReportFormComponent implements OnInit, OnChanges {
-  @Output() public close = new EventEmitter<boolean>();
+  @Output() public submitted = new EventEmitter<boolean>();
   @Output() public name = new EventEmitter<string>();
   @Input() parameters;
   @Input() id;
@@ -228,7 +228,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.reportFields = [];
         this.baseForm();
         this.formChangeListener();
-        // this.close.emit(true);
+        this.submitted.emit(true);
         const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
         this.dataShare.setSnackbarShow({
           msg: '',
