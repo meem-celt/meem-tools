@@ -67,7 +67,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     const height = parseInt(d3.select("#revenue_chart").style("height"));
     const width = parseInt(d3.select("#revenue_chart").style("width"));
     // padding inside graph
-    let paddingTop = 10, paddingRight = 0, paddingBottom = 20, paddingLeft = 45;
+    let paddingTop = 10, paddingRight = 0, paddingBottom = 20, paddingLeft = 50;
     // calc inner width and height
     let innerHeight = height - (paddingBottom + paddingTop);
     let innerWidth = width - (paddingRight + paddingLeft);
