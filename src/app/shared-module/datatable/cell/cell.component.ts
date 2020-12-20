@@ -34,6 +34,10 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     }
   }
 
+  alignNumberToRight(paddingRight) {
+    this.renderer.setStyle(this.cell.nativeElement, 'text-align', 'right');
+    this.renderer.setStyle(this.cell.nativeElement, 'padding-right', `${paddingRight}px`);
+  }
   ngAfterViewChecked() {
     if (this.cellColumn.value!== null && this.cellColumn.value 
           && typeof(this.cellColumn.value) === 'string') {
@@ -42,6 +46,26 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     this.reCalculateEndAction();
     if (!this.isUpdated && this.cellColumn.columnType === 'rawText') {
       this.updateText();
+    }
+    if (!this.isUpdated && this.cellColumn.columnType === 'number') {
+      const parentWidth = this.cell.nativeElement.offsetWidth;
+      if (parentWidth !== 0) {
+        let fontSize = '10px';
+        let element = document.createElement('canvas');
+        let context = element.getContext("2d");
+        context.font = `${fontSize} sans-serif`;
+        let wordLength = context.measureText((this.cellColumn.name).toUpperCase()).width;
+        if (this.cellColumn.width) {
+          let paddingRight = (this.cellColumn.width - (wordLength + 25));   // 25 is padding of type  column element
+          this.alignNumberToRight(paddingRight);
+        } else {
+          if (this.cellColumn['min-width']) {
+            this.renderer.setStyle(this.cell.nativeElement, 'width', (this.cellColumn['min-width'].toString()).concat('px'));
+            let paddingRight = (this.cellColumn['min-width'] - (wordLength));
+            this.alignNumberToRight(paddingRight);
+          }
+        }
+      }
     }
   }
 
