@@ -108,6 +108,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           } else {
             this.getTotalCount(element,url,totalTabs,index);
           }
+        } else {
+          this.loaded = true;
         }
       });
     }
@@ -115,7 +117,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   getTotalCount(element,url,totalTabs,index) {
     this.service.getTabCount(url).subscribe(result => {
-      if(totalTabs === index + 1) {
+      if(totalTabs === index+1) {
         this.loaded = true;
       }
       this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);

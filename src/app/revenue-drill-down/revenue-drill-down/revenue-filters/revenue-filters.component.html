@@ -6,10 +6,8 @@
     [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
     </div>
     <div class="divider-line"></div>
-    <div *ngFor="let field of formFields" class="mt-3">
-        <app-select-org  [fields]="field" *ngIf = "field.key === 'org'" [form]="form" >
-        </app-select-org>
-        <app-input-fields [fields]="field" [form]="form" *ngIf = "field.key !== 'org'"></app-input-fields>
+    <div *ngFor="let field of formFields" >
+        <app-input-fields [fields]="field" [form]="form" ></app-input-fields>
     </div>
     <footer class="footer mt-4 mb-2 pt-3">
         <div class="d-flex justify-content-end" style="position: absolute;bottom:0;right: 0;left: 0;">
