@@ -53,6 +53,7 @@ export class FillRateWidgetComponent implements OnInit {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
+        result = result[0];
         if (result.fillRate__sum) {
           this.fillRate = result.fillRate__sum;
         } else {
@@ -64,15 +65,16 @@ export class FillRateWidgetComponent implements OnInit {
     // Get Fill Rate Updated Timestamp
     this.apiService.getFillRateUpdatedTime().subscribe(result => {
       this.initialLoad = true;
+      this.resultArrived = false;
       setTimeout(() => {
-        this.resultArrived = true;
         if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
           this.resultEmpty = false;
           this.updatedTimeStamp = new Date(result.results[0].modified_date);
         } else {
           this.resultEmpty = true;
         }
-      }, 500);
+        this.resultArrived = true;
+      }, 100);
     })
   }
 }

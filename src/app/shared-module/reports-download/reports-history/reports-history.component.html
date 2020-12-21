@@ -27,7 +27,7 @@
                         <div class="custom-control custom-checkbox" (click)="$event.stopPropagation();">
                             <input type="checkbox" class="custom-control-input" (change)="$event.stopPropagation();check(history.id)" 
                                 [checked]="isChecked(history.id)" [id]="i">
-                            <label class="custom-control-label" [for]="i"></label>
+                            <label class="custom-control-label cursor" [for]="i"></label>
                         </div>
                     </div>
                 </div>

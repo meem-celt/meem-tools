@@ -5,8 +5,8 @@
         <i class="icon ic-12 icon2-search"></i>
       </span>
   </div>
-    <input class="form-control pl-0 t-10 sg-color h-100" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
-    (input)="search($event.target.value)" appFieldFocus/>
+    <input class="form-control pl-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
+    (input)="search($event.target.value)" autocomplete="off" appFieldFocus/>
     <input type="hidden" [formControlName]="fields.key" appFieldFocus/>
   </div>
   <div #scrollMe (scroll)="onScroll($event)"  class="overflow-auto text-12 d-color scrollable-menu p-2">
@@ -17,8 +17,11 @@
         {{option.name}}
       </label>
     </div>
-    <div class="d-flex align-items-center justify-content-center d-color sbh-12" *ngIf="options.length == 0">
-      No Results Found !!
+    <div class="d-flex align-items-center justify-content-center d-color sbh-12" *ngIf="options.length == 0 && !loading">
+      No Results Found.
     </div>
+    <div class="spinner text-center" *ngIf="loading">
+      <span class="spinner-border text-primary align-middle"></span>
+  </div>
  </div>
 </div>

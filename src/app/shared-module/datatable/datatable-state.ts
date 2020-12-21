@@ -4,7 +4,7 @@ export class DatatableState {
         if (title) {
             extra = `
             <div class="d-flex flex-column justify-content-center  align-items-center mt-5">
-                <span class="sbh-20 d-color">${searchStateWord} your ${title}s</span>
+                <span class="sbh-20 d-color">${searchStateWord} your ${title === 'Agency' ? 'Agencie' : title}s</span>
                 <span class="message t-12 d-color mt-2 op5">This may take a moment.</span>
                 <span class="message t-12 d-color mt-2 op5">Please stay connected.</span>
             </div>
@@ -27,7 +27,7 @@ export class DatatableState {
             <img src="./assets/images/empty-state.svg" class="p-3">
             <div class="text p-3 w-25">
                 <div class="sbh-20 d-color">Get Started!</div>
-                <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating new ${title} </div>
+                <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating a new <span class="text-lowercase">${title}</span></div>
                 <div class="btn btn-primary btn-md mt-3 cursor-disabled op5">Create ${title} </div>
             </div>
         `;

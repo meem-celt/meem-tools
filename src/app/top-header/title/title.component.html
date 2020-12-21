@@ -41,8 +41,10 @@
         </div>
         
          <!-- For Campaign page  -->
-        <div *ngIf="pageDetails && pageDetails.data && pageDetails.data.adServer">
-            <div class="p-1 ml-3 id-box t-10" *ngFor="let adServer of pageDetails.data.adServer">{{ adServer }}</div>
+        <div *ngIf="pageDetails && pageDetails.data && pageDetails.data.adServer" class="d-flex" [style.visibility]="!sticky ? 'visible' : 'hidden'">
+            <div *ngFor="let adServer of pageDetails.data.adServer">
+                <div class="p-1 ml-3 id-box t-10" *ngIf="adServer">{{ adServer }}</div>
+            </div>
             <div class="d-flex" *ngFor="let state of pageDetails.data.object_state">
                 <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
                 <div class="px-1 t-12 live font-weight-bold" *ngIf="state.name ===  'Live'">LIVE</div>
@@ -63,7 +65,7 @@
         <div class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
             *ngIf="!pageDetails.data.logoImage" [style.background-color]="pageDetails.data.background_color">
             {{ pageDetails.data.name | slice: 0:1 }}</div>
-        <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header cursor" appEllipses #title>
+        <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title>
             {{ pageDetails.data.name }}</div>
         <div class="p-1 ml-3 id-box t-10 text-center" [hidden]="sticky">{{ pageDetails.data.id }}</div>
         <div class="d-flex" *ngIf="!pageDetails.data.isHidden && !sticky">
@@ -80,7 +82,7 @@
             {{ pageDetails.title }}
         </div>
         <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'" [hidden]="sticky">
-            All revenues are in {{ " " | formatCurrency }}
+            All revenue in {{ " " | formatCurrency }}
         </div>
     </div>
 </ng-template>

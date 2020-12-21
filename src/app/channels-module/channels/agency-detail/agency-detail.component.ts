@@ -40,9 +40,9 @@ export class AgencyDetailComponent implements OnInit {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {
       this.id = params['id'];
+      this.getAgency();
+      this.getAgencySummary();
     });
-    this.getAgency();
-    this.getAgencySummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }

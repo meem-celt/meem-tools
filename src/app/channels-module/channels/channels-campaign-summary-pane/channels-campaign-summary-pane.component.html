@@ -1,7 +1,7 @@
 <div class="bw-color rounded h-100" id="result_panel" @bottom-half>
   <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
-    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns({{ count }})</div>
-    <div class="col text-right">
+    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns ({{ getFilterCount(data | filter:searchText) }})</div>
+    <div class="col text-right" *ngIf="data.length > 0">
       <div class="row">
         <div class="col float-right">
           <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getData()"></app-filter>
@@ -10,19 +10,19 @@
           <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
             class="d-inline-flex pl-0">
             <span>
-              <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
-                (keyup)="onKeyUp($event)">
+              <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search" (keyup)="onKeyUp($event)">
             </span>
-            <span *ngIf="searchShowable">
-              <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
-                  class="ic-12 icon2-search sg-color ic-16 pl-0"></span></a>
+            <span *ngIf="searchShowable && searchText.length >= 0">
+              <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span
+                  class="icon2-search sg-color cursor ic-16 pl-0"></span></a>
             </span>
           </span>
         </div>
       </div>
     </div>
   </div>
-  <div class="search-results loadingAnim">
+  <div class="search-results loadingAnim"style="height: calc(100% - 75px);">
+    <div *ngIf="data.length >= 0 && getFilterCount(data | filter:searchText) > 0">
     <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText"
       [routerLink]="['/core/campaignDetail/', item.id]">
       <div class="col-8">
@@ -44,6 +44,14 @@
             {{ item.state }}
           </div>
         </div>
+      </div>
+    </div>
+    </div>
+    <div *ngIf="count == 0" class="text-uppercase text-center my-4 blue-haze-color">
+      No Campaigns Associated
+    </div>
+    <div *ngIf="searchText.length > 0 && getFilterCount(data | filter:searchText) === 0">
+      <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
       </div>
     </div>
   </div>

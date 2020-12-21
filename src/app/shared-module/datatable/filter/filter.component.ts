@@ -34,11 +34,10 @@ export class FilterComponent implements OnChanges {
     private fieldCS: FieldControlService,
     private dataShare: DataShareService) {
 
-      this.dataShare.getToggleIsDirectiveClose().subscribe((result) => {
-        this.isCloseable = result;
-      })
+    this.dataShare.getToggleIsDirectiveClose().subscribe((result) => {
+      this.isCloseable = result;
+    })
   }
-  
   ngOnChanges(changes: SimpleChanges) {
     this.form = this.fieldCS.toFormGroup([]);
     if (changes.tableId && changes.tableId.currentValue !== undefined) {
@@ -54,15 +53,15 @@ export class FilterComponent implements OnChanges {
     }
   }
 
-  initialize_field(){
+  initialize_field() {
     this.isFilterApplied();
-    for (let i=0; i<this.datatable_filters.length; i++) {
+    for (let i = 0; i < this.datatable_filters.length; i++) {
       this.key_mapping[i] = this.fieldCS.toFormFieldObjectsSingle(this.datatable_filters[i].field_config);
       this.form = this.fieldCS.toExistingGroupSingle(this.form, this.key_mapping[i]);
     }
   }
 
-  datatable_filters_show_hide(event, datatable_filter, i){
+  datatable_filters_show_hide(event, datatable_filter, i) {
     var open_or_close = !this.subMenuFilterInput[i];
     this.dataShare.toggleDropDownStateForFilter(true);
     this.closeAll();
@@ -70,14 +69,14 @@ export class FilterComponent implements OnChanges {
     event.stopPropagation();
   }
 
-  populate_datatable_filters(){
+  populate_datatable_filters() {
     if (this.uiElement) {
-      this.service.getDatatableFilters({'uiElement__name': this.uiElement}).subscribe((result) => {
+      this.service.getDatatableFilters({ 'uiElement__name': this.uiElement }).subscribe((result) => {
         this.datatable_filters = result['results'];
         this.initialize_field();
-      });      
+      });
     } else {
-      this.service.getDatatableFilters({'dataTables' : this.tableId}).subscribe((result) => {
+      this.service.getDatatableFilters({ 'dataTables': this.tableId }).subscribe((result) => {
         this.datatable_filters = result['results'];
         this.initialize_field();
       });
@@ -90,19 +89,44 @@ export class FilterComponent implements OnChanges {
     this.closeAll();
   }
 
-  getKey(datatable_filter, i){
+  getKey(datatable_filter, i) {
     let key = datatable_filter['field_config']['key'];
-    if (this.key_mapping && this.key_mapping[i] && this.key_mapping[i]["queryOperator"]){
+    if (this.key_mapping && this.key_mapping[i] && this.key_mapping[i]["queryOperator"]) {
       key = key + this.key_mapping[i]["queryOperator"];
     }
     return key;
   }
+  removeKeyFromAppliedFilterSet(key) {
+    this.appliedDataTableSubFilterKeySet.delete(key);
+    delete this.filters[key];
+  }
 
+  checkkeyAlreadyInAppliedFilterSet(datatable_filter) {
+    if (datatable_filter['field_config']['metaData'] && datatable_filter['field_config']['metaData'].range_param &&
+      datatable_filter['field_config']['metaData'].date_param) {
+      this.removeKeyFromAppliedFilterSet(datatable_filter['field_config']['metaData'].range_param);
+      this.removeKeyFromAppliedFilterSet(datatable_filter['field_config']['metaData'].date_param);
+    }
+  }
 
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
-    key = ((key === 'tentativeStartDate' || key === 'tentativeEndDate') && value.indexOf(',') > -1) ? key.concat('__range') : key;
+    if (value && datatable_filter['field_config'].metaData && datatable_filter['field_config'].metaData.date_time_filter
+      && value.indexOf(',') > -1) {
+      value = value.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(',');
+    }
+    if (typeof (value) !== 'object') {
+      this.checkkeyAlreadyInAppliedFilterSet(datatable_filter);
+    }
+    if (datatable_filter['field_config']['metaData'] && datatable_filter['field_config']['metaData'].range_param &&
+      datatable_filter['field_config']['metaData'].date_param && value) {
+      if (value.indexOf(',') > -1) {
+        key = datatable_filter['field_config']['metaData'].range_param;
+      } else {
+        key = datatable_filter['field_config']['metaData'].date_param;
+      }
+    }
     if (Array.isArray(value)) {
       this.filters[key] = value.map(el => el["id"]);
     } else {
@@ -110,10 +134,13 @@ export class FilterComponent implements OnChanges {
     }
 
     this.appliedDataTableSubFilter[i] = true;
-   // this.filterApplied = true;
     this.appliedDataTableSubFilterKeySet.add(key);
+
+    if (this.filters && Object.keys(this.filters).length > 0) {
+      this.filterApplied = true;
+    }
     this.reloadDatatable.emit(0);
-    
+
     // Close All Filters
     this.closeAll();
     this.filterShowHide(true);
@@ -121,10 +148,17 @@ export class FilterComponent implements OnChanges {
 
   clear_datatable_sub_filter(event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
+    if (datatable_filter['field_config']['metaData'] && (datatable_filter['field_config']['metaData'].range_param
+      && datatable_filter['field_config']['metaData'].date_param)) {
+      this.removeKeyFromAppliedFilterSet(datatable_filter['field_config']['metaData'].range_param);
+      this.removeKeyFromAppliedFilterSet(datatable_filter['field_config']['metaData'].date_param);
+    }
     this.appliedDataTableSubFilter[i] = false;
-    this.filterApplied = false;
     this.appliedDataTableSubFilterKeySet.delete(key);
     delete this.filters[key];
+    if (this.filters && Object.keys(this.filters).length === 0) {
+      this.filterApplied = false;
+    }
     this.form.controls[datatable_filter['field_config']['key']].reset();
     this.reloadDatatable.emit(0);
     event.stopPropagation();
@@ -135,7 +169,7 @@ export class FilterComponent implements OnChanges {
       this.appliedDataTableSubFilter[element_id] = false;
     }
 
-    for (var it = this.appliedDataTableSubFilterKeySet.values(), key= null; key=it.next().value; ) {
+    for (var it = this.appliedDataTableSubFilterKeySet.values(), key = null; key = it.next().value;) {
       this.appliedDataTableSubFilterKeySet.delete(key);
       delete this.filters[key];
     }
@@ -154,20 +188,20 @@ export class FilterComponent implements OnChanges {
   @HostListener('document:mousedown', ['$event'])
   onClick(event): void {
     if (this.iconTarget && !this.iconTarget.nativeElement.contains(event.target) && this.isCloseable
-          && this.dataTableFilterDropDownDiv && !this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
-        this.closeAll();
+      && this.dataTableFilterDropDownDiv && !this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
+      this.closeAll();
 
-        // Get list of applied filters
-        let appliedFilterKeys = Object.keys(this.filters).map(item => item.split('__')[0])
+      // Get list of applied filters
+      let appliedFilterKeys = Object.keys(this.filters).map(item => item.split('__')[0]);
 
-        // Loop through all the form controls, and reset only the ones which have not been applied.
-        for (let key of Object.keys(this.form.controls)) {
-          if (appliedFilterKeys.includes(key) === false) {
-            this.form.controls[key].reset();
-          }
+      // Loop through all the form controls, and reset only the ones which have not been applied.
+      for (let key of Object.keys(this.form.controls)) {
+        if (appliedFilterKeys.includes(key) === false) {
+          this.form.controls[key].reset();
         }
+      }
 
-        this.filterInput = false;
+      this.filterInput = false;
     }
   }
 
@@ -182,7 +216,14 @@ export class FilterComponent implements OnChanges {
     this.filterApplied = false;
     this.datatable_filters.forEach((filter, i) => {
       let key = this.getKey(filter, i);
-      if (this.appliedDataTableSubFilterKeySet && this.appliedDataTableSubFilterKeySet.has(key)) {
+      let rangeParams;
+      let dateParams;
+      if (filter['field_config']['metaData'] && (filter['field_config']['metaData'].range_param || filter['field_config']['metaData'].date_param)) {
+        rangeParams = filter['field_config']['metaData'].range_param;
+        dateParams = filter['field_config']['metaData'].date_param;
+      }
+      if (this.appliedDataTableSubFilterKeySet && (this.appliedDataTableSubFilterKeySet.has(key)
+        || this.appliedDataTableSubFilterKeySet.has(rangeParams) || this.appliedDataTableSubFilterKeySet.has(dateParams))) {
         this.filterApplied = true;
       }
     });

@@ -1,7 +1,8 @@
+import { InputFieldConfig } from '../../_config/input-field.config';
 import { BaseInputField } from '../base-input-field';
 
 export class SingleDatePickerField extends BaseInputField<string> {
-  controlType = 'singleDatePicker';
+  controlType = InputFieldConfig.singleDatePicker;
   type: string;
 
   constructor(options: {} = {}) {

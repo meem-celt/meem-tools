@@ -40,9 +40,9 @@ export class BrandDetailComponent implements OnInit {
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
+      this.getBrand();
+      this.getBrandSummary();
     });
-    this.getBrand();
-    this.getBrandSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }

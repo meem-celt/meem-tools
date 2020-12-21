@@ -593,14 +593,11 @@ export class GoalTargetingComponent implements OnChanges, AfterViewChecked{
     this.service.setGoalTargetingData(submissionData).subscribe(result => {
       if(result) {
         this.goalDetailsChange.emit(true);
-        this.snackbarService.add({
+        this.dataShare.setSnackbarShow({
           msg: 'Goal Targeting Updated',
           action: [
             {
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();  
-              }
+              text: "Close"
             }],
           timeout: 2000
         });

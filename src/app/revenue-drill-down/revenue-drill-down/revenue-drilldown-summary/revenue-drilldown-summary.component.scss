@@ -1,8 +1,7 @@
 @import 'voiro-color';
 
 .revenue-pipeline-chart {
-    height: 201px;
-    margin: 10px 0;
+    height: 185px;
     flex-direction: column;
     background-color: $dashboard-widget-bg;
     border-radius: 6px;
@@ -24,14 +23,14 @@
         flex-grow: 1;
         .pipeline-number-wrapper {
             border-bottom-left-radius: 6px;
-            padding: 24px 16px;
+            padding: 20px 16px;
             background-color: $dashboard-progress-widget-border;
             .flex-wrapper {
                 align-self: flex-end;
                 display: grid;
             }
             .big-number {
-                font-size: 36px;
+                font-size: 2.2rem;
             }
         }
         .col-9 {
@@ -202,7 +201,7 @@
             }
         }
         .chart-labels {
-            margin: 0 24px;
+            margin: 0 2px 0 17px;
             .col-3 {
                 padding: 0;
                 &:last-of-type {

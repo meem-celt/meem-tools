@@ -41,9 +41,9 @@ export class AdvertiserDetailComponent implements OnInit {
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
+      this.getAdvertiser();
+      this.getAdvertiserSummary();
     });
-    this.getAdvertiser();
-    this.getAdvertiserSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }

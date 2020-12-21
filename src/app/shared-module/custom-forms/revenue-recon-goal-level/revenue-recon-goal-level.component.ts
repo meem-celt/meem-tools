@@ -45,20 +45,12 @@ export class RevenueReconGoalLevelComponent implements OnInit {
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
     private router: Router, private dataShare: DataShareService, private cdr: ChangeDetectorRef, private snackbarService: SnackbarService) {
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        if (result['isOpened']) {
-          document.documentElement.style.setProperty('--height', 'calc(100vh - 330px)');
-        }
-      }
-    });
     this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         if (result['isOpened']) {
           this.editMode = true;
           this.leadId = result['leadId'];
           this.leadPageName = result['leadPageName'];
-          document.documentElement.style.setProperty('--height', 'calc(100vh - 440px)');
         }
       }
     });
@@ -206,10 +198,10 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
       if (res) {
-        this.snackbarService.add({
+        this.dataShare.setSnackbarShow({
           msg: 'Recon Data Updated Succesfully',
           action: [{
-            text: 'close'
+              text: "Close"
           }],
           color: '#2F325A;',
           timeout: 2500

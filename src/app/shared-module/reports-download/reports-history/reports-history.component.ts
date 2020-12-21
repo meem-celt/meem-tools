@@ -79,11 +79,13 @@ export class ReportsHistoryComponent {
       'fields': 'id,name,report_file'
     };
     this.api.getReportsJob(id, report).subscribe(result => {
-      let a = document.createElement("a");
-      document.body.appendChild(a);
-      a.href = result['report_file'];
-      a.click();
-      document.body.removeChild(a);
+      if (result.hasOwnProperty('report_file') && result['report_file'].length > 0) {
+        let a = document.createElement("a");
+        document.body.appendChild(a);
+        a.href = result['report_file'];
+        a.click();
+        document.body.removeChild(a);
+      }
     });
   }
 

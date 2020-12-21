@@ -27,20 +27,21 @@ export class ComboDatepickerComponent implements OnInit {
     { value: 'month', label: 'This Month' },
     { value: 'inlast', label: 'In The Last' },
     { value: 'on', label: 'On' },
-    { value: 'between', label: 'Between' },    
+    { value: 'between', label: 'Between' },
   ];
   inlast_input_value = 0;
   inlastOptions = [
     { value: 'day', label: 'Days' },
     { value: 'week', label: 'Weeks' },
-    { value: 'month', label: 'Months' } 
+    { value: 'month', label: 'Months' }
   ]
+  placeholder = "Please Select a filter";
 
   inlastOption = this.inlastOptions[0];
-  datepickerOption = this.datepickerOptions[0];
+  datepickerOption = { value: '', label: '' };
   formValue;
 
-  constructor(private dataShare: DataShareService) { 
+  constructor(private dataShare: DataShareService) {
   }
 
   ngOnInit() {
@@ -48,15 +49,18 @@ export class ComboDatepickerComponent implements OnInit {
 
   ngAfterViewInit() {
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
-    if(res){
-      this.showDropDown = false;
-      this.showDropDown1 = false;
-    }
-   });
+      if (res) {
+        this.showDropDown = false;
+        this.showDropDown1 = false;
+      }
+    });
 
-   // by default value set to today
-   this.formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-   this.form.controls[this.fields.key].setValue(this.formValue);
+    this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+      if (res === null) {
+        this.datepickerOption = { value: '', label: '' };
+        this.hideDatepicker = true;
+      }
+    });
   }
 
   closeable(event) {
@@ -66,7 +70,7 @@ export class ComboDatepickerComponent implements OnInit {
   onInlastChange(option) {
     this.date_range_value = [new Date(), new Date()];
     this.inlastOption = option;
-    switch(this.inlastOption.value) {
+    switch (this.inlastOption.value) {
       case 'day':
         this.date_range_value[1] = toDate(this.date_range_value[1]);
         this.date_range_value[0] = toDate(sub(this.date_range_value[0], { days: this.inlast_input_value }));
@@ -91,11 +95,15 @@ export class ComboDatepickerComponent implements OnInit {
     this.daterange = true;
     this.hideDatepicker = true;
     this.date_range_value = this.date_range_value.slice();
+
+    if (this.fields.metaData && this.fields.metaData.date_time_filter && this.formValue && this.formValue.indexOf(',') > -1) {
+      this.formValue = this.formValue.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(', ');
+    }
     this.form.controls[this.fields.key].setValue(this.formValue);
   }
 
   onInLastInputChange(event) {
-    if(event.target.value >= 0) {
+    if (event.target.value >= 0) {
       this.inlast_input_value = event.target.value;
       this.onInlastChange(this.inlastOption);
     }
@@ -108,7 +116,7 @@ export class ComboDatepickerComponent implements OnInit {
     this.date_value = new Date();
     this.date_range_value = [new Date(), new Date()];
 
-    switch(this.datepickerOption.value) {
+    switch (this.datepickerOption && this.datepickerOption['value']) {
       case 'today':
         this.daterange = false;
         this.date_value = toDate(this.date_value);
@@ -153,10 +161,14 @@ export class ComboDatepickerComponent implements OnInit {
       default:
         this.daterange = true;
     }
+
+    if (this.fields.metaData && this.fields.metaData.date_time_filter && this.formValue && this.formValue.indexOf(',') > -1) {
+      this.formValue = this.formValue.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(', ');
+    }
     this.form.controls[this.fields.key].setValue(this.formValue);
   }
 
   getFormValue(date_range) {
-    return new Date(date_range[0].getTime() - date_range[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," +  new Date(date_range[1].getTime() - date_range[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+    return new Date(date_range[0].getTime() - date_range[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(date_range[1].getTime() - date_range[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
   }
 }
