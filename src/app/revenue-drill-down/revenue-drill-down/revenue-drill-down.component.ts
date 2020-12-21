@@ -101,7 +101,6 @@ export class RevenueDrillDownComponent implements OnInit {
   getRevenueSummaryData(params) {
     this.pipelineData = '';
     this.summaryData = {};
-    params['noPagination'] = true;
     this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
       this.summaryData = res;
       this.pipelineData = res.total_delivered_revenue;

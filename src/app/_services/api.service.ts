@@ -374,7 +374,7 @@ export class ApiService {
   }
 
   getdrillDownTotal(params):Observable<any> {
-    return this.http.get<any>(this.config.salesx + '/drillDownTotal/?' + params, {headers: this.headers})
+    return this.http.get<any>(this.config.salesx + '/drillDownTotal/?noPagination=true&' + params, {headers: this.headers})
   }
 
   setReconReport(goalId,data):Observable<any> {
