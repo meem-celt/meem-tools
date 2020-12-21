@@ -252,6 +252,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     let screenWidth = window.screen.availWidth;
     this.columns.forEach(column => {
       if (column.name == this.lastColumnName) {
+        column['min-width'] = column.width;
         column.width = '';
       }
       if (screenWidth >= 1920) {

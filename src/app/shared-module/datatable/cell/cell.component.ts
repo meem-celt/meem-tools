@@ -24,6 +24,7 @@ export class CellComponent implements AfterViewChecked, OnChanges {
   text: string;
   truncatedText: string;
   isUpdated = false;
+  cellRef: ElementRef;
 ​
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
@@ -42,6 +43,9 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     this.reCalculateEndAction();
     if (!this.isUpdated && this.cellColumn.columnType === 'rawText') {
       this.updateText();
+    }
+    if(this.cell) {
+      this.cellRef = this.cell;
     }
   }
 

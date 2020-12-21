@@ -94,6 +94,7 @@ import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 
 
 
@@ -172,6 +173,7 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
     BasicDropdownComponent,
     TrackerPartComponent,
     FieldFocusDirective,
+    AlignValuesRightPipe,
   ],
   imports: [
     CommonModule,
@@ -222,6 +224,7 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
     BsModalRef,
     SnackbarService,
     DialogBoxService,
+    AlignValuesRightPipe,
   ],
 })
 export class SharedModuleModule { }
