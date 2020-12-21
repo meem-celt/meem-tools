@@ -18,16 +18,17 @@ export class ReportsHistoryComponent {
   startHistory = 0;
   searchHistoryText = '';
   shareWithOpenID: number;
+  loading: boolean = false;
 
   checked = [];
-  showHistory : boolean = false;
+  showHistory: boolean = false;
   showHistoryId: number;
   params = {
     'limit': 15,
     'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
     'start': 0
   }
-  
+
 
   constructor(private api: ApiService,
     private dialogService: DialogBoxService) {
@@ -46,16 +47,18 @@ export class ReportsHistoryComponent {
   }
 
   getHistory() {
-      if (this.startHistory !== null) {
-        this.api.getReportsJob('report_history', this.params).subscribe(result => {
-          if (result.length > 0) {
-            this.reportHistory = this.reportHistory.concat(result);
-            this.startHistory += 15;
-          } else {
-            this.startHistory = null;
-          }
-        });
-      }
+    this.loading = true;
+    if (this.startHistory !== null) {
+      this.api.getReportsJob('report_history', this.params).subscribe(result => {
+        this.loading = false;
+        if (result.length > 0) {
+          this.reportHistory = this.reportHistory.concat(result);
+          this.startHistory += 15;
+        } else {
+          this.startHistory = null;
+        }
+      });
+    }
   }
 
   searchObserver() {
@@ -117,7 +120,7 @@ export class ReportsHistoryComponent {
   }
 
   isChecked(id) {
-    if(this.checked.includes(id)) {
+    if (this.checked.includes(id)) {
       return true;
     }
     return false;
@@ -133,7 +136,7 @@ export class ReportsHistoryComponent {
     });
   }
 
-  alertConfirmDelete(id=null) {
+  alertConfirmDelete(id = null) {
     if (id == null) {
       this.dialogService.add({
         icon: "icon2-delete",
@@ -143,7 +146,7 @@ export class ReportsHistoryComponent {
           {
             text: "Cancel",
             closeable: true,
-            onClick: () => {}
+            onClick: () => { }
           }, {
             text: "Sure",
             closeable: true,
@@ -163,7 +166,7 @@ export class ReportsHistoryComponent {
             text: "Cancel",
             class: "btn btn-link btn-lg sbh-14 mr-2",
             closeable: true,
-            onClick: () => {}
+            onClick: () => { }
           }, {
             text: "Sure",
             closeable: true,

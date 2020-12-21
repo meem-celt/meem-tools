@@ -35,7 +35,7 @@ export class ComboDatepickerComponent implements OnInit {
     { value: 'week', label: 'Weeks' },
     { value: 'month', label: 'Months' }
   ]
-  placeholder = "Please Select a filter";
+  placeholder = "Please select a filter";
 
   inlastOption = this.inlastOptions[0];
   datepickerOption = { value: '', label: '' };
