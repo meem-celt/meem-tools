@@ -34,10 +34,6 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     }
   }
 
-  alignNumberToRight(paddingRight) {
-    this.renderer.setStyle(this.cell.nativeElement, 'text-align', 'right');
-    this.renderer.setStyle(this.cell.nativeElement, 'padding-right', `${paddingRight}px`);
-  }
   ngAfterViewChecked() {
     if (this.cellColumn.value!== null && this.cellColumn.value 
           && typeof(this.cellColumn.value) === 'string') {
