@@ -324,7 +324,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.getWidth();
 
         this.loaded = true;
-        this.fetch(this.offset);
+
+        if (this.externalDatatableFilterParams) {
+          if (Object.keys(this.externalDatatableFilterParams).length) {
+            this.fetch(this.offset);
+          }
+        } else {
+          this.fetch(this.offset);
+        }
       }
     });
   }

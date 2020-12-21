@@ -103,7 +103,7 @@ export class RevenueDrillDownComponent implements OnInit {
     this.summaryData = {};
     this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
       this.summaryData = res;
-      this.pipelineData = res.total_delivered_revenue;
+      this.pipelineData = (res.total_delivered_revenue).toString();
     });
   }
 
