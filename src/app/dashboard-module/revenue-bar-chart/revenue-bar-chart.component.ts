@@ -10,6 +10,7 @@ import {
   IBarChartOptions,
 } from 'chartist';
 import * as Chartist from 'chartist';
+import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
@@ -101,7 +102,26 @@ export class RevenueBarChartComponent implements OnInit {
         else
           return value
       }
-    }
+    },
+    plugins: [ChartistTooltip({
+      class: 'db-tooltip',
+      anchorToPoint: true,
+      appendToBody: true,
+      tooltipFnc: (meta, y, index) => {
+        if (y) {
+          document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
+          document.querySelector<HTMLElement>('.db-tooltip').style.width = '84px';
+          document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
+          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '16px';
+          return y + ' ' + this.maxCurrency.symbol + '<br><span class="db-tooltip-text-class">REVENUE</span>';
+        } else {
+          document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
+          document.querySelector<HTMLElement>('.db-tooltip').style.width = '0';
+          document.querySelector<HTMLElement>('.db-tooltip').style.height = '0';
+          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
+        }
+      }
+    })]
   };
 
   revenueGraphEvents: ChartEvent = {

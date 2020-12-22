@@ -45,6 +45,8 @@ export class LeadDetailComponent implements OnInit {
     goalClickName :String;
     reconEditTab;
     reconTab;
+
+    dataSubscription: any;
     
     @ViewChild('leadOptions') leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -112,7 +114,7 @@ export class LeadDetailComponent implements OnInit {
       });
     }
     getData() {
-      this.service.getLeadCaptionData(this.id).subscribe(result => {
+      this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
           this.data = result;
           this.loaded = true;
           this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
@@ -174,5 +176,9 @@ export class LeadDetailComponent implements OnInit {
 
     toggleRevenueReconcilation() {
       this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
+    }
+
+    ngOnDestroy() {
+      this.dataSubscription.unsubscribe();
     }
 }
