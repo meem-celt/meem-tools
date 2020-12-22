@@ -57,5 +57,5 @@
 </div>
 <app-revenue-recon-info [pageId]="pageId" [deliveryData]="deliveryData" [leadName]="leadName"
  *ngIf="pageName === 'Lead' && revenueDataFetch && goalDetailDataFetch"></app-revenue-recon-info>
-<app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" *ngIf="pageName === 'Goal'">
+<app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" (displayDataChange)="valueChangeDetect($event)" *ngIf="pageName === 'Goal'">
 </app-revenue-recon-goal-level>

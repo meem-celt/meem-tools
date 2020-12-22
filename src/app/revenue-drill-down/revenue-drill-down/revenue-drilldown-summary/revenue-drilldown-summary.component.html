@@ -31,26 +31,26 @@
                 <div class="arrow-booked" #bookedArrow [style.left.px]= "setArrowPosition()"></div>
                 <div class="delivered" [style.width.%]="barData.delivered"></div>
             </div>
-            <div class="chart-labels row w-color t-12 d-flex justify-content-between">
-                <div class="col-3 d-flex">
+            <div class="chart-labels row w-color t-12 d-flex justify-content-between" [ngStyle]="{'margin-right': salesBookedValueLength <= 6 ? '32px' : getMargin()}">
+                <div class="d-flex">
                     <span class="chart-indicator delivered"></span>
                     Delivered
                     <br>
                     {{ resultData.total_delivered_revenue }}
                 </div>
-                <div class="col-3 d-flex">
+                <div class="d-flex">
                     <span class="chart-indicator booked"></span>
                     Booked
                     <br>
                     {{ resultData.total_booked_revenue }}
                 </div>
-                <div class="col-3 d-flex">
+                <div class="d-flex">
                     <span class="chart-indicator projection"></span>
                     Projection
                     <br>
                     {{ resultData.total_projection }}
                 </div>
-                <div class="col-3 d-flex">
+                <div class="d-flex">
                     <span class="chart-indicator target"></span>
                     Target
                     <br>
