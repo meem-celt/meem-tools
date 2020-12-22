@@ -36,6 +36,7 @@ export class RevenueDrilldownSummaryComponent {
   @ViewChild('targetArrow') targetArrow: ElementRef;
   @ViewChild('bookedArrow') bookedArrow: ElementRef;
   @ViewChild('projectionArrow') projectionArrow: ElementRef;
+  salesBookedValueLength = 0;
 
   constructor(private preference: PrefrencesService) {
     this.screenWidth = window.screen.width;
@@ -89,6 +90,7 @@ export class RevenueDrilldownSummaryComponent {
     this.resultData['total_booked_revenue'] = Number(NumberFormat.nFormatter(summaryData['total_booked_revenue'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
     this.resultData['total_sales_booked'] = Number(NumberFormat.nFormatter(summaryData['total_sales_booked'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
     this.resultData['total_delivered_revenue'] = Number(NumberFormat.nFormatter(summaryData['total_delivered_revenue'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+    this.salesBookedValueLength = this.resultData['total_sales_booked'].length;
     setTimeout(res => {
       this.initialLoad = true;
     }, 200);
@@ -121,5 +123,8 @@ export class RevenueDrilldownSummaryComponent {
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
       this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
     }
+  }
+  getMargin() {
+    return ((32 - ((this.salesBookedValueLength - 6) * 6)).toString().concat('px'));
   }
 } 

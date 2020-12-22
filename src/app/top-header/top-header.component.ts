@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
 import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { NotiticationShare } from '../_services/notitificationShare.service';
@@ -25,12 +25,14 @@ export class TopHeaderComponent implements OnInit {
   reportPane = false;
   reportRead = true;
   icon;
+  titleSubscription: any;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
     private renderer: Renderer2,
     private notificationShare: NotiticationShare,
     private api: ApiService,
+    private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private titleService: Title) {
@@ -47,13 +49,17 @@ export class TopHeaderComponent implements OnInit {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
       this.editPencil = result;
     });
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+    if (this.titleSubscription) {
+      this.titleSubscription.unsubscribe();
+    }
+    this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if(result['title']) {
         this.titleService.setTitle(result['title']);
       }
       if(result['data'] && result['data'].name) {
         this.titleService.setTitle(result['data'].name);
       }
+      this.cdr.detectChanges();
     });
 
     this.notificationShare.getReports().subscribe(value => {
@@ -223,5 +229,9 @@ export class TopHeaderComponent implements OnInit {
         });
       });
     }
+  }
+
+  ngOnDestroy() {
+    this.titleSubscription.unsubscribe();
   }
 }

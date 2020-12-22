@@ -34,6 +34,8 @@ export class AdvertiserDetailComponent implements OnInit {
   metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
   channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
 
+  dataSubscription: any;
+
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) {
@@ -49,7 +51,7 @@ export class AdvertiserDetailComponent implements OnInit {
   }
 
   getAdvertiser() {
-    this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
+    this.dataSubscription = this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.advertiser = data;
       if(this.advertiser.tags) {
         this.tagCount = this.advertiser.tags.length;
@@ -92,5 +94,9 @@ export class AdvertiserDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+
+  ngOnDestroy() {
+    this.dataSubscription.unsubscribe();
   }
 }

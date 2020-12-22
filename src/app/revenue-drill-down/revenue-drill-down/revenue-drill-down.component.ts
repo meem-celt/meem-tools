@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { subMonths, format, startOfMonth, endOfMonth } from 'date-fns';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 @Component({
   selector: 'app-revenue-drill-down',
@@ -36,7 +37,7 @@ export class RevenueDrillDownComponent implements OnInit {
   title = 'Revenue Drill-down';
 
 
-  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, ) {
+  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService ) {
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
@@ -77,6 +78,7 @@ export class RevenueDrillDownComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
+    this.breadcrumbService.addBreadcrumb({type: this.title, label: this.title, url: this.router.url });
     document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
@@ -103,7 +105,7 @@ export class RevenueDrillDownComponent implements OnInit {
     this.summaryData = {};
     this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
       this.summaryData = res;
-      this.pipelineData = res.total_delivered_revenue;
+      this.pipelineData = (res.total_delivered_revenue).toString();
     });
   }
 

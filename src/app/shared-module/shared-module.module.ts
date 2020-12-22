@@ -96,6 +96,7 @@ import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/t
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 
 
 
@@ -175,6 +176,7 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
     TrackerPartComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    AlignValuesRightPipe,
   ],
   imports: [
     CommonModule,
@@ -227,6 +229,7 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
     BsModalRef,
     SnackbarService,
     DialogBoxService,
+    AlignValuesRightPipe,
   ],
 })
 export class SharedModuleModule { }
