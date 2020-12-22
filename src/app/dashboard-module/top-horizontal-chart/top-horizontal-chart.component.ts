@@ -220,8 +220,6 @@ export class TopHorizontalChartComponent implements OnInit {
     // Set start and end dates
     this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
     this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-
-    this.changeDateRange();
   }
 
   toggleExpand() {
@@ -239,7 +237,6 @@ export class TopHorizontalChartComponent implements OnInit {
     this.resultArrived = false;
     this.expandDashboardGraph.emit({ component: 'top-horizontal-chart', expand: this.expand });
     this.toggleMonthAndYear(true);
-    this.changeDateRange();
   }
 
   changeDimension(value) {
@@ -279,6 +276,10 @@ export class TopHorizontalChartComponent implements OnInit {
 
 
   changeDateRange() {
+
+    console.log('here?');
+
+
     this.dateRangeOpen = false;
     this.resultArrived = false;
     this.resultEmpty = [true, true, true];
@@ -299,31 +300,32 @@ export class TopHorizontalChartComponent implements OnInit {
     selectedYears.sort((a,b) => b.value - a.value);
     
     // Make defaultParams for each of the years and call the API.
-    selectedYears.forEach((year, index) => {
+
+    for (let i = 0; i < selectedYears.length; i++) {
       let params = Object.assign({}, this.defaultParams);
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
 
-      if (index === 0 && !this.expand) {
+      if (i === 0 && !this.expand) {
         this.defaultParams.report_parameters.pagination.limit = 5;
-        this.getData(params, year, index);
+        this.getData(params, selectedYears[i], i);
       } else if (this.expand) {
         let today = new Date();
-        if (year.value < currentYear) {
+        if (selectedYears[i].value < currentYear) {
           // Year-To-Date is selected
           if (this.defaultParams.report_parameters.time_dimension === 'year') {
-            params.report_parameters.date_range.start_date = year.value + '-01-01';
-            params.report_parameters.date_range.end_date = year.value + '-12-31';
+            params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+            params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
           } else {
             // MTD is selected.
-            today.setFullYear(year.value);
+            today.setFullYear(selectedYears[i].value);
             params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(today))).split('T')[0];
-            params.report_parameters.date_range.end_date = new Date(new Date().setFullYear(year.value)).toISOString().split('T')[0];
+            params.report_parameters.date_range.end_date = new Date(new Date().setFullYear(selectedYears[i].value)).toISOString().split('T')[0];
           }
         } else {
           if (this.defaultParams.report_parameters.time_dimension === 'year') {
-            params.report_parameters.date_range.start_date = year.value + '-01-01';
+            params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
             params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
           } else {
             // MTD is selected.
@@ -333,9 +335,10 @@ export class TopHorizontalChartComponent implements OnInit {
         }
 
         this.defaultParams.report_parameters.pagination.limit = 10;
-        this.getData(params, year, index);
+        this.getData(params, selectedYears[i], i);
       }
-    })
+    }
+
   }
 
   // Reset All Filters
@@ -349,7 +352,7 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   getData(passedParams, passedYear, index) {
-    this.apiService.getDashboardMetrics(passedParams).subscribe(result => {
+    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
       if (result.length === 0) {
         this.resultEmpty[index] = true;
       } else {
@@ -438,5 +441,7 @@ export class TopHorizontalChartComponent implements OnInit {
     return colors[value]
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.changeDateRange();
+  }
 }
