@@ -67,6 +67,10 @@ export class CellComponent implements AfterViewChecked, OnChanges {
   checkBox(event) {
     this.changeCheckBox.emit(event);
   }
+
+  get isRightAliged() {
+    return this.cellColumn.isRightAliged ? 'text-right' : '';
+  }
 ​
   actionEmitter(event, type) {
     event.stopPropagation();
