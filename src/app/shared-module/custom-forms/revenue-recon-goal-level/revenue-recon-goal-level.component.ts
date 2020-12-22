@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
@@ -15,6 +15,7 @@ import { topHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimat
   animations: [topHalfLoadingAnimation]
 })
 export class RevenueReconGoalLevelComponent implements OnInit {
+  @Output() public displayDataChange = new EventEmitter<any>();
   isGoalStateOpen = true;
   isReconOptionsStateOpen = true;
   metaData = [];
@@ -56,6 +57,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.form = this.fieldCS.toFormGroup([]);
     this.reconForm = this.fieldCS.toFormGroup([]);
+    console.log("constructor")
   }
 
   ngOnInit(): void {
@@ -135,7 +137,6 @@ export class RevenueReconGoalLevelComponent implements OnInit {
           this.reconOptionsFormLoad = true;
         },200);
       });
-      // console.log(this.formArr)
       this.cdr.detectChanges();
     });
   }
@@ -179,7 +180,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     submissionData['billableMetric'] = this.form.controls['metric'].value ? this.form.controls['metric'].value.id : null;
     submissionData['isRORevenueValueLocked'] = this.locked;
     submissionData['subCampaign'] = [];
-
+     console.log(this.formArr)
     this.formArr.forEach((form, index) => {
       let campaign = {};
       campaign['id'] = form.id;
@@ -198,8 +199,13 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
       if (res) {
+        this.displayDataChange.emit(true);
+        this.reconOptionsFormLoad = false;
+        this.formArr = [];
+        this.overrideRevenueIdsArr = [];
         this.dataShare.setSnackbarShow({
-          msg: 'Recon Data Updated Succesfully',
+          iconClass: 'icon-approved',
+          msg: 'Recon Data Updated Successfully',
           action: [{
               text: "Close"
           }],
