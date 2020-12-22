@@ -24,18 +24,16 @@ export class BreadcrumbCollapseDirective {
     context.font = `${fontSize} sans-serif`;
     let wordLength = context.measureText(this.text).width;
 
-    if (wordLength > parentWidth) {
-      let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
+    let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
 
-      // If there are more than 3 breadcrumbs shown, collapsible will be passed and the label will be replaced with ellipses.
-      if (this.collapsible) {
-          this.truncatedText = '...   '
-      } else {
-        this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
-      }
-      this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
-      this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
+    // If there are more than 3 breadcrumbs shown, collapsible will be passed and the label will be replaced with ellipses.
+    if (this.collapsible) {
+        this.truncatedText = '...   '
+    } else {
+      this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
     }
+    this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+    this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
   }
 
   @HostListener('mouseenter') onMouseEnter() {
