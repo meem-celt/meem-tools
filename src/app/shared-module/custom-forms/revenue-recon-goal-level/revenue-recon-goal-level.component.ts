@@ -57,7 +57,6 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.form = this.fieldCS.toFormGroup([]);
     this.reconForm = this.fieldCS.toFormGroup([]);
-    console.log("constructor")
   }
 
   ngOnInit(): void {
@@ -180,7 +179,6 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     submissionData['billableMetric'] = this.form.controls['metric'].value ? this.form.controls['metric'].value.id : null;
     submissionData['isRORevenueValueLocked'] = this.locked;
     submissionData['subCampaign'] = [];
-     console.log(this.formArr)
     this.formArr.forEach((form, index) => {
       let campaign = {};
       campaign['id'] = form.id;
