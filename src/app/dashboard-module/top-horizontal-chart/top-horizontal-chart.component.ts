@@ -276,10 +276,6 @@ export class TopHorizontalChartComponent implements OnInit {
 
 
   changeDateRange() {
-
-    console.log('here?');
-
-
     this.dateRangeOpen = false;
     this.resultArrived = false;
     this.resultEmpty = [true, true, true];
