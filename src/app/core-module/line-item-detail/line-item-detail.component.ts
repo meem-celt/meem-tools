@@ -41,6 +41,7 @@ export class LineItemDetailComponent {
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
+  dataSubscription: any;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -77,7 +78,7 @@ export class LineItemDetailComponent {
     });
   }
   getData() {
-    this.service.getLineItemCaptionData(this.id).subscribe(result => {
+    this.dataSubscription = this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.loaded = true;
       // if(this.data.lineItemOptions) {
@@ -152,5 +153,9 @@ export class LineItemDetailComponent {
       // this.getLineItemDetails();
       this.counter++;
     } 
+  }
+
+  ngOnDestroy() {
+    this.dataSubscription.unsubscribe();
   }
 }

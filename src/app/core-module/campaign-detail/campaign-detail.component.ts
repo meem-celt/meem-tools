@@ -33,6 +33,8 @@ export class CampaignDetailComponent {
     goalClickId: number;
     goalPaneToggle = false;
 
+    dataSubscription: any;
+
     constructor(private route: ActivatedRoute,
         private service: ApiService,
         private router: Router,
@@ -53,21 +55,21 @@ export class CampaignDetailComponent {
     }
 
     ngAfterViewInit() {
-        
+
     }
 
     getBaseData() {
         let params = {};
         params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions';
         params['depth'] = 2;
-        this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
+        this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({
                     'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id,
                     'filterKey': 'id'
-                 });
+                });
                 this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
             }, 500);
         });
@@ -110,5 +112,9 @@ export class CampaignDetailComponent {
         }
 
         return width;
+    }
+
+    ngOnDestroy() {
+        this.dataSubscription.unsubscribe();
     }
 }
