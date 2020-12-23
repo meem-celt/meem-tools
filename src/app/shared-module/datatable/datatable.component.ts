@@ -492,6 +492,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
   }
 
+
+  getPaneData(event) {
+    if (this.hoverIcons) {
+      let paneConfig = this.hoverIcons.filter(el => { return el.action === event.type })[0];
+      if (paneConfig && paneConfig['metaData'] && paneConfig['metaData'].id && paneConfig['metaData'].name) {
+        return { 'id': this.swapRows[event.id][paneConfig['metaData'].id], 'name': this.swapRows[event.id][paneConfig['metaData'].name] };
+      }
+    }
+  }
+  
   endAction(event) {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
@@ -527,16 +537,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         break;
 
       case (DatatableConfig.LEADRECON):
-        const leadId = this.swapRows[event.id].line_item__lead;
-        const leadName = this.swapRows[event.id].line_item__lead__name;
-        this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadId, 'name': leadName, 'page': 'leadDetail' });
+        const leadPaneConfig = this.getPaneData(event);
+        if (leadPaneConfig && leadPaneConfig.id && leadPaneConfig.name) {
+          this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadPaneConfig.id, 'name': leadPaneConfig.name, 'page': 'leadDetail' });
+        }
 
         break;
 
       case (DatatableConfig.GOALRECON):
-        const goalId = this.swapRows[event.id].line_item__campaignadtarget;
-        const goalName = this.swapRows[event.id].line_item__campaignadtarget__name;
-        this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalId, 'name': goalName, 'page': 'goalDetail' });
+        const goalPaneConfig = this.getPaneData(event);
+        if (goalPaneConfig && goalPaneConfig.id && goalPaneConfig.name) {
+          this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
+        }
 
       // default:
       //   this.header="Default";
@@ -580,10 +592,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           case (DatatableConfig.REVENUEPANE):
             if (this.footerTitle.toLowerCase().includes('goal')) {
               const id = event.row['id'] ? event.row['id'] : event.row[action.id];
-              this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
+              if (id) {
+                this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
+              }
             } else {
               const id = event.row['id'] ? event.row['id'] : event.row[action.id];
-              this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
+              if (id) {
+                this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
+              }
             }
             break;  
         }

@@ -5,7 +5,7 @@
     <button [disabled]="!form.touched" class="btn float-right t-12 pt-0 primary-blue-color"
     [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
     </div>
-    <div class="divider-line"></div>
+    <div class="divider-line mb-3"></div>
     <div *ngFor="let field of formFields" >
         <app-input-fields [fields]="field" [form]="form" ></app-input-fields>
     </div>

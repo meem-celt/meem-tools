@@ -103,28 +103,28 @@ export class RevenueDrilldownSummaryComponent {
     if (this.target) {
       let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2.5) + 'px');
     }
     if (this.booked) {
       let targetStyle = window.getComputedStyle(this.booked.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (right - 2.5) + 'px');
       if(this.barData.booked === this.barData.target) {
-        this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+        this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2.5) + 'px');
       }
     }
     if (this.projection) {
       let targetStyle = window.getComputedStyle(this.projection.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2.5) + 'px');
     }
     if (this.bookedProjection) {
       let targetStyle = window.getComputedStyle(this.bookedProjection.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2.5) + 'px');
     }
   }
   getMargin() {
-    return ((32 - ((this.salesBookedValueLength - 6) * 6)).toString().concat('px'));
+    return ((32.5 - ((this.salesBookedValueLength - 6) * 6)).toString().concat('px'));
   }
 } 

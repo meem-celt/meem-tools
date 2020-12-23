@@ -74,11 +74,15 @@ export class RevenueReconGoalLevelComponent implements OnInit {
       this.cdr.detectChanges();
       this.getReconOptionsForm();
       if (changes.goalReconData.currentValue.roRevenueValue !== null) {
-        this.form.controls['roValue'].setValue(changes.goalReconData.currentValue.roRevenueValue);
+        if (this.form && this.form.controls && this.form.controls['roValue']) {
+          this.form.controls['roValue'].setValue(changes.goalReconData.currentValue.roRevenueValue);
+        }
       }
 
       if (changes.goalReconData.currentValue.billableMetric !== null) {
-        this.form.controls['metric'].setValue(changes.goalReconData.currentValue.billableMetric.name);
+        if (this.form && this.form.controls && this.form.controls['metric']) {
+          this.form.controls['metric'].setValue(changes.goalReconData.currentValue.billableMetric.name);
+        }
         this.billableMetric = changes.goalReconData.currentValue.billableMetric;
       }
     }
