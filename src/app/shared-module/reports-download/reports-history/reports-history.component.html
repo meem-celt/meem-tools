@@ -1,22 +1,22 @@
-<div class="d-flex justify-content-center align-items-center spinner-loader my-5" *ngIf="loading">
-    <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
-        <span class="sr-only">Loading...</span>
-    </div>
-</div>
-<div class="my-3 mx-4" *ngIf="!showHistory && !loading">
+<div class="my-3 mx-4" *ngIf="!showHistory">
     <div class="input-group inside">
         <div class="input-group-prepend h-100">
             <span class="input-group-text" id="basic-addon1">
                 <i class="ic-12 icon2-search ic-12"></i>
             </span>
         </div>
-        <input class="form-control h-100 pl-0" type="text" placeholder="Search for a report" (keyup)="search($event.target.value);" appPrefixFocus>
+        <input class="form-control h-100 pl-0" type="text" placeholder="Search for a report" [(ngModel)]="searchTerm" (ngModelChange)="search()" appPrefixFocus>
+    </div>
+</div>
+<div class="d-flex justify-content-center align-items-center spinner-loader my-5" *ngIf="loading">
+    <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
+        <span class="sr-only">Loading...</span>
     </div>
 </div>
 <div *ngIf="checked.length > 0 && !loading" class="d-flex align-items-center justify-content-between my-3 mx-4">
     <div class="sbh-12 l-color">Selected Reports ({{ checked.length }})</div>
-    <div class="d-flex align-items-center">
-        <span class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();alertConfirmDelete();"></span>
+    <div class="d-flex align-items-center cursor" (click)="$event.stopPropagation();alertConfirmDelete();">
+        <span class="icon2-delete ic-16"></span>
         <span class="ml-2 t-12 l-color">Delete</span>
     </div>
 </div>

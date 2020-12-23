@@ -17,6 +17,7 @@ export class ReportsHistoryComponent {
   reportHistory = [];
   startHistory = 0;
   searchHistoryText = '';
+  searchTerm = '';
   shareWithOpenID: number;
   loading: boolean = false;
 
@@ -72,8 +73,8 @@ export class ReportsHistoryComponent {
     });
   }
 
-  search(searchTerm) {
-    this.searchSubject.next(searchTerm);
+  search() {
+    this.searchSubject.next(this.searchTerm);
   }
 
 
@@ -140,16 +141,18 @@ export class ReportsHistoryComponent {
     if (id == null) {
       this.dialogService.add({
         icon: "icon2-delete",
-        title: "Are you sure ?",
+        title: "Delete?",
         message: "Are you sure you want to delete the selected reports?",
         actions: [
           {
             text: "Cancel",
             closeable: true,
+            class: "btn btn-link btn-lg sbh-14 mr-2",
             onClick: () => { }
           }, {
-            text: "Sure",
+            text: "Delete",
             closeable: true,
+            class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.bulkDelete();
             }
@@ -159,7 +162,7 @@ export class ReportsHistoryComponent {
     } else {
       this.dialogService.add({
         icon: "icon2-delete",
-        title: "Are you sure ?",
+        title: "Delete?",
         message: "Are you sure you want to delete this report?",
         actions: [
           {
@@ -168,9 +171,9 @@ export class ReportsHistoryComponent {
             closeable: true,
             onClick: () => { }
           }, {
-            text: "Sure",
+            text: "Delete",
             closeable: true,
-            class: "btn btn-primary btn-lg sbh-14",
+            class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.delete(id);
             }
