@@ -93,7 +93,7 @@ export class RevenueBarChartComponent implements OnInit {
     seriesBarDistance: 25,
     axisX: {
       showGrid: true,
-      labelInterpolationFnc: function (value, index, label) {
+      labelInterpolationFnc: function (value) {
         if (value === null) {
           return ''
         }
@@ -134,9 +134,10 @@ export class RevenueBarChartComponent implements OnInit {
       }
       if (data.type === 'bar' && data.value.y > 0) {
         data.group.append(new Chartist.Svg('rect', {
+          'ct:index': data.index,
           x: data.x2 - 11,
-          y: data.y2 - 3,
-          height: 5,
+          y: data.y2 - 2,
+          height: 3,
           width: 22,
           rx: 2,
           ry: 2,
