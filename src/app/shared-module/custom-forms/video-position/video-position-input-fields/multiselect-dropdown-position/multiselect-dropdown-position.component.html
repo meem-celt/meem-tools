@@ -51,7 +51,7 @@
                 <div style="height: 240px; overflow-y: auto;">
                     <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
                         <span class="text">{{ val.name}}</span>
-                        <a (click)="$event.preventDefault();delete(val.id);show=true;" class="ml-2 table-delete-btn"><span
+                        <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ml-2 table-delete-btn"><span
                                 class="icon2-cross ic-8 text"></span></a>
                     </span>
                 </div>
