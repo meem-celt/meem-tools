@@ -38,7 +38,7 @@ export class DatatableState {
             <img src="./assets/images/search-empty-state.svg" class="p-3">
             <div class="text p-3 w-25">
                 <div class="sbh-20 d-color">No results found!</div>
-                <div class="message t-12 d-color mt-2 op5">Looks like there are no entries matching your keyword, Retry
+                <div class="message t-12 d-color mt-2 op5">Looks like there are no entries matching your keyword. Retry
                     using another keyword</div>
             </div>
         `;
