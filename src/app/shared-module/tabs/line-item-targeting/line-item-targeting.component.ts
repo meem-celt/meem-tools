@@ -4,8 +4,6 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-line-item-targeting',
