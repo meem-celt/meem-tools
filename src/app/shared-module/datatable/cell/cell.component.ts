@@ -58,7 +58,12 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
       if (Object.keys(this.hoverIcons[0]).length > 0) {
-        this.endAction = true;
+        //check if hoverIcons array contains only metadata
+          if(Object.keys(this.hoverIcons[0]).length  === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')){
+            this.endAction = false;
+          } else {
+            this.endAction = true;
+          }
       }
     }
     this.cdref.detectChanges();
