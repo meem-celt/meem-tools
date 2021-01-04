@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
@@ -15,6 +15,7 @@ import { topHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimat
   animations: [topHalfLoadingAnimation]
 })
 export class RevenueReconGoalLevelComponent implements OnInit {
+  @Output() public displayDataChange = new EventEmitter<any>();
   isGoalStateOpen = true;
   isReconOptionsStateOpen = true;
   metaData = [];
@@ -45,20 +46,12 @@ export class RevenueReconGoalLevelComponent implements OnInit {
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
     private router: Router, private dataShare: DataShareService, private cdr: ChangeDetectorRef, private snackbarService: SnackbarService) {
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        if (result['isOpened']) {
-          document.documentElement.style.setProperty('--height', 'calc(100vh - 330px)');
-        }
-      }
-    });
     this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         if (result['isOpened']) {
           this.editMode = true;
           this.leadId = result['leadId'];
           this.leadPageName = result['leadPageName'];
-          document.documentElement.style.setProperty('--height', 'calc(100vh - 440px)');
         }
       }
     });
@@ -81,11 +74,15 @@ export class RevenueReconGoalLevelComponent implements OnInit {
       this.cdr.detectChanges();
       this.getReconOptionsForm();
       if (changes.goalReconData.currentValue.roRevenueValue !== null) {
-        this.form.controls['roValue'].setValue(changes.goalReconData.currentValue.roRevenueValue);
+        if (this.form && this.form.controls && this.form.controls['roValue']) {
+          this.form.controls['roValue'].setValue(changes.goalReconData.currentValue.roRevenueValue);
+        }
       }
 
       if (changes.goalReconData.currentValue.billableMetric !== null) {
-        this.form.controls['metric'].setValue(changes.goalReconData.currentValue.billableMetric.name);
+        if (this.form && this.form.controls && this.form.controls['metric']) {
+          this.form.controls['metric'].setValue(changes.goalReconData.currentValue.billableMetric.name);
+        }
         this.billableMetric = changes.goalReconData.currentValue.billableMetric;
       }
     }
@@ -143,7 +140,6 @@ export class RevenueReconGoalLevelComponent implements OnInit {
           this.reconOptionsFormLoad = true;
         },200);
       });
-      // console.log(this.formArr)
       this.cdr.detectChanges();
     });
   }
@@ -187,7 +183,6 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     submissionData['billableMetric'] = this.form.controls['metric'].value ? this.form.controls['metric'].value.id : null;
     submissionData['isRORevenueValueLocked'] = this.locked;
     submissionData['subCampaign'] = [];
-
     this.formArr.forEach((form, index) => {
       let campaign = {};
       campaign['id'] = form.id;
@@ -206,10 +201,15 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
       if (res) {
-        this.snackbarService.add({
-          msg: 'Recon Data Updated Succesfully',
+        this.displayDataChange.emit(true);
+        this.reconOptionsFormLoad = false;
+        this.formArr = [];
+        this.overrideRevenueIdsArr = [];
+        this.dataShare.setSnackbarShow({
+          iconClass: 'icon-approved',
+          msg: 'Recon Data Updated Successfully',
           action: [{
-            text: 'close'
+              text: "Close"
           }],
           color: '#2F325A;',
           timeout: 2500

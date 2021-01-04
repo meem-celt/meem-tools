@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
 import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { NotiticationShare } from '../_services/notitificationShare.service';
@@ -25,12 +25,14 @@ export class TopHeaderComponent implements OnInit {
   reportPane = false;
   reportRead = true;
   icon;
+  titleSubscription: any;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
     private renderer: Renderer2,
     private notificationShare: NotiticationShare,
     private api: ApiService,
+    private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private titleService: Title) {
@@ -47,13 +49,17 @@ export class TopHeaderComponent implements OnInit {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
       this.editPencil = result;
     });
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+    if (this.titleSubscription) {
+      this.titleSubscription.unsubscribe();
+    }
+    this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if(result['title']) {
         this.titleService.setTitle(result['title']);
       }
       if(result['data'] && result['data'].name) {
         this.titleService.setTitle(result['data'].name);
       }
+      this.cdr.detectChanges();
     });
 
     this.notificationShare.getReports().subscribe(value => {
@@ -192,7 +198,6 @@ export class TopHeaderComponent implements OnInit {
       const report = {
         'fields': 'id,name,alias,start_date,end_date,report_file,author'
       };
-      this.snackbarService.clear();
       this.api.getReportsJob(data['report_id'], report).subscribe(result => {
         let html;
         if (result['author'].toLowerCase() == 'you') {
@@ -200,29 +205,26 @@ export class TopHeaderComponent implements OnInit {
         } else {
           html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ml-3"></span>';
         }
-        this.snackbarService.add({
+        this.dataShare.setSnackbarShow({
           msg: 'Report ready for download',
           html: html,
           action: [
             {
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();
-              }
+              text: "Close"
             },
             {
-              text: 'Download',
-              color: '#228cff',
-              onClick: () => {
-                let a = document.createElement("a");
-                document.body.appendChild(a);
-                a.href = result['report_file'];
-                a.click();
-                document.body.removeChild(a);
-                this.isNotificationRead();
-                this.snackbarService.clear();
-              }
-            }],
+            text: 'Download',
+            color: '#228cff',
+            onClick: (snack)=> {
+              let a = document.createElement("a");
+              document.body.appendChild(a);
+              a.href = result['report_file'];
+              a.click();
+              document.body.removeChild(a);
+              this.isNotificationRead();
+              this.snackbarService.remove(snack.id);
+            }
+          }],
           timeout: 5000
         });
       });
@@ -230,5 +232,6 @@ export class TopHeaderComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    this.titleSubscription.unsubscribe();
   }
 }

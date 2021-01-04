@@ -72,7 +72,9 @@ export class GoalSummaryComponent {
   }
 
   getGenericPresetTableData(presetName, presetDetails, included = true, excluded = true, sendTableBody = false) {
-    presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
+    if (presetDetails.hasOwnProperty('displayName')) {
+      presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
+    }
     let tableContruct = ""
     let tableContructBody = ""
     if (included && excluded) {

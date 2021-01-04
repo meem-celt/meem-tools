@@ -56,12 +56,18 @@ export class ChannelsComponent {
     this.api.getChannelsAdvertiser().subscribe(result => {
       this.advertisers = result;
       this.advertiserLoaded = true;
+      this.advertisers.result.forEach(element => {
+        element['logo'] = "";
+      });
     });
   }
 
   getBrand() {
     this.api.getChannelsBrand().subscribe(result => {
       this.brands = result;
+      if(this.brands.result) {
+        this.setNameLogoKey('brand',this.brands.result);
+      } 
       this.brandLoaded = true;
     });
   }
@@ -69,10 +75,21 @@ export class ChannelsComponent {
   getAgency() {
     this.api.getChannelsAgency().subscribe(result => {
       this.agency = result;
+      if(this.agency.result) {
+        this.setNameLogoKey('agency',this.agency.result);
+      }
       this.agencyLoaded = true;
     });
   }
 
-
-
+  setNameLogoKey(channelsType,data) {
+    let namekey = channelsType.concat('__name');
+    let logoKey = channelsType.concat('__logoImage');
+    let idKey = channelsType.concat('__id');
+     data.forEach(res => {
+      res['name'] =  res[namekey];
+      res['logo'] =  '';
+      res['id'] =  res[idKey] ? res[idKey] : '';
+    });
+  }
 }

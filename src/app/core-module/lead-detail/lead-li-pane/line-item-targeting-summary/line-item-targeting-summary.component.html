@@ -18,7 +18,10 @@
   <div class="p-3 header">
     <span class="ml-2 sbh-14 d-color" >{{header}}</span>
   </div>
-  <div class="overflow-auto loadingAnim" style="overflow-x: hidden; height: calc(100% - 50px);">
+  <div  class="text-uppercase text-center my-4 blue-haze-color" *ngIf="table && table.length === 0">
+    No Targeting Available
+  </div>
+  <div class="overflow-auto loadingAnim" style="overflow-x: hidden; height: calc(100% - 50px);" *ngIf="table && table.length > 0">
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
         <button class="btn w-100 mx-0 mb-1 d-flex justify-content-between align-items-center px-2" accordion-heading type="button">

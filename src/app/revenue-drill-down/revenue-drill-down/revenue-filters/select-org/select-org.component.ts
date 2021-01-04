@@ -18,7 +18,7 @@ export class SelectOrgComponent implements AfterViewInit {
   searchText: string = '';
   next = 0;
   initial_state = true;
-
+  fetchDropdOwnData = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
@@ -26,13 +26,12 @@ export class SelectOrgComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     this.search('');
-    this.service.getCurrentUserInfo().subscribe(res => {
-      this.form.controls[this.fields.key].setValue(res);
-      this.valueDropDown = res;
-      this.initial_state = false;
-    });
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
+    }
+    if (this.form && this.form.controls && this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.initial_state = false;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result ? result : [];
@@ -44,8 +43,11 @@ export class SelectOrgComponent implements AfterViewInit {
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
+    } else {
+      if (!this.show) {
+        this.fetchDropdOwnData = false;
+      }
     }
-
   }
 
 
@@ -66,6 +68,7 @@ export class SelectOrgComponent implements AfterViewInit {
       params['search'] = this.searchText;
     }
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
         this.options = result;
       } else {
@@ -87,6 +90,7 @@ export class SelectOrgComponent implements AfterViewInit {
   search(search) {
     this.searchText = search;
     if (this.fields.url) {
+      this.next = 0;
       this.getData();
     }
   }
@@ -109,4 +113,10 @@ export class SelectOrgComponent implements AfterViewInit {
     }
   }
 
+  isSelect(opt) {
+    if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
+      return true;
+    }
+    return false;
+  }
 }

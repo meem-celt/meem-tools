@@ -52,6 +52,10 @@ export class HeaderCellComponent implements AfterViewInit {
     this.over = event;
   }
 
+  get isEmpty() {
+    return this.headerColumn.name === '-';
+  }
+
   sort(columnName, ordering) {
     let data = new Sorting();
     data.orderingKey = columnName;
@@ -61,6 +65,10 @@ export class HeaderCellComponent implements AfterViewInit {
 
   checkBox(event) {
     this.changeCheckBoxHeader.emit(event);
+  }
+
+  get isRightAliged() {
+    return this.headerColumn.isRightAliged ? 'text-right' : '';
   }
 }
 

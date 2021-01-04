@@ -35,21 +35,21 @@
           </div>
         </div> -->
       </div>
-      <div class="row mx-0" *ngIf="!expandTableView">
-        <div class="col-5 p-0 channels-top-half" *ngIf="advertiserMetaData && !expandRevenue">
+      <div class="row mx-0 channels-top-half" *ngIf="!expandTableView">
+        <div class="col-5 p-0" *ngIf="advertiserMetaData && !expandRevenue">
           <app-skelton-loader *ngIf="!advertiserLoaded" height="80" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
-          <app-skelton-loader *ngIf="!advertiserLoaded" height="161" backgroundColor="#2E3146" bottom="0" top="16"
+          <app-skelton-loader *ngIf="!advertiserLoaded" height="164" backgroundColor="#2E3146" bottom="0" top="16"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="advertiserLoaded" @top-half>
             <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim"
               *ngFor="let data of advertiserMetaData">
-              <div class="d-flex pw-color text-nowrap text-12 mb-2" *ngIf="data.value && data.value!='0'" appEllipses>
+              <div class="d-flex pw-color text-nowrap text-12 mb-2" *ngIf="data.value && data.value!='0' && data.value.name" appEllipses>
                 {{data.value.name}}</div>
               <div class="d-flex pw-color text-nowrap text-12 mb-2"
-                *ngIf="!data.value||data.value=='0'||data.value==' '">
+                *ngIf="!data.value||data.value=='0'||data.value==' ' || !data.value.name" >
                 -</div>
               <div class="d-flex sbh-10 text-uppercase l-color ts6">{{data.name}}</div>
             </span>
@@ -60,7 +60,7 @@
           </div>
           <div class="row mx-0" *ngIf="advertiserLoaded" @top-half>
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim"
-              [style.height.px]="end > 3 ? '65' : '161'">
+              [style.height.px]="end > 3 ? '65' : '164'">
               <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="icon2-performance m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto"> Performance Record</span>

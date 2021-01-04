@@ -4,7 +4,6 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-line-item-targeting',
@@ -36,7 +35,7 @@ export class LineItemTargetingComponent implements OnChanges {
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: FormBuilder,
-    private dataShare: DataShareService, private snackbarService:SnackbarService) {
+    private dataShare:DataShareService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -421,17 +420,14 @@ export class LineItemTargetingComponent implements OnChanges {
       });
     }
     submissionData['lineItemFrequencyCaps'] = t;
-    this.service.patchLineItem(this.lineItemDetails.lineItem.id, submissionData).subscribe(result => {
+    this.service.patchLineItem(this.lineItemDetails.id, submissionData).subscribe(result => {
       this.lineItemDetails = result;
       this.lineItemDetailsChange.emit(true);
-      this.snackbarService.add({
+      this.dataShare.setSnackbarShow({
         msg: 'LineItem Targeting Updated',
         action: [
           {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();  
-            }
+            text: "Close"
           }],
         timeout: 2000
       });

@@ -1975,8 +1975,6 @@ i.icon.negotiation {
 	text-align: center;
 	background-color: #e3e7f5;
 	border-radius: 25px;
-	padding-top: 3px;
-	padding-left: 3px;
 	font-weight: 500;
 	letter-spacing: 1px;
 	font-family: "Roboto", sans-serif !important;
@@ -2266,8 +2264,6 @@ app-tabs {
 		display: block;
 		top: 0;
         transition: 0.2s;
-        font-size: 1rem;
-        color: $gray;
       }
       
       .form__field:focus {
@@ -2411,7 +2407,7 @@ main::after {
 		color: #6c7499;
 	}
 	.ct-label.ct-vertical.ct-start {
-		width: 32px !important;
+		width: 35px !important;
 	}
 	.ct-chart .ct-label.ct-horizontal {
 		text-anchor: middle;
@@ -2500,6 +2496,14 @@ main::after {
 		}
 		.ct-series-a .ct-bar-top {
 			fill: $light-gray;	
+		}
+	}
+}
+
+.top-horizontal-chart {
+	.dashboard-chart-wrapper {
+		.ct-grid.ct-horizontal {
+			opacity: 1;
 		}
 	}
 }
@@ -2679,4 +2683,70 @@ main::after {
 
 .channels-top-half {
 	height: 259px;
+}
+
+/* Chartist Vertical Hint */
+.chartist-verticalhint {
+	position: absolute;
+	display: inline-block;
+	opacity: 0;
+	background-color: #11131e;
+	border-radius: 6px;
+	padding: 16px;
+	font-size: 12px;
+	color: $white-color;
+	pointer-events: none;
+	z-index: 1;
+	-webkit-transition: opacity .2s linear;
+	-moz-transition: opacity .2s linear;
+	-o-transition: opacity .2s linear;
+	transition: opacity .2s linear; 
+}
+
+.hint-item .ct-series-a {
+	stroke: $live-green;
+}
+
+.hint-item .ct-series-b {
+	stroke: $purpley;
+}
+
+.hint-item .ct-series-c {
+	stroke: $light-gray;
+}
+
+.hint-ct-point {
+	stroke-linecap: round;
+	stroke-width: 2px;
+	margin-right: 4px;
+}
+
+.chartist-verticalhint.verticalhint-show {
+	opacity: 1; 
+  }
+
+.chartist-verticalhint-highlight {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  min-width: 1em;
+  min-height: 1em;
+  background: rgba(34, 140, 255, 0.1);  
+  border: 1px solid $primary-blue;
+  border-radius: 3px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-transition: opacity .2s linear;
+  -moz-transition: opacity .2s linear;
+  -o-transition: opacity .2s linear;
+  transition: opacity .2s linear; }
+  .chartist-verticalhint-highlight.verticalhint-show {
+	opacity: 1; 
+  }
+.ct-labels .ct-horizontal {
+  cursor: pointer;
+}
+.ct-area, .ct-line {
+  pointer-events: none; 
 }

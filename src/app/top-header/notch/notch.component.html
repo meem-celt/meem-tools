@@ -62,7 +62,7 @@
           </div>
           <div class="d-flex flex-column impression align-items-end">
             <span class="sbh-14 w-color loadingAnim">{{ resultData.impressions }}</span>
-            <span class="t-10 text-uppercase loadingAnim">Impression</span>
+            <span class="t-10 text-uppercase loadingAnim">Impressions</span>
           </div>
         </div>
         <div class="hover-graph">
@@ -74,7 +74,7 @@
     </div>
   </div>
   <div class="d-flex flex-column justify-content-between mr-3">
-    <div class="t-12 w-color">{{ resultData.fill_rate | number : '1.2-2' }} %</div>
+    <div class="t-12 w-color">{{ resultData.fill_rate * 100 | number : '1.2-2' }} %</div>
     <div class="cg-color sbh-10 text-uppercase text-nowrap">Fill Rate</div>
   </div>
   <div class="d-flex flex-column justify-content-between">

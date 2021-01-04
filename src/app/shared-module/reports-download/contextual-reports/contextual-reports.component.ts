@@ -67,7 +67,7 @@ export class ContextualReportsComponent implements OnChanges {
     if (this.page == 'campaignDetail') {
       this.contextName = 'campaign';
       this.dataShare.getStickyHeaderTitle().subscribe(result => {
-        const name = result['tooltipText'];
+        const name = result['tooltipText'] ? result['tooltipText'] : result['data']['name'];
         this.data = { 'id': this.id, 'name': name };
         this.name.emit(name);
       });
@@ -81,6 +81,12 @@ export class ContextualReportsComponent implements OnChanges {
 
   closePane(event) {
     this.close.emit(event);
+  }
+
+  submitReport(ev) {
+    if (ev) {
+      this.tab = 2;
+    }
   }
 
   markReportsRead() {

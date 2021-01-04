@@ -40,6 +40,9 @@ export class GoalDetailComponent implements OnInit {
   revenueReconcilationToggle: boolean;
   goalDetailInfo: any;
   contextualPageName: string;
+
+  dataSubscription: any;
+
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) {
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -52,7 +55,7 @@ export class GoalDetailComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.goalId = params['id'];
     });
-    this.service.getGoalDeliveryDataById(this.goalId)
+    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
       .subscribe((result: any) => {
         this.goalDetails = result;
         this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
@@ -160,5 +163,9 @@ export class GoalDetailComponent implements OnInit {
 
   toggleRevenueReconcilation() {
     this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
+  }
+
+  ngOnDestroy() {
+    this.dataSubscription.unsubscribe();
   }
 }

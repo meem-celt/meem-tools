@@ -24,6 +24,7 @@ export class DataShareService {
     public isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
+    public snackBarShow = new BehaviorSubject<{}>(null);
 
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -268,5 +269,13 @@ export class DataShareService {
 
     getDropDownStateForFilter() {
         return this.isShowDropDown.asObservable();
+    }
+
+    setSnackbarShow(state) {
+        this.snackBarShow.next(state);
+    }
+
+    getSnackBarShow() {
+        return this.snackBarShow.asObservable();
     }  
 }    

@@ -12,12 +12,12 @@ export class BreadcrumbComponent {
   constructor(
     private breadcrumbService: BreadcrumbService,
   ) {
-    this.breadcrumbService.getBreadcrumb().subscribe(result => {
-      this.breadcrumbs = result;
-    })
   }
 
   public ngOnInit(): void {
+    this.breadcrumbService.getBreadcrumb().subscribe(result => {
+      this.breadcrumbs = result;
+    })
     // Breadcrumb array is empty, page refreshed.
     if (this.breadcrumbs && this.breadcrumbs.length === 0) {
       this.breadcrumbService.resetBreadcrumbs();

@@ -1,9 +1,9 @@
-import { BehaviorSubject } from "rxjs";
+import { Subject } from "rxjs";
 import { Injectable } from "@angular/core";
 
 @Injectable()
 export class NotiticationShare {
-    private reports = new BehaviorSubject<JSON>(null);
+    private reports = new Subject<JSON>();
 
     setReports(data) {
         this.reports.next(data);

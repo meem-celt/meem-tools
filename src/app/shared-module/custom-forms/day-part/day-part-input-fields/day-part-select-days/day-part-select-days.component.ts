@@ -96,6 +96,7 @@ export class DayPartSelectDaysComponent  {
     }
     this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
       this.options = result.results;
+      this.valueDropDown = this.form.controls[this.fields.key].value;
       this.fetchDropdOwnData = true;
       if (this.isMetaDataId && this.data) {
         let filterIdsArr = [];
@@ -107,21 +108,6 @@ export class DayPartSelectDaysComponent  {
         this.data.existingValue = 'true';
         this.isMetaDataId = false;
         this.valueChange.emit(this.data);
-      }
-      if(this.fields.key === 'days') {
-        const values = this.form.controls[this.fields.key].value;
-        if (values) {
-          let array = [];
-          values.map(val => {
-            let item = this.options.find(o => o.name === val.name);
-            if(item) {
-              array.push(item);
-            }
-          });
-          this.valueDropDown = array;
-          this.form.controls[this.fields.key].setValue(this.valueDropDown);
-          this.calculateTagsShowAble();
-        }
       }
     });
   }
