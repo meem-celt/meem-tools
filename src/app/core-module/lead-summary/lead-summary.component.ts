@@ -23,7 +23,7 @@ export class LeadSummaryComponent implements OnInit {
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
-    if (this.router.url === '/core/leadSummary') {
+    if (this.router.url === '/core') {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           this.addButtonToggle = result['isOpened'];
