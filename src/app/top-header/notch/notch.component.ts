@@ -152,6 +152,10 @@ export class NotchComponent {
       this.resultData.booked_revenue = Number(NumberFormat.nFormatter(this.resultData.booked_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
       this.resultData.target = Number(NumberFormat.nFormatter(this.resultData.target, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
 
+      let today_revenue = NumberFormat.nFormatter(this.resultData.today_revenue, 2, this.currencyFormat);
+      this.resultData.today_revenue = Number(today_revenue['value']) + today_revenue['symbol'];
+
+
       let max_inv_imp = Math.max.apply(null, [this.resultData.inventory, this.resultData.impressions]);
       max_inv_imp = NumberFormat.nFormatter(max_inv_imp, 0, 'en-US');
       const inventory = NumberFormat.nFormatter(this.resultData.inventory, 0, 'en-US');
