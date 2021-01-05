@@ -61,7 +61,7 @@ export class LineItemDocumentsComponent implements OnInit {
         this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
-          this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.visitStateArr[this.index] = true;
           setTimeout(() => {
             this.loaded = true;

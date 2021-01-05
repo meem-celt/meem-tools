@@ -99,7 +99,7 @@ export class RateDetailsComponent implements OnInit {
         this.service.getLineItem(changes.id.currentValue, this.params).subscribe(result => {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
-          this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.selectedRateCardJourney = result['rateJourney'];
           this.selectedRateCardId = result['rateCard'];
         })

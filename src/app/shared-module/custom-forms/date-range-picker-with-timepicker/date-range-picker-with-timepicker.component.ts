@@ -133,7 +133,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   getDateValue() {
     if (this.form.controls[this.fields.key]) {
-      return this.form.controls[this.fields.key].value;
+      return this.form.controls[this.fields.key]['value'] ? this.form.controls[this.fields.key]['value'] : null;
     } else {
       return this.tempDate;
     }

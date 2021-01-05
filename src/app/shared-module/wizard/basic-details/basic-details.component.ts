@@ -60,7 +60,7 @@ export class BasicDetailsComponent implements OnInit {
         this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
-          this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.visitStateArr[this.index] = true;
           setTimeout(() => {
             this.loaded = true;
@@ -103,6 +103,7 @@ export class BasicDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
+
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
       let valueKeys = Object.keys(values);
