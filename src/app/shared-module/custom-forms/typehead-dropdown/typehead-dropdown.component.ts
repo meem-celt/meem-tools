@@ -59,6 +59,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
           this.form.controls[this.fields.key].value === "")) {
       this.valueDropDown = this.fields.metaData['initialDefaultValue'];
+      this.form.controls[this.fields.key].setValue(this.fields.metaData['initialDefaultValue']);
     }
   }
 
