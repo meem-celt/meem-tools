@@ -165,6 +165,7 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.toggle):
         control = new ToggleField(field);
+        break;
       case (InputFieldConfig.discountCalculator):
         control = new DiscountCalculatorField(field);
         break;

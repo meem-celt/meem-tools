@@ -35,6 +35,7 @@ export class AdvertiserDetailComponent implements OnInit {
   channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
 
   dataSubscription: any;
+  editButtonToggle = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -48,6 +49,11 @@ export class AdvertiserDetailComponent implements OnInit {
     });
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+          this.editButtonToggle = result['isOpened'];
+      }
+  });
   }
 
   getAdvertiser() {
@@ -94,6 +100,10 @@ export class AdvertiserDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+  reloadPage(event) {
+    this.getAdvertiser();
+    this.getAdvertiserSummary();
   }
 
   ngOnDestroy() {

@@ -196,8 +196,16 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, data, { headers: this.headers });
   }
 
+  postFormDataBaseURL(url, data) {
+    return this.http.post<any>(this.config.baseUrl + url, data, {headers: new HttpHeaders()});
+  }
+
   patchBaseURL(url, id, data): Observable<any> {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: this.headers });
+  }
+
+  putFormDataBaseURL(url, id, data): Observable<any> {
+    return this.http.put<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
   }
 
   toQueryParams(options) {

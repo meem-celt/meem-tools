@@ -61,20 +61,20 @@
     .profile-img {
         display: grid;
         border: solid 6px rgba(34, 140, 255, 0.1);
-        img {
+        span {
             border: 1px solid #228cff;
         }
-        .add-icon {
-            padding: 7px;
-            width: 24px;
-            height: 24px;
-            top: -20px;
-            left: 90px;
-            position: relative;
-            border-radius: 50%;
-            background-color: #228cff;
-            color: #ffffff;
-            filter: none;
-        }
     }
+}
+.add-icon {
+    padding: 7px;
+    width: 24px;
+    height: 24px;
+    top: 90px;
+    left: -20px;
+    position: relative;
+    border-radius: 50%;
+    background-color: #228cff;
+    color: #ffffff;
+    filter: none;
 }

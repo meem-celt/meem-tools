@@ -217,8 +217,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
   onSubmit() {
     if (this.form.valid) {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
+      let patchData = new FormData();
+        Object.keys(values).forEach(element => {
+          patchData.append(element, values[element]);
+        });
       if (this.id) {
-        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe((result) => {
+        this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);
@@ -230,7 +234,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
-        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
+        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);

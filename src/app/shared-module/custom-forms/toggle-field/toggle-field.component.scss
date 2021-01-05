@@ -34,11 +34,11 @@
   }
   
   input:checked + .slider {
-    background-color: $primary-blue;
+    background-color: $live-green;
   }
   
   input:focus + .slider {
-    box-shadow: 0 0 1px #2196F3;
+    box-shadow: 0 0 1px $live-green;
   }
   
   input:checked + .slider:before {
