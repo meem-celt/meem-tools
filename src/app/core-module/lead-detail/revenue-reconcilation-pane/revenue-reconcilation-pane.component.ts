@@ -81,9 +81,16 @@ export class RevenueReconcilationPaneComponent implements OnInit {
 
   titleData() {
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result['tooltipText']  && !this.router.url.includes('revenueDrilldown')) {
-        const name = this.goalName ? this.goalName : result['tooltipText']; // result['tooltipText']
-        this.leadPageName = result['tooltipText'];
+      if (result && !this.router.url.includes('revenueDrilldown')) {
+        let tooltipText = '';
+        if(result['title']) {
+          tooltipText = result['title'];
+        }
+        if(result['data'] && result['data'].name) {
+          tooltipText = result['data'].name;
+        }
+        const name = this.goalName ? this.goalName : tooltipText; // result['tooltipText']
+        this.leadPageName = tooltipText;
         this.data = { 'id': this.id, 'name': name };
         this.name.emit(name);
       } else {

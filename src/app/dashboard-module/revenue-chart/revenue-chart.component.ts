@@ -10,9 +10,10 @@ import {
   ILineChartOptions,
 } from 'chartist';
 import * as Chartist from 'chartist';
+import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add, format, getYear, parse } from 'date-fns';
+import { toDate, startOfYear, add, format } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
@@ -35,17 +36,17 @@ export class RevenueChartComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'bookedRevenue' },
-    { label: 'Delivered', value: 'deliveredRevenue' }
+    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'Delivered', value: 'delivered_revenue' }
   ]
 
   /* Dimension Filter Options */
   dimensionFilterOptions = [
-    {label: 'None', value: '', filterValue: '', pluralForm: ''},
-    {label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers'},
-    {label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands'},
-    {label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies'},
-    {label: 'Salesperson', value: 'salesPerson', filterValue: 'salesPerson__user__username', pluralForm: 'salespersons'}
+    { label: 'None', value: '', filterValue: '', pluralForm: '' },
+    { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
+    { label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
+    { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
+    { label: 'Salesperson', value: 'sales_person', filterValue: 'sales_person__user__username', pluralForm: 'salespersons' }
   ];
 
   selectedMetric = this.dropdownMetrics[1];
@@ -68,7 +69,7 @@ export class RevenueChartComponent implements OnInit {
     'report_parameters': {
       'time_dimension': 'monthly',
       'date_range': {
-        'start_date': '', 
+        'start_date': '',
         'end_date': ''
       },
       'dimensions': [
@@ -92,12 +93,6 @@ export class RevenueChartComponent implements OnInit {
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
-      labelInterpolationFnc: function (value, index, label) {
-        if (value) {
-          const date = new Date(value.toString());
-          return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date);
-        }
-      }
     },
     plugins: [ChartistTooltip({
       class: 'db-tooltip',
@@ -106,7 +101,7 @@ export class RevenueChartComponent implements OnInit {
       tooltipFnc: (meta, y, index) => {
         let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
         if (y) {
-          tooltips[index].style.visibility = 'visible'; 
+          tooltips[index].style.visibility = 'visible';
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
           document.querySelector<HTMLElement>('.db-tooltip').style.width = '84px';
           document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
@@ -114,7 +109,7 @@ export class RevenueChartComponent implements OnInit {
           return y + ' ' + this.max_currency.symbol + '<br><span class="db-tooltip-text-class">REVENUE</span>';
         } else {
           // Toggle visibility of all tooltips.
-          for (let i=0; i < 3; i++) {
+          for (let i = 0; i < 3; i++) {
             let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
             tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
           }
@@ -155,7 +150,7 @@ export class RevenueChartComponent implements OnInit {
         var rect = new Chartist.Svg('line', {
           x1: data.x,
           x2: data.x,
-          y1: data.y + 5,
+          y1: data.y + 7,
           y2: data.axisY.chartRect.y1,
           'ct:index': data.index,
           style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1'
@@ -174,7 +169,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -216,7 +211,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -241,25 +236,24 @@ export class RevenueChartComponent implements OnInit {
     }
 
     let selectedYears = this.filterForm.controls['year'].value;
-    this.resultTotal = 0;
 
     // Make defaultParams for each of the years and call the API.
-    selectedYears.forEach((year, index) => {
+    for (let i = 0; i < selectedYears.length; i++) {
       let params = Object.assign({}, this.defaultParams);
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
 
-      if (year.value < currentYear) {
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
-        params.report_parameters.date_range.end_date = year.value + '-12-31';
+      if (selectedYears[i].value < currentYear) {
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
       } else {
         let today = new Date();
-        params.report_parameters.date_range.start_date = year.value + '-01-01';
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, year);
-    })
+      this.getData(params, selectedYears[i]);
+    }
   }
 
   changeMetric(value) {
@@ -269,14 +263,18 @@ export class RevenueChartComponent implements OnInit {
   }
 
   updateFilterField(newFilter) {
+    if (newFilter === 'sales_person') {
+      newFilter = 'salesPerson';
+    }
+    
     let currentYearValue = this.filterForm.controls['year'].value;
 
     this.filterField.push(
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'name',
         label: 'name',
-        url: `core/${newFilter}/?fields=id,name&`,
-        placeHolder: `Search ${this.selectedDimension.label}`,
+        url: `core/${newFilter}/?name__isnull=false&fields=id,name&`,
+        placeHolder: `Search`,
         maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }
       })
@@ -303,7 +301,7 @@ export class RevenueChartComponent implements OnInit {
         key: 'year',
         label: 'YEAR',
         url: '',
-        placeHolder: 'Search Year',
+        placeHolder: 'Search',
         maxCheckAble: 3,
         options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
       })
@@ -341,6 +339,14 @@ export class RevenueChartComponent implements OnInit {
     this.drilldownOpen = false;
     let dimensionFilters = [];
 
+    // Add null filter
+    let nullFilter = {
+      'field': this.selectedDimension.value,
+      'value': null,
+      'operator_string': '=',
+      'include': false
+    };
+
     if (this.filterForm.controls['name'].value.length > 1) {
       this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.pluralForm;
     } else {
@@ -353,7 +359,7 @@ export class RevenueChartComponent implements OnInit {
     if (this.selectedDrilldown !== 'All') {
       this.filterForm.controls['name'].value.forEach(val => {
         let filter = {
-          'field': this.selectedDimension.value + '__id',
+          'field': this.selectedDimension.value,
           'value': val.id,
           'operator_string': '=',
           'include': true
@@ -368,14 +374,19 @@ export class RevenueChartComponent implements OnInit {
         }
       ]
     } else {
-      this.defaultParams.report_parameters.dimension_filters = [];
+      dimensionFilters.push(nullFilter);
+      this.defaultParams.report_parameters.dimension_filters = [
+        {
+          'filters': dimensionFilters,
+        }
+      ]
     }
 
     this.changeDateRange();
   }
 
   getData(passedParams, passedYear) {
-    this.apiService.getDashboardMetrics(passedParams).subscribe(result => { 
+    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {
         result = this.reduceResponse(result);
@@ -388,17 +399,17 @@ export class RevenueChartComponent implements OnInit {
       if (this.revenueGraphData.series.length === 0) {
         // Get the current year and add all months.
         for (let i = 0; i < 12; i++) {
-          let tp = add(new Date(startDate), {months: i});
-          newGraphLabels.push(format(tp, 'MM'));
+          let tp = add(new Date(startDate), { months: i });
+          newGraphLabels.push(format(tp, 'MMM'));
         }
 
         this.revenueGraphData.labels = newGraphLabels;
       }
 
       let revenueGraphList = [];
-      
+
       for (let i = 0; i < 12; i++) {
-        let tp = format(add(new Date(startDate), {months: i}), 'yyyy-MM-dd');
+        let tp = format(add(new Date(startDate), { months: i }), 'yyyy-MM-dd');
         let currentValue = result.findIndex(x => x.monthly === tp);
         if (currentValue >= 0) {
           revenueGraphList.push(result[currentValue][this.selectedMetric.value + '__sum'])
@@ -407,7 +418,7 @@ export class RevenueChartComponent implements OnInit {
         }
       }
 
-      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList, "data": revenueGraphList});
+      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList, "data": revenueGraphList });
 
       // Temp array of all values to get max currency
       let temp = [];
@@ -425,24 +436,34 @@ export class RevenueChartComponent implements OnInit {
       this.revenueGraphData.series.forEach(series => {
         series.data = series.actualData.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) });
       })
+
+      // Vertical Hint
+      this.revenueGraphOptions.plugins.push(
+        ChartistVerticalHint({
+          valueSuffix: ' ' + this.max_currency.symbol,
+          seriesLabel: []
+        })
+      )
+
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value, index, label) => {
           let str_value = value.toString();
           if (str_value.length > 4) {
-            str_value = str_value.substring(0, str_value.length - 1); 
+            str_value = str_value.substring(0, str_value.length - 1);
           }
           return str_value + ' ' + this.max_currency.symbol;
         }
       }
 
       // Check for empty 
+      this.resultTotal = 0;
       this.revenueGraphData.series.forEach(series => {
-        this.resultTotal += series.data.reduce((x, it) => {
-          return x + it;
-        })
+        if (series.data.length === 0) {
+          this.resultTotal = this.resultTotal + 1;
+        }
       })
 
-      if (this.resultTotal === 0) {
+      if (this.resultTotal === this.revenueGraphData.series.length) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;

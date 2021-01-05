@@ -234,8 +234,25 @@ accordion-group {
 }
 
 .meta-empty-box {
-  background-image: 
+  background-attachment: fixed;
+  background: 
     repeating-linear-gradient(
+      135deg,
+      #3a3e5b,
+      #3a3e5b 1px,
+      $valhalla 1px,
+      $valhalla 12px /* determines size */
+    );
+    background: 
+    -webkit-repeating-linear-gradient(
+      135deg,
+      #3a3e5b,
+      #3a3e5b 1px,
+      $valhalla 1px,
+      $valhalla 12px /* determines size */
+    );
+    background: 
+    -moz-repeating-linear-gradient(
       135deg,
       #3a3e5b,
       #3a3e5b 1px,
@@ -246,13 +263,25 @@ accordion-group {
 }
 
 .meta-empty-box-white {
-  color: $white-color;
-  background-image: repeating-linear-gradient(
+  background-attachment: fixed;
+  background: repeating-linear-gradient(
     135deg, 
     #8990ad, 
     #8990ad 0.5px, 
-    #ffffff 0px, 
+    #ffffff 1px, 
     #ffffff 12px);
+  background: -webkit-repeating-linear-gradient(
+    135deg, 
+    #8990ad, 
+    #8990ad 0.5px, 
+    #ffffff 1px, 
+    #ffffff 12px);
+  background: -moz-repeating-linear-gradient(
+      135deg, 
+      #8990ad, 
+      #8990ad 0.5px, 
+      #ffffff 1px, 
+      #ffffff 12px);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -265,4 +294,9 @@ i.targeting_count_icon {
   position: relative;
   margin-left: 5px;
   vertical-align: middle;
+}
+  
+.field-focus {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
 }

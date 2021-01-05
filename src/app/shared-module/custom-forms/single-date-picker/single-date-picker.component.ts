@@ -3,6 +3,7 @@ import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
+import { InputFieldConfig } from '../../_config/input-field.config';
 
 @Component({
   selector: 'app-single-date-picker',
@@ -50,6 +51,16 @@ export class SingleDatePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+    this.dataShare.getDropDownStateForFilter().subscribe(res => {
+      if (res && !this.datepickerOpen) {
+        this.datepicker.hide();
+      }
+    });
+    this.dataShare.getToggleCloseDatePicker().subscribe(event => {
+      if (this.datepicker) {
+        this.datepicker.hide();
+      }
+    });
     this.cdr.detectChanges();
   }
 
@@ -98,5 +109,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
+  }
+
+  get isSameComponent() {
+    return this.fields.controlType === InputFieldConfig.singleDatePicker;
   }
 }

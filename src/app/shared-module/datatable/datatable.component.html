@@ -23,7 +23,7 @@
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
                     (click)="filters['search']='';fetch(0);searchValue='';"></span>
-                <input class="material-text-field" type="text" placeholder="Search" (keyup)="onKeyUp($event)"
+                <input class="material-text-field" type="text" placeholder="Search" (ngModelChange)="onValueChanges($event)"
                     [(ngModel)]="searchValue" appPrefixFocus>
             </span>
         </span>
@@ -31,7 +31,7 @@
 
     <span *ngIf="(selected.length > 0 && isBulkArchivable && loaded)" class="mr-2">
         <a class="table-archive-btn" (click)="bulkAction('archive')">
-            <span class="archive-icon "></span>
+            <span class="icon2-archive ic-16 sg-color cursor"></span>
         </a>
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
@@ -90,7 +90,7 @@
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
                             (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
                             [draggable]="columnDraggable" [columnKey]="column.name"
-                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName"></app-header-cell>
+                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName" [isExpand] = "expand"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
 

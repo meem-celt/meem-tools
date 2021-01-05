@@ -21,10 +21,22 @@ export class TextBoxComponent implements OnInit {
       this.fields.type = this.fields.metaData.type;
     }
 
+    if(this.form.controls[this.fields.key].value) {
+      if(typeof(this.form.controls[this.fields.key].value) === 'number') {
+        //checking if value has decimal value or not
+        const value = this.form.controls[this.fields.key].value%1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
+        this.form.controls[this.fields.key].setValue(value);
+      }
+    }
+
   }
 
   onInput(event){
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
+  }
+
+  get fieldControl() {
+    return this.form.get(this.fields.key);
   }
 }

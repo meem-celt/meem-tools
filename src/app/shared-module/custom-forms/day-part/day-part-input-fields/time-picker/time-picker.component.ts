@@ -163,4 +163,37 @@ export class TimePickerComponent implements OnInit {
     }
     return false;
   }
+
+  setHour(val) {
+    if (val >= 0 && val <= 23) {
+      if (val < 10 && val > 0) {
+        this.hours = '0'.concat(val);
+      } else {
+        this.hours = val;
+      }
+    }
+  }
+
+  setHourOnUpDownkeyPressed(val, event) {
+    if (event.key === 'ArrowUp') {
+      if (parseInt(val) < 23) {
+        val = parseInt(val) + 1;
+        this.setHour(val);
+      } else {
+        this.hours = '00';
+      }
+    } else if (event.key === 'ArrowDown') {
+      if (parseInt(val) <= 23) {
+        val = parseInt(val) - 1;
+        if (val > 0 && val <= 23) {
+          this.setHour(val);
+        } else if (val === 0) {
+          this.hours = '00';
+        } else {
+          this.hours = '23';
+        }
+      }
+    }
+    this.setFormValue(this.hours);
+  }
 }

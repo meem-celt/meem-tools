@@ -1,5 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ChangeImageModalComponent } from '../change-image-modal/change-image-modal.component';
 
@@ -8,7 +10,7 @@ import { ChangeImageModalComponent } from '../change-image-modal/change-image-mo
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
   host: {
-    class:'row col mx-0 flex-column align-content-center'
+    class:'d-flex container-fluid'
   }
 })
 export class SettingsComponent implements OnInit {
@@ -18,11 +20,14 @@ export class SettingsComponent implements OnInit {
 
   constructor(
     private dataShare: DataShareService,
-    private apiService: ApiService
-  ) {
-  }
+    private apiService: ApiService,
+    private breadcrumbService: BreadcrumbService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
+    this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
+    this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     this.getUserDetails();
     document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
@@ -30,7 +35,11 @@ export class SettingsComponent implements OnInit {
 
   getUserDetails() {
     this.apiService.getUserProfileDetails().subscribe(result => {
-      this.logo = result.logo;
+      if(result.logo) {
+        this.logo = result.logo;
+      } else {
+        this.logo = './assets/images/voiro_logo.svg';
+      }
     })
   }
 

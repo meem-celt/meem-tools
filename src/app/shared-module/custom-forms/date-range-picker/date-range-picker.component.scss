@@ -4,9 +4,13 @@
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
     border: solid 1px $light-gray;
-    // border-left: none !important;
+    border-left: none !important;
     background-color: $patten-blue;
 }
+
+// .control-label {
+//     visibility: hidden;
+// }
 
 // ::ng-deep .bs-datepicker-container{
 //     padding: 0;

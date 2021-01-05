@@ -17,17 +17,19 @@ export class ReportsHistoryComponent {
   reportHistory = [];
   startHistory = 0;
   searchHistoryText = '';
+  searchTerm = '';
   shareWithOpenID: number;
+  loading: boolean = false;
 
   checked = [];
-  showHistory : boolean = false;
+  showHistory: boolean = false;
   showHistoryId: number;
   params = {
     'limit': 15,
     'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
     'start': 0
   }
-  
+
 
   constructor(private api: ApiService,
     private dialogService: DialogBoxService) {
@@ -46,16 +48,18 @@ export class ReportsHistoryComponent {
   }
 
   getHistory() {
-      if (this.startHistory !== null) {
-        this.api.getReportsJob('report_history', this.params).subscribe(result => {
-          if (result.length > 0) {
-            this.reportHistory = this.reportHistory.concat(result);
-            this.startHistory += 15;
-          } else {
-            this.startHistory = null;
-          }
-        });
-      }
+    this.loading = true;
+    if (this.startHistory !== null) {
+      this.api.getReportsJob('report_history', this.params).subscribe(result => {
+        this.loading = false;
+        if (result.length > 0) {
+          this.reportHistory = this.reportHistory.concat(result);
+          this.startHistory += 15;
+        } else {
+          this.startHistory = null;
+        }
+      });
+    }
   }
 
   searchObserver() {
@@ -69,8 +73,8 @@ export class ReportsHistoryComponent {
     });
   }
 
-  search(searchTerm) {
-    this.searchSubject.next(searchTerm);
+  search() {
+    this.searchSubject.next(this.searchTerm);
   }
 
 
@@ -79,11 +83,13 @@ export class ReportsHistoryComponent {
       'fields': 'id,name,report_file'
     };
     this.api.getReportsJob(id, report).subscribe(result => {
-      let a = document.createElement("a");
-      document.body.appendChild(a);
-      a.href = result['report_file'];
-      a.click();
-      document.body.removeChild(a);
+      if (result.hasOwnProperty('report_file') && result['report_file'].length > 0) {
+        let a = document.createElement("a");
+        document.body.appendChild(a);
+        a.href = result['report_file'];
+        a.click();
+        document.body.removeChild(a);
+      }
     });
   }
 
@@ -115,7 +121,7 @@ export class ReportsHistoryComponent {
   }
 
   isChecked(id) {
-    if(this.checked.includes(id)) {
+    if (this.checked.includes(id)) {
       return true;
     }
     return false;
@@ -131,20 +137,22 @@ export class ReportsHistoryComponent {
     });
   }
 
-  alertConfirmDelete(id=null) {
+  alertConfirmDelete(id = null) {
     if (id == null) {
       this.dialogService.add({
         icon: "icon2-delete",
-        title: "Are you sure ?",
+        title: "Delete?",
         message: "Are you sure you want to delete the selected reports?",
         actions: [
           {
             text: "Cancel",
             closeable: true,
-            onClick: () => {}
+            class: "btn btn-link btn-lg sbh-14 mr-2",
+            onClick: () => { }
           }, {
-            text: "Sure",
+            text: "Delete",
             closeable: true,
+            class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.bulkDelete();
             }
@@ -154,18 +162,18 @@ export class ReportsHistoryComponent {
     } else {
       this.dialogService.add({
         icon: "icon2-delete",
-        title: "Are you sure ?",
+        title: "Delete?",
         message: "Are you sure you want to delete this report?",
         actions: [
           {
             text: "Cancel",
             class: "btn btn-link btn-lg sbh-14 mr-2",
             closeable: true,
-            onClick: () => {}
+            onClick: () => { }
           }, {
-            text: "Sure",
+            text: "Delete",
             closeable: true,
-            class: "btn btn-primary btn-lg sbh-14",
+            class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.delete(id);
             }

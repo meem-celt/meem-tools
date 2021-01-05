@@ -48,18 +48,7 @@ export class RevenueReconComponent implements OnInit {
         });
         this.getData(this.pageId);
       } else {
-        this.service.getGoalReconReport(this.pageId).subscribe(res => {
-          if (res) {
-            this.goalReconData = res;
-            this.totalRevenueData = res.totalRevenueData;
-            this.monthlyRevenueData = res.monthlyRevenueData;
-            this.revenueNumberFormatting();
-            setTimeout(() => {
-              this.revenueDataFetch = true;
-              this.goalDetailDataFetch = true;
-            }, 200);
-          }
-        });
+        this.getGoalReconData(this.pageId);
       }
     }
   }
@@ -103,5 +92,28 @@ export class RevenueReconComponent implements OnInit {
          this.goalDetailDataFetch = true;
         }, 500);
       });
+  }
+
+  getGoalReconData(pageId) {
+    this.service.getGoalReconReport(pageId).subscribe(res => {
+      if (res) {
+        this.goalReconData = res;
+        this.totalRevenueData = res.totalRevenueData;
+        this.monthlyRevenueData = res.monthlyRevenueData;
+        this.revenueNumberFormatting();
+        setTimeout(() => {
+          this.revenueDataFetch = true;
+          this.goalDetailDataFetch = true;
+        }, 200);
+      }
+    });
+  }
+
+  valueChangeDetect(event) {
+    if(event) {
+      this.revenueDataFetch = false;
+      this.goalDetailDataFetch = false;
+      this.getGoalReconData(this.pageId);
+    }
   }
 }

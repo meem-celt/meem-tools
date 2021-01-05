@@ -4,6 +4,8 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { format } from 'date-fns';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { Snack } from 'src/app/snackbar/model/snack.model';
 
 @Component({
   selector: 'app-download-json',
@@ -32,15 +34,21 @@ export class DownloadJSONComponent implements OnChanges {
     private cdr: ChangeDetectorRef,
     private renderer: Renderer2,
     private dataShare: DataShareService,
-    private service: ApiService) {
+    private service: ApiService,
+    private snackbarService: SnackbarService) {
     this.downloadForm = new FormGroup({
       file_name: new FormControl('', [Validators.required]),
       format: new FormControl('csv', [Validators.required]),
       preference: new FormControl('true', [Validators.required])
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      this.pageHeader = result['tooltipText'];
-    })
+      if(result['title']) {
+        this.pageHeader = result['title'];
+      }
+      if(result['data'] && result['data'].name) {
+        this.pageHeader = result['data'].name;
+      }
+    }); 
     this.modalService.onShow.subscribe(() => {
       this.renderer.removeClass(document.body, 'overflow-scroll-y');
       this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')
@@ -121,6 +129,7 @@ export class DownloadJSONComponent implements OnChanges {
     if (this.downloadForm.valid) {
       this.downloadUrl = this.downloadUrl.split('?')[0];
       const value = this.downloadForm.value;
+      this.showSnackBar(value.file_name);
       this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
         value.preference, value.file_name, value.format).subscribe((result) => {
           this.downloadFile(result);
@@ -130,6 +139,19 @@ export class DownloadJSONComponent implements OnChanges {
         });
       this.modalRef.hide();
     }
+  }
+
+  showSnackBar(name) {
+    const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+    const snackMsg: Snack = {
+      msg: '',
+      html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + name + '</span>',
+      action: [{
+        text: 'Dismiss'
+      }],
+      timeout: 3000
+    };
+    this.dataShare.setSnackbarShow(snackMsg);
   }
 
 }

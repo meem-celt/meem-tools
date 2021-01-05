@@ -10,7 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class ChannelsRevenueGraphComponent {
   @Input() data: any;
   @Output() public action = new EventEmitter<string>();
-  @Input() expand;
+  @Input() expand = false;
   @Input() params;
   currentMonth = true;
   currentMidDate = new Date();
@@ -46,7 +46,7 @@ export class ChannelsRevenueGraphComponent {
   overallGraph(date) {
     this.currentMidDate = date;
     this.params.report_parameters.date_range = this.getOverallDates(date);
-    this.service.getChannelsMonthlyRevenue(this.params).subscribe(result => {
+    this.service.postSalesMonthlyMetric(this.params).subscribe(result => {
       let temp = [];
       result.forEach(element => {
         const date = new Date(element.monthly);
@@ -54,8 +54,8 @@ export class ChannelsRevenueGraphComponent {
           month: date,
           label: format(date, "MMM '''").concat(format(date, 'yy')),
           target: element.target__sum,
-          booked: element.bookedRevenue__sum,
-          delivered: element.deliveredRevenue__sum
+          booked: element.booked_revenue__sum,
+          delivered: element.delivered_revenue__sum
         }
         temp.push(t);
       });

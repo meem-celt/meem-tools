@@ -1,5 +1,5 @@
-<a *ngIf="datatable_filters && datatable_filters.length > 0" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" href="Javascript:;"
-  (click)="filterShowHide($event)" #iconTarget>
+<a *ngIf="datatable_filters && datatable_filters.length > 0" data-toggle="dropdown" role="button" aria-haspopup="true"
+  aria-expanded="false" href="Javascript:;" (click)="filterShowHide($event)" #iconTarget>
   <span [hidden]="!filterApplied" class="badge-round p-0"></span>
   <i class="icon2-filter ic-16" [ngClass]="((filterInput && tableId) || filterApplied) ? 'pw-color': 'sg-color'"></i>
 </a>
@@ -17,29 +17,41 @@
       <div [ngClass]="subMenuFilterInput[i] ? 'active-submenu' : ''"
         class="dropdown-item  d-flex justify-content-between align-items-center">
         <div>
-          <span class="badge-round-front"
-            [ngClass]="appliedDataTableSubFilter[i]?'':'applied-datatable-sub-filter'"></span>
+          <span class="badge-round-front" [ngClass]="appliedDataTableSubFilterKeySet.has(getKey(datatable_filter, i))
+             || (datatable_filter['field_config']['metaData'] && 
+             datatable_filter['field_config']['metaData'].range_param && 
+             (appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].range_param)
+              || appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].date_param)
+             ))?'':'applied-datatable-sub-filter'"></span>
           {{datatable_filter.field_config.label}}
         </div>
-        <div class="small-link-button" [ngClass]="appliedDataTableSubFilter[i]?'':'applied-datatable-sub-filter'"
-          (click)="clear_datatable_sub_filter($event, datatable_filter, i)">Clear</div>
+        <div class="small-link-button" [ngClass]="appliedDataTableSubFilterKeySet.has(getKey(datatable_filter, i))
+          || (datatable_filter['field_config']['metaData'] && 
+          datatable_filter['field_config']['metaData'].range_param && 
+          (appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].range_param)
+           || appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].date_param)
+          ))?'':'applied-datatable-sub-filter'" (click)="clear_datatable_sub_filter($event, datatable_filter, i)">Clear
+        </div>
       </div>
       <div class="dropdown-menu dropdown-filter-sub-menu dropdown-menu-right p-0"
-        [ngClass]="{ 'display-sub-dropdown': subMenuFilterInput[i], 'w-325': datatable_filter.field_config.showLabel }" (click)="datatable_sub_filter_popup_click($event)"
+        [ngClass]="{ 'display-sub-dropdown': subMenuFilterInput[i], 'w-325': datatable_filter.field_config.showLabel }"
+        (click)="datatable_sub_filter_popup_click($event,datatable_filter.field_config)"
         aria-labelledby="navbarDropdown" #subMenuFilter>
         <span *ngIf="datatable_filter.field_config.showLabel">
           <div class="dropdown-item-text d-flex justify-content-between align-items-center">
             <div class="dropdown-heading-text">{{datatable_filter.field_config.label}}</div>
           </div>
           <div class="dropdown-divider m-0"></div>
-        </span> 
+        </span>
         <div style="padding: 16px;">
           <app-input-fields [fields]="key_mapping[i]" [form]="form"></app-input-fields>
+          <button
+            [disabled]="form && form.controls && form.controls[key_mapping[i].key] &&  !form.controls[key_mapping[i].key].value"
+            [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button"
+            class="btn btn-primary submit-button sbh-14" (click)="applyDataTableFilter($event, datatable_filter, i)">
+            Apply
+          </button>
         </div>
-        <button [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button" class="btn btn-primary submit-button sbh-14"
-          (click)="applyDataTableFilter($event, datatable_filter, i)">
-          Apply
-        </button>
       </div>
     </li>
   </form>

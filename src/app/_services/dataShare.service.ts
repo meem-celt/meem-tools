@@ -27,6 +27,9 @@ export class DataShareService {
     private wizardRightClick = new BehaviorSubject<{}>({});
     private selectedRateCardJourney = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0});
     private timepickerAppendTime = new BehaviorSubject<{}>({'startTime': null, 'endTime': null});
+    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
+    public isShowDropDown = new BehaviorSubject<boolean>(false);
+    public snackBarShow = new BehaviorSubject<{}>(null);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -287,4 +290,27 @@ export class DataShareService {
     getDataTableExpanded() {
         return this.isDataTableExpanded.asObservable();
     }
+
+    toggleTargetingReset(state) {
+        this.targetingReset.next(state);
+    }
+    
+    getTargetingReset() {
+        return this.targetingReset.asObservable();
+    }   
+    toggleDropDownStateForFilter(state) {
+        this.isShowDropDown.next(state);
+    }
+
+    getDropDownStateForFilter() {
+        return this.isShowDropDown.asObservable();
+    }
+
+    setSnackbarShow(state) {
+        this.snackBarShow.next(state);
+    }
+
+    getSnackBarShow() {
+        return this.snackBarShow.asObservable();
+    }  
 }    

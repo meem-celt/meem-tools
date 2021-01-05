@@ -16,6 +16,7 @@ export class RevenueFiltersComponent implements OnInit {
   formFields: any[];
   form: FormGroup;
   initialLoad = false;
+  isReset = false;
   @Output() public displayDataChange = new EventEmitter<any>();
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,) {
@@ -28,7 +29,6 @@ export class RevenueFiltersComponent implements OnInit {
 
   ngAfterViewInit() {
     setTimeout((res) => {
-      this.initialLoad = true;
       this.onSubmit();
     }, 200);
   }
@@ -45,14 +45,23 @@ export class RevenueFiltersComponent implements OnInit {
               this.form.controls[el.key].setValue(el.metaData.defaultValue);
             }
           }
+          if(el.key === 'org') {
+            this.service.getCurrentUserInfo().subscribe(res => {
+              this.form.controls[el.key].setValue(res);
+              this.initialLoad = true;
+            });
+          }
         }); 
       });
       // submit data on first load by default
-      this.onSubmit();
+      if(this.formFields) {
+        this.onSubmit();
+      } 
     });
   }
 
   resetFieldsToDefault() {
+    this.isReset = true;
     this.formFields.forEach(el => {
       if(el.key !== 'monthSelection' && el.key !== 'org') {
         if(el.metaData && el.metaData.resetToDefaultValue) {
@@ -70,42 +79,45 @@ export class RevenueFiltersComponent implements OnInit {
       if (this.form.controls['org'].value.id !== res.id) {
         this.form.controls['org'].setValue(res);
       }
+      this.onSubmit();
+      this.isReset = false;
     });
   }
  
   onSubmit() {
     let submissionData = {
-      
+
     };
-    this.formFields.forEach(field => {
-      if(field.key === 'drilldownDimension') {
-        if(this.form.controls[field.key].value) {
-          submissionData['dimension_id'] = this.form.controls[field.key].value.id;
+    if (this.formFields) {
+      this.formFields.forEach(field => {
+        if (field.key === 'drilldownDimension') {
+          if (this.form.controls[field.key].value) {
+            submissionData['dimension_id'] = this.form.controls[field.key].value.id;
+          }
         }
-      }
-      if(field.key === 'salesRegion') {
-        if(this.form.controls[field.key].value) {
-          let data = [];
-        this.form.controls[field.key].value.map(el => {data.push((el.id).toString());});
-        submissionData['regionIds'] = data;
-        }  
-      }
-      if(field.key === 'org') {
-        if(this.form.controls[field.key].value) {
-          submissionData['orgId'] = this.form.controls[field.key].value.id;
+        if (field.key === 'salesRegion') {
+          if (this.form.controls[field.key].value) {
+            let data = [];
+            this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
+            submissionData['regionIds'] = data;
+          }
         }
-      }
-      if(field.key === 'monthSelection') {
-        if(this.form.controls[field.key].value) {
-          submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
-          submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
-        } else {
-          submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
-          submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
+        if (field.key === 'org') {
+          if (this.form.controls[field.key].value) {
+            submissionData['orgId'] = this.form.controls[field.key].value.id;
+          }
         }
-      }
-    });
-    
-    this.displayDataChange.emit(submissionData);
+        if (field.key === 'monthSelection') {
+          if (this.form.controls[field.key].value) {
+            submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
+            submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
+          } else {
+            submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
+            submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
+          }
+        }
+      });
+      this.displayDataChange.emit(submissionData);
+    }
   }
 }

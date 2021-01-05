@@ -4,10 +4,10 @@
 
 export const environment = {
   production: false,
-  host: 'http://localhost:8000/',
+  host: 'http://localhost:8500/',
   test_user: {
     'grant_type': 'password',
-    'client_id': 'hotstar'
+    'client_id': 'voiro'
   },
   firebase: {
     apiKey: "AIzaSyDHUlTJIMI6FbklAzBuIBY9TWA_pI1Q6io",

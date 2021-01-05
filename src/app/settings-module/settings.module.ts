@@ -8,6 +8,8 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
 /* Components */
 import { SettingsComponent } from './settings/settings.component';
 import { ChangeImageModalComponent } from './change-image-modal/change-image-modal.component';
+import { SnackbarModule } from '../snackbar/snackbar.module';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
 
 @NgModule({
   declarations: [
@@ -19,7 +21,11 @@ import { ChangeImageModalComponent } from './change-image-modal/change-image-mod
     SharedModuleModule,
     SettingsRoutingModule,
     NgxFileDropModule,
-    ImageCropperModule
-  ]
+    ImageCropperModule,
+    SnackbarModule,
+  ],
+  providers: [
+    SnackbarService
+  ] 
 })
 export class SettingsModule { }

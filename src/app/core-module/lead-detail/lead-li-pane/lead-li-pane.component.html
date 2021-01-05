@@ -35,8 +35,10 @@
       </div>
     </div>
     <div *ngIf="loadTargeting" style="height: calc(100vh - 400px);">
-      <app-line-item-targeting-summary [id]="id" (lineItemCount)="lineItemCount=$event;">
-      </app-line-item-targeting-summary>
+      <div  class="text-uppercase text-center my-4 blue-haze-color" *ngIf="lineItemCount === 0">
+        No Targeting Available
+      </div>
+      <app-line-item-targeting-summary [id]="id" (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary>
     </div>
     <footer>
       <a [routerLink]="['/core/lineItemDetail/', lineItemdata.id]">

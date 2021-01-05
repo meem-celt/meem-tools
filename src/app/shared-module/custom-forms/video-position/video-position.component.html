@@ -1,13 +1,13 @@
 <form [formGroup]="form">
     <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
         <div [formGroupName]="i">
-            <div class="row d-flex">
+            <div class="row d-flex align-items-center">
                 <div *ngFor="let field of formFields" [ngClass]="field.key == 'podPositions' ? 'col-4' : 'col-3'" >
                     <app-video-position-input-fields [fields]="field" [form]="a">
                     </app-video-position-input-fields>
                 </div>
-                <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)">
-                    <span class="cross-icon icon-size-12 mr-2 mt-5"></span>
+                <a href="Javascript:;" class="hover-options-text ml-4" (click)="deleteItem(i)" [ngClass] = "a['showLabel'] ? 'mt-3' : 'mt-n3'">
+                    <span class="icon2-cross ic-12 cg-color mr-0 ml-3" ></span>
                 </a>
             </div>
         </div>

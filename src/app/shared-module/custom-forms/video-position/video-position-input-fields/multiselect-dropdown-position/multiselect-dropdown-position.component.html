@@ -1,36 +1,41 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <label class="text-uppercase" [attr.for]="fields.key">
+    <label class="text-uppercase" [attr.for]="fields.key" *ngIf = "form['showLabel']">
         <span>{{ fields.label }}</span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
         <span *ngIf="fields.showIsRequired">REQUIRED</span>
-    </label>
-    <div (clickOutside)="refreshDropdownData()">
-        <div id="textarea" (click)="show = !show; search('')" class="rounded add-on d-flex align-items-center"[style.opacity]="show ? '0.3' : '1'" #textArea>
+       </label>
+        <div (clickOutside)="show = false;">
+            <div id="textarea" (click)="show = !show; search('')" class="rounded add-on d-flex align-items-center"[style.opacity]="show ? '0.3' : '1'" #textArea>
             <span class="tag badge badge-pill badge-primary  mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
                 <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
                 <a (click)="$event.preventDefault();delete(val.id)" class="ml-2 table-delete-btn"><span
-                        class="icon-cross text"></span></a>
+                        class="icon2-cross ic-8 text"></span></a>
             </span>
             <span class="more-text sbh-14 pb-color cursor" *ngIf="valueDropDown.length - textareaTags.length > 0">
                 + {{ valueDropDown.length - textareaTags.length }} more
             </span>
         </div>
         <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options">
-            <div class="col-5 border-right">
+            <div class="col-12" style="min-height: 280px;" *ngIf="!fetchDropdOwnData" >
+                <div class="spinner text-center" style="padding-top: 140px;">
+                    <span class="spinner-border text-primary align-middle"></span>
+                </div>
+            </div>
+            <div class="col-5 border-right" *ngIf="fetchDropdOwnData">
                 <div class="input-group inside mb-2 mt-3">
                     <div class="input-group-prepend">
                         <span class="input-group-text">
-                            <i class="icon ic-12 icon2-search"></i>
+                            <i class="icon icon-search"></i>
                         </span>
                     </div>
                     <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-                        (input)="search($event.target.value)" autocomplete="off" appPrefixFocus>
+                        (input)="search($event.target.value)" autocomplete="off" appPrefixFocus appFieldFocus>
                 </div>
-                <div class="mb-2" style="height:200px; overflow-y: auto;">
+                <div class="mb-2 pl-1" style="height:200px; overflow-y: auto;">
                     <!-- <option class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
                         [ngClass]="isSelect(opt.id) ? 'hb-color' : ''" [style.color]="isSelect(opt.id) ? '#228cff' : ''">
                         {{opt.name}}</option> -->
-
+  
                     <div class="custom-control custom-checkbox my-2 d-flex"  *ngFor="let option of options; let i = index;">
                         <input class="custom-control-input cursor" type="checkbox" id="item{{option.id}}"
                             (change)="setValue(option)" [checked]="isSelect(option.id)">
@@ -38,15 +43,18 @@
                             {{option.name}}
                         </label>
                     </div>
+                    <div *ngIf="options.length == 0" class="t-12 d-color text-center p-2"> No Results Found</div>
                 </div>
             </div>
-            <div class="col-7 my-3" style="height: 200px; overflow-y: auto;">
-                <div class="text-uppercase l-color sbh-10 ls6">Selected Items ({{ valueDropDown.length }})</div>
-                <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
-                    <span class="text">{{ val.name}}</span>
-                    <a (click)="$event.preventDefault();delete(val.id);show=true;" class="ml-2 table-delete-btn"><span
-                            class="icon-cross text"></span></a>
-                </span>
+            <div class="col-7 my-3" *ngIf="fetchDropdOwnData">
+                <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ valueDropDown.length }})</div>
+                <div style="height: 240px; overflow-y: auto;">
+                    <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
+                        <span class="text">{{ val.name}}</span>
+                        <a (click)="$event.stopPropagation();delete(val.id);" class="ml-2 table-delete-btn"><span
+                                class="icon2-cross ic-8 text"></span></a>
+                    </span>
+                </div>
             </div>
         </div>
     </div>

@@ -109,6 +109,12 @@ import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
 import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
 import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
+import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
+import { CommonFormsModule } from '../common-forms/common-forms.module';
+import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
+
+
 
 @NgModule({
   declarations: [
@@ -199,7 +205,10 @@ import { UploadButtonComponent } from './custom-forms/upload-button/upload-butto
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
     LineItemDocumentsComponent,
-    UploadButtonComponent
+    UploadButtonComponent,
+    PageComponentActionDirective,
+    FieldFocusDirective,
+    AlignValuesRightPipe,
   ],
   imports: [
     CommonModule,
@@ -217,6 +226,7 @@ import { UploadButtonComponent } from './custom-forms/upload-button/upload-butto
     TooltipModule.forRoot(),
     DialogBoxModule,
     AccordionModule.forRoot(),
+    CommonFormsModule
   ],
   exports: [
     TabsComponent,
@@ -243,8 +253,8 @@ import { UploadButtonComponent } from './custom-forms/upload-button/upload-butto
     BottomHalfDirective,
     SkeltonLoaderComponent,
     RevenueReconGoalLevelComponent,
-    WizardComponent,
-    LineItemTargetingSummaryComponent,
+    PageComponentActionDirective,
+    FieldFocusDirective,
   ],
   providers: [
     FormatNumberPipe,
@@ -252,6 +262,7 @@ import { UploadButtonComponent } from './custom-forms/upload-button/upload-butto
     BsModalRef,
     SnackbarService,
     DialogBoxService,
+    AlignValuesRightPipe,
   ],
 })
 export class SharedModuleModule { }

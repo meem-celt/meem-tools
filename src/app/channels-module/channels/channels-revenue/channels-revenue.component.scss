@@ -10,11 +10,15 @@
     padding: 16px;
     background-color: $valhalla;
     flex-grow: 1;
-    margin: 1px;
   }
-
+  
   .overall{
     border-top-left-radius: 6px;
+  }
+
+  .yearly-reveneue {
+   border-bottom: solid 1px $midnight-express;
+   border-top: solid 1.04px $midnight-express;
   }
 
   .revenue{
@@ -25,21 +29,19 @@
     background-color: $valhalla;
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
-    border: 1px solid;
+    border-left: solid 1px $midnight-express;
     .summary-card-header {
       padding: 12px;
     }
   }
 
   .divider-line {
-    border:none;
-    margin-bottom: 1px;
-    background-color: $midnight-express;
-    height: 2px;
+    border: solid 1px $midnight-express;
   }
 
   .overall_revenue_graph {
     width: calc(100% - 90px);
+    height: 209px;
   }
 
   .bg-color {

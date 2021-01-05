@@ -45,6 +45,8 @@ export class LeadDetailComponent implements OnInit {
     goalClickName :String;
     reconEditTab;
     reconTab;
+
+    dataSubscription: any;
     
     @ViewChild('leadOptions') leadOptions: ElementRef;
     constructor(private route: ActivatedRoute,
@@ -112,24 +114,19 @@ export class LeadDetailComponent implements OnInit {
       });
     }
     getData() {
-        this.service.getLeadCaptionData(this.id).subscribe(result => {
+      this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
           this.data = result;
           this.loaded = true;
-          result.leadOptions = result.leadOptions.split(",");
-          this.leadOptionsCount = result.leadOptions.length;
           this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
           this.changeDetector.detectChanges();
           if (this.data) {
             this.data = result;
             this.breadcrumbService.addBreadcrumb({type: 'Lead Detail', label: this.data.name, url: this.router.url })
-            if(!result.leadOptions.value){
-              this.data.leadOptions.value = "";
-            }
-            else{
-              this.data.leadOptions.value = JSON.parse(result.leadOptions.value.replace(/'/g, '"'));
-            }
             setTimeout(() => {
-              this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title?.nativeElement.innerText, 'tooltipText': this.data.name , 'icon' : 'icon2-leads'});
+              this.dataShare.setStickyHeaderTitle({
+                'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,
+                'filterKey': 'id'
+              });
             }, 300);
           }
       });
@@ -177,7 +174,15 @@ export class LeadDetailComponent implements OnInit {
       this.expand = !this.expand;
     }
 
+    reloadPage(event) {
+      this.getLeadData();
+    }
+
     toggleRevenueReconcilation() {
       this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
+    }
+
+    ngOnDestroy() {
+      this.dataSubscription.unsubscribe();
     }
 }

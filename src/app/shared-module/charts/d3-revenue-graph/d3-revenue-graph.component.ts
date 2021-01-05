@@ -36,8 +36,8 @@ export class D3RevenueGraphComponent implements OnChanges {
     if(changes.hightlight && changes.hightlight.currentValue !== undefined) {
       this.hightlight = changes.hightlight.currentValue;
     }
+    this.checkIsEmptyCurrentMonth(this.data);
     setTimeout(() => {
-      this.checkIsEmptyCurrentMonth(this.data);
       this.drawChart(this.data);
     }, 200);
   }
@@ -67,7 +67,7 @@ export class D3RevenueGraphComponent implements OnChanges {
     const height = parseInt(d3.select("#revenue_chart").style("height"));
     const width = parseInt(d3.select("#revenue_chart").style("width"));
     // padding inside graph
-    let paddingTop = 10, paddingRight = 0, paddingBottom = 20, paddingLeft = 45;
+    let paddingTop = 10, paddingRight = 0, paddingBottom = 20, paddingLeft = 50;
     // calc inner width and height
     let innerHeight = height - (paddingBottom + paddingTop);
     let innerWidth = width - (paddingRight + paddingLeft);
@@ -107,7 +107,7 @@ export class D3RevenueGraphComponent implements OnChanges {
 
     function createToolTip(d, i) {
       if (!d.label.includes('empty')) {
-        let html = '<div class="month t-10 w-color mt-1 mb-1">' + d.label + '</div>';
+        let html = '<div class="month t-10 w-color mt-1 mb-1 text-break">' + d.label + '</div>';
         html += '<div class="d-flex align-items-center"><div class="indicator target"></div>  <div class="t-10 cg-color mt-1 mb-1"> T: ' + d.target + " " + currenyFormat + '</div></div>';
         html += '<div class="d-flex align-items-center"><div class="indicator booked"></div>  <div class="t-10 cg-color mt-1 mb-1"> B: ' + d.booked + " " + currenyFormat + '</div></div>';
         html += '<div class="d-flex align-items-center"><div class="indicator delivered"></div>  <div class="t-10 cg-color mt-1 mb-1"> D: ' + d.delivered + " " + currenyFormat + '</div></div>';
@@ -210,6 +210,9 @@ export class D3RevenueGraphComponent implements OnChanges {
       } else {
         if (innerHTML.length > 10) {
           el.querySelector('text').innerHTML = innerHTML.split(/[\s.]+/)[0];
+          if (innerHTML.split(/[\s.]+/)[0].length > 0) {
+            el.querySelector('text').innerHTML = innerHTML.split(/[\s.]+/)[0].substring(0, 7);
+          }
         }
       }
       let translateX = ((innerWidth/data.length) * index) + paddingLeft;

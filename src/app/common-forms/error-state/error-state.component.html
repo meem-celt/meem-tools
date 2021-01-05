@@ -1,0 +1,14 @@
+<div *ngIf="fieldControl.invalid && (fieldControl.dirty)" class="text-danger text-capitaliaze">
+    <div *ngIf="fieldControl.errors.required">
+        {{ fields.errorLabel }} is required.
+    </div>
+    <div *ngIf="fieldControl.errors.minlength">
+        {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
+    </div>
+    <div *ngIf="fieldControl.errors.maxlength">
+        {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
+    </div>
+    <div *ngIf="fieldControl.errors.pattern">
+        {{ fields.errorLabel }} is not matching the pattern required.
+    </div>
+</div>

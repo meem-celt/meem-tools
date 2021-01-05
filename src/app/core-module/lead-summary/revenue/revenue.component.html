@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!loaded" height = "305" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
+<app-skelton-loader *ngIf="!loaded" height = "100%" backgroundColor="#2E3146" bottom = '0' backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div class="h-100 rounded bg-color p-3" *ngIf = 'loaded' @top-half>
     <div class="d-flex justify-content-between mb-3 loadingAnim">
         <div class="t-14 pw-color text-capitalize">
@@ -6,7 +6,7 @@
         </div>
         <div class="d-flex flex-row justify-content-between align-items-center">
             <div class="legends bd-color t-10 cg-color mr-3 p-1 pl-3 pr-3 ">
-                <span class="mr-3 f-italic ts6">*Units In {{ emptyString | formatCurrency }}</span>
+                <span class="mr-3 f-italic ts6">*Units in {{ emptyString | formatCurrency }}</span>
 
                 <span class="legend delivered mr-2 align-middle"></span>
                 <span class="mr-3 text-capitalize">Delivered</span>
@@ -31,7 +31,7 @@
                 <label for="radio-1" class="radio-label cursor t-12 sg-color">Overall</label>
             </div>
             <div class="radio mt-4">
-                <input id="radio-2" name="targetBy" [formControl]="targetBy" value="salesPerson" type="radio">
+                <input id="radio-2" name="targetBy" [formControl]="targetBy" value="sales_person" type="radio">
                 <label for="radio-2" class="radio-label cursor t-12 sg-color">Salesperson</label>
             </div>
             <div class="radio mt-4">
@@ -47,8 +47,8 @@
         <div class="overall_revenue_graph">
             <div [ngSwitch]="activeTarget">
                 <app-overall *ngSwitchCase="'overall'" [expand]="expand"></app-overall>
-                <app-revenue-graph *ngSwitchCase="'salesPerson'" [expand]="expand" [dimensions]="'salesPerson__user__username'"
-                    [fieldControllerName]="'salesPerson'" [formName]="'salesPersonRevenueGraph'"></app-revenue-graph>
+                <app-revenue-graph *ngSwitchCase="'sales_person'" [expand]="expand" [dimensions]="'sales_person__user__name'"
+                    [fieldControllerName]="'sales_person'" [formName]="'salesPersonRevenueGraph'"></app-revenue-graph>
                 <app-revenue-graph *ngSwitchCase="'advertiser'" [expand]="expand" [dimensions]="'advertiser__name'"
                     [fieldControllerName]="'advertiser'" [formName]="'advertiserRevenueGraph'"></app-revenue-graph>
                 <app-revenue-graph *ngSwitchCase="'agency'" [expand]="expand" [dimensions]="'agency__name'"

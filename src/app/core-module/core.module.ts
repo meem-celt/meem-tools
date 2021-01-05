@@ -15,14 +15,12 @@ import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-
 import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
-import { LeadPaneComponent } from './lead-summary/lead-pane/lead-pane.component';
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
 // import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
-import { LeadEditComponent } from './lead-detail/lead-edit/lead-edit.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { GoalMetadataComponent } from './goal-detail/goal-metadata/goal-metadata.component';
@@ -38,10 +36,10 @@ import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-p
 import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
-import { ObjectStatusComponent } from './common/object-status/object-status.component';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
+import { CommonPaneModule } from '../common-pane/common-pane.module';
 
 
 @NgModule({
@@ -56,12 +54,11 @@ import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/reve
     DeliveryStatusComponent,
     DeliveryCardsComponent,
     CampaignSummaryPaneComponent,
-    LeadPaneComponent,
     PaneCloseDirective,
     LeadLIPaneComponent,
     LineItemDetailComponent,
     // LineItemTargetingSummaryComponent,
-    LeadEditComponent,
+    // LeadEditComponent,
     GoalDetailComponent,
     GoalMetadataComponent,
     GoalDeliveryStatusComponent,
@@ -76,7 +73,6 @@ import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/reve
     ReconHistoryComponent,
     RevenueChartToggleComponent,
     TopHalfActionComponent,
-    ObjectStatusComponent,
     RevenueGraphComponent,
   ],
   imports: [
@@ -88,12 +84,13 @@ import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/reve
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
     SnackbarModule,
+    CommonPaneModule
   ],
   exports: [
     LeadGoalPaneComponent,
     LeadLIPaneComponent,
     RevenueReconcilationEditPaneComponent,
-    RevenueReconcilationPaneComponent
+    RevenueReconcilationPaneComponent,
   ],
   providers: [
     SnackbarService

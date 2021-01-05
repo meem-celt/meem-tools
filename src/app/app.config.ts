@@ -23,7 +23,7 @@ export class AppConfig {
     public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
     public readonly notchData = this.gethost() + 'core/top-bar-data/';
-    public readonly leadMetadata = this.gethost() + 'core/lead/';
+    public readonly lead = this.gethost() + 'core/lead/';
     public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?';
     public readonly formConfiguration = this.gethost() + `cosmetix/formConfiguration/`;
     public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
@@ -47,6 +47,7 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
     public readonly independentMetrics = this.gethost() + 'core/independentMetrics/metrics/';
@@ -63,4 +64,6 @@ export class AppConfig {
     public readonly rateCardJourney = this.gethost() + 'core/rateCardJourney/';
     public readonly rateCardValues = this.gethost() + 'salesx/product-rate/';
     public readonly lineItemOptions = this.gethost() + 'cosmetix/radioButtonOptions/?uiElement__name=basicDetailsComponent&fields=id,name&/';
+    public readonly pageComponentActions = this.gethost() + 'cosmetix/pageComponentActions/?noPagination=true';
+    public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
 }

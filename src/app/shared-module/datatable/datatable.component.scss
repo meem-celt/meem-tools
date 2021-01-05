@@ -99,11 +99,12 @@
 ::ng-deep .datatable-body-cell {
    display: flex !important;
    align-items: center !important;
+   overflow: hidden;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row {
     border-top: none;
-    min-height: 40px;
+    height: 40px;
 }
 
 ::ng-deep .datatable-body-cell-label {
@@ -116,7 +117,7 @@
     overflow: hidden;
     border-bottom-left-radius: 6px;
     border-bottom-right-radius: 6px;
-    width: unset !important;
+    width: 100% !important;
  }
 
  ::ng-deep .datatable-header-inner {
@@ -160,4 +161,8 @@
 }
 .custom-control-label::after {
     top: 2px;
+}
+
+.material-text-field {
+    color: white !important;
 }

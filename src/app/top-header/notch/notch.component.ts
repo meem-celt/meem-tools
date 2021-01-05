@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, ViewChild, ElementRef, Renderer2 } from '@angular/core';
 import {
   IChartistAnimationOptions,
   IChartistData,
@@ -31,6 +31,7 @@ export class NotchComponent {
   rangeDates = [];
   currencyFormat: string;
   screenWidth: number;
+  targetBookedSame = false;
 
   barData = {
     'target': 0,
@@ -44,8 +45,8 @@ export class NotchComponent {
     low: 0,
     showArea: false,
     chartPadding: {
-      top: 0,
-      bottom: 0,
+      top: 2,
+      bottom: 2,
       left: 2,
       right: 0
     },
@@ -87,8 +88,13 @@ export class NotchComponent {
     },
   };
 
+  @ViewChild('target') target: ElementRef;
+  @ViewChild('booked') booked: ElementRef;
+  @ViewChild('targetArrow') targetArrow: ElementRef;
+  @ViewChild('bookedArrow') bookedArrow: ElementRef;
+
   constructor(private service: ApiService,
-    private preference: PrefrencesService) {
+    private preference: PrefrencesService, private renderer: Renderer2) {
     this.getData();
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
@@ -117,6 +123,12 @@ export class NotchComponent {
       'booked': this.resultData.booked_revenue,
       'delivered': this.resultData.delivered_revenue
     }
+    if (data.booked === data.target) {
+      this.targetBookedSame = true;
+    } else {
+      this.targetBookedSame = false;
+    }
+    this.setArrowPosition();
     let max = 0;
     for (let d in data) {
       if (data[d] > max) {
@@ -140,10 +152,16 @@ export class NotchComponent {
       this.resultData.booked_revenue = Number(NumberFormat.nFormatter(this.resultData.booked_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
       this.resultData.target = Number(NumberFormat.nFormatter(this.resultData.target, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
 
+      let today_revenue = NumberFormat.nFormatter(this.resultData.today_revenue, 2, this.currencyFormat);
+      this.resultData.today_revenue = Number(today_revenue['value']) + today_revenue['symbol'];
+
+
       let max_inv_imp = Math.max.apply(null, [this.resultData.inventory, this.resultData.impressions]);
       max_inv_imp = NumberFormat.nFormatter(max_inv_imp, 0, 'en-US');
-      this.resultData.inventory = Number(NumberFormat.nFormatter(this.resultData.inventory, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
-      this.resultData.impressions = Number(NumberFormat.nFormatter(this.resultData.impressions, 0, this.currencyFormat, max_inv_imp.si)) + max_inv_imp.symbol;
+      const inventory = NumberFormat.nFormatter(this.resultData.inventory, 0, 'en-US');
+      const impressions = NumberFormat.nFormatter(this.resultData.impressions, 0, 'en-US');
+      this.resultData.inventory = Number(inventory['value']) + inventory['symbol'];
+      this.resultData.impressions = Number(impressions['value']) + impressions['symbol'];
 
       let impList =[0, 0, 0, 0, 0, 0, 0, 0] , invList = [0, 0, 0, 0, 0, 0, 0, 0];
       if (result['daily_inventory_and_impressions'].length > 0) {
@@ -174,7 +192,7 @@ export class NotchComponent {
       this.length = impList.length;
       const impData = {'name': 'impression', 'data': impList};
       const invData = {'name': 'inventory', 'data': invList};
-      this.hoverGraphData.series = [impData, invData];
+      this.hoverGraphData.series = [invData, impData];
       
       
       this.hoverGraphOptions.axisY = {
@@ -199,6 +217,22 @@ export class NotchComponent {
       this.loaded = true;
     }, 500);
     this.isTooltip = true;
+  }
+
+  setArrowPosition() {
+    if (this.target) {
+      let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+    }
+    if (this.booked) {
+      let bookedStyle = window.getComputedStyle(this.booked.nativeElement, null);
+      let bookedRight = parseInt(bookedStyle.getPropertyValue("right").split('p')[0]);
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
+      if (this.targetBookedSame) {
+        this.targetArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
+      }
+    }
   }
 }
 

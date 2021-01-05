@@ -169,6 +169,7 @@ export class LineItemTargetingComponent implements OnChanges {
   }
 
   addIncludedPresetToFormValues(included: any) {
+
     included.forEach(preset => {
       const preset_code = preset.type.code;
       if (!this.formValues[preset_code]) {
@@ -259,20 +260,20 @@ export class LineItemTargetingComponent implements OnChanges {
     return fields;
   }
 
-  processTrackerAndURL(fields) {
+  processTrackerAndURL(fields,lineItemDetails) {
     fields.forEach(field => {
       const key = field.key;
       if (field.key === "subBrand" || field.key === "estimatedReach" || field.key === "landingPageURL") {
         if (field.metaData && field.metaData.key === field.key) {
-          field.value = this.lineItemDetails[field.metaData.name] ? this.lineItemDetails[field.metaData.name] : '';
+          field.value = lineItemDetails[field.metaData.name] ? lineItemDetails[field.metaData.name] : '';
         }
       }
       if (field.key === 'trackerOption') {
         if (field.metaData && field.metaData.trackerOptions) {
           let value = [];
           field.metaData.trackerOptions.map(el => {
-            if (this.lineItemDetails[key]) {
-              let options = { 'name': el.name, 'key': el.key, 'value': this.lineItemDetails[key] };
+            if (lineItemDetails[el.key]) {
+              let options = { 'name': el.name, 'key': el.key, 'value': lineItemDetails[key] };
               value.push(options);
             }
           });
@@ -314,7 +315,7 @@ export class LineItemTargetingComponent implements OnChanges {
           if (formName.toLowerCase().includes('demo')) {
             config.field = this.processDemographicsForDropdown(config.fields);
           } else if (formName === 'trackersAndUrl') {
-            config.field = this.processTrackerAndURL(config.fields);
+            config.field = this.processTrackerAndURL(config.fields,this.lineItemDetails);
           } else {
             config.field = this.processIncludedDataForDropdown(config.fields, formName);
           }

@@ -1,24 +1,27 @@
-<div class="d-flex flex-row">
+<app-skelton-loader *ngIf="!revenueDataLoaded || count < 3" height="100%" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
+backgroundAnimationColor="#22263C">
+</app-skelton-loader>
+<div class="d-flex flex-row" *ngIf="revenueDataLoaded && count >= 3">
   <div class="row d-flex flex-row outer-rectangle mr-0 pr-0 py-0" [ngClass]="expand ? 'col-2' : 'col-3'"
     [ngStyle]="{'padding-left': expand ? '0px' : '15px'}">
-    <div class="rectangle d-flex flex-column overall" *ngIf="revenueData && count > 0">
+    <div class="rectangle d-flex flex-column overall">
       <div class="d-flex pw-color text-nowrap text-12 mb-2 t-12">
-        {{revenueData.overall | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+        {{channelRevenueData.overall | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
       </div>
       <div class="d-flex l-color text-nowrap mb-2 sbh-10 ts6">TOTAL
         REVENUE (ALL TIME)</div>
     </div>
-    <div class="rectangle d-flex flex-column" *ngIf="revenueData && count > 0">
+    <div class="rectangle d-flex flex-column yearly-reveneue">
       <div class="d-flex pw-color text-nowrap  text-12 mb-2 t-12">
-        {{revenueData.current_year | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+        {{channelRevenueData.current_year | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
       </div>
       <div class="d-flex l-color text-nowrap  mb-2 sbh-10 ts6">
         REVENUE - {{currentYear }} (YTD)
       </div>
     </div>
-    <div class="rectangle d-flex flex-column revenue" *ngIf="revenueData && count > 0">
+    <div class="rectangle d-flex flex-column revenue">
       <div class="d-flex pw-color text-nowrap text-12 mb-2 t-12">
-        {{revenueData.current_month | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+        {{channelRevenueData.current_month | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
       </div>
       <div class="d-flex l-color text-nowrap mb-2 text-uppercase sbh-10 ts6">
         REVENUE - {{currentMonth | slice: 0:3 }} (MTD)

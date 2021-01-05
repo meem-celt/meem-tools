@@ -2,7 +2,8 @@ import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } fro
 import { FormGroup, FormArray, FormBuilder, FormControl } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { Snack } from 'src/app/snackbar/model/snack.model';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 
 @Component({
@@ -38,7 +39,47 @@ export class DayPartComponent implements OnInit {
   sortedFormFields = [];
 
   constructor(private fb: FormBuilder, private fieldCS: FieldControlService,
-     private cdr : ChangeDetectorRef, private snackBar: SnackbarService) { }
+     private cdr : ChangeDetectorRef, private dataShare: DataShareService) {
+    this.dataShare.getTargetingReset().subscribe(res => {
+      if (res['isReset'] && res['formName'] === 'dayPartTargeting') {
+        this.timeZoneForm.controls['timeZone'].setValue(res['data'].timeZone)
+        this.array = this.form.get(this.formArrayName) as FormArray;
+        let currentData = this.array.controls.length;
+
+        this.dayPartValues.forEach(value => {
+          let formIndex = this.array.controls.findIndex(el => el['id'] === value['id']);
+          if (formIndex > -1) {
+            this.array.removeAt(formIndex);
+          }
+        });
+        this.excludeTimeIdArr = this.excludeTimeIdArr.filter(el => el.checked === null);
+        this.dayPartValues = this.excludeTimeIdArr.filter(el => el.checked === null);
+        let valueLength = res['data'].dayParts.length;
+        for (let i = 0; i <= valueLength - 1; i++) {
+          this.addItem();
+        }
+        let count = 0;
+        (res['data'].dayParts).forEach((el, index) => {
+          if (this.array.controls[index]['id']) {
+            count += 1;
+          } else {
+            this.form.controls[res['formName']]['controls'][index + 1].controls['days'].setValue(res['data'].dayParts[index]['days']);
+            if (res['data'].dayParts[index]['startTime'] === 'EXCLUDE') {
+              this.form.controls[res['formName']]['controls'][index + 1].controls['startTime'].setValue(res['data'].dayParts[index]['startTime']);
+              this.form.controls[res['formName']]['controls'][index + 1].controls['endTime'].setValue(res['data'].dayParts[index]['endTime']);
+            } else {
+              let id = this.form.controls[res['formName']]['controls'][index + 1].id;
+              this.excludeTimeIdArr.filter(el => { if (el.id === id) { el.checked = false; } })
+              this.dayPartValues.filter(el => { if (el.id === id) { el.checked = false; } })
+            }
+
+          }
+        });
+        this.dayTimeValues.emit(this.dayPartValues);
+        this.dataShare.toggleTargetingReset({ 'isReset': false, 'data': res['data'], 'formName': res['formName'] });
+      }
+    });
+  }
 
   ngOnInit() {
     this.formFields.forEach((el,index) => {
@@ -136,13 +177,14 @@ export class DayPartComponent implements OnInit {
       this.dayTimeValues.emit(this.dayPartValues);
     } else {
       this.deadLockErrorMessage = 'Please resolve the deadlock error first';
-      this.snackBar.add({'msg':'Please resolve the deadlock error first',
-      'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'});
+      const snackMsg: Snack = {'msg':'Please resolve the deadlock error first',
+      'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'};
+      this.dataShare.setSnackbarShow(snackMsg);
     }
   }
 
   removeItem(index,formIndex) {
-    this.dayPartValues.splice(index, 1);
+     this.dayPartValues.splice(index, 1);
     this.excludeTimeIdArr.splice(formIndex, 1);
     let array = this.form.get(this.formArrayName) as FormArray;
     array.removeAt(formIndex);
@@ -157,11 +199,10 @@ export class DayPartComponent implements OnInit {
     } else {
       if(this.excludeTimeIdArr[formIndex].errorMessage && this.excludeTimeIdArr[formIndex].errorMessage !== ''  ) {
         this.deadLockErrorMessage = 'Please resolve the deadlock error first';
-        this.snackBar.add({'msg':'Please resolve the deadlock error first',
+        this.dataShare.setSnackbarShow({'msg':'Please resolve the deadlock error first',
         'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'});
       } else {
         this.removeItem(index,formIndex);
-        this.snackBar.clear();
       }
     }
   }
@@ -553,7 +594,7 @@ export class DayPartComponent implements OnInit {
 
   setSnackBAr(msg) {
     if (msg !== '') {
-      this.snackBar.add({
+      this.dataShare.setSnackbarShow({
         'msg': msg,'timeout': 2000, 'action': [{ 'text': 'Dismiss', color: '#6C7499' }], 'color': '#2F325A;', 'iconClass': 'icon2-warning'
       });
     }
@@ -692,7 +733,6 @@ export class DayPartComponent implements OnInit {
                 });
                 if(this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage &&
                  this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage !== '') {
-                  this.snackBar.clear();
                   this.removeErrorFeild(formIndex);
                 }
                 this.excludeTimeIdArr[formIndex]['errorMessage'] = '';
@@ -803,7 +843,6 @@ export class DayPartComponent implements OnInit {
                 });
                 if(this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage &&
                 this.form.controls[this.formArrayName]['controls'][formIndex].errorMessage !== '') {
-                 this.snackBar.clear();
                  this.removeErrorFeild(formIndex);
                }
                 this.excludeTimeIdArr[formIndex]['errorMessage'] = '';

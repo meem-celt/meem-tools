@@ -399,7 +399,7 @@ header {
 
 
 main {
-	width: calc(100vw - 70px);
+	width: calc(100% - 70px);
 	float: right;
 	// padding: 0 40px;
 	// position: relative;
@@ -426,14 +426,15 @@ main {
 		position: sticky;
 		top: 0;
 		z-index: 999;
-		padding-bottom: 16px;
+		// margin-top: 0;
 
 		// transition: all 0.3s ease-in;
 		&.sticky {
 			background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
 			// background-size: 100vh 100vh;r
 			box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
-
+			padding-bottom: 16px;
+			margin-bottom: -16px;
 		}
 	}
 
@@ -1981,6 +1982,17 @@ i.icon.negotiation {
 	font-size: 16px;
 }
 
+.icon-type {
+	width: 29px;
+	height: 16px;
+	text-align: center;
+	background-color: #e3e7f5;
+	border-radius: 25px;
+	font-weight: 500;
+	letter-spacing: 1px;
+	font-family: "Roboto", sans-serif !important;
+ }
+ 
 //   progressbar
 .progress {
 	.progress-bar {
@@ -2119,7 +2131,7 @@ i.icon.negotiation {
 	background-color: #fff; /* Black*/
 	overflow-x: hidden; /* Disable horizontal scroll */
 	// padding-top: 60px; /* Place content 60px from the top */
-	transition: 0.1s; /* 0.5 second transition effect to slide in the sidenav */
+	transition: 0.2s; /* 0.5 second transition effect to slide in the sidenav */
 }
 
 .b-none {
@@ -2266,8 +2278,6 @@ app-tabs {
 		display: block;
 		top: 0;
         transition: 0.2s;
-        font-size: 1rem;
-        color: $gray;
       }
       
       .form__field:focus {
@@ -2411,7 +2421,7 @@ main::after {
 		color: #6c7499;
 	}
 	.ct-label.ct-vertical.ct-start {
-		width: 32px !important;
+		width: 35px !important;
 	}
 	.ct-chart .ct-label.ct-horizontal {
 		text-anchor: middle;
@@ -2500,6 +2510,14 @@ main::after {
 		}
 		.ct-series-a .ct-bar-top {
 			fill: $light-gray;	
+		}
+	}
+}
+
+.top-horizontal-chart {
+	.dashboard-chart-wrapper {
+		.ct-grid.ct-horizontal {
+			opacity: 1;
 		}
 	}
 }
@@ -2761,4 +2779,74 @@ td > .btn-link {
 
 td > .btn-default {
 	font-size: 12px;
+.channels-top-half {
+	height: 259px;
+}
+
+/* Chartist Vertical Hint */
+.chartist-verticalhint {
+	position: absolute;
+	display: inline-block;
+	opacity: 0;
+	background-color: #11131e;
+	border-radius: 6px;
+	padding: 16px;
+	font-size: 12px;
+	color: $white-color;
+	pointer-events: none;
+	z-index: 1;
+	-webkit-transition: opacity .2s linear;
+	-moz-transition: opacity .2s linear;
+	-o-transition: opacity .2s linear;
+	transition: opacity .2s linear; 
+}
+
+.hint-item .ct-series-a {
+	stroke: $live-green;
+}
+
+.hint-item .ct-series-b {
+	stroke: $purpley;
+}
+
+.hint-item .ct-series-c {
+	stroke: $light-gray;
+}
+
+.hint-ct-point {
+	stroke-linecap: round;
+	stroke-width: 2px;
+	margin-right: 4px;
+}
+
+.chartist-verticalhint.verticalhint-show {
+	opacity: 1; 
+  }
+
+.chartist-verticalhint-highlight {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  min-width: 1em;
+  min-height: 1em;
+  background: rgba(34, 140, 255, 0.1);  
+  border: 1px solid $primary-blue;
+  border-radius: 3px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-transition: opacity .2s linear;
+  -moz-transition: opacity .2s linear;
+  -o-transition: opacity .2s linear;
+  transition: opacity .2s linear; 
+}
+.chartist-verticalhint-highlight.verticalhint-show {
+	opacity: 1; 
+}
+.ct-labels .ct-horizontal {
+  cursor: pointer;
+}
+.ct-area, .ct-line {
+  pointer-events: none; 
+}
 }
