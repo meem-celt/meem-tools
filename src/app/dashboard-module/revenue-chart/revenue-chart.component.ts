@@ -50,7 +50,8 @@ export class RevenueChartComponent implements OnInit {
   ];
 
   selectedMetric = this.dropdownMetrics[1];
-  selectedYear = '2020 (This year)';
+  currentYear = new Date().getFullYear();
+  selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
 
   /* Filter Form */
@@ -171,11 +172,11 @@ export class RevenueChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
+        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': '2020 (This year)', 'value': 2020 }]);
+    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name':  this.selectedYear, 'value': this.currentYear }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -213,11 +214,11 @@ export class RevenueChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 10, 'name': '2020 (This year)', 'value': 2020 }
+        options: { 'id': 10, 'name': this.selectedYear, 'value': this.currentYear }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': '2020 (This year)', 'value': 2020 }]);
+    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name':  this.selectedYear, 'value': this.currentYear }]);
     this.selectedDrilldown = 'All';
     this.changeDimension(this.selectedDimension);
   }
@@ -303,7 +304,7 @@ export class RevenueChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': '2020 (This year)', 'value': 2020 }
+        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
       })
     ];
 
