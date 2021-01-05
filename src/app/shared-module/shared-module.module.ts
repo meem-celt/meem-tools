@@ -255,6 +255,8 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    LineItemTargetingSummaryComponent,
+    WizardComponent,
   ],
   providers: [
     FormatNumberPipe,

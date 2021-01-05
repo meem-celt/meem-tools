@@ -34,10 +34,6 @@ export class ApiService {
     return this.http.post<any>(this.config.lead, data, { headers: this.headers });
   }
 
-  patchBaseURL(url, id, data): Observable<any> {
-    return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: this.headers });
-  }
-
   getTodaySection(): Observable<TodaySummary> {
     return this.http.get<TodaySummary>(this.config.todaySection, { headers: this.headers });
   }

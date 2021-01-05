@@ -184,7 +184,7 @@ export class FieldControlService {
     return fields;
   }
 
-  toExistignFormFieldObjects(fields, json: any[]) {
+  toExistingFormFieldObjects(fields, json: any[]) {
     json.forEach(field => {
       let control = this.toFormFieldObjectsSingle(field);
       if (control !== null)
@@ -241,7 +241,8 @@ export class FieldControlService {
             break;
         }
       }
-    })
+    });
+    return formFields;
   }
   
   setDisabledOnUpdate(formFields, flag) {
