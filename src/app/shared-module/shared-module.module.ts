@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
+import { TreeModule } from '@circlon/angular-tree-component';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
@@ -33,10 +33,11 @@ import { DownloadJSONComponent } from './datatable/download-json/download-json.c
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
-import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from './dialog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
+import { LineItemTargetingSummaryComponent } from '../core-module/lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
 import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
@@ -71,6 +72,7 @@ import { VideoPositionInputFieldsComponent } from './custom-forms/video-position
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { DateRangeTimePipe } from './_pipes/dateRangeTimePipe/dateRangeTime.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
@@ -93,6 +95,20 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
 import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
+import { WizardComponent } from './wizard/wizard.component';
+import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
+import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
+import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
+import { BasicDetailsComponent } from './wizard/basic-details/basic-details.component';
+import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
+import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
+import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
+import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
+import { TimepickerAppendComponent } from './custom-forms/timepicker-append/timepicker-append.component';
+import { TargetingComponent } from './tabs/targeting/targeting.component';
+import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
+import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
+import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
@@ -130,6 +146,7 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     ValueRangeComponent,
     NonAjaxSearchPipe,
     LineItemTargetingComponent,
+    LineItemTargetingSummaryComponent,
     EllipsesDirective,
     GoalTargetingComponent,
     SimpleDropdownComponent,
@@ -146,6 +163,7 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     FormatCurrencyPipe,
     ComboDatepickerComponent,
     DateRangePipe,
+    DateRangeTimePipe,
     TimePickerComponent,
     BackdropDirective,
     NumberFormatPipe,
@@ -176,6 +194,20 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
+    WizardComponent,
+    WizardTabComponent,
+    WizardSummaryPaneComponent,
+    WizardFormPaneComponent,
+    BasicDetailsComponent,
+    RateDetailsComponent,
+    RateCardTreeComponent,
+    RateMatrixModalComponent,
+    DiscountCalculatorComponent,
+    TimepickerAppendComponent,
+    TargetingComponent,
+    DateRangePickerWithTimepickerComponent,
+    LineItemDocumentsComponent,
+    UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
     ImageUploadComponent,
@@ -191,6 +223,7 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    TreeModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,
@@ -226,6 +259,8 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    LineItemTargetingSummaryComponent,
+    WizardComponent,
   ],
   providers: [
     FormatNumberPipe,

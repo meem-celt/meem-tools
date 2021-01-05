@@ -1,0 +1,13 @@
+<div [formGroup]="form" class="form-group">
+    <label [attr.for]="fields.key" class="text-uppercase ts6">
+        <span>{{ fields.label }}</span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        <span *ngIf="fields.showIsRequired">REQUIRED</span>
+    </label>
+    <div class="input-group">
+        <input class="form-control input-field" [type]="fields.metaData['type']" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
+        <div class="input-group-append h-40">
+           {{ discount | number: '.1-2' }} %
+        </div>
+    </div>
+</div>

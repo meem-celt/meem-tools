@@ -31,16 +31,22 @@
       <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" (mouseleave)="isScrollabled=false"
         [ngClass]="isScrollabled ? 'scroller': ''">
         <ul class="main-navigation">
-          <li *appPageComponentAction="'createNew'">
-            <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" triggers="hover" containerClass="text-nowrap"
-              placement="right">
+          <li *appPageComponentAction="'createNew'" class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownNew="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownNew.isOpen ? '' : 'Create New'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
+                      container="body" [adaptivePosition]="false" delay="500">
               <span class="icon2-add cg-color"></span>
             </a>
+            <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
+              <div class="sbh-14 d-color p-3">Create New</div>
+              <li *appPageComponentAction="'createNewLead'" style="margin-top: 10px" class="create-item sbh-14" role="menuitem" (click)="openCreateWizard('lead')"><a>Lead</a></li>
+              <li *appPageComponentAction="'createNewLineItem'" class="create-item sbh-14" role="menuitem" (click)="openCreateWizard('line-item')"><a>Line item</a></li>
+              <li *appPageComponentAction="'uploadNewLineItem'" class="create-item sbh-14" role="menuitem"><a>Upload Line item</a></li>
+            </ul>
           </li>
           <li *appPageComponentAction="'channels'">
             <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" triggers="hover"
               (click)="openSearch()">
-              <span class="icon2-search cg-color" style="color: #676976;"></span>
+              <span class="icon2-search cg-color"></span>
             </a>
           </li>
           <li *appPageComponentAction="'globalSearch'">
@@ -128,4 +134,5 @@
     <li role="menuitem"><a class="dropdown-item" href="#">Revenue Recon</a></li>
   </ul>
 </li> -->
+<app-wizard></app-wizard>
 <app-change-profile-modal #changeProfileModal (imageChanged)="getUserDetails()"></app-change-profile-modal>

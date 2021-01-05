@@ -6,7 +6,8 @@
 
 .white-background{
     background-color: $white-color;
-    min-height: 40vh;
+    min-height: 425px;
+    // height: 100%;
 }
 
 ul {
@@ -20,13 +21,13 @@ ul {
 
 .form-elements {
   // overflow: auto;
-  overflow-x: hidden;
-  min-height: 300px;
-  max-height: 300px;
+  // overflow-x: hidden;
+  // min-height: 300px;
+  // max-height: 300px;
   margin: 0 auto;
 }
 
 .spinner {
   top: 50%;
-  left: 600px;
-}
+  left: 500px;
+} 

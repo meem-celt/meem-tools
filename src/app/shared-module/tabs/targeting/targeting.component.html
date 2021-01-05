@@ -1,0 +1,9 @@
+<app-line-item-targeting [lineItemDetails]="lineItemDetails" (lineItemDetailsChange)="displayDataChangeDetech($event)"
+    [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"></app-line-item-targeting>
+
+    <!-- Footer   -->
+<div class="d-flex justify-content-end mt-1 p-3 border-top footer"
+    [style.visibility]="!isAction ? 'visible' : 'hidden'">
+    <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
+    <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')">Update</button>
+</div> 

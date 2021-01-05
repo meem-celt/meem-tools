@@ -6,6 +6,7 @@ import { Injectable } from "@angular/core";
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
+    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': ''});
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
@@ -18,14 +19,48 @@ export class DataShareService {
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
-    public dropDownData =  new BehaviorSubject<{}>({});
+    private dropDownData =  new BehaviorSubject<{}>({});
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
-    public isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private wizardId = new BehaviorSubject<number>(null);
+    private wizardRightClick = new BehaviorSubject<{}>({});
+    private selectedRateCardJourney = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0});
+    private timepickerAppendTime = new BehaviorSubject<{}>({'startTime': null, 'endTime': null});
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
 
+    toggleWizardState(state) {
+        this.toggleWizard.next(state);
+    }
+    getWizardState() {
+        return this.toggleWizard.asObservable();
+    }
+    setWizardId(state) {
+        this.wizardId.next(state)
+    }
+    getWizardId() {
+        return this.wizardId.asObservable();
+    }
+    getWizardRightClick() {
+        return this.wizardRightClick.asObservable();
+    }
+    setWizardRightClick(state) {
+        this.wizardRightClick.next(state);
+    }
+    getRateCardJourney() {
+        return this.selectedRateCardJourney.asObservable();
+    }
+    setRateCardJourney(state) {
+        this.selectedRateCardJourney.next(state);
+    }
+    getTimepickerAppendTime() {
+        return this.timepickerAppendTime.asObservable();
+    }
+    setTimepickerAppendTime(state) {
+        this.timepickerAppendTime.next(state);
+    }
     toggleAddState(state) {
         this.toggleAdd.next(state);
     }

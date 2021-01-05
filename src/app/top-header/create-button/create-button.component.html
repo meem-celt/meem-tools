@@ -1,9 +1,13 @@
 <span *ngIf="createConfig.length === 1">
-    <a [tooltip]="createConfig[0].name" placement="bottom" class="btn  round-btn-with-icon --add-btn icon2-add pr-0 mr-0" (click)="toggle(createConfig[0].key)" *appPageComponentAction="createConfig[0].key"></a>
+    <a [tooltip]="createConfig[0].name" placement="bottom" class="mr-0 pr-0 cursor" (click)="toggle(createConfig[0].key)" *appPageComponentAction="createConfig[0].key">
+        <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
+    </a>
 </span>
 
 <div class="position-relative" dropdown  *ngIf="createConfig.length > 1">
-    <a placement="bottom" class="btn  round-btn-with-icon --add-btn icon2-add pr-0 mr-0" dropdownToggle></a>
+    <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
+        <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
+    </a>
 
     <ul id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left"
         role="menu" aria-labelledby="button-config" style="left: -50px !important;">
@@ -14,3 +18,4 @@
         </span>
     </ul>
 </div>
+

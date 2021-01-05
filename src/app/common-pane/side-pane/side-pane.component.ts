@@ -89,7 +89,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (fields.showAddMore) {
         this.addMore = fields.showAddMore;
       }
-      this.fields = this.fieldCS.toExistignFormFieldObjects(this.fields, fields['fields']);
+      this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
@@ -117,7 +117,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
-        this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         setTimeout(() => {
           this.loader = true;
         }, 1200);

@@ -2,28 +2,32 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorR
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import subDays  from 'date-fns/subDays';
+import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 
 @Component({
   selector: 'app-date-range-picker',
   templateUrl: './date-range-picker.component.html',
-  styleUrls: ['./date-range-picker.component.scss']
+  styleUrls: ['./date-range-picker.component.scss'],
 })
+
 export class DateRangePickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
+
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
+  appendTime = null;
 
   bsConfig: Partial<BsDatepickerConfig>;
-  
+
 
   disabledValue: string;
   setHeight: string = 'h40';
@@ -117,10 +121,10 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   onValueChange(event) {
     let value = null
-    if(event){
+    if (event) {
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+      this.form.controls[this.fields.key].setValue(value);
     }
-    this.form.controls[this.fields.key].setValue(value);
   }
 
   getDateValue() {

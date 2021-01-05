@@ -1,5 +1,10 @@
-<app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+<app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded && insideWizard">
+    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>
+<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'h-100' : ''" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
           <span class="spinner-border text-primary align-middle"></span>
@@ -16,12 +21,7 @@
             </div>
         </div>
     </div>
-    <div class="loadingAnim" *ngIf="form" style="width: calc(100% - 200px);">
-        <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
-            <div class="d-flex text-center align-items-center">
-              <span class="spinner-border text-primary align-middle"></span>
-            </div>
-        </div>
+    <div class="loadingAnim d-flex flex-column" *ngIf="form" style="width: calc(100% - 200px);" [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <div class="p-3" *ngIf="getActiveFormName()">
             <div class="t-14 d-color">
                 Edit {{ getActiveFormName()['name'] }}
@@ -30,7 +30,7 @@
                 {{ getActiveFormName()['description'] }}
             </div>
         </div>
-        <form [formGroup]="form" autocomplete="off">
+        <form class="flex-grow-1" [formGroup]="form" autocomplete="off">
             <!-- <br> -->
             <div class="form-elements" [style.visibility]="formReloaded ? 'visible' : 'hidden'">
                 <div class="p-3">
@@ -55,10 +55,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="d-flex justify-content-end mt-1 p-3 border-top" >
-                <button class="btn btn-link btn-md pr-3" (click)="resetForm()">Cancel</button>
-                <button type="submit" class="btn btn-primary btn-md" (click)="onSubmit()">Update</button>
             </div>
         </form>
     </div>

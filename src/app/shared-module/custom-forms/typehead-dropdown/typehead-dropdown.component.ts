@@ -27,7 +27,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     this.search('');
-    if (this.form.controls[this.fields.key].value
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
@@ -59,6 +59,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
           this.form.controls[this.fields.key].value === "")) {
       this.valueDropDown = this.fields.metaData['initialDefaultValue'];
+      this.form.controls[this.fields.key].setValue(this.fields.metaData['initialDefaultValue']);
     }
   }
 

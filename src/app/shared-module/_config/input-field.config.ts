@@ -21,4 +21,7 @@ export namespace InputFieldConfig {
     export const basicDropdown:string = 'basicDropdown';
     export const imageUpload:string = 'imageUpload';
     export const toggle:string = 'toggle';
+    export const discountCalculator:string = 'discountCalculator';
+    export const datepickerRangeWithTimepicker:string = 'datepickerRangeWithTimepicker';
+    export const uploadButton:string = 'uploadButton';
 }

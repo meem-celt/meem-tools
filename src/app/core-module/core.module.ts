@@ -18,7 +18,7 @@ import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pan
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
-import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
+// import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -57,7 +57,8 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     PaneCloseDirective,
     LeadLIPaneComponent,
     LineItemDetailComponent,
-    LineItemTargetingSummaryComponent,
+    // LineItemTargetingSummaryComponent,
+    // LeadEditComponent,
     GoalDetailComponent,
     GoalMetadataComponent,
     GoalDeliveryStatusComponent,
