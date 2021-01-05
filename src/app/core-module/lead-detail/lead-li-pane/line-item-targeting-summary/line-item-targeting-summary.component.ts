@@ -14,6 +14,8 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   activePresets: JSON;
   table: Array<{}>;
   isOpenStates = {};
+
+  @Input() mode: string;
   @Input() header = "";
   @Input() id: number;
   @Input() change: number;
@@ -50,15 +52,15 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       })
   }
 
-  @HostListener('click')
-  clickInside() {
-    this.dataShare.toggleCloseDatePicker(false);
-  }
+  // @HostListener('click')
+  // clickInside() {
+  //   this.dataShare.toggleCloseDatePicker(false);
+  // }
 
-  @HostListener('document:click')
-  clickout() {
-    this.dataShare.toggleCloseDatePicker(true);
-  }
+  // @HostListener('document:click')
+  // clickout() {
+  //   this.dataShare.toggleCloseDatePicker(true);
+  // }
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isOpenStates[i] = isOpen;
@@ -79,7 +81,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       frequencyTableHTML += `
         <div class="d-flex align-items-center">
           <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-          <div class="t-12 d-color op8">${frequencySelected.join(", ")} </div>
+          <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${frequencySelected.join(", ")} </div>
         <div>
       `;
     }
@@ -152,22 +154,21 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">CITY</div>
-            <div class="t-12 d-color op8">${cityStr} </div>
+            <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${cityStr} </div>
           </div>`;
-
       }
       if (state) {
         geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">STATE</div>
-            <div class="t-12 d-color op8">${state} </div>
+            <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${state} </div>
           </div>`;
       }
       if (others) {
         geoTableHTML += `
           <div class="d-flex align-items-center">
             <div class="sbh-10 ts6 l-color targeting-sub-title">OTHERS</div>
-            <div class="t-12 d-color op8">${others} </div>
+            <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${others} </div>
           </div>`;
       }
     }
@@ -190,7 +191,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
+              <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -203,7 +204,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
+              <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -219,7 +220,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-uppercase">${presetDetails.displayName}</div>
-              <div class="t-12 d-color op8">${presetList.join(', ')} </div>
+              <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
             </div>`;
         }
       }

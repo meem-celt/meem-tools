@@ -31,15 +31,15 @@ export class GoalSummaryComponent {
     }
   }
 
-  @HostListener('click')
-  clickInside() {
-    this.dataShare.toggleCloseDatePicker(false);
-  }
+  // @HostListener('click')
+  // clickInside() {
+  //   this.dataShare.toggleCloseDatePicker(false);
+  // }
 
-  @HostListener('document:click')
-  clickout() {
-    this.dataShare.toggleCloseDatePicker(true);
-  }
+  // @HostListener('document:click')
+  // clickout() {
+  //   this.dataShare.toggleCloseDatePicker(true);
+  // }
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isOpenStates[i] = isOpen;

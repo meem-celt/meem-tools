@@ -1,0 +1,53 @@
+<div class="rate-details h-100">
+    <div class="d-flex align-items-center justify-content-center h-100" *ngIf="!formLoaded">
+        <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <div *ngIf="formLoaded" class="row m-0 h-100">
+        <div class="col-3 px-0 left-col">
+            <div class="col-12 p-0 mb-4">
+                <label style="padding-left: 15px" class="text-uppercase ts6">Select Rate Type</label>
+                <div class="rate-card-radio radio m-0 mb-4">
+                    <input class="form-control" [checked]="true" type="radio">
+                    <label style="color:#2f325a" class="radio-label cursor t-12">Choose from Rate Card</label>
+                    <span class="ic-10 mt-1 float-right icon2-chevron-right"></span>
+                </div>
+            </div>
+            <form [formGroup]="form" *ngIf="fields.length > 0" autocomplete="off">
+                <div class="col-12 mb-4" *ngFor="let field of fields">
+                    <app-input-fields [fields]="field" [form]="form">
+                    </app-input-fields>
+                </div>
+            </form>
+        </div>
+        <div class="col-9 rate-card-wrapper">
+            <div class="row top-row">
+                <div class="col-6 p-0 t-14 d-color">
+                    Select Rate Card
+                </div>
+                <div class="col-6 p-0 d-flex justify-content-end">
+                    <button (click)="collapseAll = true" class="btn link-btn t-12">Collapse tree</button>
+                    <button (click)="expandAll = true" class="btn link-btn t-12">Expand all</button>
+                </div>
+            </div>
+            <div class="row m-0 search-row">
+                <div class="input-group">
+                    <div class="input-group-prepend h-100">
+                        <button [ngClass]="setPrependColor ? 'bg-white' : ''" class="btn btn-default" style="margin-left: 2px;">
+                            <i class="icon ic-12 icon2-search"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" />
+                    <input (focus)="setPrependColor = true" (blur)="setPrependColor = false" (keyup)="searchRateCard($event)" class="form-control pl-0 t-10 sg-color h-100" type="text"
+                        placeholder="Search Rate Card" />
+                </div>
+            </div>
+            <div class="row t-12 tree-wrapper">
+                <app-rate-card-tree [rateCardJourney]="selectedRateCardJourney" [rateCardId]="selectedRateCardId"
+                    [collapseAll]="collapseAll" [expandAll]="expandAll" (resetExpandCollapse)="resetExpandCollapse($event)" [searchString]="searchString">
+                </app-rate-card-tree>
+            </div>
+        </div>
+    </div>
+</div>

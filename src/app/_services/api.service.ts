@@ -200,6 +200,10 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, data, { headers: this.headers });
   }
 
+  patchBaseURL(url, id, data): Observable<any> {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: this.headers });
+  }
+
   toQueryParams(options) {
     let params = new URLSearchParams();
     for (let key in options) {
@@ -222,6 +226,38 @@ export class ApiService {
 
   getSearchHistory(length): Observable<any> {
     return this.http.get<any>(this.config.searchHistory + '?fields=value,content_type&start=' + length, { headers: this.headers });
+  }
+
+  getRateCardElements(params) {
+    let promise = new Promise((resolve, reject) => {
+      this.http
+        .get(this.config.rateCardJourney + params, { headers: this.headers })
+        .toPromise()
+        .then(res => {
+          res['results'].forEach(it => it['hasChildren'] = true);
+          resolve(res['results'])
+        })
+        .catch(err => {
+          reject(err)
+        })
+    })
+    return promise;
+  }
+
+  getRateCardValues(id): Observable<any> {
+    return this.http.get<any>(this.config.rateCardValues + id + '/journey/', { headers: this.headers });
+  }
+
+  createLineItem(data): Observable<any> {
+    return this.http.post<any>(this.config.lineItem, data, { headers: this.headers });
+  }
+
+  updateLineItem(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.lineItem + id + '/', data, { headers: this.headers });
+  }
+
+  getLineItemOptions(): Observable<any> {
+    return this.http.get<any>(this.config.lineItemOptions, { headers: this.headers })
   }
 
   getAdvanceSearchFilter(contentType): Observable<any> {

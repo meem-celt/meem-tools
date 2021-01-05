@@ -1,0 +1,164 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from '../../_services/dataShare.service';
+import { WizardService } from './_service/wizard.service';
+
+@Component({
+  selector: 'app-wizard',
+  templateUrl: './wizard.component.html',
+  styleUrls: ['./wizard.component.scss']
+})
+export class WizardComponent implements OnInit {
+  modalRef1: BsModalRef;
+  modalRef2: BsModalRef;
+  wizardStateSubscription: Subscription;
+
+  // Created Line Item Object
+  dataObj = {};
+
+  // Caption
+  caption: string = '';
+
+  // Edit Id
+  id = null;
+
+  // Wizard Tabs
+  wizardTabs = [];
+  wizardTitle: string = ''
+
+  // Active Tab Fields & Name
+  activeTab = {};
+  activeTabIndex = 0;
+  activeTabFormName: string = '';
+
+  @ViewChild('wizardModal', { static: true }) wizardModal;
+  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+
+  constructor(
+    private modalService: BsModalService,
+    private service: ApiService,
+    private router: Router,
+    private dataShare: DataShareService,
+    private wizardService: WizardService
+  ) {
+    this.wizardStateSubscription = this.dataShare.getWizardState().subscribe(state => {
+      if (state['open']) {
+        if (state['id']) {
+          this.id = state['id'];
+          this.getCaptionDetails(state['type']);
+        } else {
+          this.id = null;
+        }
+        this.openModal();
+        this.getTabs(state['type'])
+        this.wizardTitle = state['title'];
+      }
+    })
+    
+    this.wizardService.getClearDisplayData().subscribe(result => {
+      if (result) {
+        this.dataObj = {};
+      }
+    })
+  }
+
+  ngOnInit(): void {
+  }
+
+  getCaptionDetails(type) {
+    if (type === 'lineItemWizard') {
+      this.service.getLineItemCaptionData(this.id).subscribe(result => {
+        if (result.lead && result.lead.advertiser) {
+          this.caption = result.lead.advertiser.name; 
+        }
+        if (result.lead && result.lead.brand) {
+          this.caption += ` | ${result.lead.brand.name}`
+        }
+        if (result.lineItemOption) {
+          this.caption += ` | ${result.lineItemOption.name}`;
+        }
+      })
+    }
+  }
+
+  getTabs(pageName) {
+    this.service.getTabConfiguration(pageName).subscribe((result) => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.wizardTabs = result[0].tab;
+        this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
+  
+        // Set initial state for the wizard
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
+        this.activeTabFormName = this.activeTab['name'];
+      }
+    });
+  }
+
+  handleTabChanged(val) {
+    if (val === 'l' && this.activeTabIndex > 0) {
+      this.dataShare.setWizardRightClick({ 'currentIndex': this.activeTabIndex, 'nextIndex': this.activeTabIndex - 1 });
+      this.activeTabIndex = this.activeTabIndex - 1;
+    } else if (val === 'r' && this.activeTabIndex < this.wizardTabs.length) {
+      this.dataShare.setWizardRightClick({ 'currentIndex': this.activeTabIndex, 'nextIndex': this.activeTabIndex + 1 });
+      this.activeTabIndex = this.activeTabIndex + 1;
+    }
+    this.activeTab = this.wizardTabs[this.activeTabIndex];
+    this.activeTabFormName = this.activeTab['name'];
+
+    if (this.activeTabFormName === 'Targeting') {
+      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+        this.dataObj = result.lineItemDetails;
+      })
+    }
+  }
+
+  handleCreateSuccess(data) {
+    this.dataObj = data;
+    this.confirmModalCloseFunc();
+  }
+
+  confirmModalCloseFunc() {
+    this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
+
+    this.dataShare.toggleWizardState({ 'open': false, 'id': this.id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+
+    this.modalService.hide(22);
+    this.modalService.hide(12);
+    localStorage.removeItem('lineItem');
+
+    if (this.id !== null && !this.dataObj['createAnother']) {
+      this.router.navigate(['/core/lineItemDetail/', this.id]);
+    } else if (this.dataObj['createAnother']) {
+      this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+    }
+  } 
+
+  resetData() {
+    this.wizardTabs = [];
+    this.wizardTitle = '';
+  
+    // Active Tab Fields & Name
+    this.activeTab = {};
+    this.activeTabIndex = 0;
+    this.activeTabFormName = '';
+  }
+
+  closeModal() {
+    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+  }
+
+  openModal() {
+    this.resetData();
+    this.dataObj = {};
+    this.dataShare.setWizardRightClick({right : false, index: 0 });
+    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0' });
+  }
+
+  ngOnDestroy() {
+    this.wizardStateSubscription.unsubscribe();
+  }
+
+}

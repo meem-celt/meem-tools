@@ -36,6 +36,12 @@
               placement="right">
               <span class="icon2-add cg-color"></span>
             </a>
+            <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
+              <div class="sbh-14 d-color p-3">Create New</div>
+              <li style="margin-top: 10px" class="create-item sbh-14" role="menuitem" (click)="openCreateWizard('lead')"><a>Lead</a></li>
+              <li class="create-item sbh-14" role="menuitem" (click)="openCreateWizard('line-item')"><a>Line item</a></li>
+              <li class="create-item sbh-14" role="menuitem"><a>Upload Line item</a></li>
+            </ul>
           </li>
           <li *appPageComponentAction="'channels'">
             <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" triggers="hover"
@@ -128,4 +134,5 @@
     <li role="menuitem"><a class="dropdown-item" href="#">Revenue Recon</a></li>
   </ul>
 </li> -->
+<app-wizard></app-wizard>
 <app-change-profile-modal #changeProfileModal (imageChanged)="getUserDetails()"></app-change-profile-modal>
