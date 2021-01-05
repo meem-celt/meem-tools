@@ -24,8 +24,8 @@ export class DataShareService {
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private wizardId = new BehaviorSubject<number>(null);
-    private wizardRightClick = new BehaviorSubject<{}>({});
-    private selectedRateCardJourney = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0});
+    private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0});
+    private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private timepickerAppendTime = new BehaviorSubject<{}>({'startTime': null, 'endTime': null});
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);

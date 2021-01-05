@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 
 @Component({
@@ -10,7 +10,7 @@ export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  constructor() { }
+  constructor(private cdr: ChangeDetectorRef) { }
   
   ngAfterViewInit () {
     if(this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -28,7 +28,7 @@ export class TextBoxComponent implements AfterViewInit {
         this.form.controls[this.fields.key].setValue(value);
       }
     }
-
+    this.cdr.detectChanges();
   }
 
   onInput(event){

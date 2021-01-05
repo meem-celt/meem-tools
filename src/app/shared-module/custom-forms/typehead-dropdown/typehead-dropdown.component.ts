@@ -35,7 +35,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     } else {
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
           && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
-        this.setIDName();
+        this.setIDName({"id": this.form.controls[this.fields.key].value["id"]});
+      }
+      if (this.form.controls[this.fields.key].value && Number.isInteger(this.form.controls[this.fields.key].value)) {
+        this.setIDName({"id": this.form.controls[this.fields.key].value});
       }
       if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
@@ -63,8 +66,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
-  setIDName() {
-    const params = {"id": this.form.controls[this.fields.key].value["id"]};
+  setIDName(params) {
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
       if (result.results && result.results.length > 0) {
         this.valueDropDown = result.results[0];
@@ -99,7 +101,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
 
   }
-
 
   getValue() {
     if (this.valueDropDown && this.valueDropDown['name']) {
