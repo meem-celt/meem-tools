@@ -242,7 +242,6 @@ export class FieldControlService {
         }
       }
     });
-    return formFields;
   }
   
   setDisabledOnUpdate(formFields, flag) {

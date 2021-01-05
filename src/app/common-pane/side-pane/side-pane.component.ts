@@ -117,7 +117,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
-        this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         setTimeout(() => {
           this.loader = true;
         }, 1200);
