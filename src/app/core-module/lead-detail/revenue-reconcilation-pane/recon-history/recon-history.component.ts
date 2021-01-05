@@ -85,7 +85,7 @@ export class ReconHistoryComponent implements OnInit {
       } else if (changes.contextName.currentValue === 'Lead') {
         const params = { 'lineItem__lead': changes.pageId.currentValue };
         this.service.getreconReportHistoryByLead(this.service.toQueryParams(params)).subscribe(res => {
-          this.reconReportHistoryByLead = res['results'].reverse();
+          this.reconReportHistoryByLead = res['results'];
           this.reconReportHistoryByLead.map(report => {
             report = ReconReportsTimeConversion.getTimeDifference(report, report['modified_date']);
           });

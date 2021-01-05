@@ -12,13 +12,16 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   @Input() fields: any;
   @Input() form: FormGroup;
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
+  @ViewChild('name') private inputField: ElementRef;
 
   data: any;
-  options: any[];
+  options: any[] = [];
   firstOption: Options;
   offset: number = 0;
   maxCheckAble: number;
   height: string = '';
+
+  searchTerm = '';
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) { }
@@ -27,6 +30,11 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   ngOnChanges(changes: SimpleChanges) {
     this.firstOption = changes.fields.currentValue.options;
     this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+    this.searchTerm = '';
+    this.options = [];
+    if (this.inputField) {
+      this.inputField.nativeElement.value = '';
+    }
     this.getData();
   }
 
@@ -45,20 +53,25 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
     }
   }
 
-  getData(params = {}) {
-    if (params['search']) {
-      this.service.getTypeHeadSearch(this.fields.url + 'search=' + params['search'] + '&limit=10&start=' + this.offset).subscribe((result) => {
-        this.options = result.results;
-      });
-    } else {
-      this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
+  getData() {
+    if (this.searchTerm) {
+      this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
         if (this.offset === 0) {
           this.options = [];
           this.options.push.apply(this.options, [...result.results]);
         } else {
           this.options.push.apply(this.options, [...result.results]);
         }
-        if (this.firstOption) {
+      });
+    } else {
+      this.service.getTypeHeadSearch(this.fields.url + 'limit=10&start=' + this.offset).subscribe((result) => {
+        if (this.offset === 0) {
+          this.options = [];
+          this.options.push.apply(this.options, [...result.results]);
+        } else {
+          this.options.push.apply(this.options, [...result.results]);
+        }
+        if (this.firstOption && this.offset === 0) {
           this.options.splice(0, 0, this.firstOption);
         }
       });
@@ -66,7 +79,11 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   search(text) {
-    this.getData({ 'search': text });
+    setTimeout(() => {
+      this.searchTerm = text;
+      this.offset = 0;
+      this.getData();
+    }, 500);
   }
 
   isChecked(id) {
@@ -124,7 +141,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   // Lazyload Callback
   onScroll(event) {
     let element = this.myScrollContainer.nativeElement;
-    let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
+    let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
     if (atBottom) {
       this.offset += 10;
       this.getData();

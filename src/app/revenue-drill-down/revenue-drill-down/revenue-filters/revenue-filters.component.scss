@@ -9,3 +9,13 @@
     background-color: #E9E9EB;
     margin: 0 -20px 0 -20px;
 }
+
+.spinner-loader {
+    min-height: 650px;
+    color: $primary-blue;
+}
+
+.reset-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

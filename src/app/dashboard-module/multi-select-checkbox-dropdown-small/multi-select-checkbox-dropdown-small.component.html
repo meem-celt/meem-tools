@@ -1,17 +1,22 @@
 <div [formGroup]="form" class="dropdown form-group">
-  <div *ngIf="maxCheckAble != 1000" class="sg-color t-10 mb-2">Select a maximum of {{maxCheckAble}} options.</div>
+  <div *ngIf="maxCheckAble != 1000" class="sg-color t-10 mb-2">Select a maximum of {{maxCheckAble}} options</div>
   <div class="input-group inside mb-1">
     <div class="input-group-prepend">
       <span class="input-group-text">
         <i class="ic-12 cg-color ic-12 icon2-search"></i>
       </span>
     </div>
-    <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)" appFieldFocus>
+    <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
+      (input)="search($event.target.value)" appFieldFocus>
   </div>
   <div class="overflow-auto" style="height: 150px;">
-    <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event);" *ngFor="let opt of options | filter: searchText" >
-      <input type="checkbox" class="custom-control-input" [id]="opt.id+fields.key" [checked]="isChecked(opt.id)">
-      <label class="custom-control-label t-12 d-color" [for]="opt.id+fields.key">{{opt.name}}</label>
+    <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event);"
+      *ngFor="let opt of options | filter: searchText">
+      <div *ngIf="opt === -1" class="d-flex align-items-center justify-content-center d-color sbh-12">No Results Found
+        !!</div>
+      <input *ngIf="opt !== -1" type="checkbox" class="custom-control-input" [id]="opt.id+fields.key"
+        [checked]="isChecked(opt.id)">
+      <label *ngIf="opt !== -1" class="custom-control-label t-12 d-color" [for]="opt.id+fields.key">{{opt.name}}</label>
     </div>
   </div>
 </div>

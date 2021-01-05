@@ -62,4 +62,9 @@ export class ChannelsCampaignSummaryPaneComponent{
       this.count = this.data.length;
     });
   }
+
+  getFilterCount(filterData) {
+    const length = filterData[0] !== -1 ? filterData.length : 0;
+    return length;
+  }
 }

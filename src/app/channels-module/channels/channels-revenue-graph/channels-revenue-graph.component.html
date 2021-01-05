@@ -1,3 +1,8 @@
-<div class="w-100" #myDiv *ngIf= "data">
+<div class="w-100" #myDiv *ngIf= "data.length > 0">
     <d3-revenue-graph [data]="data" [nextDate]="nextMidDate" [prevDate]="previousMidDate" (action)="loadData($event)"></d3-revenue-graph>
+</div>
+<div class="d-flex justify-content-center align-items-center spinner-loader" *ngIf="data.length == 0">
+    <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
+        <span class="sr-only">Loading...</span>
+    </div>
 </div>

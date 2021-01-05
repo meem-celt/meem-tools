@@ -28,7 +28,6 @@ export class ChangeImageModalComponent {
     private apiService: ApiService,
     private modalService: BsModalService
   ) { 
-    this.snackbarService.clear();
   }
 
   dropped(files: NgxFileDropEntry[]) {
@@ -87,18 +86,15 @@ export class ChangeImageModalComponent {
         this.imageChanged.emit(true);
         this.dataShare.toggleNewOrgLogo(true);
         this.isDefaultImage = false;
-        this.snackbarService.add({
+        const snackMsg = {
           iconClass: 'icon-approved',
           msg: msg,
-          action: [
-            {
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();  
-              }
+          action: [{
+            text: "Close",
           }],
           timeout: 5000
-        });
+        };
+        this.dataShare.setSnackbarShow(snackMsg);
       }
     })
   }

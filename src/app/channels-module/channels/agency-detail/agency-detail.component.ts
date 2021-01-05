@@ -32,6 +32,9 @@ export class AgencyDetailComponent implements OnInit {
   summaryLoaded = false;
   metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
   channelsMetaParams = { 'fields': 'masterAgency,salesPerson', 'depth': '1' };
+
+  dataSubscription: any;
+
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) {
@@ -40,15 +43,15 @@ export class AgencyDetailComponent implements OnInit {
     this.dataShare.setStickyHeaderTitle("AGENCY");
     this.route.params.subscribe(params => {
       this.id = params['id'];
+      this.getAgency();
+      this.getAgencySummary();
     });
-    this.getAgency();
-    this.getAgencySummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }
 
   getAgency() {
-    this.service.getChannelsAgencyMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
+    this.dataSubscription = this.service.getChannelsAgencyMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.agency = data;
       if(this.agency.tags) {
         this.tagCount = this.agency.tags.length;
@@ -91,5 +94,9 @@ export class AgencyDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+
+  ngOnDestroy() {
+    this.dataSubscription.unsubscribe();
   }
 }

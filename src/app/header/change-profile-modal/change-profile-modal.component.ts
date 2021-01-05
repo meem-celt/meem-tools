@@ -2,6 +2,7 @@ import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
+import { Snack } from 'src/app/snackbar/model/snack.model';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -28,7 +29,6 @@ export class ChangeProfileModalComponent {
     private apiService: ApiService,
     private modalService: BsModalService
   ) {
-    this.snackbarService.clear();
    }
 
   dropped(files: NgxFileDropEntry[]) {
@@ -84,18 +84,15 @@ export class ChangeProfileModalComponent {
         this.closeModal();
         this.imageChanged.emit(true);
         this.isDefaultImage = false;
-        this.snackbarService.add({
+        const snackMsg: Snack = {
           iconClass: 'icon-approved',
           msg: msg,
-          action: [
-            {
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();  
-              }
+          action: [{
+            text: "Close",
           }],
           timeout: 5000
-        });
+        };
+        this.dataShare.setSnackbarShow(snackMsg);
       }
     })
   }

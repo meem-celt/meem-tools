@@ -30,7 +30,7 @@
             </div>
             <input type="text" class="form-control" [formControl]="searchInput" (keyup)="onKeySearch($event)"
                 placeholder="Search for {{ placeholder }}" #inputSearchField />
-            <div class="input-group-append">
+            <div class="input-group-append ml-0">
                 <div class="d-flex">
                     <div class="text-capitalize cg-color sbh-10 mr-2 mt-1">{{ toggle ? 'Advanced':'Basic' }} </div>
                     <label class="switch" (click)="toggle = !toggle;toggleView();$event.preventDefault();">
@@ -55,7 +55,7 @@
         <div class="bpw-color py-3 pt-4 pl-3 pr-1 rounded-right rounded-left"
             *ngIf="!toggle && !this.searchInput.value && basicSearchHistory.length > 0 && basicSearchFetch">
             <div class="d-flex justify-content-between">
-                <span class="text-uppercase sbh-10 l-color p-0 ts6">Recently Visited
+                <span class="text-uppercase sbh-10 l-color p-0 ts6 my-2">Recently Visited
                     ({{basicSearchHistory.length}})</span>
             </div>
             <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
@@ -94,9 +94,9 @@
                     <div class="d-flex justify-content-between"
                         *ngIf="modelSearchResult[model.model] && modelSearchResult[model.model].length > 0">
                         <span class="text-uppercase sbh-10 l-color p-2 ts-6">{{ model.name }}
-                            ({{modelSearchResult[model.model].length}})</span>
+                            ({{modelSearchCount[model.model]}})</span>
                         <button type="button" class="btn btn-link t-10"
-                            (click)="model['SearchResultLength'] = modelSearchResult[model.model].length"
+                            (click)="showMore(model)"
                             *ngIf="modelSearchResult[model.model].length > 3 && model['SearchResultLength'] <= 3">Show
                             More</button>
                         <button type="button" class="btn btn-link t-10" (click)="model['SearchResultLength'] = 3"

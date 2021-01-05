@@ -1,7 +1,8 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
-import { type } from 'jquery';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown',
@@ -14,6 +15,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
 
+  private searchSubject: Subject<any> = new Subject();
 
   show = false;
   options: any = [];
@@ -21,16 +23,22 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   searchTerm: string = '';
   offset: number = 0;
   setHeight: string = 'h40';
+  loading = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.getHeight();
-    this.addExtraOptions();
     this.setDefaultOption();
     this.getData();
     this.fields["queryOperator"] = "__in";
+    this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchTerm = searchTextValue;
+      this.offset = 0;
+      this.options = [];
+      this.getData();
+    });
   }
 
   getHeight() {
@@ -54,28 +62,26 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     }
   }
 
-  search(search, onScroll = false) {
-    this.searchTerm = search;
-    this.offset = 0;
-    this.getData();
+  search(e) {
+    this.searchSubject.next(e);
   }
 
   getData() {
-    if (this.searchTerm === undefined || this.searchTerm === '') {
-      this.service.getTypeHeadSearch(this.fields.url + '&limit=10&start=' + this.offset).subscribe((result) => {
-        if (this.offset === 0) {
-          this.options = [];
-          this.addExtraOptions();
-          this.options.push.apply(this.options, [...result.results]);
-        } else {
-          this.options.push.apply(this.options, [...result.results]);
-        }
-      });
-    } else {
-      this.service.getTypeHeadSearch(this.fields.url + '&search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
-        this.options = result.results;
-      });
+    this.loading = true;
+    let params = {
+      'limit': 10,
+      'start': this.offset
+    };
+    if (this.searchTerm && this.searchTerm.length > 0) {
+      params['search'] = this.searchTerm;
     }
+    this.service.getTypeHeadSearch(this.fields.url + '&' + this.service.toQueryParams(params)).subscribe((result) => {
+      if (this.offset === 0) {
+        this.addExtraOptions();
+      }
+      this.loading = false;
+      this.options.push.apply(this.options, [...result.results]);
+    });
   }
 
   checkIfAlreadySelected(object_id) {

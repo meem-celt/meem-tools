@@ -24,6 +24,7 @@ export class CellComponent implements AfterViewChecked, OnChanges {
   text: string;
   truncatedText: string;
   isUpdated = false;
+  cellRef: ElementRef;
 ​
   constructor(private cdref: ChangeDetectorRef,
     private renderer: Renderer2) { }
@@ -43,6 +44,9 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     if (!this.isUpdated && this.cellColumn.columnType === 'rawText') {
       this.updateText();
     }
+    if(this.cell) {
+      this.cellRef = this.cell;
+    }
   }
 
   @HostListener('window:resize', ['$event'])
@@ -52,14 +56,25 @@ export class CellComponent implements AfterViewChecked, OnChanges {
 ​
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.dataKey === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
-      this.endAction = true;
+    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
+      if (Object.keys(this.hoverIcons[0]).length > 0) {
+        //check if hoverIcons array contains only metadata
+          if(Object.keys(this.hoverIcons[0]).length  === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')){
+            this.endAction = false;
+          } else {
+            this.endAction = true;
+          }
+      }
     }
     this.cdref.detectChanges();
   }
 ​
   checkBox(event) {
     this.changeCheckBox.emit(event);
+  }
+
+  get isRightAliged() {
+    return this.cellColumn.isRightAliged ? 'text-right' : '';
   }
 ​
   actionEmitter(event, type) {

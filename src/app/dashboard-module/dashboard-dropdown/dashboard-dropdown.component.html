@@ -3,8 +3,7 @@
         clickOutside
         (clickOutside)="isExpanded = false"
         (click)="isExpanded = !isExpanded"
-        [ngClass]="dashboardLarge ? 't-14' : 't-12'" 
-        id="button-basic" dropdownToggle type="button" class="btn cg-color p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">
+        id="button-basic" dropdownToggle type="button" class="btn t-12 cg-color p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">
         {{ defaultOption.label }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">

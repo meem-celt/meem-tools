@@ -93,6 +93,7 @@ import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
+import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 
 
 
@@ -170,6 +171,7 @@ import { TargetingComponent } from './tabs/targeting/targeting.component';
     TrackerPartComponent,
     FieldFocusDirective,
     TargetingComponent,
+    AlignValuesRightPipe,
   ],
   imports: [
     CommonModule,
@@ -220,6 +222,7 @@ import { TargetingComponent } from './tabs/targeting/targeting.component';
     BsModalRef,
     SnackbarService,
     DialogBoxService,
+    AlignValuesRightPipe,
   ],
 })
 export class SharedModuleModule { }

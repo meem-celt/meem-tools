@@ -34,6 +34,8 @@ export class AdvertiserDetailComponent implements OnInit {
   metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
   channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
 
+  dataSubscription: any;
+
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) {
@@ -41,15 +43,15 @@ export class AdvertiserDetailComponent implements OnInit {
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
+      this.getAdvertiser();
+      this.getAdvertiserSummary();
     });
-    this.getAdvertiser();
-    this.getAdvertiserSummary();
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
   }
 
   getAdvertiser() {
-    this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
+    this.dataSubscription = this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.advertiser = data;
       if(this.advertiser.tags) {
         this.tagCount = this.advertiser.tags.length;
@@ -92,5 +94,9 @@ export class AdvertiserDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+
+  ngOnDestroy() {
+    this.dataSubscription.unsubscribe();
   }
 }
