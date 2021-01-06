@@ -16,6 +16,8 @@ export class AppComponent {
   loaded: boolean = false;
   isLoginPage: boolean;
   message;
+  addButtonToggle = false;
+  paneKey: string;
 
 
   constructor(private router: Router,
@@ -48,6 +50,10 @@ export class AppComponent {
       if (!result) {
         this.modalService.hide(1);
       }
+    });
+    this.dataShare.getToggleAddState().subscribe(result => {
+      this.addButtonToggle = result['isOpened'];
+      this.paneKey = result['key'];
     });
     this.showSnackBar();
   }

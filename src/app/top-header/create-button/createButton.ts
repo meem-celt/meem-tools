@@ -1,23 +1,36 @@
 export namespace CreateButton {
+    export const createLead = "createLead";
+    export const createAdvertiser = "createAdvertiser";
+    export const createAgency = "createAgency";
+    export const createBrand = "createBrand";
+    export const createContacts = "createContacts";
+    export const createMeetings = "createMeetings";
+    export const createLineItem = "createLineItem";
     export const createButtons: {} = {
         '/core': [
             {
                 "name": "Create Lead",
-                "key": "createLead"
+                "key": createLead
             }
         ],
         '/channels': [
             {
                 "name": "Create Advertiser",
-                "key": "createAdvertiser"
+                "key": createAdvertiser
             },
             {
                 "name": "Create Agency",
-                "key": "createAgency"
+                "key": createAgency
             },
             {
                 "name": "Create Brand",
-                "key": "createBrand"
+                "key": createBrand
+            }
+        ],
+        '/core/leadDetail': [
+            {
+                "name": "Create Line Item",
+                "key": createLineItem
             }
         ]
     };

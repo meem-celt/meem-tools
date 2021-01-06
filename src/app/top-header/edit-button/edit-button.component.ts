@@ -24,7 +24,6 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   config(url) {
-    console.log(url);
     if (url in EditButton.editButtons) {
       this.editConfig = EditButton.editButtons[url];
     } else {

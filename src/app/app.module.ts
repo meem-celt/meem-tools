@@ -58,6 +58,7 @@ import { CreateButtonComponent } from './top-header/create-button/create-button.
 import { TitleComponent } from './top-header/title/title.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
+import { CommonPaneModule } from './common-pane/common-pane.module';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -99,7 +100,8 @@ import { EditButtonComponent } from './top-header/edit-button/edit-button.compon
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule
+    DialogBoxModule,
+    CommonPaneModule
   ],
   providers: [
     ApiService,
