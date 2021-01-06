@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { parse } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -37,6 +37,7 @@ export class WizardSummaryPaneComponent {
     private dataShare: DataShareService,
     private snackbarService: SnackbarService,
     private router: Router,
+    private cdr: ChangeDetectorRef,
     private wizardService: WizardService,
     private fieldCS: FieldControlService,
     private service: ApiService,
@@ -48,8 +49,8 @@ export class WizardSummaryPaneComponent {
         this.addButtonToggle = result['isOpened'];
       }
     });
-    this.dataShare.getWizardRightClick().subscribe(clicked => {
-      if (clicked) {
+    this.dataShare.getWizardRightClick().subscribe(result => {
+      if (result['currentIndex'] !== result['nextIndex']) {
         this.updateSummaryPane();
       }
     })
@@ -69,6 +70,7 @@ export class WizardSummaryPaneComponent {
         this.setTimeString();
       })
       this.loadTargetingComponent();
+      this.cdr.detectChanges();
     } else if (changes && changes.id && changes.id.currentValue === null) {
       this.lineItemdata = {};
       this.discount = 0;
@@ -78,12 +80,12 @@ export class WizardSummaryPaneComponent {
   setTimeString() {
     if (this.lineItemdata['startDate'] && this.lineItemdata['endDate']) {
       let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
-      let startTime = parse(this.lineItemdata['startTime'], 'HH:mm:ss', new Date())
+      let startTime = parse(this.lineItemdata['startTime'] ? this.lineItemdata['startTime'] : '00:00:00', 'HH:mm:ss', new Date())
       startDate.setHours(startTime.getHours());
       startDate.setMinutes(startTime.getMinutes());  
   
       let endDate = parse(this.lineItemdata['endDate'], 'yyyy-MM-dd', new Date());
-      let endTime = parse(this.lineItemdata['endTime'], 'HH:mm:ss', new Date())
+      let endTime = parse(this.lineItemdata['endTime'] ? this.lineItemdata['endTime'] : '00:00:00', 'HH:mm:ss', new Date())
       endDate.setHours(endTime.getHours());
       endDate.setMinutes(endTime.getMinutes());    
 
@@ -95,7 +97,9 @@ export class WizardSummaryPaneComponent {
 
   setTypeName() {
     this.service.getLineItemOptions().subscribe(result => {
-      this.typeName = result.results.find(item => item.id === this.lineItemdata['lineItemOption'])['name'];
+      if (this.lineItemdata['lineItemOption']) {
+        this.typeName = result.results.find(item => item.id === this.lineItemdata['lineItemOption'])['name'];
+      } 
     })
   }
 

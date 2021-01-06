@@ -28,7 +28,7 @@ export class TopHeaderComponent implements OnInit {
   titleSubscription: any;
 
   constructor(private dataShare: DataShareService,
-    private router: Router,
+    public router: Router,
     private renderer: Renderer2,
     private notificationShare: NotiticationShare,
     private api: ApiService,

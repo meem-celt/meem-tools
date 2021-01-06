@@ -17,7 +17,7 @@
     <div class="loadingAnim row options-row">
         <!-- Date Range Dropdown -->
         <div [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'"
-            class="dropdown align-items-center py-3" (click)="dateRangeBarOpen = true" clickOutside
+            class="dropdown align-items-center py-3" (click)="dateRangeBarOpen = !dateRangeBarOpen" clickOutside
             (clickOutside)="dateRangeBarOpen = false">
             <span class="l-color icon2-calendar"></span>
             <div style="display: inline-block;" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>

@@ -13,7 +13,6 @@ import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 import { Tabs } from '../shared-module/_model/tab.model';
 
-
 @Injectable({
   providedIn: 'root'
 })

@@ -77,6 +77,8 @@ export class RateDetailsComponent implements OnInit {
         this.setFormValues();
       }
     })
+
+
   }
 
   ngOnInit(): void {
@@ -95,24 +97,30 @@ export class RateDetailsComponent implements OnInit {
 
   ngOnChanges(changes) {
     if (changes && changes.id && this.visitStateArr.length > 0) {
-      if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
-        this.service.getLineItem(changes.id.currentValue, this.params).subscribe(result => {
-          let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
-          this.fields = this.fieldCS.toFormFieldObjects(formFields);
-          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
-          this.selectedRateCardJourney = result['rateJourney'];
-          this.selectedRateCardId = result['rateCard'];
-        })
-        this.visitStateArr[this.index] = true;
-        setTimeout(() => {
-          this.formLoaded = true;
-        }, 1200);
-      } else {
-        if (changes.id.currentValue === null) {
-          this.form.reset();
-          this.selectedRateCardId = null;
-          this.selectedRateCardJourney = {};
-        }
+      if (this.fields.length > 0) {
+        this.updateFormValues();
+      }
+    }
+  }
+
+  updateFormValues() {
+    if (this.id !== null && !this.visitStateArr[this.index]) {
+      this.service.getLineItem(this.id, this.params).subscribe(result => {
+        let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
+        this.fields = this.fieldCS.toFormFieldObjects(formFields);
+        this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        this.selectedRateCardJourney = result['rateJourney'];
+        this.selectedRateCardId = result['rateCard'];
+      })
+      this.visitStateArr[this.index] = true;
+      setTimeout(() => {
+        this.formLoaded = true;
+      }, 1200);
+    } else {
+      if (this.id === null) {
+        this.form.reset();
+        this.selectedRateCardId = null;
+        this.selectedRateCardJourney = {};
       }
     }
   }
@@ -163,6 +171,7 @@ export class RateDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.setDisabledInputs();
+      this.updateFormValues();
     });
 
     // Subscribe to form changes to set rates.
