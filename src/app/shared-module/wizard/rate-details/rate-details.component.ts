@@ -106,7 +106,6 @@ export class RateDetailsComponent implements OnInit {
   updateFormValues() {
     if (this.id !== null && !this.visitStateArr[this.index]) {
       this.service.getLineItem(this.id, this.params).subscribe(result => {
-        console.log(result, 'aa');
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
