@@ -1,0 +1,38 @@
+<app-skelton-loader *ngIf="!initialLoad" [height]="height" mClass='my-12,m-0' backgroundColor="#2E3146"
+    backgroundAnimationColor='#22263C' bottom="0"></app-skelton-loader>
+<div *ngIf="initialLoad">
+    <div [style.height.px]="height" class="revenue-pipeline-chart d-flex mt-0" @top-half>
+        <div class="loadingAnim row options-row m-0">
+            <div class="col">
+                <span class="pw-color sbh-14">{{header['title']}}</span>
+                <span *ngIf="header['subtitle']" class="pw-color sbh-14">:</span>
+                <span class="l-color t-12 ml-1">{{header['subtitle']}}</span>
+            </div>
+            <div *ngIf="showDate" class="col d-flex l-color justify-content-end">
+                {{ today | date: "dd MMM '''yy" }}
+            </div>
+        </div>
+        <div class="loadingAnim pipeline-chart-wrapper row m-0">
+            <div class="pipeline-number-wrapper w-color d-flex"
+                [ngClass]="mainData['sum'].length <= 8 ? 'col-3' : 'col-4'">
+                <div class="flex-wrapper">
+                    <span class="big-number w-color text-nowrap">{{ mainData['sum'] }}</span>
+                    <span class="sbh-10 l-color text-uppercase ts6">{{ mainData['label'] }}</span>
+                </div>
+            </div>
+            <div [ngClass]="mainData['sum'].length <= 8 ? 'col-9' : 'col-8'">
+                <div *ngIf="barData && objectkeys(barData).length > 0" class="loadingAnim progress_chart_wrapper">
+                    <div *ngFor="let key of objectkeys(barData); let i = index" [ngClass]="key === barKey ? key + '-bar' : key" [style.width.%]="barData[key]" [style.z-index]="10 * i"></div>
+                </div>
+                <div class="chart-labels row w-color t-12">
+                    <div *ngFor="let key of labelMappings" class="col d-flex">
+                        <span class="chart-indicator {{key.label.toLowerCase()}}"></span>
+                        {{key.label}}
+                        <br>
+                        {{ resultData[key.value]}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

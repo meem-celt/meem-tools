@@ -113,8 +113,7 @@ import { PageComponentActionDirective } from './_directive/pageComponentAction/p
 import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
-
-
+import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 
 @NgModule({
   declarations: [
@@ -209,6 +208,7 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     PageComponentActionDirective,
     FieldFocusDirective,
     AlignValuesRightPipe,
+    RevenueBreakdownWidgetComponent,
   ],
   imports: [
     CommonModule,
@@ -257,6 +257,7 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     FieldFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
+    RevenueBreakdownWidgetComponent,
   ],
   providers: [
     FormatNumberPipe,

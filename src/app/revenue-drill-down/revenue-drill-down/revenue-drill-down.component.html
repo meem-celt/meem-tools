@@ -6,7 +6,13 @@
                  <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
                      <div class="d-flex row" *ngIf="!expandTableView">
                         <div class="col-8" >
-                            <app-revenue-drilldown-summary [summaryData]="summaryData"></app-revenue-drilldown-summary>
+                            <app-revenue-breakdown-widget 
+                                [showDate]="false"
+                                [mappings]="pipelineWidgetMappings"
+                                [height]="pipelineWidgetHeight"
+                                [header]="pipelineWidgetHeader"
+                                [summaryData]="summaryData">
+                            </app-revenue-breakdown-widget>
                         </div>
                         <div class="col-4">
                             <app-revenue-reconciled [pipelineData] = "pipelineData"></app-revenue-reconciled>

@@ -1,5 +1,4 @@
 import { Component, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';

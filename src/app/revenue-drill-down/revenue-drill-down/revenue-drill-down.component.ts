@@ -36,6 +36,45 @@ export class RevenueDrillDownComponent implements OnInit {
   expandTableView = false;
   title = 'Revenue Drill-down';
 
+  /* Inputs for Pipeline Revenue Breakdown Widget */
+  pipelineWidgetHeight = 185;
+  pipelineWidgetHeader = {
+    title: 'Revenue Summary',
+    subtitle: ''
+  }
+  pipelineWidgetMappings = [
+    {
+      label: 'Pipeline',
+      isMain: true,
+      isBar: false,
+      value: 'total_pipeline'
+    },
+    {
+      label: 'Booked',
+      isMain: false,
+      isBar: false,
+      value: 'total_booked_revenue'
+    },
+    { 
+      label: 'Target',
+      isMain: false,
+      isBar: false,
+      value: 'total_sales_booked'
+    },
+    {
+      label: 'Projection',
+      isMain: false,
+      isBar: false,
+      value: 'total_projection'
+    },
+    {
+      label: 'Delivered',
+      isMain: false,
+      isBar: true,
+      value: 'total_delivered_revenue'
+    }
+  ]
+
 
   constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService ) {
     this.dataShare.getLineItemPane().subscribe(result => {
