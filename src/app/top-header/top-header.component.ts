@@ -28,7 +28,7 @@ export class TopHeaderComponent implements OnInit {
   titleSubscription: any;
 
   constructor(private dataShare: DataShareService,
-    public router: Router,
+    private router: Router,
     private renderer: Renderer2,
     private notificationShare: NotiticationShare,
     private api: ApiService,
@@ -168,16 +168,6 @@ export class TopHeaderComponent implements OnInit {
       this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
       this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
       this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
-    }
-  }
-
-  toggleEdit() {
-    if (this.router.url.includes('lineItem')) {
-      let routes = this.router.url.split('/');
-      let id = routes[routes.length - 1];
-      this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
-    } else {
-      this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
     }
   }
 
