@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -15,7 +15,7 @@ export class ToggleFieldComponent implements AfterViewInit {
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
 
-  constructor() { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
     if(this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value 
@@ -36,6 +36,7 @@ export class ToggleFieldComponent implements AfterViewInit {
         this.inActiveName = this.fields.metaData['inActiveName'];
       }
     }
+    this.cdr.detectChanges();
   }
 
   change(event) {
