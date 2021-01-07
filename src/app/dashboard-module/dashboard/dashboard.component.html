@@ -43,9 +43,10 @@
             </div>
         </div>
         <div class="row m-0">
-            <div [hidden]="!(expand ? expandedComponent === 'revenue-bar-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-bar-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
-                <app-revenue-bar-chart
-                    (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-bar-chart>
+            <div [hidden]="!(expand ? expandedComponent === 'programmatic-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'programmatic-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
+                <!-- <app-revenue-bar-chart
+                    (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-bar-chart> -->
+                    <app-programmatic-dashboard  (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-programmatic-dashboard>
             </div>
             <div [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pr-0'">
                 <div class="row m-0">

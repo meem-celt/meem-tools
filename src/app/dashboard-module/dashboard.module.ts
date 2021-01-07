@@ -22,6 +22,7 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardLoaderComponent } from './dashboard-loader/dashboard-loader.component';
 import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.component';
+import { ProgrammaticDashboardComponent } from './programmatic-dashboard/programmatic-dashboard.component';
 
 @NgModule({
   declarations: [
@@ -38,7 +39,8 @@ import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.compo
     DateTogglerComponent,
     DashboardDropdownComponent,
     DashboardEmptyComponent,
-    DashboardLoaderComponent
+    DashboardLoaderComponent,
+    ProgrammaticDashboardComponent
   ],
   imports: [
     SharedModuleModule,
