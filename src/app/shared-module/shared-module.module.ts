@@ -114,6 +114,7 @@ import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
+import { ToggleComponent } from './toggle/toggle.component';
 
 @NgModule({
   declarations: [
@@ -209,6 +210,7 @@ import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widg
     FieldFocusDirective,
     AlignValuesRightPipe,
     RevenueBreakdownWidgetComponent,
+    ToggleComponent,
   ],
   imports: [
     CommonModule,
@@ -258,6 +260,7 @@ import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widg
     LineItemTargetingSummaryComponent,
     WizardComponent,
     RevenueBreakdownWidgetComponent,
+    ToggleComponent
   ],
   providers: [
     FormatNumberPipe,

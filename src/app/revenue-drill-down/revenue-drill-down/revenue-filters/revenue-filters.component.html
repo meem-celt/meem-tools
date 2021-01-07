@@ -1,9 +1,12 @@
 <app-skelton-loader *ngIf="!initialLoad" height = "695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 <form [formGroup]="form" class="rounded revenue px-4 py-2" *ngIf="formFields && formFields.length > 0 && initialLoad && !isReset" >
-    <div class="row d-flex justify-content-between mx-0 my-2"> 
-    <div class="t-14 d-color"> Revenue Filters</div>
-    <button [disabled]="!form.touched" class="btn float-right t-12 pt-0 primary-blue-color"
-    [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
+    <div class="row mx-0 my-2"> 
+    <div class="col-sm-5 p-0 py-1 t-14 d-color"> Revenue Filters</div>
+    <div class="col-sm-7 d-flex p-0">
+        <app-toggle [offText]="'Direct'" [onText]="'Programmatic'"></app-toggle>
+        <button [disabled]="!form.touched" class="btn float-right t-12 py-1 primary-blue-color"
+        [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
+        </div>
     </div>
     <div class="divider-line mb-3"></div>
     <div *ngFor="let field of formFields" >

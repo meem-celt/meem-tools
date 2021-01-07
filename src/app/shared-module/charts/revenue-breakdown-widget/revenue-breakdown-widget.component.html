@@ -22,7 +22,7 @@
             </div>
             <div [ngClass]="mainData['sum'].length <= 8 ? 'col-9' : 'col-8'">
                 <div *ngIf="barData && objectkeys(barData).length > 0" class="loadingAnim progress_chart_wrapper">
-                    <div *ngFor="let key of objectkeys(barData); let i = index" [ngClass]="key === barKey ? key + '-bar' : key" [style.width.%]="barData[key]" [style.z-index]="10 * i"></div>
+                    <div *ngFor="let key of objectkeys(barData); let i = index" [ngClass]="key === barKey ? key + '-bar' : key" [style.width.%]="barData[key]" [style.z-index]="10 * i" #{key}></div>
                 </div>
                 <div class="chart-labels row w-color t-12">
                     <div *ngFor="let key of labelMappings" class="col d-flex">
