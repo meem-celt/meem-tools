@@ -597,6 +597,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
             }
             break;
+          case (DatatableConfig.EDITPANE):
+            if (event.row[action['id']]) {
+              this.dataShare.toggleEditPaneFromDTState({'id': event.row[action['id']], 'key': action['url'], 'isOpened': true });
+            }
+            break;
           case (DatatableConfig.REVENUEPANE):
             if (this.footerTitle.toLowerCase().includes('goal')) {
               const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event,action);

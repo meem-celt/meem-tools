@@ -12,13 +12,13 @@
         <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
     </a>
 
-    <ul id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left"
-        role="menu" aria-labelledby="button-config" style="left: -50px !important;">
+    <span id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left"
+        role="menu" aria-labelledby="button-config" >
         <span *ngFor="let config of createConfig">
-            <li role="menuitem" *appPageComponentAction="config.key">
-                <a class="dropdown-item" (click)="toggle(config.key)">{{ config.name }}</a>
+            <li role="menuitem" *appPageComponentAction="config.key" class="">
+                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config.key)">{{ config.name }}</span>
             </li>
         </span>
-    </ul>
+    </span>
 </div>
 

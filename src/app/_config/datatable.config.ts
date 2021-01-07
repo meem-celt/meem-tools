@@ -1,3 +1,5 @@
+import { EditButton } from "../top-header/edit-button/editButton";
+
 export namespace DatatableConfig {
     export const LEAD_SUMMARY: string = 'leadSummary';
     export const CHANNELS: string = 'channels';
@@ -10,6 +12,7 @@ export namespace DatatableConfig {
     export const DUPLICATE: string = 'duplicate';
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';
+    export const HREF: String = 'href';
     export const ADVERTISER: string = 'advertiser';
     export const AGENCY: string = 'agency';
     export const BRAND: string = 'brand';
@@ -17,6 +20,7 @@ export namespace DatatableConfig {
     export const LEADRECON: string = 'leadRecon';
     export const GOALRECON: string = 'goalRecon'
     export const PANE: string = 'pane';
+    export const EDITPANE: string = 'editPane';
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
     export const REVENUEPANE = 'RevenueDrillDownPane'
@@ -33,8 +37,10 @@ export namespace DatatableConfig {
                 'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
             },
         'channels': { 
-
-            'type': LINK, 'url': { 'agency': 'channels/agency/', 'advertiser': 'channels/advertiser/', 'brand': 'channels/brand/' } 
+            'agency': { 'type': LINK, 'url': 'channels/agency/' },
+            'advertiser': { 'type': LINK, 'url': 'channels/advertiser/' },
+            'brand': { 'type': LINK, 'url': 'channels/brand/' },
+            'contacts': { 'type': EDITPANE, 'url': EditButton.editContact, 'id': 'id' }
         },
         'channels-detail': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id' },
         'channels-brands': {'type': LINK, 'url': 'channels/brand/' , 'id' : 'id'},

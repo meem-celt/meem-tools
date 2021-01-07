@@ -17,7 +17,9 @@ export class AppComponent {
   isLoginPage: boolean;
   message;
   addButtonToggle = false;
+  editButtonToggle = false;
   paneKey: string;
+  editID: number;
 
 
   constructor(private router: Router,
@@ -54,6 +56,13 @@ export class AppComponent {
     this.dataShare.getToggleAddState().subscribe(result => {
       this.addButtonToggle = result['isOpened'];
       this.paneKey = result['key'];
+    });
+    this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
+      if (result) {
+        this.editButtonToggle = result['isOpened'];
+        this.editID = result['id'];
+        this.paneKey = result['key'];
+      }
     });
     this.showSnackBar();
   }

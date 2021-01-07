@@ -25,6 +25,14 @@ export namespace CreateButton {
             {
                 "name": "Create Brand",
                 "key": createBrand
+            },
+            {
+                "name": "Create Contact",
+                "key": createContacts
+            },
+            {
+                "name": "Create Meeting",
+                "key": createMeetings
             }
         ],
         '/core/leadDetail': [

@@ -34,15 +34,14 @@ export class CreateButtonComponent implements OnInit {
     } else {
       this.createConfig = [];
     }
-    console.log(this.createConfig);
   }
 
   toggle(key) {
     // this.addToggle = !this.addToggle;
     switch(key) {
       case 'createLineItem': 
-      localStorage.removeItem('lineItem');
-      this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
+        localStorage.removeItem('lineItem');
+        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
         break;
       default:
         this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': key });
