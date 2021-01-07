@@ -12,7 +12,7 @@ import { format, startOfMonth, endOfMonth } from 'date-fns';
   animations: [topHalfLoadingAnimation]
 })
 export class RevenueFiltersComponent implements OnInit {
-  form_name = 'Revenue Drill-Down;';
+  form_name = 'Revenue Drill-Down';
   formFields: any[];
   form: FormGroup;
   initialLoad = false;
@@ -35,7 +35,7 @@ export class RevenueFiltersComponent implements OnInit {
 
   getReport() {
     this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
-      result.results.forEach((formConfig,index) => {
+      result.results.forEach((formConfig) => {
         const config = formConfig;
         this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
@@ -60,28 +60,43 @@ export class RevenueFiltersComponent implements OnInit {
     });
   }
 
+  toggleForms(status) {
+    if (status) {
+      this.form_name = 'programmaticDrillDown';
+    } else {
+      this.form_name = 'Revenue Drill-Down';
+    }
+    this.getReport();
+  }
+
   resetFieldsToDefault() {
     this.isReset = true;
-    this.formFields.forEach(el => {
-      if(el.key !== 'monthSelection' && el.key !== 'org') {
-        if(el.metaData && el.metaData.resetToDefaultValue) {
-          if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
-          this.form.controls[el.key].setValue(el.metaData.resetToDefaultValue);
+    if (this.form_name === 'Revenue Drill-Down') {
+      this.formFields.forEach(el => {
+        if(el.key !== 'monthSelection' && el.key !== 'org') {
+          if(el.metaData && el.metaData.resetToDefaultValue) {
+            if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
+            this.form.controls[el.key].setValue(el.metaData.resetToDefaultValue);
+            }
+          } else{
+            this.form.controls[el.key].reset();
           }
-        } else{
-          this.form.controls[el.key].reset();
         }
-      }
-    });
-    let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
-    this.form.controls['monthSelection'].setValue(value);
-    this.service.getCurrentUserInfo().subscribe(res => {
-      if (this.form.controls['org'].value.id !== res.id) {
-        this.form.controls['org'].setValue(res);
-      }
-      this.onSubmit();
-      this.isReset = false;
-    });
+      });
+      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
+      this.form.controls['monthSelection'].setValue(value);
+      this.service.getCurrentUserInfo().subscribe(res => {
+        if (this.form.controls['org'].value.id !== res.id) {
+          this.form.controls['org'].setValue(res);
+        }
+      });
+    } else {
+      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
+      this.form.controls['monthSelection'].setValue(value);
+      this.form.reset();
+    }
+    this.onSubmit();
+    this.isReset = false;
   }
  
   onSubmit() {

@@ -3,7 +3,7 @@
     <div class="row mx-0 my-2"> 
     <div class="col-sm-5 p-0 py-1 t-14 d-color"> Revenue Filters</div>
     <div class="col-sm-7 d-flex p-0">
-        <app-toggle [offText]="'Direct'" [onText]="'Programmatic'"></app-toggle>
+        <app-toggle (toggled)="toggleForms($event)" [offText]="'Direct'" [onText]="'Programmatic'"></app-toggle>
         <button [disabled]="!form.touched" class="btn float-right t-12 py-1 primary-blue-color"
         [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
         </div>
