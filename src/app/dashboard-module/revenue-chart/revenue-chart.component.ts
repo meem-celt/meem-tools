@@ -207,6 +207,7 @@ export class RevenueChartComponent implements OnInit {
     this.selectedDimension = this.dimensionFilterOptions[0];
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
+    this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year',
