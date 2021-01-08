@@ -1,4 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group">
+<div [formGroup]="form" class="dropdown form-group" (click)="$event.stopPropagation()">
   <div *ngIf="maxCheckAble != 1000" class="sg-color t-10 mb-2">Select a maximum of {{maxCheckAble}} options</div>
   <div class="input-group inside h32" [ngClass]="height">
     <div class="input-group-prepend h-100">
