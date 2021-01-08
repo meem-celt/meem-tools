@@ -115,6 +115,7 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
+import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 
 
 
@@ -213,6 +214,7 @@ import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-ri
     ImageUploadComponent,
     ToggleFieldComponent,
     AlignValuesRightPipe,
+    TextAreaComponent,
   ],
   imports: [
     CommonModule,

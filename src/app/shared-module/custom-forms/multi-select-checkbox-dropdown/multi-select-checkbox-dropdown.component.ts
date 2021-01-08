@@ -81,6 +81,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       }
       this.loading = false;
       this.options.push.apply(this.options, [...result.results]);
+      this.cdr.detectChanges();
     });
   }
 

@@ -27,6 +27,7 @@ import { MonthRangePickerField } from '../month-range-picker/month-range-picker'
 import { BasicDropdownField } from '../basic-dropdown/basic-dropdown';
 import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
+import { TextAreaField } from '../text-area/text-area';
 
 
 @Injectable()
@@ -174,6 +175,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.datepickerRangeWithTimepicker):
         control = new DatePickerRangeWithTimepickerField(field);
+        break;
+      case (InputFieldConfig.textArea):
+        control = new TextAreaField(field);
         break;
       default:
         control = null;

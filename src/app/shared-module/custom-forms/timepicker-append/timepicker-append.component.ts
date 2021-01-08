@@ -15,7 +15,7 @@ export class TimepickerAppendComponent  {
     this.dataShare.getTimepickerAppendTime().subscribe(obj => {
       this.startTime = obj['startTime'];
       this.endTime = obj['endTime'];
-    })
+    });
   }
 
   callbackOnChange() {

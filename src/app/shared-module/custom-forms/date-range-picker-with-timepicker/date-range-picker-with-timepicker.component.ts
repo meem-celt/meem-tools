@@ -5,6 +5,7 @@ import { TimepickerAppendComponent } from '../timepicker-append/timepicker-appen
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
+import { InputFieldConfig } from '../../_config/input-field.config';
 
 @Component({
   selector: 'app-date-range-picker-with-timepicker',
@@ -30,6 +31,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   disabledValue: string;
   setHeight: string = 'h40';
+  onValueChangeDate: any;
 
   constructor(private dataShare: DataShareService,
     private resolver: ComponentFactoryResolver,
@@ -88,7 +90,13 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     }
 
     this.dataShare.getTimepickerAppendTime().subscribe(result => {
-      this.appendTime = result;
+      if (result && result.hasOwnProperty('startTime') && result.hasOwnProperty('endTime') &&
+          result['startTime'] !== null && result['endTime'] !== null ) {
+            this.appendTime = result;
+            if (this.onValueChangeDate) {
+              this.onValueChange(this.onValueChangeDate, true);
+            }
+          }
     })
 
     this.cdr.detectChanges();
@@ -116,21 +124,24 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     }
   }
 
-  onValueChange(event) {
+  onValueChange(event, hide = false) {
     let value = null
     if (event) {
-
-      if (this.appendTime) {
+      this.onValueChangeDate = event;
+      if (this.appendTime && this.appendTime.hasOwnProperty('startTime') && this.appendTime.startTime !== null
+                              && this.appendTime.hasOwnProperty('endTime') && this.appendTime.endTime !== null) {
         event[0].setHours(this.appendTime.startTime.getHours());
         event[0].setMinutes(this.appendTime.startTime.getMinutes());
         event[1].setHours(this.appendTime.endTime.getHours());
         event[1].setMinutes(this.appendTime.endTime.getMinutes());
-
         value = new Date(event[0].getTime()).toISOString() + "," + new Date(event[1].getTime()).toISOString();
       } else {
+        this.bsConfig.isAnimated = false;
         value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+        setTimeout(() => {
+          this.datepicker.show();
+        }, 10);
       }
-
       this.form.controls[this.fields.key].setValue(value);
     }
   }
@@ -147,5 +158,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
+  }
+
+  get isSameComponent() {
+    return this.fields.controlType === InputFieldConfig.datepickerRangeWithTimepicker;
   }
 }

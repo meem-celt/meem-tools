@@ -24,4 +24,5 @@ export namespace InputFieldConfig {
     export const discountCalculator:string = 'discountCalculator';
     export const datepickerRangeWithTimepicker:string = 'datepickerRangeWithTimepicker';
     export const uploadButton:string = 'uploadButton';
+    export const textArea:string = 'textArea';
 }
