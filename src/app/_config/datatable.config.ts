@@ -14,6 +14,7 @@ export namespace DatatableConfig {
     export const AGENCY: string = 'agency';
     export const BRAND: string = 'brand';
     export const REVENUE_DRILLDOWN: string = 'revenuedrill-down';
+    export const PROGRAMMATIC_DRILLDOWN: string = 'programmaticdrill-down';
     export const LEADRECON: string = 'leadRecon';
     export const GOALRECON: string = 'goalRecon'
     export const PANE: string = 'pane';

@@ -11,7 +11,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
   templateUrl: './revenue-drill-down.component.html',
   styleUrls: ['./revenue-drill-down.component.scss'],
   host: {
-    class:'d-flex container-fluid'
+    class: 'd-flex container-fluid'
   }
 })
 export class RevenueDrillDownComponent implements OnInit {
@@ -55,7 +55,7 @@ export class RevenueDrillDownComponent implements OnInit {
       isBar: false,
       value: 'total_booked_revenue'
     },
-    { 
+    {
       label: 'Target',
       isMain: false,
       isBar: false,
@@ -76,7 +76,7 @@ export class RevenueDrillDownComponent implements OnInit {
   ]
 
 
-  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService ) {
+  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService) {
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
@@ -117,25 +117,50 @@ export class RevenueDrillDownComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({type: this.title, label: this.title, url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
+  showProgrammaticTables(status) {
+    if (status) {
+      this.page = DatatableConfig.PROGRAMMATIC_DRILLDOWN;
+    } else {
+      this.page = DatatableConfig.REVENUE_DRILLDOWN;
+    }
+  }
+
   valueChangeDetect(event) {
     if (event) {
-     if(Object.keys(event).includes('orgId')) {
-       this.datatableFilterParams = event;
-       this.getRevenueSummaryData(this.datatableFilterParams);
-     } else {
-       this.service.getCurrentUserInfo().subscribe(res => {
-         if (res && res.id) {
-           this.datatableFilterParams = event;
-           this.datatableFilterParams['orgId'] = res.id;
-           this.getRevenueSummaryData(this.datatableFilterParams);
-         }
-       });
-     }
+      if (Object.keys(event).includes('orgId')) {
+        this.datatableFilterParams = event;
+        this.getRevenueSummaryData(this.datatableFilterParams);
+      } else {
+        this.service.getCurrentUserInfo().subscribe(res => {
+          if (res && res.id) {
+            this.datatableFilterParams = event;
+            this.datatableFilterParams['orgId'] = res.id;
+            this.getRevenueSummaryData(this.datatableFilterParams);
+          }
+        });
+      }
+      // if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
+      //   if (Object.keys(event).includes('orgId')) {
+      //     this.datatableFilterParams = event;
+      //     this.getRevenueSummaryData(this.datatableFilterParams);
+      //   } else {
+      //     this.service.getCurrentUserInfo().subscribe(res => {
+      //       if (res && res.id) {
+      //         this.datatableFilterParams = event;
+      //         this.datatableFilterParams['orgId'] = res.id;
+      //         this.getRevenueSummaryData(this.datatableFilterParams);
+      //       }
+      //     });
+      //   }
+      // } else {
+      //   this.datatableFilterParams = event;
+      //   this.getRevenueSummaryData(this.datatableFilterParams);
+      // }
     }
   }
 

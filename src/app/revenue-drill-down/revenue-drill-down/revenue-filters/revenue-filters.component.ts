@@ -18,6 +18,7 @@ export class RevenueFiltersComponent implements OnInit {
   initialLoad = false;
   isReset = false;
   @Output() public displayDataChange = new EventEmitter<any>();
+  @Output() public programmaticToggled = new EventEmitter<any>();
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,) {
       this.form = this.fieldCS.toFormGroup([]);
@@ -63,8 +64,10 @@ export class RevenueFiltersComponent implements OnInit {
   toggleForms(status) {
     if (status) {
       this.form_name = 'programmaticDrillDown';
+      this.programmaticToggled.emit(true);
     } else {
       this.form_name = 'Revenue Drill-Down';
+      this.programmaticToggled.emit(false);
     }
     this.getReport();
   }
@@ -91,19 +94,21 @@ export class RevenueFiltersComponent implements OnInit {
         }
       });
     } else {
+      this.formFields.forEach(field => {
+        if (field.key !== 'monthSelection') {
+          this.form.controls[field.key].reset();
+        }
+      })
       let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
       this.form.controls['monthSelection'].setValue(value);
-      this.form.reset();
     }
     this.onSubmit();
     this.isReset = false;
   }
  
   onSubmit() {
-    let submissionData = {
-
-    };
-    if (this.formFields) {
+    let submissionData = {};
+    if (this.formFields && this.form_name === 'Revenue Drill-Down') {
       this.formFields.forEach(field => {
         if (field.key === 'drilldownDimension') {
           if (this.form.controls[field.key].value) {
@@ -132,7 +137,24 @@ export class RevenueFiltersComponent implements OnInit {
           }
         }
       });
-      this.displayDataChange.emit(submissionData);
+    } else {
+      this.formFields.forEach(field => {
+        if (field.key === 'programmaticPartner') {
+          if (this.form.controls[field.key].value) {
+           submissionData['partner__name'] = this.form.controls[field.key].value.name;
+          } 
+        }
+        if (field.key === 'monthSelection') {
+          if (this.form.controls[field.key].value) {
+            submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
+            submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
+          } else {
+            submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
+            submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
+          }
+        }
+      })
     }
+    this.displayDataChange.emit(submissionData);
   }
 }

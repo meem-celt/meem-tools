@@ -1,7 +1,13 @@
 <div class="container-fluid row col mx-0 p-0" >
     <div class="top-half w-100 main">
         <div class="row mx-0 col-12 p-0">
-             <app-revenue-filters class="col-3 px-0 rounded" style="background-color: white; "(displayDataChange)="valueChangeDetect($event)" setRelativeHeight></app-revenue-filters>
+             <app-revenue-filters 
+                class="col-3 px-0 rounded" 
+                style="background-color: white; "
+                (programmaticToggled)="showProgrammaticTables($event)"
+                (displayDataChange)="valueChangeDetect($event)" 
+                setRelativeHeight>
+            </app-revenue-filters>
              <div class="col-9 pr-0" >  
                  <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
                      <div class="d-flex row" *ngIf="!expandTableView">
