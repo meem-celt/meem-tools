@@ -28,6 +28,7 @@ import { BasicDropdownField } from '../basic-dropdown/basic-dropdown';
 import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
+import { ContactField } from '../contact-field/contact-field';
 
 
 @Injectable()
@@ -178,6 +179,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.textArea):
         control = new TextAreaField(field);
+        break;
+      case (InputFieldConfig.contact):
+        control = new ContactField(field);
         break;
       default:
         control = null;

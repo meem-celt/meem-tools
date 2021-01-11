@@ -117,6 +117,7 @@ import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.c
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
+import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 
 
 
@@ -217,6 +218,7 @@ import { CreateButtonFormFieldComponent } from './custom-forms/create-button-for
     AlignValuesRightPipe,
     TextAreaComponent,
     CreateButtonFormFieldComponent,
+    ContactFieldComponent,
   ],
   imports: [
     CommonModule,
