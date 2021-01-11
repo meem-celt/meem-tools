@@ -33,12 +33,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
     } else {
-      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") 
-          && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
-        this.setIDName({"id": this.form.controls[this.fields.key].value["id"]});
+      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
+        && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+        this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
       }
       if (this.form.controls[this.fields.key].value && Number.isInteger(this.form.controls[this.fields.key].value)) {
-        this.setIDName({"id": this.form.controls[this.fields.key].value});
+        this.setIDName({ "id": this.form.controls[this.fields.key].value });
       }
       if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
@@ -48,19 +48,26 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
+
+    // Add the All option if selected in metadata
+    if (this.fields['metaData']['showAll']) {
+      this.options.push({ id: 0, name: 'All' });
+    }
+
     this.setDefaultValue();
     this.setSearchFilterByKey();
 
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown =  result ? result : [];
+      this.valueDropDown = result ? result : [];
     });
+
     this.cdr.detectChanges();
   }
 
   setDefaultValue() {
-    if (this.fields.metaData && this.fields.metaData['initialDefaultValue'] 
-        && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
-          this.form.controls[this.fields.key].value === "")) {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
+      && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+        this.form.controls[this.fields.key].value === "")) {
       this.valueDropDown = this.fields.metaData['initialDefaultValue'];
       this.form.controls[this.fields.key].setValue(this.fields.metaData['initialDefaultValue']);
     }
@@ -125,9 +132,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
       this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
-        this.options = result['results'];
+        this.options = [];
+        this.options = this.options.concat(result['results']);
       } else {
         this.options = this.options.concat(result['results']);
+      }
+      if (this.fields['metaData']['showAll']) {
+        let firstOption = {id: 0, name: 'All'};
+        this.options.splice(0, 0, firstOption);
       }
       this.options.filter(el => {
         if (this.valueDropDown && el.id === this.valueDropDown['id']) {

@@ -95,12 +95,13 @@ export class RevenueFiltersComponent implements OnInit {
       });
     } else {
       this.formFields.forEach(field => {
-        if (field.key !== 'monthSelection') {
+        if (field.key !== 'monthSelection' && field.key !== 'programmaticPartner') {
           this.form.controls[field.key].reset();
         }
       })
       let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
       this.form.controls['monthSelection'].setValue(value);
+      this.form.controls['programmaticPartner'].setValue({id: 0, name: 'All'});
     }
     this.onSubmit();
     this.isReset = false;
@@ -140,17 +141,15 @@ export class RevenueFiltersComponent implements OnInit {
     } else {
       this.formFields.forEach(field => {
         if (field.key === 'programmaticPartner') {
-          if (this.form.controls[field.key].value) {
+          if (this.form.controls[field.key].value && this.form.controls[field.key].value.name !== 'All') {
            submissionData['partner__name'] = this.form.controls[field.key].value.name;
           } 
         }
         if (field.key === 'monthSelection') {
           if (this.form.controls[field.key].value) {
-            submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
-            submissionData['endDate'] = this.form.controls[field.key].value.split(',')[1];
+            submissionData['date__range'] = this.form.controls[field.key].value.split(',')[0] + ',' + this.form.controls[field.key].value.split(',')[1];
           } else {
-            submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
-            submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
+            submissionData['date__range'] = this.form.controls[field.key].value.split(',')[0] + ',' + this.form.controls[field.key].value.split(',')[1];
           }
         }
       })

@@ -132,35 +132,23 @@ export class RevenueDrillDownComponent implements OnInit {
 
   valueChangeDetect(event) {
     if (event) {
-      if (Object.keys(event).includes('orgId')) {
+      if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
+        if (Object.keys(event).includes('orgId')) {
+          this.datatableFilterParams = event;
+          this.getRevenueSummaryData(this.datatableFilterParams);
+        } else {
+          this.service.getCurrentUserInfo().subscribe(res => {
+            if (res && res.id) {
+              this.datatableFilterParams = event;
+              this.datatableFilterParams['orgId'] = res.id;
+              this.getRevenueSummaryData(this.datatableFilterParams);
+            }
+          });
+        }
+      } else {
         this.datatableFilterParams = event;
         this.getRevenueSummaryData(this.datatableFilterParams);
-      } else {
-        this.service.getCurrentUserInfo().subscribe(res => {
-          if (res && res.id) {
-            this.datatableFilterParams = event;
-            this.datatableFilterParams['orgId'] = res.id;
-            this.getRevenueSummaryData(this.datatableFilterParams);
-          }
-        });
       }
-      // if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
-      //   if (Object.keys(event).includes('orgId')) {
-      //     this.datatableFilterParams = event;
-      //     this.getRevenueSummaryData(this.datatableFilterParams);
-      //   } else {
-      //     this.service.getCurrentUserInfo().subscribe(res => {
-      //       if (res && res.id) {
-      //         this.datatableFilterParams = event;
-      //         this.datatableFilterParams['orgId'] = res.id;
-      //         this.getRevenueSummaryData(this.datatableFilterParams);
-      //       }
-      //     });
-      //   }
-      // } else {
-      //   this.datatableFilterParams = event;
-      //   this.getRevenueSummaryData(this.datatableFilterParams);
-      // }
     }
   }
 
