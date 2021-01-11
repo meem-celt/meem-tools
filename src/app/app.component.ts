@@ -1,5 +1,5 @@
 import { Component, HostListener } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
@@ -27,7 +27,8 @@ export class AppComponent {
     private dataShare: DataShareService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
-    private snackbar: SnackbarService) {
+    private snackbar: SnackbarService,
+    private route: ActivatedRoute) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
@@ -65,6 +66,15 @@ export class AppComponent {
       }
     });
     this.showSnackBar();
+    this.getRightPane();
+  }
+
+  getRightPane() {
+    this.route.queryParams.subscribe(params => {
+      if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
+        this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
+      }
+    });
   }
 
   callFCMService() {
