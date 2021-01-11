@@ -1,5 +1,6 @@
 export namespace EditButton {
     export const editContact = "editContact";
+    export const editMeeting = "editMeeting";
     export const editButtons: {} = {
         '/core/leadDetail': {
             "name": "Edit Lead",

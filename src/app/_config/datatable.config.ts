@@ -40,7 +40,8 @@ export namespace DatatableConfig {
             'agency': { 'type': LINK, 'url': 'channels/agency/' },
             'advertiser': { 'type': LINK, 'url': 'channels/advertiser/' },
             'brand': { 'type': LINK, 'url': 'channels/brand/' },
-            'contacts': { 'type': EDITPANE, 'url': EditButton.editContact, 'id': 'id' }
+            'contacts': { 'type': EDITPANE, 'url': EditButton.editContact, 'id': 'id' },
+            'meetings': { 'type': EDITPANE, 'url': EditButton.editMeeting, 'id': 'id' }
         },
         'channels-detail': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id' },
         'channels-brands': {'type': LINK, 'url': 'channels/brand/' , 'id' : 'id'},
