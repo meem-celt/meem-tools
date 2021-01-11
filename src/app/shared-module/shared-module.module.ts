@@ -116,6 +116,7 @@ import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.c
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
+import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 
 
 
@@ -215,6 +216,7 @@ import { TextAreaComponent } from './custom-forms/text-area/text-area.component'
     ToggleFieldComponent,
     AlignValuesRightPipe,
     TextAreaComponent,
+    CreateButtonFormFieldComponent,
   ],
   imports: [
     CommonModule,

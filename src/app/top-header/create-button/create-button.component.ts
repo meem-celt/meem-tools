@@ -25,6 +25,7 @@ export class CreateButtonComponent implements OnInit {
   }
 
   config(url) {
+    url = url.split("?")[0];
     const urls = url.split("/");
     if (Number.isInteger(Number(urls[urls.length - 1]))) {
       url = urls.splice(0, urls.length - 1).join("/");
