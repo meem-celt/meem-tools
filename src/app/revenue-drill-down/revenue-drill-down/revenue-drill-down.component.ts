@@ -36,6 +36,9 @@ export class RevenueDrillDownComponent implements OnInit {
   expandTableView = false;
   title = 'Revenue Drill-down';
 
+  /* Inputs for loop value on tabs */
+  selectedPartners;
+
   /* Inputs for Pipeline Revenue Breakdown Widget */
   pipelineWidgetHeight = 185;
   pipelineWidgetHeader = {
@@ -127,6 +130,7 @@ export class RevenueDrillDownComponent implements OnInit {
       this.page = DatatableConfig.PROGRAMMATIC_DRILLDOWN;
     } else {
       this.page = DatatableConfig.REVENUE_DRILLDOWN;
+      this.selectedPartners = undefined;
     }
   }
 
@@ -150,6 +154,11 @@ export class RevenueDrillDownComponent implements OnInit {
         this.getRevenueSummaryData(this.datatableFilterParams);
       }
     }
+  }
+
+  setSelectedPartners(partners) {
+    console.log(partners, 'aaa');
+    this.selectedPartners = partners;
   }
 
   getRevenueSummaryData(params) {

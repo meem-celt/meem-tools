@@ -17,21 +17,26 @@ export class RevenueFiltersComponent implements OnInit {
   form: FormGroup;
   initialLoad = false;
   isReset = false;
+  programmaticPartners = [];
+
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public programmaticToggled = new EventEmitter<any>();
+  @Output() public selectedPartners = new EventEmitter<any>();
+
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,) {
       this.form = this.fieldCS.toFormGroup([]);
      }
 
   ngOnInit(): void {
+    this.getPartners();
     this.getReport();
   }
 
-  ngAfterViewInit() {
-    setTimeout((res) => {
-      this.onSubmit();
-    }, 200);
+  getPartners() {
+    this.service.getProgrammaticPartners().subscribe(result => {
+      this.programmaticPartners = result['results'];
+    })
   }
 
   getReport() {
@@ -69,6 +74,7 @@ export class RevenueFiltersComponent implements OnInit {
       this.form_name = 'Revenue Drill-Down';
       this.programmaticToggled.emit(false);
     }
+    this.getPartners();
     this.getReport();
   }
 
@@ -143,7 +149,10 @@ export class RevenueFiltersComponent implements OnInit {
         if (field.key === 'programmaticPartner') {
           if (this.form.controls[field.key].value && this.form.controls[field.key].value.name !== 'All') {
            submissionData['partner__name'] = this.form.controls[field.key].value.name;
-          } 
+           this.selectedPartners.emit([this.form.controls[field.key].value]);
+          } else {
+            this.selectedPartners.emit(this.programmaticPartners);
+          }
         }
         if (field.key === 'monthSelection') {
           if (this.form.controls[field.key].value) {

@@ -32,6 +32,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
   @Input() public datatableFilterParams;
+  @Input() public customConfig;
+
   @ViewChild(DatatableComponent) table: DatatableComponent;
   @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
@@ -134,6 +136,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
+      this.tableConfig();
+      this.resetTable();
+      this.loadingIndicator = true;
+      this.cdr.detectChanges();
+    }
+    if (changes.customConfig && changes.customConfig.currentValue !== undefined) {
       this.tableConfig();
       this.resetTable();
       this.loadingIndicator = true;
@@ -287,6 +295,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         if (this.urlId) {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
           this.dataURL = result.dataURL + this.urlId;
+        } else if (this.customConfig) {
+          this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig);
+          this.dataURL = this.customConfig;
         } else {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
           this.dataURL = result.dataURL;

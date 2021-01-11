@@ -8,7 +8,7 @@
 </div>
 
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
     [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
     <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [lineItemDetails]="displayData" (lineItemDetailsChange)="displayDataChangeDetech($event)"></app-targeting>
     <app-goal-targeting *ngSwitchCase="'goalTargetingComponent'" [goalDetails]="displayData" (goalDetailsChange)="displayDataChangeDetech($event)"></app-goal-targeting>

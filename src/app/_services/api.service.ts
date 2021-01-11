@@ -431,4 +431,8 @@ export class ApiService {
   postSalesMonthlyMetric(data) {
     return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', data, { headers: this.headers });
   }
+
+  getProgrammaticPartners(): Observable<any> {
+    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name', { headers: this.headers });
+  }
 }

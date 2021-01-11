@@ -14,16 +14,19 @@ import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
 })
 export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() id;
-  @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public pageName;
   @Input() public displayData: any;
-  @Output() public displayDataChange = new EventEmitter<any>();
   @Input() public datatableFilterParams;
+  @Input() public loopValue = [];
+
+  @Output() public expandTable = new EventEmitter<Boolean>();
+  @Output() public displayDataChange = new EventEmitter<any>();
 
   data: any;
   active: string;
   activeControlType: string;
   activeConfig: string;
+  customConfig: string;
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
@@ -45,7 +48,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     if (changes.pageName && changes.pageName.currentValue !== undefined) {
       this.getData(changes.pageName.currentValue);
     }
-
+    if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
+      this.loopValue = changes.loopValue.currentValue;
+      this.getData(this.pageName);
+    }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.loaded = false;
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
@@ -57,14 +63,34 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   loadTab(activeTab) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
-    this.activeConfig = activeTab.dataConfig;
+
+    if (activeTab['metaFilters']) {
+      this.activeConfig = activeTab.dataConfig;
+      this.customConfig = activeTab.countEndPoint; 
+    } else {
+      this.activeConfig = activeTab.dataConfig;
+    }
     this.dataShare.setTabChanged(true);
   }
 
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
-        this.data = result[0].tab;
+        if (this.loopValue !== undefined) {
+          // Load the overall tab 
+          this.data = [result[0].tab[0]];
+
+          // Loop through the loop value and generate tabs
+          this.loopValue.forEach((value, index) => {
+            let loopTab = {...result[0].tab[1]};
+            loopTab['countEndPoint'] = loopTab['countEndPoint'] + 'partner='+ value.id;
+            loopTab['name'] = value.name;
+            loopTab['orderingNumber'] = loopTab['orderingNumber'] + index; 
+            this.data.push(loopTab);
+          })
+        } else {
+          this.data = result[0].tab;
+        } 
         this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);
@@ -117,7 +143,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   getTotalCount(element,url,totalTabs,index) {
     this.service.getTabCount(url).subscribe(result => {
-      if(totalTabs === index+1) {
+      if(totalTabs === index + 1) {
         this.loaded = true;
       }
       this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
