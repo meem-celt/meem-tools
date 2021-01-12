@@ -61,7 +61,7 @@ export class AppComponent {
 
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.keyCode == 83 && (event.shiftKey)) {
+    if ((event.ctrlKey || event.metaKey) && event.keyCode == 83 && (event.shiftKey) && !this.isLoginPage) {
       this.modalService.show(BasicComponent, { class: 'search-modal rounded' });
     }
   }
