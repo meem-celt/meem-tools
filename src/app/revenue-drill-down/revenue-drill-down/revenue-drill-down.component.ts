@@ -157,7 +157,6 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   setSelectedPartners(partners) {
-    console.log(partners, 'aaa');
     this.selectedPartners = partners;
   }
 
