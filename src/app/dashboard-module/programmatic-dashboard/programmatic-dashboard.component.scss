@@ -63,6 +63,9 @@
         .chart-series-c {
             background-color: $light-gray;
         }
+        .chart-series-d {
+            background-color: #d17905;
+        }
     }
     .chart-wrapper {
         display: block;
@@ -95,4 +98,25 @@
 
 .full-height {
     height: 720px;
+}
+
+.dashboard-dropdown {
+    #button-basic {
+        border: none;
+    }
+    .toggle-icon {
+        margin-left: 2px;
+        height: 12px;
+        width: 12px;
+    }
+    li {
+        & :hover {
+            cursor: pointer;
+        }
+    }
+}
+
+::ng-deep .dropdown-menu {
+  right: 0px !important;
+  left: unset !important;
 }
