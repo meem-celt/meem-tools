@@ -245,7 +245,6 @@ export class FieldControlService {
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
               const startKey = field.metaData['range_keys']['start_date'];
               const endKey = field.metaData['range_keys']['end_date'];
-
               formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
             }
             break;

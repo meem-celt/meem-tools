@@ -68,6 +68,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
 
   getData() {
     this.loading = true;
+    this.cdr.detectChanges();
     let params = {
       'limit': 10,
       'start': this.offset
