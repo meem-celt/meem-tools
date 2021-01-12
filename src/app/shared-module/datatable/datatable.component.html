@@ -7,7 +7,7 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'">
+            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'" [filters]="filters">
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
