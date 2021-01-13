@@ -12,7 +12,7 @@ import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
-
+import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 
 @Component({
   selector: 'app-programmatic-dashboard',
@@ -38,7 +38,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
   isExpanded = false;
   resultTotal: number = 0;
   tooltipMetric = '';
-
+  XAxisLabelMonth;
 
   /* Dropdown Metric Options */
   dateRangeDropdown = [
@@ -96,7 +96,8 @@ export class ProgrammaticDashboardComponent implements OnInit {
           document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
         }
       }
-    })]
+    }),
+    ChartistHTMLLabels()]
   };
 
   revenueGraphEvents: ChartEvent = {
@@ -197,6 +198,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
       }
       this.tooltipMetric = this.selectedMetric.label;
       this.resultTotal = 0;
+      this.XAxisLabelMonth = '';
       let programmaticPartners = this.filterForm.controls['programmaticPartner'].value;
       // Make defaultParams for each of the years and call the API.
       if (programmaticPartners[0].name === 'All') {
@@ -375,35 +377,26 @@ export class ProgrammaticDashboardComponent implements OnInit {
             if (str_value.length > 4) {
               str_value = str_value.substring(0, str_value.length - 1);
             }
-            return str_value + ' ' + this.max_currency.symbol;
+            return `<span class ="ct-label ct-vertical ct-start">${str_value} ${this.max_currency.symbol}</span>`;
           }
         }
         this.revenueGraphOptions.axisX = {
           labelInterpolationFnc: (value, index, label) => {
+            let xLabels;
             if (label.length > 7 && label.length <= 15) {
-              return index % 2 === 0 || index === label.length - 1 ? value : null;
+              xLabels = index % 2 === 0 || index === label.length - 1 ? value : null;
+              return this.getXAxisLabel(xLabels);
             }
             else if (label.length > 15) {
-              return index % 5 === 0 || index === label.length - 1 ? value : null;
+              xLabels = index % 5 === 0 || index === label.length - 1 ? value : null;
+              return this.getXAxisLabel(xLabels);
             }
             else {
-              return value;
+              return this.getXAxisLabel(value);
             }
           }
         }
-        this.revenueGraphOptions.axisX = {
-          labelInterpolationFnc: (value, index, label) => {
-            if (label.length > 7 && label.length <= 15) {
-              return index % 2 === 0 || index === label.length - 1 ? value : null;
-            }
-            else if (label.length > 15) {
-              return index % 5 === 0 || index === label.length - 1 ? value : null;
-            }
-            else {
-              return value;
-            }
-          }
-        }
+
         // Check for empty 
         if (result.results.length === 0) {
           this.resultTotal = this.resultTotal + 1;
@@ -421,5 +414,17 @@ export class ProgrammaticDashboardComponent implements OnInit {
         }, 1000);
       }
     });
+  }
+
+  getXAxisLabel(value) {
+    if (value) {
+      if (this.XAxisLabelMonth !== new Date(value).getMonth()) {
+        this.XAxisLabelMonth = new Date(value).getMonth();
+        return `<span class ="ct-label ct-horizontal ct-end">${new Date(value).getDate()}</span>
+      <span class ="ct-label ct-horizontal ct-end mt-1">${format(new Date(value), "MMM '''").concat(format(new Date(value), 'yy'))}</span>`;
+      } else {
+        return `<span class ="ct-label ct-horizontal ct-end">${new Date(value).getDate()}</span>`;
+      }
+    }
   }
 }
