@@ -54,8 +54,8 @@ export class ApiService {
     return this.http.get(url, { headers: this.headers });
   }
 
-  getDataTableDownload(endPoint, dataTableID, preference, file_name = "export", format = "csv") {
-    const url = `${this.config.baseUrl}${endPoint}?dataTable=${dataTableID}&preference=${preference}&file_name=${file_name}&download_format=${format}`;
+  getDataTableDownload(endPoint, dataTableID, preference, file_name = "export", format = "csv",filters) {
+    const url = `${this.config.baseUrl}${endPoint}?dataTable=${dataTableID}&preference=${preference}&file_name=${file_name}&download_format=${format}&${filters}`;
     return this.http.get(url, { responseType: 'blob' });
   }
 
