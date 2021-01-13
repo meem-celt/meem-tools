@@ -362,8 +362,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.externalDatatableFilterParams) {
       this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
     }
-    let fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
-    fields = this.hiddenFields ? fields + ',' + this.hiddenFields : '';
+    let fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
+    fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
     if (this.dataAPI) {
       this.dataAPI.unsubscribe();
     }
@@ -387,7 +387,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    const fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.')[0]).join();
+    const fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join('__')).join();
     this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
