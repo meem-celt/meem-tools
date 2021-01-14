@@ -1,10 +1,9 @@
 <app-skelton-loader *ngIf="!initialLoad" height = "695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 <form [formGroup]="form" class="rounded revenue px-4 py-2" *ngIf="formFields && formFields.length > 0 && initialLoad && !isReset" >
     <div class="row mx-0 my-2"> 
-    <div class="col-sm-5 p-0 py-1 t-14 d-color"> Revenue Filters</div>
-    <div class="col-sm-7 d-flex p-0">
-        <app-toggle (toggled)="toggleForms($event)" [offText]="'Direct'" [onText]="'Programmatic'"></app-toggle>
-        <button [disabled]="!form.touched" class="btn float-right t-12 py-1 primary-blue-color"
+    <div class="col-sm-10 p-0 py-1 t-14 d-color">{{filterTitle}} Revenue Filters</div>
+    <div class="col-sm-2 d-flex p-0 justify-content-end">
+        <button [disabled]="!form.touched" class="btn t-12 py-1 primary-blue-color"
         [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
         </div>
     </div>

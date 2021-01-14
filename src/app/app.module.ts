@@ -57,6 +57,7 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
+import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -75,6 +76,7 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
     CreateButtonComponent,
     TitleComponent,
     ObjectStatusComponent,
+    DrilldownToggleComponent,
     // FormatNumberPipe
   ],
   imports: [

@@ -15,14 +15,17 @@
                         <div class="col-8" >
                             <app-revenue-breakdown-widget 
                                 [showDate]="false"
-                                [mappings]="pipelineWidgetMappings"
+                                [mappings]="widgetMappings"
                                 [height]="pipelineWidgetHeight"
                                 [header]="pipelineWidgetHeader"
                                 [summaryData]="summaryData">
                             </app-revenue-breakdown-widget>
                         </div>
                         <div class="col-4">
-                            <app-revenue-reconciled [pipelineData] = "pipelineData"></app-revenue-reconciled>
+                            <app-revenue-reconciled 
+                                [header]="revenueReconciledHeader"
+                                [pipelineData] = "pipelineData">
+                            </app-revenue-reconciled>
                         </div>
                      </div>
                      <div class="mx-0 p-0 mt-3">

@@ -76,7 +76,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0]) {
-        if (this.loopValue !== undefined) {
+        if (this.loopValue !== undefined && this.loopValue.length > 0) {
           // Load the overall tab 
           this.data = [result[0].tab[0]];
 

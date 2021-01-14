@@ -417,7 +417,7 @@ export class ApiService {
   }
 
   getSalesPersonMetricData():Observable<any> {
-    return this.http.get<any>(this.config.salesMonthlyMetrics + '/?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
+    return this.http.get<any>(this.config.salesMonthlyMetrics + '?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
   }
 
   getBillableMetric():Observable<any> {
@@ -435,4 +435,9 @@ export class ApiService {
   getProgrammaticPartners(): Observable<any> {
     return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name', { headers: this.headers });
   }
+
+  getProgrammaticDeliveryDataMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
+  }
+
 }

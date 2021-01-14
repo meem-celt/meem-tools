@@ -17,6 +17,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 export class RevenueDrillDownComponent implements OnInit {
   page = DatatableConfig.REVENUE_DRILLDOWN;
   summaryData;
+  revenueReconciledHeader = {};
   revenueReconciledData;
   pipelineData;
   datatableFilterParams = {};
@@ -45,7 +46,28 @@ export class RevenueDrillDownComponent implements OnInit {
     title: 'Revenue Summary',
     subtitle: ''
   }
-  pipelineWidgetMappings = [
+  widgetMappings = [];
+  programmaticWidgetMappings = [
+    {
+      label: 'Pipeline',
+      isMain: true,
+      isBar: false,
+      value: 'total_pipeline'
+    },
+    {
+      label: 'Target',
+      isMain: false,
+      isBar: false,
+      value: 'total_sales_booked'
+    },
+    {
+      label: 'Delivered',
+      isMain: false,
+      isBar: true,
+      value: 'total_delivered_revenue'
+    }
+  ]
+  regularWidgetMappings = [
     {
       label: 'Pipeline',
       isMain: true,
@@ -163,10 +185,53 @@ export class RevenueDrillDownComponent implements OnInit {
   getRevenueSummaryData(params) {
     this.pipelineData = '';
     this.summaryData = {};
-    this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
-      this.summaryData = res;
-      this.pipelineData = (res.total_delivered_revenue).toString();
-    });
+
+    if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
+      this.widgetMappings = this.regularWidgetMappings;
+      this.revenueReconciledHeader = {
+        title: 'Revenue',
+        subtitle: 'Delivered'
+      }
+      this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
+        this.summaryData = res;
+        this.pipelineData = (res.total_delivered_revenue).toString();
+      });
+    } else {
+      this.widgetMappings = this.programmaticWidgetMappings;
+      this.revenueReconciledHeader = {
+        title: 'Total Impressions',
+        subtitle: params['partner__name'] ? params['partner__name'] : 'Overall'
+      }
+
+      let submissionParams = {
+        "report_parameters": {
+          "date_range": {
+            "start_date": params['date__range'].split(',')[0],
+            "end_date": params['date__range'].split(',')[1]
+          },
+          "dimensions": params['partner__name'] ? ['partner__name'] : [],
+          "metrics": ["impressions"]
+        }
+      }
+
+      let breakdownWidgetParams = {
+        "startDate": params['date__range'].split(',')[0],
+        "endDate": params['date__range'].split(',')[1]
+      }
+
+
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParams).subscribe(res => {
+        if (params['partner__name']) {
+          this.pipelineData = res.length > 0 ? res.find(item => item['partner__name'] === params['partner__name'])['impressions__sum'] : '0';
+        } else {
+          this.pipelineData = res[0]['impressions__sum'] ? (res[0]['impressions__sum']).toString() : '0';
+        }
+      })
+
+      this.service.getdrillDownTotal(this.service.toQueryParams(breakdownWidgetParams)).subscribe(res => {
+        this.summaryData = res;
+      });
+    }
   }
 
   ngOnDestroy() {

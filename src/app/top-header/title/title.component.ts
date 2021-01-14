@@ -13,7 +13,16 @@ export class TitleComponent implements OnInit {
   @Input() sticky;
   excludedRoutes = ['campaignDetail'];
   includeChannelLoader = ['advertiser','brand','agency'];
-  channelLoader = false
+  channelLoader = false;
+
+  // Options for Revenue Drilldown Dropdown 
+  drilldownOptions = [
+    { label: 'Regular', value: 'regular' },
+    { label: 'Programmatic', value: 'programmatic' }
+  ]
+
+  selectedDrilldown = this.drilldownOptions[0];
+
   constructor(private dataShare: DataShareService,private router: Router,route:ActivatedRoute) { 
     this.setLoaderState();
     router.events.forEach((event) => {
@@ -33,6 +42,11 @@ export class TitleComponent implements OnInit {
         this.pageDetailsLoaded = true;
       }
     });
+  }
+
+  changeDrilldown(event) {
+    this.selectedDrilldown = event;
+    this.dataShare.setDrilldown(event);
   }
 
   setLoaderState() {

@@ -4,6 +4,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-revenue-filters',
@@ -13,6 +14,7 @@ import { format, startOfMonth, endOfMonth } from 'date-fns';
 })
 export class RevenueFiltersComponent implements OnInit {
   form_name = 'Revenue Drill-Down';
+  filterTitle = 'Regular';
   formFields: any[];
   form: FormGroup;
   initialLoad = false;
@@ -23,10 +25,15 @@ export class RevenueFiltersComponent implements OnInit {
   @Output() public programmaticToggled = new EventEmitter<any>();
   @Output() public selectedPartners = new EventEmitter<any>();
 
-  constructor(private service: ApiService,
+  constructor(
+    private service: ApiService,
+    private dataShare: DataShareService,
     private fieldCS: FieldControlService,) {
-      this.form = this.fieldCS.toFormGroup([]);
-     }
+    this.form = this.fieldCS.toFormGroup([]);
+    this.dataShare.getDrilldown().subscribe(result => {
+      this.toggleForms(result);
+    })
+  }
 
   ngOnInit(): void {
     this.getPartners();
@@ -46,33 +53,39 @@ export class RevenueFiltersComponent implements OnInit {
         this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         this.formFields.forEach(el => {
-          if(el.key !== 'monthSelection' && el.key !== 'org') {
-            if(el.metaData && el.metaData.defaultValue) {
+          if (el.key !== 'monthSelection' && el.key !== 'org') {
+            if (el.metaData && el.metaData.defaultValue) {
               this.form.controls[el.key].setValue(el.metaData.defaultValue);
             }
           }
-          if(el.key === 'org') {
+          if (el.key === 'org') {
             this.service.getCurrentUserInfo().subscribe(res => {
               this.form.controls[el.key].setValue(res);
               this.initialLoad = true;
             });
           }
-        }); 
+        });
       });
       // submit data on first load by default
-      if(this.formFields) {
+      if (this.formFields) {
         this.onSubmit();
-      } 
+      }
     });
   }
 
-  toggleForms(status) {
-    if (status) {
-      this.form_name = 'programmaticDrillDown';
-      this.programmaticToggled.emit(true);
-    } else {
-      this.form_name = 'Revenue Drill-Down';
-      this.programmaticToggled.emit(false);
+  toggleForms(drilldown) {
+    switch (drilldown.value) {
+      case 'regular':
+      default:
+        this.filterTitle = drilldown.label;
+        this.form_name = 'Revenue Drill-Down';
+        this.programmaticToggled.emit(false);
+        break;
+      case 'programmatic':
+        this.filterTitle = drilldown.label;
+        this.form_name = 'programmaticDrillDown';
+        this.programmaticToggled.emit(true);
+        break;
     }
     this.getPartners();
     this.getReport();
@@ -82,17 +95,17 @@ export class RevenueFiltersComponent implements OnInit {
     this.isReset = true;
     if (this.form_name === 'Revenue Drill-Down') {
       this.formFields.forEach(el => {
-        if(el.key !== 'monthSelection' && el.key !== 'org') {
-          if(el.metaData && el.metaData.resetToDefaultValue) {
+        if (el.key !== 'monthSelection' && el.key !== 'org') {
+          if (el.metaData && el.metaData.resetToDefaultValue) {
             if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
-            this.form.controls[el.key].setValue(el.metaData.resetToDefaultValue);
+              this.form.controls[el.key].setValue(el.metaData.resetToDefaultValue);
             }
-          } else{
+          } else {
             this.form.controls[el.key].reset();
           }
         }
       });
-      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
+      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
       this.service.getCurrentUserInfo().subscribe(res => {
         if (this.form.controls['org'].value.id !== res.id) {
@@ -105,14 +118,14 @@ export class RevenueFiltersComponent implements OnInit {
           this.form.controls[field.key].reset();
         }
       })
-      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' +format(endOfMonth(new Date()), 'yyyy-MM-dd'); 
+      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
-      this.form.controls['programmaticPartner'].setValue({id: 0, name: 'All'});
+      this.form.controls['programmaticPartner'].setValue({ id: 0, name: 'All' });
     }
     this.onSubmit();
     this.isReset = false;
   }
- 
+
   onSubmit() {
     let submissionData = {};
     if (this.formFields && this.form_name === 'Revenue Drill-Down') {
@@ -148,8 +161,8 @@ export class RevenueFiltersComponent implements OnInit {
       this.formFields.forEach(field => {
         if (field.key === 'programmaticPartner') {
           if (this.form.controls[field.key].value && this.form.controls[field.key].value.name !== 'All') {
-           submissionData['partner__name'] = this.form.controls[field.key].value.name;
-           this.selectedPartners.emit([this.form.controls[field.key].value]);
+            submissionData['partner__name'] = this.form.controls[field.key].value.name;
+            this.selectedPartners.emit([this.form.controls[field.key].value]);
           } else {
             this.selectedPartners.emit(this.programmaticPartners);
           }

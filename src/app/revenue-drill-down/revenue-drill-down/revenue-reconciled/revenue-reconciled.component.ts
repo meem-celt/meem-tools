@@ -11,7 +11,9 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
   animations: [topHalfLoadingAnimation]
 })
 export class RevenueReconciledComponent implements OnChanges {
+  @Input() header;
   @Input() pipelineData;
+
   deliveredRevenue = '';
   initialLoad = false;
   lastUpdatedValue;
