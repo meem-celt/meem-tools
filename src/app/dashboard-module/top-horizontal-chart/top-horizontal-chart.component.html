@@ -4,7 +4,7 @@
     <div class="loadingAnim row options-row m-0">
         <div class="col-6 text-nowrap">
             <span class="pw-color sbh-14">Top:</span>
-            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownDimensions" [defaultOption]="selectedDimension" (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
+            <app-dashboard-dropdown [disabled] = "disabled" [dashboardLarge]="true" [dropdownOptions]="dropdownDimensions" [defaultOption]="selectedDimension" (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
         </div>
         <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
             <app-date-toggler *ngIf="resultArrived" [default]="defaultParams.report_parameters.time_dimension === 'year' ? true : false" (isYearly)="toggleMonthAndYear($event)"></app-date-toggler>
