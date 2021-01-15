@@ -326,6 +326,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.datepickerRange):
+        case (InputFieldConfig.monthRangePicker):
           if (formValue[field['key']]) {
             if ('metaData' in field && 'range_keys' in field.metaData) {
               const dates = formValue[field['key']].split(",");
@@ -355,6 +356,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.tag):
+        case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']].map(el => el.id);
           }
