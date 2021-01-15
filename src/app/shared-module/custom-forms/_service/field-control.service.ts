@@ -4,6 +4,7 @@ import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
 import { SingleDatePickerField } from '../single-date-picker/single-date-picker-field';
+import { SingleDatePickerWithTimePickerField } from '../single-date-picker-with-timepicker/single-date-picker-with-timepicker-field';
 import { TextboxField } from '../text-box/textbox-field';
 import { DatePickerRangeField } from '../date-range-picker/datepicker-range-field';
 import { TagField } from '../tags/tags.field';
@@ -110,6 +111,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.singleDatePicker):
         control = new SingleDatePickerField(field);
+        break;
+      case (InputFieldConfig.singleDatePickerWithTimePicker):
+        control = new SingleDatePickerWithTimePickerField(field);
         break;
       case (InputFieldConfig.textbox):
         control = new TextboxField(field);
@@ -258,7 +262,7 @@ export class FieldControlService {
       }
     });
   }
-  
+
   setDisabledOnUpdate(formFields, flag) {
     formFields.forEach(field => {
       if (flag && field.isDisabledOnUpdate) {
@@ -352,7 +356,7 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.tag):
           if (formValue[field['key']]) {
-            values[field['key']] = formValue[field['key']].map(el =>el.id);
+            values[field['key']] = formValue[field['key']].map(el => el.id);
           }
           break;
         default:
