@@ -1,8 +1,6 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EmbeddedViewRef, EventEmitter, Output, ComponentFactoryResolver, Renderer2, Injector, ApplicationRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
-import { TimepickerSingleAppendComponent } from '../timepicker-single-append/timepicker-single-append.component';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 
@@ -10,14 +8,13 @@ import { InputFieldConfig } from '../../_config/input-field.config';
   selector: 'app-single-date-picker-with-timepicker',
   templateUrl: './single-date-picker-with-timepicker.component.html',
   styleUrls: ['./single-date-picker-with-timepicker.component.scss'],
-  entryComponents: [TimepickerSingleAppendComponent]
 })
 
 export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
-  @Input() preselect: any;
+  @Input() preselect: Date;
   @Input() datepickerOpen: boolean = false;
 
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
@@ -25,28 +22,25 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
 
   bsConfig: Partial<BsDatepickerConfig>;
 
-  inputValue: string = new Date().toISOString().split('T')[0];
+  date = new Date();
+  inputValue: string;
   dateValue: any;
   disabledValue: string;
   appendTime = null;
   setHeight: string = 'h40';
   onValueChangeDate: any;
+  showDropDown = false;
 
-  constructor(private dataShare: DataShareService,
-    private resolver: ComponentFactoryResolver,
-    private renderer: Renderer2,
-    private injector: Injector,
-    private appRef: ApplicationRef,
-    private _bsDatePicker: BsDatepickerConfig,
+  constructor(private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
-    this.bsConfig = Object.assign({},
-      {
-        containerClass: `theme-default single-date-picker-text`,
-        dateInputFormat: 'DD MMM \'YY hh:mm a',
-        isAnimated: true,
-        adaptivePosition: true,
-        showWeekNumbers: false
-      });
+      this.bsConfig = Object.assign({},
+        {
+          containerClass: `theme-default single-date-picker-text`,
+          dateInputFormat: 'DD MMM \'YY hh:mm a',
+          isAnimated: true,
+          adaptivePosition: true,
+          showWeekNumbers: false
+        });
   }
 
   ngAfterViewInit() {
@@ -61,27 +55,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
-    }
-    this.dataShare.getDropDownStateForFilter().subscribe(res => {
-      if (res && !this.datepickerOpen) {
-        this.datepicker.hide();
-      }
-    });
-    this.dataShare.getToggleCloseDatePicker().subscribe(event => {
-      if (this.datepicker) {
-        this.datepicker.hide();
-      }
-    });
-
-    this.dataShare.getTimepickerSingleAppendTime().subscribe(result => {
-      if (result && result.hasOwnProperty('time') && result['time'] !== null) {
-        this.appendTime = result;
-        if (this.onValueChangeDate) {
-          this.onValueChange(this.onValueChangeDate, true);
-        }
-      }
-    })
-
+    };
     this.cdr.detectChanges();
   }
   ngOnChanges(changes) {
@@ -93,16 +67,6 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     } else {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
-      } else {
-        this.preselect = new Date();
-      }
-    }
-    if (changes && changes.datepickerOpen && this.datepicker) {
-      this.datepickerOpen = changes.datepickerOpen.currentValue;
-      if (this.datepickerOpen) {
-        this.datepicker.show();
-      } else {
-        this.datepicker.hide();
       }
     }
   }
@@ -113,47 +77,27 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     }
   }
 
-  onValueChange(event, hide = false) {
-    let value = null
-    if (event) {
-      this.onValueChangeDate = event;
-      console.log(event, this.appendTime, 'abcd');
-      if (this.appendTime && this.appendTime.hasOwnProperty('time') && this.appendTime.time !== null) {
-        event.setHours(this.appendTime.time.getHours());
-        event.setMinutes(this.appendTime.time.getMinutes());
-        value = new Date(event.getTime()).toISOString();
-      } else {
-        this.bsConfig.isAnimated = false;
-        value = new Date(event.getTime()).toISOString();
-        setTimeout(() => {
-          this.datepicker.show();
-        }, 10);
+  onValueChange(event) {
+    if(event){
+      if (typeof event === 'string') {
+        event = new Date(event);
       }
-      this.form.controls[this.fields.key].setValue(value);
+      this.preselect = event;
+      this.form.controls[this.fields.key].setValue(this.preselect);
     }
   }
 
-  closeable(event) {
-    this.datepickerOpen = false;
-    if (!event) {
-      this.datepickerOpen = true;
-      this.isOpened.next(this.datepickerOpen);
-
-      const factory = this.resolver.resolveComponentFactory(TimepickerSingleAppendComponent);
-      const componentRef = factory.create(this.injector);
-      this.appRef.attachView(componentRef.hostView);
-      const domElem = (componentRef.hostView as EmbeddedViewRef<any>).rootNodes[0] as HTMLElement;
-
-      this.renderer.appendChild(document.getElementsByClassName('bs-datepicker-container')[0], domElem);
-    }
-    this.dataShare.toggleIsDirectiveClose(event);
-  }
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
   }
+
   get isSameComponent() {
     return this.fields.controlType === InputFieldConfig.singleDatePickerWithTimePicker;
+  }
+
+  get placeHolderValue () {
+    return this.preselect ? this.preselect : null;
   }
 }
