@@ -195,6 +195,7 @@ export class TopHorizontalChartComponent implements OnInit {
       }
     }
   }
+  disabled = false;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -279,6 +280,7 @@ export class TopHorizontalChartComponent implements OnInit {
     this.dateRangeOpen = false;
     this.resultArrived = false;
     this.resultEmpty = [true, true, true];
+    this.disabled = true;
     // Clear out all series data. 
     this.revenueGraphData.forEach(chart => {
       chart.series = [];
@@ -423,6 +425,7 @@ export class TopHorizontalChartComponent implements OnInit {
         }
         this.initialLoad = true;
         this.resultArrived = true;
+        this.disabled = false;
         this.cdr.detectChanges();
       }, 1000);
     })
