@@ -3,10 +3,10 @@
   <label class="control-label" [attr.for]="fields.key"
     [ngClass]="fields.showLabel && isSameComponent ? 'd-block' : 'd-none'">{{fields.label}}</label>
   <div class="input-group mb-3" (click)="showDropDown=!showDropDown">
-    <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder">
-    <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [value]="preselect | dateRangeTimeFormat">
-    <div class="input-group-append">
-      <button type="button" class="btn btn-default input-group-btn">
+    <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder" appFieldFocus>
+    <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [value]="preselect | dateRangeTimeFormat" appFieldFocus>
+    <div class="input-group-append input-group-btn">
+      <button type="button" class="btn btn-default">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>
     </div>
