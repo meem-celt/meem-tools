@@ -232,24 +232,37 @@ export class FieldControlService {
       if (formGroup.get(field['key'])) {
         switch (field['controlType']) {
           case (InputFieldConfig.datepickerRange):
-            if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
-              if (field.metaData['appendTimepicker']) {
-                const startKey = field.metaData['range_keys']['start_date'];
-                const endKey = field.metaData['range_keys']['end_date'];
-
-                formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
-              } else {
-                const startKey = field.metaData['range_keys']['start_date'];
-                const endKey = field.metaData['range_keys']['end_date'];
-                formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
-              }
-            }
+            const startKey = field.metaData['range_keys']['start_date'];
+            const endKey = field.metaData['range_keys']['end_date'];
+            formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
             break;
           case (InputFieldConfig.datepickerRangeWithTimepicker):
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
               const startKey = field.metaData['range_keys']['start_date'];
+              const startTime = field.metaData['range_keys']['start_time'];
+
               const endKey = field.metaData['range_keys']['end_date'];
-              formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+              const endTime = field.metaData['range_keys']['end_time'];
+
+              let startDate = new Date(value[startKey]);
+              let startHours = value[startTime].split(':')[0];
+              let startMins = value[startTime].split(':')[1];
+              let startSecs = value[startTime].split(':')[2];
+
+              startDate.setHours(startHours);
+              startDate.setMinutes(startMins);
+              startDate.setSeconds(startSecs);
+
+              let endDate = new Date(value[endKey]);
+              let endHours = value[endTime].split(':')[0];
+              let endMins = value[endTime].split(':')[1];
+              let endSecs = value[endTime].split(':')[2];
+
+              endDate.setHours(endHours);
+              endDate.setMinutes(endMins);
+              endDate.setSeconds(endSecs);
+
+              formGroup.controls[field['key']].setValue([startDate, endDate]);
             }
             break;
           case (InputFieldConfig.progressChips):

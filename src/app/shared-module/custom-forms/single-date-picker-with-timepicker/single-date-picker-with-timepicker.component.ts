@@ -24,9 +24,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
 
   date = new Date();
   inputValue: string;
-  dateValue: any;
   disabledValue: string;
-  appendTime = null;
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
@@ -58,10 +56,10 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     };
     this.cdr.detectChanges();
   }
+  
   ngOnChanges(changes) {
     let value = null;
     if (changes && changes.preselect && changes.preselect.currentValue !== null && changes.preselect.currentValue !== undefined) {
-      this.dateValue = changes.preselect.currentValue;
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       this.form.controls[this.fields.key].setValue(value);
     } else {
@@ -70,6 +68,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
       }
     }
   }
+
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];

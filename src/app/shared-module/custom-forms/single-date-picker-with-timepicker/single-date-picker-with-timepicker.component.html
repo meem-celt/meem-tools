@@ -10,8 +10,7 @@
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>
     </div>
-  </div>
-  
+  </div>  
   <div *ngIf="showDropDown" class="dropdown-content date-time-picker">
     <bs-datepicker-inline (bsValueChange)="onValueChange($event)" [bsValue]="preselect" [bsConfig]="bsConfig"></bs-datepicker-inline>
     <div class="d-flex align-items-center mx-3 mb-3">

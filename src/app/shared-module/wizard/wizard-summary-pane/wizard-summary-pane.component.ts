@@ -89,7 +89,7 @@ export class WizardSummaryPaneComponent {
       endDate.setHours(endTime.getHours());
       endDate.setMinutes(endTime.getMinutes());    
 
-      this.lineItemDate = new Date(startDate.getTime()).toISOString().split('T')[0] + "," + new Date(endDate.getTime()).toISOString().split('T')[0]
+      this.lineItemDate = new Date(startDate.getTime()).toISOString() + "," + new Date(endDate.getTime()).toISOString()
     } else {
       this.lineItemDate = this.lineItemdata['lineItemDateRange'];
     }
