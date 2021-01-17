@@ -25,35 +25,42 @@ export namespace DatatableConfig {
     export const LINEITEM: string = 'lineItem';
     export const REVENUEPANE = 'RevenueDrillDownPane'
 
-    export const DATATABLE_LINK_ACTION: {} = {
-        'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
-        'leadDetail':
-            {
-                'line items' : { 'type': PANE, 'url': LINEITEM },
-                'goals' : { 'type': PANE, 'url': GOALS }
-            },
-        'lineItemDetail': 
-            {
-                'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
-            },
-        'channels': { 
-            'agency': { 'type': LINK, 'url': 'channels/agency/' },
-            'advertiser': { 'type': LINK, 'url': 'channels/advertiser/' },
-            'brand': { 'type': LINK, 'url': 'channels/brand/' },
-            'contacts': { 'type': EDITPANE, 'url': EditButton.editContact, 'id': 'id' },
-            'meetings': { 'type': EDITPANE, 'url': EditButton.editMeeting, 'id': 'id' }
-        },
-        'channels-detail': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id' },
-        'channels-brands': {'type': LINK, 'url': 'channels/brand/' , 'id' : 'id'},
-        'revenuedrill-down': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'line_item__lead' },
-        'Revenue Drill-Down' : {'type': LINK, 'url': 'core/campaignDetail/', 'id': 'line_item__campaignadtarget__campaign'},
-        'RevenueDrillDownPane' : {
-            'line items' : { 'type': REVENUEPANE, 'url': '' , 'id': 'line_item' },
-            'goals' : { 'type': REVENUEPANE, 'url': '' , 'id': 'line_item__campaignadtarget' },
-        },
-        'campaignDetail': 
-            {
-                'goals' : { 'type': PANE, 'url': GOALS },
-            },
-    };
+    // export const DATATABLE_LINK_ACTION: {} = {
+    //     'leadSummary': { 'type': LINK, 'url': 'core/leadDetail/' },
+    //     'leadDetail':
+    //         {
+    //             'line items' : { 'type': PANE, 'url': LINEITEM },
+    //             'goals' : { 'type': PANE, 'url': GOALS }
+    //         },
+    //     'lineItemDetail': 
+    //         {
+    //             'goals' : { 'type': LINK, 'url': 'core/goalDetail/' }
+    //         },
+    //     'channels': { 
+    //         'agency': { 'type': LINK, 'url': 'channels/agency/' },
+    //         'advertiser': { 'type': LINK, 'url': 'channels/advertiser/' },
+    //         'brand': { 'type': LINK, 'url': 'channels/brand/' },
+    //         'contacts': { 'type': EDITPANE, 'url': EditButton.editContact, 'id': 'id' },
+    //         'meetings': { 'type': EDITPANE, 'url': EditButton.editMeeting, 'id': 'id' }
+    //     },
+    //     'channels-detail': { 
+    //         'advertiser':{'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id'},
+    //         'lead':{'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'id'},
+    //         'brand':{'type': LINK, 'url': 'core/brand/' , 'id' : 'id'},
+    //         'agency':{'type': LINK, 'url': 'core/agency/' , 'id' : 'id'},
+    //         'contacts': { 'type': EDITPANE, 'url': EditButton.editContact, 'id': 'id' },
+    //         'meetings': { 'type': EDITPANE, 'url': EditButton.editContact, 'id': 'id' },
+    //     },
+    //     'channels-brands': {'type': LINK, 'url': 'channels/brand/' , 'id' : 'id'},
+    //     'revenuedrill-down': { 'type': LINK, 'url': 'core/leadDetail/' , 'id' : 'line_item__lead' },
+    //     'Revenue Drill-Down' : {'type': LINK, 'url': 'core/campaignDetail/', 'id': 'line_item__campaignadtarget__campaign'},
+    //     'RevenueDrillDownPane' : {
+    //         'line items' : { 'type': REVENUEPANE, 'url': '' , 'id': 'line_item' },
+    //         'goals' : { 'type': REVENUEPANE, 'url': '' , 'id': 'line_item__campaignadtarget' },
+    //     },
+    //     'campaignDetail': 
+    //         {
+    //             'goals' : { 'type': PANE, 'url': GOALS },
+    //         },
+    // };
 }
