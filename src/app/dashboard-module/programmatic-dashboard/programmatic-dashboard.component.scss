@@ -37,35 +37,6 @@
                 color: $light-gray;
             }
         }
-        .series-indicators {
-            padding: 0 10px;
-            background-color: #1f2232;
-            border-radius: 25px;
-        }
-        .indicator-wrapper {
-            margin: 0 5px;
-        }
-        .indicator {
-            width: 8px;
-            height: 4px;
-            border-radius: 2px;
-            margin-right: 3px;
-            display: inline-block;
-            top: -1px;
-            position: relative;
-        }
-        .chart-series-a {
-            background-color: $live-green;
-        }
-        .chart-series-b {
-            background-color: $purpley;
-        }
-        .chart-series-c {
-            background-color: $light-gray;
-        }
-        .chart-series-d {
-            background-color: #d17905;
-        }
     }
     .chart-wrapper {
         display: block;
@@ -119,4 +90,36 @@
 ::ng-deep .dropdown-menu {
   right: 0px !important;
   left: unset !important;
+}
+
+.series-indicators {
+    padding: 0 10px;
+    margin:  0 16px;
+    background-color: #1f2232;
+    border-radius: 25px;
+    height: 24px;
+}
+.indicator-wrapper {
+    margin: 0 5px;
+}
+.indicator {
+    width: 8px;
+    height: 4px;
+    border-radius: 2px;
+    margin-right: 3px;
+    display: inline-block;
+    top: -1px;
+    position: relative;
+}
+.chart-series-a {
+    background-color: $live-green;
+}
+.chart-series-b {
+    background-color: $purpley;
+}
+.chart-series-c {
+    background-color: $light-gray;
+}
+.chart-series-d {
+    background-color: #d17905;
 }

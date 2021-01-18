@@ -61,7 +61,7 @@
                         </ng-container>
                     </ul>
                 </div>
-                <div class="t-14 my-3 d-flex justify-content-end p-0"
+                <!-- <div class="t-14 my-3 d-flex justify-content-end p-0"
                     *ngIf="revenueGraphData.series && revenueGraphData.series.length <= 2">
                     <div class="series-indicators bd-color">
                         <span class="t-10 cg-color indicator-wrapper"
@@ -72,20 +72,45 @@
                             {{series.name}}
                         </span>
                     </div>
-                </div>
+                </div> -->
                 <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
                     <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
                 </div>
             </div>
         </div>
     </form>
+    <div class="t-14 mt-2 p-0 series-indicators bd-color" *ngIf="revenueGraphData.series">
+        <div class="d-flex justify-content-start pl-3">
+            <span class="t-10 cg-color indicator-wrapper mt-2"
+                *ngFor="let series of revenueGraphData.series; let i = index">
+                <span
+                    [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2, 'chart-series-d': i===3}"
+                    class="indicator"></span>
+                {{series.name}}
+            </span>
+        </div>
+    </div>
     <!-- Transitional Loader -->
     <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
         <app-dashboard-loader></app-dashboard-loader>
     </div>
     <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
-        <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
-        <x-chartist *ngIf="!resultEmpty" [type]="type" id="svg" [data]="revenueGraphData"
-            [options]="revenueGraphOptions" [events]="revenueGraphEvents" class="programmatc"></x-chartist>
+        <div class="d-flex flex-row">
+            <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
+            <x-chartist *ngIf="!resultEmpty" [type]="type" id="svg" [data]="revenueGraphData"
+            [options]="revenueGraphOptions" [events]="revenueGraphEvents" class="programmatc" 
+            [ngClass]="expand ? col-10 : col-12"></x-chartist>
+        <div class="t-14 mt-2 p-0 series-indicators bd-color" *ngIf="revenueGraphData.series && expand"  [ngClass]="expand ? col-2 : col-0">
+            <div class="d-flex justify-content-start pl-3 flex-column">
+                <span class="t-10 cg-color indicator-wrapper mt-2"
+                    *ngFor="let series of revenueGraphData.series; let i = index">
+                    <span
+                        [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2, 'chart-series-d': i===3}"
+                        class="indicator"></span>
+                    {{series.name}}
+                </span>
+            </div>
+        </div>
+        </div>
     </div>
 </div>

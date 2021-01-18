@@ -160,6 +160,8 @@ export class ProgrammaticDashboardComponent implements OnInit {
     'partner__name': ''
   }
   tooltipOffset: Number = 440;
+  maxCheckAble =  5;
+  options = { 'id': 0, 'name': 'All' };
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -168,12 +170,12 @@ export class ProgrammaticDashboardComponent implements OnInit {
         label: 'programmaticPartner',
         url: `core/programmatic_partner/?fields=id,name&`,
         placeHolder: `Search`,
-        maxCheckAble: 1000,
-        options: { 'id': 0, 'name': 'All' }
+        maxCheckAble: this.maxCheckAble,
+        options:''
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
+   // this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -220,6 +222,26 @@ export class ProgrammaticDashboardComponent implements OnInit {
           this.getData(params, programmaticPartners[i],programmaticPartners.length ,i);
         }
       }
+    } else {
+      this.apiService.getProgrammaticPartner().subscribe(res => {
+        if (res && res.results) {
+          let progPartner = [];
+          res.results.forEach((partner,index) => {
+            let params = Object.assign({}, this.defaultParams);
+            params['date__range'] = this.setDaysValue(this.selectedDateRange.value);
+            params['partner__name'] = partner.name;
+            progPartner.push(partner)
+            if(index <= 4) {
+              let progLength = res.results.length < 5 ? res.results.length : 5;
+              this.getData(params, partner, progLength ,index);
+            }
+            if(index + 1 === res.results.length) {
+              this.filterForm.controls['programmaticPartner'].setValue(progPartner);
+              this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' programmatic partners';
+            }
+          });
+        }
+      });
     }
   }
 
@@ -254,13 +276,15 @@ export class ProgrammaticDashboardComponent implements OnInit {
         label: 'programmaticPartner',
         url: `core/programmatic_partner/?fields=id,name&`,
         placeHolder: `Search`,
-        maxCheckAble: 1000,
-        options: { 'id': 0, 'name': 'All' }
+        maxCheckAble: this.expand ? 1000 : 5,
+        options: this.expand ? { 'id': 0, 'name': 'All' } : ''
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.selectedProgrammaticPartner = 'All';
-    this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
+    if(this.expand) {
+      this.selectedProgrammaticPartner = 'All';
+      this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
+    }
     this.changeLabels();
     //  this.selectedDrilldown = 'All';
     // this.changeDimension(this.selectedDimension);
@@ -294,10 +318,38 @@ export class ProgrammaticDashboardComponent implements OnInit {
       this.expand = false;
       this.revenueGraphOptions.height = '298px';
       this.tooltipOffset = 437;
+      let selectedValues = this.filterForm.controls['programmaticPartner'].value;
+      this.filterField = [
+        new MultiSelectCheckboxDropdownSmallFieldSharedModule({
+          key: 'programmaticPartner',
+          label: 'programmaticPartner',
+          url: `core/programmatic_partner/?fields=id,name&`,
+          placeHolder: `Search`,
+          maxCheckAble: 5,
+          options: ''
+        })
+      ];
+      this.filterForm = this.fieldCS.toFormGroup(this.filterField);
+      if(selectedValues[0].name !== 'All') {
+        this.filterForm.controls['programmaticPartner'].setValue(selectedValues);
+      } 
     } else {
       this.expand = true;
       this.revenueGraphOptions.height = '598px';
       this.tooltipOffset = 0;
+      let selectedValues = this.filterForm.controls['programmaticPartner'].value;
+      this.filterField = [
+        new MultiSelectCheckboxDropdownSmallFieldSharedModule({
+          key: 'programmaticPartner',
+          label: 'programmaticPartner',
+          url: `core/programmatic_partner/?fields=id,name&`,
+          placeHolder: `Search`,
+          maxCheckAble: 1000,
+          options: { 'id': 0, 'name': 'All' }
+        })
+      ];
+      this.filterForm = this.fieldCS.toFormGroup(this.filterField);
+      this.filterForm.controls['programmaticPartner'].setValue(selectedValues);
     }
     this.resultArrived = false;
     this.changeLabels();
@@ -383,17 +435,17 @@ export class ProgrammaticDashboardComponent implements OnInit {
         this.revenueGraphOptions.axisX = {
           labelInterpolationFnc: (value, index, label) => {
             let xLabels;
-            if (label.length > 7 && label.length <= 15) {
-              xLabels = index % 2 === 0 || index === label.length - 1 ? value : null;
-              return this.getXAxisLabel(xLabels);
-            }
-            else if (label.length > 15) {
-              xLabels = index % 5 === 0 || index === label.length - 1 ? value : null;
-              return this.getXAxisLabel(xLabels);
-            }
-            else {
+            // if (label.length > 7 && label.length <= 15) {
+            //   xLabels = index % 2 === 0 || index === label.length - 1 ? value : null;
+            //   return this.getXAxisLabel(xLabels);
+            // }
+            // else if (label.length > 15) {
+            //   xLabels = index % 5 === 0 || index === label.length - 1 ? value : null;
+            //   return this.getXAxisLabel(xLabels);
+            // }
+            // else {
               return this.getXAxisLabel(value);
-            }
+          //  }
           }
         }
 
@@ -406,7 +458,6 @@ export class ProgrammaticDashboardComponent implements OnInit {
         } else {
           this.resultEmpty = false;
         }
-
         if(totalLength === index+1) {
           this.revenueGraphData.series.sort((a, b) => b.name - a.name);
           this.resultArrived = true;
