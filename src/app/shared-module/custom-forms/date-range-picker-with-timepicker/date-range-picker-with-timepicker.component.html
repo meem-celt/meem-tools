@@ -19,10 +19,10 @@
         </bs-daterangepicker-inline>
         <div class="d-flex align-items-center mx-3 mb-3">
             <span class="sbh-12 l-color">Start Time: </span>
-            <timepicker [(ngModel)]="startTime" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
+            <timepicker [(ngModel)]="preselect[0]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
             </timepicker>
             <span class="sbh-12 l-color">End Time: </span>
-            <timepicker [(ngModel)]="endTime" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
+            <timepicker [(ngModel)]="preselect[1]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
             </timepicker>
         </div>
     </div>

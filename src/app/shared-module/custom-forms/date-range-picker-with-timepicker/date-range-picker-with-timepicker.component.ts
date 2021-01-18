@@ -23,8 +23,6 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
 
   today = new Date();
-  startTime = new Date();
-  endTime = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
 
   bsConfig: Partial<BsDatepickerConfig>;
@@ -75,10 +73,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   ngOnChanges(changes) {
-    let value = null;
     if (changes && changes.preselect && changes.preselect.currentValue !== null && changes.preselect.currentValue !== undefined) {
-      value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.form.controls[this.fields.key].setValue(value);
+      this.form.controls[this.fields.key].setValue(changes.preselect.currentValue);
     } else {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = this.form.controls[this.fields.key].value;
@@ -95,23 +91,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   onValueChange(event) {
     if(event){
-      // Set Start and End Time
-      if (typeof event === 'string') {
-        event = event.split(',')
-        event[0] = new Date(event[0]);
-        event[1] = new Date(event[1]);
-      }
-
-      event[0].setHours(this.startTime.getHours());
-      event[0].setMinutes(this.startTime.getMinutes());
-      event[0].setSeconds(this.startTime.getSeconds());
-
-      event[1].setHours(this.endTime.getHours());
-      event[1].setMinutes(this.endTime.getMinutes());
-      event[1].setSeconds(this.endTime.getSeconds());
-
       this.preselect = event;
       this.form.controls[this.fields.key].setValue(this.preselect);
+      this.cdr.detectChanges();
     }
   }
 
