@@ -31,7 +31,8 @@ export class TopHorizontalChartComponent implements OnInit {
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
 
 
-  selectedYear = '2020';
+  currentYear = new Date().getFullYear();
+  selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
 
   /* Dropdown Metric Options */
@@ -198,6 +199,7 @@ export class TopHorizontalChartComponent implements OnInit {
   disabled = false;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+    this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-top-brand',
@@ -205,14 +207,14 @@ export class TopHorizontalChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search Year',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': '2020', 'value': 2020 }
+        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year-top-brand'].setValue([
-      { 'id': 0, 'name': '2020', 'value': 2020 },
-      { 'id': 1, 'name': '2019', 'value': 2019 },
-      { 'id': 2, 'name': '2018', 'value': 2018 }
+      { 'id': 0, 'name': (this.currentYear).toString(), 'value': this.currentYear },
+      { 'id': 1, 'name': (this.currentYear - 1).toString(), 'value': this.currentYear - 1 },
+      { 'id': 2, 'name': (this.currentYear - 2).toString(), 'value': this.currentYear - 2 }
     ]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -342,9 +344,9 @@ export class TopHorizontalChartComponent implements OnInit {
   // Reset All Filters
   resetFilters() {
     this.filterForm.controls['year-top-brand'].setValue([
-      { 'id': 0, 'name': '2020', 'value': 2020 },
-      { 'id': 1, 'name': '2019', 'value': 2019 },
-      { 'id': 2, 'name': '2018', 'value': 2018 }
+      { 'id': 0, 'name': (this.currentYear).toString(), 'value': this.currentYear },
+      { 'id': 1, 'name': (this.currentYear - 1).toString(), 'value': this.currentYear - 1 },
+      { 'id': 2, 'name': (this.currentYear - 2).toString(), 'value': this.currentYear - 2 }
     ]);
     this.changeDateRange();
   }
