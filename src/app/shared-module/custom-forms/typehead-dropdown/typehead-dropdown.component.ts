@@ -68,12 +68,17 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setDefaultValueSelf() {
-    if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] 
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
           this.form.controls[this.fields.key].value === "")) {
       this.service.getBaseURL("core/users/me/?fields=id,name").subscribe(result => {
         if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
-          this.form.controls[this.fields.key].setValue(result);
+          const url = this.fields.metaData['initialDefaultValueSelfURL'];
+          this.service.getBaseURL(url + result['id']).subscribe(data => {
+            if (data && data.results.length > 0 && data.results[0]) {
+              this.form.controls[this.fields.key].setValue(data.results[0]);
+            }
+          });
         }
       })
     }
