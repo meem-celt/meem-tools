@@ -4,6 +4,7 @@ import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
 import { SingleDatePickerField } from '../single-date-picker/single-date-picker-field';
+import { SingleDatePickerWithTimePickerField } from '../single-date-picker-with-timepicker/single-date-picker-with-timepicker-field';
 import { TextboxField } from '../text-box/textbox-field';
 import { DatePickerRangeField } from '../date-range-picker/datepicker-range-field';
 import { TagField } from '../tags/tags.field';
@@ -25,6 +26,11 @@ import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-da
 import { MonthPickerField } from '../month-picker/month-picker';
 import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
 import { BasicDropdownField } from '../basic-dropdown/basic-dropdown';
+import { ImageUploadField } from '../image-upload/image-upload';
+import { ToggleField } from '../toggle-field/toggle-field';
+import { TextAreaField } from '../text-area/text-area';
+import { ContactField } from '../contact-field/contact-field';
+import { format } from 'date-fns';
 
 
 @Injectable()
@@ -107,6 +113,9 @@ export class FieldControlService {
       case (InputFieldConfig.singleDatePicker):
         control = new SingleDatePickerField(field);
         break;
+      case (InputFieldConfig.singleDatePickerWithTimePicker):
+        control = new SingleDatePickerWithTimePickerField(field);
+        break;
       case (InputFieldConfig.textbox):
         control = new TextboxField(field);
         break;
@@ -158,6 +167,12 @@ export class FieldControlService {
       case (InputFieldConfig.basicDropdown):
         control = new BasicDropdownField(field);
         break;
+      case (InputFieldConfig.imageUpload):
+        control = new ImageUploadField(field);
+        break;
+      case (InputFieldConfig.toggle):
+        control = new ToggleField(field);
+        break;
       case (InputFieldConfig.discountCalculator):
         control = new DiscountCalculatorField(field);
         break;
@@ -166,6 +181,12 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.datepickerRangeWithTimepicker):
         control = new DatePickerRangeWithTimepickerField(field);
+        break;
+      case (InputFieldConfig.textArea):
+        control = new TextAreaField(field);
+        break;
+      case (InputFieldConfig.contact):
+        control = new ContactField(field);
         break;
       default:
         control = null;
@@ -212,25 +233,37 @@ export class FieldControlService {
       if (formGroup.get(field['key'])) {
         switch (field['controlType']) {
           case (InputFieldConfig.datepickerRange):
-            if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
-              if (field.metaData['appendTimepicker']) {
-                const startKey = field.metaData['range_keys']['start_date'];
-                const endKey = field.metaData['range_keys']['end_date'];
-
-                formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
-              } else {
-                const startKey = field.metaData['range_keys']['start_date'];
-                const endKey = field.metaData['range_keys']['end_date'];
-                formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
-              }
-            }
+            const startKey = field.metaData['range_keys']['start_date'];
+            const endKey = field.metaData['range_keys']['end_date'];
+            formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
             break;
           case (InputFieldConfig.datepickerRangeWithTimepicker):
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
               const startKey = field.metaData['range_keys']['start_date'];
-              const endKey = field.metaData['range_keys']['end_date'];
+              const startTime = field.metaData['range_keys']['start_time'];
 
-              formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+              const endKey = field.metaData['range_keys']['end_date'];
+              const endTime = field.metaData['range_keys']['end_time'];
+
+              let startDate = new Date(value[startKey]);
+              let startHours = value[startTime].split(':')[0];
+              let startMins = value[startTime].split(':')[1];
+              let startSecs = value[startTime].split(':')[2];
+
+              startDate.setHours(startHours);
+              startDate.setMinutes(startMins);
+              startDate.setSeconds(startSecs);
+
+              let endDate = new Date(value[endKey]);
+              let endHours = value[endTime].split(':')[0];
+              let endMins = value[endTime].split(':')[1];
+              let endSecs = value[endTime].split(':')[2];
+
+              endDate.setHours(endHours);
+              endDate.setMinutes(endMins);
+              endDate.setSeconds(endSecs);
+
+              formGroup.controls[field['key']].setValue([startDate, endDate]);
             }
             break;
           case (InputFieldConfig.progressChips):
@@ -243,7 +276,7 @@ export class FieldControlService {
       }
     });
   }
-  
+
   setDisabledOnUpdate(formFields, flag) {
     formFields.forEach(field => {
       if (flag && field.isDisabledOnUpdate) {
@@ -307,6 +340,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.datepickerRange):
+        case (InputFieldConfig.monthRangePicker):
           if (formValue[field['key']]) {
             if ('metaData' in field && 'range_keys' in field.metaData) {
               const dates = formValue[field['key']].split(",");
@@ -329,6 +363,10 @@ export class FieldControlService {
             }
           }
           break;
+        case (InputFieldConfig.singleDatePickerWithTimePicker):
+          const value = formValue[field['key']];
+          values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
+          break;
         case (InputFieldConfig.radio):
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
@@ -336,10 +374,15 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.tag):
+        case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            values[field['key']] = formValue[field['key']].map(el =>el.id);
+            values[field['key']] = formValue[field['key']].map(el => el.id);
           }
           break;
+        default:
+          values[field['key']] = formValue[field['key']];
+          break;
+
       }
     });
     return values;

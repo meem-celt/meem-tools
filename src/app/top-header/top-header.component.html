@@ -12,13 +12,8 @@
                         <i class="live_badge"></i>
                         <a class="live-now sbh-12 text-nowrap">Live view</a>
                     </li>
-                    <li *ngIf="editPencil">
-                        <a *ngIf="router.url.includes('lineItemDetail')" tooltip="Edit Line Item" placement="bottom"  class="cursor" container="body" (click)="toggleEdit()">
-                            <span class="icon2-edit ic-16 cg-color"></span>
-                        </a>
-                        <a *ngIf="router.url.includes('leadDetail')" tooltip="Edit Lead" placement="bottom"  class="cursor" container="body" (click)="toggleEdit()">
-                            <span class="icon2-edit ic-16 cg-color"></span>
-                        </a>
+                    <li>
+                        <app-edit-button></app-edit-button>
                     </li>
                     <li>
                         <a tooltip="Reports" placement="bottom"  class="cursor pr-0" container="body" (click)="reportPane=!reportPane;" *appPageComponentAction="'reportPane'">

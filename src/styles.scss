@@ -1829,14 +1829,6 @@ i.icon.negotiation {
 		&:hover {
 			// opacity: 0.8;
 		}
-
-		&::before {
-			content: "\e909";
-			position: absolute;
-			font-size: 15px;
-			top: 5px;
-			right: 4px;
-		}
 	}
 
 	&.--history-btn {
@@ -2768,6 +2760,7 @@ main::after {
 
 /* Timepicker Styles */
 .bs-timepicker-field {
+	height: unset;
 	border: none;
 	border-radius: 0;
     border-bottom: 1px solid #2f325a;

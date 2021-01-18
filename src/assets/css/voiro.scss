@@ -300,3 +300,11 @@ i.targeting_count_icon {
   border-color: $primary-blue !important;
   border-width: 2px !important;
 }
+
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0; 
+}

@@ -35,6 +35,7 @@ export class AdvertiserDetailComponent implements OnInit {
   channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
 
   dataSubscription: any;
+  editButtonToggle = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -48,9 +49,17 @@ export class AdvertiserDetailComponent implements OnInit {
     });
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+          this.editButtonToggle = result['isOpened'];
+      }
+    });
   }
 
   getAdvertiser() {
+    this.advertiserLoaded = false;
+    this.advertiserMetaData = [];
+    this.count = 0;
     this.dataSubscription = this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.advertiser = data;
       if(this.advertiser.tags) {
@@ -80,6 +89,7 @@ export class AdvertiserDetailComponent implements OnInit {
   }
   
   getAdvertiserSummary() {
+    this.summaryLoaded = false;
     this.filters['status'] = 'Live,Completed,Paused';
     this.filters['lead__advertiser'] = this.id;
     this.service.getCampaignSummary(this.filters).subscribe(result => {
@@ -94,6 +104,11 @@ export class AdvertiserDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+  
+  reloadPage(event) {
+    this.getAdvertiser();
+    this.getAdvertiserSummary();
   }
 
   ngOnDestroy() {

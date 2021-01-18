@@ -39,7 +39,7 @@ export class WizardService {
                     value[key] = formValue[key].id;
                     break;
                 case 'lineItemDateRange':
-                    let dates = formValue[key].split(',');
+                    let dates = formValue[key];
 
                     let start = new Date(dates[0]).toISOString();
 
@@ -52,6 +52,7 @@ export class WizardService {
                     value['endDate'] = end.split('T')[0];
                     value['endTime'] = end.split('T')[1];
                     value['endTime'] = value['endTime'].split('.')[0];
+
                     break;
                 case 'name':
                 case 'lineItemOption':

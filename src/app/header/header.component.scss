@@ -152,12 +152,15 @@ li {
 }
 
 .create-new-menu {
-    width: 200px;
+    // width: 200px;
     // height: 200px;
     .create-item {
         border-radius: 6px;;
-        margin: 16px;
-        margin-bottom: 16px !important;
+        margin-left: 12px;
+        margin-right: 12px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        // margin-bottom: 16px !important;
         background-color: $primary-blue;
         height: 32px;
         text-align: center;

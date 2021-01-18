@@ -49,6 +49,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.options = this.fields.options;
     }
     this.setDefaultValue();
+    this.setDefaultValueSelf();
     this.setSearchFilterByKey();
 
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
@@ -63,6 +64,18 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.form.controls[this.fields.key].value === "")) {
       this.valueDropDown = this.fields.metaData['initialDefaultValue'];
       this.form.controls[this.fields.key].setValue(this.fields.metaData['initialDefaultValue']);
+    }
+  }
+
+  setDefaultValueSelf() {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] 
+        && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+          this.form.controls[this.fields.key].value === "")) {
+      this.service.getBaseURL("core/users/me/?fields=id,name").subscribe(result => {
+        if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
+          this.form.controls[this.fields.key].setValue(result);
+        }
+      })
     }
   }
 

@@ -9,7 +9,7 @@ export class DateRangeTimePipe implements PipeTransform {
   transform(value: any): any {
     if (value) {
       let dates = [];
-      value = value.split(',');
+      value = value.toString().split(',');
       if (value.length == 2 || value.length == 1) {
         value.forEach(date => {
           if (new Date(date)) {
