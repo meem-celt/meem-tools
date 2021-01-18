@@ -2760,6 +2760,7 @@ main::after {
 
 /* Timepicker Styles */
 .bs-timepicker-field {
+	height: unset;
 	border: none;
 	border-radius: 0;
     border-bottom: 1px solid #2f325a;
