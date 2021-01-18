@@ -30,6 +30,7 @@ import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
+import { format } from 'date-fns';
 
 
 @Injectable()
@@ -361,6 +362,10 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
+          break;
+        case (InputFieldConfig.singleDatePickerWithTimePicker):
+          const value = formValue[field['key']];
+          values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
           break;
         case (InputFieldConfig.radio):
         case (InputFieldConfig.progressChips):
