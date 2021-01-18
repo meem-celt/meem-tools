@@ -104,7 +104,6 @@ import { RateDetailsComponent } from './wizard/rate-details/rate-details.compone
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
-import { TimepickerAppendComponent } from './custom-forms/timepicker-append/timepicker-append.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
 import { SingleDatePickerWithTimePickerComponent } from './custom-forms/single-date-picker-with-timepicker/single-date-picker-with-timepicker.component';
@@ -208,7 +207,6 @@ import { ContactFieldComponent } from './custom-forms/contact-field/contact-fiel
     RateCardTreeComponent,
     RateMatrixModalComponent,
     DiscountCalculatorComponent,
-    TimepickerAppendComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
     LineItemDocumentsComponent,

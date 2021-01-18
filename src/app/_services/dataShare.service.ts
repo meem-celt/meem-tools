@@ -27,8 +27,6 @@ export class DataShareService {
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
-    private timepickerAppendTime = new BehaviorSubject<{}>({ 'startTime': null, 'endTime': null });
-    private timepickerSingleAppendTime = new BehaviorSubject<{}>({ 'time': null });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName': null });
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
@@ -56,18 +54,6 @@ export class DataShareService {
     }
     setRateCardJourney(state) {
         this.selectedRateCardJourney.next(state);
-    }
-    getTimepickerAppendTime() {
-        return this.timepickerAppendTime.asObservable();
-    }
-    setTimepickerAppendTime(state) {
-        this.timepickerAppendTime.next(state);
-    }
-    getTimepickerSingleAppendTime() {
-        return this.timepickerSingleAppendTime.asObservable();
-    }
-    setTimepickerSingleAppendTime(state) {
-        this.timepickerSingleAppendTime.next(state);
     }
     toggleAddState(state) {
         this.toggleAdd.next(state);

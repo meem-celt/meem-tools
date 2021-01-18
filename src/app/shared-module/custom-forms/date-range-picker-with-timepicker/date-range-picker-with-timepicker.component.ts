@@ -1,7 +1,6 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, ComponentFactoryResolver, Injector, ApplicationRef, EmbeddedViewRef, Renderer2 } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
-import { TimepickerAppendComponent } from '../timepicker-append/timepicker-append.component';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
@@ -10,9 +9,9 @@ import { InputFieldConfig } from '../../_config/input-field.config';
 @Component({
   selector: 'app-date-range-picker-with-timepicker',
   templateUrl: './date-range-picker-with-timepicker.component.html',
-  styleUrls: ['./date-range-picker-with-timepicker.component.scss'],
-  entryComponents: [TimepickerAppendComponent]
+  styleUrls: ['./date-range-picker-with-timepicker.component.scss']
 })
+
 export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
