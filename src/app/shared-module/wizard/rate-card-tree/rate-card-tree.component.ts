@@ -37,7 +37,7 @@ export class RateCardTreeComponent implements OnInit {
 
 
   ngOnChanges(changes) {
-    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue.length > 0) {
+    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0) {
       this.preselectRateCard(changes.rateCardJourney.currentValue);
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {

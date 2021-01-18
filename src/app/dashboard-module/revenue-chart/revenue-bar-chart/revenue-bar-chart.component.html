@@ -24,7 +24,7 @@
                 (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
         </div>
         <!-- Drilldown -->
-        <div *ngIf="filterField[1]" class="dropdown dr-col py-3 text-nowrap" (click)="drilldownOpen = true" clickOutside
+        <div *ngIf="filterField[1]" class="dropdown dr-col py-3 text-nowrap" (click)="drilldownOpen = !drilldownOpen" clickOutside
             (clickOutside)="drilldownOpen = false">
             <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
             <span class="cursor ic-12 cg-color"

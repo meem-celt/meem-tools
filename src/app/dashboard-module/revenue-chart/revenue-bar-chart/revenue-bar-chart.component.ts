@@ -189,6 +189,7 @@ export class RevenueBarChartComponent implements OnInit {
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
     this.defaultParams.report_parameters.pagination.offset = 0;
+    this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-bar',

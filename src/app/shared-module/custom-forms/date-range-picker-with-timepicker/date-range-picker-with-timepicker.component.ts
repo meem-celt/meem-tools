@@ -39,7 +39,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     private cdr: ChangeDetectorRef) {
     this.bsConfig = Object.assign({},
       {
-        containerClass: 'theme-default date-range-picker-text',
+        containerClass: `theme-default date-range-picker-text`,
         rangeInputFormat: 'DD MMM \'YY HH:mm a',
         isAnimated: true,
         rangeSeparator: ' - ',
@@ -68,6 +68,10 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "__range";
+    
+    if (this.fields.metaData["left90"]) {
+      this.bsConfig.containerClass += ' datepicker-left-90';
+    }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val == null) {
         this.datePickerRangeRef.nativeElement.value = null

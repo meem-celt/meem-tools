@@ -16,6 +16,7 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() tableId: number;
   @Input() downloadUrl: String;
   @Input() title: String;
+  @Input() filters;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -67,6 +68,9 @@ export class DownloadJSONComponent implements OnChanges {
     }
     if (changes.downloadUrl && changes.downloadUrl.currentValue !== undefined) {
       this.downloadUrl = changes.downloadUrl.currentValue;
+    }
+    if (changes.filters && changes.filters.currentValue !== undefined) {
+      this.filters = changes.filters.currentValue;
     }
     this.allowDownload = true;
   }
@@ -131,7 +135,7 @@ export class DownloadJSONComponent implements OnChanges {
       const value = this.downloadForm.value;
       this.showSnackBar(value.file_name);
       this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-        value.preference, value.file_name, value.format).subscribe((result) => {
+        value.preference, value.file_name, value.format,this.service.toQueryParams(this.filters)).subscribe((result) => {
           this.downloadFile(result);
         }, error => {
           console.error(error);
