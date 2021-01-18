@@ -1,8 +1,7 @@
 @import 'voiro-color';
 
 .revenue-bar-chart {
-    height: 416px;
-    margin: 12px 0;
+    height: 366px;
     flex-direction: column;
     background-color: $dashboard-widget-bg;
     border-radius: 6px;
@@ -91,8 +90,4 @@
 .display-dropdown {
     display: block;
     overflow-x: hidden;
-}
-
-.full-height {
-    height: 720px;
 }

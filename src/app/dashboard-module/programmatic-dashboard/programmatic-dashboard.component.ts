@@ -204,11 +204,11 @@ export class ProgrammaticDashboardComponent implements OnInit {
       if (programmaticPartners[0].name === 'All') {
         this.apiService.getProgrammaticPartner().subscribe(res => {
           if (res && res.results) {
-            res.results.forEach(partner => {
+            res.results.forEach((partner,index) => {
               let params = Object.assign({}, this.defaultParams);
               params['date__range'] = this.setDaysValue(this.selectedDateRange.value);
               params['partner__name'] = partner.name;
-              this.getData(params, partner);
+              this.getData(params, partner,res.results.length ,index);
             });
           }
         });
@@ -217,7 +217,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
           let params = Object.assign({}, this.defaultParams);
           params['date__range'] = this.setDaysValue(this.selectedDateRange.value);
           params['partner__name'] = programmaticPartners[i].name;
-          this.getData(params, programmaticPartners[i]);
+          this.getData(params, programmaticPartners[i],programmaticPartners.length ,i);
         }
       }
     }
@@ -304,7 +304,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
     this.expandDashboardGraph.emit({ component: 'programmatic-chart', expand: this.expand });
   }
 
-  getData(passedParams, programmaticPartners) {
+  getData(passedParams, programmaticPartners,totalLength,index) {
     let dateRangeCount;
     if (this.selectedDateRange.value === 'MTD') {
       dateRangeCount = (differenceInCalendarDays(new Date(), new Date(new Date().getFullYear(), new Date().getMonth(), 1))) + 1;
@@ -406,12 +406,13 @@ export class ProgrammaticDashboardComponent implements OnInit {
         } else {
           this.resultEmpty = false;
         }
-        setTimeout(() => {
+
+        if(totalLength === index+1) {
           this.revenueGraphData.series.sort((a, b) => b.name - a.name);
           this.resultArrived = true;
           this.initialLoad = true;
           this.cdr.detectChanges();
-        }, 1000);
+        }
       }
     });
   }
@@ -421,9 +422,9 @@ export class ProgrammaticDashboardComponent implements OnInit {
       if (this.XAxisLabelMonth !== new Date(value).getMonth()) {
         this.XAxisLabelMonth = new Date(value).getMonth();
         return `<span class ="ct-label ct-horizontal ct-end">${new Date(value).getDate()}</span>
-      <span class ="ct-label ct-horizontal ct-end mt-1">${format(new Date(value), "MMM '''").concat(format(new Date(value), 'yy'))}</span>`;
+      <span class ="ct-label ct-horizontal ct-end mt-1 text-nowrap">${format(new Date(value), "MMM '''").concat(format(new Date(value), 'yy'))}</span>`;
       } else {
-        return `<span class ="ct-label ct-horizontal ct-end">${new Date(value).getDate()}</span>`;
+        return `<span class ="ct-label ct-horizontal ct-end text-nowrap">${new Date(value).getDate()}</span>`;
       }
     }
   }

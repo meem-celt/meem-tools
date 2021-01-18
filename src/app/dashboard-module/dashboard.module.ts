@@ -6,7 +6,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
-import { RevenueBarChartComponent } from './revenue-bar-chart/revenue-bar-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
 import { FillRateWidgetComponent } from './fill-rate-widget/fill-rate-widget.component';
 import { InventoryWidgetComponent } from './inventory-widget/inventory-widget.component';
@@ -23,13 +22,14 @@ import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardLoaderComponent } from './dashboard-loader/dashboard-loader.component';
 import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.component';
 import { ProgrammaticDashboardComponent } from './programmatic-dashboard/programmatic-dashboard.component';
+import { RevenueLineChartComponent } from './revenue-chart/revenue-line-chart/revenue-line-chart.component';
+import { RevenueBarChartComponent } from './revenue-chart/revenue-bar-chart/revenue-bar-chart.component';
 
 @NgModule({
   declarations: [
     DashboardComponent, 
     MultiSelectCheckboxDropdownSmallComponent,
     RevenueChartComponent,
-    RevenueBarChartComponent,
     NumberWidgetComponent,
     FillRateWidgetComponent,
     InventoryWidgetComponent,
@@ -40,7 +40,9 @@ import { ProgrammaticDashboardComponent } from './programmatic-dashboard/program
     DashboardDropdownComponent,
     DashboardEmptyComponent,
     DashboardLoaderComponent,
-    ProgrammaticDashboardComponent
+    ProgrammaticDashboardComponent,
+    RevenueLineChartComponent,
+    RevenueBarChartComponent
   ],
   imports: [
     SharedModuleModule,

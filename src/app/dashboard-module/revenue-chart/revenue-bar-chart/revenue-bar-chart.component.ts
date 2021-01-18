@@ -1,21 +1,19 @@
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
-import { ApiService } from '../../_services/api.service';
-import { PrefrencesService } from '../../_services/preferences.service';
-import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
-import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import {
-  IBarChartOptions,
-} from 'chartist';
-import * as Chartist from 'chartist';
-import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
-import { NumberFormat } from '../../_utility/NumberFormat';
-import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add } from 'date-fns';
+import { FormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { IBarChartOptions } from 'chartist';
+import * as Chartist from 'chartist';
+import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { Utility } from 'src/app/_helper/utils';
+import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip';
+import { toDate, startOfYear } from 'date-fns';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -29,7 +27,9 @@ export class RevenueBarChartComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Input() selectedMetrics;
+  @Input() graphHeight;
+  @Output() public isResultArrived = new EventEmitter<{}>();
 
   /* Dropdown Metric Options */
   dropdownMetrics = [
@@ -170,19 +170,16 @@ export class RevenueBarChartComponent implements OnInit {
     this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
   }
 
-  toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.defaultParams.report_parameters.pagination = { 'limit': 6, 'offset': 0 };
-      this.revenueGraphOptions.height = '298px';
-    } else {
-      this.expand = true;
-      this.defaultParams.report_parameters.pagination = { 'limit': 10, 'offset': 0 };
-      this.revenueGraphOptions.height = '598px';
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
+       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
+       this.changeDimension(this.dimensionFilterOptions[0]);
     }
-    this.resultArrived = false;
-    this.changeDateRange();
-    this.expandDashboardGraph.emit({ component: 'revenue-bar-chart', expand: this.expand });
+
+    if (changes.graphHeight && changes.graphHeight.currentValue !== undefined) {
+      this.revenueGraphOptions.height = changes.graphHeight.currentValue;
+      this.changeDateRange();
+    }
   }
 
   // Reset All Filters
@@ -450,15 +447,16 @@ export class RevenueBarChartComponent implements OnInit {
         } else {
           this.resultEmpty = false;
         }
-  
+
         this.resultArrived = true;
         this.initialLoad = true;
+        this.isResultArrived.emit(true);
         this.cdr.detectChanges();
       }
     })
   }
 
   ngOnInit() {
-    this.changeDimension(this.dimensionFilterOptions[0]);
+   
   }
 }
