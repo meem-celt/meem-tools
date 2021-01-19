@@ -26,7 +26,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   active: string;
   activeControlType: string;
   activeConfig: string;
-  customConfig: string;
+  customConfig = null;
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
@@ -66,9 +66,14 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
     if (activeTab['metaFilters']) {
       this.activeConfig = activeTab.dataConfig;
-      this.customConfig = activeTab.countEndPoint; 
+      this.customConfig = {
+        ...this.customConfig,
+        url: activeTab.countEndPoint,
+        name: activeTab.name
+      }
     } else {
       this.activeConfig = activeTab.dataConfig;
+      this.customConfig = null;
     }
     this.dataShare.setTabChanged(true);
   }
@@ -82,15 +87,15 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
           // Loop through the loop value and generate tabs
           this.loopValue.forEach((value, index) => {
-            let loopTab = {...result[0].tab[1]};
-            loopTab['countEndPoint'] = loopTab['countEndPoint'] + 'partner='+ value.id;
+            let loopTab = { ...result[0].tab[1] };
+            loopTab['countEndPoint'] = loopTab['countEndPoint'];
             loopTab['name'] = value.name;
-            loopTab['orderingNumber'] = loopTab['orderingNumber'] + index; 
+            loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
             this.data.push(loopTab);
           })
         } else {
           this.data = result[0].tab;
-        } 
+        }
         this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);
@@ -111,7 +116,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   getTabCount() {
     if (this.data) {
       const totalTabs = this.data.length;
-      this.data.forEach((element,index) => {
+      this.data.forEach((element, index) => {
         if (this.id) {
           element.id = this.id;
           element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
@@ -124,15 +129,19 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           if (this.urlId && !this.id) {
             url += this.urlId;
           }
-          if (this.externalDatatableFilterParams) {
-            if(Object.keys(this.externalDatatableFilterParams).length > 0) {
+          if (this.externalDatatableFilterParams && !element['metaFilters']) {
+            if (Object.keys(this.externalDatatableFilterParams).length > 0) {
               url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
                 return el[0] + '=' + el[1];;
               }).join('&');
-              this.getTotalCount(element,url,totalTabs,index);
+              this.getTotalCount(element, url, totalTabs, index);
+            }
+          } else if (this.externalDatatableFilterParams && element['metaFilters']) {
+            if (element['metaFilters']['useCustomDataConfig']) {
+              this.getCountForMetricsTabs(element, url, totalTabs, index);
             }
           } else {
-            this.getTotalCount(element,url,totalTabs,index);
+            this.getTotalCount(element, url, totalTabs, index);
           }
         } else {
           this.loaded = true;
@@ -141,9 +150,59 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     }
   }
 
-  getTotalCount(element,url,totalTabs,index) {
+  getCountForMetricsTabs(element, url, totalTabs, index) {
+    let submissionParams = {};
+    let filters = {};
+
+    switch (element['metaFilters']['type']) {
+      case 'programmatic-overall':
+        submissionParams = {
+          "report_parameters": {
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+            },
+            "dimensions": ["partner__name"],
+            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "meta_in_response": "True"
+          }
+        }
+        if (this.externalDatatableFilterParams['partner__name']) {
+          console.log('abcd', this.externalDatatableFilterParams['partner__name']);
+          filters = { "partner__name": this.externalDatatableFilterParams['partner__name'] }
+        } else {
+          filters = {};
+        }
+        break;
+      case 'programmatic-partner':
+        submissionParams = {
+          "report_parameters": {
+            "time_dimension": "day",
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+            },
+            "dimensions": ["partner__name"],
+            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "meta_in_response": "True"
+          }
+        }
+        filters = { "partner__name": element['name'] }
+        break;
+    }
+
+    this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
+      if (totalTabs === index + 1) {
+        this.loaded = true;
+      }
+      this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
+      this.getRowCount(element.name, element.countEndPoint);
+    })
+  }
+
+  getTotalCount(element, url, totalTabs, index) {
     this.service.getTabCount(url).subscribe(result => {
-      if(totalTabs === index + 1) {
+      if (totalTabs === index + 1) {
         this.loaded = true;
       }
       this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
