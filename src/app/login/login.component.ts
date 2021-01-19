@@ -8,8 +8,6 @@ import { TextboxField } from '../shared-module/custom-forms/text-box/textbox-fie
 import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { environment } from '../../environments/environment';
-import { HttpErrorResponse } from '@angular/common/http';
-import { ApiService } from '../_services/api.service';
 import { MessagingService } from '../_services/messaging.service';
 
 @Component({
@@ -27,18 +25,28 @@ export class LoginComponent implements OnInit {
 
   forgotPassword: boolean;
   buttonText: string;
+  formAutofilled: boolean = false;
 
   constructor(private authService: AuthenticationService,
     private router: Router,
     private route: ActivatedRoute,
     private fieldCS: FieldControlService,
     private messagingService: MessagingService) {
-      this.createLoginForm();
+    this.createLoginForm();
   }
 
   ngOnInit() {
     // this.authService.logout();
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
+  }
+
+  ngAfterViewInit() {
+    let input = document.getElementById('username');
+    setTimeout(() => {
+      if (input.matches(':-internal-autofill-selected')) {
+        this.formAutofilled = true;
+      }
+    }, 250);
   }
 
   createLoginForm() {
@@ -105,7 +113,7 @@ export class LoginComponent implements OnInit {
           if ('error_description' in error.error) {
             this.showErrorMessage = true;
             this.errorMessage = error.error['error_description'];
-          }      
+          }
         })
       }
     } else {
