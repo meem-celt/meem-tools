@@ -165,6 +165,24 @@
       on('mouseout', null, function () {
         hide($toolTip);
       });
+   
+      on('mouseover', 'chart-tooltip', function (event) {
+        var $toolTip;
+        var isToolTipExist = $chart.querySelector('.ng-tooltip');
+        if(isToolTipExist === null) {
+          $toolTip = document.createElement('div');
+          $toolTip.innerText = event.target.id;
+          $toolTip.classList = 'ng-tooltip ng-tooltip-show label-tooltip-top label-tooltip ng-tooltip-top';
+          event.target.appendChild($toolTip);
+        }
+      });
+
+      on('mouseout', 'chart-tooltip', function (event) {
+        var isToolTipExist = $chart.querySelector('.ng-tooltip');
+        if(isToolTipExist) {
+          event.target.removeChild(isToolTipExist);
+        }
+      });
 
       on('mousemove', null, function (event) {
         if (options.anchorToPoint === false && $toolTipIsShown) {

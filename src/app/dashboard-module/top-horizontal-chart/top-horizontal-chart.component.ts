@@ -15,7 +15,7 @@ import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear, startOfMonth } from 'date-fns';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-
+import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 @Component({
   selector: 'app-top-horizontal-chart',
   templateUrl: './top-horizontal-chart.component.html',
@@ -90,7 +90,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
         if (value) {
           if (value.length > 30)
-            return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+            return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator cursor text-nowrap chart-tooltip" id=' + value + '>' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
           else
             return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
 
@@ -98,7 +98,8 @@ export class TopHorizontalChartComponent implements OnInit {
       }
     },
     plugins: [
-      ChartistHTMLLabels()
+      ChartistHTMLLabels(),
+      ChartistTooltip()
     ]
   };
   revenueGraphData = [
