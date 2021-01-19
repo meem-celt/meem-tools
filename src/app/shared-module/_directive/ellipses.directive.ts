@@ -23,6 +23,7 @@ export class EllipsesDirective implements AfterViewInit {
 
   calculate() {
     const parentWidth = this.cell.nativeElement.offsetWidth;
+
     if (parentWidth !== 0) {
       let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
       this.text = this.cell.nativeElement.innerText;
@@ -32,7 +33,7 @@ export class EllipsesDirective implements AfterViewInit {
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
 
-      if (wordLength > parentWidth) {
+      if (wordLength > parentWidth && wordLength > 150) {
         let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
         this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
