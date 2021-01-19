@@ -16,6 +16,7 @@ import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/ske
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear, add } from 'date-fns';
+import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -99,9 +100,10 @@ export class RevenueBarChartComponent implements OnInit {
           return ''
         }
         if (value.length > 8)
-          return value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length));
+          return `<div><span class ="ct-label ct-horizontal ct-end text-nowrap chart-tooltip top-30" 
+         id="${value}">${value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length))}</span></div>`;
         else
-          return value
+          return `<span class ="ct-label ct-horizontal ct-end text-nowrap">${value}</span>`;
       }
     },
     plugins: [ChartistTooltip({
@@ -122,7 +124,8 @@ export class RevenueBarChartComponent implements OnInit {
           document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
         }
       }
-    })]
+    }),
+    ChartistHTMLLabels()]
   };
 
   revenueGraphEvents: ChartEvent = {
@@ -147,6 +150,7 @@ export class RevenueBarChartComponent implements OnInit {
       }
     }
   }
+  tooltip: HTMLElement;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -218,10 +222,10 @@ export class RevenueBarChartComponent implements OnInit {
 
   actionPerformed(dir) {
     if (dir === 'l' && this.defaultParams.report_parameters.pagination.offset > 0) {
-      this.defaultParams.report_parameters.pagination.offset -= 1;
+      this.defaultParams.report_parameters.pagination.offset -= 5;
       this.changeDateRange();
     } else if (dir === 'r' && (this.revenueGraphData.labels.length === this.defaultParams.report_parameters.pagination.limit)) {
-      this.defaultParams.report_parameters.pagination.offset += 1;
+      this.defaultParams.report_parameters.pagination.offset += 5;
       this.changeDateRange();
     }
   }
@@ -434,7 +438,7 @@ export class RevenueBarChartComponent implements OnInit {
             if (str_value.length > 4) {
               str_value = str_value.substring(0, str_value.length - 1);
             }
-            return str_value + ' ' + this.maxCurrency.symbol;
+            return `<span class ="ct-label ct-vertical ct-start">${str_value} ${this.maxCurrency.symbol}</span>`;
           }
         }
   

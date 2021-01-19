@@ -483,9 +483,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.dialogData.url = this.getEndActionUrl();
     switch (event) {
       case (DatatableConfig.ARCHIVE):
-        this.dialogData.title = 'Archived';
+        this.dialogData.title = 'Archive';
         this.dialogData.icon = '';
-        this.dialogData.message = 'Want to archive';
+        this.dialogData.message = 'Are you sure you want to archive ?';
         this.dialogData.type = DatatableConfig.ARCHIVE;
         this.confirmDialog.openDialog();
         break;
