@@ -15,7 +15,7 @@ import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear, startOfMonth } from 'date-fns';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-
+import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 @Component({
   selector: 'app-top-horizontal-chart',
   templateUrl: './top-horizontal-chart.component.html',
@@ -31,7 +31,8 @@ export class TopHorizontalChartComponent implements OnInit {
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
 
 
-  selectedYear = '2020';
+  currentYear = new Date().getFullYear();
+  selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
 
   /* Dropdown Metric Options */
@@ -89,7 +90,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
         if (value) {
           if (value.length > 30)
-            return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+            return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator cursor text-nowrap chart-tooltip top-0" id="' + value + '">' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
           else
             return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
 
@@ -97,7 +98,8 @@ export class TopHorizontalChartComponent implements OnInit {
       }
     },
     plugins: [
-      ChartistHTMLLabels()
+      ChartistHTMLLabels(),
+      ChartistTooltip()
     ]
   };
   revenueGraphData = [
@@ -198,6 +200,7 @@ export class TopHorizontalChartComponent implements OnInit {
   disabled = false;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+    this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-top-brand',
@@ -205,14 +208,14 @@ export class TopHorizontalChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search Year',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': '2020', 'value': 2020 }
+        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year-top-brand'].setValue([
-      { 'id': 0, 'name': '2020', 'value': 2020 },
-      { 'id': 1, 'name': '2019', 'value': 2019 },
-      { 'id': 2, 'name': '2018', 'value': 2018 }
+      { 'id': 0, 'name': (this.currentYear).toString(), 'value': this.currentYear },
+      { 'id': 1, 'name': (this.currentYear - 1).toString(), 'value': this.currentYear - 1 },
+      { 'id': 2, 'name': (this.currentYear - 2).toString(), 'value': this.currentYear - 2 }
     ]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -342,9 +345,9 @@ export class TopHorizontalChartComponent implements OnInit {
   // Reset All Filters
   resetFilters() {
     this.filterForm.controls['year-top-brand'].setValue([
-      { 'id': 0, 'name': '2020', 'value': 2020 },
-      { 'id': 1, 'name': '2019', 'value': 2019 },
-      { 'id': 2, 'name': '2018', 'value': 2018 }
+      { 'id': 0, 'name': (this.currentYear).toString(), 'value': this.currentYear },
+      { 'id': 1, 'name': (this.currentYear - 1).toString(), 'value': this.currentYear - 1 },
+      { 'id': 2, 'name': (this.currentYear - 2).toString(), 'value': this.currentYear - 2 }
     ]);
     this.changeDateRange();
   }
