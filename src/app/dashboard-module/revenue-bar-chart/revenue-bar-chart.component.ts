@@ -100,7 +100,7 @@ export class RevenueBarChartComponent implements OnInit {
           return ''
         }
         if (value.length > 8)
-          return `<div><span class ="ct-label ct-horizontal ct-end text-nowrap chart-tooltip" 
+          return `<div><span class ="ct-label ct-horizontal ct-end text-nowrap chart-tooltip top-30" 
          id="${value}">${value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length))}</span></div>`;
         else
           return `<span class ="ct-label ct-horizontal ct-end text-nowrap">${value}</span>`;

@@ -90,7 +90,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
         if (value) {
           if (value.length > 30)
-            return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator cursor text-nowrap chart-tooltip" id=' + value + '>' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
+            return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator cursor text-nowrap chart-tooltip top-0" id="' + value + '">' + value.substring(0, 20).concat('...', value.substring(value.length - 3, value.length)) + '</span></div>';
           else
             return '<div class="' + wrapperClass + '"><span class="horizontal-chart-oval sbh-10 text-uppercase d-flex align-items-center justify-content-center" style=' + returnedStyle + '>' + value.slice(0, 1) + '</span>' + '<span class="w-color t-10 horizontal-chart-indicator">' + value + '</span></div>'
 

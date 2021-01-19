@@ -174,6 +174,13 @@
           $toolTip.innerText = event.target.id;
           $toolTip.classList = 'ng-tooltip ng-tooltip-show label-tooltip-top label-tooltip ng-tooltip-top';
           event.target.appendChild($toolTip);
+          if(event.target.classList.contains('top-0')) {
+            $toolTip.style.top = '-5px';
+            $toolTip.style.left = '0px';
+          }
+          if(event.target.classList.contains('top-30')) {
+            $toolTip.style.top = '-30px';
+          }
         }
       });
 
