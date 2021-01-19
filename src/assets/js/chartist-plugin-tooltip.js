@@ -181,6 +181,10 @@
           if(event.target.classList.contains('top-30')) {
             $toolTip.style.top = '-30px';
           }
+          if(chart.data.labels[chart.data.labels.length - 1] === event.target.id) {
+            $toolTip.style.right = '0px';
+            $toolTip.style.overflow = 'hidden';
+          }
         }
       });
 

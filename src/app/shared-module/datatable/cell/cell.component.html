@@ -13,7 +13,8 @@
         <div class="t-10 l-color">{{ cellValue |  date: "hh:mm"}}</div>
     </span>
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''"
-        [innerHTML]="cellValue | typeIcon" tooltip="{{cellValue | titlecase}}" placement="top" container="body"></span>
+        [innerHTML]="cellValue | typeIcon"  tooltip="{{cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
+        container="body"></span>
     <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"
         [innerHTML]="cellValue | statusHTML"></span>
     <span *ngIf="cellColumn.columnType==='boolean'"
@@ -33,7 +34,7 @@
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
             <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
-                (click)="actionEmitter($event, icon.action)" tooltip="{{icon.action | titlecase}}" placement="top"
+                (click)="actionEmitter($event, icon.action)" tooltip="{{icon.name | titlecase}}" placement="top"
                 container="body"><span [ngClass]="icon.icon"></span></a>
         </ng-container>
     </div>
