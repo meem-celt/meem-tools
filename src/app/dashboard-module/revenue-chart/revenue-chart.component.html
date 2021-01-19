@@ -18,7 +18,7 @@
             <!-- Date Range Dropdown -->
             <div
                 [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'"
-                (click)="dateRangeOpen = true" 
+                (click)="dateRangeOpen = !dateRangeOpen" 
                 class="dropdown align-items-center py-3" clickOutside
                 (clickOutside)="dateRangeOpen = false">
                 <span class="l-color icon2-calendar"></span>
