@@ -195,7 +195,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
       campaign['overriddenBookedRevenue'] = formData.controls['reconciledBookedRevenue'].value;
       campaign['overrideBookedRevenue'] = this.overrideRevenueIdsArr[index].overrideBookedRevenue;
 
-      campaign['overriddenDeliveredRevenue'] = this.subCampaignData[index].overriddenDeliveredRevenue;
+      campaign['overriddenDeliveredRevenue'] = formData.controls['reconciledDeliveredRevenue'].value;
       campaign['overrideDeliveredRevenue'] = this.overrideRevenueIdsArr[index].overrideDeliveredRevenue;
       submissionData['subCampaign'].push(campaign);
     });
