@@ -145,7 +145,7 @@ export class RevenueFiltersComponent implements OnInit {
   }
 
   setOrgIdFormControl(res,key) {
-    if (res.results.length > 0 && res.results[0] & res.results[0].hasOwnProperty('id')) {
+    if (res.results.length > 0 && res.results[0] && res.results[0].hasOwnProperty('id')) {
       this.form.controls[key].setValue(res.results[0]);
     } else {
       this.form.controls[key].setValue('');
