@@ -382,7 +382,11 @@ export class ApiService {
   }
 
   getCurrentUserInfo():Observable<any> {
-    return this.http.get<any>(this.config.core + '/salesPerson/currentSalesPerson' + '/', {headers: this.headers})
+    return this.http.get<any>(this.config.core + '/users/currentOrgUser' + '/', {headers: this.headers})
+  }
+
+  getJuniorInfo():Observable<any> {
+    return this.http.get<any>(this.config.core + '/salesPerson/getJuniors' + '/', {headers: this.headers})
   }
 
   getSalesPersonMetricData():Observable<any> {
