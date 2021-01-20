@@ -89,11 +89,29 @@ export class RevenueDrillDownComponent implements OnInit {
        this.datatableFilterParams = event;
        this.getRevenueSummaryData(this.datatableFilterParams);
      } else {
+       this.datatableFilterParams = event;
+       this.pipelineData = '';
+       this.summaryData = {};
        this.service.getCurrentUserInfo().subscribe(res => {
          if (res && res.id) {
-           this.datatableFilterParams = event;
            this.datatableFilterParams['orgId'] = res.id;
            this.getRevenueSummaryData(this.datatableFilterParams);
+         }
+       }, err => {
+         if (err) {
+           this.service.getJuniorInfo().subscribe(res => {
+             if (res && res.results) {
+               if (res.results.length > 0 && res.results[0] && res.results[0].hasOwnProperty('id')) {
+                 this.datatableFilterParams['orgId'] = res.results[0].id;
+               } else {
+                 this.datatableFilterParams['orgId'] = '';
+               }
+               this.getRevenueSummaryData(this.datatableFilterParams);
+             }
+           }, error => {
+             this.datatableFilterParams['orgId'] = '';
+             this.getRevenueSummaryData(this.datatableFilterParams);
+           });
          }
        });
      }
