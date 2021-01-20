@@ -64,7 +64,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
   revenueGraphData = { series: [], labels: [] };
 
   revenueGraphOptions: ILineChartOptions = {
-    height: '298px',
+    height: '265px',
     width: '100%',
     lineSmooth: false,
     axisX: {
@@ -159,9 +159,10 @@ export class ProgrammaticDashboardComponent implements OnInit {
     'date__range': '',
     'partner__name': ''
   }
-  tooltipOffset: Number = 440;
+  tooltipOffset: Number = -112;
   maxCheckAble =  5;
   options = { 'id': 0, 'name': 'All' };
+  dateRange;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -201,6 +202,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
       this.tooltipMetric = this.selectedMetric.label;
       this.resultTotal = 0;
       this.XAxisLabelMonth = '';
+      this.setDateRange();
       let programmaticPartners = this.filterForm.controls['programmaticPartner'].value;
       // Make defaultParams for each of the years and call the API.
       if (programmaticPartners[0].name === 'All') {
@@ -226,6 +228,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
       this.apiService.getProgrammaticPartner().subscribe(res => {
         if (res && res.results) {
           let progPartner = [];
+          this.setDateRange();
           res.results.forEach((partner,index) => {
             let params = Object.assign({}, this.defaultParams);
             params['date__range'] = this.setDaysValue(this.selectedDateRange.value);
@@ -316,8 +319,8 @@ export class ProgrammaticDashboardComponent implements OnInit {
   toggleExpand() {
     if (this.expand) {
       this.expand = false;
-      this.revenueGraphOptions.height = '298px';
-      this.tooltipOffset = 437;
+      this.revenueGraphOptions.height = '265px';
+      this.tooltipOffset = -112;
       let selectedValues = this.filterForm.controls['programmaticPartner'].value;
       this.filterField = [
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
@@ -336,7 +339,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
     } else {
       this.expand = true;
       this.revenueGraphOptions.height = '598px';
-      this.tooltipOffset = 0;
+      this.tooltipOffset = -112;
       let selectedValues = this.filterForm.controls['programmaticPartner'].value;
       this.filterField = [
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
@@ -419,7 +422,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
             seriesLabel: [],
             customSelector: 'programmatic',
             class: 'programmatic',
-            verticalhintOffset: { x: 15, y: this.tooltipOffset }
+            verticalhintOffset: { x: 0, y: this.tooltipOffset }
           })
         )
 
@@ -472,11 +475,17 @@ export class ProgrammaticDashboardComponent implements OnInit {
     if (value) {
       if (this.XAxisLabelMonth !== new Date(value).getMonth()) {
         this.XAxisLabelMonth = new Date(value).getMonth();
-        return `<span class ="ct-label ct-horizontal ct-end">${new Date(value).getDate()}</span>
-      <span class ="ct-label ct-horizontal ct-end mt-1 text-nowrap">${format(new Date(value), "MMM '''").concat(format(new Date(value), 'yy'))}</span>`;
+        return `<span class ="ct-label ct-horizontal ct-end" id="${value}">${new Date(value).getDate()}</span>
+      <span class ="ct-label ct-horizontal ct-end mt-1 text-nowrap" id="${value}">${format(new Date(value), "MMM '''").concat(format(new Date(value), 'yy'))}</span>`;
       } else {
-        return `<span class ="ct-label ct-horizontal ct-end text-nowrap">${new Date(value).getDate()}</span>`;
+        return `<span class ="ct-label ct-horizontal ct-end text-nowrap" id="${value}">${new Date(value).getDate()}</span>`;
       }
     }
+  }
+
+  setDateRange() {
+    const startDateRange = this.setDaysValue(this.selectedDateRange.value).split(',')[0];
+    const endDateRange = this.setDaysValue(this.selectedDateRange.value).split(',')[1];
+    this.dateRange = `(${format(new Date(startDateRange), "d MMM'''").concat(format(new Date(startDateRange), 'yy'))}-${format(new Date(endDateRange), "d MMM'''").concat(format(new Date(endDateRange), 'yy'))})`;
   }
 }

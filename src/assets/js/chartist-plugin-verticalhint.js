@@ -90,15 +90,16 @@
             var pointText = event.target.innerHTML;
             var $grid = chart.container.querySelector('.ct-grids');
             var index = horizontalLabels.indexOf(pointText);
+            if(verticalhintSelector === 'programmatic') {
+              index = horizontalLabels.indexOf(event.target.id);
+            }
 
             if (index === -1) {
               return;
             }
             var verticalhintText = '';
 
-
             var verticalhintText = addContent(index);
-  
             if(verticalhintText) {
               var wid, hei, position, padding;
   
@@ -124,8 +125,7 @@
               else{
                 $verticalhint.style.left = position.x+width/2+wid/2 + padding + 18 + 'px';
               }
-              $verticalhint.style.top = position.y + 'px';
-  
+              console.log($verticalhintHighlight)
               show($verticalhint);
               show($verticalhintHighlight);
   
