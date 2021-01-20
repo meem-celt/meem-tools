@@ -101,7 +101,7 @@ export class RevenueDrillDownComponent implements OnInit {
          if (err) {
            this.service.getJuniorInfo().subscribe(res => {
              if (res && res.results) {
-               if (res.results.length > 0 && res.results[0] & res.results[0].hasOwnProperty('id')) {
+               if (res.results.length > 0 && res.results[0] && res.results[0].hasOwnProperty('id')) {
                  this.datatableFilterParams['orgId'] = res.results[0].id;
                } else {
                  this.datatableFilterParams['orgId'] = '';
