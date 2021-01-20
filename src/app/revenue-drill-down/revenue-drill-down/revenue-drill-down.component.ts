@@ -49,23 +49,23 @@ export class RevenueDrillDownComponent implements OnInit {
   widgetMappings = [];
   programmaticWidgetMappings = [
     {
-      label: 'Pipeline',
+      label: 'Revenue (in USD)',
       isMain: true,
       isBar: false,
-      value: 'total_pipeline'
+      value: 'revenue_in_dollars__sum'
     },
     {
-      label: 'Target',
-      isMain: false,
-      isBar: false,
-      value: 'total_sales_booked'
-    },
-    {
-      label: 'Delivered',
+      label: 'Impressions',
       isMain: false,
       isBar: true,
-      value: 'total_delivered_revenue'
-    }
+      value: 'impressions__sum'
+    },
+    {
+      label: 'Inventory',
+      isMain: false,
+      isBar: false,
+      value: 'ad_requests__sum'
+    },
   ]
   regularWidgetMappings = [
     {
@@ -199,7 +199,7 @@ export class RevenueDrillDownComponent implements OnInit {
     } else {
       this.widgetMappings = this.programmaticWidgetMappings;
       this.revenueReconciledHeader = {
-        title: 'Total Impressions',
+        title: 'Revenue',
         subtitle: params['partner__name'] ? params['partner__name'] : 'Overall'
       }
 
@@ -209,28 +209,33 @@ export class RevenueDrillDownComponent implements OnInit {
             "start_date": params['date__range'].split(',')[0],
             "end_date": params['date__range'].split(',')[1]
           },
-          "dimensions": params['partner__name'] ? ['partner__name'] : [],
-          "metrics": ["impressions"]
+          "metrics": [
+            "impressions",
+            "ad_requests",
+            "revenue_in_dollars",
+          ]
         }
       }
 
-      let breakdownWidgetParams = {
-        "startDate": params['date__range'].split(',')[0],
-        "endDate": params['date__range'].split(',')[1]
+      let submissionParamsForPipeline = {
+        "report_parameters": {
+          "date_range": {
+            "start_date": params['date__range'].split(',')[0],
+            "end_date": params['date__range'].split(',')[1]
+          },
+          "metrics": [
+            "revenue"
+          ]
+        }
       }
 
-
-      this.service.getProgrammaticDeliveryDataMetrics(submissionParams).subscribe(res => {
-        if (params['partner__name']) {
-          this.pipelineData = res.length > 0 ? res.find(item => item['partner__name'] === params['partner__name'])['impressions__sum'] : '0';
-        } else {
-          this.pipelineData = res[0]['impressions__sum'] ? (res[0]['impressions__sum']).toString() : '0';
-        }
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParams, params).subscribe(res => {
+        this.summaryData = res.length > [0] ? res[0] : {};
       })
 
-      this.service.getdrillDownTotal(this.service.toQueryParams(breakdownWidgetParams)).subscribe(res => {
-        this.summaryData = res;
-      });
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, params).subscribe(res => {
+        this.pipelineData = res.length > 0 && res[0]['revenue__sum'] ? (res[0]['revenue__sum']).toString() : '0';
+      })
     }
   }
 

@@ -49,6 +49,7 @@
                 border-radius: 1px;
                 background-color: $info_color;
             } 
+            .impressions-bar,
             .booked-bar {
                 position: absolute;
                 height: 100%;
@@ -56,6 +57,7 @@
                 border-radius: 1px;
                 background-color: $live-green;
             }
+            .impressions,
             .booked {
                 position: absolute;
                 height: 100%;
@@ -67,7 +69,7 @@
                     border-radius: 1px;
                     border-left: 1px solid $navbar_bg;
                     border-right: 1px solid $navbar_bg;
-                    width: 4px;
+                    width: 6px;
                     background-color: $live-green;
                 }
             }
@@ -87,6 +89,7 @@
         
                 }
             }
+            .inventory,
             .projection {
                 position: absolute;
                 height: 100%;
@@ -98,11 +101,12 @@
                     border-radius: 1px;
                     border-left: 1px solid $navbar_bg;
                     border-right: 1px solid $navbar_bg;
-                    width: 4px;
+                    width: 6px;
                     background-color: $orange-peel;
         
                 }
             }
+            .arrow-inventory,
             .arrow-projection {
                 position: absolute;
                 top: -10px;
@@ -123,7 +127,7 @@
                     border-radius: 1px;
                     border-left: 1px solid $navbar_bg;
                     border-right: 1px solid $navbar_bg;
-                    width: 4px;
+                    width: 6px;
                     background-color: $gainsboro;
                 }
             }
@@ -156,7 +160,7 @@
                     border-radius: 1px;
                     border-left: 1px solid $navbar_bg;
                     border-right: 1px solid $navbar_bg;
-                    width: 4px;
+                    width: 6px;
                     background-color: $orange-peel;
                     background-image: linear-gradient(
                         to bottom, 
@@ -179,7 +183,7 @@
                     border-radius: 1px;
                     border-left: 1px solid $navbar_bg;
                     border-right: 1px solid $navbar_bg;
-                    width: 4px;
+                    width: 6px;
                     background-color: $gainsboro;
                     background-image: linear-gradient(
                         to bottom, 
@@ -207,7 +211,8 @@
             }
         }
         .chart-labels {
-           margin-left: 18px;
+           margin-left: 23px;
+           margin-right: 34px;
             .col-3 {
                 padding: 0;
                 &:last-of-type {
@@ -227,9 +232,11 @@
             .pipeline {
                 background-color: $purpley;
             }
+            .inventory,
             .projection {
                 background-color: $orange-peel;
             }
+            .impressions,
             .booked {
                 background-color: $live-green;
             }
