@@ -15,7 +15,7 @@ import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add } from 'date-fns';
+import { toDate, startOfYear } from 'date-fns';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 
 @Component({
@@ -230,7 +230,30 @@ export class RevenueBarChartComponent implements OnInit {
     }
   }
 
-  changeDateRange() {
+  modifyParamsForOtherYears(params, labels) {
+    let newDimensionFilters = [];
+    let newParams = JSON.parse(JSON.stringify(params));
+
+    labels.forEach(val => {
+      let filter = {
+        'field': this.selectedDimension.filterValue,
+        'value': val,
+        'operator_string': '=',
+        'include': true
+      }
+      newDimensionFilters.push(filter);
+    })
+
+    newParams.report_parameters.dimension_filters = [
+      {
+        'filters': newDimensionFilters,
+        'operator_string': 'or'
+      }
+    ]
+    return newParams;
+  }
+
+  async changeDateRange() {
     this.dateRangeBarOpen = false;
     this.resultArrived = false;
 
@@ -250,7 +273,7 @@ export class RevenueBarChartComponent implements OnInit {
 
     // Make defaultParams for each of the years and call the API.
     for (let i = 0; i < selectedYears.length; i++) {
-      let params = Object.assign({}, this.defaultParams);
+      let params = JSON.parse(JSON.stringify(this.defaultParams));
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
@@ -263,7 +286,12 @@ export class RevenueBarChartComponent implements OnInit {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, selectedYears[i]);
+
+      if (this.revenueGraphData.labels.length > 0 && i !== 0) {
+        params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
+      }
+    
+      await this.getData(params, selectedYears[i]);
     }
   }
 
@@ -376,8 +404,8 @@ export class RevenueBarChartComponent implements OnInit {
     this.changeDateRange();
   }
 
-  getData(params, passedYear) {
-    this.apiService.getDashboardMetrics(params).toPromise().then(result => {
+  async getData(params, passedYear) {
+    await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = [];
