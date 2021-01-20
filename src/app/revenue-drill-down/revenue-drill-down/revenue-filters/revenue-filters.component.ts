@@ -49,6 +49,15 @@ export class RevenueFiltersComponent implements OnInit {
             this.service.getCurrentUserInfo().subscribe(res => {
               this.form.controls[el.key].setValue(res);
               this.initialLoad = true;
+            },err => {
+             if(err) {
+               this.service.getJuniorInfo().subscribe(res => {
+                  if(res && res.results) {
+                    this.form.controls[el.key].setValue(res.results[0]);
+                     this.initialLoad = true;
+                  }
+               });
+             }
             });
           }
         }); 
@@ -81,6 +90,16 @@ export class RevenueFiltersComponent implements OnInit {
       }
       this.onSubmit();
       this.isReset = false;
+    }, err => {
+      if (err) {
+        this.service.getJuniorInfo().subscribe(res => {
+          if (res && res.results) {
+            this.form.controls['org'].setValue(res.results[0]);
+            this.onSubmit();
+            this.isReset = false;
+          }
+        });
+      }
     });
   }
  
