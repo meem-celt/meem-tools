@@ -103,10 +103,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.next = null;
       }
     }, (error: HttpErrorResponse) => {
-      if (error.status === 400) {
-        this.options = [];
-        this.next = null;
-      }
+      this.options = [];
+      this.next = null;
+      this.fetchDropdOwnData = true;
     });
   }
 
