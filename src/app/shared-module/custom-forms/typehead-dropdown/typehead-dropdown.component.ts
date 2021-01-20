@@ -124,7 +124,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'];
     } else {
-      return this.fields.placeHolder;
+      return null;
     }
   }
 
@@ -178,6 +178,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
+      this.show = !this.show;
+    } else {
+      this.valueDropDown = '';
+      this.form.controls[this.fields.key].setValue('');
       this.show = !this.show;
     }
   }

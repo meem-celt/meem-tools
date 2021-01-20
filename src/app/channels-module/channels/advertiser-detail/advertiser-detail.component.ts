@@ -32,7 +32,7 @@ export class AdvertiserDetailComponent implements OnInit {
   revenueLoaded = false;
   summaryLoaded = false;
   metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
-  channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
+  channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPersons', 'depth': '2' };
 
   dataSubscription: any;
   editButtonToggle = false;
@@ -79,7 +79,15 @@ export class AdvertiserDetailComponent implements OnInit {
       this.advertiserLoaded = true;
       let metaDataKeys = Object.keys(res);
       for (let key of metaDataKeys) {
-        this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        if (key === 'salesPersons') {
+          let name = null;
+          if (res.hasOwnProperty(key) && res[key].length > 0 && res[key][0].hasOwnProperty('user')) {
+            name = res[key].map(el => el.user.first_name).join(", ");
+          }
+          this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: {'name' : name } });
+        } else {
+          this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        }
         this.count++;
       }
       this.end = this.count > 3 ? 5 : 2;

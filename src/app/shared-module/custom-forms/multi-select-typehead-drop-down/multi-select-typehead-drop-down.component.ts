@@ -171,6 +171,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         if (result.results.length > 0) {
           this.fetchDropdOwnData = true;
         //  this.options = [];
+          if(this.searchText) {
+            this.options = [];
+          }
           this.options = this.options.concat(result.results);
           this.setParamsForFilteringData();
           if (this.isMetaDataId && this.data) {
@@ -203,7 +206,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     this.options = [];
     this.next = 0;
-    this.getData();
+    if(this.options.length === 0) {
+      this.getData();
+    }
   }
 
   updateValue(val) {

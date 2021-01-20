@@ -66,8 +66,9 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   formChangeListener() {
     this.reportTypeForm.controls['reportType'].valueChanges.subscribe((value) => {
+      this.reportFilterForm = this.fieldCS.toFormGroup([]);
+      this.reportFields = [];
       if (value) {
-        this.reportFilterForm = this.fieldCS.toFormGroup([]);
         this.swtichReport(value.name);
       }
     });
