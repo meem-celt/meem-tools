@@ -95,22 +95,22 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   externalDatatableFilterParams;
   tableConfigAPI: any;
   dataAPI: any;
-  dataURL:any;
+  dataURL: any;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute) {
-      // window.onresize = () => {
-      //   this.scrollBarHorizontal = (window.innerWidth < 1200);
-      // };
-      this.dataShare.getToggleReloadDatatable().subscribe(result => {
-        if (result) {
-          this.tableConfig();
-          this.resetTable();
-          this.cdr.detectChanges();
-        }
-      });
+    // window.onresize = () => {
+    //   this.scrollBarHorizontal = (window.innerWidth < 1200);
+    // };
+    this.dataShare.getToggleReloadDatatable().subscribe(result => {
+      if (result) {
+        this.tableConfig();
+        this.resetTable();
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   ngOnInit() {
@@ -264,7 +264,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         column.width = '';
       }
       if (screenWidth >= 1920) {
-         column.width = column.width;
+        column.width = column.width;
       } else if (screenWidth > 1440 && screenWidth < 1920) {
         if (column.width <= 150) {
           column.width = column.width;
@@ -363,6 +363,46 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   //   return url;
   // }
 
+  getSubmissionParams() {
+    let submissionParams = {};
+    switch (this.dTMeta['type']) {
+      case 'programmatic-overall':
+        submissionParams = {
+          "report_parameters": {
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+            },
+            "dimensions": ["partner__name"],
+            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "meta_in_response": "True"
+          }
+        }
+        if (this.externalDatatableFilterParams['partner__name']) {
+          this.filters = { ...this.filters, "partner__name": this.externalDatatableFilterParams['partner__name'] }
+        } else {
+          this.filters = {};
+        }
+        break;
+      case 'programmatic-partner':
+        submissionParams = {
+          "report_parameters": {
+            "time_dimension": "day",
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+            },
+            "dimensions": ["partner__name"],
+            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "meta_in_response": "True"
+          }
+        }
+        this.filters = { ...this.filters, "partner__name": this.customConfig['name'] }
+        break;
+    }
+    return submissionParams;
+  }
+
   fetch(offset) {
     this.loadingIndicator = true;
     this.offset = offset;
@@ -380,70 +420,47 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
 
     if (this.dTMeta && this.dTMeta['isPostApi']) {
+      let submissionParams = this.getSubmissionParams();
 
-      let submissionParams = {};
-
-      switch(this.dTMeta['type']) {
-        case 'programmatic-overall':
-          submissionParams = {
-            "report_parameters": {
-              "date_range": {
-                "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-                "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
-              },
-              "dimensions": ["partner__name"],
-              "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
-              "meta_in_response": "True"
-            }
-          }
-          if (this.externalDatatableFilterParams['partner__name']) {
-            this.filters = {...this.filters, "partner__name": this.externalDatatableFilterParams['partner__name']}
-          } else {
-            this.filters = {};
-          }
-          break;
-        case 'programmatic-partner':
-          submissionParams = {
-            "report_parameters": {
-              "time_dimension": "day",
-              "date_range": {
-                "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-                "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
-              },
-              "dimensions": ["partner__name"],
-              "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
-              "meta_in_response": "True"
-            }
-          }
-          this.filters = { ...this.filters, "partner__name": this.customConfig['name']}
-          break;
-      }
       this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
-      .subscribe((result) => {
-        this.count = result['recordsTotal'];
-        this.rows = [...result['results']];
-        this.loadingIndicator = false;
-        this.initialLoad = false;
-        this.outputRowCount();
-        this.getExpandSwapData();
-        this.toggleMinHeight();
-      });
+        .subscribe((result) => {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.outputRowCount();
+          this.getExpandSwapDataForMetrics();
+          this.toggleMinHeight();
+        });
     } else {
       this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
-      .subscribe((result) => {
-        this.count = result['recordsTotal'];
-        this.rows = [...result['results']];
-        this.loadingIndicator = false;
-        this.initialLoad = false;
-        this.outputRowCount();
-        this.getExpandSwapData();
-        this.toggleMinHeight();
-      });
+        .subscribe((result) => {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.outputRowCount();
+          this.getExpandSwapData();
+          this.toggleMinHeight();
+        });
     }
 
     if (this.table) {
       this.table.recalculate();
     }
+  }
+
+  getExpandSwapDataForMetrics() {
+    let swapLimit = 20;
+    let submissionParams = this.getSubmissionParams();
+
+    if (this.limit === 20) {
+      swapLimit = 10;
+    }
+
+    this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, this.offset, this.filters, swapLimit).subscribe((result) => {
+      this.swapRows = [...result['results']];
+    });
   }
 
   getExpandSwapData() {
@@ -565,7 +582,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     }
   }
-  
+
   endAction(event) {
     this.dialogData.id = this.getRowId(event.id);
     this.dialogData.url = this.getEndActionUrl();
@@ -625,9 +642,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.fetch(this.offset);
   }
 
-  getIdFromMetadData(event,action) {
-    if(this.hoverIcons && this.hoverIcons[0] && this.hoverIcons[0].metaData && this.hoverIcons[0].metaData.id) {
-       return event.row[this.hoverIcons[0].metaData.id];
+  getIdFromMetadData(event, action) {
+    if (this.hoverIcons && this.hoverIcons[0] && this.hoverIcons[0].metaData && this.hoverIcons[0].metaData.id) {
+      return event.row[this.hoverIcons[0].metaData.id];
     } else {
       return event.row[action.id];
     }
@@ -646,7 +663,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               if (event.row['id']) {
                 this.router.navigateByUrl(action.url + event.row['id']);
               } else {
-                window.open(action.url + this.getIdFromMetadData(event,action), '_blank');
+                window.open(action.url + this.getIdFromMetadData(event, action), '_blank');
               }
             } else {
               if (action.url.hasOwnProperty(this.dataTableTitle.toLowerCase())) {
@@ -656,24 +673,24 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             break;
           case (DatatableConfig.PANE):
             if (action.url === DatatableConfig.GOALS) {
-              this.dataShare.toggleGoalPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+              this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url });
             } else if (action.url === DatatableConfig.LINEITEM) {
-              this.dataShare.toggleLineItemPane({'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url});
+              this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row['id'], 'activeURL': this.router.url });
             }
             break;
           case (DatatableConfig.REVENUEPANE):
             if (this.footerTitle.toLowerCase().includes('goal')) {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event,action);
+              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, action);
               if (id) {
                 this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
               }
             } else {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event,action);
+              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, action);
               if (id) {
                 this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
               }
             }
-            break;  
+            break;
         }
       }
     }
@@ -745,8 +762,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching': 'Finding');
-    } else if (this.rows.length  == 0 && !this.loadingIndicator && this.loaded) {
+      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
+    } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
         return DatatableState.getEmptyState(this.footerTitle);
       } else {

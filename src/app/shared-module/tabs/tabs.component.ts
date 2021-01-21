@@ -34,6 +34,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   loaded = false;
   externalDatatableFilterParams;
 
+  /* For Dynamic Tab */
+  dynamicTabData = [];
+  isDynamicTabExpanded: boolean = false;
+  selectedTabOption: any;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -60,6 +64,25 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
 
+  loadDynamicTab(activeTab) {
+    this.active = activeTab.name;
+    this.activeControlType = activeTab.controlType;
+
+    if (activeTab['metaFilters']) {
+      this.activeConfig = activeTab.dataConfig;
+      this.customConfig = {
+        ...this.customConfig,
+        url: activeTab.countEndPoint,
+        name: activeTab.name
+      }
+    } else {
+      this.activeConfig = activeTab.dataConfig;
+      this.customConfig = null;
+    }
+    this.selectedTabOption = activeTab;
+    this.dataShare.setTabChanged(true);    
+  }
+
   loadTab(activeTab) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
@@ -80,6 +103,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
+      this.rowCount = {};
+      this.dynamicTabData = [];
       if (result && result[0]) {
         if (this.loopValue !== undefined && this.loopValue.length > 0) {
           // Load the overall tab 
@@ -91,8 +116,15 @@ export class TabsComponent implements OnChanges, AfterViewInit {
             loopTab['countEndPoint'] = loopTab['countEndPoint'];
             loopTab['name'] = value.name;
             loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
-            this.data.push(loopTab);
+            if (index < result[0].tab[1]['metaFilters']['showMax']) {
+              this.data.push(loopTab);
+            } else {
+              this.dynamicTabData.push(loopTab);
+            }
           })
+          if (this.dynamicTabData.length > 0) {
+            this.selectedTabOption = this.dynamicTabData[0];
+          }
         } else {
           this.data = result[0].tab;
         }
@@ -113,44 +145,53 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.rowCount[this.active] = event;
   }
 
-  getTabCount() {
-    if (this.data) {
-      const totalTabs = this.data.length;
-      this.data.forEach((element, index) => {
-        if (this.id) {
-          element.id = this.id;
-          element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
+  getTabCountFuncs(element, totalTabs, index) {
+    if (this.id) {
+      element.id = this.id;
+      element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
+    }
+    if (element.metaFilters) {
+      element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+    }
+    if (element.countEndPoint) {
+      let url = element.countEndPoint;
+      if (this.urlId && !this.id) {
+        url += this.urlId;
+      }
+      if (this.externalDatatableFilterParams && !element['metaFilters']) {
+        if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+          url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+            return el[0] + '=' + el[1];;
+          }).join('&');
+          this.getTotalCount(element, url, totalTabs, index);
         }
-        if (element.metaFilters) {
-          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+      } else if (this.externalDatatableFilterParams && element['metaFilters']) {
+        if (element['metaFilters']['useCustomDataConfig']) {
+          this.getCountForMetricsTabs(element, totalTabs, index);
         }
-        if (element.countEndPoint) {
-          let url = element.countEndPoint;
-          if (this.urlId && !this.id) {
-            url += this.urlId;
-          }
-          if (this.externalDatatableFilterParams && !element['metaFilters']) {
-            if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-              url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-                return el[0] + '=' + el[1];;
-              }).join('&');
-              this.getTotalCount(element, url, totalTabs, index);
-            }
-          } else if (this.externalDatatableFilterParams && element['metaFilters']) {
-            if (element['metaFilters']['useCustomDataConfig']) {
-              this.getCountForMetricsTabs(element, url, totalTabs, index);
-            }
-          } else {
-            this.getTotalCount(element, url, totalTabs, index);
-          }
-        } else {
-          this.loaded = true;
-        }
-      });
+      } else {
+        this.getTotalCount(element, url, totalTabs, index);
+      }
+    } else {
+      this.loaded = true;
     }
   }
 
-  getCountForMetricsTabs(element, url, totalTabs, index) {
+  getTabCount() {
+    if (this.data) {
+      const totalTabs = this.data.length + this.dynamicTabData.length;
+      this.data.forEach((element, index) => {
+        this.getTabCountFuncs(element, totalTabs, index);
+      });
+
+      // Load for Dynamic Data
+      this.dynamicTabData.forEach((element, index) => {
+        this.getTabCountFuncs(element, totalTabs, this.data.length + index);
+      })
+    }
+  }
+
+  getCountForMetricsTabs(element, totalTabs, index) {
     let submissionParams = {};
     let filters = {};
 
@@ -168,7 +209,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           }
         }
         if (this.externalDatatableFilterParams['partner__name']) {
-          console.log('abcd', this.externalDatatableFilterParams['partner__name']);
           filters = { "partner__name": this.externalDatatableFilterParams['partner__name'] }
         } else {
           filters = {};
