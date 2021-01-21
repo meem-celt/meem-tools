@@ -374,15 +374,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
             "dimensions": ["partner__name"],
+            "order_by": [{"field_name": "-partner__name"}],
             "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
             "meta_in_response": "True"
           }
         }
         if (this.externalDatatableFilterParams['partner__name']) {
           this.filters = { ...this.filters, "partner__name": this.externalDatatableFilterParams['partner__name'] }
-        } else {
-          this.filters = {};
-        }
+        } 
         break;
       case 'programmatic-partner':
         submissionParams = {
@@ -393,6 +392,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
             "dimensions": ["partner__name"],
+            "order_by": [{"field_name": "day"}],
             "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
             "meta_in_response": "True"
           }
@@ -421,6 +421,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
     if (this.dTMeta && this.dTMeta['isPostApi']) {
       let submissionParams = this.getSubmissionParams();
+
 
       this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
         .subscribe((result) => {

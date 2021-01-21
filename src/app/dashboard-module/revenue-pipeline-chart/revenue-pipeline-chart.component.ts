@@ -100,7 +100,7 @@ export class RevenuePipelineChartComponent implements OnInit {
         this.resultData = result[0];
         let max_currency = Math.max.apply(null, [this.resultData['pipeline__sum'], this.resultData['booked_revenue__sum'], this.resultData['target__sum']]);
         max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-        // this.resultData['projection__sum'] = this.resultData['booked_revenue__sum'] + (0.5 * Number(this.resultData['pipeline__sum']));
+        this.resultData['projection__sum'] = this.resultData['booked_revenue__sum'] + (0.5 * Number(this.resultData['pipeline__sum']));
 
         // Calculate widths before formatting.
         this.getWidth();

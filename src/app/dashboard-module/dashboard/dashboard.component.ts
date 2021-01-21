@@ -21,57 +21,12 @@ export class DashboardComponent implements OnInit {
   summaryData;
   title = 'Dashboard';
 
-  /* Params for Revenue Pipeline Widget */
-  params = {
-    "report_parameters": {
-      "date_range": {
-        "start_date": '',
-        "end_date": ''
-      },
-      "dimensions": [
-      ],
-      "metrics": [
-        "booked_revenue",
-        "pipeline",
-        "target"
-      ]
-    }
-  }
-  pipelineWidgetHeight = 196;
-  pipelineWidgetHeader = {
-    title: 'Revenue',
-    subtitle: 'Pipeline'
-  }
-  pipelineWidgetMappings = [
-    {
-      label: 'Pipeline',
-      isMain: true,
-      isBar: false,
-      value: 'pipeline__sum'
-    },
-    {
-      label: 'Booked',
-      isMain: false,
-      isBar: true,
-      value: 'booked_revenue__sum'
-    },
-    { 
-      label: 'Target',
-      isMain: false,
-      isBar: false,
-      value: 'target__sum'
-    },
-  ]
-
-  constructor(
+   constructor(
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService
   ) {
-    // Set start and end dates
-    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
-    this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
   }
 
   handleExpandDashboardGraph(event) {
@@ -88,20 +43,6 @@ export class DashboardComponent implements OnInit {
     document.getElementById('footer-text').classList.add('l-color');
     this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
-    this.getPipelineWidgetData();
-  }
-
-  getPipelineWidgetData() {
-    this.service.getDashboardMetrics(this.params).subscribe((result) => {
-      if (Array.isArray(result) && result.length === 0) {
-        this.summaryData = [];
-      } else {
-        if (typeof result === "object" && !Array.isArray(result) && result !== null) {
-          result = [result];
-        }
-        this.summaryData = result[0];
-      }
-    })
   }
 
   ngOnDestroy() {
