@@ -56,6 +56,22 @@
   height: 24px;
 }
 
+.icon-line-graph {
+  content: url("/assets/images/icons/Line-Graph/line-graph.svg");
+}
+
+.icon-bar-graph {
+  content: url("/assets/images/icons/Bar-Graph/bar-graph.svg");
+}
+
+.icon-previous {
+  content: url("/assets/images/icons/Previous/previous.svg");
+}
+
+.icon-next {
+  content: url("/assets/images/icons/Next/next.svg");
+}
+
 /* .pencil-icon{
   content: url("/assets/images/icons/Edit/Edit@3x.svg");
   filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);

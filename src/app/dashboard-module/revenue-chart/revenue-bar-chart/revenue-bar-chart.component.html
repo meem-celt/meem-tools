@@ -1,19 +1,4 @@
-<app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
-    backgroundAnimationColor='#22263C'></app-skelton-loader>
-<div *ngIf="initialLoad" class="revenue-bar-chart d-flex" [ngClass]="expand ? 'full-height': ''" @top-half>
-    <div class="loadingAnim row options-row m-0">
-        <div class="col-6">
-            <span class="pw-color sbh-14">Revenue:</span>
-            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownMetrics"
-                [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
-        </div>
-        <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
-            <span class="l-color icon2-calendar mt-15p"></span>
-            <span class="l-color t-12 ml-2 mt-15p">Year</span>
-            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
-                    [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
-        </div>
-    </div>
+<div class="revenue-bar-chart d-flex" [ngClass]="expand ? 'full-height': ''" @top-half>
     <div class="loadingAnim row options-row">
         <!-- Date Range Dropdown -->
         <div [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'"

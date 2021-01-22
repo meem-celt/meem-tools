@@ -39,7 +39,12 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   ngAfterViewInit() {
-    this.form.controls[this.fields.key].setValue([{ 'id': 0, 'name': 'All' }]);
+    if(this.fields.options){
+      // if component is toggle b/w two graphs, do not set default value
+      if(!this.fields['toggle']) {
+        this.form.controls[this.fields.key].setValue([{ 'id': 0, 'name': 'All' }]);
+      }
+    }
     this.firstOption = this.fields.options;
     this.maxCheckAble = this.fields.maxCheckAble;
     this.getHeight();

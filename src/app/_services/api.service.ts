@@ -448,6 +448,18 @@ export class ApiService {
     return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', data, { headers: this.headers });
   }
 
+  getProgrammaticMetrics(params,metic,limit): Observable<any> {
+    return this.http.get<any>(this.config.core + '/programmatic_delivery_data/?depth=1&length='+limit+'&fields=date,partner__name,partner__id,'+ metic +'&ordering=date&'+ params, { headers: this.headers });
+  }
+
+  getProgrammaticSalesMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
+  }
+
+  getProgrammaticPartner() {
+    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name&', { headers: this.headers })
+  }
+
   getProgrammaticPartners(): Observable<any> {
     return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name', { headers: this.headers });
   }
@@ -459,5 +471,4 @@ export class ApiService {
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
-
 }

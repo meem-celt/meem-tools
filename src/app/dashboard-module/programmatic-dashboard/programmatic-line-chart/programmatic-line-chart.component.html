@@ -1,0 +1,85 @@
+<div class="revenue-chart d-flex">
+    <form [formGroup]="filterForm">
+        <div class="loadingAnim row options-row" *ngIf="dateRange">
+            <!-- Date Range Dropdown -->
+            <div class="dropdown d-flex dr-col align-items-center py-3 t-12">
+                <span class="l-color icon2-calendar"></span>
+                <span class="l-color t-12 ml-2 text-nowrap">{{dateRange}}</span>
+            </div>
+
+            <!-- Programmatic Multi Select DropDown -->
+            <div *ngIf="filterField[0]" class="dropdown dr-col py-3 text-nowrap ml-4" clickOutside
+                (click)="disabled ? '' : drilldownOpen = !drilldownOpen" (clickOutside)="drilldownOpen = false">
+                <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedProgrammaticPartner | titlecase}}</span>
+                <button [disabled]=disabled id="button-basic" type="button"
+                    class="btn t-12 cg-color p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">
+                    <span [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
+                        class="icon toggle-icon"></span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
+                    <app-multi-select-checkbox-dropdown-small [fields]="filterField[0]" [form]="filterForm">
+                    </app-multi-select-checkbox-dropdown-small>
+                    <button (click)="changeLabels();drilldownOpen = false; $event.stopPropagation();"
+                        class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
+                </div>
+            </div>
+
+            <!-- Metric Dropdown -->
+            <div class="dropdown d-flex dr-col align-items-center py-3 t-12 ml-5">
+                <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
+                <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="metrcicDropdown"
+                    [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
+            </div>
+
+            <div *ngIf="resultArrived" class="d-flex ml-auto">
+                <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
+                    <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
+                </div>
+            </div>
+        </div>
+    </form>
+    <div class="t-14 mt-2 p-0 series-indicators bd-color"
+        *ngIf="revenueGraphData.series && revenueGraphData.series.length > 0 && !expand && resultArrived">
+        <div class="d-flex justify-content-start pl-3" style="height: 24px;">
+            <span class="t-10 cg-color indicator-wrapper mt-2"
+                *ngFor="let series of revenueGraphData.series; let i = index">
+                <span
+                    [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2, 'chart-series-d': i===3}"
+                    class="indicator"></span>
+                {{series.name}}
+            </span>
+        </div>
+    </div>
+    <!-- Transitional Loader -->
+    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
+    </div>
+    <div class="d-flex flex-row h-100" *ngIf="resultArrived">
+        <div class="loadingAnim dashboard-chart-wrapper" [ngClass]="expand ? 'col-10' : 'col-12'">
+            <div class="d-flex flex-row" [style.height]="expand ? '598px' : '265px'">
+                <div class="col-12 p-0">
+                    <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')">
+                        <span class="cg-color icon-previous cursor" tooltip="Previous {{selectedDateRange.value}} Days" placement="right" container="body"></span>
+                    </a>
+                    <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
+                    <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+                        [events]="revenueGraphEvents"></x-chartist>
+                        <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')">
+                            <span class="cg-color icon-next cursor" tooltip="Next {{selectedDateRange.value}} Days" placement="right" container="body"></span>
+                        </a>
+                </div>
+            </div>
+        </div>
+        <div class="t-14 mt-4 p-0" [ngClass]="{'col-2': expand }" [ngStyle]="{'display': expand ? 'block' : 'none'}">
+            <div class="d-flex justify-content-start p-2 flex-column vertical-series-indicators">
+                <span class="t-10 cg-color indicator-wrapper mt-2"
+                    *ngFor="let series of revenueGraphData.series; let i = index">
+                    <span
+                        [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2, 'chart-series-d': i===3}"
+                        class="indicator"></span>
+                    {{series.name}}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
