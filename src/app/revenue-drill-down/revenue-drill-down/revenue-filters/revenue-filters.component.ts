@@ -63,6 +63,18 @@ export class RevenueFiltersComponent implements OnInit {
             this.service.getCurrentUserInfo().subscribe(res => {
               this.form.controls[el.key].setValue(res);
               this.initialLoad = true;
+            },err => {
+             if(err) {
+               this.service.getJuniorInfo().subscribe(res => {
+                  if(res && res.results) {
+                     this.setOrgIdFormControl(res,el.key);
+                     this.initialLoad = true;
+                  }
+               }, error => {
+                this.form.controls[el.key].setValue('');
+                this.initialLoad = true;
+               });
+             }
             });
           }
         });
@@ -178,5 +190,18 @@ export class RevenueFiltersComponent implements OnInit {
       })
     }
     this.displayDataChange.emit(submissionData);
+  }
+
+  setOrgIdFormControl(res,key) {
+    if (res.results.length > 0 && res.results[0] && res.results[0].hasOwnProperty('id')) {
+      this.form.controls[key].setValue(res.results[0]);
+    } else {
+      this.form.controls[key].setValue('');
+    }
+  }
+
+  submitDataOnReset() {
+    this.onSubmit();
+    this.isReset = false;
   }
 }

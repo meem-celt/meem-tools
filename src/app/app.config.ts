@@ -66,4 +66,5 @@ export class AppConfig {
     public readonly lineItemOptions = this.gethost() + 'cosmetix/radioButtonOptions/?uiElement__name=basicDetailsComponent&fields=id,name&/';
     public readonly pageComponentActions = this.gethost() + 'cosmetix/pageComponentActions/?noPagination=true';
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
+    public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
 }

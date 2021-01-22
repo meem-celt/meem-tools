@@ -425,7 +425,7 @@ main {
 		// padding: 0 40px;
 		position: sticky;
 		top: 0;
-		z-index: 999;
+		z-index: 1001;
 		// margin-top: 0;
 
 		// transition: all 0.3s ease-in;
@@ -1829,14 +1829,6 @@ i.icon.negotiation {
 		&:hover {
 			// opacity: 0.8;
 		}
-
-		&::before {
-			content: "\e909";
-			position: absolute;
-			font-size: 15px;
-			top: 5px;
-			right: 4px;
-		}
 	}
 
 	&.--history-btn {
@@ -1871,8 +1863,8 @@ i.icon.negotiation {
 }
 
 
-// CSS for Datepicker Chevrons
-.bs-datepicker {
+//CSS for Datepicker Chevrons
+.datepicker-left-90 {
 	left: 90px !important;
 }
 
@@ -2125,7 +2117,7 @@ i.icon.negotiation {
 	height: 100%; /* 100% Full-height */
 	width: 0; /* 0 width - change this with JavaScript */
 	position: fixed; /* Stay in place */
-	z-index: 1000; /* Stay on top */
+	z-index: 1001; /* Stay on top */
 	top: 0; /* Stay at the top */
 	right: 0;
 	background-color: #fff; /* Black*/
@@ -2768,6 +2760,7 @@ main::after {
 
 /* Timepicker Styles */
 .bs-timepicker-field {
+	height: unset;
 	border: none;
 	border-radius: 0;
     border-bottom: 1px solid #2f325a;

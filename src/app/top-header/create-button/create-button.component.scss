@@ -1,0 +1,12 @@
+@import 'voiro-color';
+
+.dropdown-menu-left {
+    left: -50px !important;
+}
+
+.dropdown-item {
+    &:hover {
+        background-color: $primary-blue;
+        color: white;
+    }
+}

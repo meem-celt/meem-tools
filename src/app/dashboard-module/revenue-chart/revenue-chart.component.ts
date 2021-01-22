@@ -176,7 +176,7 @@ export class RevenueChartComponent implements OnInit {
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name':  this.selectedYear, 'value': this.currentYear }]);
+    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -207,6 +207,7 @@ export class RevenueChartComponent implements OnInit {
     this.selectedDimension = this.dimensionFilterOptions[0];
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
+    this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year',
@@ -218,7 +219,7 @@ export class RevenueChartComponent implements OnInit {
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name':  this.selectedYear, 'value': this.currentYear }]);
+    this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
     this.selectedDrilldown = 'All';
     this.changeDimension(this.selectedDimension);
   }

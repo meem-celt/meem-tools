@@ -15,7 +15,8 @@ import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add } from 'date-fns';
+import { toDate, startOfYear } from 'date-fns';
+import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -99,9 +100,10 @@ export class RevenueBarChartComponent implements OnInit {
           return ''
         }
         if (value.length > 8)
-          return value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length));
+          return `<div><span class ="ct-label ct-horizontal ct-end text-nowrap chart-tooltip top-30" 
+         id="${value}">${value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length))}</span></div>`;
         else
-          return value
+          return `<span class ="ct-label ct-horizontal ct-end text-nowrap">${value}</span>`;
       }
     },
     plugins: [ChartistTooltip({
@@ -122,7 +124,8 @@ export class RevenueBarChartComponent implements OnInit {
           document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
         }
       }
-    })]
+    }),
+    ChartistHTMLLabels()]
   };
 
   revenueGraphEvents: ChartEvent = {
@@ -147,6 +150,7 @@ export class RevenueBarChartComponent implements OnInit {
       }
     }
   }
+  tooltip: HTMLElement;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -192,6 +196,7 @@ export class RevenueBarChartComponent implements OnInit {
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
     this.defaultParams.report_parameters.pagination.offset = 0;
+    this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-bar',
@@ -217,15 +222,38 @@ export class RevenueBarChartComponent implements OnInit {
 
   actionPerformed(dir) {
     if (dir === 'l' && this.defaultParams.report_parameters.pagination.offset > 0) {
-      this.defaultParams.report_parameters.pagination.offset -= 1;
+      this.defaultParams.report_parameters.pagination.offset -= 5;
       this.changeDateRange();
     } else if (dir === 'r' && (this.revenueGraphData.labels.length === this.defaultParams.report_parameters.pagination.limit)) {
-      this.defaultParams.report_parameters.pagination.offset += 1;
+      this.defaultParams.report_parameters.pagination.offset += 5;
       this.changeDateRange();
     }
   }
 
-  changeDateRange() {
+  modifyParamsForOtherYears(params, labels) {
+    let newDimensionFilters = [];
+    let newParams = JSON.parse(JSON.stringify(params));
+
+    labels.forEach(val => {
+      let filter = {
+        'field': this.selectedDimension.filterValue,
+        'value': val,
+        'operator_string': '=',
+        'include': true
+      }
+      newDimensionFilters.push(filter);
+    })
+
+    newParams.report_parameters.dimension_filters = [
+      {
+        'filters': newDimensionFilters,
+        'operator_string': 'or'
+      }
+    ]
+    return newParams;
+  }
+
+  async changeDateRange() {
     this.dateRangeBarOpen = false;
     this.resultArrived = false;
 
@@ -245,7 +273,7 @@ export class RevenueBarChartComponent implements OnInit {
 
     // Make defaultParams for each of the years and call the API.
     for (let i = 0; i < selectedYears.length; i++) {
-      let params = Object.assign({}, this.defaultParams);
+      let params = JSON.parse(JSON.stringify(this.defaultParams));
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
@@ -258,7 +286,12 @@ export class RevenueBarChartComponent implements OnInit {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, selectedYears[i]);
+
+      if (this.revenueGraphData.labels.length > 0 && i !== 0) {
+        params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
+      }
+    
+      await this.getData(params, selectedYears[i]);
     }
   }
 
@@ -371,8 +404,8 @@ export class RevenueBarChartComponent implements OnInit {
     this.changeDateRange();
   }
 
-  getData(params, passedYear) {
-    this.apiService.getDashboardMetrics(params).toPromise().then(result => {
+  async getData(params, passedYear) {
+    await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = [];
@@ -433,7 +466,7 @@ export class RevenueBarChartComponent implements OnInit {
             if (str_value.length > 4) {
               str_value = str_value.substring(0, str_value.length - 1);
             }
-            return str_value + ' ' + this.maxCurrency.symbol;
+            return `<span class ="ct-label ct-vertical ct-start">${str_value} ${this.maxCurrency.symbol}</span>`;
           }
         }
   

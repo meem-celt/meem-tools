@@ -34,6 +34,7 @@ export class AgencyDetailComponent implements OnInit {
   channelsMetaParams = { 'fields': 'masterAgency,salesPerson', 'depth': '1' };
 
   dataSubscription: any;
+  editButtonToggle = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -48,9 +49,17 @@ export class AgencyDetailComponent implements OnInit {
     });
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+          this.editButtonToggle = result['isOpened'];
+      }
+    });
   }
 
   getAgency() {
+    this.agencyLoaded = false;
+    this.count = 0;
+    this.agencyMetaData = [];
     this.dataSubscription = this.service.getChannelsAgencyMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.agency = data;
       if(this.agency.tags) {
@@ -94,6 +103,11 @@ export class AgencyDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+
+  reloadPage(event) {
+    this.getAgency();
+    this.getAgencySummary();
   }
 
   ngOnDestroy() {

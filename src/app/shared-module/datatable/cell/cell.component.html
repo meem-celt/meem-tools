@@ -9,20 +9,30 @@
         <div>{{ cellValue | date: "dd MMM '''yy"}}</div>
         <div class="t-10 l-color">{{ cellValue |  date: "hh:mm"}}</div>
     </span>
-    <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | typeIcon"></span>
-    <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"  [innerHTML]="cellValue | statusHTML"></span>
-    <span *ngIf="cellColumn.columnType==='boolean'" [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}" class="cell-status">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure | titlecase }}</span>
-    <span *ngIf="cellColumn.columnType==='length'" [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}" class="cell-status">{{ cellValue.length }}</span>
-    <span *ngIf="cellColumn.columnType==='revenueStatus'" [style.color]="getStyleColor(cellValue)" [ngClass]="endAction ? 'end-date' : ''" class="t-12 cell-status" >{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''"
+        [innerHTML]="cellValue | typeIcon"  tooltip="{{cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
+        container="body"></span>
+    <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"
+        [innerHTML]="cellValue | statusHTML"></span>
+    <span *ngIf="cellColumn.columnType==='boolean'"
+        [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}"
+        class="cell-status">{{ checkIsBoolean(cellValue) ? cellColumn.value.success : cellColumn.value.failure | titlecase }}</span>
+    <span *ngIf="cellColumn.columnType==='length'"
+        [ngClass]="{'end-date' : endAction, 'l-color': checkIsBoolean(cellValue) === false}"
+        class="cell-status">{{ cellValue.length }}</span>
+    <span *ngIf="cellColumn.columnType==='revenueStatus'" [style.color]="getStyleColor(cellValue)"
+        [ngClass]="endAction ? 'end-date' : ''" class="t-12 cell-status">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
             <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
-            <span class="meta-column-text" *ngIf="icon.text">{{ icon.text }}</span>   
-        </div>     
+            <span class="meta-column-text" *ngIf="icon.text">{{ icon.text }}</span>
+        </div>
     </span>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
-            <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]" (click)="actionEmitter($event, icon.action)"><span [ngClass]="icon.icon"></span></a>
+            <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
+                (click)="actionEmitter($event, icon.action)" tooltip="{{icon.name | titlecase}}" placement="top"
+                container="body"><span [ngClass]="icon.icon"></span></a>
         </ng-container>
     </div>
 </div>

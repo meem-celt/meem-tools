@@ -104,17 +104,22 @@ import { RateDetailsComponent } from './wizard/rate-details/rate-details.compone
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
-import { TimepickerAppendComponent } from './custom-forms/timepicker-append/timepicker-append.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
+import { SingleDatePickerWithTimePickerComponent } from './custom-forms/single-date-picker-with-timepicker/single-date-picker-with-timepicker.component';
 import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
 import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
+import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 import { ToggleComponent } from './toggle/toggle.component';
+import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
+import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
+import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 
 @NgModule({
   declarations: [
@@ -134,6 +139,7 @@ import { ToggleComponent } from './toggle/toggle.component';
     FilterComponent,
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
+    SingleDatePickerWithTimePickerComponent,
     FormArrayComponent,
     MultiSelectTypeheadDropDownComponent,
     ColumnSelectionComponent,
@@ -201,16 +207,20 @@ import { ToggleComponent } from './toggle/toggle.component';
     RateCardTreeComponent,
     RateMatrixModalComponent,
     DiscountCalculatorComponent,
-    TimepickerAppendComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
     LineItemDocumentsComponent,
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    ImageUploadComponent,
+    ToggleFieldComponent,
     AlignValuesRightPipe,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
+    TextAreaComponent,
+    CreateButtonFormFieldComponent,
+    ContactFieldComponent,
   ],
   imports: [
     CommonModule,

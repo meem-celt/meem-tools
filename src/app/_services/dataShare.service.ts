@@ -6,7 +6,8 @@ import { Injectable } from "@angular/core";
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': ''});
+    private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
+    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
@@ -19,15 +20,14 @@ export class DataShareService {
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
-    private dropDownData =  new BehaviorSubject<{}>({});
+    private dropDownData = new BehaviorSubject<{}>({});
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null});
+    private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private wizardId = new BehaviorSubject<number>(null);
-    private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0});
+    private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
-    private timepickerAppendTime = new BehaviorSubject<{}>({'startTime': null, 'endTime': null});
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
@@ -56,12 +56,6 @@ export class DataShareService {
     setRateCardJourney(state) {
         this.selectedRateCardJourney.next(state);
     }
-    getTimepickerAppendTime() {
-        return this.timepickerAppendTime.asObservable();
-    }
-    setTimepickerAppendTime(state) {
-        this.timepickerAppendTime.next(state);
-    }
     toggleAddState(state) {
         this.toggleAdd.next(state);
     }
@@ -73,6 +67,12 @@ export class DataShareService {
     }
     getToggleEditPaneState() {
         return this.toggleEditPane.asObservable();
+    }
+    toggleEditPaneFromDTState(state) {
+        this.toggleEditFromDTPane.next(state);
+    }
+    getToggleEditPaneFomDTState() {
+        return this.toggleEditFromDTPane.asObservable();
     }
     toggleEditPencilTopHeaderState(state) {
         this.toggleEditPencilTopHeader.next(state);
@@ -177,7 +177,7 @@ export class DataShareService {
     getToggleGlobalSearch() {
         return this.globalSearchToggle.asObservable();
     }
-        
+
     setDropdownData(data) {
         this.dropDownData.next(data);
     }
@@ -257,7 +257,7 @@ export class DataShareService {
             "end_date": format(startOfMonth(end_date), 'yyyy-MM-dd')
         }
     }
-    
+
     getRevenueData(data, btwDate) {
         let temp = []
         const monthsBtw = eachMonthOfInterval({ 'start': new Date(btwDate['start_date']), 'end': new Date(btwDate['end_date']) });
@@ -267,9 +267,9 @@ export class DataShareService {
             });
             const element = val !== -1 ? data[val] : null;
             const date = new Date(monthsBtw[index]);
-            if(element){
-              element.label = format(date, "MMM '''").concat(format(date, 'yy'));
-              temp.push(element);
+            if (element) {
+                element.label = format(date, "MMM '''").concat(format(date, 'yy'));
+                temp.push(element);
             }
         }
         return temp.reverse();
@@ -291,7 +291,7 @@ export class DataShareService {
     getRevenueReconcilationEditPane() {
         return this.revenueReconcilationEditPane.asObservable();
     }
-   
+
     togglDataTableExpanded(state) {
         this.isDataTableExpanded.next(state);
     }
@@ -303,10 +303,10 @@ export class DataShareService {
     toggleTargetingReset(state) {
         this.targetingReset.next(state);
     }
-    
+
     getTargetingReset() {
         return this.targetingReset.asObservable();
-    }   
+    }
     toggleDropDownStateForFilter(state) {
         this.isShowDropDown.next(state);
     }
@@ -321,5 +321,5 @@ export class DataShareService {
 
     getSnackBarShow() {
         return this.snackBarShow.asObservable();
-    }  
+    }
 }    

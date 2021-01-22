@@ -38,6 +38,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.getData();
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
+      if (this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
+        const ids = this.valueDropDown.map(el => el.id);
+        const url = this.fields.url + this.service.toQueryParams({"id__in": ids.join(",")});
+        this.service.getBaseURL(url).subscribe(result => {
+          this.valueDropDown = result.results;
+          this.form.controls[this.fields.key].setValue(this.valueDropDown);
+        })
+      }
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown =  result ? result : [];
@@ -163,6 +171,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         if (result.results.length > 0) {
           this.fetchDropdOwnData = true;
         //  this.options = [];
+          if(this.searchText) {
+            this.options = [];
+          }
           this.options = this.options.concat(result.results);
           this.setParamsForFilteringData();
           if (this.isMetaDataId && this.data) {
@@ -195,7 +206,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     this.options = [];
     this.next = 0;
-    this.getData();
+    if(this.options.length === 0) {
+      this.getData();
+    }
   }
 
   updateValue(val) {

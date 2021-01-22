@@ -1,27 +1,29 @@
-<div [formGroup]="form" class="form-group has-feedback">
+<div [formGroup]="form" class="form-group has-feedback" (clickOutside)="showDropDown = false;">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
     <label class="control-label text-uppercase ts6" [attr.for]="fields.key"
-        *ngIf="fields.showLabel && !preselect">{{fields.label}}</label>
-    <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
-        <input class="form-control h-100"
-            [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" [placeholder]="fields.placeHolder" type="text"
-            [id]="fields.key" bsDaterangepicker [(bsValue)]="preselect" value="{{ appendTime ? (getDateValue() | dateRangeTimeFormat) : (getDateValue() | dateRangeFormat) }}"
-            [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
-            (bsValueChange)="onValueChange($event)" #dp="bsDaterangepicker" #datePickerRange />
-        <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''"
-            class="input-group-btn d-flex align-items-center h-100">
-            <button class="btn btn-default" (click)="datePickerRange.click()">
+        *ngIf="fields.showLabel && isSameComponent">{{fields.label}}</label>
+    <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
+        (click)="showDropDown = !showDropDown">
+        <input *ngIf="!preselect" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"
+            appFieldFocus>
+        <input *ngIf="preselect" [id]="fields.key" type="text" class="form-control"
+            [value]="preselect | dateRangeTimeFormat" appFieldFocus>
+        <div class="input-group-append input-group-btn">
+            <button type="button" class="btn btn-default">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
             </button>
         </div>
     </div>
-    <div class="input-group add-on" *ngIf="fields.disabled">
-        <input type="text" class="form-control" [value]="disabledValue" [id]="fields.key"
-            [placeholder]="fields.placeHolder" [formControlName]="fields.key">
-        <div class="input-group-btn d-flex align-items-center">
-            <button class="btn btn-default">
-                <span class="icon2-calendar icon-size-16 d-color"></span>
-            </button>
+    <div *ngIf="showDropDown" class="dropdown-content date-time-picker">
+        <bs-daterangepicker-inline (bsValueChange)="onValueChange($event)" [bsValue]="preselect" [bsConfig]="bsConfig">
+        </bs-daterangepicker-inline>
+        <div class="d-flex align-items-center mx-3 mb-3">
+            <span class="sbh-12 l-color">Start Time: </span>
+            <timepicker [(ngModel)]="preselect[0]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
+            </timepicker>
+            <span class="sbh-12 l-color">End Time: </span>
+            <timepicker [(ngModel)]="preselect[1]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
+            </timepicker>
         </div>
     </div>
 </div>
