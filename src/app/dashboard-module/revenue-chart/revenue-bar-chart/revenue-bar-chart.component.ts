@@ -424,7 +424,6 @@ export class RevenueBarChartComponent implements OnInit {
         });
         
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
-
         this.revenueGraphOptions.axisY = {
           labelInterpolationFnc: (value) => {
             let str_value = value.toString();

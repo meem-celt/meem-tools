@@ -1,22 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ElementRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
-import { ApiService } from '../../_services/api.service';
-import { PrefrencesService } from '../../_services/preferences.service';
-import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
-import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import {
-  ILineChartOptions,
-} from 'chartist';
-import * as Chartist from 'chartist';
-import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
-import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
-import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add, format } from 'date-fns';
-import { ChartType, ChartEvent } from 'ng-chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
-import { NumberFormat } from '../../_utility/NumberFormat';
 
 @Component({
   selector: 'app-revenue-chart',

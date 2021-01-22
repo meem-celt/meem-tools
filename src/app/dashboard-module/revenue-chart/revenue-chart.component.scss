@@ -97,12 +97,14 @@
         text-align: center;
         padding: 3px 0;
         margin: 2px;
+        opacity: 0.5;
         &.active {
             color: white;
             height: 16px;
             border-radius: 13px;
             padding: 3px 0;
             background-color: $toggler-active-bg;
+            opacity: 1;
         }
     }
 }

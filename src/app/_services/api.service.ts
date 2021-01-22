@@ -436,6 +436,10 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/programmatic_delivery_data/?depth=1&length='+limit+'&fields=date,partner__name,partner__id,'+ metic +'&ordering=date&'+ params, { headers: this.headers });
   }
 
+  getProgrammaticSalesMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
+  }
+
   getProgrammaticPartner() {
     return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name&', { headers: this.headers })
   }

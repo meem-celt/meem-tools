@@ -10,16 +10,10 @@
         <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
             <div class="date-toggler row mr-3">
                 <a [ngClass]="lineGraph ? 'active' : ''" (click)="lineGraph = true;" class="option t-10">
-                    <svg width="14" height="9" viewBox="0 0 14 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13 1L7.81818 6.18182L5.09091 3.45455L1 7.54545" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        
+                    <span class="icon-line-graph"></span>
                 </a>
                 <a [ngClass]="lineGraph ? '' : 'active'" (click)="lineGraph = false;" class="option t-10">
-                    <svg width="14" height="11" viewBox="0 0 12 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M1 5.8V13M4.4 1V13M7.8 3.4V13M11 10V13" stroke="white" stroke-width="1.2"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
+                    <span class="icon-bar-graph" style="height: 11px;"></span>
                 </a>
             </div>
             <span class="l-color icon2-calendar mt-15p"></span>

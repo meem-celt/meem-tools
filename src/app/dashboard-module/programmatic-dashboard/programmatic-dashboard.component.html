@@ -1,105 +1,34 @@
 <app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
     backgroundAnimationColor='#22263C'></app-skelton-loader>
-<div *ngIf="initialLoad" class="programmatic-chart d-flex" [ngClass]="expand ? 'full-height': ''">
+<div class="programmatic-chart d-flex" [ngClass]="expand ? 'full-height': ''">
     <div class="loadingAnim row options-row m-0">
         <div class="col-6">
-            <span class="pw-color sbh-14">Programmatic</span>
+            <span class="pw-color sbh-14">Programmatic Data</span>
         </div>
-        <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
+        <div class="col-6 d-flex justify-content-end">
+            <div class="date-toggler row mr-3">
+                <a [ngClass]="lineGraph ? 'active' : ''" (click)="lineGraph = true" class="option t-10">
+                    <span class="icon-line-graph op-5"></span>
+                </a>
+                <a [ngClass]="lineGraph ? '' : 'active'" (click)="lineGraph = false" class="option t-10">
+                    <span class="icon-bar-graph op-5" style="height: 11px;"></span>
+                </a>
+            </div>
             <div class="dropdown d-flex align-items-center ml-2 t-12">
                 <span class="l-color icon2-calendar"></span>
-                <app-dashboard-dropdown [dropdownOptions]="dateRangeDropdown" [defaultOption]="selectedDateRange"
+                <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dateRangeDropdown" [defaultOption]="selectedDateRange"
                     (optionChanged)="changeDateRange($event)"></app-dashboard-dropdown>
             </div>
             <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
-    <form [formGroup]="filterForm">
-        <div class="loadingAnim row options-row">
-            <!-- Date Range Dropdown -->
-            <div class="dropdown d-flex dr-col align-items-center py-3 t-12">
-                <span class="l-color icon2-calendar"></span>
-                <span class="l-color t-12 ml-2 text-nowrap">{{dateRange}}</span>
-            </div>
-
-            <!-- Metric Dropdown -->
-            <div class="dropdown d-flex dr-col align-items-center py-3 t-12 ml-4">
-                <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
-                <app-dashboard-dropdown [dropdownOptions]="metrcicDropdown" [defaultOption]="selectedMetric"
-                    (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
-            </div>
-
-            <!-- Programmatic Multi Select DropDown -->
-            <div *ngIf="filterField[0]" class="dropdown dr-col py-3 text-nowrap" clickOutside
-                (click)="drilldownOpen = !drilldownOpen" (clickOutside)="drilldownOpen = false">
-                <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedProgrammaticPartner }}</span>
-                <span class="cursor ic-12 cg-color"
-                    [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-                <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
-                    <app-multi-select-checkbox-dropdown-small [fields]="filterField[0]" [form]="filterForm">
-                    </app-multi-select-checkbox-dropdown-small>
-                    <button (click)="changeLabels();drilldownOpen = false; $event.stopPropagation();"
-                        class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
-                </div>
-            </div>
-            <div *ngIf="resultArrived" class="d-flex ml-auto">
-                <div class="btn-group dashboard-dropdown" dropdown
-                    *ngIf="revenueGraphData.series && revenueGraphData.series.length > 2">
-                    <button clickOutside (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded"
-                        id="button-basic" dropdownToggle type="button" class="btn t-12 cg-color p-0 ml-1 text-nowrap"
-                        aria-controls="dropdown-basic">
-                        <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"
-                            class="icon toggle-icon"></span>
-                    </button>
-                    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu"
-                        aria-labelledby="button-basic" style="right: 0px;">
-                        <ng-container *ngFor="let series of revenueGraphData.series; let i = index">
-                            <li role="menuitem"><a class="dropdown-item t-12 py-2">
-                                    <span
-                                        [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2, 'chart-series-d': i===3}"
-                                        class="indicator"></span>
-                                    {{series.name}}</a></li>
-                        </ng-container>
-                    </ul>
-                </div>
-                <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
-                    <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
-                </div>
-            </div>
-        </div>
-    </form>
-    <div class="t-14 mt-2 p-0 series-indicators bd-color" *ngIf="revenueGraphData.series && !expand">
-        <div class="d-flex justify-content-start pl-3" style="height: 24px;">
-            <span class="t-10 cg-color indicator-wrapper mt-2"
-                *ngFor="let series of revenueGraphData.series; let i = index">
-                <span
-                    [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2, 'chart-series-d': i===3}"
-                    class="indicator"></span>
-                {{series.name}}
-            </span>
-        </div>
-    </div>
-    <!-- Transitional Loader -->
-    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
-        <app-dashboard-loader></app-dashboard-loader>
-    </div>
-    <div class="d-flex flex-row h-100" *ngIf="resultArrived">
-        <div class="loadingAnim dashboard-chart-wrapper" [ngClass]="expand ? 'col-10' : 'col-12'">
-            <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
-            <x-chartist *ngIf="!resultEmpty" [type]="type" id="svg" [data]="revenueGraphData"
-                [options]="revenueGraphOptions" [events]="revenueGraphEvents" class="programmatc"></x-chartist>
-        </div>
-        <div class="t-14 mt-4 p-0" [ngClass]="{'col-2': expand }" [ngStyle]="{'display': expand ? 'block' : 'none'}">
-            <div class="d-flex justify-content-start p-2 flex-column vertical-series-indicators">
-                <span class="t-10 cg-color indicator-wrapper mt-2"
-                    *ngFor="let series of revenueGraphData.series; let i = index">
-                    <span
-                        [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2, 'chart-series-d': i===3}"
-                        class="indicator"></span>
-                    {{series.name}}
-                </span>
-            </div>
-        </div>
+    <div>
+        <app-programmatic-line-chart *ngIf="lineGraph === true" [selectedDateRange]="selectedDateRange"
+            [isExpanded]="expand" (isResultArrived)="isResultArrived($event)" (selectedParams) = "setSelectedParams($event)"
+            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" ></app-programmatic-line-chart>
+        <app-programmatic-bar-chart *ngIf="lineGraph === false" [selectedDateRange]="selectedDateRange"
+            [isExpanded]="expand" (isResultArrived)="isResultArrived($event)" (selectedParams) = "setSelectedParams($event)" 
+            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" ></app-programmatic-bar-chart>
     </div>
 </div>

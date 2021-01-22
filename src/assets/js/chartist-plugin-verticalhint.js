@@ -125,7 +125,7 @@
               else{
                 $verticalhint.style.left = position.x+width/2+wid/2 + padding + 18 + 'px';
               }
-              console.log($verticalhintHighlight)
+
               show($verticalhint);
               show($verticalhintHighlight);
   
@@ -199,7 +199,7 @@
   
       function show(element) {
         if(!hasClass(element, 'verticalhint-show')) {
-          element.className = element.className + ' verticalhint-show';
+          element.className = element.className + ' verticalhint-show' + ' text-nowrap';
         }
       }
   
