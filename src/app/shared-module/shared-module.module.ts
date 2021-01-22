@@ -115,11 +115,11 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
+import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
+import { ToggleComponent } from './toggle/toggle.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
-
-
 
 @NgModule({
   declarations: [
@@ -216,6 +216,8 @@ import { ContactFieldComponent } from './custom-forms/contact-field/contact-fiel
     ImageUploadComponent,
     ToggleFieldComponent,
     AlignValuesRightPipe,
+    RevenueBreakdownWidgetComponent,
+    ToggleComponent,
     TextAreaComponent,
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
@@ -267,6 +269,8 @@ import { ContactFieldComponent } from './custom-forms/contact-field/contact-fiel
     FieldFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
+    RevenueBreakdownWidgetComponent,
+    ToggleComponent
   ],
   providers: [
     FormatNumberPipe,

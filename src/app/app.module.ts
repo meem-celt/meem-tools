@@ -57,6 +57,7 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
+import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 
@@ -77,6 +78,7 @@ import { CommonPaneModule } from './common-pane/common-pane.module';
     CreateButtonComponent,
     TitleComponent,
     ObjectStatusComponent,
+    DrilldownToggleComponent,
     EditButtonComponent,
     // FormatNumberPipe
   ],

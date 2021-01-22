@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
 
 @Component({
   selector: 'app-title',
@@ -13,16 +13,26 @@ export class TitleComponent implements OnInit {
   @Input() sticky;
   excludedRoutes = ['campaignDetail'];
   includeChannelLoader = ['advertiser','brand','agency'];
-  channelLoader = false
+  channelLoader = false;
+
+  // Options for Revenue Drilldown Dropdown 
+  drilldownOptions = [
+    { label: 'Regular', value: 'regular' },
+    { label: 'Programmatic', value: 'programmatic' }
+  ]
+
+  selectedDrilldown = this.drilldownOptions[0];
+
   constructor(private dataShare: DataShareService,private router: Router,route:ActivatedRoute) { 
     this.setLoaderState();
     router.events.forEach((event) => {
-      if (event instanceof NavigationStart) {
+      if (event instanceof NavigationEnd) {
         this.pageDetails = {};
         this.pageDetailsLoaded = false;
         this.channelLoader = false;
+        this.setLoaderState();
+        this.changeDrilldown(this.drilldownOptions[0]);
       }
-      this.setLoaderState();
     });
   }
 
@@ -33,6 +43,11 @@ export class TitleComponent implements OnInit {
         this.pageDetailsLoaded = true;
       }
     });
+  }
+
+  changeDrilldown(event) {
+    this.selectedDrilldown = event;
+    this.dataShare.setDrilldown(event);
   }
 
   setLoaderState() {

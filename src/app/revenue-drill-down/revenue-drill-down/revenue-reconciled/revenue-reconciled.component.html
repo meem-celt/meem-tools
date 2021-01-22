@@ -4,8 +4,9 @@
     <div class="number-widget mt-0">
         <div class="loadingAnim row options-row m-0">
             <div class="col-6 text-nowrap">
-                <span class="pw-color sbh-14">Revenue:</span>
-                <span class="l-color t-12 ml-1">Delivered</span>
+                <span class="pw-color sbh-14">{{header['title']}}</span>
+                <span *ngIf="header['subtitle']" class="pw-color sbh-14">:</span>
+                <span class="l-color t-12 ml-1">{{header['subtitle']}}</span>
             </div>
         </div>
         <div class="loadingAnim number-row row m-0  d-flex align-items-center">

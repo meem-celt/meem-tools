@@ -27,7 +27,8 @@ export class DataShareService {
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
-    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName': null });
+    private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
+    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
 
@@ -107,6 +108,14 @@ export class DataShareService {
 
     getTabChanged() {
         return this.tabChanged.asObservable();
+    }
+
+    setDrilldown(state) {
+        this.selectedDrilldown.next(state);
+    }
+
+    getDrilldown() {
+        return this.selectedDrilldown.asObservable();
     }
 
     getLineItemPane() {

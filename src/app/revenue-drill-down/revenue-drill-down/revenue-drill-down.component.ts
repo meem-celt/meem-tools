@@ -11,12 +11,13 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
   templateUrl: './revenue-drill-down.component.html',
   styleUrls: ['./revenue-drill-down.component.scss'],
   host: {
-    class:'d-flex container-fluid'
+    class: 'd-flex container-fluid'
   }
 })
 export class RevenueDrillDownComponent implements OnInit {
   page = DatatableConfig.REVENUE_DRILLDOWN;
   summaryData;
+  revenueReconciledHeader = {};
   revenueReconciledData;
   pipelineData;
   datatableFilterParams = {};
@@ -36,8 +37,71 @@ export class RevenueDrillDownComponent implements OnInit {
   expandTableView = false;
   title = 'Revenue Drill-down';
 
+  /* Inputs for loop value on tabs */
+  selectedPartners;
 
-  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService ) {
+  /* Inputs for Pipeline Revenue Breakdown Widget */
+  pipelineWidgetHeight = 185;
+  pipelineWidgetHeader = {
+    title: 'Revenue Summary',
+    subtitle: ''
+  }
+  widgetMappings = [];
+  programmaticWidgetMappings = [
+    {
+      label: 'Revenue (in USD)',
+      isMain: true,
+      isBar: false,
+      value: 'revenue_in_dollars__sum'
+    },
+    {
+      label: 'Impressions',
+      isMain: false,
+      isBar: true,
+      value: 'impressions__sum'
+    },
+    {
+      label: 'Inventory',
+      isMain: false,
+      isBar: false,
+      value: 'ad_requests__sum'
+    },
+  ]
+  regularWidgetMappings = [
+    {
+      label: 'Pipeline',
+      isMain: true,
+      isBar: false,
+      value: 'total_pipeline'
+    },
+    {
+      label: 'Booked',
+      isMain: false,
+      isBar: false,
+      value: 'total_booked_revenue'
+    },
+    {
+      label: 'Target',
+      isMain: false,
+      isBar: false,
+      value: 'total_sales_booked'
+    },
+    {
+      label: 'Projection',
+      isMain: false,
+      isBar: false,
+      value: 'total_projection'
+    },
+    {
+      label: 'Delivered',
+      isMain: false,
+      isBar: true,
+      value: 'total_delivered_revenue'
+    }
+  ]
+
+
+  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService) {
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
@@ -78,53 +142,104 @@ export class RevenueDrillDownComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({type: this.title, label: this.title, url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
+  showProgrammaticTables(status) {
+    if (status) {
+      this.page = DatatableConfig.PROGRAMMATIC_DRILLDOWN;
+    } else {
+      this.page = DatatableConfig.REVENUE_DRILLDOWN;
+      this.selectedPartners = undefined;
+    }
+  }
+
   valueChangeDetect(event) {
     if (event) {
-     if(Object.keys(event).includes('orgId')) {
-       this.datatableFilterParams = event;
-       this.getRevenueSummaryData(this.datatableFilterParams);
-     } else {
-       this.datatableFilterParams = event;
-       this.pipelineData = '';
-       this.summaryData = {};
-       this.service.getCurrentUserInfo().subscribe(res => {
-         if (res && res.id) {
-           this.datatableFilterParams['orgId'] = res.id;
-           this.getRevenueSummaryData(this.datatableFilterParams);
-         }
-       }, err => {
-         if (err) {
-           this.service.getJuniorInfo().subscribe(res => {
-             if (res && res.results) {
-               if (res.results.length > 0 && res.results[0] && res.results[0].hasOwnProperty('id')) {
-                 this.datatableFilterParams['orgId'] = res.results[0].id;
-               } else {
-                 this.datatableFilterParams['orgId'] = '';
-               }
-               this.getRevenueSummaryData(this.datatableFilterParams);
-             }
-           }, error => {
-             this.datatableFilterParams['orgId'] = '';
-             this.getRevenueSummaryData(this.datatableFilterParams);
-           });
-         }
-       });
-     }
+      if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
+        if (Object.keys(event).includes('orgId')) {
+          this.datatableFilterParams = event;
+          this.getRevenueSummaryData(this.datatableFilterParams);
+        } else {
+          this.service.getCurrentUserInfo().subscribe(res => {
+            if (res && res.id) {
+              this.datatableFilterParams = event;
+              this.datatableFilterParams['orgId'] = res.id;
+              this.getRevenueSummaryData(this.datatableFilterParams);
+            }
+          });
+        }
+      } else {
+        this.datatableFilterParams = event;
+        this.getRevenueSummaryData(this.datatableFilterParams);
+      }
     }
+  }
+
+  setSelectedPartners(partners) {
+    this.selectedPartners = partners;
   }
 
   getRevenueSummaryData(params) {
     this.pipelineData = '';
     this.summaryData = {};
-    this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
-      this.summaryData = res;
-      this.pipelineData = (res.total_delivered_revenue).toString();
-    });
+
+    if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
+      this.widgetMappings = this.regularWidgetMappings;
+      this.revenueReconciledHeader = {
+        title: 'Revenue',
+        subtitle: 'Delivered'
+      }
+      this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
+        this.summaryData = res;
+        this.pipelineData = (res.total_delivered_revenue).toString();
+      });
+    } else {
+      this.widgetMappings = this.programmaticWidgetMappings;
+      this.revenueReconciledHeader = {
+        title: 'Revenue (in INR) ',
+        subtitle: params['partner__name'] ? params['partner__name'] : 'Overall'
+      }
+
+      let submissionParams = {
+        "report_parameters": {
+          "date_range": {
+            "start_date": params['date__range'].split(',')[0],
+            "end_date": params['date__range'].split(',')[1]
+          },
+          "metrics": [
+            "impressions",
+            "ad_requests",
+            "revenue_in_dollars",
+          ]
+        }
+      }
+
+      let submissionParamsForPipeline = {
+        "report_parameters": {
+          "date_range": {
+            "start_date": params['date__range'].split(',')[0],
+            "end_date": params['date__range'].split(',')[1]
+          },
+          "metrics": [
+            "revenue"
+          ]
+        }
+      }
+
+      let newParams = {...params};
+      delete newParams['date__range'];
+
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParams, newParams).subscribe(res => {
+        this.summaryData = res.length > [0] ? res[0] : {};
+      })
+
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {
+        this.pipelineData = res.length > 0 && res[0]['revenue__sum'] ? (res[0]['revenue__sum']).toString() : '0';
+      })
+    }
   }
 
   ngOnDestroy() {
