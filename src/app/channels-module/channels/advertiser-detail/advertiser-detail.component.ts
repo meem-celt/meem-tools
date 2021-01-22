@@ -32,9 +32,10 @@ export class AdvertiserDetailComponent implements OnInit {
   revenueLoaded = false;
   summaryLoaded = false;
   metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
-  channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPerson', 'depth': '1' };
+  channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPersons', 'depth': '2' };
 
   dataSubscription: any;
+  editButtonToggle = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
@@ -48,9 +49,17 @@ export class AdvertiserDetailComponent implements OnInit {
     });
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+          this.editButtonToggle = result['isOpened'];
+      }
+    });
   }
 
   getAdvertiser() {
+    this.advertiserLoaded = false;
+    this.advertiserMetaData = [];
+    this.count = 0;
     this.dataSubscription = this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.advertiser = data;
       if(this.advertiser.tags) {
@@ -70,7 +79,15 @@ export class AdvertiserDetailComponent implements OnInit {
       this.advertiserLoaded = true;
       let metaDataKeys = Object.keys(res);
       for (let key of metaDataKeys) {
-        this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        if (key === 'salesPersons') {
+          let name = null;
+          if (res.hasOwnProperty(key) && res[key].length > 0 && res[key][0].hasOwnProperty('user')) {
+            name = res[key].map(el => el.user.first_name).join(", ");
+          }
+          this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: {'name' : name } });
+        } else {
+          this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
+        }
         this.count++;
       }
       this.end = this.count > 3 ? 5 : 2;
@@ -80,6 +97,7 @@ export class AdvertiserDetailComponent implements OnInit {
   }
   
   getAdvertiserSummary() {
+    this.summaryLoaded = false;
     this.filters['status'] = 'Live,Completed,Paused';
     this.filters['lead__advertiser'] = this.id;
     this.service.getCampaignSummary(this.filters).subscribe(result => {
@@ -94,6 +112,11 @@ export class AdvertiserDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+  
+  reloadPage(event) {
+    this.getAdvertiser();
+    this.getAdvertiserSummary();
   }
 
   ngOnDestroy() {

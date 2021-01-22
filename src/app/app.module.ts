@@ -57,6 +57,8 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
+import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
+import { CommonPaneModule } from './common-pane/common-pane.module';
 
 // import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 
@@ -75,6 +77,7 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
     CreateButtonComponent,
     TitleComponent,
     ObjectStatusComponent,
+    EditButtonComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -97,7 +100,8 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule
+    DialogBoxModule,
+    CommonPaneModule
   ],
   providers: [
     ApiService,

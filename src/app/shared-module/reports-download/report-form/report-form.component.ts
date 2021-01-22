@@ -66,8 +66,9 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   formChangeListener() {
     this.reportTypeForm.controls['reportType'].valueChanges.subscribe((value) => {
+      this.reportFilterForm = this.fieldCS.toFormGroup([]);
+      this.reportFields = [];
       if (value) {
-        this.reportFilterForm = this.fieldCS.toFormGroup([]);
         this.swtichReport(value.name);
       }
     });
@@ -125,85 +126,29 @@ export class ReportFormComponent implements OnInit, OnChanges {
   onSubmit() {
     if (this.reportFilterForm.valid) {
       let params = {};
-      let reportParams = {};
-      const formData = this.reportFilterForm.value;
-      if (formData && formData['dateRange']) {
-        const data = formData['dateRange'].split(',');
-        if (data.length == 2) {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[1];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[1] };
-        } else {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[0];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[0] };
-        }
-      }
-      if (formData && formData['monthRange']) {
-        const data = formData['monthRange'].split(',');
-        if (data.length == 2) {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[1];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[1] };
-        } else {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[0];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[0] };
-        }
-      }
+      const formData = this.fieldCS.toValues(this.reportFields, this.reportFilterForm.value);
+      let reportParams = formData;
+      
       if (formData && formData['startDate']) {
-        reportParams['startDate'] = formData['startDate'];
         params['date_range'] = { 'start_date': formData['startDate'] };
       }
       if (formData && formData['startMonth']) {
         const val = formData['startMonth'];
-        reportParams['startDate'] = val;
         params['date_range'] = { 'start_date': val };
       }
       if (formData && formData['endDate']) {
-        reportParams['endDate'] = formData['endDate'];
         params['date_range'] = { 'end_date': formData['endDate'] };
       }
       if (formData && formData['endMonth']) {
         const val = formData['endMonth'];
-        reportParams['endDate'] = val;
         params['date_range'] = { 'end_date': val };
       }
-      if (formData && formData['advertiser']) {
-        reportParams['advertiserId'] = formData['advertiser']['id'];
-      }
-      if (formData && formData['catgory']) {
-        reportParams['catgoryId'] = formData['catgory']['id'];
-      }
-      if (formData && formData['salesPerson']) {
-        reportParams['salesPersonId'] = formData['salesPerson']['id'];
-      }
-      if (formData && formData['salesRegion']) {
-        reportParams['salesRegionId'] = formData['salesRegion']['id'];
-      }
-      if (formData && formData['sector']) {
-        reportParams['sectorId'] = formData['sector']['id'];
-      }
-      if (formData && formData['fileType']) {
-        reportParams['fileTypeId'] = formData['fileType']['id'];
-      }
       if (formData && formData['name']) {
-        reportParams['alias'] = formData['name'];
         params['alias'] = formData['name'];
-      }
-      if (formData && formData['sharedUser']) {
-        const share_with = formData['sharedUser'].map(el => el.id);
-        reportParams['share_with'] = share_with;
-      }
-
-      if (formData && formData['sharedUser']) {
-        const share_with = formData['sharedUser'].map(el => el.id);
-        reportParams['share_with'] = share_with;
       }
 
       if (this.reportTypeForm.controls['reportType']) {
         const reportType = this.reportTypeForm.controls['reportType'].value;
-        reportParams['name'] = reportType['name'];
         params['name'] = reportType['name'];
       }
 

@@ -35,6 +35,12 @@ export class DTMeta {
     default: string;
 }
 
+export class RowAction {
+    controlType: string;
+    key: string;
+    id_selector: string;
+}
+
 export class DataTableConfirgurations {
     id: number;
     created_date: Date;
@@ -59,6 +65,7 @@ export class DataTableConfirgurations {
     hiddenFields: string;
     hoverIcons: HoverIcon[];
     metaFilters: DTMeta[];
+    rowAction: RowAction;
 }
 
 // export class DataTableConfirgurations {

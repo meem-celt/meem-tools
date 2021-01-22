@@ -34,11 +34,13 @@ export class BrandDetailComponent implements OnInit {
   channelsMetaParams = { 'fields': 'advertiser,vertical,salesPerson', 'depth': '1' };
 
   dataSubscription: any;
+  editButtonToggle = false;
 
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) { 
-    }
+  }
+
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
@@ -47,9 +49,17 @@ export class BrandDetailComponent implements OnInit {
     });
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+          this.editButtonToggle = result['isOpened'];
+      }
+    });
   }
 
   getBrand() {
+    this.count = 0;
+    this.brandMetaData = [];
+    this.brandLoaded = false;
     this.dataSubscription = this.service.getChannelsBrandMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
       this.brand = data;
       if(this.brand.tags) {
@@ -93,6 +103,11 @@ export class BrandDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+
+  reloadPage(event) {
+    this.getBrand();
+    this.getBrandSummary();
   }
 
   ngOnDestroy() {
