@@ -1,0 +1,14 @@
+<div class="btn-group drilldown-toggle" dropdown>
+    <button
+        clickOutside
+        (clickOutside)="isExpanded = false"
+        (click)="isExpanded = !isExpanded"
+        id="button-basic" dropdownToggle type="button" class="btn t-12 p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">
+        {{ defaultOption.label }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+    </button>
+    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+        <ng-container *ngFor="let option of dropdownOptions">
+            <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)">{{ option.label }}</a></li>
+        </ng-container>
+    </ul>
+</div>

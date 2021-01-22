@@ -32,6 +32,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
   @Input() public datatableFilterParams;
+  @Input() public customConfig;
+
   @ViewChild(DatatableComponent) table: DatatableComponent;
   @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
@@ -135,6 +137,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
+      this.tableConfig();
+      this.resetTable();
+      this.loadingIndicator = true;
+      this.cdr.detectChanges();
+    }
+    if (changes.customConfig && changes.customConfig.currentValue !== undefined) {
       this.tableConfig();
       this.resetTable();
       this.loadingIndicator = true;
@@ -288,6 +296,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         if (this.urlId) {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
           this.dataURL = result.dataURL + this.urlId;
+        } else if (this.customConfig) {
+          this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
+          this.dataURL = this.customConfig['url'];
         } else {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
           this.dataURL = result.dataURL;
@@ -354,6 +365,49 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   //   return url;
   // }
 
+  getSubmissionParams() {
+    let submissionParams = {};
+    switch (this.dTMeta['type']) {
+      case 'programmatic-overall':
+        submissionParams = {
+          "report_parameters": {
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+            },
+            "dimensions": ["partner__name"],
+            "order_by": [{"field_name": "-partner__name"}],
+            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "meta_in_response": "True"
+          }
+        }
+        if (this.externalDatatableFilterParams['partner__name']) {
+          this.filters = { ...this.filters, "partner__name": this.externalDatatableFilterParams['partner__name'] }
+        } else {
+          // If you are coming from one of the programmatic partner tabs.
+          delete this.filters["partner__name"];
+        }
+        break;
+      case 'programmatic-partner':
+        submissionParams = {
+          "report_parameters": {
+            "time_dimension": "day",
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+            },
+            "dimensions": ["partner__name"],
+            "order_by": [{"field_name": "day"}],
+            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "meta_in_response": "True"
+          }
+        }
+        this.filters = { ...this.filters, "partner__name": this.customConfig['name'] }
+        break;
+    }
+    return submissionParams;
+  }
+
   fetch(offset) {
     this.loadingIndicator = true;
     this.offset = offset;
@@ -369,19 +423,50 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.dataAPI) {
       this.dataAPI.unsubscribe();
     }
-    this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
-      .subscribe((result) => {
-        this.count = result['recordsTotal'];
-        this.rows = [...result['results']];
-        this.loadingIndicator = false;
-        this.initialLoad = false;
-        this.outputRowCount();
-        this.getExpandSwapData();
-        this.toggleMinHeight();
-      });
+
+    if (this.dTMeta && this.dTMeta['isPostApi']) {
+      let submissionParams = this.getSubmissionParams();
+
+
+      this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+        .subscribe((result) => {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.outputRowCount();
+          this.getExpandSwapDataForMetrics();
+          this.toggleMinHeight();
+        });
+    } else {
+      this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
+        .subscribe((result) => {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.outputRowCount();
+          this.getExpandSwapData();
+          this.toggleMinHeight();
+        });
+    }
+
     if (this.table) {
       this.table.recalculate();
     }
+  }
+
+  getExpandSwapDataForMetrics() {
+    let swapLimit = 20;
+    let submissionParams = this.getSubmissionParams();
+
+    if (this.limit === 20) {
+      swapLimit = 10;
+    }
+
+    this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, this.offset, this.filters, swapLimit).subscribe((result) => {
+      this.swapRows = [...result['results']];
+    });
   }
 
   getExpandSwapData() {
