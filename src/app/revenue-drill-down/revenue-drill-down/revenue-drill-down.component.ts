@@ -199,7 +199,7 @@ export class RevenueDrillDownComponent implements OnInit {
     } else {
       this.widgetMappings = this.programmaticWidgetMappings;
       this.revenueReconciledHeader = {
-        title: 'Revenue',
+        title: 'Revenue (in INR) ',
         subtitle: params['partner__name'] ? params['partner__name'] : 'Overall'
       }
 
