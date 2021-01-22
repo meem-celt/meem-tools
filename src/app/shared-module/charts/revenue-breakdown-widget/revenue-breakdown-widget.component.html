@@ -12,7 +12,7 @@
                 {{ today | date: "dd MMM '''yy" }}
             </div>
         </div>
-        <div *ngIf="!resultEmpty" class="loadingAnim pipeline-chart-wrapper row m-0">
+        <div *ngIf="!resultEmpty && mainData['sum']" class="loadingAnim pipeline-chart-wrapper row m-0">
             <div class="pipeline-number-wrapper w-color d-flex"
                 [ngClass]="mainData['sum'].length <= 8 ? 'col-3' : 'col-4'">
                 <div class="flex-wrapper">

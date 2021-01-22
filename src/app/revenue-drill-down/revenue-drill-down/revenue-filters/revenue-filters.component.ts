@@ -36,6 +36,7 @@ export class RevenueFiltersComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.dataShare.setDrilldown({ label: 'Regular', value: 'regular' })
     this.getPartners();
     this.getReport();
   }
