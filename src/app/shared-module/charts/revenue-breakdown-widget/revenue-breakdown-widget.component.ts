@@ -59,7 +59,6 @@ export class RevenueBreakdownWidgetComponent {
         this.getData(changes.summaryData.currentValue);
       } else {
         this.initialLoad = true;
-        this.resultEmpty = true;
       }
     }
   }

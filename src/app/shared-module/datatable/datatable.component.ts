@@ -381,7 +381,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         }
         if (this.externalDatatableFilterParams['partner__name']) {
           this.filters = { ...this.filters, "partner__name": this.externalDatatableFilterParams['partner__name'] }
-        } 
+        } else {
+          // If you are coming from one of the programmatic partner tabs.
+          delete this.filters["partner__name"];
+        }
         break;
       case 'programmatic-partner':
         submissionParams = {
