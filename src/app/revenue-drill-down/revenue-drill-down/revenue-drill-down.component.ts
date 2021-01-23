@@ -229,11 +229,11 @@ export class RevenueDrillDownComponent implements OnInit {
         }
       }
 
-      let newParams = {...params};
+      let newParams = { ...params };
       delete newParams['date__range'];
 
       this.service.getProgrammaticDeliveryDataMetrics(submissionParams, newParams).subscribe(res => {
-        this.summaryData = res.length > [0] ? res[0] : {};
+        this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "ad_requests__sum": null, "revenue_in_dollars__sum": null };
       })
 
       this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {

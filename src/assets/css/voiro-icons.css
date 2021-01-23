@@ -57,19 +57,19 @@
 }
 
 .icon-line-graph {
-  content: url("/assets/images/icons/Line-Graph/line-graph.svg");
+  content: url("./assets/images/icons/Line-Graph/line-graph.svg");
 }
 
 .icon-bar-graph {
-  content: url("/assets/images/icons/Bar-Graph/bar-graph.svg");
+  content: url("./assets/images/icons/Bar-Graph/bar-graph.svg");
 }
 
 .icon-previous {
-  content: url("/assets/images/icons/Previous/previous.svg");
+  content: url("./assets/images/icons/Previous/previous.svg");
 }
 
 .icon-next {
-  content: url("/assets/images/icons/Next/next.svg");
+  content: url("./assets/images/icons/Next/next.svg");
 }
 
 /* .pencil-icon{
