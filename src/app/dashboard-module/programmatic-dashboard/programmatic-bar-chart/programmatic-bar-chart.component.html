@@ -46,13 +46,15 @@
         <div class="d-flex flex-row" [style.height]="expand ? '598px' : '298px'">
             <div class="col-12 p-0">
                 <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')">
-                    <span class="cg-color icon-previous cursor" tooltip="Previous {{selectedDateRange.value}} Days" placement="right" container="body"></span>
+                    <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')">
+                        <img src="./assets/images/icons/Previous/previous.svg" class="cg-color icon-previous cursor" tooltip="Previous {{selectedDateRange.value}} Days" placement="right" container="body">
+                    </a>
                 </a>
                 <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
                 <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
                     [events]="revenueGraphEvents"></x-chartist>
                     <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')">
-                        <span class="cg-color icon-next cursor" tooltip="Next {{selectedDateRange.value}} Days" placement="right" container="body"></span>
+                        <img src="./assets/images/icons/Next/next.svg" class="cg-color icon-next cursor" tooltip="Next {{selectedDateRange.value}} Days" placement="right" container="body">
                     </a>
             </div>
         </div>
