@@ -24,8 +24,8 @@
     </div>
     <div>
         <app-revenue-line-chart *ngIf="lineGraph === true" [selectedMetrics]="selectedMetric"
-            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)"></app-revenue-line-chart>
+            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)" [overallParams]="overallParams"></app-revenue-line-chart>
         <app-revenue-bar-chart *ngIf="lineGraph === false" [selectedMetrics]="selectedMetric"
-            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)"></app-revenue-bar-chart>
+            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)"  [overallParams]="overallParams"></app-revenue-bar-chart>
     </div>
 </div>

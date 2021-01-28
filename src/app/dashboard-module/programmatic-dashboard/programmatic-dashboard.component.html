@@ -14,7 +14,7 @@
                     <img src="./assets/images/icons/Bar-Graph/bar-graph.svg" class="op-5" style="height: 11px;">
                 </a>
             </div>
-            <div class="dropdown d-flex align-items-center ml-2 t-12">
+            <div class="dropdown d-flex align-items-center ml-2 t-12" >
                 <span class="l-color icon2-calendar"></span>
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dateRangeDropdown" [defaultOption]="selectedDateRange"
                     (optionChanged)="changeDateRange($event)"></app-dashboard-dropdown>
@@ -26,9 +26,9 @@
     <div>
         <app-programmatic-line-chart *ngIf="lineGraph === true" [selectedDateRange]="selectedDateRange"
             [isExpanded]="expand" (isResultArrived)="isResultArrived($event)" (selectedParams) = "setSelectedParams($event)"
-            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" ></app-programmatic-line-chart>
+            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" [isReset] = "isReset" ></app-programmatic-line-chart>
         <app-programmatic-bar-chart *ngIf="lineGraph === false" [selectedDateRange]="selectedDateRange"
             [isExpanded]="expand" (isResultArrived)="isResultArrived($event)" (selectedParams) = "setSelectedParams($event)" 
-            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" ></app-programmatic-bar-chart>
+            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" [isReset] = "isReset"></app-programmatic-bar-chart>
     </div>
 </div>

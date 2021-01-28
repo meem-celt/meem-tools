@@ -21,11 +21,12 @@ export class RevenueChartComponent implements OnInit {
     { label: 'Delivered', value: 'delivered_revenue' }
   ]
 
-  selectedMetric = this.dropdownMetrics[1];
+  selectedMetric = this.dropdownMetrics[2];
   expand: boolean = false;
 
   lineGraph = true;
   graphHeight;
+  overallParams;
 
   constructor() {
     this.initialLoad = true;
@@ -52,6 +53,7 @@ export class RevenueChartComponent implements OnInit {
   isResultArrived(event) {
     if(event) {
       this.resultArrived = true;
+      this.overallParams = event;
     }
   }
 }
