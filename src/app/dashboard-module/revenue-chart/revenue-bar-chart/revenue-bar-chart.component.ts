@@ -178,12 +178,14 @@ export class RevenueBarChartComponent implements OnInit {
         this.filterField[0]['toggle'] = true;
         this.filterForm.controls['year-bar'].setValue(changes.overallParams.currentValue.date_range);
         this.retained_dimension_filters = changes.overallParams.currentValue.dimension_filters;
+        this.selectedMetric = changes.selectedMetrics.currentValue;
         if (changes.overallParams.currentValue.dimensions && !changes.overallParams.currentValue.dimensions['value']) {
           this.changeDimension(this.dimensionFilterOptions[0]);
         } else {
           this.changeDimension(changes.overallParams.currentValue.dimensions);
         }
       } else {
+        this.selectedMetric = changes.selectedMetrics.currentValue;
         this.changeDimension(this.dimensionFilterOptions[0]);
       }
     }
@@ -298,12 +300,6 @@ export class RevenueBarChartComponent implements OnInit {
 
       await this.getData(params, selectedYears[i]);
     }
-  }
-
-  changeMetric(value) {
-    this.selectedMetric = value;
-    this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
-    this.changeDateRange();
   }
 
   updateFilterField(newFilter) {

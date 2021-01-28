@@ -198,7 +198,6 @@ export class ProgrammaticBarChartComponent implements OnInit {
     if (changes.isExpanded && changes.isExpanded.currentValue !== undefined) {
       this.expand = changes.isExpanded.currentValue;
       if (!changes.overallParams) {
-        this.setDateRange();
         this.toggleExpand();
       } else {
         this.revenueGraphOptions.height = changes.isExpanded.currentValue ? '589px' : '298px';
