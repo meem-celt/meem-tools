@@ -28,6 +28,7 @@ export class RevenueLineChartComponent implements OnInit {
   resultArrived: boolean = false;
   @Input() selectedMetrics;
   @Input() graphHeight;
+  @Input() overallParams;
   @Output() public isResultArrived = new EventEmitter<{}>();
 
   /* Dropdown Metric Options */
@@ -161,6 +162,7 @@ export class RevenueLineChartComponent implements OnInit {
     }
   }
   yearly = true;
+  retained_dimension_filters;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -186,8 +188,22 @@ export class RevenueLineChartComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
-       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
-       this.changeDateRange();
+      this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
+      // retain selected filters
+      if (changes.overallParams && changes.overallParams.currentValue !== undefined) {
+        this.filterField[0]['toggle'] = true;
+        this.filterForm.controls['year'].setValue(changes.overallParams.currentValue.date_range);
+        this.retained_dimension_filters = changes.overallParams.currentValue.dimension_filters;
+        this.selectedMetric = changes.selectedMetrics.currentValue;
+        if (changes.overallParams.currentValue.dimensions && !changes.overallParams.currentValue.dimensions['value']) {
+          this.changeDimension(this.dimensionFilterOptions[0]);
+        } else {
+          this.changeDimension(changes.overallParams.currentValue.dimensions);
+        }
+      } else {
+        this.selectedMetric = changes.selectedMetrics.currentValue;
+        this.changeDimension(this.dimensionFilterOptions[0]);
+      }
     }
     if (changes.graphHeight && changes.graphHeight.currentValue !== undefined) {
       this.revenueGraphOptions.height = changes.graphHeight.currentValue;
@@ -276,7 +292,12 @@ export class RevenueLineChartComponent implements OnInit {
     )
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year'].setValue(currentYearValue);
-    this.filterForm.controls['name'].setValue([{ 'id': 0, 'name': 'All' }]);
+    if (this.retained_dimension_filters) {
+      this.filterField[1]['toggle'] = true;
+      this.filterForm.controls['name'].setValue(this.retained_dimension_filters);
+    } else {
+      this.filterForm.controls['name'].setValue([{ 'id': 0, 'name': 'All' }]);
+    }
     this.cdr.detectChanges();
   }
 
@@ -468,7 +489,15 @@ export class RevenueLineChartComponent implements OnInit {
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
         this.resultArrived = true;
         this.initialLoad = true;
-        this.isResultArrived.emit(true);
+        this.retained_dimension_filters = '';
+        let selecteParamas = {
+          "metrics":this.selectedMetrics,
+          "selectedYear": this.selectedYear,
+          "date_range": this.filterForm.controls['year'] ? this.filterForm.controls['year'].value : '',
+          "dimensions":this.selectedDimension,
+          "dimension_filters":this.filterForm.controls['name'] ? this.filterForm.controls['name'].value : ''
+        }
+        this.isResultArrived.emit(selecteParamas);
         this.cdr.detectChanges();
       }, 1000);
     })

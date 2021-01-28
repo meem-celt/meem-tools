@@ -2515,7 +2515,7 @@ main::after {
 }
 
 // Dashboard Tooltip
-.db-tooltip {
+.db-tooltip, .prog-db-tooltip {
 	visibility: hidden;
 	position: absolute;
 	background-color: #11131e;
@@ -2527,7 +2527,7 @@ main::after {
 	color: $white-color;
 }
 
-.db-tooltip-text-class {
+.db-tooltip-text-class, .prog-db-tooltip-text-class {
 	font-size: 10px;
 	font-weight: 500;
 	letter-spacing: 0.6px;

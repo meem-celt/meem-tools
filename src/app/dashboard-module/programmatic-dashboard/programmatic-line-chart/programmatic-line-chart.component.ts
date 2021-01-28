@@ -28,10 +28,11 @@ export class ProgrammaticLineChartComponent implements OnInit {
   @Input() selectedDateRange;
   @Input() isExpanded = false;
   @Input() overallParams;
+  @Input() isReset;
   @Output() public isResultArrived = new EventEmitter<{}>();
   @Output() public selectedParams = new EventEmitter<{}>();
   @Output() public dateRangeReset = new EventEmitter<{}>();
-  
+
   resultEmpty: boolean = false;
   currencyFormat: string;
 
@@ -77,28 +78,28 @@ export class ProgrammaticLineChartComponent implements OnInit {
       labelOffset: { x: -8 },
     },
     plugins: [ChartistTooltip({
-      class: 'db-tooltip',
+      class: 'prog-db-tooltip',
       anchorToPoint: true,
       appendToBody: true,
       tooltipFnc: (meta, y, index) => {
         let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
         if (y) {
           tooltips[index].style.visibility = 'visible';
-          document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
-          document.querySelector<HTMLElement>('.db-tooltip').style.width = '104px';
-          document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
-          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '16px';
-          return y + ' ' + this.max_currency.symbol + `<br><span class="db-tooltip-text-class text-nowrap text-uppercase">${this.tooltipMetric}</span>`;
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.visibility = 'visible';
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.width = '104px';
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.height = '67px';
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.padding = '16px';
+          return y + ' ' + this.max_currency.symbol + `<br><span class="prog-db-tooltip-text-class text-nowrap text-uppercase">${this.tooltipMetric}</span>`;
         } else {
           // Toggle visibility of all tooltips.
-          for (let i = 0; i < 3; i++) {
+          for (let i = 0; i < 8; i++) {
             let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
             tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
           }
-          document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
-          document.querySelector<HTMLElement>('.db-tooltip').style.width = '0';
-          document.querySelector<HTMLElement>('.db-tooltip').style.height = '0';
-          document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.visibility = 'hidden';
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.width = '0';
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.height = '0';
+          document.querySelector<HTMLElement>('.prog-db-tooltip').style.padding = '0';
         }
       }
     }),
@@ -159,10 +160,26 @@ export class ProgrammaticLineChartComponent implements OnInit {
       }
     }
   }
-
+  selecteProgPartnerArr = [];
   defaultParams = {
-    'date__range': '',
-    'partner__name': ''
+    'report_parameters': {
+      'time_dimension': 'day',
+      'date_range': {
+        'start_date': '',
+        'end_date': ''
+      },
+      'dimensions': [
+        "partner__name"
+      ],
+      'dimension_filters': [],
+      'metrics': [this.selectedMetric.value],
+      'order_by': [
+        {
+          'field_name': 'day'
+        }
+      ],
+      "meta_in_response": "True"
+    }
   }
   tooltipOffset: Number = -127;
   maxCheckAble = 5;
@@ -172,7 +189,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
   startDateRange;
   endDateRange;
   totalDataFecth = 0;
-
+  revenueGraphLabels = [];
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
@@ -198,11 +215,11 @@ export class ProgrammaticLineChartComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedDateRange && changes.selectedDateRange.currentValue !== undefined) {
-      if(changes.overallParams && changes.overallParams.currentValue) {
+      if (changes.overallParams && changes.overallParams.currentValue !== undefined) {
         // retain selected filters
         this.filterField[0]['toggle'] = true;
         this.selectedMetric = changes.overallParams.currentValue['selectedMetric'];
-        if(changes.overallParams.currentValue['selectedProgrammaticPartner'][0] && changes.overallParams.currentValue['selectedProgrammaticPartner'][0].name !== 'All') {
+        if (changes.overallParams.currentValue['selectedProgrammaticPartner'][0] && changes.overallParams.currentValue['selectedProgrammaticPartner'][0].name !== 'All') {
           this.filterForm.controls['programmaticPartner'].setValue(changes.overallParams.currentValue['selectedProgrammaticPartner']);
         }
         this.dateRange = changes.overallParams.currentValue['selectedDateRange'];
@@ -210,17 +227,41 @@ export class ProgrammaticLineChartComponent implements OnInit {
         this.endDateRange = changes.overallParams.currentValue['endDateRange'];
         this.changeLabels();
       } else {
-        this.setDateRange();
-        this.changeLabels();
+        if (!changes.isReset || (changes.isReset && changes.isReset.currentValue === undefined)) {
+          this.setDateRange();
+          this.changeLabels();
+        }
       }
     }
     if (changes.isExpanded && changes.isExpanded.currentValue !== undefined) {
       this.expand = changes.isExpanded.currentValue;
-      if(!changes.overallParams) {
-        this.setDateRange();
+      if (!changes.overallParams) {
         this.toggleExpand();
       } else {
         this.revenueGraphOptions.height = changes.isExpanded.currentValue ? '589px' : '265px';
+      }
+    }
+    if (changes.isReset && changes.isReset.currentValue !== undefined) {
+      if (changes.isReset.currentValue) {
+        this.selectedDateRange = this.dateRangeDropdown[0];
+        this.selectedMetric = this.metrcicDropdown[0];
+        this.filterField = [
+          new MultiSelectCheckboxDropdownSmallFieldSharedModule({
+            key: 'programmaticPartner',
+            label: 'programmaticPartner',
+            url: `core/programmatic_partner/?fields=id,name&`,
+            placeHolder: `Search`,
+            maxCheckAble: this.expand ? 1000 : 5,
+            options: this.expand ? { 'id': 0, 'name': 'All' } : ''
+          })
+        ];
+        this.filterForm = this.fieldCS.toFormGroup(this.filterField);
+        if (this.expand) {
+          this.selectedProgrammaticPartner = 'All';
+          this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
+        }
+        this.setDateRange();
+        this.changeLabels();
       }
     }
   }
@@ -228,53 +269,96 @@ export class ProgrammaticLineChartComponent implements OnInit {
   changeLabels() {
     this.resultArrived = false;
     this.disabled = true;
-
     // Clear out all series data. 
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
+    this.selecteProgPartnerArr = [];
     this.totalDataFecth = 0;
+    this.resultTotal = 0;
+    this.tooltipMetric = this.selectedMetric.label;
     if (this.filterForm && this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
       if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
         this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
       } else {
-        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners';
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
       }
-      this.tooltipMetric = this.selectedMetric.label;
-      this.resultTotal = 0;
-      this.XAxisLabelMonth = '';
       let programmaticPartners = this.filterForm.controls['programmaticPartner'].value;
       // Make defaultParams for each of the years and call the API.
       if (programmaticPartners[0].name === 'All') {
         this.apiService.getProgrammaticPartner().subscribe(res => {
           if (res && res.results) {
+            let params = Object.assign({}, this.defaultParams);
+            params.report_parameters.date_range.start_date = this.startDateRange;
+            params.report_parameters.date_range.end_date = this.endDateRange;
+            params.report_parameters.metrics = [this.selectedMetric.value];
             res.results.forEach((partner, index) => {
-              let params = Object.assign({}, this.defaultParams);
-              params['date__range'] = this.startDateRange.concat(','+this.endDateRange);
-              params['partner__name'] = partner.name;
-              this.getData(params, partner, res.results.length, index);
+              this.selecteProgPartnerArr.push(partner.name);
+              params.report_parameters.dimension_filters = [];
+              let filter = {
+                'field': 'partner__name',
+                'value': partner.name,
+                'operator_string': '=',
+                'include': true
+              }
+              this.defaultParams.report_parameters.dimension_filters = [
+                {
+                  'filters': [filter],
+                  "operator_string": "or"
+                }
+              ]
+              this.getData(params, partner, res.results.length);
             });
           }
         });
       } else {
+        let params = Object.assign({}, this.defaultParams);
+        params.report_parameters.date_range.start_date = this.startDateRange;
+        params.report_parameters.date_range.end_date = this.endDateRange;
+        params.report_parameters.metrics = [this.selectedMetric.value];
         for (let i = 0; i < programmaticPartners.length; i++) {
-          let params = Object.assign({}, this.defaultParams);
-          params['date__range'] = this.startDateRange.concat(','+this.endDateRange);
-          params['partner__name'] = programmaticPartners[i].name;
-          this.getData(params, programmaticPartners[i], programmaticPartners.length, i);
+          this.selecteProgPartnerArr.push(programmaticPartners[i].name);
+          params.report_parameters.dimension_filters = [];
+          let filter = {
+            'field': 'partner__name',
+            'value': programmaticPartners[i].name,
+            'operator_string': '=',
+            'include': true
+          }
+          this.defaultParams.report_parameters.dimension_filters = [
+            {
+              'filters': [filter],
+              "operator_string": "or"
+            }
+          ]
+          this.getData(params, programmaticPartners[i], programmaticPartners.length);
         }
       }
     } else {
       this.apiService.getProgrammaticPartner().subscribe(res => {
         if (res && res.results) {
           let progPartner = [];
+          let params = Object.assign({}, this.defaultParams);
+          params.report_parameters.date_range.start_date = this.startDateRange;
+          params.report_parameters.date_range.end_date = this.endDateRange;
+          params.report_parameters.metrics = [this.selectedMetric.value];
           res.results.forEach((partner, index) => {
-            let params = Object.assign({}, this.defaultParams);
-            params['date__range'] = this.startDateRange.concat(','+this.endDateRange);
-            params['partner__name'] = partner.name;
             progPartner.push(partner)
             if (index <= 4) {
+              params.report_parameters.dimension_filters = [];
               let progLength = res.results.length < 5 ? res.results.length : 5;
-              this.getData(params, partner, progLength, index);
+              let filter = {
+                'field': 'partner__name',
+                'value': partner.name,
+                'operator_string': '=',
+                'include': true
+              }
+              params.report_parameters.dimension_filters = [
+                {
+                  'filters': [filter],
+                  "operator_string": "or"
+                }
+              ]
+              this.getData(params, partner, progLength);
             }
             if (index + 1 === res.results.length) {
               this.filterForm.controls['programmaticPartner'].setValue(progPartner);
@@ -299,25 +383,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
   }
 
   resetFilters() {
-    this.selectedDateRange = this.dateRangeDropdown[0];
-    this.selectedMetric = this.metrcicDropdown[0];
-    this.filterField = [
-      new MultiSelectCheckboxDropdownSmallFieldSharedModule({
-        key: 'programmaticPartner',
-        label: 'programmaticPartner',
-        url: `core/programmatic_partner/?fields=id,name&`,
-        placeHolder: `Search`,
-        maxCheckAble: this.expand ? 1000 : 5,
-        options: this.expand ? { 'id': 0, 'name': 'All' } : ''
-      })
-    ];
-    this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    if (this.expand) {
-      this.selectedProgrammaticPartner = 'All';
-      this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
-    }
-    this.dateRangeReset.emit(this.selectedDateRange);
-    this.changeLabels();
+    this.dateRangeReset.emit(true);
   }
 
   setDaysValue(option) {
@@ -383,107 +449,134 @@ export class ProgrammaticLineChartComponent implements OnInit {
     this.changeLabels();
   }
 
-  getData(passedParams, programmaticPartners, totalLength, index) {
+  getData(passedParams, programmaticPartners, totalLength) {
     let dateRangeCount;
     if (this.selectedDateRange.value === 'MTD') {
       dateRangeCount = (differenceInCalendarDays(new Date(), new Date(new Date().getFullYear(), new Date().getMonth(), 1))) + 1;
     } else {
       dateRangeCount = Number(this.selectedDateRange.value);
     }
-    this.apiService.getProgrammaticMetrics(this.apiService.toQueryParams(passedParams), this.selectedMetric.value, dateRangeCount).toPromise().then(result => {
-      let graphData = [];
+    this.apiService.getProgrammaticSalesMetrics(passedParams).subscribe(result => {
       this.totalDataFecth += 1;
+      let newGraphLabels = [];
+      /* If this is the first graph, add labels */
+      if (this.revenueGraphData.labels.length === 0) {
+        // Get the current year and add all days.
+
+        for (let i = 0; i <= dateRangeCount - 1; i++) {
+          let date = new Date();
+          let label = sub(new Date(date), { days: i });
+          this.revenueGraphLabels.push(format(label, 'yyyy-MM-dd'));
+          newGraphLabels.push(format(label, "dd MMM'''").concat(format(label, "yy")));
+        }
+        this.revenueGraphData.labels = newGraphLabels.reverse();
+        this.revenueGraphLabels = this.revenueGraphLabels.reverse();
+      }
+      let revenueGraphList = [];
       if (result && result.results) {
-        result.results.reverse().forEach(res => {
-          graphData.push(Number(res[this.selectedMetric.value]));
-        });
-
-        let newGraphLabels = [];
-
-        /* If this is the first graph, add labels */
-        if (this.revenueGraphData.series.length === 0) {
-          // Get the current year and add all days.
-
-          for (let i = 0; i <= dateRangeCount - 1; i++) {
-            let date = new Date();
-            let label = sub(new Date(date), { days: i });
-            newGraphLabels.push(format(label, "dd MMM'''").concat(format(label, "yy")));
+        revenueGraphList = new Array(this.revenueGraphData.labels.length).fill(0);
+        result.results.forEach(res => {
+          let index = this.revenueGraphLabels.findIndex(y => y === res['day']);
+          if (index > -1) {
+            revenueGraphList[index] = Number(res[this.selectedMetric.value + '__sum']);
           }
-          this.revenueGraphData.labels = newGraphLabels.reverse();
-        }
-        let revenueGraphList = [];
-        for (let i = 0; i <= this.revenueGraphData.labels.length - 1; i++) {
-          if (graphData[i]) {
-            revenueGraphList.push(graphData[i]);
-          } else {
-            revenueGraphList.push(0);
-          }
-        }
-
-        this.revenueGraphData.series.push({ "name": programmaticPartners.name, "actualData": revenueGraphList, "data": revenueGraphList });
-
-        // Temp array of all values to get max currency
-        let temp = [];
-        this.revenueGraphData.series.forEach(series => {
-          series.actualData.forEach(el => {
-            temp.push(el);
-          })
         });
-        /* Chart Ticks */
-        this.max_currency = Math.max.apply(null, temp);
-        this.max_currency = NumberFormat.nFormatter(this.max_currency, 0, this.currencyFormat);
+      }
 
-        // Recalculate max currency
-        this.revenueGraphData.series.forEach(series => {
-          series.data = series.actualData.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) });
+      this.revenueGraphData.series.push({ "name": programmaticPartners.name, "actualData": revenueGraphList, "data": revenueGraphList });
+
+      // Temp array of all values to get max currency
+      let temp = [];
+      this.revenueGraphData.series.forEach(series => {
+        series.actualData.forEach(el => {
+          temp.push(el);
         })
+      });
+      /* Chart Ticks */
+      this.max_currency = Math.max.apply(null, temp);
+      this.max_currency = NumberFormat.nFormatter(this.max_currency, 0, this.currencyFormat);
 
-        // Vertical Hint
-        this.revenueGraphOptions.plugins.push(
-          ChartistVerticalHint({
-            valueSuffix: ' ' + this.max_currency.symbol,
-            seriesLabel: [],
-            customSelector: 'programmatic',
-            class: 'programmatic',
-            verticalhintOffset: { x: -20, y: this.tooltipOffset }
-          })
-        )
+      // Recalculate max currency
+      this.revenueGraphData.series.forEach(series => {
+        series.data = series.actualData.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) });
+      })
 
-        this.revenueGraphOptions.axisY = {
-          labelInterpolationFnc: (value, index, label) => {
-            let str_value = value.toString();
-            if (str_value.length > 4) {
-              str_value = str_value.substring(0, str_value.length - 1);
+      // Vertical Hint
+      this.revenueGraphOptions.plugins.push(
+        ChartistVerticalHint({
+          valueSuffix: ' ' + this.max_currency.symbol,
+          seriesLabel: [],
+          customSelector: 'programmatic',
+          class: 'programmatic',
+          verticalhintOffset: { x: -20, y: this.tooltipOffset }
+        })
+      )
+      this.revenueGraphOptions.plugins.push(
+        ChartistTooltip({
+          class: 'db-tooltip',
+          anchorToPoint: true,
+          appendToBody: true,
+          tooltipFnc: (meta, y, index) => {
+            let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
+            if (y) {
+              tooltips[index].style.visibility = 'visible';
+              document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
+              document.querySelector<HTMLElement>('.db-tooltip').style.width = '104px';
+              document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
+              document.querySelector<HTMLElement>('.db-tooltip').style.padding = '16px';
+              return y + ' ' + this.max_currency.symbol + `<br><span class="db-tooltip-text-class text-nowrap text-uppercase">${this.tooltipMetric}</span>`;
+            } else {
+              // Toggle visibility of all tooltips.
+              for (let i = 0; i < 3; i++) {
+                let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
+                tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
+              }
+              document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
+              document.querySelector<HTMLElement>('.db-tooltip').style.width = '0';
+              document.querySelector<HTMLElement>('.db-tooltip').style.height = '0';
+              document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
             }
-            return `<span class ="ct-label ct-vertical ct-start mt-n2">${str_value} ${this.max_currency.symbol}</span>`;
           }
-        }
-        this.revenueGraphOptions.axisX = {
-          labelInterpolationFnc: (value) => {
-            return this.getXAxisLabel(value);
+        }),
+      )
+      this.revenueGraphOptions.axisY = {
+        labelInterpolationFnc: (value) => {
+          let str_value = value.toString();
+          if (str_value.length > 4) {
+            str_value = str_value.substring(0, str_value.length - 1);
           }
+          return `<span class ="ct-label ct-vertical ct-start mt-n2">${str_value} ${this.max_currency.symbol}</span>`;
         }
+      }
+      this.XAxisLabelMonth = '';
+      this.revenueGraphOptions.axisX = {
+        labelInterpolationFnc: (value) => {
+          return this.getXAxisLabel(value);
+        }
+      }
 
-        // Check for empty 
-        if (result.results.length === 0) {
-          this.resultTotal = this.resultTotal + 1;
-        }
-        if (this.resultTotal === this.revenueGraphData.series.length) {
-          this.resultEmpty = true;
-        } else {
-          this.resultEmpty = false;
-        }
-        if (totalLength === this.totalDataFecth) {
-          this.revenueGraphData.series.sort((a, b) => b.name - a.name);
-          this.resultArrived = true;
-          this.initialLoad = true;
-          this.disabled = false;
-          this.isResultArrived.emit(true);
-          this.selectedParams.emit({'selectedDateRange' : this.dateRange,'selectedMetric':this.selectedMetric,
+      // Check for empty 
+      if (result && result.results && result.results.length === 0) {
+        this.resultTotal = this.resultTotal + 1;
+      }
+
+      if (this.resultTotal === this.revenueGraphData.series.length) {
+        this.resultEmpty = true;
+      } else {
+        this.resultEmpty = false;
+      }
+      if (totalLength === this.totalDataFecth) {
+        this.revenueGraphData.series.sort((a, b) => b.name - a.name);
+        this.resultArrived = true;
+        this.initialLoad = true;
+        this.disabled = false;
+        this.isResultArrived.emit(true);
+        this.selectedParams.emit({
+          'selectedDateRange': this.dateRange, 'selectedMetric': this.selectedMetric,
           'selectedProgrammaticPartner': this.filterForm.controls['programmaticPartner'].value,
-          'startDateRange': this.startDateRange, 'endDateRange': this.endDateRange});
-          this.cdr.detectChanges();
-        }
+          'startDateRange': this.startDateRange, 'endDateRange': this.endDateRange
+        });
+        this.cdr.detectChanges();
       }
     });
   }
@@ -507,15 +600,15 @@ export class ProgrammaticLineChartComponent implements OnInit {
   }
 
   actionPerformed(dir) {
-      if (dir === 'prevDateRange') {
-      let date_range_value = [toDate(sub(new Date(this.startDateRange), { days: Number(this.selectedDateRange.value) - 1 })),toDate(new Date(this.startDateRange))];
+    if (dir === 'prevDateRange') {
+      let date_range_value = [toDate(sub(new Date(this.startDateRange), { days: Number(this.selectedDateRange.value) - 1 })), toDate(new Date(this.startDateRange))];
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
       this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
     } else if (dir === 'nextDateRange') {
-      let date_range_value = [toDate(new Date(this.endDateRange)),toDate(sub(new Date(this.endDateRange), { days: -Number(this.selectedDateRange.value) }))];
+      let date_range_value = [toDate(new Date(this.endDateRange)), toDate(sub(new Date(this.endDateRange), { days: -Number(this.selectedDateRange.value) }))];
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];

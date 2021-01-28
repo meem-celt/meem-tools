@@ -9,8 +9,6 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { Utility } from 'src/app/_helper/utils';;
-import { toDate, startOfYear } from 'date-fns';
 import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip';
 import { topHalfLoadingAnimation } from '../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../../_utility/NumberFormat';
@@ -30,6 +28,7 @@ export class RevenueBarChartComponent implements OnInit {
 
   @Input() selectedMetrics;
   @Input() graphHeight;
+  @Input() overallParams;
   @Output() public isResultArrived = new EventEmitter<{}>();
 
   /* Dropdown Metric Options */
@@ -151,6 +150,7 @@ export class RevenueBarChartComponent implements OnInit {
     }
   }
   tooltip: HTMLElement;
+  retained_dimension_filters;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -164,20 +164,30 @@ export class RevenueBarChartComponent implements OnInit {
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-
-    // Set start and end dates
-    this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
-    this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
-       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
-       this.changeDimension(this.dimensionFilterOptions[0]);
+      this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
+
+      // retain selected filters
+      if (changes.overallParams && changes.overallParams.currentValue !== undefined) {
+        this.filterField[0]['toggle'] = true;
+        this.filterForm.controls['year-bar'].setValue(changes.overallParams.currentValue.date_range);
+        this.retained_dimension_filters = changes.overallParams.currentValue.dimension_filters;
+        this.selectedMetric = changes.selectedMetrics.currentValue;
+        if (changes.overallParams.currentValue.dimensions && !changes.overallParams.currentValue.dimensions['value']) {
+          this.changeDimension(this.dimensionFilterOptions[0]);
+        } else {
+          this.changeDimension(changes.overallParams.currentValue.dimensions);
+        }
+      } else {
+        this.selectedMetric = changes.selectedMetrics.currentValue;
+        this.changeDimension(this.dimensionFilterOptions[0]);
+      }
     }
 
     if (changes.graphHeight && changes.graphHeight.currentValue !== undefined) {
@@ -287,22 +297,16 @@ export class RevenueBarChartComponent implements OnInit {
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
       }
-    
+
       await this.getData(params, selectedYears[i]);
     }
-  }
-
-  changeMetric(value) {
-    this.selectedMetric = value;
-    this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
-    this.changeDateRange();
   }
 
   updateFilterField(newFilter) {
     if (newFilter === 'sales_person') {
       newFilter = 'salesPerson';
     }
-  
+
     let currentYearValue = this.filterForm.controls['year-bar'].value;
 
     this.filterField.push(
@@ -316,9 +320,14 @@ export class RevenueBarChartComponent implements OnInit {
       })
     )
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year-bar'].setValue(currentYearValue);
     this.filterForm.controls['name-bar'].reset();
-    this.filterForm.controls['name-bar'].setValue([{ 'id': 0, 'name': 'All' }])
+    this.filterForm.controls['year-bar'].setValue(currentYearValue);
+    if (this.retained_dimension_filters) {
+      this.filterField[1]['toggle'] = true;
+      this.filterForm.controls['name-bar'].setValue(this.retained_dimension_filters);
+    } else {
+      this.filterForm.controls['name-bar'].setValue([{ 'id': 0, 'name': 'All' }]);
+    }
     this.cdr.detectChanges();
   }
 
@@ -454,7 +463,7 @@ export class RevenueBarChartComponent implements OnInit {
         this.revenueGraphData.series.forEach(item => {
           item["data"] = item["actualData"].map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) });
         });
-        
+
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
         this.revenueGraphOptions.axisY = {
           labelInterpolationFnc: (value) => {
@@ -465,7 +474,6 @@ export class RevenueBarChartComponent implements OnInit {
             return `<span class ="ct-label ct-vertical ct-start">${str_value} ${this.maxCurrency.symbol}</span>`;
           }
         }
-  
         // Check for empty 
         this.resultTotal = 0;
         this.revenueGraphData.series.forEach(series => {
@@ -473,22 +481,29 @@ export class RevenueBarChartComponent implements OnInit {
             this.resultTotal = this.resultTotal + 1;
           }
         })
-  
+
         if (this.resultTotal === this.revenueGraphData.series.length) {
           this.resultEmpty = true;
         } else {
           this.resultEmpty = false;
         }
-
+        let selecteParamas = {
+          "metrics": this.selectedMetrics,
+          "selectedYear": this.selectedYear,
+          "date_range": this.filterForm.controls['year-bar'] ? this.filterForm.controls['year-bar'].value : '',
+          "dimensions": this.selectedDimension,
+          "dimension_filters": this.filterForm.controls['name-bar'] ? this.filterForm.controls['name-bar'].value : ''
+        }
+        this.retained_dimension_filters = '';
         this.resultArrived = true;
         this.initialLoad = true;
-        this.isResultArrived.emit(true);
+        this.isResultArrived.emit(selecteParamas);
         this.cdr.detectChanges();
       }
     })
   }
 
   ngOnInit() {
-   
+
   }
 }

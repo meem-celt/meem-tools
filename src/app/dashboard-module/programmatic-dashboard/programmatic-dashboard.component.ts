@@ -29,6 +29,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
   isExpanded = false;
+  isReset;
 
   /* Dropdown Metric Options */
   dateRangeDropdown = [
@@ -63,6 +64,7 @@ export class ProgrammaticDashboardComponent implements OnInit {
     if(event) {
       this.resultArrived = true;
       this.disabled = false;
+      this.isReset = false;
     }
   }
 
@@ -81,7 +83,8 @@ export class ProgrammaticDashboardComponent implements OnInit {
 
   getDateRange($event) {
     if($event) {
-      this.selectedDateRange = $event;
+      this.isReset = true;
+      this.selectedDateRange = this.dateRangeDropdown[0];
     }
   }
 }
