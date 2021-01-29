@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -17,6 +17,7 @@ export class RevenueFiltersComponent implements OnInit {
   filterTitle = 'Regular';
   formFields: any[];
   form: FormGroup;
+  drilldownSub;
   initialLoad = false;
   isReset = false;
   programmaticPartners = [];
@@ -30,15 +31,12 @@ export class RevenueFiltersComponent implements OnInit {
     private dataShare: DataShareService,
     private fieldCS: FieldControlService,) {
     this.form = this.fieldCS.toFormGroup([]);
-    this.dataShare.getDrilldown().subscribe(result => {
-      this.toggleForms(result);
-    })
   }
 
   ngOnInit(): void {
-    this.dataShare.setDrilldown({ label: 'Regular', value: 'regular' })
-    this.getPartners();
-    this.getReport();
+    this.drilldownSub = this.dataShare.getDrilldown().subscribe(result => {
+      this.toggleForms(result);
+    })
   }
 
   getPartners() {
@@ -48,45 +46,51 @@ export class RevenueFiltersComponent implements OnInit {
   }
 
   getReport() {
-    this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
-      result.results.forEach((formConfig) => {
-        const config = formConfig;
-        this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
-        this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
-        this.formFields.forEach(el => {
-          if (el.key !== 'monthSelection' && el.key !== 'org') {
-            if (el.metaData && el.metaData.defaultValue) {
-              this.form.controls[el.key].setValue(el.metaData.defaultValue);
+    this.form = this.fieldCS.toFormGroup([]);
+    if (!this.initialLoad) {
+      this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
+        result.results.forEach((formConfig) => {
+          let config = formConfig;
+          this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
+          this.formFields.forEach(el => {
+            if (el.key !== 'monthSelection' && el.key !== 'org') {
+              if (el.metaData && el.metaData.defaultValue) {
+                this.form.controls[el.key].setValue(el.metaData.defaultValue);
+              }
             }
-          }
-          if (el.key === 'org') {
-            this.service.getCurrentUserInfo().subscribe(res => {
-              this.form.controls[el.key].setValue(res);
-              this.initialLoad = true;
-            },err => {
-             if(err) {
-               this.service.getJuniorInfo().subscribe(res => {
-                  if(res && res.results) {
-                     this.setOrgIdFormControl(res,el.key);
-                     this.initialLoad = true;
-                  }
-               }, error => {
-                this.form.controls[el.key].setValue('');
+            if (el.key === 'org' && this.form_name === 'Revenue Drill-Down') {
+              this.service.getCurrentUserInfo().subscribe(res => {
+                this.form.controls[el.key].setValue(res);
                 this.initialLoad = true;
-               });
-             }
-            });
-          }
+              }, err => {
+                if (err) {
+                  this.service.getJuniorInfo().subscribe(res => {
+                    if (res && res.results) {
+                      this.setOrgIdFormControl(res, el.key);
+                      this.initialLoad = true;
+                    }
+                  }, error => {
+                    this.form.controls[el.key].setValue('');
+                    this.initialLoad = true;
+                  });
+                }
+              });
+            } else {
+              this.initialLoad = true;
+            }
+          });
         });
+        // submit data on first load by default
+        if (this.formFields) {
+          this.onSubmit();
+        }
       });
-      // submit data on first load by default
-      if (this.formFields) {
-        this.onSubmit();
-      }
-    });
+    }
   }
 
   toggleForms(drilldown) {
+    this.initialLoad = false;
     switch (drilldown.value) {
       case 'regular':
       default:
@@ -126,14 +130,12 @@ export class RevenueFiltersComponent implements OnInit {
         }
       });
     } else {
-      this.formFields.forEach(field => {
-        if (field.key !== 'monthSelection' && field.key !== 'programmaticPartner') {
-          this.form.controls[field.key].reset();
-        }
+      this.formFields.forEach(el => {
+        this.form.controls[el.key].reset();
       })
       let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
-      this.form.controls['programmaticPartner'].setValue({ id: 0, name: 'All' });
+      this.form.controls['programmaticPartner'].setValue({id: 0, name: 'All'})
     }
     this.onSubmit();
     this.isReset = false;
@@ -184,7 +186,7 @@ export class RevenueFiltersComponent implements OnInit {
           if (this.form.controls[field.key].value) {
             submissionData['date__range'] = this.form.controls[field.key].value.split(',')[0] + ',' + this.form.controls[field.key].value.split(',')[1];
           } else {
-            submissionData['date__range'] = this.form.controls[field.key].value.split(',')[0] + ',' + this.form.controls[field.key].value.split(',')[1];
+            submissionData['date__range'] = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
           }
         }
       })
@@ -192,7 +194,7 @@ export class RevenueFiltersComponent implements OnInit {
     this.displayDataChange.emit(submissionData);
   }
 
-  setOrgIdFormControl(res,key) {
+  setOrgIdFormControl(res, key) {
     if (res.results.length > 0 && res.results[0] && res.results[0].hasOwnProperty('id')) {
       this.form.controls[key].setValue(res.results[0]);
     } else {
@@ -203,5 +205,9 @@ export class RevenueFiltersComponent implements OnInit {
   submitDataOnReset() {
     this.onSubmit();
     this.isReset = false;
+  }
+
+  ngOnDestroy() {
+    this.drilldownSub.unsubscribe();
   }
 }
