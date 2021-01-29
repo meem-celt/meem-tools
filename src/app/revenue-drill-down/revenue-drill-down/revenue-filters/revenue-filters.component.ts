@@ -131,11 +131,15 @@ export class RevenueFiltersComponent implements OnInit {
       });
     } else {
       this.formFields.forEach(el => {
-        this.form.controls[el.key].reset();
+        if (el.key !== 'monthSelection' && el.key !== 'programmaticPartner') {
+          this.form.controls[el.key].reset();
+        }
       })
       let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
-      this.form.controls['programmaticPartner'].setValue({ id: 0, name: 'All' })
+      if (this.form.controls['programmaticPartner'].value && this.form.controls['programmaticPartner'].value['name'] !== 'All' || !this.form.controls['programmaticPartner'].value) {
+        this.form.controls['programmaticPartner'].setValue({"id": 0, "name": "All"});
+      }
     }
     this.onSubmit();
     this.isReset = false;
