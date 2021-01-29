@@ -273,6 +273,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
     this.selecteProgPartnerArr = [];
+    this.revenueGraphLabels = [];
     this.totalDataFecth = 0;
     this.resultTotal = 0;
     this.tooltipMetric = this.selectedMetric.label;
@@ -464,7 +465,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
         // Get the current year and add all days.
 
         for (let i = 0; i <= dateRangeCount - 1; i++) {
-          let date = new Date();
+          let date = new Date(this.endDateRange);
           let label = sub(new Date(date), { days: i });
           this.revenueGraphLabels.push(format(label, 'yyyy-MM-dd'));
           newGraphLabels.push(format(label, "dd MMM'''").concat(format(label, "yy")));
@@ -475,7 +476,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
       let revenueGraphList = [];
       if (result && result.results) {
         revenueGraphList = new Array(this.revenueGraphData.labels.length).fill(0);
-        result.results.forEach(res => {
+        result.results.reverse().forEach(res => {
           let index = this.revenueGraphLabels.findIndex(y => y === res['day']);
           if (index > -1) {
             revenueGraphList[index] = Number(res[this.selectedMetric.value + '__sum']);
@@ -510,34 +511,6 @@ export class ProgrammaticLineChartComponent implements OnInit {
           class: 'programmatic',
           verticalhintOffset: { x: -20, y: this.tooltipOffset }
         })
-      )
-      this.revenueGraphOptions.plugins.push(
-        ChartistTooltip({
-          class: 'db-tooltip',
-          anchorToPoint: true,
-          appendToBody: true,
-          tooltipFnc: (meta, y, index) => {
-            let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
-            if (y) {
-              tooltips[index].style.visibility = 'visible';
-              document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
-              document.querySelector<HTMLElement>('.db-tooltip').style.width = '104px';
-              document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
-              document.querySelector<HTMLElement>('.db-tooltip').style.padding = '16px';
-              return y + ' ' + this.max_currency.symbol + `<br><span class="db-tooltip-text-class text-nowrap text-uppercase">${this.tooltipMetric}</span>`;
-            } else {
-              // Toggle visibility of all tooltips.
-              for (let i = 0; i < 3; i++) {
-                let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
-                tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
-              }
-              document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
-              document.querySelector<HTMLElement>('.db-tooltip').style.width = '0';
-              document.querySelector<HTMLElement>('.db-tooltip').style.height = '0';
-              document.querySelector<HTMLElement>('.db-tooltip').style.padding = '0';
-            }
-          }
-        }),
       )
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value) => {
