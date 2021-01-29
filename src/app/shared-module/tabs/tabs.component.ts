@@ -2,6 +2,7 @@ import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, After
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
+import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
@@ -200,8 +201,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
         submissionParams = {
           "report_parameters": {
             "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
             "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
@@ -219,8 +220,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           "report_parameters": {
             "time_dimension": "day",
             "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
             "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],

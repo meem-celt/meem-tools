@@ -147,6 +147,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.searchText) {
       params['search'] = this.searchText;
     }
+
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
       this.fetchDropdOwnData = true;
       if (result['previous'] == null) {

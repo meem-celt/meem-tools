@@ -773,6 +773,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
         return DatatableState.getEmptyState(this.footerTitle);
+      } else if (this.filters['partner__name']) {
+        return DatatableState.getEmptyState(this.footerTitle);
       } else {
         return DatatableState.getEmptyStateSearch();
       }

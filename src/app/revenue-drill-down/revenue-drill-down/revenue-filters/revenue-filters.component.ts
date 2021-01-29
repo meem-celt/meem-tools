@@ -135,7 +135,7 @@ export class RevenueFiltersComponent implements OnInit {
       })
       let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
-      this.form.controls['programmaticPartner'].setValue({id: 0, name: 'All'})
+      this.form.controls['programmaticPartner'].setValue({ id: 0, name: 'All' })
     }
     this.onSubmit();
     this.isReset = false;
