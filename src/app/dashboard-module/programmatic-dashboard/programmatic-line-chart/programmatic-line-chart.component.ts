@@ -316,8 +316,14 @@ export class ProgrammaticLineChartComponent implements OnInit {
         params.report_parameters.date_range.start_date = this.startDateRange;
         params.report_parameters.date_range.end_date = this.endDateRange;
         params.report_parameters.metrics = [this.selectedMetric.value];
-        for (let i = 0; i < programmaticPartners.length; i++) {
-          this.selecteProgPartnerArr.push(programmaticPartners[i].name);
+        let totalProgLength = 0;
+        if (!this.expand) {
+          totalProgLength = programmaticPartners.length < 5 ? programmaticPartners.length : 5;
+        } else {
+          totalProgLength = programmaticPartners.length;
+        }
+        for (let i = 0; i < totalProgLength; i++) {
+          this.selecteProgPartnerArr.push(programmaticPartners[i]);
           params.report_parameters.dimension_filters = [];
           let filter = {
             'field': 'partner__name',
@@ -331,7 +337,11 @@ export class ProgrammaticLineChartComponent implements OnInit {
               "operator_string": "or"
             }
           ]
-          this.getData(params, programmaticPartners[i], programmaticPartners.length);
+          this.getData(params, programmaticPartners[i], totalProgLength);
+        }
+        if (totalProgLength !== programmaticPartners.length && !this.expand) {
+          this.filterForm.controls['programmaticPartner'].setValue(this.selecteProgPartnerArr);
+          this.selectedProgrammaticPartner = this.selecteProgPartnerArr.length + ' programmatic partners';
         }
       }
     } else {
@@ -343,8 +353,8 @@ export class ProgrammaticLineChartComponent implements OnInit {
           params.report_parameters.date_range.end_date = this.endDateRange;
           params.report_parameters.metrics = [this.selectedMetric.value];
           res.results.forEach((partner, index) => {
-            progPartner.push(partner)
             if (index <= 4) {
+              progPartner.push(partner);
               params.report_parameters.dimension_filters = [];
               let progLength = res.results.length < 5 ? res.results.length : 5;
               let filter = {
@@ -587,6 +597,18 @@ export class ProgrammaticLineChartComponent implements OnInit {
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
       this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
+    }
+  }
+
+  getChartColor(series) {
+    let chartRef = Array.from(document.getElementsByClassName('ct-series') as HTMLCollectionOf<HTMLElement>)
+    for (let i = 0; i <= chartRef.length - 1; i++) {
+      if (chartRef[i].getAttribute('ct:series-name') === series.name) {
+        const styles = {
+          'background-color': getComputedStyle((chartRef[i].firstChild as HTMLElement)).stroke
+        };
+        return styles;
+      }
     }
   }
 }
