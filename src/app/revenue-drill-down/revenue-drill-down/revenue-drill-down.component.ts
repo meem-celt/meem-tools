@@ -39,6 +39,7 @@ export class RevenueDrillDownComponent implements OnInit {
 
   /* Inputs for loop value on tabs */
   selectedPartners;
+  useCurrencyFormat: boolean = true;
 
   /* Inputs for Pipeline Revenue Breakdown Widget */
   pipelineWidgetHeight = 185;
@@ -187,6 +188,7 @@ export class RevenueDrillDownComponent implements OnInit {
     this.summaryData = {};
 
     if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
+      this.useCurrencyFormat = true;
       this.widgetMappings = this.regularWidgetMappings;
       this.revenueReconciledHeader = {
         title: 'Revenue',
@@ -197,6 +199,7 @@ export class RevenueDrillDownComponent implements OnInit {
         this.pipelineData = (res.total_delivered_revenue).toString();
       });
     } else {
+      this.useCurrencyFormat = false;
       this.widgetMappings = this.programmaticWidgetMappings;
       this.revenueReconciledHeader = {
         title: 'Revenue (in INR) ',

@@ -14,7 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class RevenueFiltersComponent implements OnInit {
   form_name = 'Revenue Drill-Down';
-  filterTitle = 'Regular';
+  filterTitle = 'Direct';
   formFields: any[];
   form: FormGroup;
   drilldownSub;
@@ -92,7 +92,7 @@ export class RevenueFiltersComponent implements OnInit {
   toggleForms(drilldown) {
     this.initialLoad = false;
     switch (drilldown.value) {
-      case 'regular':
+      case 'direct':
       default:
         this.filterTitle = drilldown.label;
         this.form_name = 'Revenue Drill-Down';

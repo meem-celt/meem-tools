@@ -14,6 +14,7 @@
                      <div class="d-flex row" *ngIf="!expandTableView">
                         <div class="col-8" >
                             <app-revenue-breakdown-widget 
+                                [useCurrencyFormat]="useCurrencyFormat"
                                 [showDate]="false"
                                 [mappings]="widgetMappings"
                                 [height]="pipelineWidgetHeight"
