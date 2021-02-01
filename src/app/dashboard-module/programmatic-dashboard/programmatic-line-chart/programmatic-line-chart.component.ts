@@ -32,6 +32,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
   @Output() public isResultArrived = new EventEmitter<{}>();
   @Output() public selectedParams = new EventEmitter<{}>();
   @Output() public dateRangeReset = new EventEmitter<{}>();
+  @Output() public isProgFormValid = new EventEmitter<{}>();
 
   resultEmpty: boolean = false;
   currencyFormat: string;
@@ -604,11 +605,26 @@ export class ProgrammaticLineChartComponent implements OnInit {
     let chartRef = Array.from(document.getElementsByClassName('ct-series') as HTMLCollectionOf<HTMLElement>)
     for (let i = 0; i <= chartRef.length - 1; i++) {
       if (chartRef[i].getAttribute('ct:series-name') === series.name) {
+        if(!chartRef[i].classList.contains((series.name).replace(/\s/g, '_'))) {
+          chartRef[i].classList.add((series.name).replace(/\s/g, '_'));
+        }
         const styles = {
           'background-color': getComputedStyle((chartRef[i].firstChild as HTMLElement)).stroke
         };
         return styles;
       }
+    }
+  }
+
+  isFormValid() {
+    if (this.filterForm && this.filterForm.controls &&
+      this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value &&
+      this.filterForm.controls['programmaticPartner'].value.length === 0) {
+      this.isProgFormValid.emit(true);
+      return true;
+    } else {
+      this.isProgFormValid.emit(false);
+      return false;
     }
   }
 }

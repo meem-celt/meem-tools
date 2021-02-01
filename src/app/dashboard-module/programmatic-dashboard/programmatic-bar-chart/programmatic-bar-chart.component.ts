@@ -30,6 +30,8 @@ export class ProgrammaticBarChartComponent implements OnInit {
   @Output() public isResultArrived = new EventEmitter<{}>();
   @Output() public selectedParams = new EventEmitter<{}>();
   @Output() public dateRangeReset = new EventEmitter<{}>();
+  @Output() public isProgFormValid = new EventEmitter<{}>();
+
   resultEmpty: boolean = false;
   currencyFormat: string;
 
@@ -486,6 +488,18 @@ export class ProgrammaticBarChartComponent implements OnInit {
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
       this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
+    }
+  }
+
+  isFormValid() {
+    if (this.filterForm && this.filterForm.controls &&
+      this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value &&
+      this.filterForm.controls['programmaticPartner'].value.length === 0) {
+      this.isProgFormValid.emit(true);
+      return true;
+    } else {
+      this.isProgFormValid.emit(false);
+      return false;
     }
   }
 }

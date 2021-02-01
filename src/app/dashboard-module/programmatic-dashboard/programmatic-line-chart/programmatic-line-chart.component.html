@@ -20,14 +20,15 @@
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[0]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small>
                     <button (click)="changeLabels();drilldownOpen = false; $event.stopPropagation();"
-                        class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
+                        class="btn btn-primary bottom-right-submit-button btn-block mt-2" 
+                        [disabled]="isFormValid()">Apply</button>
                 </div>
             </div>
 
             <!-- Metric Dropdown -->
             <div class="dropdown d-flex dr-col align-items-center py-3 t-12 ml-5">
                 <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
-                <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="metrcicDropdown"
+                <app-dashboard-dropdown [disabled]="disabled || isFormValid()" [dropdownOptions]="metrcicDropdown"
                     [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
             </div>
 
@@ -56,13 +57,13 @@
         <div class="loadingAnim dashboard-chart-wrapper" [ngClass]="expand ? 'col-10' : 'col-12'">
             <div class="d-flex flex-row" [style.height]="expand ? '598px' : '265px'">
                 <div class="col-12 p-0">
-                    <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')">
+                    <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')" [ngClass]="isFormValid() ? 'button-disable' : ''" >
                         <img src="./assets/images/icons/Previous/previous.svg" class="cg-color icon-previous cursor" tooltip="Previous {{selectedDateRange.value}} Days" placement="right" container="body">
                     </a>
                     <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
                     <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
                         [events]="revenueGraphEvents"></x-chartist>
-                        <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')">
+                        <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')" [ngClass]="isFormValid() ? 'button-disable' : ''" >
                             <img src="./assets/images/icons/Next/next.svg" class="cg-color icon-next cursor" tooltip="Next {{selectedDateRange.value}} Days" placement="right" container="body">
                         </a>
                 </div>

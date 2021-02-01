@@ -2848,3 +2848,9 @@ td > .btn-default {
 .ct-area, .ct-line {
   pointer-events: none; 
 }
+
+.dashboard-disable {
+    pointer-events: none;
+    cursor:not-allowed !important;
+    opacity: 0.5;
+}
