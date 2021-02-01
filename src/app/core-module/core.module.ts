@@ -40,6 +40,9 @@ import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { CommonPaneModule } from '../common-pane/common-pane.module';
+import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-summary-pane.component';
+import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
+import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 
 
 @NgModule({
@@ -74,6 +77,9 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     RevenueChartToggleComponent,
     TopHalfActionComponent,
     RevenueGraphComponent,
+    LeadSummaryPaneComponent,
+    LeadPaneComponent,
+    LineItemsListComponent,
   ],
   imports: [
     CommonModule,

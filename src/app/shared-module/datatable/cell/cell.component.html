@@ -32,7 +32,10 @@
         <ng-container *ngFor="let icon of hoverIcons">
             <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
                 (click)="actionEmitter($event, icon.action)" tooltip="{{icon.name | titlecase}}" placement="top"
-                container="body"><span [ngClass]="icon.icon"></span></a>
+                container="body" *ngIf= "icon.type === 'icon'"><span [ngClass]="icon.icon"></span></a>
+
+            <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
+                (click)="actionEmitter($event, icon.action)" *ngIf="icon.type === 'button'"><button class="hover-button px-3 py-1 ml-3 rounded sbh-14 title-case">{{icon.name}}</button></a>
         </ng-container>
     </div>
 </div>

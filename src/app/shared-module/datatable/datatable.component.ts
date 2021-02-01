@@ -637,6 +637,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
         }
 
+        break;
+
+      case(DatatableConfig.APPROVALPANE):
+         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.dialogData.id, 'name': this.rows[event.id].name, 'page': 'summary' });
+         
       // default:
       //   this.header="Default";
       //   this.instructions="Default";
