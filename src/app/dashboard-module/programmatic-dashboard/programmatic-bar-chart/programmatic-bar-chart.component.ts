@@ -493,13 +493,20 @@ export class ProgrammaticBarChartComponent implements OnInit {
 
   isFormValid() {
     if (this.filterForm && this.filterForm.controls &&
-      this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value &&
-      this.filterForm.controls['programmaticPartner'].value.length === 0) {
-      this.isProgFormValid.emit(true);
-      return true;
-    } else {
-      this.isProgFormValid.emit(false);
-      return false;
+      this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
+      if (this.filterForm.controls['programmaticPartner'].value.length === 0) {
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        this.isProgFormValid.emit(true);
+        return true;
+      } else {
+        if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        } else {
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
+        }
+        this.isProgFormValid.emit(false);
+        return false;
+      }
     }
   }
 }
