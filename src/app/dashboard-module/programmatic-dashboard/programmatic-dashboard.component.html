@@ -5,8 +5,8 @@
         <div class="col-6">
             <span class="pw-color sbh-14">Programmatic Data</span>
         </div>
-        <div class="col-6 d-flex justify-content-end">
-            <div class="date-toggler row mr-3">
+        <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
+            <div class="date-toggler row mr-3" [ngClass]="!isFormValid ? 'dashboard-disable' :'cursor'" >
                 <a [ngClass]="lineGraph ? 'active' : ''" (click)="lineGraph = true" class="option t-10">
                     <img src="./assets/images/icons/Line-Graph/line-graph.svg" class="op-5">
                 </a>
@@ -14,21 +14,23 @@
                     <img src="./assets/images/icons/Bar-Graph/bar-graph.svg" class="op-5" style="height: 11px;">
                 </a>
             </div>
-            <div class="dropdown d-flex align-items-center ml-2 t-12" >
+            <div class="dropdown d-flex align-items-center ml-2 t-12" [ngClass]="!isFormValid ? 'dashboard-disable' :'cursor'">
                 <span class="l-color icon2-calendar"></span>
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dateRangeDropdown" [defaultOption]="selectedDateRange"
                     (optionChanged)="changeDateRange($event)"></app-dashboard-dropdown>
             </div>
-            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+            <a (click)="toggleExpand()" [ngClass]="!isFormValid ? 'dashboard-disable' : 'cursor'"><span class="ic-16 l-color ml-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
     <div>
         <app-programmatic-line-chart *ngIf="lineGraph === true" [selectedDateRange]="selectedDateRange"
             [isExpanded]="expand" (isResultArrived)="isResultArrived($event)" (selectedParams) = "setSelectedParams($event)"
-            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" [isReset] = "isReset" ></app-programmatic-line-chart>
+            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" [isReset] = "isReset" 
+            (isProgFormValid)="isProgFormValid($event)"></app-programmatic-line-chart>
         <app-programmatic-bar-chart *ngIf="lineGraph === false" [selectedDateRange]="selectedDateRange"
             [isExpanded]="expand" (isResultArrived)="isResultArrived($event)" (selectedParams) = "setSelectedParams($event)" 
-            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" [isReset] = "isReset"></app-programmatic-bar-chart>
+            [overallParams]="overallParams" (dateRangeReset) = "getDateRange($event)" [isReset] = "isReset" 
+            (isProgFormValid)="isProgFormValid($event)"></app-programmatic-bar-chart>
     </div>
 </div>

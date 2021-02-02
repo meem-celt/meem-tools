@@ -30,6 +30,8 @@ export class ProgrammaticBarChartComponent implements OnInit {
   @Output() public isResultArrived = new EventEmitter<{}>();
   @Output() public selectedParams = new EventEmitter<{}>();
   @Output() public dateRangeReset = new EventEmitter<{}>();
+  @Output() public isProgFormValid = new EventEmitter<{}>();
+
   resultEmpty: boolean = false;
   currencyFormat: string;
 
@@ -486,6 +488,25 @@ export class ProgrammaticBarChartComponent implements OnInit {
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
       this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
+    }
+  }
+
+  isFormValid() {
+    if (this.filterForm && this.filterForm.controls &&
+      this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
+      if (this.filterForm.controls['programmaticPartner'].value.length === 0) {
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        this.isProgFormValid.emit(true);
+        return true;
+      } else {
+        if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        } else {
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
+        }
+        this.isProgFormValid.emit(false);
+        return false;
+      }
     }
   }
 }

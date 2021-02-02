@@ -163,8 +163,17 @@
                   var content = '';
                   content += '<span class="value-number">'+horizontalLabels[idx]+"</span>";
                   for (var key in seriesLabel) {
+                    var chartRef = document.getElementsByClassName(seriesLabel[key].toString().replace(/\s/g, '_'));
+                    var strokeColor = '';
+                    if(chartRef && chartRef[0] && chartRef[0].firstChild) {
+                      var strokeColor = getComputedStyle(chartRef[0].firstChild).stroke;
+                    }
                     content += '<div class="hint-item ct-series ct-series-'+classes[key]+'">';
-                    content += '<svg style="width:15px;height:15px;" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                    if(strokeColor) {
+                      content += '<svg style="width:15px;height:15px;stroke:'+ strokeColor +'" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                    } else {
+                      content += '<svg style="width:15px;height:15px;" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                    }
                     content += '<label class="ml-2" mt-1>'+seriesLabel[key]+':  </label>';
                     content += '<span class="ml-1 mt-1"><span class="value-prefix">'+options.valuePrefix+'</span>';
                     content += '<span class="value-number">'+seriesValue[key]+'</span>';

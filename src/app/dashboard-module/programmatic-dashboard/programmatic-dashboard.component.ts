@@ -1,29 +1,17 @@
-import { Component, OnInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { ChartType, ChartEvent } from 'ng-chartist';
-import { FormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { toDate, sub, add, format, differenceInBusinessDays, differenceInCalendarDays } from 'date-fns';
-import { ApiService } from 'src/app/_services/api.service';
-import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { ILineChartOptions } from 'chartist';
-import * as Chartist from 'chartist';
-import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
-import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, AfterViewChecked } from '@angular/core';
+import { ChartType } from 'ng-chartist';
 
 @Component({
   selector: 'app-programmatic-dashboard',
   templateUrl: './programmatic-dashboard.component.html',
   styleUrls: ['./programmatic-dashboard.component.scss']
 })
-export class ProgrammaticDashboardComponent implements OnInit {
+export class ProgrammaticDashboardComponent implements OnInit,AfterViewChecked {
   lineGraph = true;
   graphHeight;
   expand;
   disabled = false;
+  isFormValid = true;
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
   type: ChartType = 'Line';
   initialLoad: boolean = false;
@@ -44,11 +32,15 @@ export class ProgrammaticDashboardComponent implements OnInit {
 
   dateRange;
 
-  constructor() {
+  constructor(private cdr : ChangeDetectorRef) {
   }
 
   ngOnInit() {
     this.initialLoad = true;
+  }
+
+  ngAfterViewChecked(){
+    this.cdr.detectChanges();
   }
 
   toggleExpand() {
@@ -85,6 +77,14 @@ export class ProgrammaticDashboardComponent implements OnInit {
     if($event) {
       this.isReset = true;
       this.selectedDateRange = this.dateRangeDropdown[0];
+    }
+  }
+
+  isProgFormValid($event) {
+    if($event) {
+      this.isFormValid = false;
+    } else {
+      this.isFormValid = true;
     }
   }
 }
