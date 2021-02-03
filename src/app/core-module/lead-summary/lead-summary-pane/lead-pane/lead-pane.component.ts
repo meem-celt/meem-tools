@@ -12,14 +12,15 @@ import { Router } from '@angular/router';
 export class LeadPaneComponent implements OnInit {
   @Input() leadName;
   @Input() leadId;
-  metaDataLoaded = false;
   leadDetails;
   data_dict = [];
   count = 0;
   metaCountDisplay = 6;
   lineItemCount = 0;
-  loadLineItems =false;
   lineItemsData = [];
+  loadLineItems = false;
+  leadFormLoaded = false;
+  subTab = 0;
   constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
 
   ngOnInit(): void {
@@ -34,7 +35,7 @@ export class LeadPaneComponent implements OnInit {
        }
     });
     this.service.getLeadMetadata(this.leadId).subscribe(result => {
-      this.metaDataLoaded = true;
+      this.leadFormLoaded = true;
       this.data_dict = result;
       this.count = Object.keys(this.data_dict).length;
       this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
@@ -44,6 +45,9 @@ export class LeadPaneComponent implements OnInit {
   }
 
   getLineItems() {
+   this.lineItemCount = 0;
+   this.lineItemsData = [];
+   this.loadLineItems = false;
    this.service.getLIneItemsByLeadId(this.leadId, '?fields=id,name,value,startDate,endDate,discount,rate,quantity').subscribe(res => {
      if(res && res.results) {
        this.lineItemCount = res.results.length;

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-line-items-list',
@@ -8,12 +8,10 @@ import { Component, OnInit, Input } from '@angular/core';
 export class LineItemsListComponent implements OnInit {
   @Input() leadId;
   @Input() lineItemData;
+  @Input() loadLineItems;
   end = 3;
   constructor() { }
 
   ngOnInit(): void {
-    console.log(this.lineItemData)
   } 
- 
-
 }
