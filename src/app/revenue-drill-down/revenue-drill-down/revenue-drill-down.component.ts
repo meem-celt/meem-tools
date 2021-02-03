@@ -65,7 +65,7 @@ export class RevenueDrillDownComponent implements OnInit {
       label: 'Inventory',
       isMain: false,
       isBar: false,
-      value: 'ad_requests__sum'
+      value: 'inventory__sum'
     },
   ]
   regularWidgetMappings = [
@@ -214,7 +214,7 @@ export class RevenueDrillDownComponent implements OnInit {
           },
           "metrics": [
             "impressions",
-            "ad_requests",
+            "inventory",
             "revenue_in_dollars",
           ]
         }
@@ -236,7 +236,7 @@ export class RevenueDrillDownComponent implements OnInit {
       delete newParams['date__range'];
 
       this.service.getProgrammaticDeliveryDataMetrics(submissionParams, newParams).subscribe(res => {
-        this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "ad_requests__sum": null, "revenue_in_dollars__sum": null };
+        this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "inventory__sum": null, "revenue_in_dollars__sum": null };
       })
 
       this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {

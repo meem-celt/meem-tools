@@ -377,7 +377,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             },
             "dimensions": ["partner__name"],
             "order_by": [{"field_name": "-partner__name"}],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "inventory", "fill_rate", "revenue_in_dollars", "revenue"],
             "meta_in_response": "True"
           }
         }
@@ -398,7 +398,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             },
             "dimensions": ["partner__name"],
             "order_by": [{"field_name": "day"}],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "inventory", "fill_rate", "revenue_in_dollars", "revenue"],
             "meta_in_response": "True"
           }
         }
