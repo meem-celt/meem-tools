@@ -196,7 +196,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'programmaticPartner',
         label: 'programmaticPartner',
-        url: `core/programmatic_partner/?fields=id,name&`,
+        url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
         placeHolder: `Search`,
         maxCheckAble: this.maxCheckAble,
         options: ''
@@ -250,7 +250,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
           new MultiSelectCheckboxDropdownSmallFieldSharedModule({
             key: 'programmaticPartner',
             label: 'programmaticPartner',
-            url: `core/programmatic_partner/?fields=id,name&`,
+            url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
             placeHolder: `Search`,
             maxCheckAble: this.expand ? 1000 : 5,
             options: this.expand ? { 'id': 0, 'name': 'All' } : ''
@@ -287,7 +287,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
       let programmaticPartners = this.filterForm.controls['programmaticPartner'].value;
       // Make defaultParams for each of the years and call the API.
       if (programmaticPartners[0].name === 'All') {
-        this.apiService.getProgrammaticPartner().subscribe(res => {
+        this.apiService.getProgrammaticPartners().subscribe(res => {
           if (res && res.results) {
             let params = Object.assign({}, this.defaultParams);
             params.report_parameters.date_range.start_date = this.startDateRange;
@@ -352,7 +352,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
         }
       }
     } else {
-      this.apiService.getProgrammaticPartner().subscribe(res => {
+      this.apiService.getProgrammaticPartners().subscribe(res => {
         if (res && res.results) {
           let progPartner = [];
           let params = Object.assign({}, this.defaultParams);
@@ -438,7 +438,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
           key: 'programmaticPartner',
           label: 'programmaticPartner',
-          url: `core/programmatic_partner/?fields=id,name&`,
+          url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
           placeHolder: `Search`,
           maxCheckAble: 1000,
           options: { 'id': 0, 'name': 'All' }
@@ -454,7 +454,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
           key: 'programmaticPartner',
           label: 'programmaticPartner',
-          url: `core/programmatic_partner/?fields=id,name&`,
+          url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
           placeHolder: `Search`,
           maxCheckAble: 5,
           options: ''
