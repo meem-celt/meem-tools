@@ -506,5 +506,20 @@ export class RevenueLineChartComponent implements OnInit {
   ngOnInit() {
 
 
-   }
+  }
+
+  getChartColor(series) {
+    let chartRef = Array.from(document.getElementsByClassName('ct-series') as HTMLCollectionOf<HTMLElement>);
+    for (let i = 0; i <= chartRef.length - 1; i++) {
+      if (chartRef[i].getAttribute('ct:series-name') === (series.name).toString()) {
+        if(!chartRef[i].classList.contains(((series.name).toString()).replace(/\s/g, '_'))) {
+          chartRef[i].classList.add(((series.name).toString()).replace(/\s/g, '_'));
+        }
+        const styles = {
+          'background-color': getComputedStyle((chartRef[i].firstChild as HTMLElement)).stroke
+        };
+        return styles;
+      }
+    }
+  } 
 }
