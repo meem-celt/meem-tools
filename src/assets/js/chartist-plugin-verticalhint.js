@@ -145,14 +145,20 @@
             if (typeof series !== 'undefined') {
               var seriesValue = [];
               seriesLabel = [];
+              var actualData = [];
               if (series[0].constructor === Object) { // multidimensional
                 for (var key in series) {
                   var val = series[key];
-                  seriesLabel.push(val.name);
                   if (typeof val.data[idx] !== 'undefined') {
+                    actualData.push({'data': Number((val.actualData[idx]).toFixed(0)), 'name' : val.name});
                     seriesValue[key] = val.data[idx];
                   }
                 }
+                seriesValue = seriesValue.sort(function (a, b) {  return b - a;  });
+                actualData = actualData.sort(function (a, b) {  return b.data - a.data;  });
+                actualData.forEach(function dataLoop(data,index) {
+                   seriesLabel.push(data.name);
+                });
               }
 
               if (seriesValue.length > 0 && seriesValue.length === seriesLabel.length) {
