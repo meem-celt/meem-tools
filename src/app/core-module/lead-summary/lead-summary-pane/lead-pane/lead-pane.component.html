@@ -26,15 +26,12 @@
   <div class="pane-tabs">
     <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
       <span class="cursor active " (click)="getLineItems();subTab=0">Line Items ({{lineItemCount}})</span>
-      <span class="cursor ml-40" (click)="subTab=1">Documents</span>
-      <span class="cursor ml-40" (click)="subTab=2">Creatives</span>
+      <!-- <span class="cursor ml-40" (click)="subTab=1">Documents</span>
+      <span class="cursor ml-40" (click)="subTab=2">Creatives</span> -->
     </div>
   </div>
   <div *ngIf="subTab === 0" style="height: calc(100vh - 400px);">
     <app-line-items-list [leadId]="leadId" [lineItemData]="lineItemsData" [loadLineItems]="loadLineItems"></app-line-items-list>
-  </div>
-  <div *ngIf="subTab === 1">
-
   </div>
   <footer>
     <a [routerLink]="['/core/leadDetail/', leadId]">
