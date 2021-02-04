@@ -85,7 +85,15 @@ export class ProgrammaticLineChartComponent implements OnInit {
       tooltipFnc: (meta, y, index) => {
         let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
         if (y) {
-          tooltips[index].style.visibility = 'visible';
+          if(tooltips[index]) {
+            tooltips[index].style.visibility = 'visible';
+          } else {
+            for (let i = 0; i <= tooltips.length - 1; i++) {
+              if ((tooltips[i].firstChild as HTMLElement).getAttribute('ct:value') === y) {
+                tooltips[i].style.visibility = 'visible';
+              }
+            }
+          }
           document.querySelector<HTMLElement>('.prog-db-tooltip').style.visibility = 'visible';
           document.querySelector<HTMLElement>('.prog-db-tooltip').style.width = '104px';
           document.querySelector<HTMLElement>('.prog-db-tooltip').style.height = '67px';
@@ -104,7 +112,8 @@ export class ProgrammaticLineChartComponent implements OnInit {
         }
       }
     }),
-    ChartistHTMLLabels()]
+    ChartistHTMLLabels()
+  ]
   };
 
   revenueGraphEvents: ChartEvent = {
@@ -187,6 +196,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
   options = { 'id': 0, 'name': 'All' };
   dateRange;
   disabled = false;
+  disableNextRangeButton = false;
   startDateRange;
   endDateRange;
   totalDataFecth = 0;
@@ -278,6 +288,9 @@ export class ProgrammaticLineChartComponent implements OnInit {
     this.totalDataFecth = 0;
     this.resultTotal = 0;
     this.tooltipMetric = this.selectedMetric.label;
+    if(new Date().getMonth() ===  new Date(this.endDateRange).getMonth() &&  new Date().getDate() ===  new Date(this.endDateRange).getDate()) {
+      this.disableNextRangeButton = true;
+    }
     if (this.filterForm && this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
       if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
         this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
@@ -496,13 +509,29 @@ export class ProgrammaticLineChartComponent implements OnInit {
         }
         let revenueGraphList = [];
         if (partnerData) {
-          revenueGraphList = new Array(this.revenueGraphData.labels.length).fill(0);
-          partnerData.reverse().forEach(res => {
-            let index = this.revenueGraphLabels.findIndex(y => y === res['day']);
-            if (index > -1) {
-              revenueGraphList[index] = Number(res[this.selectedMetric.value + '__sum']);
-            }
-          });
+          if(partnerData.length > 0) {
+            revenueGraphList = new Array(this.revenueGraphData.labels.length).fill(0);
+            let firstIndexData = 0;
+            partnerData.reverse().forEach((res,partnerDataIndex) => {
+              let index = this.revenueGraphLabels.findIndex(y => y === res['day']);
+              if (index > -1) {
+                revenueGraphList[index] = Number(res[this.selectedMetric.value + '__sum']);
+                if( partnerDataIndex === 0 ) {
+                   firstIndexData = index;
+                }
+                if(partnerData.length === partnerDataIndex + 1) {
+                  revenueGraphList = revenueGraphList.slice(0,index + 1);
+                  revenueGraphList.forEach((el,index) => {
+                     if(index < firstIndexData) {
+                      revenueGraphList[index] = 'null';
+                     }
+                  });
+                }
+              }
+            });
+          } else {
+            revenueGraphList = new Array(this.revenueGraphData.labels.length).fill('null');
+          }
         }
   
         this.revenueGraphData.series.push({ "name": partner.name, "actualData": revenueGraphList, "data": revenueGraphList });
@@ -596,6 +625,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
 
   actionPerformed(dir) {
     if (dir === 'prevDateRange') {
+      this.disableNextRangeButton = false;
       let date_range_value = [subDays(toDate(new Date(this.startDateRange)), Number(this.selectedDateRange.value) - 1), toDate(new Date(this.startDateRange))];
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];

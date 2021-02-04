@@ -133,6 +133,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
   options = { 'id': 0, 'name': 'All' };
   dateRange;
   disabled = false;
+  disableNextRangeButton = false;
   selecteProgPartnerArr = [];
   defaultParams = {
     'report_parameters': {
@@ -240,6 +241,9 @@ export class ProgrammaticBarChartComponent implements OnInit {
     this.selecteProgPartnerArr = [];
     this.resultTotal = 0;
     this.tooltipMetric = this.selectedMetric.label;
+    if(new Date().getMonth() ===  new Date(this.endDateRange).getMonth() &&  new Date().getDate() ===  new Date(this.endDateRange).getDate()) {
+      this.disableNextRangeButton = true;
+    }
     if (this.filterForm && this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
       if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
         this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
@@ -475,6 +479,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       this.defaultParams.report_parameters.pagination.offset += 5;
       this.changeLabels();
     } else if (dir === 'prevDateRange') {
+      this.disableNextRangeButton = false;
       let date_range_value = [subDays(toDate(new Date(this.startDateRange)), Number(this.selectedDateRange.value) - 1), toDate(new Date(this.startDateRange))];
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
@@ -484,12 +489,10 @@ export class ProgrammaticBarChartComponent implements OnInit {
     } else if (dir === 'nextDateRange') {
       let date_range_value = [toDate(new Date(this.endDateRange)), addDays(toDate(new Date(this.endDateRange)), Number(this.selectedDateRange.value) - 1)];
       date_range_value = date_range_value.slice();
-      //if(differenceInCalendarDays(date_range_value[1], new Date()) <= -1) {
-        this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
-        this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
-        this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
-        this.changeLabels();
-     // }
+      this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
+      this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
+      this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
+      this.changeLabels();
     }
   }
 
