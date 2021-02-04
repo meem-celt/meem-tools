@@ -489,7 +489,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
             let date = new Date(this.endDateRange);
             let label = sub(new Date(date), { days: i });
             this.revenueGraphLabels.push(format(label, 'yyyy-MM-dd'));
-            newGraphLabels.push(format(label, "dd MMM'''").concat(format(label, "yy")));
+            newGraphLabels.push(format(label, "dd MMM' ''").concat(format(label, "yy")));
           }
           this.revenueGraphData.labels = newGraphLabels.reverse();
           this.revenueGraphLabels = this.revenueGraphLabels.reverse();
@@ -581,7 +581,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
       if (this.XAxisLabelMonth !== new Date(value).getMonth()) {
         this.XAxisLabelMonth = new Date(value).getMonth();
         return `<span class ="ct-label ct-horizontal ct-end" id="${value}">${new Date(value).getDate()}</span>
-      <span class ="ct-label ct-horizontal ct-end mt-1 text-nowrap" id="${value}">${format(new Date(value), "MMM '''").concat(format(new Date(value), 'yy'))}</span>`;
+      <span class ="ct-label ct-horizontal ct-end mt-1 text-nowrap" id="${value}">${format(new Date(value), "MMM ' ''").concat(format(new Date(value), 'yy'))}</span>`;
       } else {
         return `<span class ="ct-label ct-horizontal ct-end text-nowrap" id="${value}">${new Date(value).getDate()}</span>`;
       }
@@ -591,7 +591,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
   setDateRange() {
     this.startDateRange = this.setDaysValue(this.selectedDateRange.value).split(',')[0];
     this.endDateRange = this.setDaysValue(this.selectedDateRange.value).split(',')[1];
-    this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
+    this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
   }
 
   actionPerformed(dir) {
@@ -600,14 +600,14 @@ export class ProgrammaticLineChartComponent implements OnInit {
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
-      this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
+      this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
     } else if (dir === 'nextDateRange') {
       let date_range_value = [toDate(new Date(this.endDateRange)), toDate(sub(new Date(this.endDateRange), { days: -Number(this.selectedDateRange.value) }))];
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
-      this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
+      this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
     }
   }

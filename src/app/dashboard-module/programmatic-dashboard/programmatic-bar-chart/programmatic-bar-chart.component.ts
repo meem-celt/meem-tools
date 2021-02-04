@@ -464,7 +464,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
   setDateRange() {
     this.startDateRange = this.setDaysValue(this.selectedDateRange.value).split(',')[0];
     this.endDateRange = this.setDaysValue(this.selectedDateRange.value).split(',')[1];
-    this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
+    this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
   }
 
   actionPerformed(dir) {
@@ -479,7 +479,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
-      this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
+      this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
     } else if (dir === 'nextDateRange') {
       let date_range_value = [toDate(new Date(this.endDateRange)), addDays(new Date(this.endDateRange), Number(this.selectedDateRange.value))];
@@ -487,7 +487,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       //if(differenceInCalendarDays(date_range_value[1], new Date()) <= -1) {
         this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
         this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
-        this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM'''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM'''").concat(format(new Date(this.endDateRange), 'yy'))})`;
+        this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
         this.changeLabels();
      // }
     }
