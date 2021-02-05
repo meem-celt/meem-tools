@@ -85,7 +85,7 @@ button:disabled, button[disabled]{
     margin:  0 16px;
     background-color: #1f2232;
     border-radius: 25px;
-    height: 24px;
+    min-height: 24px;
 }
 .indicator-wrapper {
     margin: 0 5px;
