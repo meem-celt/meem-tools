@@ -46,9 +46,10 @@
                 <div class="series-indicators bd-color">
                     <span class="t-10 cg-color indicator-wrapper"
                         *ngFor="let series of revenueGraphData.series; let i = index">
-                        <span [ngStyle]="getChartColor(series)"
-                            class="indicator"></span>
-                        {{series.name}}
+                        <span *ngIf="series && series['background-color']">
+                            <span class="indicator" [ngStyle]="{'background-color': series['background-color']}"></span>
+                            <span>{{ series.name }}</span>
+                        </span>
                     </span>
                 </div>
             </div>

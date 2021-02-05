@@ -150,18 +150,26 @@
                 for (var key in series) {
                   var val = series[key];
                   if (typeof val.data[idx] !== 'undefined') {
-                    actualData.push({'data': Number((val.actualData[idx]).toFixed(0)), 'name' : val.name});
-                    seriesValue[key] = val.data[idx];
+                    if(isNaN(val.data[idx]) === false) {
+                      actualData.push({ 'data': Number((val.actualData[idx]).toFixed(0)), 'name': val.name });
+                      seriesValue[key] = val.data[idx];
+                    } else {
+                      actualData.push({ 'data':null, 'name': val.name });
+                      seriesValue[key] = null;
+                    }
+                  } else {
+                    actualData.push({ 'data':null, 'name': val.name });
+                    seriesValue[key] = null;
                   }
                 }
-                seriesValue = seriesValue.sort(function (a, b) {  return b - a;  });
-                actualData = actualData.sort(function (a, b) {  return b.data - a.data;  });
-                actualData.forEach(function dataLoop(data,index) {
-                   seriesLabel.push(data.name);
+                //  Sort values in such a way that null values always come in last
+                seriesValue = seriesValue.sort(function (a, b) {  return (a===null)-(b===null) || -(a>b)||+(a<b);});
+                actualData = actualData.sort(function (a, b) {  return (a.data===null)-(b.data===null) || -(a.data>b.data)||+(a.data<b.data); });
+                actualData.forEach(function dataLoop(data, index) {
+                  seriesLabel.push(data.name);
                 });
               }
-
-              if (seriesValue.length > 0 && seriesValue.length === seriesLabel.length) {
+             if (seriesValue.length > 0 && seriesValue.length === seriesLabel.length) {
                 if (options.contentCallback && typeof options.contentCallback === 'function') {
                   return options.contentCallback(seriesLabel, seriesValue, chart);
                 }
@@ -182,8 +190,12 @@
                     }
                     content += '<label class="ml-2" mt-1>'+seriesLabel[key]+':  </label>';
                     content += '<span class="ml-1 mt-1"><span class="value-prefix">'+options.valuePrefix+'</span>';
-                    content += '<span class="value-number">'+seriesValue[key]+'</span>';
-                    content += '<span class="value-suffix">'+options.valueSuffix+'</span> </span>';
+                    if(seriesValue[key] !== null) {
+                      content += '<span class="value-number">'+seriesValue[key]+'</span>';
+                      content += '<span class="value-suffix">'+options.valueSuffix+'</span> </span>';
+                    } else {
+                      content += '<span class="value-number">No Data</span>';
+                    }
                     content += '</div>';
                   }
                   return content;
