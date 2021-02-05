@@ -485,7 +485,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
   getData(passedParams, programmaticPartners, totalLength) {
     let dateRangeCount;
     if (this.selectedDateRange.value === 'MTD') {
-      dateRangeCount = (differenceInCalendarDays(new Date(), new Date(new Date().getFullYear(), new Date().getMonth(), 1))) + 1;
+      dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange),new Date(this.startDateRange)) + 1);
     } else {
       dateRangeCount = Number(this.selectedDateRange.value);
     }
@@ -540,8 +540,10 @@ export class ProgrammaticLineChartComponent implements OnInit {
         let temp = [];
         this.revenueGraphData.series.forEach(series => {
           series.actualData.forEach(el => {
+            if(el !== 'null') {
             temp.push(el);
-          })
+            }
+          });
         });
         /* Chart Ticks */
         this.max_currency = Math.max.apply(null, temp);
@@ -549,8 +551,12 @@ export class ProgrammaticLineChartComponent implements OnInit {
   
         // Recalculate max currency
         this.revenueGraphData.series.forEach(series => {
-          series.data = series.actualData.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) });
-        })
+          series.data = series.actualData.map(el => { 
+            if(el !== 'null') {
+              return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si));
+            }
+          });
+        });
   
         // Vertical Hint
         this.revenueGraphOptions.plugins.push(
@@ -599,6 +605,11 @@ export class ProgrammaticLineChartComponent implements OnInit {
             'selectedProgrammaticPartner': this.filterForm.controls['programmaticPartner'].value,
             'startDateRange': this.startDateRange, 'endDateRange': this.endDateRange
           });
+          setTimeout(res => {
+            this.revenueGraphData.series.forEach(series => {
+              this.getChartColor(series);
+           });
+          },100);
           this.cdr.detectChanges();
          }
       });
@@ -626,14 +637,27 @@ export class ProgrammaticLineChartComponent implements OnInit {
   actionPerformed(dir) {
     if (dir === 'prevDateRange') {
       this.disableNextRangeButton = false;
-      let date_range_value = [subDays(toDate(new Date(this.startDateRange)), Number(this.selectedDateRange.value) - 1), toDate(new Date(this.startDateRange))];
+      let date_range_value;
+      if (this.selectedDateRange.value === 'MTD') {
+        let startRange = new Date(new Date(this.startDateRange).setMonth(new Date(this.startDateRange).getMonth() - 1));
+        date_range_value = [startRange, new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0)];
+      } else {
+        date_range_value = [subDays(toDate(new Date(this.startDateRange)), Number(this.selectedDateRange.value) - 1), toDate(new Date(this.startDateRange))];
+      }
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
       this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
     } else if (dir === 'nextDateRange') {
-      let date_range_value = [toDate(new Date(this.endDateRange)), addDays(toDate(new Date(this.endDateRange)), Number(this.selectedDateRange.value) - 1)];
+      let date_range_value;
+      if (this.selectedDateRange.value === 'MTD') {
+        let startRange = new Date(new Date(this.startDateRange).setMonth(new Date(this.startDateRange).getMonth() + 1));
+        let endRange = startRange.getMonth() === new Date().getMonth() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
+        date_range_value = [startRange,endRange];
+      } else {
+        date_range_value = [toDate(new Date(this.endDateRange)), addDays(toDate(new Date(this.endDateRange)), Number(this.selectedDateRange.value) - 1)];
+      }
       date_range_value = date_range_value.slice();
       this.startDateRange = this.getFormValue(date_range_value).split(',')[0];
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
@@ -649,10 +673,8 @@ export class ProgrammaticLineChartComponent implements OnInit {
         if(!chartRef[i].classList.contains((series.name).replace(/\s/g, '_'))) {
           chartRef[i].classList.add((series.name).replace(/\s/g, '_'));
         }
-        const styles = {
-          'background-color': getComputedStyle((chartRef[i].firstChild as HTMLElement)).stroke
-        };
-        return styles;
+        series['background-color'] = getComputedStyle((chartRef[i].firstChild as HTMLElement)).stroke;
+        return series;
       }
     }
   }

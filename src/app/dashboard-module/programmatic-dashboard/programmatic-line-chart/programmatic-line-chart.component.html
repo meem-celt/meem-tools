@@ -41,11 +41,12 @@
     </form>
     <div class="t-14 mt-2 p-0 series-indicators bd-color"
         *ngIf="revenueGraphData.series && revenueGraphData.series.length > 0 && !expand && resultArrived && !resultEmpty">
-        <div class="d-flex justify-content-start pl-3" style="height: 24px;">
-            <span class="t-10 cg-color indicator-wrapper mt-2"
-                *ngFor="let series of revenueGraphData.series; let i = index">
-                <span [ngStyle]="getChartColor(series)" class="indicator"></span>
-                {{series.name}}
+        <div class="d-flex justify-content-start pl-3" style="height: 24px;" *ngIf="revenueGraphData.series && revenueGraphData.series[0]['background-color']">
+            <span class="t-10 cg-color indicator-wrapper mt-2" *ngFor="let series of revenueGraphData.series; let i = index">
+                <span *ngIf="series && series['background-color']">
+                    <span class="indicator" [ngStyle]="{'background-color': series['background-color']}"></span>
+                    <span>{{ series.name }}</span>
+                </span>
             </span>
         </div>
     </div>
@@ -70,12 +71,15 @@
             </div>
         </div>
         <div class="t-14 mt-4 p-0" [ngClass]="{'col-2': expand }" [ngStyle]="{'display': expand ? 'block' : 'none'}"
-        *ngIf="revenueGraphData.series && revenueGraphData.series.length > 0 && expand && resultArrived && !resultEmpty">
+        *ngIf="revenueGraphData.series && revenueGraphData.series.length > 0 && expand && resultArrived && !resultEmpty
+        && revenueGraphData.series && revenueGraphData.series[0]['background-color']">
             <div class="d-flex justify-content-start p-2 flex-column vertical-series-indicators">
                 <span class="t-10 cg-color indicator-wrapper mt-2"
                     *ngFor="let series of revenueGraphData.series; let i = index">
-                    <span [ngStyle]="getChartColor(series)" class="indicator"></span>
-                    {{series.name}}
+                    <span *ngIf="series && series['background-color']">
+                        <span class="indicator" [ngStyle]="{'background-color': series['background-color']}"></span>
+                        <span>{{ series.name }}</span>
+                    </span>
                 </span>
             </div>
         </div>
