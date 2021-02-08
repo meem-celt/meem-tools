@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -85,6 +85,8 @@ export class RevenueFiltersComponent implements OnInit {
               this.initialLoad = true;
             }
           });
+          let value = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
+          this.form.controls['monthSelection'].setValue(value);
         });
         // submit data on first load by default
         if (this.formFields) {
@@ -140,7 +142,7 @@ export class RevenueFiltersComponent implements OnInit {
           this.form.controls[el.key].reset();
         }
       })
-      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
+      let value = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
       if (this.form.controls['programmaticPartner'].value && this.form.controls['programmaticPartner'].value['name'] !== 'All' || !this.form.controls['programmaticPartner'].value) {
         this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);
@@ -196,7 +198,7 @@ export class RevenueFiltersComponent implements OnInit {
           if (this.form.controls[field.key].value) {
             submissionData['date__range'] = this.form.controls[field.key].value.split(',')[0] + ',' + this.form.controls[field.key].value.split(',')[1];
           } else {
-            submissionData['date__range'] = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
+            submissionData['date__range'] = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
           }
         }
       })
