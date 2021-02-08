@@ -28,9 +28,9 @@
                 <footer class="footer mx-4 py-3">
                     <div class="d-flex justify-content-end" *ngIf="isSave">
                         <button  type="submit" [disabled]="!form.valid" (click)="isSavePressed=false;"
-                            class="btn btn-link btn-lg">Save & Create New</button>
+                            class="btn btn-link btn-md" style="min-height:40px">Save & Create New</button>
                         <button type="submit" [disabled]="!form.valid" (click)="isSavePressed=true;"
-                            class="btn btn-primary btn-lg"> {{ title }}</button>
+                            class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
                     </div>
                     <div class="d-flex justify-content-end" *ngIf="isUpdate">
                         <button type="submit" [disabled]="!form.valid" (click)="isSavePressed=true;"

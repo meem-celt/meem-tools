@@ -104,6 +104,14 @@ export class BasicDetailsComponent implements OnInit {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
 
+    if(localStorage.getItem('leadId')) {
+      this.service.getLeadCaptionData(localStorage.getItem('leadId')).subscribe(result => {
+        if(result) {
+          this.form.controls['lead'].setValue({'id':result.id,'name':result.nane});
+        }
+      });
+    }
+
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
       let valueKeys = Object.keys(values);
