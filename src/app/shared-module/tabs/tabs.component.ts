@@ -81,7 +81,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       this.customConfig = null;
     }
     this.selectedTabOption = activeTab;
-    this.dataShare.setTabChanged(true);    
+    this.dataShare.setTabChanged(true);
   }
 
   loadTab(activeTab) {
@@ -205,7 +205,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+            },
             "meta_in_response": "True"
           }
         }
@@ -225,7 +228,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
             'filters': partnerFilters,
             'operator_string': 'or'
           }];
-        } 
+        }
         filters = {};
         break;
       case 'programmatic-partner':
@@ -237,7 +240,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+            },
             "meta_in_response": "True"
           }
         }

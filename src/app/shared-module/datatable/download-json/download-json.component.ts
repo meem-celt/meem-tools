@@ -14,6 +14,8 @@ import { Snack } from 'src/app/snackbar/model/snack.model';
 })
 export class DownloadJSONComponent implements OnChanges {
   @Input() tableId: number;
+  @Input() params: any;
+  @Input() isMetrics: boolean;
   @Input() downloadUrl: String;
   @Input() title: String;
   @Input() filters;
@@ -43,13 +45,13 @@ export class DownloadJSONComponent implements OnChanges {
       preference: new FormControl('true', [Validators.required])
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if(result['title']) {
+      if (result['title']) {
         this.pageHeader = result['title'];
       }
-      if(result['data'] && result['data'].name) {
+      if (result['data'] && result['data'].name) {
         this.pageHeader = result['data'].name;
       }
-    }); 
+    });
     this.modalService.onShow.subscribe(() => {
       this.renderer.removeClass(document.body, 'overflow-scroll-y');
       this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')
@@ -104,6 +106,7 @@ export class DownloadJSONComponent implements OnChanges {
 
 
   downloadFile(data: any) {
+    console.log('here?', data)
     var newBlob = new Blob([data]);
     if (window.navigator && window.navigator.msSaveOrOpenBlob) {
       window.navigator.msSaveOrOpenBlob(newBlob);
@@ -131,17 +134,32 @@ export class DownloadJSONComponent implements OnChanges {
 
   download() {
     if (this.downloadForm.valid) {
-      this.downloadUrl = this.downloadUrl.split('?')[0];
-      const value = this.downloadForm.value;
-      this.showSnackBar(value.file_name);
-      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-        value.preference, value.file_name, value.format,this.service.toQueryParams(this.filters)).subscribe((result) => {
+      if (!this.isMetrics) {
+        this.downloadUrl = this.downloadUrl.split('?')[0];
+        const value = this.downloadForm.value;
+        this.showSnackBar(value.file_name);
+        this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+          value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)).subscribe((result) => {
+            this.downloadFile(result);
+          }, error => {
+            console.error(error);
+            this.createForm();
+          });
+        this.modalRef.hide();
+      } else {
+        this.downloadUrl = this.downloadUrl.split('?')[0];
+        const value = this.downloadForm.value;
+        this.showSnackBar(value.file_name);
+        let downloadParams = this.params;
+        downloadParams['report_parameters']['download'] = true;
+        this.service.getProgrammaticDeliveryDataMetricsCSV(downloadParams).subscribe((result) => {
           this.downloadFile(result);
         }, error => {
           console.error(error);
           this.createForm();
         });
-      this.modalRef.hide();
+        this.modalRef.hide();
+      }
     }
   }
 

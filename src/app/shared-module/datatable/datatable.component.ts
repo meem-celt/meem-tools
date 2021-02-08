@@ -80,6 +80,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   searchShowable: boolean = false;
   downloadAble: boolean = false;
   filterAble: boolean = false;
+  isMetrics: boolean = false;
   columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
@@ -376,8 +377,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
             "dimensions": ["partner__name"],
-            "order_by": [{"field_name": "-partner__name"}],
-            "metrics": ["impressions", "inventory", "fill_rate", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
+            "order_by": [{ "field_name": "-partner__name" }],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+            },
             "meta_in_response": "True"
           }
         }
@@ -397,7 +401,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             'filters': partnerFilters,
             'operator_string': 'or'
           }];
-        } 
+        }
         delete this.filters["partner__name"];
         break;
       case 'programmatic-partner':
@@ -409,8 +413,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
             "dimensions": ["partner__name"],
-            "order_by": [{"field_name": "day"}],
-            "metrics": ["impressions", "inventory", "fill_rate", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
+            "order_by": [{ "field_name": "day" }],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+            },
             "meta_in_response": "True"
           }
         }
@@ -438,7 +445,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
     if (this.dTMeta && this.dTMeta['isPostApi']) {
       let submissionParams = this.getSubmissionParams();
-
+      this.isMetrics = true;
 
       this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
         .subscribe((result) => {
@@ -451,6 +458,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.toggleMinHeight();
         });
     } else {
+      this.isMetrics = false;
       this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
         .subscribe((result) => {
           this.count = result['recordsTotal'];
