@@ -209,11 +209,24 @@ export class TabsComponent implements OnChanges, AfterViewInit {
             "meta_in_response": "True"
           }
         }
-        if (this.externalDatatableFilterParams['partner__name']) {
-          filters = { "partner__name": this.externalDatatableFilterParams['partner__name'] }
-        } else {
-          filters = {};
-        }
+        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
+          let partnerFilters = [];
+          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
+            let filter = {
+              'field': 'partner__name',
+              'value': partner,
+              'operator_string': '=',
+              'include': true
+            }
+            partnerFilters.push(filter);
+          })
+
+          submissionParams['report_parameters']['dimension_filters'] = [{
+            'filters': partnerFilters,
+            'operator_string': 'or'
+          }];
+        } 
+        filters = {};
         break;
       case 'programmatic-partner':
         submissionParams = {

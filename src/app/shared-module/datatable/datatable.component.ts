@@ -381,12 +381,24 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             "meta_in_response": "True"
           }
         }
-        if (this.externalDatatableFilterParams['partner__name']) {
-          this.filters = { ...this.filters, "partner__name": this.externalDatatableFilterParams['partner__name'] }
-        } else {
-          // If you are coming from one of the programmatic partner tabs.
-          delete this.filters["partner__name"];
-        }
+        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
+          let partnerFilters = [];
+          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
+            let filter = {
+              'field': 'partner__name',
+              'value': partner,
+              'operator_string': '=',
+              'include': true
+            }
+            partnerFilters.push(filter);
+          })
+
+          submissionParams['report_parameters']['dimension_filters'] = [{
+            'filters': partnerFilters,
+            'operator_string': 'or'
+          }];
+        } 
+        delete this.filters["partner__name"];
         break;
       case 'programmatic-partner':
         submissionParams = {

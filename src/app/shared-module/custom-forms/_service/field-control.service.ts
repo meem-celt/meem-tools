@@ -3,6 +3,7 @@ import { FormControl, FormGroup, FormBuilder, Validators } from '@angular/forms'
 import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
+import { MultiSelectCheckboxDropdownTogglableField } from '../multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable-field';
 import { SingleDatePickerField } from '../single-date-picker/single-date-picker-field';
 import { SingleDatePickerWithTimePickerField } from '../single-date-picker-with-timepicker/single-date-picker-with-timepicker-field';
 import { TextboxField } from '../text-box/textbox-field';
@@ -109,6 +110,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.multiSelectCheckboxDropdown):
         control = new MultiSelectCheckboxDropdownField(field);
+        break;
+      case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
+        control = new MultiSelectCheckboxDropdownTogglableField(field);
         break;
       case (InputFieldConfig.singleDatePicker):
         control = new SingleDatePickerField(field);

@@ -153,7 +153,7 @@ export class RevenueDrillDownComponent implements OnInit {
       this.page = DatatableConfig.PROGRAMMATIC_DRILLDOWN;
     } else {
       this.page = DatatableConfig.REVENUE_DRILLDOWN;
-      this.selectedPartners = undefined;
+      this.selectedPartners = [];
     }
   }
 
@@ -180,7 +180,8 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   setSelectedPartners(partners) {
-    this.selectedPartners = partners;
+    // to detect changes in the array
+    this.selectedPartners = [].concat(partners);
   }
 
   getRevenueSummaryData(params) {

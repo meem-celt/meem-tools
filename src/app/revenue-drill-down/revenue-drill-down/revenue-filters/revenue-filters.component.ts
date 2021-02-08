@@ -59,6 +59,11 @@ export class RevenueFiltersComponent implements OnInit {
                 this.form.controls[el.key].setValue(el.metaData.defaultValue);
               }
             }
+            if (el.key === 'programmaticPartner' && this.form_name === 'programmaticDrillDown') {
+              if (el.metaData && el.metaData.defaultValue) {
+                this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);
+              }
+            }
             if (el.key === 'org' && this.form_name === 'Revenue Drill-Down') {
               this.service.getCurrentUserInfo().subscribe(res => {
                 this.form.controls[el.key].setValue(res);
@@ -138,7 +143,7 @@ export class RevenueFiltersComponent implements OnInit {
       let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
       if (this.form.controls['programmaticPartner'].value && this.form.controls['programmaticPartner'].value['name'] !== 'All' || !this.form.controls['programmaticPartner'].value) {
-        this.form.controls['programmaticPartner'].setValue({"id": 0, "name": "All"});
+        this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);
       }
     }
     this.onSubmit();
@@ -179,9 +184,10 @@ export class RevenueFiltersComponent implements OnInit {
     } else {
       this.formFields.forEach(field => {
         if (field.key === 'programmaticPartner') {
-          if (this.form.controls[field.key].value && this.form.controls[field.key].value.name !== 'All') {
-            submissionData['partner__name'] = this.form.controls[field.key].value.name;
-            this.selectedPartners.emit([this.form.controls[field.key].value]);
+          let names = this.form.controls[field.key].value.map(item => item.name);
+          if (names && !names.includes('All')) {
+            submissionData['partner__name'] = names;
+            this.selectedPartners.emit(this.form.controls[field.key].value);
           } else {
             this.selectedPartners.emit(this.programmaticPartners);
           }
