@@ -53,7 +53,7 @@
                 <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
                 <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
                     [events]="revenueGraphEvents"></x-chartist>
-                <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')" [ngClass]="isFormValid() ? 'dashboard-disable' : ''" >
+                <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')" [ngClass]="isFormValid() || disableNextRangeButton ? 'dashboard-disable' : ''" >
                     <img src="./assets/images/icons/Next/next.svg" class="cg-color icon-next cursor" tooltip="Next {{selectedDateRange.value}} Days" placement="right" container="body">
                 </a>
             </div>
