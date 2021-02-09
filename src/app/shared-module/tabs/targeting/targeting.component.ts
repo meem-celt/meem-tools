@@ -50,7 +50,7 @@ export class TargetingComponent {
     private fb: FormBuilder,
     private cdr : ChangeDetectorRef,
     private route: ActivatedRoute,
-    private snackbarService:SnackbarService) {
+    private snackbarService: SnackbarService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -85,7 +85,7 @@ export class TargetingComponent {
   setActiveTabOnload() {
     setTimeout(() => {
       console.log()
-      this.onTabSelect(this.firstTabToLoadInfo['preset'],this.firstTabToLoadInfo['name']);
+      this.onTabSelect(this.firstTabToLoadInfo['preset'], this.firstTabToLoadInfo['name']);
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
@@ -94,17 +94,16 @@ export class TargetingComponent {
 
 
   getActivePreset() {
-    this.getFormValues();
     this.service.getTabMenuList(this.preset).subscribe(result => {
       this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-      const presets = this.activePresetType.map(f => f.form__name).filter(f=>f.length > 0);
+      const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
       this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
       this.firstTabToLoadInfo['name'] = this.activePresetType[0].name;
       let lastItem = presets.length;
       for (let i = 0; i < presets.length; i++) {
         const preset = presets[i];
         if (preset) {
-          this.getFormConfiguration(preset, i == lastItem-1 ? true : false);
+          this.getFormConfiguration(preset, i == lastItem - 1 ? true : false);
         }
       }
     });
@@ -116,6 +115,26 @@ export class TargetingComponent {
         this.formLoaderCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
+          if (this.targetingData.includedTargetingPresets && this.targetingData.excludedTargetingPresets) {
+            let include = this.targetingData.includedTargetingPresets.filter(el => el.type.code === form_name);
+            let exclude = this.targetingData.excludedTargetingPresets.filter(el => el.type.code === form_name);
+            result.results[0].fields.forEach(key => {
+              if (key.metaData && key.metaData.type) {
+                if (!this.targetingData[form_name]) {
+                  this.targetingData[form_name] = {}
+                }
+                if (key.metaData.type === 'include') {
+                  this.targetingData[form_name][key.key] = include;
+                } else if (key.metaData.type === 'exclude') {
+                  this.targetingData[form_name][key.key] = exclude;
+                } else if (key.metaData.type === 'single') {
+                  let data = this.targetingData.includedTargetingPresets.filter(el => el.type.code === key.key);
+                  this.targetingData[form_name][key.key] = data;
+                }
+              }
+            });
+          }
+          this.getFormValues(form_name);
           this.loadForm(form_name);
           // this.cdr.detectChanges();
         }
@@ -156,50 +175,10 @@ export class TargetingComponent {
     return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
   }
 
-  getFormValues() {
+  getFormValues(preset) {
     if (this.targetingData) {
-      if ("lineItemFrequencyCaps" in this.targetingData) {
-        this.formValues["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
-      }
-      if ("includedTargetingPresets" in this.targetingData) {
-        var included = this.targetingData.includedTargetingPresets;
-        TargetingUtlity.addIncludedPresetToFormValues(included,this.formValues);
-      }
-      if ("excludedTargetingPresets" in this.targetingData) {
-        var excluded = this.targetingData.excludedTargetingPresets;
-        TargetingUtlity.addExcludedPresetToFormValues(excluded,this.formValues);
-      }
-      if ("frequencyCapping" in this.targetingData) {
-        this.formValues["frequencyCapping"] = this.targetingData.frequencyCapping;
-      }
-      if ("inventoryTargeting" in this.targetingData) {
-        this.formValues["inventoryTargeting"] = this.targetingData.inventoryTargeting;
-      } else {
-        this.formValues["inventoryTargeting"] = {};
-      }
-      if ('geoTargeting' in this.targetingData) {
-        this.formValues["geoTargeting"] = this.targetingData.geoTargeting;
-      }
-      if ('deviceCategoryTargeting' in this.targetingData) {
-        this.formValues["deviceCategoryTargeting"] = this.targetingData.deviceCategoryTargeting;
-      }
-      if ('deviceCapabilityTargeting' in this.targetingData) {
-        this.formValues["deviceCapabilityTargeting"] = this.targetingData.deviceCapabilityTargeting;
-      }
-      if ('mobileDeviceTargeting' in this.targetingData) {
-        this.formValues["mobileDeviceTargeting"] = this.targetingData.mobileDeviceTargeting;
-      }
-      if ('keyValueTargeting' in this.targetingData) {
-        this.formValues["keyValueTargeting"] = this.targetingData.keyValueTargeting;
-      }
-      if ('dayPartTargeting' in this.targetingData) {
-        this.formValues["dayPartTargeting"] = this.targetingData.dayPartTargeting;
-        if(this.formValues["dayPartTargeting"].timeZone) {
-          this.timeZoneValue = this.formValues["dayPartTargeting"].timeZone;
-        }
-      }
-      if ('videoPositionTargeting' in this.targetingData) {
-        this.formValues["videoPositionTargeting"] = this.targetingData.videoPositionTargeting;
+      if (preset in this.targetingData) {
+        this.formValues[preset] = this.targetingData[preset];
       }
     }
   }
@@ -208,13 +187,8 @@ export class TargetingComponent {
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;
-        if (key.toString().toLowerCase().includes('exclude')) {
-          field.value = this.formValues[preset_code]['excluded'];
-        } else if (key.toString().toLowerCase().includes('include')) {
-          field.value = this.formValues[preset_code]['included'];
-        } else{
-          field.value = this.formValues[preset_code][key];
-        }
+        field.value = this.formValues[preset_code][key];
+
       }
     });
     return fields;
@@ -224,7 +198,7 @@ export class TargetingComponent {
     return this.form.get(this.formArrayName)['controls'][0];
   }
 
-  loadToFormControllerArray(processedFields,formArrayName) {
+  loadToFormControllerArray(processedFields, formArrayName) {
     this.form.addControl(formArrayName, this.fb.array([]));
     if (formArrayName === 'keyValueTargeting') {
       this.keyValueForm = this.fb.group({
@@ -232,9 +206,9 @@ export class TargetingComponent {
       });
       processedFields.forEach((keyValueSection, index) => {
         if (index === 0) {
-            keyValueSection.forEach((element) => {
-              (<FormArray>this.keyValueForm.controls['keyValueTargeting']).push(this.fieldCS.toFormGroup(element));
-            });
+          keyValueSection.forEach((element) => {
+            (<FormArray>this.keyValueForm.controls['keyValueTargeting']).push(this.fieldCS.toFormGroup(element));
+          });
           const array = this.keyValueForm.get('keyValueTargeting') as FormArray;
           array.removeAt(0);
         } else {
@@ -271,15 +245,13 @@ export class TargetingComponent {
             this.arrayGroup = this.fieldCS.toFormGroup(config.fields);
           }
           if (!this.form.controls[this.formArrayName]) {
-            this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config.fields,this.formArrayName,this.formValues),this.formArrayName);
+            this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config.fields, this.formArrayName, this.formValues), this.formArrayName);
           }
         }
         else if (config) {
           this.isFormArray = false;
-          if (formName.toLowerCase().includes('demo')) {
-            config.field = TargetingUtlity.processDemographicsForDropdown(config.fields,this.formValues);
-          } else if (formName === 'trackersAndUrl') {
-            config.field = TargetingUtlity.processTrackerAndURL(config.fields,this.targetingData);
+          if (formName === 'trackersAndUrl') {
+            config.field = TargetingUtlity.processTrackerAndURL(config.fields, this.targetingData);
           } else {
             config.field = this.processFormData(config.fields, formName);
           }
@@ -310,21 +282,21 @@ export class TargetingComponent {
   isFormEmpty(formFields) {
     let isFormValid = false;
     formFields.some(el => {
-      if(this.form.value[el.key] && this.form.value[el.key].length) {
+      if (this.form.value[el.key] && this.form.value[el.key].length) {
         isFormValid = true;
         return isFormValid;
       }
     });
-   return isFormValid;
+    return isFormValid;
   }
 
   showFormMarker(formName) {
     let isFormValid = false;
     if (this.allFormConfigurations[formName][0].isArray) {
       let length;
-      if (formName === 'frequencytable' || formName === 'frequencyCapping' || formName === 'videoPositionTargeting') {
+      if (formName === 'lineItemFrequencyCaps' || formName === 'frequencyCapping' || formName === 'videoPositionTargeting') {
         let isFormControlValid = false;
-        if(this.form && this.form.value && this.form.value[formName]) {
+        if (this.form && this.form.value && this.form.value[formName]) {
           this.form.value[formName].some(val => {
             // check for the first feild having valid data and return
             if (!isFormControlValid) {
@@ -375,17 +347,9 @@ export class TargetingComponent {
           }
         }
       }
-     return isFormValid;
+      return isFormValid;
     } else {
-      if (formName === "content_title" || formName === "content_language" || formName === "sbu" || formName === 'geo') {
-        const include = formName + "_include";
-        const exclude = formName + "_exclude";
-        return Boolean(this.form.value[include] ? this.form.value[include].length : false)
-          || Boolean(this.form.value[exclude] ? this.form.value[exclude].length : false);
-      } else if (formName.includes('demo')) {
-        return Boolean(this.form.value['age'] ? this.form.value['age'].length : false)
-          || Boolean(this.form.value['gender'] ? this.form.value['gender'].length : false);
-      } else if (formName === 'trackersAndUrl') {
+      if (formName === 'trackersAndUrl') {
         //isFormValid = this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
         return Boolean(this.form.value['subBrand'] ? this.form.value['subBrand'].length : false)
           || Boolean(this.form.value['estimatedReach'] ? this.form.value['estimatedReach'].length : false)
@@ -406,7 +370,7 @@ export class TargetingComponent {
         {
           text: "Close",
           onClick: () => {
-            this.snackbarService.clear();  
+            this.snackbarService.clear();
           }
         }],
       timeout: 2000
@@ -423,7 +387,7 @@ export class TargetingComponent {
         }
       });
     } else {
-      let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form);
+      let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
       this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
         if (result) {
           this.targetingData = result;
@@ -434,11 +398,11 @@ export class TargetingComponent {
   }
 
   isTrackerAndUrl(formFields) {
-    if(formFields) {
+    if (formFields) {
       let found = false;
       formFields.forEach(field => {
-        if(field.key === 'trackerOption') {
-           found = true;
+        if (field.key === 'trackerOption') {
+          found = true;
         }
       });
       return found;
@@ -453,12 +417,12 @@ export class TargetingComponent {
     this.dayPartTargetingValues = value;
   }
 
-  getTimeZone(value){
+  getTimeZone(value) {
     this.timeZoneValue = value;
   }
 
   isFormValid(value) {
-    if(value) {
+    if (value) {
       this.isInvalid = true;
     } else {
       this.isInvalid = false;
@@ -485,7 +449,7 @@ export class TargetingComponent {
 
   resetForm() {
     this.formReloaded = false;
-    if(this.preset === 'GoalTargetingPreset') {
+    if (this.preset === 'GoalTargetingPreset') {
       this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
         this.targetingData = result;
         this.form = this.fieldCS.toFormGroup([]);

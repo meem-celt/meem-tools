@@ -50,7 +50,7 @@ export class TargetingUtlity {
                 if (field.metaData && field.metaData.trackerOptions) {
                     let value = [];
                     field.metaData.trackerOptions.map(el => {
-                        if (targetingData[key]) {
+                        if (targetingData[el.key]) {
                             let options = { 'name': el.name, 'key': el.key, 'value': targetingData[key] };
                             value.push(options);
                         }
@@ -73,7 +73,7 @@ export class TargetingUtlity {
     public static processFormArrayData(fields, formArrayName, formValues) {
         let processedFields = [];
         let values = formValues[formArrayName];
-        if (formArrayName == "frequencytable" && values) {
+        if (formArrayName == "lineItemFrequencyCaps" && values) {
             for (let i = 0; i < Object.keys(values).length; i++) {
                 const val = values[i];
                 const tempArr = [];
@@ -178,81 +178,70 @@ export class TargetingUtlity {
         return processedFields;
     }
 
-    public static getSubmissionDataForLineItemTargeting(form) {
-        let submissionData = {};
+    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations) {
+        let includedTargetingPresets = [];
+        let excludedTargetingPresets = [];
         let data = {};
+        let submissionData = {};
         Object.assign(data, form.value);
-        // included
-        let t = [];
-        if (data.hasOwnProperty('gender') && data['gender']) {
-            data['gender'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-        if (data.hasOwnProperty('age') && data['age']) {
-            data['age'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-
-        if (data.hasOwnProperty('geo_include') && data['geo_include']) {
-            data['geo_include'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-
-        if (data.hasOwnProperty('content_title_include') && data['content_title_include']) {
-            data['content_title_include'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-
-        if (data.hasOwnProperty('content_language_include') && data['content_language_include']) {
-            data['content_language_include'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-        if (data.hasOwnProperty('sbu_include') && data['sbu_include']) {
-            data['sbu_include'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-
-        submissionData['includedTargetingPresets'] = t;
-
-        // excluded
-        t = [];
-        if (data.hasOwnProperty('geo_exclude') && data['geo_exclude']) {
-            data['geo_exclude'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-        if (data.hasOwnProperty('content_title_exclude') && data['content_title_exclude']) {
-            data['content_title_exclude'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-        if (data.hasOwnProperty('content_language_exclude') && data['content_language_exclude']) {
-            data['content_language_exclude'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-        if (data.hasOwnProperty('sbu_exclude') && data['sbu_exclude']) {
-            data['sbu_exclude'].forEach(ele => {
-                t.push(ele['id']);
-            });
-        }
-        submissionData['excludedTargetingPresets'] = t;
-
+        Object.keys(allFormConfigurations).forEach(result => {
+            if (result === 'trackersAndUrl') {
+                allFormConfigurations[result][0].fields.forEach(field => {
+                    if (field.key === 'trackerOption') {
+                        if (form.value[field.key].length > 0) {
+                            field.metaData.trackerOptions.forEach(element => {
+                                let tracker = form.value[field.key].filter(el => el.name === element.name);
+                                if (tracker[0]) {
+                                    submissionData[element.key] = true;
+                                } else {
+                                    submissionData[element.key] = false;
+                                }
+                            });
+                        }
+                    } else {
+                        submissionData[field.key] = form.value[field.key];
+                    }
+                });
+            } else {
+                allFormConfigurations[result][0].fields.forEach(field => {
+                    if (field.metaData && field.metaData.type) {
+                        if (field.metaData.type === 'include') {
+                            if (data.hasOwnProperty(field.key) && data[field.key]) {
+                                data[field.key].forEach(ele => {
+                                    includedTargetingPresets.push(ele['id']);
+                                });
+                            }
+                        } else if (field.metaData.type === 'exclude') {
+                            if (data.hasOwnProperty(field.key) && data[field.key]) {
+                                data[field.key].forEach(ele => {
+                                    excludedTargetingPresets.push(ele['id']);
+                                });
+                            }
+                        } else if (field.metaData.type === 'single') {
+                            if (data.hasOwnProperty(field.key) && data[field.key]) {
+                                data[field.key].forEach(ele => {
+                                    includedTargetingPresets.push(ele['id']);
+                                });
+                            };
+                        }
+                    }
+                });
+            }
+        });
+        submissionData['includedTargetingPresets'] = includedTargetingPresets;
+        submissionData['excludedTargetingPresets'] = excludedTargetingPresets;
+    
         // frequency caps
-        t = [];
-        if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
-            data['frequencytable'].forEach(ele => {
-                const d = {
-                    'timeUnit': ele['timeUnit']['id'],
-                    'impressions': ele.impressions
-                };
-                t.push(d)
+        let t = [];
+        if (data.hasOwnProperty('lineItemFrequencyCaps') && data['lineItemFrequencyCaps']) {
+            data['lineItemFrequencyCaps'].forEach(ele => {
+                if(ele['timeUnit'] && ele.impressions) {
+                    const d = {
+                        'timeUnit': ele['timeUnit']['id'],
+                        'impressions': ele.impressions
+                    };
+                    t.push(d)
+                }
             });
         }
         submissionData['lineItemFrequencyCaps'] = t;
