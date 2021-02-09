@@ -63,6 +63,25 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
   }
 
+  ngAfterViewChecked() {
+    if(this.form && this.form.controls && this.form.controls['advertiser']){
+      this.form.controls['advertiser'].valueChanges.subscribe(res => {
+        const brandFeild = this.fields.filter(el => el.key === 'brand')[0];
+        if(res) {
+          this.form.controls['brand'].setValue('');
+            if(!brandFeild.url.includes(res.id)){
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.length - 1) + res.id + '&';
+            } else {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + 'advertiser=' + res.id + '&';
+            }
+        } else {
+          this.form.controls['brand'].setValue('');
+          brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + 'advertiser=&';
+        }
+      })
+    }
+  }
+
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.loadForm(result.results);
@@ -211,6 +230,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.fields = [];
     this.isFormReset = true;
     this.formFieldOrderingState = [];
+    this.previousValues = {};
     this.getFormConfigurations(this.formName);
   }
 

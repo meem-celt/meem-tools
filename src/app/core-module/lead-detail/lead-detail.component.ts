@@ -100,6 +100,7 @@ export class LeadDetailComponent implements OnInit {
     ngOnInit() {
         this.routeSub = this.route.params.subscribe(params => {
             this.id = params['id'];
+            localStorage.setItem('leadId',this.id.toString());
             this.getLeadData();
         });
         document.documentElement.style.setProperty('--cards-columns-count', '4');
@@ -183,6 +184,7 @@ export class LeadDetailComponent implements OnInit {
     }
 
     ngOnDestroy() {
+      localStorage.removeItem('leadId');
       this.dataSubscription.unsubscribe();
     }
 }

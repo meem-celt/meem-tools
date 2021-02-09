@@ -7,6 +7,9 @@
         padding-bottom: 16px;
         border-bottom: 1px solid $section-border;
     }
+    .content {
+        overflow-y: scroll;
+    }
     .footer {
         height: 56px;
         padding: 12px 24px;

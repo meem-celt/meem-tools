@@ -1,23 +1,18 @@
 @import 'voiro-color';
 .tag {
-    // padding: .3em .4em .4em;
+    background-color: $pale-white-background-color;
+    height: max-content;
+    padding: 5px 8px;
     border-radius: 2px;
-    background-color: $licorice;
-    .remove {
-        vertical-align: bottom;
-        top: 0;
+    .text { 
+      font-size: 12px;
+      font-family: 'Roboto';
+      color: $dark-gray;
     }
-    .text {
-        font-size: 10px;
-        font-weight: normal;
-        font-stretch: normal;
-        font-style: normal;
-        line-height: normal;
-        letter-spacing: normal;
-        color: $logan;
-        padding: 0 1em .5em .5em;
+    .table-delete-btn:hover {
+        cursor: pointer;
     }
-}
+  }
 
 
   /* The container <div> - needed to position the dropdown content */
@@ -80,4 +75,8 @@
 
 .active {
     background-color: rgba($primary-blue, 0.2);
+}
+
+.icon2-cross {
+    font-size: 8px !important;
 }

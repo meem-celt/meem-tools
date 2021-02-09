@@ -150,6 +150,10 @@ export class WizardComponent implements OnInit {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
 
+  confirmModalDiscard() {
+    this.modalService.hide(22);
+  }
+
   openModal() {
     this.resetData();
     this.dataObj = {};

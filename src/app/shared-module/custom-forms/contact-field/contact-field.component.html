@@ -1,8 +1,7 @@
 <div [formGroup]="form" class="form-group">
     <label [attr.for]="fields.key" class="text-uppercase ts6">
-        <span>{{ fields.label }}</span>
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
     <div class="input-group mb-3">
         <!-- <div class="input-group-prepend">

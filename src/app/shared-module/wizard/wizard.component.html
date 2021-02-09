@@ -54,11 +54,12 @@
         <div class="modal-body p-4">
             <div class="row">
                 <div class="col">
-                    Are you sure you want to discard this line item?
+                    Are you sure you want to discard this Line Item?
                 </div>
             </div>
         </div>
         <div class="footer row m-0">
+            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3">Cancel</button>
             <button (click)="confirmModalCloseFunc()" class="btn modal-btn btn-primary">Yes</button>
         </div>
     </div>
