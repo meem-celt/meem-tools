@@ -1,9 +1,10 @@
 <div [formGroup]="form" class="form-group mb-5">
     <label [attr.for]="fields.key">{{fields.label}}</label>
     <br>
-    <span class="tag badge badge-pill badge-primary py-2 mr-2 mb-2" *ngFor="let val of badges">
+    <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of badges">
         <span class="text">{{ val.name }}</span>
-        <a (click)="delete(val.id)" class="text cursor">x</a>
+        <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ml-2 table-delete-btn"><span
+            class="icon2-cross text"></span></a>
     </span>
     <br>
     <div class="dropdown"  #dropDown>
