@@ -5,8 +5,11 @@ import { FieldControlService } from '../../custom-forms/_service/field-control.s
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { bottomHalfLoadingAnimation } from '../../_shared-utility/skelton-loader/dataLoadingAnimations';
 import * as uuid from 'uuid';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TargetingUtlity } from './targeting.utility';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { WizardService } from '../../wizard/_service/wizard.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-targeting',
@@ -27,11 +30,14 @@ export class TargetingComponent {
   activeTabName: string;
   formLoaded = false;
   formValues: {} = {};
+  visitStateArr = [];
   tempCount = 0;
   @Input() targetingData: any;
   @Input() preset: any;
   @Input() isReset;
   @Input() isUpdate: boolean = false;
+  @Input() insideWizard;
+  @Input() index;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -44,13 +50,29 @@ export class TargetingComponent {
   public keyValueForm: FormGroup;
   isInvalid = false;
   targetingId;
+  localIndex = 2;
+  rightClickSubscription: Subscription;
+  rightClickState = {};
+
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
+    private router: Router,
+    private dataShare: DataShareService,
+    private wizardService: WizardService,
     private fb: FormBuilder,
-    private cdr : ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private snackbarService: SnackbarService) {
+    private snackbarService: SnackbarService,
+    private route: ActivatedRoute) {
+    this.wizardService.getEditModesTabsVisited().subscribe(result => {
+      this.visitStateArr = result;
+    })
+
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
+      this.rightClickState = state;
+      if (state['currentIndex'] === this.localIndex) {
+        this.onSubmit(true);
+      }
+    })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -64,9 +86,26 @@ export class TargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData && changes.targetingData.currentValue) {
-      this.targetingData = changes.targetingData.currentValue;
-      this.formLoaderCounter = 0;
-      this.form = this.fieldCS.toFormGroup([]);
+      if (this.preset === 'GoalTargetingPreset') {
+        this.targetingData = changes.targetingData.currentValue;
+        this.formLoaderCounter = 0;
+        this.form = this.fieldCS.toFormGroup([]);
+      } else {
+        // If navigated from another tab, make sure local changes are taken.
+        if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
+          let values = JSON.parse(localStorage.getItem('lineItem'));
+          this.targetingData = values;
+        } else {
+          this.targetingData = changes.targetingData.currentValue;
+        }
+
+        this.formLoaderCounter = 0;
+
+        // If updated from line item wizard, only update targeting.
+        if (changes.isUpdate && changes.isUpdate.currentValue === false) {
+          this.form = this.fieldCS.toFormGroup([]);
+        }
+      }
       this.getActivePreset();
     }
 
@@ -77,14 +116,13 @@ export class TargetingComponent {
     }
     if (changes.isUpdate && changes.isUpdate.currentValue) {
       if (changes.isUpdate.currentValue) {
-        this.onSubmit();
+        this.onSubmit(false);
       }
     }
   }
 
   setActiveTabOnload() {
     setTimeout(() => {
-      console.log()
       this.onTabSelect(this.firstTabToLoadInfo['preset'], this.firstTabToLoadInfo['name']);
       this.loaded = true;
       this.formReloaded = true;
@@ -136,7 +174,6 @@ export class TargetingComponent {
           }
           this.getFormValues(form_name);
           this.loadForm(form_name);
-          // this.cdr.detectChanges();
         }
         if (this.formLoaderCounter % this.activePresetType.length === 0) {
           this.setActiveTabOnload();
@@ -377,7 +414,7 @@ export class TargetingComponent {
     });
   }
 
-  onSubmit() {
+  onSubmit(forWizard) {
     if (this.preset === 'GoalTargetingPreset') {
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue)
@@ -471,6 +508,7 @@ export class TargetingComponent {
   }
 
   ngOnDestroy() {
+    this.rightClickSubscription.unsubscribe();
     this.snackbarService.clear();
   }
 }

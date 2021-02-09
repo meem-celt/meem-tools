@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-wizard-form-pane',
@@ -22,12 +23,15 @@ export class WizardFormPaneComponent  {
   @Input() public controlType: string;
   @Input() public displayData;
   @Output() public tabChanged = new EventEmitter<String>();
-
-  constructor(
-    private dataShare: DataShareService
-  ) {
+  preset = 'LineItemTargetingPreset';
+  page: string;
+  isReset = false;
+  isAction = true;
+  
+  constructor(private dataShare: DataShareService) {
+    this.page = DatatableConfig.LINE_ITEM_DETAIL;
   }
-
+  
   ngOnChanges(changes) {
     if (changes && changes.index && changes.index.currentValue !== changes.index.previousValue) {
       this.index = changes.index.currentValue;
