@@ -543,11 +543,31 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   updateSortingFilter() {
     let data: Array<String> = Array<String>(); // varaible initialized to form the query value for order params
-    this.sortingFilter.forEach(function (key) {
-      data.unshift(key.order + '' + key.orderingKey);
-    });
-    this.filters['ordering'] = data.join(',');
-    this.fetch(this.offset);
+    if (this.dTMeta && this.dTMeta['isPostApi']) {
+      let submissionParams = this.getSubmissionParams();
+      let offset = this.offset;
+      this.isMetrics = true;
+
+      submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+
+      this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+        .subscribe((result) => {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.outputRowCount();
+          this.getExpandSwapDataForMetrics();
+          this.toggleMinHeight();
+        });
+    } else {
+      this.isMetrics = false;
+      this.sortingFilter.forEach(function (key) {
+        data.unshift(key.order + '' + key.orderingKey);
+      });
+      this.filters['ordering'] = data.join(',');
+      this.fetch(this.offset);
+    }
   }
 
   toggleTableView(event) {
