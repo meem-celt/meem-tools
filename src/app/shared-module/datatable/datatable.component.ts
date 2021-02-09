@@ -351,21 +351,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  // urlReform(url) {
-  //   var date = new Date();
-  //   if (url.includes('created')) {
-  //     var dateString = date.getFullYear() + "-"
-  //       + (date.getMonth() + 1) + "-"
-  //       + date.getDate();
-  //     url = url + dateString;
-  //   } else if(url.includes('dateRange')) {
-  //     const dateRange = DateRange.dateRange(date);
-  //     const index = url.indexOf('dateRange') + 'dateRAnge'.length + 1;
-  //     url = url.slice(0,index) + dateRange + url.slice(url.indexOf('&'));
-  //   }
-  //   return url;
-  // }
-
   getSubmissionParams() {
     let submissionParams = {};
     switch (this.dTMeta['type']) {
@@ -446,6 +431,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.dTMeta && this.dTMeta['isPostApi']) {
       let submissionParams = this.getSubmissionParams();
       this.isMetrics = true;
+
+      if (this.filters['monthSelection__range']) {
+        submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+        submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+        
+        delete this.filters['monthSelection__range'];
+      } else if (this.filters['programmaticPartner']) {
+        this.filters['partner__name'] = this.filters['programmaticPartner'];
+        delete this.filters['programmaticPartner'];
+      }
 
       this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
         .subscribe((result) => {

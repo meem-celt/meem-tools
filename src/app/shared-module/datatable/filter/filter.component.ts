@@ -127,7 +127,9 @@ export class FilterComponent implements OnChanges {
         key = datatable_filter['field_config']['metaData'].date_param;
       }
     }
-    if (Array.isArray(value)) {
+    if (Array.isArray(value) && datatable_filter['field_config']['metaData']['useName'] === true) {
+      this.filters[key] = value.map(el => el["name"]);
+    } else if (Array.isArray(value)) {
       this.filters[key] = value.map(el => el["id"]);
     } else {
       this.filters[key] = value;
