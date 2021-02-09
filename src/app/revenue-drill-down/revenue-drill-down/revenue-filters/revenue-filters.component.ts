@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -59,6 +59,11 @@ export class RevenueFiltersComponent implements OnInit {
                 this.form.controls[el.key].setValue(el.metaData.defaultValue);
               }
             }
+            if (el.key === 'programmaticPartner' && this.form_name === 'programmaticDrillDown') {
+              if (el.metaData && el.metaData.defaultValue) {
+                this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);
+              }
+            }
             if (el.key === 'org' && this.form_name === 'Revenue Drill-Down') {
               this.service.getCurrentUserInfo().subscribe(res => {
                 this.form.controls[el.key].setValue(res);
@@ -80,6 +85,8 @@ export class RevenueFiltersComponent implements OnInit {
               this.initialLoad = true;
             }
           });
+          let value = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
+          this.form.controls['monthSelection'].setValue(value);
         });
         // submit data on first load by default
         if (this.formFields) {
@@ -135,10 +142,10 @@ export class RevenueFiltersComponent implements OnInit {
           this.form.controls[el.key].reset();
         }
       })
-      let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
+      let value = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
       if (this.form.controls['programmaticPartner'].value && this.form.controls['programmaticPartner'].value['name'] !== 'All' || !this.form.controls['programmaticPartner'].value) {
-        this.form.controls['programmaticPartner'].setValue({"id": 0, "name": "All"});
+        this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);
       }
     }
     this.onSubmit();
@@ -179,9 +186,10 @@ export class RevenueFiltersComponent implements OnInit {
     } else {
       this.formFields.forEach(field => {
         if (field.key === 'programmaticPartner') {
-          if (this.form.controls[field.key].value && this.form.controls[field.key].value.name !== 'All') {
-            submissionData['partner__name'] = this.form.controls[field.key].value.name;
-            this.selectedPartners.emit([this.form.controls[field.key].value]);
+          let names = this.form.controls[field.key].value.map(item => item.name);
+          if (names && !names.includes('All')) {
+            submissionData['partner__name'] = names;
+            this.selectedPartners.emit(this.form.controls[field.key].value);
           } else {
             this.selectedPartners.emit(this.programmaticPartners);
           }
@@ -190,7 +198,7 @@ export class RevenueFiltersComponent implements OnInit {
           if (this.form.controls[field.key].value) {
             submissionData['date__range'] = this.form.controls[field.key].value.split(',')[0] + ',' + this.form.controls[field.key].value.split(',')[1];
           } else {
-            submissionData['date__range'] = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date()), 'yyyy-MM-dd');
+            submissionData['date__range'] = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
           }
         }
       })

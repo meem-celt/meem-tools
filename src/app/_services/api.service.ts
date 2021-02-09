@@ -22,7 +22,7 @@ export class ApiService {
 
   private headers = new HttpHeaders({
     'Content-Type': 'application/json; charset=utf-8',
-    Accept: 'application/json, text/plain'
+    'Accept': 'application/json, text/plain'
   });
 
   postLogin(data): Observable<LoginModel> {
@@ -466,6 +466,10 @@ export class ApiService {
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: this.headers });
+  }
+
+  getProgrammaticDeliveryDataMetricsCSV(params, filters = {}): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: new HttpHeaders(), responseType: 'blob' as 'json' });
   }
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
