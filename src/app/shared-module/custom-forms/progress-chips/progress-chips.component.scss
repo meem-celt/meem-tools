@@ -10,12 +10,12 @@
 }
 
 .active {
-    background-color: $pale-white-color;
+    color: $white-color;
+    background-color: $primary-blue;
 }
 
 .inactive {
-    color: $white-color;
-    background-color: $primary-blue;
+    background-color: $pale-white-color;
 }
 
 .labl {
