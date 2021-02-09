@@ -73,21 +73,7 @@ export class TargetingUtlity {
     public static processFormArrayData(fields, formArrayName, formValues) {
         let processedFields = [];
         let values = formValues[formArrayName];
-        if (formArrayName == "lineItemFrequencyCaps" && values) {
-            for (let i = 0; i < Object.keys(values).length; i++) {
-                const val = values[i];
-                const tempArr = [];
-                for (let j = 0; j < fields.length; j++) {
-                    const field = fields[j];
-                    if (field.key in val) {
-                        let a = Object.assign({}, field);
-                        a.value = val[field.key];
-                        tempArr.push(a);
-                    }
-                }
-                processedFields.push(tempArr);
-            }
-        } else if (formArrayName == "frequencyCapping" && values) {
+        if ((formArrayName == "frequencytable" || formArrayName == "frequencyCapping") && values) {
             for (let i = 0; i < Object.keys(values).length; i++) {
                 const val = values[i];
                 const tempArr = [];
@@ -178,11 +164,12 @@ export class TargetingUtlity {
         return processedFields;
     }
 
-    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations) {
+    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations,formWizard) {
         let includedTargetingPresets = [];
         let excludedTargetingPresets = [];
         let data = {};
         let submissionData = {};
+        let localStorageData = {}; 
         Object.assign(data, form.value);
         Object.keys(allFormConfigurations).forEach(result => {
             if (result === 'trackersAndUrl') {
@@ -192,14 +179,17 @@ export class TargetingUtlity {
                             field.metaData.trackerOptions.forEach(element => {
                                 let tracker = form.value[field.key].filter(el => el.name === element.name);
                                 if (tracker[0]) {
-                                    submissionData[element.key] = true;
+                                    if (formWizard) { localStorageData[element.key] = true; }
+                                    else { submissionData[element.key] = true; }
                                 } else {
-                                    submissionData[element.key] = false;
+                                    if (formWizard) { localStorageData[element.key] = false; }
+                                    else { submissionData[element.key] = false; }
                                 }
                             });
                         }
                     } else {
-                        submissionData[field.key] = form.value[field.key];
+                        if (formWizard) { localStorageData[field.key] = form.value[field.key]; }
+                        else { submissionData[field.key] = form.value[field.key]; }
                     }
                 });
             } else {
@@ -208,19 +198,34 @@ export class TargetingUtlity {
                         if (field.metaData.type === 'include') {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
-                                    includedTargetingPresets.push(ele['id']);
+                                    if(formWizard) {
+                                        let type = { 'code': result};
+                                        includedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+                                    } else {
+                                        includedTargetingPresets.push(ele['id']);
+                                    }
                                 });
                             }
                         } else if (field.metaData.type === 'exclude') {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
-                                    excludedTargetingPresets.push(ele['id']);
+                                    if(formWizard) {
+                                        let type = { 'code': result};
+                                        excludedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+                                    } else {
+                                        excludedTargetingPresets.push(ele['id']);
+                                    }
                                 });
                             }
-                        } else if (field.metaData.type === 'single') {
+                        } else if (field.metaData.type === 'allInclude') {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
-                                    includedTargetingPresets.push(ele['id']);
+                                    if(formWizard) {
+                                        let type = { 'code': field.key};
+                                        includedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
+                                    } else {
+                                        includedTargetingPresets.push(ele['id']);
+                                    }
                                 });
                             };
                         }
@@ -228,24 +233,45 @@ export class TargetingUtlity {
                 });
             }
         });
-        submissionData['includedTargetingPresets'] = includedTargetingPresets;
-        submissionData['excludedTargetingPresets'] = excludedTargetingPresets;
     
         // frequency caps
         let t = [];
-        if (data.hasOwnProperty('lineItemFrequencyCaps') && data['lineItemFrequencyCaps']) {
-            data['lineItemFrequencyCaps'].forEach(ele => {
-                if(ele['timeUnit'] && ele.impressions) {
-                    const d = {
-                        'timeUnit': ele['timeUnit']['id'],
-                        'impressions': ele.impressions
-                    };
-                    t.push(d)
+        if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
+            data['frequencytable'].forEach(ele => {
+                if(formWizard) {
+                    t.push(ele)
+                } else {
+                    if(ele['timeUnit'] && ele.impressions) {
+                        const d = {
+                            'timeUnit': ele['timeUnit']['id'],
+                            'impressions': ele.impressions
+                        };
+                        t.push(d)
+                    }
                 }
             });
         }
-        submissionData['lineItemFrequencyCaps'] = t;
-        return submissionData;
+        if(formWizard) {
+            localStorageData['includedTargetingPresets'] = includedTargetingPresets;
+            localStorageData['excludedTargetingPresets'] = excludedTargetingPresets;
+            localStorageData['lineItemFrequencyCaps'] = t;
+        } else {
+            submissionData['includedTargetingPresets'] = includedTargetingPresets;
+            submissionData['excludedTargetingPresets'] = excludedTargetingPresets;
+            submissionData['lineItemFrequencyCaps'] = t;
+        }
+
+        if(formWizard) {
+            // Get the initial object, append new values, and set it back to local storage.
+            let currentVal = JSON.parse(localStorage.getItem('lineItem'));
+
+            let newVal = { ...currentVal, ...localStorageData }
+            localStorage.setItem('lineItem', JSON.stringify(newVal));
+
+        }
+        if(!formWizard) {
+            return submissionData;
+        }
     }
 
     public static setDayPartForSubmission(value, dayPartValue) {

@@ -97,13 +97,7 @@ export class TargetingComponent {
           this.targetingData = values;
         } else {
           this.targetingData = changes.targetingData.currentValue;
-        }
 
-        this.formLoaderCounter = 0;
-
-        // If updated from line item wizard, only update targeting.
-        if (changes.isUpdate && changes.isUpdate.currentValue === false) {
-          this.form = this.fieldCS.toFormGroup([]);
         }
       }
       this.getActivePreset();
@@ -127,7 +121,7 @@ export class TargetingComponent {
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
-    }, 500);
+    }, 1200);
   }
 
 
@@ -165,12 +159,15 @@ export class TargetingComponent {
                   this.targetingData[form_name][key.key] = include;
                 } else if (key.metaData.type === 'exclude') {
                   this.targetingData[form_name][key.key] = exclude;
-                } else if (key.metaData.type === 'single') {
+                } else if (key.metaData.type === 'allInclude') {
                   let data = this.targetingData.includedTargetingPresets.filter(el => el.type.code === key.key);
                   this.targetingData[form_name][key.key] = data;
                 }
               }
             });
+          }
+          if ("lineItemFrequencyCaps" in this.targetingData) {
+            this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
           }
           this.getFormValues(form_name);
           this.loadForm(form_name);
@@ -414,7 +411,7 @@ export class TargetingComponent {
     });
   }
 
-  onSubmit(forWizard) {
+  onSubmit(formWizard) {
     if (this.preset === 'GoalTargetingPreset') {
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue)
@@ -424,13 +421,28 @@ export class TargetingComponent {
         }
       });
     } else {
-      let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
-      this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
-        if (result) {
-          this.targetingData = result;
-          this.setSuccesToast('LineItem Targeting Updated');
-        }
-      });
+      if(formWizard) {
+          // Set visited state 
+          this.visitStateArr[this.localIndex] = true;
+          this.wizardService.setEditModesTabVisited(this.visitStateArr);
+      }
+      let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, formWizard);
+      if(submissionData && this.targetingData.id ) {
+        this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
+          if (result) {
+            this.targetingData = result;
+            this.setSuccesToast('LineItem Targeting Updated');
+            //Refresh the page.
+            if (this.insideWizard) {
+              this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+                this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]);
+                this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
+                this.wizardService.setClearDisplayData(true);
+              });
+            }
+          }
+        });
+      }
     }
   }
 
