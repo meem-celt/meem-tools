@@ -23,7 +23,7 @@ export class AppConfig {
     public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
     public readonly notchData = this.gethost() + 'core/top-bar-data/';
-    public readonly leadMetadata = this.gethost() + 'core/lead/';
+    public readonly lead = this.gethost() + 'core/lead/';
     public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?';
     public readonly formConfiguration = this.gethost() + `cosmetix/formConfiguration/`;
     public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
@@ -61,4 +61,10 @@ export class AppConfig {
     public readonly salesx = this.gethost() + 'salesx';
     public readonly reports = this.gethost() + 'reports/';
     public readonly tabMenu = this.gethost() + 'cosmetix/tabMenuConfigurations/?noPagination=true&uiElement__name=';
+    public readonly rateCardJourney = this.gethost() + 'core/rateCardJourney/';
+    public readonly rateCardValues = this.gethost() + 'salesx/product-rate/';
+    public readonly lineItemOptions = this.gethost() + 'cosmetix/radioButtonOptions/?uiElement__name=basicDetailsComponent&fields=id,name&/';
+    public readonly pageComponentActions = this.gethost() + 'cosmetix/pageComponentActions/?noPagination=true';
+    public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
+    public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
 }

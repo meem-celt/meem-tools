@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class SnackbarService {
   private snackService = new Subject<any>();
 
@@ -20,10 +22,10 @@ export class SnackbarService {
   }
 
   remove(id: string) {
-    this.snackService.next({action: 'remove', id: id});
+    this.snackService.next({ action: 'remove', id: id });
   }
 
   clear() {
-    this.snackService.next({action: 'clear'});
+    this.snackService.next({ action: 'clear' });
   }
 }

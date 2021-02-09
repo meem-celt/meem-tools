@@ -27,12 +27,19 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     this.search('');
-    if (this.form.controls[this.fields.key].value
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
     } else {
+      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
+        && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+        this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
+      }
+      if (this.form.controls[this.fields.key].value && Number.isInteger(this.form.controls[this.fields.key].value)) {
+        this.setIDName({ "id": this.form.controls[this.fields.key].value });
+      }
       if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
         this.initial_state = false;
@@ -41,6 +48,58 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
+
+    // Add the All option if selected in metadata
+    if (this.fields['metaData']['showAll']) {
+      this.options.push({ id: 0, name: 'All' });
+    }
+
+    this.setDefaultValue();
+    this.setDefaultValueSelf();
+    this.setSearchFilterByKey();
+
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown = result ? result : [];
+    });
+
+    this.cdr.detectChanges();
+  }
+
+  setDefaultValue() {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
+      && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+        this.form.controls[this.fields.key].value === "")) {
+      this.valueDropDown = this.fields.metaData['initialDefaultValue'];
+      this.form.controls[this.fields.key].setValue(this.fields.metaData['initialDefaultValue']);
+    }
+  }
+
+  setDefaultValueSelf() {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
+        && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+          this.form.controls[this.fields.key].value === "")) {
+      this.service.getBaseURL("core/users/me/?fields=id,name").subscribe(result => {
+        if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
+          const url = this.fields.metaData['initialDefaultValueSelfURL'];
+          this.service.getBaseURL(url + result['id']).subscribe(data => {
+            if (data && data.results.length > 0 && data.results[0]) {
+              this.form.controls[this.fields.key].setValue(data.results[0]);
+            }
+          });
+        }
+      })
+    }
+  }
+
+  setIDName(params) {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+      if (result.results && result.results.length > 0) {
+        this.valueDropDown = result.results[0];
+      }
+    });
+  }
+
+  setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
       this.form.controls[this.fields.metaData['filterByKey']].valueChanges.subscribe((value) => {
         this.next = 0;
@@ -68,13 +127,16 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   }
 
-
   getValue() {
     if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'];
     } else {
-      return this.fields.placeHolder;
+      return null;
     }
+  }
+
+  get activeId() {
+    return this.valueDropDown ? this.valueDropDown['id'] : null;
   }
 
   getData(params = {}) {
@@ -85,12 +147,18 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.searchText) {
       params['search'] = this.searchText;
     }
+
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
       this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
-        this.options = result['results'];
+        this.options = [];
+        this.options = this.options.concat(result['results']);
       } else {
         this.options = this.options.concat(result['results']);
+      }
+      if (this.fields['metaData']['showAll']) {
+        let firstOption = {id: 0, name: 'All'};
+        this.options.splice(0, 0, firstOption);
       }
       this.options.filter(el => {
         if (this.valueDropDown && el.id === this.valueDropDown['id']) {
@@ -103,10 +171,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.next = null;
       }
     }, (error: HttpErrorResponse) => {
-      if (error.status === 400) {
-        this.options = [];
-        this.next = null;
-      }
+      this.options = [];
+      this.next = null;
+      this.fetchDropdOwnData = true;
     });
   }
 
@@ -123,6 +190,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
+      this.show = !this.show;
+    } else {
+      this.valueDropDown = '';
+      this.form.controls[this.fields.key].setValue('');
       this.show = !this.show;
     }
   }

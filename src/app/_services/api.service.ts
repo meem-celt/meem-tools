@@ -13,7 +13,6 @@ import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 import { Tabs } from '../shared-module/_model/tab.model';
 
-
 @Injectable({
   providedIn: 'root'
 })
@@ -23,7 +22,7 @@ export class ApiService {
 
   private headers = new HttpHeaders({
     'Content-Type': 'application/json; charset=utf-8',
-    Accept: 'application/json, text/plain'
+    'Accept': 'application/json, text/plain'
   });
 
   postLogin(data): Observable<LoginModel> {
@@ -31,11 +30,7 @@ export class ApiService {
   }
 
   postLead(data): Observable<any> {
-    return this.http.post<any>(this.config.leadMetadata, data, { headers: this.headers });
-  }
-
-  patchLead(id, data): Observable<any> {
-    return this.http.patch<any>(this.config.leadMetadata + id + '/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.lead, data, { headers: this.headers });
   }
 
   getTodaySection(): Observable<TodaySummary> {
@@ -59,8 +54,8 @@ export class ApiService {
     return this.http.get(url, { headers: this.headers });
   }
 
-  getDataTableDownload(endPoint, dataTableID, preference, file_name = "export", format = "csv") {
-    const url = `${this.config.baseUrl}${endPoint}?dataTable=${dataTableID}&preference=${preference}&file_name=${file_name}&download_format=${format}`;
+  getDataTableDownload(endPoint, dataTableID, preference, file_name = "export", format = "csv",filters) {
+    const url = `${this.config.baseUrl}${endPoint}?dataTable=${dataTableID}&preference=${preference}&file_name=${file_name}&download_format=${format}&${filters}`;
     return this.http.get(url, { responseType: 'blob' });
   }
 
@@ -95,16 +90,16 @@ export class ApiService {
     return this.http.get<Notch>(this.config.notchData, { headers: this.headers });
   }
   getLeadMetadata(id): Observable<any> {
-    return this.http.get<any>(this.config.leadMetadata + id + '/get_meta/', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
   }
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.leadMetadata + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead', { headers: this.headers });
   }
   getLeadEditFormData(id): Observable<any> {
-    return this.http.get<any>(this.config.leadMetadata + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
   }
 
   getGoalDeliveryData(queryString): Observable<GoalStateObject> {
@@ -200,6 +195,18 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, data, { headers: this.headers });
   }
 
+  postFormDataBaseURL(url, data) {
+    return this.http.post<any>(this.config.baseUrl + url, data, {headers: new HttpHeaders()});
+  }
+
+  patchBaseURL(url, id, data): Observable<any> {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: this.headers });
+  }
+
+  putFormDataBaseURL(url, id, data): Observable<any> {
+    return this.http.put<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
+  }
+
   toQueryParams(options) {
     let params = new URLSearchParams();
     for (let key in options) {
@@ -222,6 +229,38 @@ export class ApiService {
 
   getSearchHistory(length): Observable<any> {
     return this.http.get<any>(this.config.searchHistory + '?fields=value,content_type&start=' + length, { headers: this.headers });
+  }
+
+  getRateCardElements(params) {
+    let promise = new Promise((resolve, reject) => {
+      this.http
+        .get(this.config.rateCardJourney + params, { headers: this.headers })
+        .toPromise()
+        .then(res => {
+          res['results'].forEach(it => it['hasChildren'] = true);
+          resolve(res['results'])
+        })
+        .catch(err => {
+          reject(err)
+        })
+    })
+    return promise;
+  }
+
+  getRateCardValues(id): Observable<any> {
+    return this.http.get<any>(this.config.rateCardValues + id + '/journey/', { headers: this.headers });
+  }
+
+  createLineItem(data): Observable<any> {
+    return this.http.post<any>(this.config.lineItem, data, { headers: this.headers });
+  }
+
+  updateLineItem(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.lineItem + id + '/', data, { headers: this.headers });
+  }
+
+  getLineItemOptions(): Observable<any> {
+    return this.http.get<any>(this.config.lineItemOptions, { headers: this.headers })
   }
 
   getAdvanceSearchFilter(contentType): Observable<any> {
@@ -350,9 +389,9 @@ export class ApiService {
 
   getLead(url, params = {}): Observable<any> {
     if (url != '') {
-      url = this.config.leadMetadata + url + '/?';
+      url = this.config.lead + url + '/?';
     } else {
-      url = this.config.leadMetadata + '?';
+      url = this.config.lead + '?';
     }
     return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
   }
@@ -382,11 +421,15 @@ export class ApiService {
   }
 
   getCurrentUserInfo():Observable<any> {
-    return this.http.get<any>(this.config.core + '/salesPerson/currentSalesPerson' + '/', {headers: this.headers})
+    return this.http.get<any>(this.config.core + '/users/currentOrgUser' + '/', {headers: this.headers})
+  }
+
+  getJuniorInfo():Observable<any> {
+    return this.http.get<any>(this.config.core + '/salesPerson/getJuniors' + '/', {headers: this.headers})
   }
 
   getSalesPersonMetricData():Observable<any> {
-    return this.http.get<any>(this.config.salesMonthlyMetrics + '/?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
+    return this.http.get<any>(this.config.salesMonthlyMetrics + '?ordering=-modified_date&start=1&length=1&fields=id,modified_date', {headers: this.headers})
   }
 
   getBillableMetric():Observable<any> {
@@ -396,8 +439,40 @@ export class ApiService {
   getGoalListByLead(id):Observable<any> {
     return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&lineItem__lead=' +id, {headers: this.headers})
   }
+  
+  postGenericAttachments(data): Observable<any> {
+    return this.http.post(this.config.genericAttachments, data, {headers: new HttpHeaders() });
+  }
 
   postSalesMonthlyMetric(data) {
     return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', data, { headers: this.headers });
+  }
+
+  getProgrammaticMetrics(params,metic,limit): Observable<any> {
+    return this.http.get<any>(this.config.core + '/programmatic_delivery_data/?depth=1&length='+limit+'&fields=date,partner__name,partner__id,'+ metic +'&ordering=date&'+ params, { headers: this.headers });
+  }
+
+  getProgrammaticSalesMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
+  }
+
+  getProgrammaticPartner() {
+    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name&', { headers: this.headers })
+  }
+
+  getProgrammaticPartners(): Observable<any> {
+    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name', { headers: this.headers });
+  }
+
+  getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: this.headers });
+  }
+
+  getProgrammaticDeliveryDataMetricsCSV(params, filters = {}): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: new HttpHeaders(), responseType: 'blob' as 'json' });
+  }
+
+  getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 }

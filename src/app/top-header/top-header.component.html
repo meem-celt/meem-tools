@@ -12,15 +12,12 @@
                         <i class="live_badge"></i>
                         <a class="live-now sbh-12 text-nowrap">Live view</a>
                     </li>
-                    <!-- <li *ngIf="editPencil">
-                        <a>
-                            <span tooltip="Edit" placement="bottom" class="pencil-icon" (click)="toggleEdit()"></span>
-                        </a>
-                    </li> -->
                     <li>
-                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0" container="body" (click)="reportPane=!reportPane;">
+                        <app-edit-button></app-edit-button>
+                    </li>
+                    <li>
+                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0" container="body" (click)="reportPane=!reportPane;" *appPageComponentAction="'reportPane'">
                             <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
-                            
                         </a>
                     </li>
                     <!-- <li>
@@ -31,11 +28,10 @@
                     <li>
                         <a tooltip="Change History" placement="bottom"  class="btn round-btn-with-icon --history-btn">
                         </a>
-                    </li>
-                    <li>
-                        <a tooltip="Create Lead" placement="bottom" class="btn  round-btn-with-icon --add-btn" (click)="toggle()">
-                        </a>
                     </li> -->
+                    <li>
+                        <app-create-button></app-create-button>
+                    </li>
                 </ul>
             </div>
         </div>

@@ -29,7 +29,7 @@ export class TopHeaderComponent implements OnInit {
 
   constructor(private dataShare: DataShareService,
     private router: Router,
-    private renderer : Renderer2,
+    private renderer: Renderer2,
     private notificationShare: NotiticationShare,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
@@ -83,7 +83,7 @@ export class TopHeaderComponent implements OnInit {
           });
         }
       }
-  });
+    });
   }
 
   @HostListener("window:scroll", [])
@@ -95,11 +95,11 @@ export class TopHeaderComponent implements OnInit {
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.show(); }
   }
-​
+
   @HostListener('mouseleave') onMouseLeave() {
     if (this.tooltip && this.toolTipText) { this.hide(); }
   }
-​
+
   show() {
     this.create();
     this.setPosition();
@@ -138,7 +138,7 @@ export class TopHeaderComponent implements OnInit {
     if (style.paddingTop) {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
+    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop;
     let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
 
     // bottom position    
@@ -152,7 +152,7 @@ export class TopHeaderComponent implements OnInit {
     //left position
     let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
     let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
-    if(topForTopTooltip > 0 && leftForTopTooltip > 0) {
+    if (topForTopTooltip > 0 && leftForTopTooltip > 0) {
       this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
       this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
       this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
@@ -171,18 +171,10 @@ export class TopHeaderComponent implements OnInit {
     }
   }
 
-  toggle() {
-    // this.addToggle = !this.addToggle;
-    this.dataShare.toggleAddState({'isOpened': true, 'activeURL': this.router.url});
-  }
-  toggleEdit() {
-    this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
-  }
-
   isNotificationRead(params = {}) {
     params['content_type__model'] = 'reportjob';
     params['readStatus'] = 'unread';
-    
+
     this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.reportRead = !Boolean(result);
     });
@@ -232,7 +224,7 @@ export class TopHeaderComponent implements OnInit {
           timeout: 5000
         });
       });
-  }
+    }
   }
 
   ngOnDestroy() {

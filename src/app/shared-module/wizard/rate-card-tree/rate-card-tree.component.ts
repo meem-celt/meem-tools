@@ -1,0 +1,117 @@
+import { Component, ViewChild, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { ApiService } from '../../../_services/api.service';
+import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
+import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal.component';
+
+
+@Component({
+  selector: 'app-rate-card-tree',
+  templateUrl: './rate-card-tree.component.html',
+  styleUrls: ['./rate-card-tree.component.scss']
+})
+export class RateCardTreeComponent implements OnInit {
+
+  treeState: ITreeState;
+
+  level = 0;
+  parent = 0;
+  rateCardResult = null;
+
+  @Input() collapseAll: boolean;
+  @Input() expandAll: boolean;
+  @Input() searchString: string;
+  @Input() rateCardId: number;
+  @Input() rateCardJourney: number;
+
+  @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
+  @ViewChild('tree', {static: false}) treeComponent: TreeComponent
+  @ViewChild('rateMatrixModal', {static: false}) rateMatrixModal: RateMatrixModalComponent;
+  constructor(private service: ApiService) { }
+
+  nodes;
+  options: ITreeOptions = {
+    getChildren: (node) => {
+      return this.getChildNodes(node.data.level + 1, node.data.id);
+    },
+  };
+
+
+  ngOnChanges(changes) {
+    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0) {
+      this.preselectRateCard(changes.rateCardJourney.currentValue);
+    }
+    if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
+      this.treeComponent.treeModel.collapseAll();
+      this.resetExpandCollapse.emit(true);
+    }
+    if (changes && changes.expandAll && changes.expandAll.currentValue === true) {
+      this.treeComponent.treeModel.expandAll();
+      this.resetExpandCollapse.emit(true);
+    }
+    if (changes && changes.searchString) {
+      if (changes.searchString.currentValue.length > 0) {
+        this.getNodesWithSearch(this.searchString)
+      } else {
+        this.getNodes();
+      }
+    }
+  } 
+
+  ngOnInit(): void {
+    this.getNodes();
+  }
+
+  handleRadioChange(evt, node) {
+    if (evt) {
+      let target = evt['target'];
+      if (target['checked']) {
+        this.service.getRateCardValues(node.id).subscribe(result => {
+          this.rateCardResult = result;
+          this.rateMatrixModal.openModal();
+        })
+      } else {
+        this.rateCardResult = null;
+      }
+    }
+  }
+
+  preselectRateCard(path) {
+    let expandedNodeIds = {};
+
+    path.forEach(node => {
+      expandedNodeIds[node.id] = true;
+    })
+
+
+    this.treeState = {
+      ...this.treeState,
+      focusedNodeId: path[0],
+      expandedNodeIds
+    }
+
+    setTimeout(() => {
+      this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
+    }, 1000);
+  }
+
+  getNodesWithSearch(search) {
+    let params = `?search=${search}`;
+    this.service.getRateCardElements(params).then(cards => {
+      this.nodes = cards;
+    })
+  }
+
+  getNodes() {
+    let params = `?level=0&fields=id,name,level`;
+    this.service.getRateCardElements(params).then(cards => {
+      this.nodes = cards;
+    })
+  }
+
+  getChildNodes(level, id) {
+    let params = `?level=${level}&fields=id,name,level${id === 0 ? '' : `&parent=${id}`}`;
+    return this.service.getRateCardElements(params).then(cards => {
+      return cards;
+    })
+  }
+}

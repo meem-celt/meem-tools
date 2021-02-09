@@ -4,13 +4,11 @@ import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/da
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
-
 @Component({
   selector: 'app-single-date-picker',
   templateUrl: './single-date-picker.component.html',
   styleUrls: ['./single-date-picker.component.scss']
 })
-
 export class SingleDatePickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
@@ -20,14 +18,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   bsConfig: Partial<BsDatepickerConfig>;
-  
   inputValue: string = new Date().toISOString().split('T')[0];
   dateValue: any;
-
   disabledValue: string;
   setHeight: string = 'h40';
-
-
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
@@ -38,14 +32,14 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this._bsDatePicker.minMode = 'day';
       this._bsDatePicker.containerClass = 'theme-default single-date-picker-text'
   }
-
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "";
-
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val==null){
-        this.singleDatePickerRef.nativeElement.value=null
+      if (val === null || val === undefined) {
+        this.singleDatePickerRef.nativeElement.value = null;
+      } else {
+        this.preselect = val;
       }
     });
     if (this.fields.disabled) {
@@ -63,13 +57,18 @@ export class SingleDatePickerComponent implements AfterViewInit {
     });
     this.cdr.detectChanges();
   }
-
   ngOnChanges(changes) {
     let value = null;
-    if (changes && changes.preselect) {
+    if (changes && changes.preselect && changes.preselect.currentValue !== null && changes.preselect.currentValue !== undefined) {
       this.dateValue = changes.preselect.currentValue;
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       this.form.controls[this.fields.key].setValue(value);
+    } else {
+      if (this.form.controls[this.fields.key].value) {
+        this.preselect = new Date(this.form.controls[this.fields.key].value);
+      } else {
+        this.preselect = new Date();
+      }
     }
     if (changes && changes.datepickerOpen && this.datepicker) {
       this.datepickerOpen = changes.datepickerOpen.currentValue;
@@ -80,22 +79,24 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     }
   }
-
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];
       this.cdr.detectChanges();
     }
   }
-
   onValueChange(event) {
     let value = null
     if(event){
-      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+      if (typeof event === 'string') {
+        event = new Date(event);
+      }
+      this.preselect = event;
+      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      this.preselect = value;
+      this.form.controls[this.fields.key].setValue(value);
     }
-    this.form.controls[this.fields.key].setValue(value);
   }
-
   closeable(event) {
     this.datepickerOpen = false;
     if (!event) {
@@ -104,13 +105,11 @@ export class SingleDatePickerComponent implements AfterViewInit {
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
-
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
   }
-
   get isSameComponent() {
     return this.fields.controlType === InputFieldConfig.singleDatePicker;
   }

@@ -43,7 +43,11 @@ export class MessagingService {
       'active': true,
       'type': 'web'
     };
-    this.api.registerFCM(fcm).subscribe();
+    this.api.registerFCM(fcm).subscribe(() => {
+      console.log("Registered new device");
+    }, (error) => {
+      console.log("This device is already registered");
+    });
   }
 
   receiveMessage() {

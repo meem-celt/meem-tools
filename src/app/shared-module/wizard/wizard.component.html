@@ -1,0 +1,65 @@
+<ng-template #wizardModal>
+    <div class="wizard-modal bw-color">
+        <div class="header">
+            <div class="row m-0">
+                <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+                <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
+                <div class="col-1 p-0">
+                    <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                        <img src="./assets/icons/ModalCross.svg" />
+                    </button>
+                </div>
+            </div>
+            <div *ngIf="caption" class="row m-0 mt-1">
+                <span class="icon2-leads ic-5 cg-color"></span>
+                <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
+            </div>
+            <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
+                <div class="col" *ngFor="let wizardTab of wizardTabs">
+                    <app-wizard-tab 
+                        [activeTabIndex]="activeTabIndex"
+                        [name]="wizardTab.name" 
+                        [order]="wizardTab.orderingNumber">
+                    </app-wizard-tab>
+                </div>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="row h-100 m-0">
+                <div class="col-9 p-0 pr-2 flex-grow-1">
+                    <app-wizard-form-pane
+                        [id]="id"
+                        [index]="activeTabIndex"
+                        [displayData]="dataObj"
+                        (tabChanged)="handleTabChanged($event)"
+                        [first]="activeTabIndex === 0 ? true : false"
+                        [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
+                        [name]="activeTabFormName"
+                        [controlType]="activeTab['controlType']">
+                    </app-wizard-form-pane>
+                </div>
+                <div class="col-3 p-0 pl-2 flex-grow-1">
+                    <app-wizard-summary-pane
+                        [id]="id"
+                        (lineItemCreated)="handleCreateSuccess($event)"
+                        [last]="activeTabIndex === wizardTabs.length - 1 ? true : false">
+                    </app-wizard-summary-pane>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #closeConfirmModal>
+    <div class="close-confirm-modal bw-color">
+        <div class="modal-body p-4">
+            <div class="row">
+                <div class="col">
+                    Are you sure you want to discard this line item?
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0">
+            <button (click)="confirmModalCloseFunc()" class="btn modal-btn btn-primary">Yes</button>
+        </div>
+    </div>
+</ng-template>

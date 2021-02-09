@@ -1,9 +1,11 @@
 <app-skelton-loader *ngIf="!initialLoad" height = "695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 <form [formGroup]="form" class="rounded revenue px-4 py-2" *ngIf="formFields && formFields.length > 0 && initialLoad && !isReset" >
-    <div class="row d-flex justify-content-between mx-0 my-2"> 
-    <div class="t-14 d-color"> Revenue Filters</div>
-    <button [disabled]="!form.touched" class="btn float-right t-12 pt-0 primary-blue-color"
-    [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
+    <div class="row mx-0 my-2"> 
+    <div class="col-sm-10 p-0 py-1 t-14 d-color">{{filterTitle}} Revenue Filters</div>
+    <div class="col-sm-2 d-flex p-0 justify-content-end">
+        <button [disabled]="!form.touched" class="btn t-12 py-1 primary-blue-color"
+        [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault() >Reset</button>
+        </div>
     </div>
     <div class="divider-line mb-3"></div>
     <div *ngFor="let field of formFields" >
@@ -11,7 +13,7 @@
     </div>
     <footer class="footer mt-4 mb-2 pt-3">
         <div class="d-flex justify-content-end" style="position: absolute;bottom:0;right: 0;left: 0;">
-            <button type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Apply Filter</button>
+            <button type="button" [disabled]="!form.touched || form.get('programmaticPartner').value.length === 0" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Apply Filter</button>
         </div>
     </footer>
 </form>

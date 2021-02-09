@@ -1,0 +1,21 @@
+<div [formGroup]="form" class="dropdown" (clickOutside)="showDropDown = false;">
+  <input class="form-control" type="hidden" [formControlName]="fields.key" />
+  <label class="control-label" [attr.for]="fields.key"
+    [ngClass]="fields.showLabel && isSameComponent ? 'd-block' : 'd-none'">{{fields.label}}</label>
+  <div class="input-group mb-3" (click)="showDropDown=!showDropDown">
+    <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder" appFieldFocus>
+    <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [value]="preselect | dateRangeTimeFormat" style="background: white;" appFieldFocus disabled>
+    <div class="input-group-append input-group-btn">
+      <button type="button" class="btn btn-default">
+        <span class="icon2-calendar icon-size-16 d-color"></span>
+      </button>
+    </div>
+  </div>  
+  <div *ngIf="showDropDown" class="dropdown-content date-time-picker">
+    <bs-datepicker-inline (bsValueChange)="onValueChange($event)" [bsValue]="preselect" [bsConfig]="bsConfig"></bs-datepicker-inline>
+    <div class="d-flex align-items-center mx-3 mb-3">
+      <span class="sbh-12 l-color">Time:  </span>
+      <timepicker [(ngModel)]="preselect" [showSpinners]="false" [ngModelOptions]="{standalone: true}"></timepicker>
+    </div>
+  </div>
+</div>

@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
-    <label [attr.for]="fields.key" class="text-uppercase" *ngIf="fields.showLabel">
+    <label [attr.for]="fields.key" class="text-uppercase d-flex justify-content-between" *ngIf="fields.showLabel">
         <span>{{ fields.label }}</span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
         <span *ngIf="fields.showIsRequired">REQUIRED</span>

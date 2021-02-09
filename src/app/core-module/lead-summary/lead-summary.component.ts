@@ -3,7 +3,6 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
@@ -18,15 +17,18 @@ export class LeadSummaryComponent implements OnInit {
   hide = false;
   page: string;
   title = "Lead List & Summary";
+  paneKey: string;
+
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
-    if (this.router.url === '/core/leadSummary') {
+    if (this.router.url === '/core') {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           this.addButtonToggle = result['isOpened'];
+          this.paneKey = result['key'];
         }
       });
     }

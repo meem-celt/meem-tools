@@ -7,7 +7,7 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'">
+            <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'" [filters]="filters">
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
@@ -111,7 +111,7 @@
                         let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                         <div class="datatable-footer-inner selected-count">
                             <div class="page-count p-0 d-color t-10" *ngIf="count">
-                                <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ rowCount * page }} out of
+                                <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) + rowCount}} out of
                                     {{ count }} {{ count === 1 ? footerTitle : footerTitle + 's'  }}</span>
                                 &nbsp;&nbsp;
                                 <span *ngIf="selected.length > 0">|

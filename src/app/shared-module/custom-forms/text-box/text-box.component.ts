@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 
 @Component({
@@ -6,13 +6,13 @@ import { FormGroup }        from '@angular/forms';
   templateUrl: './text-box.component.html',
   styleUrls: ['./text-box.component.scss']
 })
-export class TextBoxComponent implements OnInit {
+export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  constructor() { }
+  constructor(private cdr: ChangeDetectorRef) { }
   
-  ngOnInit () {
+  ngAfterViewInit () {
     if(this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
@@ -28,11 +28,15 @@ export class TextBoxComponent implements OnInit {
         this.form.controls[this.fields.key].setValue(value);
       }
     }
-
+    this.cdr.detectChanges();
   }
 
   onInput(event){
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
+  }
+
+  get fieldControl() {
+    return this.form.get(this.fields.key);
   }
 }

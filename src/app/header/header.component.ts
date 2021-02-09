@@ -7,6 +7,7 @@ import { MessagingService } from '../_services/messaging.service';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
+import { CreateButton } from '../top-header/create-button/createButton';
 
 @Component({
   selector: 'app-header',
@@ -57,6 +58,26 @@ export class HeaderComponent implements OnInit {
         this.ovalBgColor = this.dataShare.getRandomColor();
       }
     })
+  }
+
+  openCreateWizard(type) {
+    switch(type) {
+      case 'lead': 
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createLead });
+        break;
+      case 'contacts': 
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createContacts });
+        break;
+      case 'meetings': 
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createMeetings });
+        break;
+      case 'line-item': 
+        localStorage.removeItem('lineItem');
+        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
+        break;
+      default:
+        break;
+    }
   }
 
   logout() {
