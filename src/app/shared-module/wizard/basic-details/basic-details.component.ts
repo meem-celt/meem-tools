@@ -107,7 +107,7 @@ export class BasicDetailsComponent implements OnInit {
     if(localStorage.getItem('leadId')) {
       this.service.getLeadCaptionData(localStorage.getItem('leadId')).subscribe(result => {
         if(result) {
-          this.form.controls['lead'].setValue({'id':result.id,'name':result.nane});
+          this.form.controls['lead'].setValue({'id':result.id,'name':result.name});
         }
       });
     }
