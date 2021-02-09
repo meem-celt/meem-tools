@@ -230,6 +230,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.fields = [];
     this.isFormReset = true;
     this.formFieldOrderingState = [];
+    this.previousValues = {};
     this.getFormConfigurations(this.formName);
   }
 
