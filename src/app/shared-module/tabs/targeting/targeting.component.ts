@@ -279,7 +279,7 @@ export class TargetingComponent {
             this.arrayGroup = this.fieldCS.toFormGroup(config.fields);
           }
           if (!this.form.controls[this.formArrayName]) {
-            this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config.fields, this.formArrayName, this.formValues), this.formArrayName);
+            this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config, config.fields, this.formArrayName, this.formValues), this.formArrayName);
           }
         }
         else if (config) {
@@ -328,7 +328,7 @@ export class TargetingComponent {
     let isFormValid = false;
     if (this.allFormConfigurations[formName][0].isArray) {
       let length;
-      if (formName === 'lineItemFrequencyCaps' || formName === 'frequencyCapping' || formName === 'videoPositionTargeting') {
+      if (this.allFormConfigurations[formName][0].view_name === 'isArrayTargeting') {
         let isFormControlValid = false;
         if (this.form && this.form.value && this.form.value[formName]) {
           this.form.value[formName].some(val => {

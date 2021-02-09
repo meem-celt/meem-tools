@@ -70,95 +70,99 @@ export class TargetingUtlity {
         return times;
     }
 
-    public static processFormArrayData(fields, formArrayName, formValues) {
+    public static processFormArrayData(config, fields, formArrayName, formValues) {
         let processedFields = [];
         let values = formValues[formArrayName];
-        if ((formArrayName == "frequencytable" || formArrayName == "frequencyCapping") && values) {
-            for (let i = 0; i < Object.keys(values).length; i++) {
-                const val = values[i];
-                const tempArr = [];
-                for (let j = 0; j < fields.length; j++) {
-                    const field = fields[j];
-                    if (field.key in val) {
-                        let a = Object.assign({}, field);
-                        a.value = val[field.key];
-                        tempArr.push(a);
-                    }
-                }
-                processedFields.push(tempArr);
-            }
-        } else if (formArrayName == "keyValueTargeting" && values) {
-            values.forEach(val => {
-                let section = [];
-                val.forEach(element => {
-                    let tempArr = [];
-                    for (let j = 0; j < fields.length; j++) {
-                        const field = fields[j];
-                        if (field.key in element) {
-                            let a = Object.assign({}, field);
-                            a.value = element[field.key];
-                            tempArr.push(a);
-                        }
-                    }
-                    section.push(tempArr);
-                });
-                processedFields.push(section);
-            });
-        } else if (formArrayName === 'dayPartTargeting' && values) {
-            if (values.dayParts && values) {
-                values.dayParts.forEach(element => {
-                    if (element.endTime !== 'EXCLUDE') {
-                        element.endTime = this.setTime(element.endTime);
-                    }
-                    if (element.startTime !== 'EXCLUDE') {
-                        element.startTime = this.setTime(element.startTime);
-                    }
-                    let tempArr = [];
-                    for (let j = 0; j < fields.length; j++) {
-                        const field = fields[j];
-                        if (field.key in element) {
-                            let a = Object.assign({}, field);
-                            a.value = element[field.key];
-                            tempArr.push(a);
-                        }
-                    }
-                    processedFields.push(tempArr);
-                });
-            }
-            if (values.timeZone) {
-                for (let j = 0; j < fields.length; j++) {
-                    const field = fields[j];
-                    if (field.key === 'timeZone') {
-                        let a = Object.assign({}, field);
-                        a.value = values.timeZone;
-                        processedFields.push([a]);
-                    }
-                }
-            }
-        } else if (formArrayName === 'videoPositionTargeting' && values) {
-            if (values.targetedPositions && values) {
-                values.targetedPositions.forEach(element => {
-                    let tempArr = [];
-                    for (let j = 0; j < fields.length; j++) {
-                        const field = fields[j];
-                        if (field.key in element) {
-                            let a = Object.assign({}, field);
-                            if (field.key === 'podPositions') {
-                                a.value = [];
-                                element[field.key].map(el => {
-                                    a.value.push(el);
-                                });
-                            } else {
-                                a.value = element[field.key];
-                                if (field.key === 'midrollIndex') {
-                                    a.value = a.value.toString();
+        if (config.view_name === 'isArrayTargeting' && values) {
+            if (formArrayName === 'videoPositionTargeting') {
+                if (values.targetedPositions && values) {
+                    values.targetedPositions.forEach(element => {
+                        let tempArr = [];
+                        for (let j = 0; j < fields.length; j++) {
+                            const field = fields[j];
+                            if (field.key in element) {
+                                let a = Object.assign({}, field);
+                                if (field.key === 'podPositions') {
+                                    a.value = [];
+                                    element[field.key].map(el => {
+                                        a.value.push(el);
+                                    });
+                                } else {
+                                    a.value = element[field.key];
+                                    if (field.key === 'midrollIndex') {
+                                        a.value = a.value.toString();
+                                    }
                                 }
+                                tempArr.push(a);
                             }
+                        }
+                        processedFields.push(tempArr);
+                    });
+                }
+            } else {
+                for (let i = 0; i < Object.keys(values).length; i++) {
+                    const val = values[i];
+                    const tempArr = [];
+                    for (let j = 0; j < fields.length; j++) {
+                        const field = fields[j];
+                        if (field.key in val) {
+                            let a = Object.assign({}, field);
+                            a.value = val[field.key];
                             tempArr.push(a);
                         }
                     }
                     processedFields.push(tempArr);
+                }
+            }
+        } else {
+            if (formArrayName == "keyValueTargeting" && values) {
+                values.forEach(val => {
+                    let section = [];
+                    val.forEach(element => {
+                        let tempArr = [];
+                        for (let j = 0; j < fields.length; j++) {
+                            const field = fields[j];
+                            if (field.key in element) {
+                                let a = Object.assign({}, field);
+                                a.value = element[field.key];
+                                tempArr.push(a);
+                            }
+                        }
+                        section.push(tempArr);
+                    });
+                    processedFields.push(section);
                 });
+            } else if (formArrayName === 'dayPartTargeting' && values) {
+                if (values.dayParts && values) {
+                    values.dayParts.forEach(element => {
+                        if (element.endTime !== 'EXCLUDE') {
+                            element.endTime = this.setTime(element.endTime);
+                        }
+                        if (element.startTime !== 'EXCLUDE') {
+                            element.startTime = this.setTime(element.startTime);
+                        }
+                        let tempArr = [];
+                        for (let j = 0; j < fields.length; j++) {
+                            const field = fields[j];
+                            if (field.key in element) {
+                                let a = Object.assign({}, field);
+                                a.value = element[field.key];
+                                tempArr.push(a);
+                            }
+                        }
+                        processedFields.push(tempArr);
+                    });
+                }
+                if (values.timeZone) {
+                    for (let j = 0; j < fields.length; j++) {
+                        const field = fields[j];
+                        if (field.key === 'timeZone') {
+                            let a = Object.assign({}, field);
+                            a.value = values.timeZone;
+                            processedFields.push([a]);
+                        }
+                    }
+                }
             }
         }
         return processedFields;
