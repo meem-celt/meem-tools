@@ -36,7 +36,9 @@ export class WizardService {
                 case 'billable_metric':
                 case 'lead':
                 case 'brand':
-                    value[key] = formValue[key].id;
+                    if(formValue[key]) {
+                        value[key] = formValue[key].id;
+                    }
                     break;
                 case 'lineItemDateRange':
                     let dates = formValue[key];

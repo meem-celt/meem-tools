@@ -18,6 +18,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() public pageName;
   @Input() public displayData: any;
   @Input() public datatableFilterParams;
+  @Input() public preset;
+  isReset = false;
+  isUpdate = false;
+  isAction = true;
   @Input() public loopValue = [];
 
   @Output() public expandTable = new EventEmitter<Boolean>();
@@ -282,5 +286,23 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   displayDataChangeDetech(event) {
     this.displayDataChange.emit(event);
+  }
+
+
+  formAction(action) {
+    if (action === 'reset') {
+      this.isReset = true;
+      this.isAction = true;
+    } else {
+      this.isUpdate = true;
+    }
+  }
+
+  onFormLoad(event) {
+    if (event) {
+      this.isReset = false;
+      this.isUpdate = false;
+      this.isAction = false;
+    }
   }
 }

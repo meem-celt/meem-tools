@@ -26,7 +26,7 @@ export class TitleComponent implements OnInit {
   constructor(private dataShare: DataShareService,private router: Router,route:ActivatedRoute) { 
     this.setLoaderState();
     router.events.forEach((event) => {
-      if (event instanceof NavigationEnd) {
+      if (event instanceof NavigationStart) {
         this.pageDetails = {};
         this.pageDetailsLoaded = false;
         this.channelLoader = false;

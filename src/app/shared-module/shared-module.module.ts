@@ -38,8 +38,6 @@ import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkb
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingSummaryComponent } from '../core-module/lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
-import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
-import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -150,10 +148,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     NonAjaxSearchPipe,
-    LineItemTargetingComponent,
     LineItemTargetingSummaryComponent,
     EllipsesDirective,
-    GoalTargetingComponent,
     SimpleDropdownComponent,
     KeyValueComponent,
     RadioComponent,
@@ -214,6 +210,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    TargetingComponent,
     ImageUploadComponent,
     ToggleFieldComponent,
     AlignValuesRightPipe,
