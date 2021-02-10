@@ -20,13 +20,13 @@
             </div>
         </div> -->
     </div>
-    <div class="scroll-container">
+    <div class="scroll-container" *ngIf="loaded">
         <div class="row m-0">
-            <!-- <div [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
+            <div *ngIf="isProgrammatic" [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
                 <app-revenue-chart
                     (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart>
-            </div> -->
-            <div [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
+            </div>
+            <div *ngIf="!isProgrammatic" [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
                 <app-revenue-chart-line
                     (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart-line>
             </div>
@@ -47,9 +47,10 @@
             </div>
         </div>
         <div class="row m-0">
-            <!-- <div [hidden]="!(expand ? expandedComponent === 'programmatic-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'programmatic-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
-                <app-programmatic-dashboard  (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-programmatic-dashboard> -->
-            <div [hidden]="!(expand ? expandedComponent === 'revenue-bar-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-bar-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
+            <div *ngIf="isProgrammatic" [hidden]="!(expand ? expandedComponent === 'programmatic-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'programmatic-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
+                <app-programmatic-dashboard  (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-programmatic-dashboard>
+            </div>
+            <div *ngIf="!isProgrammatic" [hidden]="!(expand ? expandedComponent === 'revenue-bar-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-bar-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
                 <app-revenue-chart-bar
                     (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart-bar>
             </div>
