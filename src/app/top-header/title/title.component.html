@@ -82,7 +82,7 @@
             {{ pageDetails.title }}
         </div>
         <div class="ml-3 " *ngIf="pageDetails.page === 'revenueDrillDown'">
-            <app-drilldown-toggle [dropdownOptions]="drilldownOptions" [defaultOption]="selectedDrilldown"
+            <app-drilldown-toggle *appPageComponentAction="'programmaticEnabled'" [dropdownOptions]="drilldownOptions" [defaultOption]="selectedDrilldown"
             (optionChanged)="changeDrilldown($event)"></app-drilldown-toggle>
         </div>
         <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'" [hidden]="sticky">
