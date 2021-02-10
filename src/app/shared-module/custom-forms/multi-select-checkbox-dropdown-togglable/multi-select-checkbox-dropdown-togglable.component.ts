@@ -131,7 +131,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
     if (this.valueDropDown && this.valueDropDown.length === 1) {
       return this.valueDropDown[0]['name'];
     } else if (this.valueDropDown && this.valueDropDown.length > 1) {
-      return `${this.valueDropDown.length} options selected.`;
+      return `${this.valueDropDown.length} options selected`;
     } else {
       return null;
     }

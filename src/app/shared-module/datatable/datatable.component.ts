@@ -351,21 +351,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  // urlReform(url) {
-  //   var date = new Date();
-  //   if (url.includes('created')) {
-  //     var dateString = date.getFullYear() + "-"
-  //       + (date.getMonth() + 1) + "-"
-  //       + date.getDate();
-  //     url = url + dateString;
-  //   } else if(url.includes('dateRange')) {
-  //     const dateRange = DateRange.dateRange(date);
-  //     const index = url.indexOf('dateRange') + 'dateRAnge'.length + 1;
-  //     url = url.slice(0,index) + dateRange + url.slice(url.indexOf('&'));
-  //   }
-  //   return url;
-  // }
-
   getSubmissionParams() {
     let submissionParams = {};
     switch (this.dTMeta['type']) {
@@ -376,11 +361,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
-            "dimensions": ["partner__name"],
+            "dimensions": ["partner__name", "partner_id"],
             "order_by": [{ "field_name": "-partner__name" }],
             "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
+              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), row.revenue__sum, 'revenue', row.partner_id), axis =1)"
             },
             "meta_in_response": "True"
           }
@@ -447,6 +433,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       let submissionParams = this.getSubmissionParams();
       this.isMetrics = true;
 
+      if (this.filters['monthSelection__range']) {
+        submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+        submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+        
+        delete this.filters['monthSelection__range'];
+      } else if (this.filters['programmaticPartner']) {
+        this.filters['partner__name'] = this.filters['programmaticPartner'];
+        delete this.filters['programmaticPartner'];
+      }
+
       this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
         .subscribe((result) => {
           this.count = result['recordsTotal'];
@@ -479,6 +475,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   getExpandSwapDataForMetrics() {
     let swapLimit = 20;
     let submissionParams = this.getSubmissionParams();
+
+    if (this.sortingFilter.length > 0) {
+      submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+    }
+
+    if (this.filters['monthSelection__range']) {
+      submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+      submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+      delete this.filters['monthSelection__range'];
+    } else if (this.filters['programmaticPartner']) {
+      this.filters['partner__name'] = this.filters['programmaticPartner'];
+      delete this.filters['programmaticPartner'];
+    }
 
     if (this.limit === 20) {
       swapLimit = 10;
@@ -543,11 +552,31 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   updateSortingFilter() {
     let data: Array<String> = Array<String>(); // varaible initialized to form the query value for order params
-    this.sortingFilter.forEach(function (key) {
-      data.unshift(key.order + '' + key.orderingKey);
-    });
-    this.filters['ordering'] = data.join(',');
-    this.fetch(this.offset);
+    if (this.dTMeta && this.dTMeta['isPostApi']) {
+      let submissionParams = this.getSubmissionParams();
+      let offset = this.offset;
+      this.isMetrics = true;
+
+      submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+
+      this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+        .subscribe((result) => {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.outputRowCount();
+          this.getExpandSwapDataForMetrics();
+          this.toggleMinHeight();
+        });
+    } else {
+      this.isMetrics = false;
+      this.sortingFilter.forEach(function (key) {
+        data.unshift(key.order + '' + key.orderingKey);
+      });
+      this.filters['ordering'] = data.join(',');
+      this.fetch(this.offset);
+    }
   }
 
   toggleTableView(event) {
