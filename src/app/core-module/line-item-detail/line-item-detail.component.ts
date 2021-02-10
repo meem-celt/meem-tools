@@ -42,6 +42,7 @@ export class LineItemDetailComponent {
   metaDataLoaded = false;
   preset = 'LineItemTargetingPreset';
   dataSubscription: any;
+  summaryData;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -164,6 +165,7 @@ export class LineItemDetailComponent {
 
   valueChangeDetect(event) {
     if (event) {
+      this.summaryData = event;
       // this.getLineItemDetails();
       this.counter++;
     }

@@ -19,6 +19,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   @Input() header = "";
   @Input() id: number;
   @Input() change: number;
+  @Input() summaryData;
   @Output() public lineItemCount = new EventEmitter<number>();
   loaded = false;
 
@@ -35,21 +36,114 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
     if (changes.change && changes.change.currentValue !== undefined) {
       this.getData();
     }
+    if (changes.summaryData && changes.summaryData.currentValue !== undefined) {
+      this.lineItemDetails = changes.summaryData.currentValue;
+      this.setLineItemSummary()
+    }
   }
 
-  getData() {
-    this.service.getLineItemDetails(this.id)
-      .subscribe((result: any) => {
-        if (result) {
-          this.lineItemDetails = result.lineItemDetails;
-          this.activePresets = result.activePresetType;
-          this.getSummaryPaneData(this.activePresets, this.lineItemDetails);
-          for (let i = 0; i < this.table.length; i++) {
-            this.isOpenStates[i] = true;
-          }
-          this.loaded = true;
+
+  setSummaryData(summarydata,activePresets,lineItemDetails,dataType) {
+    summarydata.forEach(element => {
+      if (activePresets.includes(element.type.code)) {
+         let isPreseDatatExist = lineItemDetails.findIndex(el => el.key === element.type.code);
+         if(lineItemDetails[isPreseDatatExist][dataType]) {
+          lineItemDetails[isPreseDatatExist][dataType].push(element.name);
+        } else {
+          lineItemDetails[isPreseDatatExist][dataType] = [element.name];
         }
-      })
+      } else {
+        activePresets.push(element.type.code);
+        let summary = {
+          "displayName": element.type.name,
+          "key": element.type.code,
+        }
+        summary[dataType] = [element.name];
+        lineItemDetails.push(summary);
+      }
+    });
+    return lineItemDetails;
+  }
+  setSummaryDataForTrackerUrl(lineItemDetails, activePresets , name, code , data) {
+    activePresets.push(code);
+    let summary = {
+      "displayName": name,
+      "key": code,
+    }
+    summary[name] = [data];
+    lineItemDetails.push(summary);
+  }
+
+  setLineItemSummary() {
+    if (this.lineItemDetails.includedTargetingPresets) {
+      let activePresets = [];
+      let lineItemDetails = [];
+      let trackersUrlPreset = ['darTracker','moat','ias','brandSafety','doubleVerify','hasThirdPartyTracker','hasClickThroughURL','hasImpressionsURL'];
+      activePresets = [... trackersUrlPreset];
+      this.setSummaryData(this.lineItemDetails.includedTargetingPresets,activePresets,lineItemDetails,'included');
+      this.setSummaryData(this.lineItemDetails.excludedTargetingPresets,activePresets,lineItemDetails,'excluded');
+      this.lineItemDetails.lineItemFrequencyCaps.forEach(element => {
+        if (activePresets.includes('frequencytable')) {
+          let isPreseDatatExist = lineItemDetails.findIndex(el => el.key === 'frequencytable');
+          if(isPreseDatatExist > -1) {
+           if(lineItemDetails[isPreseDatatExist].included) {
+             lineItemDetails[isPreseDatatExist].included.push(element);
+           } else {
+             lineItemDetails[isPreseDatatExist]['included'] = [element];
+           }
+          }
+        } else {
+          activePresets.push('frequencytable');
+          let summary = {
+            "displayName": 'Frequency Cap',
+            "key": 'frequencytable',
+            "included": [],
+          }
+          summary.included.push(element)
+          lineItemDetails.push(summary);
+        }
+      });
+      if (this.lineItemDetails.subBrand) {
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Sub Brand', 'subBrand', this.lineItemDetails.subBrand)
+      }
+      if (this.lineItemDetails.estimatedReach) {
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Estimated Reach', 'estimatedReach', this.lineItemDetails.estimatedReach)
+      }
+      if (this.lineItemDetails.clickThroughURL) {
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Landing Page URL', 'clickThroughURL', this.lineItemDetails.clickThroughURL)
+      }
+      let trackerArray = [];
+      trackersUrlPreset.forEach(tracker => {
+         if(this.lineItemDetails[tracker]) {
+           if(!activePresets.includes('trackersUrl')) {
+             activePresets.push('trackersUrl');
+           }
+           tracker = tracker.charAt(0).toUpperCase() + tracker.slice(1);
+           trackerArray.push(tracker.replace(/([a-z])([A-Z])/g, `$1 $2`));
+         }
+      });
+      if(trackerArray.length > 0) {
+        let summary = {
+          "displayName": 'Trackers',
+          "key": 'trackersUrl',
+        }
+        summary['Trackers'] = trackerArray;
+        lineItemDetails.push(summary);
+      }
+      this.getSummaryPaneData(activePresets, lineItemDetails);
+    }
+  }
+  getData() {
+    this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+      if (result) {
+        this.lineItemDetails = result.lineItemDetails;
+         this.setLineItemSummary()
+        for (let i = 0; i < this.table.length; i++) {
+          this.isOpenStates[i] = true;
+        }
+        this.loaded = true;
+      }
+    });
   }
 
   // @HostListener('click')
@@ -92,8 +186,8 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
 
   getGeoTableData(geoTableDetails) {
     var geoTableHTML = "";
-    var includedPreset = geoTableDetails.included[0];
-    var excludedPreset = geoTableDetails.excluded[0];
+    var includedPreset = geoTableDetails.included;
+    var excludedPreset = geoTableDetails.excluded;
     var cityStr = "";
     var state = "";
     var others = "";
@@ -101,6 +195,9 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
 
     if (includedPreset) {
       tempList = []
+      if(includedPreset && includedPreset.length > 0) {
+        others += `<span class="text-12 text-success">${includedPreset.join(", ")}</span>`
+      }
       if (includedPreset.city && includedPreset.city.length > 0) {
         includedPreset.city.forEach(element => {
           tempList.push(element.name)
@@ -123,6 +220,9 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       }
     }
     if (excludedPreset) {
+      if(excludedPreset && excludedPreset.length > 0) {
+        others += ` | <span class="text-12 text-danger">${excludedPreset.join(", ")}</span>`
+      }
       if (excludedPreset.city && excludedPreset.city.length > 0) {
         tempList = []
         excludedPreset.city.forEach(element => {
@@ -182,10 +282,11 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
     if (included && excluded) {
       var includedPreset = presetDetails.included;
       var excludedPreset = presetDetails.excluded;
+      var otherPreset = presetDetails[presetDetails.displayName];
       if (includedPreset) {
         var presetList = []
         includedPreset.forEach(element => {
-          presetList.push(element.name)
+          presetList.push(element)
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
@@ -198,12 +299,25 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       if (excludedPreset) {
         var presetList = []
         excludedPreset.forEach(element => {
-          presetList.push(element.name)
+          presetList.push(element)
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
             <div class="d-flex align-items-center">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
+              <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
+            </div>`;
+        }
+      }
+      if (otherPreset) {
+        var presetList = []
+        otherPreset.forEach(element => {
+          presetList.push(element)
+        });
+        if (presetList && presetList.length > 0) {
+          tableContructBody += `
+            <div class="d-flex align-items-center">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
               <div class="t-12 op8 ${this.mode === 'dark' ? 'w-color' : 'd-color'}">${presetList.join(', ')} </div>
             </div>`;
         }

@@ -18,7 +18,7 @@ import { Subscription } from 'rxjs';
   animations: [bottomHalfLoadingAnimation]
 })
 export class TargetingComponent {
-  @Output() public targetingDataChange = new EventEmitter<boolean>();
+  @Output() public targetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
@@ -387,7 +387,7 @@ export class TargetingComponent {
         //isFormValid = this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
         return Boolean(this.form.value['subBrand'] ? this.form.value['subBrand'].length : false)
           || Boolean(this.form.value['estimatedReach'] ? this.form.value['estimatedReach'].length : false)
-          || Boolean(this.form.value['landingPageURL'] ? this.form.value['landingPageURL'].length : false)
+          || Boolean(this.form.value['clickThroughURL'] ? this.form.value['clickThroughURL'].length : false)
           || Boolean(this.form.value['trackerOption'] ? this.form.value['trackerOption'].length : false);
       } else {
         return this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
@@ -396,7 +396,6 @@ export class TargetingComponent {
   }
   
   setSuccesToast(msg) {
-    this.targetingDataChange.emit(true);
     this.formLoad.emit(true);
     this.snackbarService.add({
       msg: msg,
@@ -417,6 +416,7 @@ export class TargetingComponent {
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue)
       this.service.setGoalTargetingData(submissionData).subscribe(result => {
         if (result) {
+          this.targetingDataChange.emit(true);
           this.setSuccesToast('Goal Targeting Updated');
         }
       });
@@ -431,6 +431,7 @@ export class TargetingComponent {
         this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
           if (result) {
             this.targetingData = result;
+            this.targetingDataChange.emit(result);
             this.setSuccesToast('LineItem Targeting Updated');
             //Refresh the page.
             if (this.insideWizard) {

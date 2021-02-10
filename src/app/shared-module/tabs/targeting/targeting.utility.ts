@@ -41,7 +41,7 @@ export class TargetingUtlity {
     public static processTrackerAndURL(fields, targetingData) {
         fields.forEach(field => {
             const key = field.key;
-            if (field.key === "subBrand" || field.key === "estimatedReach" || field.key === "landingPageURL") {
+            if (field.key === "subBrand" || field.key === "estimatedReach" || field.key === "clickThroughURL") {
                 if (field.metaData && field.metaData.key === field.key) {
                     field.value = targetingData[field.metaData.name] ? targetingData[field.metaData.name] : '';
                 }
