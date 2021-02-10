@@ -365,7 +365,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             "order_by": [{ "field_name": "-partner__name" }],
             "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
+              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.now().date(), row.revenue__sum, 'revenue'), axis = 1)"
             },
             "meta_in_response": "True"
           }
@@ -474,6 +475,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   getExpandSwapDataForMetrics() {
     let swapLimit = 20;
     let submissionParams = this.getSubmissionParams();
+
+    submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+
+    if (this.filters['monthSelection__range']) {
+      submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+      submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+      delete this.filters['monthSelection__range'];
+    } else if (this.filters['programmaticPartner']) {
+      this.filters['partner__name'] = this.filters['programmaticPartner'];
+      delete this.filters['programmaticPartner'];
+    }
 
     if (this.limit === 20) {
       swapLimit = 10;

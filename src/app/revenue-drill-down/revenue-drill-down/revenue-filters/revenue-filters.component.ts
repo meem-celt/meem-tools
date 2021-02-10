@@ -144,7 +144,7 @@ export class RevenueFiltersComponent implements OnInit {
       })
       let value = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
-      if (this.form.controls['programmaticPartner'].value && this.form.controls['programmaticPartner'].value['name'] !== 'All' || !this.form.controls['programmaticPartner'].value) {
+      if (this.form.controls['programmaticPartner'].value.length > 0 && this.form.controls['programmaticPartner'].value[0]['name'] !== 'All' || this.form.controls['programmaticPartner'].value.length === 0) {
         this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);
       }
     }

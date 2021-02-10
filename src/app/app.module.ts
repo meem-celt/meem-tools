@@ -61,8 +61,6 @@ import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldow
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 
-// import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
-
 @NgModule({
   declarations: [
     AppComponent,
