@@ -7,7 +7,7 @@ import { format } from 'date-fns';
 export class DateRangeTimePipe implements PipeTransform {
 
   transform(value: any): any {
-    if (value) {
+    if (value && value !== '-') {
       let dates = [];
       value = value.toString().split(',');
       if (value.length == 2 || value.length == 1) {
