@@ -1,0 +1,84 @@
+<app-skelton-loader *ngIf="!initialLoad" height = "420" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div @top-half *ngIf="initialLoad" class="revenue-chart d-flex" [ngClass]="expand ? 'full-height': ''">
+    <div class="loadingAnim row options-row m-0">
+        <div class="col-6">
+            <span class="pw-color sbh-14">Revenue:</span>
+            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownMetrics" [defaultOption]="selectedMetric"
+                (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
+        </div>
+        <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
+            <span class="l-color icon2-calendar mt-15p"></span>
+            <span class="l-color t-12 ml-2 mt-15p">Year</span>
+            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+                    [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
+        </div>
+    </div>
+    <form [formGroup]="filterForm">
+        <div class="loadingAnim row options-row">
+            <!-- Date Range Dropdown -->
+            <div
+                [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'"
+                (click)="dateRangeOpen = !dateRangeOpen" 
+                class="dropdown align-items-center py-3" clickOutside
+                (clickOutside)="dateRangeOpen = false">
+                <span class="l-color icon2-calendar"></span>
+                <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">
+                    {{ selectedYear }}</div>
+                <span class="cursor ic-12 cg-color" [ngClass]="dateRangeOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeOpen ? 'display-dropdown':''">
+                    <app-multi-select-checkbox-dropdown-small-db [fields]="filterField[0]" [form]="filterForm">
+                    </app-multi-select-checkbox-dropdown-small-db>
+                    <button (click)="changeDateRange(); $event.stopPropagation()"
+                        class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
+                </div>
+            </div>
+            <!-- Dimension Dropdown -->
+            <div
+                class="dropdown d-flex dr-col align-items-center py-3 t-12">
+                <span class="icon2-drilldown cg-color ic-12 mr-1"></span>                
+                <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
+                (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>            
+            </div>
+            <!-- Drilldown -->
+            <div *ngIf="filterField[1]" 
+                class="dropdown dr-col py-3 text-nowrap" clickOutside
+                (click)="drilldownOpen = !drilldownOpen"
+                (clickOutside)="drilldownOpen = false"
+                >
+                <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
+                <span class="cursor ic-12 cg-color" [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
+                    <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">
+                    </app-multi-select-checkbox-dropdown-small>
+                    <button (click)="changeDrilldownOptions(); $event.stopPropagation();"
+                        class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
+                </div>
+            </div>
+            <div *ngIf="resultArrived" class="d-flex ml-auto">
+                <div
+                class="t-14 my-3 d-flex justify-content-end p-0">
+                <div class="series-indicators bd-color">
+                    <span class="t-10 cg-color indicator-wrapper"
+                        *ngFor="let series of revenueGraphData.series; let i = index">
+                        <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}"
+                            class="indicator"></span>
+                        {{series.name}}
+                    </span>
+                </div>
+            </div>
+            <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
+                <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
+            </div>
+            </div>
+        </div>
+    </form>
+    <!-- Transitional Loader -->
+    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
+    </div>
+    <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
+        <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
+        <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+            [events]="revenueGraphEvents"></x-chartist>
+    </div>
+</div>
