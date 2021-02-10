@@ -215,13 +215,18 @@ export class RevenueLineChartComponent implements OnInit {
       }
     }
     if (changes.graphHeight && changes.graphHeight.currentValue !== undefined) {
-      this.revenueGraphOptions.height = changes.graphHeight.currentValue;
-      this.changeDateRange();
+      if (!changes.overallParams) {
+        this.revenueGraphOptions.height = changes.graphHeight.currentValue;
+        this.changeDateRange();
+      } else {
+        this.revenueGraphOptions.height = changes.graphHeight.currentValue;
+      }
     }
   }
   
   // Reset All Filters
   resetFilters() {
+    this.selectedYear =  String(new Date().getFullYear()).concat(' (This year)');
     this.selectedMetric = this.dropdownMetrics[1];
     this.selectedDimension = this.dimensionFilterOptions[0];
     this.defaultParams.report_parameters.dimension_filters = [];
@@ -533,7 +538,6 @@ export class RevenueLineChartComponent implements OnInit {
   getChartColor(series) {
     let chartRef = Array.from(document.getElementsByClassName('ct-series') as HTMLCollectionOf<HTMLElement>);
     for (let i = 0; i <= chartRef.length - 1; i++) {
-      console.log()
       if (chartRef[i].getAttribute('ct:series-name') === (series.name).toString()) {
         if(!chartRef[i].classList.contains(((series.name).toString()).replace(/\s/g, '_'))) {
           chartRef[i].classList.add(((series.name).toString()).replace(/\s/g, '_'));
