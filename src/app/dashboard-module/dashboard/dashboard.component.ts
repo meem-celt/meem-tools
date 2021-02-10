@@ -42,11 +42,11 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
     this.pageConfig.getPageComponentActions().subscribe(result => {
-       const isProgrammatic = result.filter(el => el.name === 'programmaticDashboard');
-       if(isProgrammatic) {
+       const isProgrammatic = result.findIndex(el => el.name === 'programmaticDashboard');
+       if(isProgrammatic > -1) {
          this.isProgrammatic = true;
-         this.loaded = true;
        }
+       this.loaded = true;
     }, (error) => {
       this.loaded = true;
     });

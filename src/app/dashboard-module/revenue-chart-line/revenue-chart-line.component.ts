@@ -101,7 +101,15 @@ export class RevenueChartLineComponent implements OnInit {
       tooltipFnc: (meta, y, index) => {
         let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
         if (y) {
-          tooltips[index].style.visibility = 'visible';
+          if(tooltips[index]) {
+            tooltips[index].style.visibility = 'visible';
+          } else {
+            for (let i = 0; i <= tooltips.length - 1; i++) {
+              if ((tooltips[i].firstChild as HTMLElement).getAttribute('ct:value') === y) {
+                tooltips[i].style.visibility = 'visible';
+              }
+            }
+          }
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'visible';
           document.querySelector<HTMLElement>('.db-tooltip').style.width = '84px';
           document.querySelector<HTMLElement>('.db-tooltip').style.height = '67px';
@@ -121,6 +129,7 @@ export class RevenueChartLineComponent implements OnInit {
       }
     })]
   };
+  totalDataFecth = 0;
 
   revenueGraphEvents: ChartEvent = {
     draw: (data) => {
@@ -229,6 +238,7 @@ export class RevenueChartLineComponent implements OnInit {
     // Clear out all series data. 
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
+    this.totalDataFecth = 0;
 
     if (this.filterForm.controls['year'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year'].value.length + ' years';
@@ -253,7 +263,7 @@ export class RevenueChartLineComponent implements OnInit {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-      this.getData(params, selectedYears[i]);
+      this.getData(params, selectedYears[i], selectedYears.length);
     }
   }
 
@@ -386,8 +396,9 @@ export class RevenueChartLineComponent implements OnInit {
     this.changeDateRange();
   }
 
-  getData(passedParams, passedYear) {
+  getData(passedParams, passedYear, totalLength) {
     this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+      this.totalDataFecth += 1;
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {
         result = this.reduceResponse(result);
@@ -415,7 +426,7 @@ export class RevenueChartLineComponent implements OnInit {
         if (currentValue >= 0) {
           revenueGraphList.push(result[currentValue][this.selectedMetric.value + '__sum'])
         } else {
-          revenueGraphList.push(0);
+          revenueGraphList.push('null');
         }
       }
 
@@ -425,7 +436,9 @@ export class RevenueChartLineComponent implements OnInit {
       let temp = [];
       this.revenueGraphData.series.forEach(series => {
         series.actualData.forEach(el => {
+          if(el !== 'null') {
           temp.push(el);
+          }
         })
       })
 
@@ -435,8 +448,12 @@ export class RevenueChartLineComponent implements OnInit {
 
       // Recalculate max currency
       this.revenueGraphData.series.forEach(series => {
-        series.data = series.actualData.map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si)) });
-      })
+        series.data = series.actualData.map(el => { 
+          if (el !== 'null') {
+            return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.max_currency.si))
+          }
+        });
+      });
 
       // Vertical Hint
       this.revenueGraphOptions.plugins.push(
@@ -470,14 +487,36 @@ export class RevenueChartLineComponent implements OnInit {
         this.resultEmpty = false;
       }
 
-      setTimeout(() => {
+      if (totalLength === this.totalDataFecth) {
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
         this.resultArrived = true;
         this.initialLoad = true;
         this.cdr.detectChanges();
-      }, 1000);
-    })
+        setTimeout(res => {
+          this.revenueGraphData.series.forEach(series => {
+            this.getChartColor(series);
+         });
+        },100);
+      }
+    });
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+
+
+  }
+
+  getChartColor(series) {
+    let chartRef = Array.from(document.getElementsByClassName('ct-series') as HTMLCollectionOf<HTMLElement>);
+    for (let i = 0; i <= chartRef.length - 1; i++) {
+      console.log()
+      if (chartRef[i].getAttribute('ct:series-name') === (series.name).toString()) {
+        if(!chartRef[i].classList.contains(((series.name).toString()).replace(/\s/g, '_'))) {
+          chartRef[i].classList.add(((series.name).toString()).replace(/\s/g, '_'));
+        }
+        series['background-color'] = getComputedStyle((chartRef[i].firstChild as HTMLElement)).stroke;
+        return series;
+      }
+    }
+  } 
 }

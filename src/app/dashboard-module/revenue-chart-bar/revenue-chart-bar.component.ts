@@ -457,9 +457,8 @@ export class RevenueChartBarComponent implements OnInit {
         this.revenueGraphData.series.forEach(item => {
           item["data"] = item["actualData"].map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) });
         });
-        
-        this.revenueGraphData.series.sort((a, b) => b.name - a.name);
 
+        this.revenueGraphData.series.sort((a, b) => b.name - a.name);
         this.revenueGraphOptions.axisY = {
           labelInterpolationFnc: (value) => {
             let str_value = value.toString();
@@ -469,7 +468,6 @@ export class RevenueChartBarComponent implements OnInit {
             return `<span class ="ct-label ct-vertical ct-start">${str_value} ${this.maxCurrency.symbol}</span>`;
           }
         }
-  
         // Check for empty 
         this.resultTotal = 0;
         this.revenueGraphData.series.forEach(series => {
@@ -477,13 +475,11 @@ export class RevenueChartBarComponent implements OnInit {
             this.resultTotal = this.resultTotal + 1;
           }
         })
-  
         if (this.resultTotal === this.revenueGraphData.series.length) {
           this.resultEmpty = true;
         } else {
           this.resultEmpty = false;
         }
-  
         this.resultArrived = true;
         this.initialLoad = true;
         this.cdr.detectChanges();
