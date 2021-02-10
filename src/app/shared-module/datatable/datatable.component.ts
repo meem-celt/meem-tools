@@ -361,6 +361,26 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
+            "format_currency": true,
+            "format_currency_configs": [
+              {
+                "headers": [
+                  "revenue__sum", "ecpm__sum"
+                ],
+                "decimal_places": 2,
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              },
+              {
+                "headers": [
+                  "ecpm_in_dollars__sum", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
+                ],
+                "decimal_places": 2,
+                "locale": "en_US.utf8",
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              }
+            ],
             "dimensions": ["partner__name", "partner_id"],
             "order_by": [{ "field_name": "-partner__name" }],
             "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
@@ -398,6 +418,26 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
+            "format_currency": true,
+            "format_currency_configs": [
+              {
+                "headers": [
+                  "revenue__sum", "ecpm__sum"
+                ],
+                "decimal_places": 2,
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              },
+              {
+                "headers": [
+                  "ecpm_in_dollars__sum", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
+                ],
+                "decimal_places": 2,
+                "locale": "en_US.utf8",
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              }
+            ],
             "dimensions": ["partner__name"],
             "order_by": [{ "field_name": "day" }],
             "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
@@ -436,7 +476,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (this.filters['monthSelection__range']) {
         submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
         submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
-        
+
         delete this.filters['monthSelection__range'];
       } else if (this.filters['programmaticPartner']) {
         this.filters['partner__name'] = this.filters['programmaticPartner'];
