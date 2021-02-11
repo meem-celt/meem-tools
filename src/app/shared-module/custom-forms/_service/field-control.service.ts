@@ -245,20 +245,22 @@ export class FieldControlService {
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
               const startKey = field.metaData['range_keys']['start_date'];
               const startTime = field.metaData['range_keys']['start_time'];
-
               const endKey = field.metaData['range_keys']['end_date'];
               const endTime = field.metaData['range_keys']['end_time'];
 
               let startDate = new Date(value[startKey]);
-              let startHours = value[startTime].split(':')[0];
-              let startMins = value[startTime].split(':')[1];
-              let startSecs = value[startTime].split(':')[2];
-
-              startDate.setHours(startHours);
-              startDate.setMinutes(startMins);
-              startDate.setSeconds(startSecs);
+              if(value[startTime]) {
+                let startHours = value[startTime].split(':')[0];
+                let startMins = value[startTime].split(':')[1];
+                let startSecs = value[startTime].split(':')[2];
+              
+                startDate.setHours(startHours);
+                startDate.setMinutes(startMins);
+                startDate.setSeconds(startSecs);
+              }
 
               let endDate = new Date(value[endKey]);
+              if(value[endTime]) {
               let endHours = value[endTime].split(':')[0];
               let endMins = value[endTime].split(':')[1];
               let endSecs = value[endTime].split(':')[2];
@@ -266,6 +268,7 @@ export class FieldControlService {
               endDate.setHours(endHours);
               endDate.setMinutes(endMins);
               endDate.setSeconds(endSecs);
+              }
 
               formGroup.controls[field['key']].setValue([startDate, endDate]);
             }

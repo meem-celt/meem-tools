@@ -27,6 +27,8 @@ import { RevenueBarChartComponent } from './revenue-chart/revenue-bar-chart/reve
 import { ProgrammaticLineChartComponent } from './programmatic-dashboard/programmatic-line-chart/programmatic-line-chart.component';
 import { ProgrammaticBarChartComponent } from './programmatic-dashboard/programmatic-bar-chart/programmatic-bar-chart.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { RevenueChartLineComponent } from './revenue-chart-line/revenue-chart-line.component';
+import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.component';
 
 @NgModule({
   declarations: [
@@ -47,7 +49,9 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     RevenueLineChartComponent,
     RevenueBarChartComponent,
     ProgrammaticLineChartComponent,
-    ProgrammaticBarChartComponent
+    ProgrammaticBarChartComponent,
+    RevenueChartLineComponent,
+    RevenueChartBarComponent
   ],
   imports: [
     SharedModuleModule,
