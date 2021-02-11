@@ -664,7 +664,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
       this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
-    } else if (dir === 'nextDateRange') {
+    } else if (dir === 'nextDateRange' && (this.isFormValid() || !this.disableNextRangeButton)) {
       let date_range_value;
       if (this.selectedDateRange.value === 'MTD') {
         let startRange = new Date(new Date(this.startDateRange).setMonth(new Date(this.startDateRange).getMonth() + 1));
