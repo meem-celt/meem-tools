@@ -66,6 +66,7 @@ export class RevenueChartBarComponent implements OnInit {
   maxCurrency: any;
   currentMax: number = 0;
   resultEmpty: boolean = false;
+  yAxisDiff;
   defaultParams = {
     'report_parameters': {
       'time_dimension': 'year',
@@ -132,6 +133,20 @@ export class RevenueChartBarComponent implements OnInit {
     draw: (data) => {
       /* Set lower line to solid dash */
       let lower_line = Array.from(document.querySelectorAll('.revenue-bar-chart .ct-grid.ct-vertical') as NodeListOf<any>)[0];
+      let lower_line_next = Array.from(document.querySelectorAll('.revenue-bar-chart .ct-grid.ct-vertical') as NodeListOf<any>)[1];
+      if (lower_line && lower_line_next) {
+        this.yAxisDiff = Number(lower_line.getAttribute("y2")) - Number(lower_line_next.getAttribute("y1"));
+        if (this.yAxisDiff) {
+          let yLabelRef = Array.from(document.querySelectorAll('.revenue-bar-label'));
+          for (let i = 0; i <= yLabelRef.length - 1; i++) {
+            if (i === yLabelRef.length - 1) {
+              yLabelRef[i].setAttribute('style', 'margin-top: 20px');
+            } else {
+              yLabelRef[i].setAttribute('style', 'margin-top:' + (this.yAxisDiff.toFixed(2) - 10) + 'px');
+            }
+          }
+        }
+      }
       if (lower_line) {
         lower_line.style.strokeDasharray = '0';
         lower_line.style.opacity = '1'
@@ -465,7 +480,7 @@ export class RevenueChartBarComponent implements OnInit {
             if (str_value.length > 4) {
               str_value = str_value.substring(0, str_value.length - 1);
             }
-            return `<span class ="ct-label ct-vertical ct-start">${str_value} ${this.maxCurrency.symbol}</span>`;
+            return `<span class ="revenue-bar-label ct-label ct-vertical ct-start">${str_value} ${this.maxCurrency.symbol}</span>`;
           }
         }
         // Check for empty 
