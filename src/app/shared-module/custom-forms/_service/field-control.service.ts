@@ -260,7 +260,7 @@ export class FieldControlService {
               }
 
               let endDate = new Date(value[endKey]);
-              if(value[startTime]) {
+              if(value[endTime]) {
               let endHours = value[endTime].split(':')[0];
               let endMins = value[endTime].split(':')[1];
               let endSecs = value[endTime].split(':')[2];
