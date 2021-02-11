@@ -28,23 +28,24 @@ export class WizardService {
         this.editModeTabsVisited.next(state);
     }
 
-    toFormSubmitValue(formValue: any) {
+    toFormSubmitValue(formValue: any,leadId) {
         let value = {};
-
         Object.keys(formValue).forEach(key => {
             switch (key) {
                 case 'billable_metric':
-                case 'lead':
                 case 'brand':
                     if(formValue[key]) {
                         value[key] = formValue[key].id;
                     }
                     break;
+                case 'lead':
+                    if(formValue[key] && !leadId) {
+                        value[key] = formValue[key].id;
+                    }
+                    break;
                 case 'lineItemDateRange':
                     let dates = formValue[key];
-
                     let start = new Date(dates[0]).toISOString();
-
                     value['startDate'] = start.split('T')[0];
                     value['startTime'] = start.split('T')[1];
                     value['startTime'] = value['startTime'].split('.')[0];
