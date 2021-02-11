@@ -248,7 +248,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
       let patchData = new FormData();
         Object.keys(values).forEach(element => {
-          patchData.append(element, values[element]);
+          if(values[element]) {
+            patchData.append(element, values[element]);
+          }
         });
       if (this.id) {
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
