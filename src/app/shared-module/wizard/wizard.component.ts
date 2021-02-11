@@ -109,9 +109,11 @@ export class WizardComponent implements OnInit {
     this.activeTabFormName = this.activeTab['name'];
 
     if (this.activeTabFormName === 'Targeting') {
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
-        this.dataObj = result.lineItemDetails;
-      })
+      if (this.id) {
+        this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+          this.dataObj = result.lineItemDetails;
+        });
+      }
     }
   }
 
@@ -158,7 +160,7 @@ export class WizardComponent implements OnInit {
     this.resetData();
     this.dataObj = {};
     this.dataShare.setWizardRightClick({right : false, index: 0 });
-    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0' });
+    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true });
   }
 
   ngOnDestroy() {

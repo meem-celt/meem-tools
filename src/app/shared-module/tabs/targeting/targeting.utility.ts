@@ -193,7 +193,12 @@ export class TargetingUtlity {
                         }
                     } else {
                         if (formWizard) { localStorageData[field.key] = form.value[field.key]; }
-                        else { submissionData[field.key] = form.value[field.key]; }
+                        else {
+                        submissionData[field.key] = form.value[field.key];
+                            if (!form.value[field.key]) {
+                                submissionData[field.key] = field.metaData.defaultValue;
+                            }
+                        }
                     }
                 });
             } else {
