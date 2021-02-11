@@ -2748,6 +2748,10 @@ main::after {
 	  }	
 }
 
+.modal-fit-content {
+	max-width: fit-content;
+}
+
 .bg-dark-mode {
 	background-color: #22263c;
 	.panel {
