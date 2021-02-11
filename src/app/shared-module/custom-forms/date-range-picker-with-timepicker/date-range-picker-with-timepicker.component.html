@@ -6,8 +6,8 @@
         (click)="showDropDown = !showDropDown">
         <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"
             appFieldFocus>
-        <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control"
-            [value]="preselect | dateRangeTimeFormat" appFieldFocus>
+        <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
+            [value]="formattedValue" appFieldFocus>
         <div class="input-group-append input-group-btn">
             <button type="button" class="btn btn-default">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
