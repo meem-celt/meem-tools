@@ -78,8 +78,8 @@ export class ProgrammaticBarChartComponent implements OnInit {
           return ''
         }
         if (value.length > 8)
-          return `<div><span class ="ct-label ct-horizontal ct-end text-nowrap chart-tooltip top-30" 
-         id="${value}">${value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length))}</span></div>`;
+          return `<div><span class ="ct-label ct-horizontal ct-end text-nowrap chart-tooltip top-30"
+        id="${value}">${value.substring(0, 5).concat('...', value.substring(value.length - 3, value.length))}</span></div>`;
         else
           return `<span class ="ct-label ct-horizontal ct-end text-nowrap">${value}</span>`;
       }
@@ -116,7 +116,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
         if (this.yAxisDiff) {
           let yLabelRef = Array.from(document.querySelectorAll('.programmatic-label'));
           for (let i = 0; i <= yLabelRef.length - 1; i++) {
-            if(i === yLabelRef.length - 1) {
+            if (i === yLabelRef.length - 1) {
               yLabelRef[i].setAttribute('style', 'margin-top: 20px');
             } else {
               yLabelRef[i].setAttribute('style', 'margin-top:' + (this.yAxisDiff.toFixed(2) - 10) + 'px');
@@ -172,6 +172,10 @@ export class ProgrammaticBarChartComponent implements OnInit {
   currentMax: number = 0;
   startDateRange;
   endDateRange;
+  rightOffsetLimitReached = false;
+  leftOffsetLimitReached = false;
+  isRightIconHidden = false;
+  isLeftIconHidden = false;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -250,13 +254,17 @@ export class ProgrammaticBarChartComponent implements OnInit {
     this.resultArrived = false;
     this.disabled = true;
 
-    // Clear out all series data. 
+    // Clear out all series data.
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
     this.selecteProgPartnerArr = [];
     this.resultTotal = 0;
     this.tooltipMetric = this.selectedMetric.label;
-    if(new Date().getMonth() ===  new Date(this.endDateRange).getMonth() &&  new Date().getDate() ===  new Date(this.endDateRange).getDate()) {
+    this.rightOffsetLimitReached = false;
+    this.leftOffsetLimitReached = false;
+    this.isRightIconHidden = false;
+    this.isLeftIconHidden = false;
+    if (new Date().getMonth() === new Date(this.endDateRange).getMonth() && new Date().getDate() === new Date(this.endDateRange).getDate()) {
       this.disableNextRangeButton = true;
     }
     if (this.filterForm && this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
@@ -333,6 +341,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
   }
 
   resetFilters() {
+    this.defaultParams.report_parameters.pagination.offset = 0;
     this.dateRangeReset.emit(true);
   }
 
@@ -385,7 +394,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
   getData(passedParams, partner, totalLength) {
     let dateRangeCount;
     if (this.selectedDateRange.value === 'MTD') {
-      dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange),new Date(this.startDateRange)) + 1);
+      dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
     } else {
       dateRangeCount = Number(this.selectedDateRange.value);
     }
@@ -397,13 +406,18 @@ export class ProgrammaticBarChartComponent implements OnInit {
 
       /* Logic to show empties */
       if (this.filterForm.controls['programmaticPartner'].value[0]['id'] !== 0) {
-        /* All is not selected, loop through everything and get the names */
-        this.filterForm.controls['programmaticPartner'].value.forEach(item => {
-          newGraphLabels.push(item['name']);
-        })
-        this.revenueGraphData.labels = newGraphLabels;
+        this.revenueGraphData.labels = this.selecteProgPartnerArr.filter((el, index) => {
+          if (index >= this.defaultParams.report_parameters.pagination.offset && index <= (this.defaultParams.report_parameters.pagination.limit + this.defaultParams.report_parameters.pagination.offset) - 1) {
+            return el;
+          }
+        });
+      } else {
+        this.revenueGraphData.labels = this.selecteProgPartnerArr.filter((el, index) => {
+          if (index >= this.defaultParams.report_parameters.pagination.offset && index <= (this.defaultParams.report_parameters.pagination.limit + this.defaultParams.report_parameters.pagination.offset) - 1) {
+            return el;
+          }
+        });
       }
-
       if (this.revenueGraphData.labels.length === 0) {
         /* Check if labels are there */
         if (newGraphLabels.length > 0) {
@@ -429,6 +443,8 @@ export class ProgrammaticBarChartComponent implements OnInit {
           let index = this.revenueGraphData.labels.findIndex(y => y === x['partner__name']);
           if (index > -1) {
             revenueGraphList[index] = x[this.selectedMetric.value + '__sum'];
+          } else {
+            revenueGraphList[index] = 'null';
           }
         })
       }
@@ -456,15 +472,33 @@ export class ProgrammaticBarChartComponent implements OnInit {
           return `<span class ="programmatic-label ct-label ct-vertical ct-start">${str_value} ${this.maxCurrency.symbol}</span>`;
         }
       }
-      // Check for empty 
+      // Check for empty
       if (result && result.results && result.results.length === 0) {
         this.resultTotal = this.resultTotal + 1;
-      }
 
+      }
+      console.log(this.revenueGraphData.labels)
+      console.log(this.selecteProgPartnerArr)
+      console.log(this.defaultParams.report_parameters.pagination.offset, this.defaultParams.report_parameters.pagination.limit)
+      console.log(this.selecteProgPartnerArr.length)
       if (this.resultTotal === this.revenueGraphData.series.length) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
+      }
+
+
+      if (this.defaultParams.report_parameters.pagination.offset + this.defaultParams.report_parameters.pagination.limit >= this.selecteProgPartnerArr.length) {
+        this.rightOffsetLimitReached = true;
+      }
+
+      if (this.defaultParams.report_parameters.pagination.offset === 0) {
+        this.leftOffsetLimitReached = true;
+      }
+
+      if (this.defaultParams.report_parameters.pagination.offset === 0 && this.defaultParams.report_parameters.pagination.limit >= this.selecteProgPartnerArr.length) {
+        this.isRightIconHidden = true;
+        this.isLeftIconHidden = true;
       }
 
       this.resultArrived = true;
@@ -488,9 +522,10 @@ export class ProgrammaticBarChartComponent implements OnInit {
 
   actionPerformed(dir) {
     if (dir === 'l' && this.defaultParams.report_parameters.pagination.offset > 0) {
+      this.rightOffsetLimitReached = false;
       this.defaultParams.report_parameters.pagination.offset -= 5;
       this.changeLabels();
-    } else if (dir === 'r' && (this.selecteProgPartnerArr.length >= this.defaultParams.report_parameters.pagination.offset + this.defaultParams.report_parameters.pagination.limit)) {
+    } else if (dir === 'r') {
       this.defaultParams.report_parameters.pagination.offset += 5;
       this.changeLabels();
     } else if (dir === 'prevDateRange') {
@@ -507,12 +542,12 @@ export class ProgrammaticBarChartComponent implements OnInit {
       this.endDateRange = this.getFormValue(date_range_value).split(',')[1];
       this.dateRange = `(${format(new Date(this.startDateRange), "dd MMM' ''").concat(format(new Date(this.startDateRange), 'yy'))} - ${format(new Date(this.endDateRange), "dd MMM' ''").concat(format(new Date(this.endDateRange), 'yy'))})`;
       this.changeLabels();
-    } else if (dir === 'nextDateRange') {
+    } else if (dir === 'nextDateRange' && (this.isFormValid() || !this.disableNextRangeButton)) {
       let date_range_value;
       if (this.selectedDateRange.value === 'MTD') {
         let startRange = new Date(new Date(this.startDateRange).setMonth(new Date(this.startDateRange).getMonth() + 1));
         let endRange = startRange.getMonth() === new Date().getMonth() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
-        date_range_value = [startRange,endRange];
+        date_range_value = [startRange, endRange];
       } else {
         date_range_value = [toDate(new Date(this.endDateRange)), addDays(toDate(new Date(this.endDateRange)), Number(this.selectedDateRange.value) - 1)];
       }
