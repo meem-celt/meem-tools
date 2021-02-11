@@ -125,6 +125,10 @@ export class WizardComponent implements OnInit {
   confirmModalCloseFunc() {
     this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
 
+    if (Object.keys(this.dataObj).length > 0) {
+      this.id = this.dataObj['id'];
+    }
+
     this.dataShare.toggleWizardState({ 'open': false, 'id': this.id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
 
     this.modalService.hide(22);
