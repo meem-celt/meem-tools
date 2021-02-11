@@ -163,7 +163,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       'metrics': [this.selectedMetric.value],
       "meta_in_response": "True",
       'pagination': {
-        'limit': 6,
+        'limit': 5,
         'offset': 0
       }
     }
