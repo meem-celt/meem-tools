@@ -44,7 +44,12 @@ ul {
 }
 
 .wizard-pane {
-  max-height:  500px
+  height: 640px
+}
+
+.wizard-pane-tabs {
+  height: 100%;
+  overflow-y: scroll;
 }
 
 .targeting-tabs {

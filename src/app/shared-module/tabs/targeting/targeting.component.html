@@ -5,18 +5,18 @@
         <span class="sr-only">Loading...</span>
     </div>
 </div>
-<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane h-100' : 'targeting'"
+<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane' : 'targeting'"
     class="white-background row rounded m-0" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div class="border-right loadingAnim" style="width: 200px;"
+    <div class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr class="mt-0">
-        <div [ngClass]="insideWizard ? 'wizard-pane' : 'targeting-tabs'">
+        <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
             <div *ngFor="let presetType of activePresetType"
                 (click)="onTabSelect(presetType.form__name, presetType.name)" class="cursor p-3"
                 [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
