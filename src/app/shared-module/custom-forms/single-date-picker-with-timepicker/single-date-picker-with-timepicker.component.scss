@@ -90,3 +90,8 @@
   // border-left: none !important;
   background-color: $patten-blue;
 }
+
+
+::ng-deep bs-datepicker-inline-container .bs-datepicker {
+  position: unset;
+}

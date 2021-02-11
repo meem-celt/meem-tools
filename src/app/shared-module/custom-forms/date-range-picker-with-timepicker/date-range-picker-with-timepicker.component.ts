@@ -16,7 +16,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
-  @Input() preselect: any;
+  @Input() preselect: any = [];
   @Input() datepickerOpen: boolean = false;
 
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;

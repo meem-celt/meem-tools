@@ -109,9 +109,11 @@ export class WizardComponent implements OnInit {
     this.activeTabFormName = this.activeTab['name'];
 
     if (this.activeTabFormName === 'Targeting') {
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
-        this.dataObj = result.lineItemDetails;
-      })
+      if (this.id) {
+        this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+          this.dataObj = result.lineItemDetails;
+        });
+      }
     }
   }
 
