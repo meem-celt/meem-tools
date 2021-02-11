@@ -130,9 +130,8 @@ export class WizardSummaryPaneComponent {
   }
 
   saveWizardItem(createAnother) {
-    let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata);
+    let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata,this.id);
     this.wizardService.setSubmitted(true);
-
     if (!this.id) {
       this.service.createLineItem(formatted_data).subscribe(result => {
         if (result) {
@@ -150,7 +149,7 @@ export class WizardSummaryPaneComponent {
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
           this.lineItemCreated.emit(obj);
         }
-      })
+      });
     } else {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
         if (result) {
@@ -168,7 +167,7 @@ export class WizardSummaryPaneComponent {
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
           this.lineItemCreated.emit(obj);
         }
-      })
+      });
     }
     this.dataShare.setRateCardJourney({});
   }
