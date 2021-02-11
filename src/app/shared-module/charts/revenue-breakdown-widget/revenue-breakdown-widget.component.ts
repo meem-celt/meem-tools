@@ -118,8 +118,11 @@ export class RevenueBreakdownWidgetComponent {
 
 
     let mainIndex = this.mappings.findIndex(item => item.isMain);
+
+    let main_max = NumberFormat.nFormatter(summaryData[this.mappings[mainIndex].value], 2, this.numberFormat);
+
     this.mainData = { ...this.mappings[mainIndex] };
-    this.mainData['sum'] = this.resultData[this.mappings[mainIndex].value];
+    this.mainData['sum'] = main_max['value'] + ' ' + main_max['symbol'];
 
     setTimeout(res => {
       this.initialLoad = true;
