@@ -5,7 +5,7 @@
     <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: '' }}</span>
     <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: 'USD' }}</span>
     <span *ngIf="cellColumn.columnType==='revenueTrend'" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
-        {{ cellValue ? cellValue.toFixed(2) : 0 }}%
+        {{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days
         <span [ngClass]="{'icon2-dropdown-up': cellValue > 0, 'icon2-dropdown': cellValue < 0}"></span>
     </span>
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM '''yy"}}</span>

@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges } from '@angular/core';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -25,8 +26,10 @@ export class CellComponent implements AfterViewChecked, OnChanges {
   truncatedText: string;
   isUpdated = false;
   cellRef: ElementRef;
+  reference_period;
 ​
   constructor(private cdref: ChangeDetectorRef,
+    private preferences: PrefrencesService,
     private renderer: Renderer2) { }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -47,6 +50,9 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     if(this.cell) {
       this.cellRef = this.cell;
     }
+    this.preferences.getPreferences().subscribe(result => {
+      this.reference_period = result.find(x => x['name'] ==="trade_marker_reference_period")['value'];
+    })
   }
 
   @HostListener('window:resize', ['$event'])

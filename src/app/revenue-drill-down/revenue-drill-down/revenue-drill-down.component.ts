@@ -233,14 +233,38 @@ export class RevenueDrillDownComponent implements OnInit {
         }
       }
 
+      let partnerFilters = [];
+
+      if (params['partner__name'] && params['partner__name'].length > 0) {
+        params['partner__name'].forEach(partner => {
+          let filter = {
+            'field': 'partner__name',
+            'value': partner,
+            'operator_string': '=',
+            'include': true
+          }
+          partnerFilters.push(filter);
+        })
+  
+        submissionParams['report_parameters']['dimension_filters'] = [{
+          'filters': partnerFilters,
+          'operator_string': 'or'
+        }];
+
+        submissionParamsForPipeline['report_parameters']['dimension_filters'] = [{
+          'filters': partnerFilters,
+          'operator_string': 'or'
+        }];
+      }
+
       let newParams = { ...params };
       delete newParams['date__range'];
 
-      this.service.getProgrammaticDeliveryDataMetrics(submissionParams, newParams).subscribe(res => {
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParams).subscribe(res => {
         this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "inventory__sum": null, "revenue_in_dollars__sum": null };
       })
 
-      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline).subscribe(res => {
         this.pipelineData = res.length > 0 && res[0]['revenue__sum'] ? (res[0]['revenue__sum']).toString() : '0';
       })
     }
