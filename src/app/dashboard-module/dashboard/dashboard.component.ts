@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth } from 'date-fns';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,12 +21,15 @@ export class DashboardComponent implements OnInit {
   expandedComponent = '';
   summaryData;
   title = 'Dashboard';
+  isProgrammatic  = false;
+  loaded= false;
 
    constructor(
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
     private router: Router,
-    private dataShare: DataShareService
+    private dataShare: DataShareService,
+    private pageConfig: PageComponentActionsService,
   ) {
   }
 
@@ -37,6 +41,15 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+       const isProgrammatic = result.findIndex(el => el.name === 'programmaticDashboard');
+       if(isProgrammatic > -1) {
+         this.isProgrammatic = true;
+       }
+       this.loaded = true;
+    }, (error) => {
+      this.loaded = true;
+    });
     document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
     document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
     document.getElementById('footer-text').classList.remove('d-color');
