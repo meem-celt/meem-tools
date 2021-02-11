@@ -38,3 +38,21 @@ ul {
   top: 50%;
   left: 500px;
 } 
+
+.targeting {
+  max-height: 440px;;
+}
+
+.wizard-pane {
+  height: 640px
+}
+
+.wizard-pane-tabs {
+  height: 100%;
+  overflow-y: scroll;
+}
+
+.targeting-tabs {
+  overflow-y: scroll;
+  max-height: 350px;
+}

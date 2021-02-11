@@ -1,28 +1,33 @@
-
-<app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
+</app-skelton-loader>
 <div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded && insideWizard">
     <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
         <span class="sr-only">Loading...</span>
     </div>
 </div>
-<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'h-100' : ''"  class="white-background row rounded m-0" *ngIf="loaded">
+<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane' : 'targeting'"
+    class="white-background row rounded m-0" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div class="border-right loadingAnim" style="width: 200px;"
+    <div class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr class="mt-0">
-        <div *ngFor="let presetType of activePresetType" (click)="onTabSelect(presetType.form__name, presetType.name)"
-            class="cursor p-3" [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
-            <div class="d-flex justify-content-between align-items-center">
-                <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">
-                    {{ presetType.name }}<i class="targeting_count_icon icon"
-                        *ngIf="showFormMarker(presetType.form__name)"></i></span>
-                <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'"
-                    class="icon2-chevron-right ic-10 d-color"></span>
+        <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
+            <div *ngFor="let presetType of activePresetType"
+                (click)="onTabSelect(presetType.form__name, presetType.name)" class="cursor p-3"
+                [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="t-12 text-nowrap"
+                        [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">
+                        {{ presetType.name }}<i class="targeting_count_icon icon"
+                            *ngIf="showFormMarker(presetType.form__name)"></i></span>
+                    <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'"
+                        class="icon2-chevron-right ic-10 d-color"></span>
+                </div>
             </div>
         </div>
     </div>
@@ -45,11 +50,13 @@
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
                                 [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"
                                 (timeZone)="getTimeZone($event)" (isDayPartTargetingValid)="isFormValid($event)"
-                                *ngIf="formArrayName !== 'keyValueTargeting' && form.get(formArrayName)"></app-form-array>
+                                *ngIf="formArrayName !== 'keyValueTargeting' && form.get(formArrayName)">
+                            </app-form-array>
                             <app-form-array [formFields]="formFields" [form]="keyValueForm"
                                 [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
                                 (keyValuesTargeting)="getkeyValuesTargeting($event)"
-                                *ngIf="formArrayName === 'keyValueTargeting' && form.get(formArrayName)"></app-form-array>
+                                *ngIf="formArrayName === 'keyValueTargeting' && form.get(formArrayName)">
+                            </app-form-array>
                         </div>
                     </div>
                     <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields)">
