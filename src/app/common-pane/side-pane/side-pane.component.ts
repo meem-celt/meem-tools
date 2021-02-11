@@ -64,21 +64,30 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   ngAfterViewChecked() {
-    if(this.form && this.form.controls && this.form.controls['advertiser']){
+    if (this.form && this.form.controls && this.form.controls['advertiser']) {
       this.form.controls['advertiser'].valueChanges.subscribe(res => {
         const brandFeild = this.fields.filter(el => el.key === 'brand')[0];
-        if(res) {
+        if (res) {
           this.form.controls['brand'].setValue('');
-            if(!brandFeild.url.includes(res.id)){
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.length - 1) + res.id + '&';
+          if (!brandFeild.url.includes(res.id)) {
+            if (brandFeild.url.includes('advertiser=')) {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
             } else {
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + 'advertiser=' + res.id + '&';
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.length - 1) + '&advertiser=' + res.id + '&';
             }
+          } else {
+            let prevId = brandFeild.url.slice(brandFeild.url.indexOf('advertiser=') + 11);
+            if (brandFeild.url.includes('advertiser=') && Number(this.id) === Number(prevId.slice(0, prevId.length - 1))) {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
+            }
+          }
         } else {
-          this.form.controls['brand'].setValue('');
-          brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + 'advertiser=&';
+          if (brandFeild.url.includes('advertiser=')) {
+            this.form.controls['brand'].setValue('');
+            brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser='));
+          }
         }
-      })
+      });
     }
   }
 
