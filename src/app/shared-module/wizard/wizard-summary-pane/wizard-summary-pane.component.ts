@@ -149,6 +149,20 @@ export class WizardSummaryPaneComponent {
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
           this.lineItemCreated.emit(obj);
         }
+      }, error => {
+        console.log(error);
+        this.snackbarService.add({
+          msg: 'Line item could not be created, error.',
+          action: [
+            {
+              text: "Close",
+              onClick: () => {
+                this.snackbarService.clear();
+              }
+            }],
+          timeout: 2000
+        });
+        this.router.navigate(['core']);
       });
     } else {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
@@ -167,6 +181,20 @@ export class WizardSummaryPaneComponent {
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
           this.lineItemCreated.emit(obj);
         }
+      }, error => {
+        console.log(error);
+        this.snackbarService.add({
+          msg: 'Line item could not be updated, error.',
+          action: [
+            {
+              text: "Close",
+              onClick: () => {
+                this.snackbarService.clear();
+              }
+            }],
+          timeout: 2000
+        });
+        this.router.navigate(['core']);
       });
     }
     this.dataShare.setRateCardJourney({});

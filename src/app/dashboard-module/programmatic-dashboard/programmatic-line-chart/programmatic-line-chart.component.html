@@ -58,13 +58,15 @@
         <div class="loadingAnim dashboard-chart-wrapper" [ngClass]="expand ? 'col-10' : 'col-12'">
             <div class="d-flex flex-row" [style.height]="expand ? '598px' : '265px'">
                 <div class="col-12 p-0">
-                    <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')" [ngClass]="isFormValid() ? 'dashboard-disable' : ''" >
+                    <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')" [ngClass]="isFormValid() ? 'dashboard-disable' : ''"
+                    tooltip="Previous {{selectedDateRange.value}} Days" placement="right" container="body" >
                         <span class="icon2-chevron-left w-color rounded-circle bpb-color p-2 fs-8"></span>
                     </a>
                     <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
                     <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
                         [events]="revenueGraphEvents"></x-chartist>
-                        <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')" [ngClass]="isFormValid() || disableNextRangeButton ? 'op5 cursor-disabled' : 'op1'" >
+                        <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')" [ngClass]="isFormValid() || disableNextRangeButton ? 'op5 cursor-disabled' : 'op1'"
+                        tooltip="Next {{selectedDateRange.value}} Days" placement="right" container="body" >
                             <span class="icon2-chevron-right w-color rounded-circle bpb-color p-2 fs-8"></span>
                         </a>
                 </div>
