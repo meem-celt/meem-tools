@@ -60,7 +60,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.bsConfig.containerClass += ' datepicker-left-90';
     }
     if (this.fields["metaData"]["right30"]) {
-      this.bsConfig.containerClass += ' datepicker-right-90';
+      this.bsConfig.containerClass += ' datepicker-right-30';
     }
   }
 
