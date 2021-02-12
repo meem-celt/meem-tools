@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 ​
 @Component({
@@ -6,7 +6,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements AfterViewChecked, OnChanges {
+export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
@@ -38,6 +38,12 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     }
   }
 
+  ngOnInit() {
+    this.preferences.getPreferences().subscribe(result => {
+      this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
+    });
+  }
+
   ngAfterViewChecked() {
     if (this.cellColumn.value!== null && this.cellColumn.value 
           && typeof(this.cellColumn.value) === 'string') {
@@ -50,9 +56,6 @@ export class CellComponent implements AfterViewChecked, OnChanges {
     if(this.cell) {
       this.cellRef = this.cell;
     }
-    this.preferences.getPreferences().subscribe(result => {
-      this.reference_period = result.find(x => x['name'] ==="trade_marker_reference_period")['value'];
-    })
   }
 
   @HostListener('window:resize', ['$event'])
