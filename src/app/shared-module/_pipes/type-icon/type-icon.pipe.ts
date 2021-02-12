@@ -10,7 +10,7 @@ export class TypeIconPipe implements PipeTransform {
     if (value) {
       ico_type = value.split(" ").map(el => el.charAt(0)).join('');
     }
-    return `<div class="t-10 d-color icon-type text-capitalize d-flex align-items-center justify-content-center"> ${ico_type} </div>`;
+    return `<div class="t-10 d-color icon-type text-uppercase d-flex align-items-center justify-content-center"> ${ico_type} </div>`;
   }
 
 }
