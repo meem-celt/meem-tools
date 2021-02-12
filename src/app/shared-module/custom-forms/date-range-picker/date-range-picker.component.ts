@@ -55,6 +55,14 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
+  ngOnInit() {
+    if (this.fields["metaData"]["left90"]) {
+      this.bsConfig.containerClass += ' datepicker-left-90';
+    }
+    if (this.fields["metaData"]["right30"]) {
+      this.bsConfig.containerClass += ' datepicker-right-90';
+    }
+  }
 
   ngAfterViewInit() {
     this.getHeight();
