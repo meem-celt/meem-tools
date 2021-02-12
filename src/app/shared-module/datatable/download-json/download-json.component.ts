@@ -151,6 +151,10 @@ export class DownloadJSONComponent implements OnChanges {
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
         let downloadParams = this.params;
+
+        delete downloadParams['report_parameters']['format_currency'];
+        delete downloadParams['report_parameters']['format_currency_configs'];
+
         downloadParams['report_parameters']['download'] = true;
         this.service.getProgrammaticDeliveryDataMetricsCSV(downloadParams).subscribe((result) => {
           this.downloadFile(result);
