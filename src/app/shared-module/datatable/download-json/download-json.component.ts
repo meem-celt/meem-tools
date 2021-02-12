@@ -19,6 +19,7 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() downloadUrl: String;
   @Input() title: String;
   @Input() filters;
+  @Input() urlId;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -135,16 +136,27 @@ export class DownloadJSONComponent implements OnChanges {
   download() {
     if (this.downloadForm.valid) {
       if (!this.isMetrics) {
-        this.downloadUrl = this.downloadUrl.split('?')[0];
+        if (this.urlId) {
+          // get param from url 
+          let downloadUrlArr = this.downloadUrl.split('&');
+          let paramString = this.downloadUrl.split('&').filter(el => el.includes(this.urlId));
+          this.downloadUrl = downloadUrlArr.join('&');
+          if (paramString && paramString[0]) {
+            let param = paramString[0].split('=')[0];
+            this.filters[param] = this.urlId;
+          }
+        }
+          this.downloadUrl = this.downloadUrl.split('?')[0];
+
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
-        this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-          value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)).subscribe((result) => {
-            this.downloadFile(result);
-          }, error => {
-            console.error(error);
-            this.createForm();
-          });
+          this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)).subscribe((result) => {
+              this.downloadFile(result);
+            }, error => {
+              console.error(error);
+              this.createForm();
+            });
         this.modalRef.hide();
       } else {
         this.downloadUrl = this.downloadUrl.split('?')[0];
