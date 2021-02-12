@@ -83,12 +83,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = this.form.controls[this.fields.key].value;
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
-      } else {
-        let today = new Date();
-        this.preselect = [new Date(new Date().setDate(today.getDate() - 7)), today];
-        this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
-        this.form.controls[this.fields.key].setValue(this.preselect);
-      }
+      } 
     }
   }
 
