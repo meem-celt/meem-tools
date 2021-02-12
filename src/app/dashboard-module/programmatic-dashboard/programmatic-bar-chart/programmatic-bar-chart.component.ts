@@ -477,10 +477,6 @@ export class ProgrammaticBarChartComponent implements OnInit {
         this.resultTotal = this.resultTotal + 1;
 
       }
-      console.log(this.revenueGraphData.labels)
-      console.log(this.selecteProgPartnerArr)
-      console.log(this.defaultParams.report_parameters.pagination.offset, this.defaultParams.report_parameters.pagination.limit)
-      console.log(this.selecteProgPartnerArr.length)
       if (this.resultTotal === this.revenueGraphData.series.length) {
         this.resultEmpty = true;
       } else {

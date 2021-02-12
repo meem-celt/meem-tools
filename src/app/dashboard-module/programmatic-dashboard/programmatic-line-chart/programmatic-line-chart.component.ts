@@ -84,7 +84,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
       anchorToPoint: true,
       appendToBody: true,
       tooltipFnc: (meta, y, index) => {
-        let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
+        let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip-programmatic' + meta);
         if (y) {
           if(tooltips[index]) {
             tooltips[index].style.visibility = 'visible';
@@ -103,7 +103,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
         } else {
           // Toggle visibility of all tooltips.
           for (let i = 0; i < 8; i++) {
-            let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
+            let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip-programmatic' + i);
             tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
           }
           document.querySelector<HTMLElement>('.prog-db-tooltip').style.visibility = 'hidden';
@@ -156,7 +156,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
       if (data.type === 'point') {
         var group = new Chartist.Svg('g', {
           style: 'visibility:hidden'
-        }, 'svg-tooltip' + data.seriesIndex);
+        }, 'svg-tooltip-programmatic' + data.seriesIndex);
 
         var circle = new Chartist.Svg('circle', {
           cx: [data.x],
