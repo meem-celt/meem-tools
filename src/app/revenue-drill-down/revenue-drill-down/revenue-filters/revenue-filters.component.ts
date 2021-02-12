@@ -85,7 +85,8 @@ export class RevenueFiltersComponent implements OnInit {
               this.initialLoad = true;
             }
           });
-          let value = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
+          let past_month_start = subMonths(startOfMonth(new Date()), 1);
+          let value = format(past_month_start, 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(past_month_start)), 'yyyy-MM-dd');
           this.form.controls['monthSelection'].setValue(value);
         });
         // submit data on first load by default
@@ -142,7 +143,8 @@ export class RevenueFiltersComponent implements OnInit {
           this.form.controls[el.key].reset();
         }
       })
-      let value = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
+      let past_month_start = subMonths(startOfMonth(new Date()), 1);
+      let value = format(past_month_start, 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(past_month_start)), 'yyyy-MM-dd');
       this.form.controls['monthSelection'].setValue(value);
       if (this.form.controls['programmaticPartner'].value.length > 0 && this.form.controls['programmaticPartner'].value[0]['name'] !== 'All' || this.form.controls['programmaticPartner'].value.length === 0) {
         this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);

@@ -212,7 +212,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
             "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
             "calculated_metrics": {
               "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), row.revenue__sum, 'revenue', row.partner_id), axis =1)"
+              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
             },
             "meta_in_response": "True"
           }
