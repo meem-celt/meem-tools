@@ -107,7 +107,6 @@ export class DownloadJSONComponent implements OnChanges {
 
 
   downloadFile(data: any) {
-    console.log('here?', data)
     var newBlob = new Blob([data]);
     if (window.navigator && window.navigator.msSaveOrOpenBlob) {
       window.navigator.msSaveOrOpenBlob(newBlob);
@@ -143,6 +142,9 @@ export class DownloadJSONComponent implements OnChanges {
           this.downloadUrl = downloadUrlArr.join('&');
           if (paramString && paramString[0]) {
             let param = paramString[0].split('=')[0];
+            if(param.includes('?')) {
+              param = param.slice(param.indexOf('?')+1, param.length);
+            }
             this.filters[param] = this.urlId;
           }
         }
