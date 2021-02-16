@@ -145,17 +145,31 @@
             if (typeof series !== 'undefined') {
               var seriesValue = [];
               seriesLabel = [];
+              var actualData = [];
               if (series[0].constructor === Object) { // multidimensional
                 for (var key in series) {
                   var val = series[key];
-                  seriesLabel.push(val.name);
                   if (typeof val.data[idx] !== 'undefined') {
-                    seriesValue[key] = val.data[idx];
+                    if(isNaN(val.data[idx]) === false) {
+                      actualData.push({ 'data': Number((val.actualData[idx]).toFixed(0)), 'name': val.name });
+                      seriesValue[key] = val.data[idx];
+                    } else {
+                      actualData.push({ 'data':null, 'name': val.name });
+                      seriesValue[key] = null;
+                    }
+                  } else {
+                    actualData.push({ 'data':null, 'name': val.name });
+                    seriesValue[key] = null;
                   }
                 }
+                //  Sort values in such a way that null values always come in last
+                seriesValue = seriesValue.sort(function (a, b) {  return (a===null)-(b===null) || -(a>b)||+(a<b);});
+                actualData = actualData.sort(function (a, b) {  return (a.data===null)-(b.data===null) || -(a.data>b.data)||+(a.data<b.data); });
+                actualData.forEach(function dataLoop(data, index) {
+                  seriesLabel.push(data.name);
+                });
               }
-
-              if (seriesValue.length > 0 && seriesValue.length === seriesLabel.length) {
+             if (seriesValue.length > 0 && seriesValue.length === seriesLabel.length) {
                 if (options.contentCallback && typeof options.contentCallback === 'function') {
                   return options.contentCallback(seriesLabel, seriesValue, chart);
                 }
@@ -163,12 +177,25 @@
                   var content = '';
                   content += '<span class="value-number">'+horizontalLabels[idx]+"</span>";
                   for (var key in seriesLabel) {
+                    var chartRef = document.getElementsByClassName(seriesLabel[key].toString().replace(/\s/g, '_'));
+                    var strokeColor = '';
+                    if(chartRef && chartRef[0] && chartRef[0].firstChild) {
+                      var strokeColor = getComputedStyle(chartRef[0].firstChild).stroke;
+                    }
                     content += '<div class="hint-item ct-series ct-series-'+classes[key]+'">';
-                    content += '<svg style="width:15px;height:15px;" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                    if(strokeColor) {
+                      content += '<svg style="width:15px;height:15px;stroke:'+ strokeColor +'" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                    } else {
+                      content += '<svg style="width:15px;height:15px;" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                    }
                     content += '<label class="ml-2" mt-1>'+seriesLabel[key]+':  </label>';
                     content += '<span class="ml-1 mt-1"><span class="value-prefix">'+options.valuePrefix+'</span>';
-                    content += '<span class="value-number">'+seriesValue[key]+'</span>';
-                    content += '<span class="value-suffix">'+options.valueSuffix+'</span> </span>';
+                    if(seriesValue[key] !== null) {
+                      content += '<span class="value-number">'+seriesValue[key]+'</span>';
+                      content += '<span class="value-suffix">'+options.valueSuffix+'</span> </span>';
+                    } else {
+                      content += '<span class="value-number">No Data</span>';
+                    }
                     content += '</div>';
                   }
                   return content;

@@ -55,6 +55,14 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
+  ngOnInit() {
+    if (this.fields["metaData"]["left90"]) {
+      this.bsConfig.containerClass += ' datepicker-left-90';
+    }
+    if (this.fields["metaData"]["right30"]) {
+      this.bsConfig.containerClass += ' datepicker-right-30';
+    }
+  }
 
   ngAfterViewInit() {
     this.getHeight();
@@ -120,6 +128,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
+    if(this.datepickerOpen) {
+      this.form.controls[this.fields.key].markAsTouched();
+    }
     let value = null
     if (event) {
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]

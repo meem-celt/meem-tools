@@ -85,7 +85,7 @@ button:disabled, button[disabled]{
     margin:  0 16px;
     background-color: #1f2232;
     border-radius: 25px;
-    height: 24px;
+    min-height: 24px;
 }
 .indicator-wrapper {
     margin: 0 5px;
@@ -98,18 +98,6 @@ button:disabled, button[disabled]{
     display: inline-block;
     top: -1px;
     position: relative;
-}
-.chart-series-a {
-    background-color: $live-green;
-}
-.chart-series-b {
-    background-color: $purpley;
-}
-.chart-series-c {
-    background-color: $light-gray;
-}
-.chart-series-d {
-    background-color: $tango-orange;
 }
 
 .vertical-series-indicators {

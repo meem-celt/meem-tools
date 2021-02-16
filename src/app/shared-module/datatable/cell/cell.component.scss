@@ -26,6 +26,17 @@
     font-size: 1rem;
 }
 
+/* Markers for revenue trend */
+.trend-up {
+    font-weight: 5400;
+    color: $live-green;
+}
+
+.trend-down {
+    font-weight: 400;
+    color: $danger_color;
+} 
+
 .status-padding {
     padding-left: 10px;
 }

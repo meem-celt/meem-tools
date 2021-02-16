@@ -80,6 +80,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   searchShowable: boolean = false;
   downloadAble: boolean = false;
   filterAble: boolean = false;
+  isMetrics: boolean = false;
   columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
@@ -350,21 +351,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  // urlReform(url) {
-  //   var date = new Date();
-  //   if (url.includes('created')) {
-  //     var dateString = date.getFullYear() + "-"
-  //       + (date.getMonth() + 1) + "-"
-  //       + date.getDate();
-  //     url = url + dateString;
-  //   } else if(url.includes('dateRange')) {
-  //     const dateRange = DateRange.dateRange(date);
-  //     const index = url.indexOf('dateRange') + 'dateRAnge'.length + 1;
-  //     url = url.slice(0,index) + dateRange + url.slice(url.indexOf('&'));
-  //   }
-  //   return url;
-  // }
-
   getSubmissionParams() {
     let submissionParams = {};
     switch (this.dTMeta['type']) {
@@ -375,18 +361,56 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
-            "dimensions": ["partner__name"],
-            "order_by": [{"field_name": "-partner__name"}],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "format_currency": true,
+            "format_currency_configs": [
+              {
+                "headers": [
+                  "revenue__sum", "ecpm"
+                ],
+                "decimal_places": 2,
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              },
+              {
+                "headers": [
+                  "ecpm_in_dollars", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
+                ],
+                "decimal_places": 2,
+                "locale": "en_US.utf8",
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              }
+            ],
+            "dimensions": ["partner__name", "partner_id"],
+            "order_by": [{ "field_name": "-partner__name" }],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
+              "ecpm": "data.apply(lambda row: min(1, row.revenue__sum/row.impressions__sum) * 100 if row.impressions__sum > 0 else 0, axis = 1)",
+              "ecpm_in_dollars": "data.apply(lambda row: min(1, row.revenue_in_dollars__sum/row.impressions__sum) * 100 if row.impressions__sum > 0 else 0, axis = 1)",
+              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
+            },
             "meta_in_response": "True"
           }
         }
-        if (this.externalDatatableFilterParams['partner__name']) {
-          this.filters = { ...this.filters, "partner__name": this.externalDatatableFilterParams['partner__name'] }
-        } else {
-          // If you are coming from one of the programmatic partner tabs.
-          delete this.filters["partner__name"];
+        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
+          let partnerFilters = [];
+          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
+            let filter = {
+              'field': 'partner__name',
+              'value': partner,
+              'operator_string': '=',
+              'include': true
+            }
+            partnerFilters.push(filter);
+          })
+
+          submissionParams['report_parameters']['dimension_filters'] = [{
+            'filters': partnerFilters,
+            'operator_string': 'or'
+          }];
         }
+        delete this.filters["partner__name"];
         break;
       case 'programmatic-partner':
         submissionParams = {
@@ -396,9 +420,32 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
+            "format_currency": true,
+            "format_currency_configs": [
+              {
+                "headers": [
+                  "revenue__sum", "ecpm__sum"
+                ],
+                "decimal_places": 2,
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              },
+              {
+                "headers": [
+                  "ecpm_in_dollars__sum", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
+                ],
+                "decimal_places": 2,
+                "locale": "en_US.utf8",
+                "append_space_bw_alias": true,
+                "include_comma_format": true
+              }
+            ],
             "dimensions": ["partner__name"],
-            "order_by": [{"field_name": "day"}],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "order_by": [{ "field_name": "day" }],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue", "ecpm_in_dollars", "ecpm"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+            },
             "meta_in_response": "True"
           }
         }
@@ -426,7 +473,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
     if (this.dTMeta && this.dTMeta['isPostApi']) {
       let submissionParams = this.getSubmissionParams();
+      this.isMetrics = true;
 
+      if (this.filters['monthSelection__range']) {
+        submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+        submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+
+        delete this.filters['monthSelection__range'];
+      } else if (this.filters['programmaticPartner']) {
+        this.filters['partner__name'] = this.filters['programmaticPartner'];
+        delete this.filters['programmaticPartner'];
+      }
 
       this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
         .subscribe((result) => {
@@ -439,6 +496,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.toggleMinHeight();
         });
     } else {
+      this.isMetrics = false;
       this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
         .subscribe((result) => {
           this.count = result['recordsTotal'];
@@ -459,6 +517,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   getExpandSwapDataForMetrics() {
     let swapLimit = 20;
     let submissionParams = this.getSubmissionParams();
+
+    if (this.sortingFilter.length > 0) {
+      submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+    }
+
+    if (this.filters['monthSelection__range']) {
+      submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+      submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+      delete this.filters['monthSelection__range'];
+    } else if (this.filters['programmaticPartner']) {
+      this.filters['partner__name'] = this.filters['programmaticPartner'];
+      delete this.filters['programmaticPartner'];
+    }
 
     if (this.limit === 20) {
       swapLimit = 10;
@@ -523,11 +594,31 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   updateSortingFilter() {
     let data: Array<String> = Array<String>(); // varaible initialized to form the query value for order params
-    this.sortingFilter.forEach(function (key) {
-      data.unshift(key.order + '' + key.orderingKey);
-    });
-    this.filters['ordering'] = data.join(',');
-    this.fetch(this.offset);
+    if (this.dTMeta && this.dTMeta['isPostApi']) {
+      let submissionParams = this.getSubmissionParams();
+      let offset = this.offset;
+      this.isMetrics = true;
+
+      submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+
+      this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+        .subscribe((result) => {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.outputRowCount();
+          this.getExpandSwapDataForMetrics();
+          this.toggleMinHeight();
+        });
+    } else {
+      this.isMetrics = false;
+      this.sortingFilter.forEach(function (key) {
+        data.unshift(key.order + '' + key.orderingKey);
+      });
+      this.filters['ordering'] = data.join(',');
+      this.fetch(this.offset);
+    }
   }
 
   toggleTableView(event) {
@@ -777,6 +868,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
+        return DatatableState.getEmptyState(this.footerTitle);
+      } else if (this.filters['partner__name']) {
         return DatatableState.getEmptyState(this.footerTitle);
       } else {
         return DatatableState.getEmptyStateSearch();

@@ -1,13 +1,13 @@
 <div [formGroup]="form" class="form-group has-feedback" (clickOutside)="showDropDown = false;">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
     <label class="control-label text-uppercase ts6" [attr.for]="fields.key"
-        *ngIf="fields.showLabel && isSameComponent">{{fields.label}}</label>
+        *ngIf="fields.showLabel && isSameComponent">{{fields.label}}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
         (click)="showDropDown = !showDropDown">
-        <input *ngIf="!preselect" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"
+        <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"
             appFieldFocus>
-        <input *ngIf="preselect" [id]="fields.key" type="text" class="form-control"
-            [value]="preselect | dateRangeTimeFormat" appFieldFocus>
+        <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
+            [value]="formattedValue" appFieldFocus>
         <div class="input-group-append input-group-btn">
             <button type="button" class="btn btn-default">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
@@ -19,10 +19,10 @@
         </bs-daterangepicker-inline>
         <div class="d-flex align-items-center mx-3 mb-3">
             <span class="sbh-12 l-color">Start Time: </span>
-            <timepicker [(ngModel)]="preselect[0]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
+            <timepicker [(ngModel)]="preselect[0]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}" *ngIf="preselect && preselect[0]">
             </timepicker>
             <span class="sbh-12 l-color">End Time: </span>
-            <timepicker [(ngModel)]="preselect[1]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}">
+            <timepicker [(ngModel)]="preselect[1]" (ngModelChange)="onValueChange(preselect)" [showSpinners]="false" [ngModelOptions]="{standalone: true}" *ngIf="preselect && preselect[1]">
             </timepicker>
         </div>
     </div>

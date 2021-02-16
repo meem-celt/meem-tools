@@ -2,6 +2,7 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorR
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DateRangeTimePipe } from 'src/app/shared-module/_pipes/dateRangeTimePipe/dateRangeTime.pipe';
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
@@ -16,7 +17,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
-  @Input() preselect: any;
+  @Input() preselect: any = [];
   @Input() datepickerOpen: boolean = false;
 
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
@@ -31,6 +32,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
+  formattedValue;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
@@ -64,11 +66,13 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         this.datePickerRangeRef.nativeElement.value = null
       } else {
         this.preselect = val;
+        this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       }
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+    
     this.cdr.detectChanges();
   }
 
@@ -78,7 +82,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     } else {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = this.form.controls[this.fields.key].value;
-      }
+        this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
+      } 
     }
   }
 
@@ -93,6 +98,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     if(event){
       this.preselect = event;
       this.form.controls[this.fields.key].setValue(this.preselect);
+      this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       this.cdr.detectChanges();
     }
   }

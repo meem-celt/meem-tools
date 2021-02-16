@@ -3,6 +3,7 @@ import { FormControl, FormGroup, FormBuilder, Validators } from '@angular/forms'
 import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
+import { MultiSelectCheckboxDropdownTogglableField } from '../multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable-field';
 import { SingleDatePickerField } from '../single-date-picker/single-date-picker-field';
 import { SingleDatePickerWithTimePickerField } from '../single-date-picker-with-timepicker/single-date-picker-with-timepicker-field';
 import { TextboxField } from '../text-box/textbox-field';
@@ -109,6 +110,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.multiSelectCheckboxDropdown):
         control = new MultiSelectCheckboxDropdownField(field);
+        break;
+      case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
+        control = new MultiSelectCheckboxDropdownTogglableField(field);
         break;
       case (InputFieldConfig.singleDatePicker):
         control = new SingleDatePickerField(field);
@@ -241,20 +245,22 @@ export class FieldControlService {
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
               const startKey = field.metaData['range_keys']['start_date'];
               const startTime = field.metaData['range_keys']['start_time'];
-
               const endKey = field.metaData['range_keys']['end_date'];
               const endTime = field.metaData['range_keys']['end_time'];
 
               let startDate = new Date(value[startKey]);
-              let startHours = value[startTime].split(':')[0];
-              let startMins = value[startTime].split(':')[1];
-              let startSecs = value[startTime].split(':')[2];
-
-              startDate.setHours(startHours);
-              startDate.setMinutes(startMins);
-              startDate.setSeconds(startSecs);
+              if(value[startTime]) {
+                let startHours = value[startTime].split(':')[0];
+                let startMins = value[startTime].split(':')[1];
+                let startSecs = value[startTime].split(':')[2];
+              
+                startDate.setHours(startHours);
+                startDate.setMinutes(startMins);
+                startDate.setSeconds(startSecs);
+              }
 
               let endDate = new Date(value[endKey]);
+              if(value[endTime]) {
               let endHours = value[endTime].split(':')[0];
               let endMins = value[endTime].split(':')[1];
               let endSecs = value[endTime].split(':')[2];
@@ -262,6 +268,7 @@ export class FieldControlService {
               endDate.setHours(endHours);
               endDate.setMinutes(endMins);
               endDate.setSeconds(endSecs);
+              }
 
               formGroup.controls[field['key']].setValue([startDate, endDate]);
             }
@@ -337,6 +344,8 @@ export class FieldControlService {
         case (InputFieldConfig.typeheadDropdown):
           if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
             values[field['key']] = formValue[field['key']]['id'];
+          } else if (formValue[field['key']] && typeof formValue[field['key']] === 'string') {
+            values[field['key']] = formValue[field['key']];
           }
           break;
         case (InputFieldConfig.datepickerRange):

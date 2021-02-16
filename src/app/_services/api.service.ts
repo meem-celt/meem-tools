@@ -22,7 +22,7 @@ export class ApiService {
 
   private headers = new HttpHeaders({
     'Content-Type': 'application/json; charset=utf-8',
-    Accept: 'application/json, text/plain'
+    'Accept': 'application/json, text/plain'
   });
 
   postLogin(data): Observable<LoginModel> {
@@ -468,8 +468,16 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
+  getProgrammaticDeliveryDataMetricsCSV(params, filters = {}): Observable<any> {
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': '*/*'
+    });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
+  }
+
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
   getLIneItemsByLeadId(id,fields) {

@@ -24,14 +24,15 @@ export class RateCardTreeComponent implements OnInit {
   @Input() rateCardJourney: number;
 
   @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
-  @ViewChild('tree', {static: false}) treeComponent: TreeComponent
-  @ViewChild('rateMatrixModal', {static: false}) rateMatrixModal: RateMatrixModalComponent;
+  @ViewChild('tree', { static: false }) treeComponent: TreeComponent
+  @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
   constructor(private service: ApiService) { }
 
   nodes;
   options: ITreeOptions = {
+    hasChildrenField: 'has_children',
     getChildren: (node) => {
-      return this.getChildNodes(node.data.level + 1, node.data.id);
+      return this.getChildNodes(node.data.level + 1, node.data.id); 
     },
   };
 
@@ -55,14 +56,14 @@ export class RateCardTreeComponent implements OnInit {
         this.getNodes();
       }
     }
-  } 
+  }
 
   ngOnInit(): void {
     this.getNodes();
   }
 
   handleRadioChange(evt, node) {
-    if (evt) {
+    if (evt !== undefined) {
       let target = evt['target'];
       if (target['checked']) {
         this.service.getRateCardValues(node.id).subscribe(result => {
@@ -75,11 +76,15 @@ export class RateCardTreeComponent implements OnInit {
     }
   }
 
+
+
   preselectRateCard(path) {
     let expandedNodeIds = {};
 
-    path.forEach(node => {
-      expandedNodeIds[node.id] = true;
+    path.forEach((node) => {
+      if (node.id !== path[0].id) {
+        expandedNodeIds[node.id] = true;
+      }
     })
 
 
@@ -90,7 +95,9 @@ export class RateCardTreeComponent implements OnInit {
     }
 
     setTimeout(() => {
-      this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
+      if(document.getElementById(`radio-${path[0].id}`)) {
+        this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
+      }
     }, 1000);
   }
 
@@ -102,14 +109,14 @@ export class RateCardTreeComponent implements OnInit {
   }
 
   getNodes() {
-    let params = `?level=0&fields=id,name,level`;
+    let params = `?level=0&fields=id,name,level,has_children,rates`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
     })
   }
 
   getChildNodes(level, id) {
-    let params = `?level=${level}&fields=id,name,level${id === 0 ? '' : `&parent=${id}`}`;
+    let params = `?level=${level}&fields=id,name,level,has_children,rates${id === 0 ? '' : `&parent=${id}`}`;
     return this.service.getRateCardElements(params).then(cards => {
       return cards;
     })

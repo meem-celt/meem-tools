@@ -1,7 +1,9 @@
 <div [formGroup]="form" class="dropdown" (clickOutside)="showDropDown = false;">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
-  <label class="control-label" [attr.for]="fields.key"
-    [ngClass]="fields.showLabel && isSameComponent ? 'd-block' : 'd-none'">{{fields.label}}</label>
+  <label [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''" class="text-uppercase ts6 " [attr.for]="fields.key">
+    <span [ngClass]="fields.showLabel && isSameComponent ? 'd-block' : 'd-none'">{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+    <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+  </label>
   <div class="input-group mb-3" (click)="showDropDown=!showDropDown">
     <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder" appFieldFocus>
     <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [value]="preselect | dateRangeTimeFormat" style="background: white;" appFieldFocus disabled>

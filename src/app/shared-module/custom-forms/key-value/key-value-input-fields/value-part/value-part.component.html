@@ -1,9 +1,8 @@
 
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
     <label class="text-uppercase d-flex justify-content-between" [attr.for]="fields.key">
-        <span>{{ fields.label }}</span>
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
     <div (clickOutside)="show = false;">
         <div class="add-on rounded" (click)="show = !show; search('')" #valueFeildArea [style.opacity]="show ? '0.3' : '1'">

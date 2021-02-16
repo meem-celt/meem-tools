@@ -13,7 +13,8 @@
     </div>
     <footer class="footer mt-4 mb-2 pt-3">
         <div class="d-flex justify-content-end" style="position: absolute;bottom:0;right: 0;left: 0;">
-            <button type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Apply Filter</button>
+            <button *ngIf="form_name === 'Revenue Drill-Down'" type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Apply Filter</button>
+            <button *ngIf="form_name === 'programmaticDrillDown'" type="button" [disabled]="!form.touched || form.get('programmaticPartner').value.length === 0" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Apply Filter</button>
         </div>
     </footer>
 </form>

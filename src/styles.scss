@@ -1868,6 +1868,10 @@ i.icon.negotiation {
 	left: 90px !important;
 }
 
+.datepicker-right-30 {
+	right: 30px !important;
+}
+
 .bs-datepicker-head {
 	.previous {
 		span {
@@ -2748,6 +2752,10 @@ main::after {
 	  }	
 }
 
+.modal-fit-content {
+	max-width: fit-content;
+}
+
 .bg-dark-mode {
 	background-color: #22263c;
 	.panel {
@@ -2851,5 +2859,11 @@ td > .btn-default {
 
 .pane-spinner {
     top: 50%;
-    left: 210px;
+	left: 210px;
+}
+
+.dashboard-disable {
+    pointer-events: none;
+    cursor:not-allowed !important;
+    opacity: 0.5;
 }

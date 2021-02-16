@@ -35,6 +35,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
     if (this.inputField) {
       this.inputField.nativeElement.value = '';
     }
+    this.offset = 0;
     this.getData();
   }
 

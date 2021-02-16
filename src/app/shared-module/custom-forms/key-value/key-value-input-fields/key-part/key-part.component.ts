@@ -74,13 +74,15 @@ export class KeyPartComponent {
           }
           this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
             this.fetchDropdOwnData = true;
-            this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
-            //pushing the removed item
-            result.results.filter(o => {
-              let found = false;
-              this.options.map(el => { if (o.id === el.id) { found = true; } });
-              if (!found) { this.options.push(o); }
-            });
+            if(this.options) {
+              this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+              //pushing the removed item
+              result.results.filter(o => {
+                let found = false;
+                this.options.map(el => { if (o.id === el.id) { found = true; } });
+                if (!found) { this.options.push(o); }
+              });
+            }
           });
         }
       }
@@ -108,25 +110,27 @@ export class KeyPartComponent {
 
   search(search) {
     this.searchText = search;
-   if (this.form.controls[this.fields.key]['metaData']) {
-    const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
-    let params = {};
-    if (excludedKey) {
-      params['id__in!'] = excludedKey.join(', ');
+    if (this.form.controls[this.fields.key]['metaData']) {
+      const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
+      let params = {};
+      if (excludedKey) {
+        params['id__in!'] = excludedKey.join(', ');
 
-    }
-    params['search'] = this.searchText;
-    this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
-      this.fetchDropdOwnData = true;
-      this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
-      //pushing the removed item
-      result.results.filter(o => {
-        let found = false;
-        this.options.map(el => { if (o.id === el.id) { found = true; } });
-        if (!found) { this.options.push(o); }
+      }
+      params['search'] = this.searchText;
+      this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
+        this.fetchDropdOwnData = true;
+        if (this.options) {
+          this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+          //pushing the removed item
+          result.results.filter(o => {
+            let found = false;
+            this.options.map(el => { if (o.id === el.id) { found = true; } });
+            if (!found) { this.options.push(o); }
+          });
+        }
       });
-    });
-  }
+    }
   }
 
   setValue(value) {

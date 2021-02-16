@@ -109,9 +109,11 @@ export class WizardComponent implements OnInit {
     this.activeTabFormName = this.activeTab['name'];
 
     if (this.activeTabFormName === 'Targeting') {
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
-        this.dataObj = result.lineItemDetails;
-      })
+      if (this.id) {
+        this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+          this.dataObj = result.lineItemDetails;
+        });
+      }
     }
   }
 
@@ -122,6 +124,10 @@ export class WizardComponent implements OnInit {
 
   confirmModalCloseFunc() {
     this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
+
+    if (Object.keys(this.dataObj).length > 0) {
+      this.id = this.dataObj['id'];
+    }
 
     this.dataShare.toggleWizardState({ 'open': false, 'id': this.id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
 
@@ -150,11 +156,15 @@ export class WizardComponent implements OnInit {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
 
+  confirmModalDiscard() {
+    this.modalService.hide(22);
+  }
+
   openModal() {
     this.resetData();
     this.dataObj = {};
     this.dataShare.setWizardRightClick({right : false, index: 0 });
-    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0' });
+    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true });
   }
 
   ngOnDestroy() {

@@ -2,6 +2,7 @@ import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, After
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
+import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
@@ -17,6 +18,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() public pageName;
   @Input() public displayData: any;
   @Input() public datatableFilterParams;
+  @Input() public preset;
+  isReset = false;
+  isUpdate = false;
+  isAction = true;
   @Input() public loopValue = [];
 
   @Output() public expandTable = new EventEmitter<Boolean>();
@@ -80,7 +85,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       this.customConfig = null;
     }
     this.selectedTabOption = activeTab;
-    this.dataShare.setTabChanged(true);    
+    this.dataShare.setTabChanged(true);
   }
 
   loadTab(activeTab) {
@@ -200,30 +205,50 @@ export class TabsComponent implements OnChanges, AfterViewInit {
         submissionParams = {
           "report_parameters": {
             "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
-            "dimensions": ["partner__name"],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "dimensions": ["partner__name", "partner_id"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
+              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
+            },
             "meta_in_response": "True"
           }
         }
-        if (this.externalDatatableFilterParams['partner__name']) {
-          filters = { "partner__name": this.externalDatatableFilterParams['partner__name'] }
-        } else {
-          filters = {};
+        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
+          let partnerFilters = [];
+          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
+            let filter = {
+              'field': 'partner__name',
+              'value': partner,
+              'operator_string': '=',
+              'include': true
+            }
+            partnerFilters.push(filter);
+          })
+
+          submissionParams['report_parameters']['dimension_filters'] = [{
+            'filters': partnerFilters,
+            'operator_string': 'or'
+          }];
         }
+        filters = {};
         break;
       case 'programmatic-partner':
         submissionParams = {
           "report_parameters": {
             "time_dimension": "day",
             "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
-            "metrics": ["impressions", "ad_requests", "fill_rate", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+            },
             "meta_in_response": "True"
           }
         }
@@ -262,5 +287,23 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   displayDataChangeDetech(event) {
     this.displayDataChange.emit(event);
+  }
+
+
+  formAction(action) {
+    if (action === 'reset') {
+      this.isReset = true;
+      this.isAction = true;
+    } else {
+      this.isUpdate = true;
+    }
+  }
+
+  onFormLoad(event) {
+    if (event) {
+      this.isReset = false;
+      this.isUpdate = false;
+      this.isAction = false;
+    }
   }
 }

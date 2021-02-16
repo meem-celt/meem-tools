@@ -43,7 +43,7 @@ export class RateMatrixModalComponent  {
 
   openModal() {
     this.loading = true;
-    this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-dialog-centered modal-lg' });
+    this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-dialog-centered modal-fit-content' });
   }
 
 }

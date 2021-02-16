@@ -1,6 +1,58 @@
-.footer {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: calc(100% - 200px);
+// .footer {
+//     position: absolute;
+//     right: 0;
+//     bottom: 0;
+//     width: calc(100% - 200px);
+// } 
+
+
+@import 'voiro-color';
+
+.tabs {
+    border-right: 1px solid $dark-gray;
+  }
+
+.white-background{
+    background-color: $white-color;
+    min-height: 425px;
+}
+
+ul {
+    list-style-type:none;
+}
+
+.active {
+    background-color: $option-white;
+    color: $dark-gray;
+}
+
+.form-elements {
+  // overflow: auto;
+  // overflow-x: hidden;
+  // min-height: 300px;
+  // max-height: 300px;
+  margin: 0 auto;
+}
+
+.spinner {
+  top: 50%;
+  left: 500px;
 } 
+
+.targeting {
+  max-height: 440px;;
+}
+
+.wizard-pane {
+  height: 640px
+}
+
+.wizard-pane-tabs {
+  height: 100%;
+  overflow-y: scroll;
+}
+
+.targeting-tabs {
+  overflow-y: scroll;
+  max-height: 350px;
+}

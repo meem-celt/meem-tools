@@ -18,7 +18,6 @@ export class SingleDatePickerComponent implements AfterViewInit {
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   bsConfig: Partial<BsDatepickerConfig>;
-  inputValue: string = new Date().toISOString().split('T')[0];
   dateValue: any;
   disabledValue: string;
   setHeight: string = 'h40';
@@ -66,8 +65,6 @@ export class SingleDatePickerComponent implements AfterViewInit {
     } else {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
-      } else {
-        this.preselect = new Date();
       }
     }
     if (changes && changes.datepickerOpen && this.datepicker) {

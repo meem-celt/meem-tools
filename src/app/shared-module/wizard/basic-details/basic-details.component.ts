@@ -61,6 +61,7 @@ export class BasicDetailsComponent implements OnInit {
           let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+          this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
           this.visitStateArr[this.index] = true;
           setTimeout(() => {
             this.loaded = true;
@@ -104,15 +105,27 @@ export class BasicDetailsComponent implements OnInit {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
 
+    if(localStorage.getItem('leadId')) {
+      this.service.getLeadCaptionData(localStorage.getItem('leadId')).subscribe(result => {
+        if(result) {
+          this.form.controls['lead'].setValue({'id':result.id,'name':result.name});
+        }
+      });
+    }
+
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
       let valueKeys = Object.keys(values);
 
-      Object.keys(this.form.controls).forEach(key => {
-        if (valueKeys.includes(key)) {
+      this.fields.forEach(field => {
+        const key = field.key;
+        if (field.controlType === "datepickerRangeWithTimepicker") {
+          const value = values[key].map(el => new Date(el));
+          this.form.get(key).setValue(value);
+        } else if (valueKeys.includes(key)) {
           this.form.get(key).setValue(values[key]);
         }
-      })
+      });
     }
     setTimeout(() => {
       this.loaded = true;

@@ -17,6 +17,7 @@ export class RevenueBreakdownWidgetComponent {
   @Input() header;
   @Input() showDate;
   @Input() mappings;
+  @Input() useCurrencyFormat;
 
   objectkeys = Object.keys;
   initialLoad: boolean = false;
@@ -25,6 +26,7 @@ export class RevenueBreakdownWidgetComponent {
   mainData = {};
   today = new Date();
   currencyFormat: string;
+  numberFormat: string;
   barData = [];
   barKey = '';
   labelMappings = [];
@@ -39,6 +41,7 @@ export class RevenueBreakdownWidgetComponent {
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.numberFormat = result.filter(el => el['name'] === 'number_locale')[0]['value'];
     });
   }
 
@@ -96,17 +99,30 @@ export class RevenueBreakdownWidgetComponent {
   getData(summaryData) {
     this.getWidth(summaryData);
     this.resultEmpty = false;
-    let max_currency = Math.max.apply(null, Object.values(summaryData));
-    max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
 
+    if (this.useCurrencyFormat) {
+      let max_currency = Math.max.apply(null, Object.values(summaryData));
+      max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
 
-    Object.keys(this.resultData).forEach(key => {
-      this.resultData[key] = Number(NumberFormat.nFormatter(summaryData[key], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-    })
+      Object.keys(this.resultData).forEach(key => {
+        this.resultData[key] = Number(NumberFormat.nFormatter(summaryData[key], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+      })
+    } else {
+      let max_number = Math.max.apply(null, Object.values(summaryData));
+      max_number = NumberFormat.nFormatter(max_number, 0, this.numberFormat);
+
+      Object.keys(this.resultData).forEach(key => {
+        this.resultData[key] = Number(NumberFormat.nFormatter(summaryData[key], 2, this.numberFormat, max_number.si)) + ' ' + max_number.symbol;
+      })
+    }
+
 
     let mainIndex = this.mappings.findIndex(item => item.isMain);
+
+    let main_max = NumberFormat.nFormatter(summaryData[this.mappings[mainIndex].value], 2, this.numberFormat);
+
     this.mainData = { ...this.mappings[mainIndex] };
-    this.mainData['sum'] = this.resultData[this.mappings[mainIndex].value];
+    this.mainData['sum'] = main_max['value'] + ' ' + main_max['symbol'];
 
     setTimeout(res => {
       this.initialLoad = true;

@@ -33,6 +33,7 @@ export class GoalDetailComponent implements OnInit {
   goalTargeingData;
   expandMetaData = false;
   goalSummary;
+  preset = 'GoalTargetingPreset';
 
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;

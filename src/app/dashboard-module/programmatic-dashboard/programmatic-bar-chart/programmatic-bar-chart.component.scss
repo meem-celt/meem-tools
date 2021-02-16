@@ -56,7 +56,7 @@
         bottom: 50%;
         z-index: 1000;
         opacity: 0.5;
-        left: -10px;
+        left: -5px;
         &:hover {
             opacity: 1;  
         }
@@ -112,18 +112,6 @@ button:disabled, button[disabled]{
     display: inline-block;
     top: -1px;
     position: relative;
-}
-.chart-series-a {
-    background-color: $live-green;
-}
-.chart-series-b {
-    background-color: $purpley;
-}
-.chart-series-c {
-    background-color: $light-gray;
-}
-.chart-series-d {
-    background-color: $tango-orange;
 }
 
 .vertical-series-indicators {

@@ -40,7 +40,9 @@ export class LineItemDetailComponent {
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
+  preset = 'LineItemTargetingPreset';
   dataSubscription: any;
+  summaryData;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -163,6 +165,7 @@ export class LineItemDetailComponent {
 
   valueChangeDetect(event) {
     if (event) {
+      this.summaryData = event;
       // this.getLineItemDetails();
       this.counter++;
     }

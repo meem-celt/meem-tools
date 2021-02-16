@@ -63,6 +63,34 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
   }
 
+  ngAfterViewChecked() {
+    if (this.form && this.form.controls && this.form.controls['advertiser']) {
+      this.form.controls['advertiser'].valueChanges.subscribe(res => {
+        const brandFeild = this.fields.filter(el => el.key === 'brand')[0];
+        if (res) {
+          this.form.controls['brand'].setValue('');
+          if (!brandFeild.url.includes(res.id)) {
+            if (brandFeild.url.includes('advertiser=')) {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
+            } else {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.length - 1) + '&advertiser=' + res.id + '&';
+            }
+          } else {
+            let prevId = brandFeild.url.slice(brandFeild.url.indexOf('advertiser=') + 11);
+            if (brandFeild.url.includes('advertiser=') && Number(this.id) === Number(prevId.slice(0, prevId.length - 1))) {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
+            }
+          }
+        } else {
+          if (brandFeild.url.includes('advertiser=')) {
+            this.form.controls['brand'].setValue('');
+            brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser='));
+          }
+        }
+      });
+    }
+  }
+
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.loadForm(result.results);
@@ -211,6 +239,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.fields = [];
     this.isFormReset = true;
     this.formFieldOrderingState = [];
+    this.previousValues = {};
     this.getFormConfigurations(this.formName);
   }
 
@@ -219,7 +248,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
       let patchData = new FormData();
         Object.keys(values).forEach(element => {
-          patchData.append(element, values[element]);
+          if(values[element]) {
+            patchData.append(element, values[element]);
+          }
         });
       if (this.id) {
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {

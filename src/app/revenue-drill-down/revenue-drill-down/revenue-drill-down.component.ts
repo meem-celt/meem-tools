@@ -39,6 +39,7 @@ export class RevenueDrillDownComponent implements OnInit {
 
   /* Inputs for loop value on tabs */
   selectedPartners;
+  useCurrencyFormat: boolean = true;
 
   /* Inputs for Pipeline Revenue Breakdown Widget */
   pipelineWidgetHeight = 185;
@@ -64,7 +65,7 @@ export class RevenueDrillDownComponent implements OnInit {
       label: 'Inventory',
       isMain: false,
       isBar: false,
-      value: 'ad_requests__sum'
+      value: 'inventory__sum'
     },
   ]
   regularWidgetMappings = [
@@ -152,7 +153,7 @@ export class RevenueDrillDownComponent implements OnInit {
       this.page = DatatableConfig.PROGRAMMATIC_DRILLDOWN;
     } else {
       this.page = DatatableConfig.REVENUE_DRILLDOWN;
-      this.selectedPartners = undefined;
+      this.selectedPartners = [];
     }
   }
 
@@ -179,7 +180,8 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   setSelectedPartners(partners) {
-    this.selectedPartners = partners;
+    // to detect changes in the array
+    this.selectedPartners = [].concat(partners);
   }
 
   getRevenueSummaryData(params) {
@@ -187,6 +189,7 @@ export class RevenueDrillDownComponent implements OnInit {
     this.summaryData = {};
 
     if (this.page === DatatableConfig.REVENUE_DRILLDOWN) {
+      this.useCurrencyFormat = true;
       this.widgetMappings = this.regularWidgetMappings;
       this.revenueReconciledHeader = {
         title: 'Revenue',
@@ -197,10 +200,11 @@ export class RevenueDrillDownComponent implements OnInit {
         this.pipelineData = (res.total_delivered_revenue).toString();
       });
     } else {
+      this.useCurrencyFormat = false;
       this.widgetMappings = this.programmaticWidgetMappings;
       this.revenueReconciledHeader = {
         title: 'Revenue (in INR) ',
-        subtitle: params['partner__name'] ? params['partner__name'] : 'Overall'
+        subtitle: params['partner__name'] ? params['partner__name'].length > 1 ? `${params['partner__name'][0]} + ${params['partner__name'].length - 1} partners selected` : params['partner__name'] : 'Overall'
       }
 
       let submissionParams = {
@@ -211,7 +215,7 @@ export class RevenueDrillDownComponent implements OnInit {
           },
           "metrics": [
             "impressions",
-            "ad_requests",
+            "inventory",
             "revenue_in_dollars",
           ]
         }
@@ -229,14 +233,38 @@ export class RevenueDrillDownComponent implements OnInit {
         }
       }
 
+      let partnerFilters = [];
+
+      if (params['partner__name'] && params['partner__name'].length > 0) {
+        params['partner__name'].forEach(partner => {
+          let filter = {
+            'field': 'partner__name',
+            'value': partner,
+            'operator_string': '=',
+            'include': true
+          }
+          partnerFilters.push(filter);
+        })
+  
+        submissionParams['report_parameters']['dimension_filters'] = [{
+          'filters': partnerFilters,
+          'operator_string': 'or'
+        }];
+
+        submissionParamsForPipeline['report_parameters']['dimension_filters'] = [{
+          'filters': partnerFilters,
+          'operator_string': 'or'
+        }];
+      }
+
       let newParams = { ...params };
       delete newParams['date__range'];
 
-      this.service.getProgrammaticDeliveryDataMetrics(submissionParams, newParams).subscribe(res => {
-        this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "ad_requests__sum": null, "revenue_in_dollars__sum": null };
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParams).subscribe(res => {
+        this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "inventory__sum": null, "revenue_in_dollars__sum": null };
       })
 
-      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline).subscribe(res => {
         this.pipelineData = res.length > 0 && res[0]['revenue__sum'] ? (res[0]['revenue__sum']).toString() : '0';
       })
     }

@@ -1,8 +1,7 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
-        <span>{{ fields.label }}</span>
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
     <div (clickOutside)="show = false;">
         <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
@@ -11,12 +10,12 @@
                 [formControlName]="fields.key" readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
                 <button class="btn btn-default h-100">
-                    <span [ngClass]="show ? 'icon-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
+                    <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
                 </button>
             </div>
         </div>
         <div class="form-group" *ngIf="fields.disabled">
-            <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key"
+            <input type="text" class="form-control" [value]="getValue()" [id]="fields.key"
                 [placeholder]="fields.placeHolder" disabled>
         </div>
         <div class="col-12 dropdown-content" *ngIf="show">
