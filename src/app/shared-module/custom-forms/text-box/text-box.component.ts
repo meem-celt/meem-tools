@@ -33,19 +33,25 @@ export class TextBoxComponent implements AfterViewInit {
 
     this.form.controls[this.fields.key].valueChanges.subscribe(res => {
        if(res) {
-         if(this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-           let url = this.fields.url + res;
-          this.service.getBaseURL(url).subscribe(result => {
-            if (result.results) {
-              if(result.results.length > 0) {
-                this.isValueExist = true;
-                this.form.setErrors({ 'incorrect': true });
-              } else {
-                this.isValueExist = false;
-                this.form.setErrors({});
-              }
-            }
-          });
+         // check if form is opened in edit state
+         if (this.fields.metaData.editValue && res === this.fields.metaData.editValue) {
+           this.isValueExist = false;
+           this.form.setErrors({});
+         } else {
+          if(this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+            let url = this.fields.url + res;
+           this.service.getBaseURL(url).subscribe(result => {
+             if (result.results) {
+               if(result.results.length > 0) {
+                 this.isValueExist = true;
+                 this.form.setErrors({ 'incorrect': true });
+               } else {
+                 this.isValueExist = false;
+                 this.form.setErrors({});
+               }
+             }
+           });
+          }
          }
        }
     });

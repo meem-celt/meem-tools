@@ -62,6 +62,10 @@ export class BasicDetailsComponent implements OnInit {
           this.fields = this.fieldCS.toFormFieldObjects(formFields);
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
+          let indexOfCheckField = this.fields.findIndex(el => el.metaData.checkForExistingValue);
+          if (indexOfCheckField > -1) {
+            this.fields[indexOfCheckField].metaData['editValue'] = this.fields[indexOfCheckField].value;
+          }
           this.visitStateArr[this.index] = true;
           setTimeout(() => {
             this.loaded = true;
