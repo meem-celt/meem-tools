@@ -1,9 +1,10 @@
-import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
 import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { NotiticationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { Title } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-top-header',
@@ -24,17 +25,22 @@ export class TopHeaderComponent implements OnInit {
   reportPane = false;
   reportRead = true;
   icon;
+  titleSubscription: any;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
-    private renderer : Renderer2,
+    private renderer: Renderer2,
     private notificationShare: NotiticationShare,
     private api: ApiService,
+    private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private titleService: Title) {
       router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';
+          this.title = '';
+          this.toolTipText = '';
         }
       });
     }
@@ -43,16 +49,17 @@ export class TopHeaderComponent implements OnInit {
     this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
       this.editPencil = result;
     });
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result.hasOwnProperty('tooltipText')) {
-        this.toolTipText = result['tooltipText'];
+    if (this.titleSubscription) {
+      this.titleSubscription.unsubscribe();
+    }
+    this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      if(result['title']) {
+        this.titleService.setTitle(result['title']);
       }
-      if (result.hasOwnProperty('ellipsesText')) {
-        this.title = result['ellipsesText'];
+      if(result['data'] && result['data'].name) {
+        this.titleService.setTitle(result['data'].name);
       }
-      if (result.hasOwnProperty('icon')) {
-        this.icon = result['icon'];
-      }
+      this.cdr.detectChanges();
     });
 
     this.notificationShare.getReports().subscribe(value => {
@@ -76,22 +83,23 @@ export class TopHeaderComponent implements OnInit {
           });
         }
       }
-  });
+    });
   }
 
   @HostListener("window:scroll", [])
   onWindowScroll() {
     this.sticky = window.pageYOffset >= 20;
+    this.dataShare.toggleSticky(this.sticky);
     if (this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.hide(); }
   }
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.show(); }
   }
-​
+
   @HostListener('mouseleave') onMouseLeave() {
     if (this.tooltip && this.toolTipText) { this.hide(); }
   }
-​
+
   show() {
     this.create();
     this.setPosition();
@@ -130,7 +138,7 @@ export class TopHeaderComponent implements OnInit {
     if (style.paddingTop) {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
+    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop;
     let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
 
     // bottom position    
@@ -144,7 +152,7 @@ export class TopHeaderComponent implements OnInit {
     //left position
     let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
     let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
-    if(topForTopTooltip > 0 && leftForTopTooltip > 0) {
+    if (topForTopTooltip > 0 && leftForTopTooltip > 0) {
       this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
       this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
       this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
@@ -163,18 +171,10 @@ export class TopHeaderComponent implements OnInit {
     }
   }
 
-  toggle() {
-    // this.addToggle = !this.addToggle;
-    this.dataShare.toggleAddState({'isOpened': true, 'activeURL': this.router.url});
-  }
-  toggleEdit() {
-    this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
-  }
-
   isNotificationRead(params = {}) {
     params['content_type__model'] = 'reportjob';
     params['readStatus'] = 'unread';
-    
+
     this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.reportRead = !Boolean(result);
     });
@@ -194,7 +194,6 @@ export class TopHeaderComponent implements OnInit {
       const report = {
         'fields': 'id,name,alias,start_date,end_date,report_file,author'
       };
-      this.snackbarService.clear();
       this.api.getReportsJob(data['report_id'], report).subscribe(result => {
         let html;
         if (result['author'].toLowerCase() == 'you') {
@@ -202,32 +201,33 @@ export class TopHeaderComponent implements OnInit {
         } else {
           html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ml-3"></span>';
         }
-        this.snackbarService.add({
+        this.dataShare.setSnackbarShow({
           msg: 'Report ready for download',
           html: html,
           action: [
             {
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();  
-              }
+              text: "Close"
             },
             {
             text: 'Download',
             color: '#228cff',
-            onClick: ()=> {
+            onClick: (snack)=> {
               let a = document.createElement("a");
               document.body.appendChild(a);
               a.href = result['report_file'];
               a.click();
               document.body.removeChild(a);
               this.isNotificationRead();
-              this.snackbarService.clear();
+              this.snackbarService.remove(snack.id);
             }
           }],
           timeout: 5000
         });
       });
+    }
   }
+
+  ngOnDestroy() {
+    this.titleSubscription.unsubscribe();
   }
 }

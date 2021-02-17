@@ -1,0 +1,8 @@
+<div [hidden]="fields.metaData.hidden" [formGroup]="form" class="form-group">
+    <label [attr.for]="fields.key" class="text-uppercase ts6">
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+    </label>
+    <textarea class="form-control" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
+     autocomplete="off" (input)="onInput($event)" rows="5" appFieldFocus></textarea>
+</div>

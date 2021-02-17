@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
+import { TreeModule } from '@circlon/angular-tree-component';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
@@ -34,12 +34,11 @@ import { DownloadJSONComponent } from './datatable/download-json/download-json.c
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
-import { ConfirmDialogComponent } from './dailog/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from './dialog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
-import { LineItemTargetingComponent } from './tabs/line-item-targeting/line-item-targeting.component';
-import { GoalTargetingComponent } from './tabs/goal-targeting/goal-targeting.component';
+import { LineItemTargetingSummaryComponent } from '../core-module/lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -73,6 +72,7 @@ import { VideoPositionSelectPodComponent } from './custom-forms/video-position/v
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { DateRangeTimePipe } from './_pipes/dateRangeTimePipe/dateRangeTime.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
@@ -95,11 +95,36 @@ import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-drop
 import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
+import { WizardComponent } from './wizard/wizard.component';
+import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
+import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
+import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
+import { BasicDetailsComponent } from './wizard/basic-details/basic-details.component';
+import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
+import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
+import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
+import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
+import { TargetingComponent } from './tabs/targeting/targeting.component';
+import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
+import { SingleDatePickerWithTimePickerComponent } from './custom-forms/single-date-picker-with-timepicker/single-date-picker-with-timepicker.component';
+import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
+import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
+import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { UploadModalComponent } from './upload-modal/upload-modal.component';
 import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
 import { UploadComponent } from './upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
+import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
+import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
+import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
+import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
+import { ToggleComponent } from './toggle/toggle.component';
+import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
+import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
+import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
+import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 
 @NgModule({
   declarations: [
@@ -119,6 +144,7 @@ import { FilePreviewComponent } from './file-preview/file-preview.component';
     FilterComponent,
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
+    SingleDatePickerWithTimePickerComponent,
     FormArrayComponent,
     MultiSelectTypeheadDropDownComponent,
     ColumnSelectionComponent,
@@ -128,9 +154,8 @@ import { FilePreviewComponent } from './file-preview/file-preview.component';
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     NonAjaxSearchPipe,
-    LineItemTargetingComponent,
+    LineItemTargetingSummaryComponent,
     EllipsesDirective,
-    GoalTargetingComponent,
     SimpleDropdownComponent,
     KeyValueComponent,
     RadioComponent,
@@ -146,6 +171,7 @@ import { FilePreviewComponent } from './file-preview/file-preview.component';
     FileSizePipe,
     ComboDatepickerComponent,
     DateRangePipe,
+    DateRangeTimePipe,
     TimePickerComponent,
     BackdropDirective,
     NumberFormatPipe,
@@ -180,6 +206,31 @@ import { FilePreviewComponent } from './file-preview/file-preview.component';
     DatatableDocumentsComponent,
     UploadComponent,
     FilePreviewComponent,
+    WizardComponent,
+    WizardTabComponent,
+    WizardSummaryPaneComponent,
+    WizardFormPaneComponent,
+    BasicDetailsComponent,
+    RateDetailsComponent,
+    RateCardTreeComponent,
+    RateMatrixModalComponent,
+    DiscountCalculatorComponent,
+    TargetingComponent,
+    DateRangePickerWithTimepickerComponent,
+    LineItemDocumentsComponent,
+    UploadButtonComponent,
+    PageComponentActionDirective,
+    FieldFocusDirective,
+    TargetingComponent,
+    ImageUploadComponent,
+    ToggleFieldComponent,
+    AlignValuesRightPipe,
+    RevenueBreakdownWidgetComponent,
+    ToggleComponent,
+    TextAreaComponent,
+    CreateButtonFormFieldComponent,
+    ContactFieldComponent,
+    MultiSelectCheckboxDropdownTogglableComponent,
   ],
   imports: [
     CommonModule,
@@ -191,6 +242,7 @@ import { FilePreviewComponent } from './file-preview/file-preview.component';
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
     FormsModule,
+    TreeModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,
@@ -224,7 +276,13 @@ import { FilePreviewComponent } from './file-preview/file-preview.component';
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent
+    RevenueReconGoalLevelComponent,
+    PageComponentActionDirective,
+    FieldFocusDirective,
+    LineItemTargetingSummaryComponent,
+    WizardComponent,
+    RevenueBreakdownWidgetComponent,
+    ToggleComponent
   ],
   providers: [
     FormatNumberPipe,
@@ -232,6 +290,7 @@ import { FilePreviewComponent } from './file-preview/file-preview.component';
     BsModalRef,
     SnackbarService,
     DialogBoxService,
+    AlignValuesRightPipe,
   ],
 })
 export class SharedModuleModule { }

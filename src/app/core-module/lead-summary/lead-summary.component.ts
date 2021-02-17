@@ -16,24 +16,27 @@ export class LeadSummaryComponent implements OnInit {
   addButtonToggle: boolean;
   hide = false;
   page: string;
-  sticky = false;
   title = "Lead List & Summary";
+  paneKey: string;
+
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-      }
-    });
+    if (this.router.url === '/core') {
+      this.dataShare.getToggleAddState().subscribe(result => {
+        if (this.router.url === result['activeURL']) {
+          this.addButtonToggle = result['isOpened'];
+          this.paneKey = result['key'];
+        }
+      });
+    }
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
 
   ngOnInit() {
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
   }
 
   toggleView(event) {

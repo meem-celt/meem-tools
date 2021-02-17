@@ -16,7 +16,7 @@
             color: $gainsboro;
             opacity: 1;
         }
-        border-bottom: 1px solid #e2e3eb;
+        border-bottom: 1px solid $section-border;
     }
     #img-preview {
         height: 250px;

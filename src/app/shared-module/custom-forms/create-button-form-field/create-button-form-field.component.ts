@@ -1,0 +1,45 @@
+import { AfterViewInit, Component, Input } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-create-button-form-field',
+  templateUrl: './create-button-form-field.component.html',
+  styleUrls: ['./create-button-form-field.component.scss']
+})
+export class CreateButtonFormFieldComponent implements AfterViewInit {
+  
+  @Input() fields: any;
+  @Input() form: FormGroup;
+  showButton = false;
+  config: createButtonFieldInterface;
+
+  constructor(private router: Router) { }
+
+  ngAfterViewInit(): void {
+    this.getConfig();
+  }
+
+  getConfig() {
+    const keys = ['name', 'key', 'paramsName'];
+    if (this.fields.metaData.hasOwnProperty("createRightPane") 
+          && keys.every(key => this.fields.metaData["createRightPane"].hasOwnProperty(key))) {
+      this.showButton = true;
+      this.config = this.fields.metaData["createRightPane"];
+    }
+  }
+
+  onClickNavigate() {
+    let url = window.location.href.split("?")[0];
+    url += "?" + this.config.paramsName + "=" + this.config.key;
+    window.open(url, '_blank');
+  }
+
+}
+
+
+export class createButtonFieldInterface {
+  name: string;
+  key: string;
+  paramsName: string;
+}

@@ -2,6 +2,7 @@ import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, C
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import * as uuid from 'uuid';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-key-part',
@@ -19,6 +20,8 @@ export class KeyPartComponent {
   searchText: string = '';
   @Output() keyChange = new EventEmitter();
   disableForm = false;
+  fetchDropdOwnData = false;
+  next = 0;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
@@ -48,6 +51,7 @@ export class KeyPartComponent {
       } else {
         this.disableForm = false;
       }
+      this.valueDropDown =  val ? val : '';
     });
     this.cdr.detectChanges();
   }
@@ -58,21 +62,27 @@ export class KeyPartComponent {
       this.show = false;
     } else {
       if (this.fields.key === "key") {
+        if(!this.show) {
+          this.fetchDropdOwnData = false;
+        }
         if (this.form.controls[this.fields.key]['metaData']) {
           const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
           let params = {};
           if (excludedKey) {
-            params['keyId__in!'] = excludedKey.join(', ');
+            params['id__in!'] = excludedKey.join(', ');
 
           }
           this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
-            this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
-            //pushing the removed item
-            result.results.filter(o => {
-              let found = false;
-              this.options.map(el => { if (o.id === el.id) { found = true; } });
-              if (!found) { this.options.push(o); }
-            });
+            this.fetchDropdOwnData = true;
+            if(this.options) {
+              this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+              //pushing the removed item
+              result.results.filter(o => {
+                let found = false;
+                this.options.map(el => { if (o.id === el.id) { found = true; } });
+                if (!found) { this.options.push(o); }
+              });
+            }
           });
         }
       }
@@ -88,19 +98,39 @@ export class KeyPartComponent {
     }
   }
 
-  getData() {
-    let params = {};
+  getData(params = {}) {
     if (this.searchText) {
       params['search'] = this.searchText;
     }
     this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
+      this.fetchDropdOwnData = true;
       this.options = result.results;
     });
   }
 
   search(search) {
     this.searchText = search;
-    this.getData();
+    if (this.form.controls[this.fields.key]['metaData']) {
+      const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
+      let params = {};
+      if (excludedKey) {
+        params['id__in!'] = excludedKey.join(', ');
+
+      }
+      params['search'] = this.searchText;
+      this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
+        this.fetchDropdOwnData = true;
+        if (this.options) {
+          this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+          //pushing the removed item
+          result.results.filter(o => {
+            let found = false;
+            this.options.map(el => { if (o.id === el.id) { found = true; } });
+            if (!found) { this.options.push(o); }
+          });
+        }
+      });
+    }
   }
 
   setValue(value) {
@@ -117,8 +147,18 @@ export class KeyPartComponent {
     this.show = !this.show;
   }
 
-  refreshDropdownData() {
-    this.show = false;
-    this.search(' ');
+  @HostListener('scroll') scroll() {
+    let obj = document.getElementById('typehead-dropdown-scroller');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+    //  this.getData();
+    }
+  }
+
+  isSelect(opt) {
+    if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
+      return true;
+    }
+    return false;
   }
 }

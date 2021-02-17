@@ -1,20 +1,19 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
     <label [attr.for]="fields.key" class="text-uppercase d-flex justify-content-between" *ngIf="fields.showLabel">
-        <span>{{ fields.label }}</span>
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
     <div clickOutside (clickOutside)="show = false">
-        <div class="input-group add-on input-field" (click)="show = !show">
-            <input [type]="fields.type" class="form-control" [value]="getValue()" readonly="readonly">
+        <div class="input-group add-on input-field" (click)="show = !show;">
+            <input [type]="fields.type" class="form-control cursor" [value]="getValue()" readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
-                <button class="btn btn-default">
-                    <span class="dropdown-icon icon-size-8"></span>
+                <button class="btn btn-default h-100">
+                    <span [ngClass]="show? 'icon-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
                 </button>
             </div>
         </div>
         <div class="col-12 dropdown-content" *ngIf="show">
-            <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+            <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">{{opt.name}}</option>
         </div>
     </div>
 </div>

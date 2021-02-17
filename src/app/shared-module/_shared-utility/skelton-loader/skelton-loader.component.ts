@@ -14,11 +14,13 @@ export class SkeltonLoaderComponent {
   @Input() mClass;
   @Input() backgroundColor;
   @Input() backgroundAnimationColor;
+  animationClass = {'#22263C':'top','#383B52':'top-header','#E5E7EF':'bottom'};
   constructor() { }
   getMyStyles() {
     const myStyles = {
       'width.px': this.width ? this.width : '',
       'height.px': this.height ? this.height : '',
+      'height': this.height ? this.height : '',
       'border-radius': this.circle ? '50%' : '',
       'margin-left.px': this.left ? this.left : '',
       'margin-top.px': this.top ? this.top : '',
@@ -28,8 +30,12 @@ export class SkeltonLoaderComponent {
     return myStyles;
   }
   getClasses() {
-    let classDiv = [this.mClass ? this.mClass : '', this.backgroundAnimationColor === '#22263C' ? 'top' : 'bottom'];
+    let classDiv = [this.mClass ? this.mClass : '', this.getBackgroundAnimationClass()];
     return classDiv;
   }
-
+  
+  getBackgroundAnimationClass() {
+     let backGroundClass =  Object.keys(this.animationClass).filter(el => el === this.backgroundAnimationColor);
+    return this.animationClass[backGroundClass[0]];
+ } 
 }

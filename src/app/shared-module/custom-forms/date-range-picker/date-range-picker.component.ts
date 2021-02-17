@@ -2,27 +2,32 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorR
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import subDays  from 'date-fns/subDays';
+import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
+import { InputFieldConfig } from '../../_config/input-field.config';
 
 @Component({
   selector: 'app-date-range-picker',
   templateUrl: './date-range-picker.component.html',
-  styleUrls: ['./date-range-picker.component.scss']
+  styleUrls: ['./date-range-picker.component.scss'],
 })
+
 export class DateRangePickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
+
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
+  appendTime = null;
 
   bsConfig: Partial<BsDatepickerConfig>;
-  
+
 
   disabledValue: string;
   setHeight: string = 'h40';
@@ -50,6 +55,14 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
+  ngOnInit() {
+    if (this.fields["metaData"]["left90"]) {
+      this.bsConfig.containerClass += ' datepicker-left-90';
+    }
+    if (this.fields["metaData"]["right30"]) {
+      this.bsConfig.containerClass += ' datepicker-right-30';
+    }
+  }
 
   ngAfterViewInit() {
     this.getHeight();
@@ -69,7 +82,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
-      if(res){
+      if(res && !this.datepickerOpen){
         this.datepicker.hide();
       }
      });
@@ -115,11 +128,14 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    let value = null
-    if(event){
-      value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+    if(this.datepickerOpen) {
+      this.form.controls[this.fields.key].markAsTouched();
     }
-    this.form.controls[this.fields.key].setValue(value);
+    let value = null
+    if (event) {
+      value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
+      this.form.controls[this.fields.key].setValue(value);
+    }
   }
 
   getDateValue() {
@@ -138,5 +154,9 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
+  }
+
+  get isSameComponent() {
+    return this.fields.controlType === InputFieldConfig.datepickerRange;
   }
 }

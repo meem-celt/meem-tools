@@ -1,0 +1,13 @@
+<div class="rate-card-tree">
+    <tree-root #tree [(state)]="treeState" [nodes]="nodes" [options]="options">
+        <ng-template #treeNodeTemplate let-node let-index="index">
+            <div class="radio m-0">
+                <input *ngIf="node.data.rates && node.data.rates.length > 0" id="radio-{{node.data.id}}" (change)="handleRadioChange($event, node.data); $event.preventDefault()" name="radio"
+                    type="radio">
+                <label for="radio-{{node.data.id}}" style="color: #2f325a;"
+                    class="radio-label cursor t-12">{{ node.data.name }}</label>
+            </div>
+        </ng-template>
+    </tree-root>
+</div>
+<app-rate-matrix-modal [value]="rateCardId" [result]="rateCardResult" #rateMatrixModal></app-rate-matrix-modal>

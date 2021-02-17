@@ -1,0 +1,77 @@
+<div class="rounded h-100 wizard-summary-pane d-flex flex-column">
+    <div class="header sbh-14 w-color">
+        Summary
+    </div>
+    <div class="pane-body flex-grow-1">
+        <div class="row m-0">
+            <div class="col p-0 d-flex">
+                <span class="icon2-line-item ic-20 cg-color mr-1"></span>
+                <span class="t-14 w-color item-name">{{ lineItemdata ? lineItemdata['name'] : '-' }}</span>
+            </div>
+        </div>
+        <div class="grid-container">
+            <div class="grid-item">
+                <span>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata ? (lineItemDate | dateRangeTimeFormat) : '-'}}</div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start-End</div>
+                </span>
+            </div>
+            <div class="grid-item">
+                <span>
+                    <div class="t-12 w-color mb-3">
+                        {{ typeName ? typeName : '-' }}
+                    </div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Type</div>
+                </span>
+            </div>
+            <div class="grid-item">
+                <span>
+                    <div class="t-12 w-color mb-1 text-nowrap overflow-hidden" appEllipses>
+                        {{ rateCardName }}</div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate Card</div>
+                </span>
+            </div>
+            <div class="grid-item">
+                <span>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' + lineItemdata['quantity']) : '-'}}
+                    </div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate (INR) / Qty</div>
+                </span>
+            </div>
+            <div class="grid-item">
+                <span>
+                    <div [ngClass]="discount > 0 ? 'danger-color' : 'success-color'" class="t-12 mb-1">
+                        {{ discount ? (discount | number: '.1-2') : '0' }} %
+                        <span [ngClass]="discount > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span>
+                    </div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Discount</div>
+                </span>
+            </div>
+            <div class="grid-item">
+                <span>
+                    <div class="t-12 w-color mb-1">
+                        {{ lineItemdata && lineItemdata['value'] ? lineItemdata['value'] : '-' }}</div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Value (INR)</div>
+                </span>
+            </div>
+        </div>
+        <div class="pane-tabs">
+            <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
+                <span class="cursor active " (click)="loadTargetingComponent();">Targeting ({{lineItemCount}})</span>
+                <!-- <span class="cursor ml-40">Documents</span>
+                <span class="cursor ml-40">Creatives</span> -->
+            </div>
+        </div>
+        <div *ngIf="loadTargeting" style="max-height: 50vh; overflow-y: auto;">
+            <app-line-item-targeting-summary [mode]="'dark'" [id]="id" (lineItemCount)="lineItemCount=$event;">
+            </app-line-item-targeting-summary>
+        </div>
+    </div>
+    <div class="footer">
+        <button [disabled]="!last" (click)="saveWizardItem(true)" class="btn link-btn">Save & Create Another</button>
+        <button [disabled]="!last" (click)="saveWizardItem(false)"
+            class="btn btn-primary">{{ id ? 'Update Line Item' : 'Create Line Item'}}</button>
+    </div>
+</div>

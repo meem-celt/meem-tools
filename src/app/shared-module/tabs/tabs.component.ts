@@ -1,7 +1,8 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
+import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
@@ -14,17 +15,23 @@ import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
 })
 export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() id;
-  @Output() public expandTable = new EventEmitter<Boolean>();
   @Input() public pageName;
   @Input() public displayData: any;
-  @Output() public displayDataChange = new EventEmitter<any>();
-  @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Input() public datatableFilterParams;
+  @Input() public preset;
+  isReset = false;
+  isUpdate = false;
+  isAction = true;
+  @Input() public loopValue = [];
+
+  @Output() public expandTable = new EventEmitter<Boolean>();
+  @Output() public displayDataChange = new EventEmitter<any>();
 
   data: any;
   active: string;
   activeControlType: string;
   activeConfig: string;
+  customConfig = null;
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
@@ -32,6 +39,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   loaded = false;
   externalDatatableFilterParams;
 
+  /* For Dynamic Tab */
+  dynamicTabData = [];
+  isDynamicTabExpanded: boolean = false;
+  selectedTabOption: any;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -46,27 +57,83 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     if (changes.pageName && changes.pageName.currentValue !== undefined) {
       this.getData(changes.pageName.currentValue);
     }
-
+    if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
+      this.loopValue = changes.loopValue.currentValue;
+      this.getData(this.pageName);
+    }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+      this.loaded = false;
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
     }
   }
 
 
+  loadDynamicTab(activeTab) {
+    this.active = activeTab.name;
+    this.activeControlType = activeTab.controlType;
+
+    if (activeTab['metaFilters']) {
+      this.activeConfig = activeTab.dataConfig;
+      this.customConfig = {
+        ...this.customConfig,
+        url: activeTab.countEndPoint,
+        name: activeTab.name
+      }
+    } else {
+      this.activeConfig = activeTab.dataConfig;
+      this.customConfig = null;
+    }
+    this.selectedTabOption = activeTab;
+    this.dataShare.setTabChanged(true);
+  }
+
   loadTab(activeTab) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
-    this.activeConfig = activeTab.dataConfig;
+
+    if (activeTab['metaFilters']) {
+      this.activeConfig = activeTab.dataConfig;
+      this.customConfig = {
+        ...this.customConfig,
+        url: activeTab.countEndPoint,
+        name: activeTab.name
+      }
+    } else {
+      this.activeConfig = activeTab.dataConfig;
+      this.customConfig = null;
+    }
     this.dataShare.setTabChanged(true);
     this.isSummaryPaneHidden.emit(false);
   }
 
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
+      this.rowCount = {};
+      this.dynamicTabData = [];
       if (result && result[0]) {
-        this.data = result[0].tab;
-        this.loaded = true;
+        if (this.loopValue !== undefined && this.loopValue.length > 0) {
+          // Load the overall tab 
+          this.data = [result[0].tab[0]];
+
+          // Loop through the loop value and generate tabs
+          this.loopValue.forEach((value, index) => {
+            let loopTab = { ...result[0].tab[1] };
+            loopTab['countEndPoint'] = loopTab['countEndPoint'];
+            loopTab['name'] = value.name;
+            loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
+            if (index < result[0].tab[1]['metaFilters']['showMax']) {
+              this.data.push(loopTab);
+            } else {
+              this.dynamicTabData.push(loopTab);
+            }
+          })
+          if (this.dynamicTabData.length > 0) {
+            this.selectedTabOption = this.dynamicTabData[0];
+          }
+        } else {
+          this.data = result[0].tab;
+        }
         this.getTabCount();
         if (this.data && this.data[0]) {
           this.loadTab(this.data[0]);
@@ -84,29 +151,128 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.rowCount[this.active] = event;
   }
 
+  getTabCountFuncs(element, totalTabs, index) {
+    if (this.id) {
+      element.id = this.id;
+      element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
+    }
+    if (element.metaFilters) {
+      element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+    }
+    if (element.countEndPoint) {
+      let url = element.countEndPoint;
+      if (this.urlId && !this.id) {
+        url += this.urlId;
+      }
+      if (this.externalDatatableFilterParams && !element['metaFilters']) {
+        if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+          url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+            return el[0] + '=' + el[1];;
+          }).join('&');
+          this.getTotalCount(element, url, totalTabs, index);
+        }
+      } else if (this.externalDatatableFilterParams && element['metaFilters']) {
+        if (element['metaFilters']['useCustomDataConfig']) {
+          this.getCountForMetricsTabs(element, totalTabs, index);
+        }
+      } else {
+        this.getTotalCount(element, url, totalTabs, index);
+      }
+    } else {
+      this.loaded = true;
+    }
+  }
+
   getTabCount() {
-    this.data.forEach(element => {
-        if (this.id) {
-          element.id = this.id;
-          element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
-        }
-        if (element.metaFilters) {
-          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
-        }
-        if (element.countEndPoint) {
-          let url = element.countEndPoint;
-          if (this.urlId && !this.id) {
-            url += this.urlId;
+    if (this.data) {
+      const totalTabs = this.data.length + this.dynamicTabData.length;
+      this.data.forEach((element, index) => {
+        this.getTabCountFuncs(element, totalTabs, index);
+      });
+
+      // Load for Dynamic Data
+      this.dynamicTabData.forEach((element, index) => {
+        this.getTabCountFuncs(element, totalTabs, this.data.length + index);
+      })
+    }
+  }
+
+  getCountForMetricsTabs(element, totalTabs, index) {
+    let submissionParams = {};
+    let filters = {};
+
+    switch (element['metaFilters']['type']) {
+      case 'programmatic-overall':
+        submissionParams = {
+          "report_parameters": {
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
+            },
+            "dimensions": ["partner__name", "partner_id"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
+              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
+            },
+            "meta_in_response": "True"
           }
-          if (this.externalDatatableFilterParams) {
-            url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-              return el[0] + '=' + el[1];;
-            }).join('&');
-          }
-          this.service.getTabCount(url).subscribe(result => {
-            this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
-          });
         }
+        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
+          let partnerFilters = [];
+          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
+            let filter = {
+              'field': 'partner__name',
+              'value': partner,
+              'operator_string': '=',
+              'include': true
+            }
+            partnerFilters.push(filter);
+          })
+
+          submissionParams['report_parameters']['dimension_filters'] = [{
+            'filters': partnerFilters,
+            'operator_string': 'or'
+          }];
+        }
+        filters = {};
+        break;
+      case 'programmatic-partner':
+        submissionParams = {
+          "report_parameters": {
+            "time_dimension": "day",
+            "date_range": {
+              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
+            },
+            "dimensions": ["partner__name"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "calculated_metrics": {
+              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
+            },
+            "meta_in_response": "True"
+          }
+        }
+        filters = { "partner__name": element['name'] }
+        break;
+    }
+
+    this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
+      if (totalTabs === index + 1) {
+        this.loaded = true;
+      }
+      this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
+      this.getRowCount(element.name, element.countEndPoint);
+    })
+  }
+
+  getTotalCount(element, url, totalTabs, index) {
+    this.service.getTabCount(url).subscribe(result => {
+      if (totalTabs === index + 1) {
+        this.loaded = true;
+      }
+      this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
+      this.getRowCount(element.name, element.countEndPoint);
     });
   }
 
@@ -126,5 +292,23 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   displayDataChangeDetech(event) {
     this.displayDataChange.emit(event);
+  }
+
+
+  formAction(action) {
+    if (action === 'reset') {
+      this.isReset = true;
+      this.isAction = true;
+    } else {
+      this.isUpdate = true;
+    }
+  }
+
+  onFormLoad(event) {
+    if (event) {
+      this.isReset = false;
+      this.isUpdate = false;
+      this.isAction = false;
+    }
   }
 }

@@ -1,0 +1,24 @@
+<span *ngIf="createConfig.length === 1">
+    <span *ngFor="let config of createConfig">
+        <a [tooltip]="config.name" placement="bottom" class="mr-0 pr-0 cursor" (click)="toggle(config.key)" 
+                *appPageComponentAction="config.key">
+            <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
+        </a>
+    </span>
+</span>
+
+<div class="position-relative" dropdown  *ngIf="createConfig.length > 1">
+    <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
+        <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
+    </a>
+
+    <span id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left"
+        role="menu" aria-labelledby="button-config" >
+        <span *ngFor="let config of createConfig">
+            <li role="menuitem" *appPageComponentAction="config.key" class="">
+                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config.key)">{{ config.name }}</span>
+            </li>
+        </span>
+    </span>
+</div>
+

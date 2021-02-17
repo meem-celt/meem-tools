@@ -5,6 +5,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/typehead-dropdown-field';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-report-form',
@@ -12,7 +13,7 @@ import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/type
   styleUrls: ['./report-form.component.scss']
 })
 export class ReportFormComponent implements OnInit, OnChanges {
-  @Output() public close = new EventEmitter<boolean>();
+  @Output() public submitted = new EventEmitter<boolean>();
   @Output() public name = new EventEmitter<string>();
   @Input() parameters;
   @Input() id;
@@ -30,7 +31,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
-    private snackbarService: SnackbarService) { }
+    private dataShare: DataShareService) { }
 
   ngOnInit() {
     this.baseForm();
@@ -65,8 +66,9 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   formChangeListener() {
     this.reportTypeForm.controls['reportType'].valueChanges.subscribe((value) => {
+      this.reportFilterForm = this.fieldCS.toFormGroup([]);
+      this.reportFields = [];
       if (value) {
-        this.reportFilterForm = this.fieldCS.toFormGroup([]);
         this.swtichReport(value.name);
       }
     });
@@ -124,85 +126,29 @@ export class ReportFormComponent implements OnInit, OnChanges {
   onSubmit() {
     if (this.reportFilterForm.valid) {
       let params = {};
-      let reportParams = {};
-      const formData = this.reportFilterForm.value;
-      if (formData && formData['dateRange']) {
-        const data = formData['dateRange'].split(',');
-        if (data.length == 2) {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[1];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[1] };
-        } else {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[0];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[0] };
-        }
-      }
-      if (formData && formData['monthRange']) {
-        const data = formData['monthRange'].split(',');
-        if (data.length == 2) {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[1];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[1] };
-        } else {
-          reportParams['startDate'] = data[0];
-          reportParams['endDate'] = data[0];
-          params['date_range'] = { 'start_date': data[0], 'end_date': data[0] };
-        }
-      }
+      const formData = this.fieldCS.toValues(this.reportFields, this.reportFilterForm.value);
+      let reportParams = formData;
+      
       if (formData && formData['startDate']) {
-        reportParams['startDate'] = formData['startDate'];
         params['date_range'] = { 'start_date': formData['startDate'] };
       }
       if (formData && formData['startMonth']) {
         const val = formData['startMonth'];
-        reportParams['startDate'] = val;
         params['date_range'] = { 'start_date': val };
       }
       if (formData && formData['endDate']) {
-        reportParams['endDate'] = formData['endDate'];
         params['date_range'] = { 'end_date': formData['endDate'] };
       }
       if (formData && formData['endMonth']) {
         const val = formData['endMonth'];
-        reportParams['endDate'] = val;
         params['date_range'] = { 'end_date': val };
       }
-      if (formData && formData['advertiser']) {
-        reportParams['advertiserId'] = formData['advertiser']['id'];
-      }
-      if (formData && formData['catgory']) {
-        reportParams['catgoryId'] = formData['catgory']['id'];
-      }
-      if (formData && formData['salesPerson']) {
-        reportParams['salesPersonId'] = formData['salesPerson']['id'];
-      }
-      if (formData && formData['salesRegion']) {
-        reportParams['salesRegionId'] = formData['salesRegion']['id'];
-      }
-      if (formData && formData['sector']) {
-        reportParams['sectorId'] = formData['sector']['id'];
-      }
-      if (formData && formData['fileType']) {
-        reportParams['fileTypeId'] = formData['fileType']['id'];
-      }
       if (formData && formData['name']) {
-        reportParams['alias'] = formData['name'];
         params['alias'] = formData['name'];
-      }
-      if (formData && formData['sharedUser']) {
-        const share_with = formData['sharedUser'].map(el => el.id);
-        reportParams['share_with'] = share_with;
-      }
-
-      if (formData && formData['sharedUser']) {
-        const share_with = formData['sharedUser'].map(el => el.id);
-        reportParams['share_with'] = share_with;
       }
 
       if (this.reportTypeForm.controls['reportType']) {
         const reportType = this.reportTypeForm.controls['reportType'].value;
-        reportParams['name'] = reportType['name'];
         params['name'] = reportType['name'];
       }
 
@@ -227,11 +173,11 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.reportFields = [];
         this.baseForm();
         this.formChangeListener();
-        // this.close.emit(true);
+        this.submitted.emit(true);
         const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-        this.snackbarService.add({
-          msg: 'Report is Generating',
-          html: spinner + '<span class="ml-2 d-color sbh-14">Generating Report</span><span class="t-14 l-color">' + params['name'] + '</span>',
+        this.dataShare.setSnackbarShow({
+          msg: '',
+          html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>',
           action: [{
             text: 'close'
           }],

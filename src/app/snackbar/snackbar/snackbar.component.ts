@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Snack } from '../model/snack.model';
 import { SnackbarService } from '../service/snackbar.service';
 
 @Component({
@@ -22,11 +23,7 @@ export class SnackbarComponent {
   @Output() public onRemove: EventEmitter<any> = new EventEmitter<any>();
   @Output() public onClear: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-  snacks: Array<{
-    id: string, msg: string, timeout?: number, iconClass?:string, html?: string, color?: string, background?: string, customClass?: any, action?: Array<{
-      text: string, onClick?: Function, color?: string
-    }>, onAdd?: Function, onRemove?: Function, timeoutObj?: any
-  }> = [];
+  snacks: Array<Snack> = [];
 
   constructor(private snackbarService: SnackbarService) {
     this.snackbarService.get().subscribe(snack => {
@@ -58,14 +55,14 @@ export class SnackbarComponent {
 
     const data = Object.assign({id: id, timeoutObj: timeout}, snack);
 
-    if (snack.action) {
+    snack.action.forEach(act => {
       const that = this;
-      const fcn = snack.action.onClick;
-      snack.action.onClick = () => {
+      const fcn = act.onClick;
+      act.onClick = () => {
         fcn && typeof fcn === 'function' && fcn(data);
         that.remove(id);
       };
-    }
+    });
 
     if (snack.onAdd) {
       snack.onAdd(data);

@@ -18,8 +18,8 @@ export class NumberWidgetComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'bookedRevenue' },
-    { label: 'Delivered', value: 'deliveredRevenue' }
+    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'Delivered', value: 'delivered_revenue' }
   ]
 
   selectedMetric = this.dropdownMetrics[1];
@@ -82,13 +82,21 @@ export class NumberWidgetComponent implements OnInit {
         if (result.length === 0) {
           this.resultEmpty = true;
         } else {
+          if (typeof result === "object" && !Array.isArray(result) && result !== null) {
+            result = [result];
+          }
           this.resultEmpty = false;
-          this.selectedMetricRevenue = result[this.selectedMetric.value + '__sum'];
-          this.pipelineRevenue = result.pipeline__sum;
-          let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
-          max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
-          this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-          this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+          this.selectedMetricRevenue = result[0][this.selectedMetric.value + '__sum'];
+          this.pipelineRevenue = result[0]['pipeline__sum'];
+          if (this.selectedMetricRevenue && this.pipelineRevenue) {
+            let max_currency = Math.max.apply(null, [this.selectedMetricRevenue, this.pipelineRevenue]);
+            max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
+            this.pipelineRevenue = Number(NumberFormat.nFormatter(this.pipelineRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+            this.selectedMetricRevenue = Number(NumberFormat.nFormatter(this.selectedMetricRevenue, 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+          } else {
+            this.selectedMetricRevenue = "0";
+            this.pipelineRevenue = "0";
+          }
         }
         this.initialLoad = true;
         this.resultArrived = true;

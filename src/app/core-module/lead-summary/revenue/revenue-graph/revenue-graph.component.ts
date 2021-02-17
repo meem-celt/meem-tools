@@ -24,7 +24,7 @@ export class RevenueGraphComponent implements OnChanges {
   username = 'All';
   dropDownForm: FormGroup;
   dropdownField: BaseInputField<any>[];
-  
+
 
   data: RevenueGraphData[];
   currentMonth = false;
@@ -49,20 +49,20 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.expand && changes.expand.currentValue !== undefined) {
-      this.data = [];
-      this.previousAction = null;
-    }
     if (changes.fieldControllerName && changes.fieldControllerName.currentValue !== undefined) {
-      console.log(this.dimensions, this.formName, this.fieldControllerName)
       this.dropDownForm = this.fieldCS.toFormGroup([]);
       this.createNewForm();
       this.loadSalesPerson();
     }
+    if (changes.expand && changes.expand.currentValue !== undefined) {
+      this.data = [];
+      this.previousAction = null;
+      this.toggleORload();
+    }
   }
 
   createNewForm() {
-    this.api.getFormGroupConfiguration(this.formName).subscribe(result=> {
+    this.api.getFormGroupConfiguration(this.formName).subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
         this.dropdownField = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
         this.dropDownForm = this.fieldCS.toExistingGroup(this.dropDownForm, this.dropdownField);
@@ -127,7 +127,7 @@ export class RevenueGraphComponent implements OnChanges {
   toggle(event) {
     this.currentMonth = event;
     if (this.currentMonth) {
-      this.offset=0;
+      this.offset = 0;
       this.toggleORload();
     } else {
       this.setCurrentDate();
@@ -137,12 +137,12 @@ export class RevenueGraphComponent implements OnChanges {
 
   updateName() {
     // this.currentMidDate = this.offset;
-      const data = this.dropDownForm.controls[this.fieldControllerName].value;
-      if (data.length > 1) {
-        this.username = 'Multiple';
-      } else {
-        this.username = this.getName(data[0].name);
-      }
+    const data = this.dropDownForm.controls[this.fieldControllerName].value;
+    if (data.length === 1) {
+      this.username = this.getName(data[0].name);
+    } else {
+      this.username = 'Multiple';
+    }
   }
 
   loadPageNation() {
@@ -167,7 +167,7 @@ export class RevenueGraphComponent implements OnChanges {
     setTimeout(() => {
       this.loadSalesPerson();
       this.updateName();
-    }, 100);
+    }, 300);
   }
 
   finalDataToGraph(data) {
@@ -237,6 +237,12 @@ export class RevenueGraphComponent implements OnChanges {
     }
   }
 
+  get isValidForm() {
+    return this.dropDownForm && this.dropDownForm.controls[this.fieldControllerName]
+      && this.dropDownForm.controls[this.fieldControllerName].value
+      && this.dropDownForm.controls[this.fieldControllerName].value.length > 0;
+  }
+
   getSalePersonDimensionFilter(params) {
     if (this.dropDownForm.controls[this.fieldControllerName] && this.dropDownForm.controls[this.fieldControllerName].value) {
       let val = this.dropDownForm.controls[this.fieldControllerName].value;
@@ -277,6 +283,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   callSalesPersonCurrentMonthAPI() {
+    this.loader = true;
     let params = {
       "report_parameters": {
         "date_range": {
@@ -284,9 +291,15 @@ export class RevenueGraphComponent implements OnChanges {
           'end_date': format(endOfMonth(new Date()), 'yyyy-MM-dd')
         },
         "metrics": [
-          "bookedRevenue",
-          "deliveredRevenue",
+          "booked_revenue",
+          "delivered_revenue",
           "target"
+        ],
+        "order_by": [
+          {
+              "field_name": "delivered_revenue__sum",
+              "sort_order": "descending"
+          }
         ],
         "dimensions": [
           this.dimensions
@@ -299,17 +312,16 @@ export class RevenueGraphComponent implements OnChanges {
     };
     params = this.getSalePersonDimensionFilter(params);
 
-
-    const url = "core/salesPersonMetrics/metrics/";
-    this.api.postBaseURL(url, params).subscribe(result => {
+    this.api.postSalesMonthlyMetric(params).subscribe(result => {
+      this.loader = false;
       let temp = [];
       result.forEach(element => {
         const t = {
           month: '',
           label: element[this.dimensions],
           target: element.target__sum,
-          booked: element.bookedRevenue__sum,
-          delivered: element.deliveredRevenue__sum
+          booked: element.booked_revenue__sum,
+          delivered: element.delivered_revenue__sum
         }
         temp.push(t);
       });
@@ -339,8 +351,8 @@ export class RevenueGraphComponent implements OnChanges {
         month: date,
         label: format(date, "MMM '''").concat(format(date, 'yy')),
         target: element ? element.target__sum : 0,
-        booked: element ? element.bookedRevenue__sum : 0,
-        delivered: element ? element.deliveredRevenue__sum : 0,
+        booked: element ? element.booked_revenue__sum : 0,
+        delivered: element ? element.delivered_revenue__sum : 0,
         isEmpty: element == null ? true : false
       }
       temp.push(t);
@@ -356,8 +368,8 @@ export class RevenueGraphComponent implements OnChanges {
         'time_dimension': "monthly",
         "date_range": dateRange,
         "metrics": [
-          "bookedRevenue",
-          "deliveredRevenue",
+          "booked_revenue",
+          "delivered_revenue",
           "target"
         ],
         "order_by": [
@@ -368,9 +380,7 @@ export class RevenueGraphComponent implements OnChanges {
       }
     };
     params = this.getSalePersonDimensionFilter(params);
-
-    const url = "core/salesPersonMetrics/metrics/";
-    this.api.postBaseURL(url, params).subscribe(result => {
+    this.api.postSalesMonthlyMetric(params).subscribe(result => {
       this.loader = false;
       this.data = this.getFormatedData(dateRange, result);
       const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);

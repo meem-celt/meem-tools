@@ -1,7 +1,8 @@
 {
     "short_name": "Voiro",
     "name": "VoiroPhoenix",
-    "start_url": "/",
+    "scope": ".",
+    "start_url": "./",
     "gcm_sender_id": "129485828959",
     "background_color": "#fff",
     "theme_color": "#fff",

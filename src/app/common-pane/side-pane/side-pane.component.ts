@@ -63,6 +63,34 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
   }
 
+  ngAfterViewChecked() {
+    if (this.form && this.form.controls && this.form.controls['advertiser']) {
+      this.form.controls['advertiser'].valueChanges.subscribe(res => {
+        const brandFeild = this.fields.filter(el => el.key === 'brand')[0];
+        if (res) {
+          this.form.controls['brand'].setValue('');
+          if (!brandFeild.url.includes(res.id)) {
+            if (brandFeild.url.includes('advertiser=')) {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
+            } else {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.length - 1) + '&advertiser=' + res.id + '&';
+            }
+          } else {
+            let prevId = brandFeild.url.slice(brandFeild.url.indexOf('advertiser=') + 11);
+            if (brandFeild.url.includes('advertiser=') && Number(this.id) === Number(prevId.slice(0, prevId.length - 1))) {
+              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
+            }
+          }
+        } else {
+          if (brandFeild.url.includes('advertiser=')) {
+            this.form.controls['brand'].setValue('');
+            brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser='));
+          }
+        }
+      });
+    }
+  }
+
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.loadForm(result.results);
@@ -89,7 +117,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (fields.showAddMore) {
         this.addMore = fields.showAddMore;
       }
-      this.fields = this.fieldCS.toExistignFormFieldObjects(this.fields, fields['fields']);
+      this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
@@ -117,7 +145,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
-        this.form = this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         setTimeout(() => {
           this.loader = true;
         }, 1200);
@@ -211,15 +239,21 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.fields = [];
     this.isFormReset = true;
     this.formFieldOrderingState = [];
+    this.previousValues = {};
     this.getFormConfigurations(this.formName);
   }
 
   onSubmit() {
-    // console.log(this.form);
     if (this.form.valid) {
       const values = this.fieldCS.toValues(this.fields, this.form.value);
+      let patchData = new FormData();
+        Object.keys(values).forEach(element => {
+          if(values[element]) {
+            patchData.append(element, values[element]);
+          }
+        });
       if (this.id) {
-        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe((result) => {
+        this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);
@@ -231,7 +265,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
-        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
+        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);

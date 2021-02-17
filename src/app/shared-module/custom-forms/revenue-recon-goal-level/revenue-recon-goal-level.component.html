@@ -4,7 +4,7 @@
     <span class="p-3 t-12 ts6 d-color ">Fetching Recon Details</span>
   </div>
 </div>
-<div class="main-row mt-4 ml-4 mr-1" @top-half *ngIf="reconOptionsFormLoad">
+<div class="main-row mt-4 ml-4 mr-1" @top-half *ngIf="reconOptionsFormLoad"  [ngClass]="subCampaignLength === 0 ? 'goal-recon' : ''" >
   <accordion class="loadingAnim">
     <accordion-group [isOpen]="isGoalStateOpen" (isOpenChange)="toggleChevron($event)">
       <div class="d-flex flex-row align-items-center" accordion-heading>
@@ -19,7 +19,7 @@
     </accordion-group>
   </accordion>
 
-  <accordion class="loadingAnim">
+  <accordion class="loadingAnim" *ngIf="subCampaignLength > 0">
     <accordion-group [isOpen]="isReconOptionsStateOpen" (isOpenChange)="toggleChevronForRecon($event)">
       <div class="d-flex flex-row align-items-center" accordion-heading>
         <div class="col-2 text-nowrap px-0 t-14 d-color">Recon Options</div>

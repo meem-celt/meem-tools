@@ -1,7 +1,7 @@
 @import 'voiro-color';
 
 .caption {
-  min-height: 85px;
+  min-height: 36px;
 }
 
 .outer-rectangle {
@@ -17,7 +17,7 @@
     height: calc((100%/3));
     background-color: $valhalla;
     min-height: 80px;
-    margin: 1px;
+    margin: 0px 1px 1px 1px;
   }
 
   .summary-card {
@@ -150,4 +150,9 @@ hr {
 
 .icon2-performance {
   color: $light-gray;
+}
+
+.summary-pane {
+  display: block;
+  margin-top: 45px
 }

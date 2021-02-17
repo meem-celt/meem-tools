@@ -2,6 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from '../../_helper/utils';
+import { toDate, startOfMonth } from 'date-fns';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,28 +19,43 @@ export class DashboardComponent implements OnInit {
   sticky: boolean = false;
   expand: boolean = false;
   expandedComponent = '';
+  summaryData;
   title = 'Dashboard';
+  isProgrammatic  = false;
+  loaded= false;
 
-  constructor(
+   constructor(
     private breadcrumbService: BreadcrumbService,
+    private service: ApiService,
     private router: Router,
-    private dataShare: DataShareService
-    ) {
-    this.dataShare.setStickyHeaderTitle(this.title);
+    private dataShare: DataShareService,
+    private pageConfig: PageComponentActionsService,
+  ) {
   }
 
   handleExpandDashboardGraph(event) {
-    this.expand = event.expand;
-    this.expandedComponent = event.component;
+    setTimeout(() => {
+      this.expand = event.expand;
+      this.expandedComponent = event.component;
+    }, 100);
   }
 
   ngOnInit() {
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+       const isProgrammatic = result.findIndex(el => el.name === 'programmaticDashboard');
+       if(isProgrammatic > -1) {
+         this.isProgrammatic = true;
+       }
+       this.loaded = true;
+    }, (error) => {
+      this.loaded = true;
+    });
     document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
     document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
     document.getElementById('footer-text').classList.remove('d-color');
     document.getElementById('footer-text').classList.add('l-color');
-    this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title, 'tooltipText': this.title });
-    this.breadcrumbService.addBreadcrumb({type: 'Dashboard', label: this.title, url: this.router.url });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
+    this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
   }
 
   ngOnDestroy() {

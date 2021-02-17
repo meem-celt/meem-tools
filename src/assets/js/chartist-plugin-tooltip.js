@@ -65,7 +65,11 @@
         $toolTip = $chart.querySelector('.chartist-tooltip');
       } else {
         // searching for existing tooltip in the body, because appendToBody is enabled
-        $toolTip = document.querySelector('.chartist-tooltip');
+        if(options.class) {
+          $toolTip = document.querySelector('.' + options.class);
+        } else {
+          $toolTip = document.querySelector('.chartist-tooltip');
+        }
       }
       if (!$toolTip) {
         $toolTip = document.createElement('div');
@@ -164,6 +168,35 @@
 
       on('mouseout', null, function () {
         hide($toolTip);
+      });
+   
+      on('mouseover', 'chart-tooltip', function (event) {
+        var $toolTip;
+        var isToolTipExist = $chart.querySelector('.ng-tooltip');
+        if(isToolTipExist === null) {
+          $toolTip = document.createElement('div');
+          $toolTip.innerText = event.target.id;
+          $toolTip.classList = 'ng-tooltip ng-tooltip-show label-tooltip-top label-tooltip ng-tooltip-top';
+          event.target.appendChild($toolTip);
+          if(event.target.classList.contains('top-0')) {
+            $toolTip.style.top = '-5px';
+            $toolTip.style.left = '0px';
+          }
+          if(event.target.classList.contains('top-30')) {
+            $toolTip.style.top = '-30px';
+          }
+          if(chart.data.labels[chart.data.labels.length - 1] === event.target.id) {
+            $toolTip.style.right = '0px';
+            $toolTip.style.overflow = 'hidden';
+          }
+        }
+      });
+
+      on('mouseout', 'chart-tooltip', function (event) {
+        var isToolTipExist = $chart.querySelector('.ng-tooltip');
+        if(isToolTipExist) {
+          event.target.removeChild(isToolTipExist);
+        }
       });
 
       on('mousemove', null, function (event) {

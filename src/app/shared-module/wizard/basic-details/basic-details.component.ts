@@ -1,0 +1,138 @@
+import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
+import { WizardService } from '../_service/wizard.service';
+import { Subscription } from 'rxjs';
+
+@Component({
+  selector: 'app-basic-details',
+  templateUrl: './basic-details.component.html',
+  styleUrls: ['./basic-details.component.scss']
+})
+export class BasicDetailsComponent implements OnInit {
+
+  @Output() public formValid = new EventEmitter<boolean>();
+  @Input() submitForm: boolean;
+  @Input() id: number;
+  @Input() index;
+
+  fields: any[] = [];
+  form: FormGroup;
+  visitStateArr = [];
+  loaded: boolean = false;
+  localIndex = 0;
+  title = 'basicDetailsComponent';
+  rightClickSubscription: Subscription;
+
+  constructor(
+    private fieldCS: FieldControlService,
+    private wizardService: WizardService,
+    private dataShare: DataShareService,
+    private service: ApiService,
+  ) {
+    this.form = this.fieldCS.toFormGroup([]);
+
+    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
+      if (state['currentIndex'] === this.localIndex) {
+        this.onSubmit();
+      } else if (state['nextIndex'] === this.localIndex) {
+        let values = JSON.parse(localStorage.getItem('lineItem'));
+        let valueKeys = Object.keys(values);
+  
+        Object.keys(this.form.controls).forEach(key => {
+          if (valueKeys.includes(key)) {
+            this.form.get(key).setValue(values[key]);
+          }
+        })
+      }
+    })
+
+    this.wizardService.getEditModesTabsVisited().subscribe(result => {
+      this.visitStateArr = result;
+    })
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.id && this.visitStateArr.length > 0) {
+      if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
+        this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
+          let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
+          this.fields = this.fieldCS.toFormFieldObjects(formFields);
+          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+          this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
+          this.visitStateArr[this.index] = true;
+          setTimeout(() => {
+            this.loaded = true;
+          }, 1200);
+        })
+      }
+    }
+  }
+
+  ngOnInit(): void {
+    this.getFormValues(this.title);
+    this.form.valueChanges.subscribe(() => {
+      this.formValid.emit(this.form.valid);
+    })
+  }
+
+  getFormValues(formGroup) {
+    this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
+      if (Array.isArray(result.results)) {
+        this.loadForm(result.results);
+      }
+    })
+  }
+
+  onSubmit() {
+    // Set visited state 
+    this.wizardService.setEditModesTabVisited(this.visitStateArr);
+
+    let values = this.form.getRawValue();
+
+    // Get the initial object, append new values, and set it back to local storage.
+    let currentVal = JSON.parse(localStorage.getItem('lineItem'));
+    let newVal = { ...currentVal, ...values }
+
+    localStorage.setItem('lineItem', JSON.stringify(newVal));
+  }
+
+  loadForm(formData) {
+    formData.forEach(fields => {
+      this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
+      this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+    });
+
+    if(localStorage.getItem('leadId')) {
+      this.service.getLeadCaptionData(localStorage.getItem('leadId')).subscribe(result => {
+        if(result) {
+          this.form.controls['lead'].setValue({'id':result.id,'name':result.name});
+        }
+      });
+    }
+
+    if (localStorage.getItem('lineItem')) {
+      let values = JSON.parse(localStorage.getItem('lineItem'));
+      let valueKeys = Object.keys(values);
+
+      this.fields.forEach(field => {
+        const key = field.key;
+        if (field.controlType === "datepickerRangeWithTimepicker") {
+          const value = values[key].map(el => new Date(el));
+          this.form.get(key).setValue(value);
+        } else if (valueKeys.includes(key)) {
+          this.form.get(key).setValue(values[key]);
+        }
+      });
+    }
+    setTimeout(() => {
+      this.loaded = true;
+    }, 1200);
+  }
+
+  ngOnDestroy () {
+    this.rightClickSubscription.unsubscribe();
+  }
+}

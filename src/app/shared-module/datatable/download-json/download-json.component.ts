@@ -4,6 +4,8 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { format } from 'date-fns';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { Snack } from 'src/app/snackbar/model/snack.model';
 
 @Component({
   selector: 'app-download-json',
@@ -12,8 +14,12 @@ import { format } from 'date-fns';
 })
 export class DownloadJSONComponent implements OnChanges {
   @Input() tableId: number;
+  @Input() params: any;
+  @Input() isMetrics: boolean;
   @Input() downloadUrl: String;
   @Input() title: String;
+  @Input() filters;
+  @Input() urlId;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -32,15 +38,21 @@ export class DownloadJSONComponent implements OnChanges {
     private cdr: ChangeDetectorRef,
     private renderer: Renderer2,
     private dataShare: DataShareService,
-    private service: ApiService) {
+    private service: ApiService,
+    private snackbarService: SnackbarService) {
     this.downloadForm = new FormGroup({
       file_name: new FormControl('', [Validators.required]),
       format: new FormControl('csv', [Validators.required]),
       preference: new FormControl('true', [Validators.required])
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      this.pageHeader = result['tooltipText'];
-    })
+      if (result['title']) {
+        this.pageHeader = result['title'];
+      }
+      if (result['data'] && result['data'].name) {
+        this.pageHeader = result['data'].name;
+      }
+    });
     this.modalService.onShow.subscribe(() => {
       this.renderer.removeClass(document.body, 'overflow-scroll-y');
       this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')
@@ -59,6 +71,9 @@ export class DownloadJSONComponent implements OnChanges {
     }
     if (changes.downloadUrl && changes.downloadUrl.currentValue !== undefined) {
       this.downloadUrl = changes.downloadUrl.currentValue;
+    }
+    if (changes.filters && changes.filters.currentValue !== undefined) {
+      this.filters = changes.filters.currentValue;
     }
     this.allowDownload = true;
   }
@@ -119,17 +134,64 @@ export class DownloadJSONComponent implements OnChanges {
 
   download() {
     if (this.downloadForm.valid) {
-      this.downloadUrl = this.downloadUrl.split('?')[0];
-      const value = this.downloadForm.value;
-      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-        value.preference, value.file_name, value.format).subscribe((result) => {
+      if (!this.isMetrics) {
+        if (this.urlId) {
+          // get param from url 
+          let downloadUrlArr = this.downloadUrl.split('&');
+          let paramString = this.downloadUrl.split('&').filter(el => el.includes(this.urlId));
+          this.downloadUrl = downloadUrlArr.join('&');
+          if (paramString && paramString[0]) {
+            let param = paramString[0].split('=')[0];
+            if(param.includes('?')) {
+              param = param.slice(param.indexOf('?')+1, param.length);
+            }
+            this.filters[param] = this.urlId;
+          }
+        }
+          this.downloadUrl = this.downloadUrl.split('?')[0];
+
+        const value = this.downloadForm.value;
+        this.showSnackBar(value.file_name);
+          this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)).subscribe((result) => {
+              this.downloadFile(result);
+            }, error => {
+              console.error(error);
+              this.createForm();
+            });
+        this.modalRef.hide();
+      } else {
+        this.downloadUrl = this.downloadUrl.split('?')[0];
+        const value = this.downloadForm.value;
+        this.showSnackBar(value.file_name);
+        let downloadParams = this.params;
+
+        delete downloadParams['report_parameters']['format_currency'];
+        delete downloadParams['report_parameters']['format_currency_configs'];
+
+        downloadParams['report_parameters']['download'] = true;
+        this.service.getProgrammaticDeliveryDataMetricsCSV(downloadParams).subscribe((result) => {
           this.downloadFile(result);
         }, error => {
           console.error(error);
           this.createForm();
         });
-      this.modalRef.hide();
+        this.modalRef.hide();
+      }
     }
+  }
+
+  showSnackBar(name) {
+    const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+    const snackMsg: Snack = {
+      msg: '',
+      html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + name + '</span>',
+      action: [{
+        text: 'Dismiss'
+      }],
+      timeout: 3000
+    };
+    this.dataShare.setSnackbarShow(snackMsg);
   }
 
 }

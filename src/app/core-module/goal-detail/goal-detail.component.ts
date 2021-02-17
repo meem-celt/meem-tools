@@ -33,6 +33,7 @@ export class GoalDetailComponent implements OnInit {
   goalTargeingData;
   expandMetaData = false;
   goalSummary;
+  preset = 'GoalTargetingPreset';
 
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
@@ -40,6 +41,9 @@ export class GoalDetailComponent implements OnInit {
   revenueReconcilationToggle: boolean;
   goalDetailInfo: any;
   contextualPageName: string;
+
+  dataSubscription: any;
+
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) {
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -52,7 +56,7 @@ export class GoalDetailComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.goalId = params['id'];
     });
-    this.service.getGoalDeliveryDataById(this.goalId)
+    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
       .subscribe((result: any) => {
         this.goalDetails = result;
         this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
@@ -82,12 +86,15 @@ export class GoalDetailComponent implements OnInit {
       this.leadOptionsCount = result['goalOptions'].length;
       this.goalDetailInfo = { 'page': 'goalDetail', 'id': this.goalId };
       this.changeDetector.detectChanges();
-        if (this.leadData) {
-          setTimeout(() => {
-            this.dataShare.setStickyHeaderTitle({ 'ellipsesText': this.title.nativeElement.innerText, 
-              'tooltipText': this.goalDetails.name , 'icon' : 'icon2-goals'});
-          }, 300);
-        }
+      if (this.leadData) {
+        setTimeout(() => {
+          this.goalDetails['leadData'] = this.leadData;
+          this.dataShare.setStickyHeaderTitle({
+            'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,
+            'filterKey': 'lineItem__campaignadtarget'
+          });
+        }, 300);
+      }
     });
   }
 
@@ -157,5 +164,9 @@ export class GoalDetailComponent implements OnInit {
 
   toggleRevenueReconcilation() {
     this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
+  }
+
+  ngOnDestroy() {
+    this.dataSubscription.unsubscribe();
   }
 }

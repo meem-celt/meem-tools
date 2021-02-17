@@ -64,7 +64,7 @@
   padding: 3px 8px;
   background: $ng-custom-tooltip;
   border-radius: 4px;
-  z-index: 1000;
+  z-index: 1001;
   opacity: 0;
   box-shadow: 0 0 0 0.5px #343c5f;
 }
@@ -234,8 +234,25 @@ accordion-group {
 }
 
 .meta-empty-box {
-  background-image: 
+  background-attachment: fixed;
+  background: 
     repeating-linear-gradient(
+      135deg,
+      #3a3e5b,
+      #3a3e5b 1px,
+      $valhalla 1px,
+      $valhalla 12px /* determines size */
+    );
+    background: 
+    -webkit-repeating-linear-gradient(
+      135deg,
+      #3a3e5b,
+      #3a3e5b 1px,
+      $valhalla 1px,
+      $valhalla 12px /* determines size */
+    );
+    background: 
+    -moz-repeating-linear-gradient(
       135deg,
       #3a3e5b,
       #3a3e5b 1px,
@@ -246,17 +263,52 @@ accordion-group {
 }
 
 .meta-empty-box-white {
-  color: $white-color;
-  background-image: repeating-linear-gradient(
+  background-attachment: fixed;
+  background: repeating-linear-gradient(
     135deg, 
     #8990ad, 
     #8990ad 0.5px, 
-    #ffffff 0px, 
+    #ffffff 1px, 
     #ffffff 12px);
+  background: -webkit-repeating-linear-gradient(
+    135deg, 
+    #8990ad, 
+    #8990ad 0.5px, 
+    #ffffff 1px, 
+    #ffffff 12px);
+  background: -moz-repeating-linear-gradient(
+      135deg, 
+      #8990ad, 
+      #8990ad 0.5px, 
+      #ffffff 1px, 
+      #ffffff 12px);
   -webkit-font-smoothing: antialiased;
 }
 
-.active-typehead-option {
-  background-color: rgba($color: $primary-blue, $alpha: 0.2);
-  color: $primary-blue;
+i.targeting_count_icon {
+	width: 6px;
+	height: 6px;
+	background-color: $primary-blue !important;
+	display: inline-block;
+	border-radius: 50%;
+  position: relative;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+  
+.field-focus {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
+}
+
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0; 
+}
+
+.label-tooltip-top {
+  top: -30px;
 }

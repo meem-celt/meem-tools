@@ -47,6 +47,7 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
     public readonly independentMetrics = this.gethost() + 'core/independentMetrics/metrics/';
@@ -60,4 +61,10 @@ export class AppConfig {
     public readonly salesx = this.gethost() + 'salesx';
     public readonly reports = this.gethost() + 'reports/';
     public readonly tabMenu = this.gethost() + 'cosmetix/tabMenuConfigurations/?noPagination=true&uiElement__name=';
+    public readonly rateCardJourney = this.gethost() + 'core/rateCardJourney/';
+    public readonly rateCardValues = this.gethost() + 'salesx/product-rate/';
+    public readonly lineItemOptions = this.gethost() + 'cosmetix/radioButtonOptions/?uiElement__name=basicDetailsComponent&fields=id,name&/';
+    public readonly pageComponentActions = this.gethost() + 'cosmetix/pageComponentActions/?noPagination=true';
+    public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
+    public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
 }

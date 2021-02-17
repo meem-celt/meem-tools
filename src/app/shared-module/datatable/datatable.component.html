@@ -7,7 +7,8 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'">
+            <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="footerTitle + 's'" [filters]="filters"
+            [urlId] = "urlId">
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
@@ -23,7 +24,7 @@
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
                     (click)="filters['search']='';fetch(0);searchValue='';"></span>
-                <input class="material-text-field" type="text" placeholder="Search" (keyup)="onKeyUp($event)"
+                <input class="material-text-field" type="text" placeholder="Search" (ngModelChange)="onValueChanges($event)"
                     [(ngModel)]="searchValue" appPrefixFocus>
             </span>
         </span>
@@ -31,7 +32,7 @@
 
     <span *ngIf="(selected.length > 0 && isBulkArchivable && loaded)" class="mr-2">
         <a class="table-archive-btn" (click)="bulkAction('archive')">
-            <span class="archive-icon "></span>
+            <span class="icon2-archive ic-16 sg-color cursor"></span>
         </a>
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
@@ -90,7 +91,7 @@
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
                             (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
                             [draggable]="columnDraggable" [columnKey]="column.name"
-                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName"></app-header-cell>
+                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName" [isExpand] = "expand"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
 
@@ -111,7 +112,7 @@
                         let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                         <div class="datatable-footer-inner selected-count">
                             <div class="page-count p-0 d-color t-10" *ngIf="count">
-                                <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ rowCount * page }} out of
+                                <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) + rowCount}} out of
                                     {{ count }} {{ count === 1 ? footerTitle : footerTitle + 's'  }}</span>
                                 &nbsp;&nbsp;
                                 <span *ngIf="selected.length > 0">|

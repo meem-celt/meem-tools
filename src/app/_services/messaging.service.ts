@@ -11,17 +11,16 @@ export class MessagingService {
   constructor(private angularFireMessaging: AngularFireMessaging,
     private notitficationShare: NotiticationShare,
     private api: ApiService) {
-    this.angularFireMessaging.messaging.subscribe(
-      (_messaging) => {
-        _messaging.onMessage = _messaging.onMessage.bind(_messaging);
-        _messaging.onTokenRefresh = _messaging.onTokenRefresh.bind(_messaging);
-      }
-    )
+    // this.angularFireMessaging.messaging.subscribe(
+    //   (_messaging) => {
+    //     _messaging.onMessage = _messaging.onMessage.bind(_messaging);
+    //     _messaging.getToken = _messaging.onTokenRefresh.bind(_messaging);
+    //   }
+    // )
   }
   requestPermission() {
     this.angularFireMessaging.requestToken.subscribe(
       (token) => {
-        // console.log(token);
         this.currentToken = token;
         this.registerDevice(token);
       },

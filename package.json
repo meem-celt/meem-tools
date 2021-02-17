@@ -5,11 +5,13 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "stats": "ng build --prod --stats-json",
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
     "merge": "ng build --configuration merge",
-    "dstv": "ng build --configuration dstv"
+    "dstv": "ng build --configuration dstv",
+    "analyse": "webpack-bundle-analyzer --port 9000 --host 0.0.0.0 dist/voiro-frontend/stats-es2015.json"
   },
   "private": true,
   "dependencies": {
@@ -18,12 +20,13 @@
     "@angular/common": "~9.1.12",
     "@angular/compiler": "~9.1.12",
     "@angular/core": "~9.1.12",
-    "@angular/fire": "^5.2.3",
+    "@angular/fire": "^6.0.0",
     "@angular/forms": "~9.1.12",
     "@angular/http": "^7.2.16",
     "@angular/platform-browser": "~9.1.12",
     "@angular/platform-browser-dynamic": "~9.1.12",
     "@angular/router": "~9.1.12",
+    "@circlon/angular-tree-component": "^10.0.0",
     "@swimlane/ngx-datatable": "^16.1.1",
     "bootstrap": "^4.5.0",
     "chartist": "^0.11.4",
@@ -69,6 +72,7 @@
     "protractor": "^5.4.4",
     "ts-node": "~7.0.0",
     "tslint": "~5.15.0",
-    "typescript": "~3.8.3"
+    "typescript": "~3.8.3",
+    "webpack-bundle-analyzer": "^4.2.0"
   }
 }

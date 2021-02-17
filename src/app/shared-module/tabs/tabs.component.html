@@ -1,16 +1,42 @@
-<app-skelton-loader *ngIf="!loaded" class="d-inline-flex justify-content-start ml-2"  height="30" width='500'
-    backgroundColor='#2E3146' bottom='0'  backgroundAnimationColor='#22263C'>
+<app-skelton-loader *ngIf="!loaded" class="d-inline-flex justify-content-start ml-2" height="30" width='500'
+    backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
 <div class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half>
-    <a [style.display]="!isShowAble? 'none': ''" *ngFor="let d of data" class="nav-link loadingAnim" [ngClass]="active == d.name ? 'active': ''" id="all-tab" data-toggle="tab" role="tab"
-            aria-controls="all" aria-selected="true" (click)="loadTab(d)">{{ d.name }} {{ getRowCount(d.name, d.countEndPoint) }}</a>
+    <a [style.display]="!isShowAble? 'none': ''" *ngFor="let d of data" class="nav-link loadingAnim"
+        [ngClass]="active == d.name ? 'active': ''" id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
+        aria-selected="true" (click)="loadTab(d)">
+        {{ d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
+    </a>
+    <div dropdown class="dropdown" *ngIf="dynamicTabData.length > 0">
+        <a class="nav-link loadingAnim"
+            [ngClass]="active == selectedTabOption.name ? 'active' : ''" 
+            (click)="isDynamicTabExpanded = !isDynamicTabExpanded" dropdownToggle
+            (clickOutside)="isDynamicTabExpanded = false">
+            {{selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
+            <span class="ic-12" [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+        </a>
+        <ul class="dropdown-menu" role="menu" *dropdownMenu>
+            <ng-container *ngFor="let option of dynamicTabData">
+                <li role="menuitem" (click)="loadDynamicTab(option)">
+                    <a class="dropdown-item t-12 py-2">{{ option.name }} {{ getRowCount(option.name, option.countEndPoint) }}</a>
+                </li>
+            </ng-container>
+        </ul>
+    </div>
 </div>
 
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
     [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
-    <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [lineItemDetails]="displayData" (lineItemDetailsChange)="displayDataChangeDetech($event)"></app-line-item-targeting>
-    <app-goal-targeting *ngSwitchCase="'goalTargetingComponent'" [goalDetails]="displayData" (goalDetailsChange)="displayDataChangeDetech($event)"></app-goal-targeting>
-    <app-datatable-documents *ngSwitchCase="'datatableDocumentsComponent'" (hideSummaryPane)="hideSummaryPane($event)"></app-datatable-documents>
+    <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
+    (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)">
+    </app-targeting>
+    <app-datatable-documents *ngSwitchCase="'datatableDocumentsComponent'"></app-datatable-documents>
+    <!-- targeting's footer-->
+    <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'"  [style.visibility]="!isAction ? 'visible' : 'hidden'">
+        <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')">Update</button>
+    </div>
 </span>
+<app-snackbar></app-snackbar>

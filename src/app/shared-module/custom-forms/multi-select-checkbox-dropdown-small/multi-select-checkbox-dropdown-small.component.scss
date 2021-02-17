@@ -10,6 +10,22 @@
   }
 }
 
+.overflow-auto{
+  margin-top: 5px;
+  padding: 8px;
+  border: none;   
+  border-radius: 0.25rem;
+  li {
+      margin-bottom: unset !important;
+          a {
+              &:hover {
+              background-color: $primary-blue;
+              color: $white-color;
+          }
+      }
+  }
+}
+
 .dropdown {
   min-width: 200px;
 }

@@ -1,4 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-header-cell',
   templateUrl: './header-cell.component.html',
@@ -16,16 +17,23 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() endColumnType: any;
   @Input() columnKey: any;
   @Input() draggable: boolean = false;
+  @Input() isExpand:boolean;
 
   expand = false;
   isExpandableCheck = false;
 
   over = false;
 
-  constructor(private cdref: ChangeDetectorRef) {
+  constructor(private cdref: ChangeDetectorRef, private dataShare: DataShareService) {
   }
   ngAfterViewInit() {
     this.reCalculateEndExpand();
+  }
+
+  ngOnChanges(changes:SimpleChanges) {
+    if(changes && changes.isExpand) {
+       this.expand = changes.isExpand.currentValue;
+    }
   }
 
   toggleTableView() {
@@ -44,6 +52,10 @@ export class HeaderCellComponent implements AfterViewInit {
     this.over = event;
   }
 
+  get isEmpty() {
+    return this.headerColumn.name === '-';
+  }
+
   sort(columnName, ordering) {
     let data = new Sorting();
     data.orderingKey = columnName;
@@ -53,6 +65,10 @@ export class HeaderCellComponent implements AfterViewInit {
 
   checkBox(event) {
     this.changeCheckBoxHeader.emit(event);
+  }
+
+  get isRightAliged() {
+    return this.headerColumn.isRightAliged ? 'text-right' : '';
   }
 }
 

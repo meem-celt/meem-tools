@@ -1,9 +1,8 @@
-<div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase ts6 d-flex justify-content-between">
-        <span>{{ fields.label }}</span>
+<div [hidden]="fields.metaData.hidden" [formGroup]="form" class="form-group">
+    <label [attr.for]="fields.key" class="text-uppercase ts6">
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.showIsRequired">REQUIRED</span>
     </label>
-    <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
-    <app-error-state [form]="form" [fields]="fields"></app-error-state>
+    <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
+     autocomplete="off" (input)="onInput($event)" appFieldFocus>
 </div>

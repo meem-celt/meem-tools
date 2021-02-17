@@ -6,7 +6,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
-import { RevenueBarChartComponent } from './revenue-bar-chart/revenue-bar-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
 import { FillRateWidgetComponent } from './fill-rate-widget/fill-rate-widget.component';
 import { InventoryWidgetComponent } from './inventory-widget/inventory-widget.component';
@@ -22,13 +21,20 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardLoaderComponent } from './dashboard-loader/dashboard-loader.component';
 import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.component';
+import { ProgrammaticDashboardComponent } from './programmatic-dashboard/programmatic-dashboard.component';
+import { RevenueLineChartComponent } from './revenue-chart/revenue-line-chart/revenue-line-chart.component';
+import { RevenueBarChartComponent } from './revenue-chart/revenue-bar-chart/revenue-bar-chart.component';
+import { ProgrammaticLineChartComponent } from './programmatic-dashboard/programmatic-line-chart/programmatic-line-chart.component';
+import { ProgrammaticBarChartComponent } from './programmatic-dashboard/programmatic-bar-chart/programmatic-bar-chart.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { RevenueChartLineComponent } from './revenue-chart-line/revenue-chart-line.component';
+import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.component';
 
 @NgModule({
   declarations: [
     DashboardComponent, 
     MultiSelectCheckboxDropdownSmallComponent,
     RevenueChartComponent,
-    RevenueBarChartComponent,
     NumberWidgetComponent,
     FillRateWidgetComponent,
     InventoryWidgetComponent,
@@ -38,7 +44,14 @@ import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.compo
     DateTogglerComponent,
     DashboardDropdownComponent,
     DashboardEmptyComponent,
-    DashboardLoaderComponent
+    DashboardLoaderComponent,
+    ProgrammaticDashboardComponent,
+    RevenueLineChartComponent,
+    RevenueBarChartComponent,
+    ProgrammaticLineChartComponent,
+    ProgrammaticBarChartComponent,
+    RevenueChartLineComponent,
+    RevenueChartBarComponent
   ],
   imports: [
     SharedModuleModule,
@@ -47,7 +60,8 @@ import { DashboardEmptyComponent } from './dashboard-empty/dashboard-empty.compo
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    BsDropdownModule.forRoot()
+    BsDropdownModule.forRoot(),
+    TooltipModule.forRoot(),
   ],
   exports: [
     FormsModule,

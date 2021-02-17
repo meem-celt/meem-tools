@@ -9,13 +9,12 @@ import { CoreModule } from '../core-module/core.module';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
-import { RevenueDrilldownSummaryComponent } from './revenue-drill-down/revenue-drilldown-summary/revenue-drilldown-summary.component';
 import { RevenueFiltersComponent } from './revenue-drill-down/revenue-filters/revenue-filters.component';
 import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-org/select-org.component';
 import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 
 @NgModule({
-  declarations: [RevenueDrillDownComponent, RevenueDrilldownSummaryComponent, RevenueFiltersComponent, SelectOrgComponent, RevenueReconciledComponent],
+  declarations: [RevenueDrillDownComponent, RevenueFiltersComponent, SelectOrgComponent, RevenueReconciledComponent],
   imports: [
     CommonModule,
     RevenueDrillDownRoutingModule,
@@ -26,7 +25,8 @@ import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconci
     FormsModule,
     ReactiveFormsModule,
     CoreModule,
-    SnackbarModule, 
+    SnackbarModule,
+    SharedModuleModule
   ],
   providers: [
     SnackbarService

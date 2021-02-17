@@ -1,28 +1,39 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
-    <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
-    <div clickOutside (clickOutside)="refreshDropdownData()">
-      <div class="input-group add-on input-field" (click)="show = !show">
-        <input [type]="fields.type" class="form-control" [id]="fields.key" [value]="getValue()"
-          [placeholder]="fields.placeHolder" readonly="readonly"
-          [ngClass]="{'placeHolder': fields.placeHolder === getValue()}">
-        <div class="input-group-btn">
-          <button class="btn btn-default">
-            <span class="dropdown-icon icon-size-8"></span>
-          </button>
-        </div>
+  <label class="text-uppercase" [attr.for]="fields.key" *ngIf="fields.showLabel">{{ fields.label }}</label>
+  <div clickOutside (clickOutside)="show = false;">
+    <div class="input-group add-on input-field" (click)="show = !show;search('')">
+      <input [type]="fields.type" class="form-control cursor" [id]="fields.key" [value]="getValue()"
+        [placeholder]="fields.placeHolder" readonly="readonly"
+        [ngClass]="{'placeHolder': fields.placeHolder === getValue()}" appFieldFocus>
+      <div class="input-group-btn">
+        <button class="btn btn-default h-100">
+          <span [ngClass]="show? 'icon-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
+        </button>
       </div>
-      <div class="col-12 dropdown-content" *ngIf="show && !disableForm">
-        <div class="input-group inside mb-2">
-          <div class="input-group-prepend">
-            <span class="input-group-text">
-              <i class="icon ic-12 icon2-search"></i>
-            </span>
-          </div>
-          <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-            (input)="search($event.target.value)" autocomplete="off">
+    </div>
+    <div class="col-12 dropdown-content" *ngIf="show && !disableForm">
+      <div class="input-group inside h32">
+        <div class="input-group-prepend h-100">
+          <span class="input-group-text" id="basic-addon1" style="border-right: none;">
+            <i class="icon icon-search"></i>
+          </span>
         </div>
-        <option class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText" (click)="setValue(opt)">{{opt.name}}
-        </option>
+        <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)"
+          autocomplete="off" appFieldFocus>
+      </div>
+      <div class="dropdown-scroller">
+        <div class="spinner text-center p-3" *ngIf="!fetchDropdOwnData">
+          <span class="spinner-border text-primary align-middle"></span>
+        </div>
+        <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()"
+          *ngIf="fetchDropdOwnData">
+          <option class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText"
+            (click)="setValue(opt)" [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray'">{{opt.name}}
+          </option>
+        </div>
+        <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center p-2"> No Results Found
+        </div>
       </div>
     </div>
   </div>
+</div>

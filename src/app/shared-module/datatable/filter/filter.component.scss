@@ -5,11 +5,11 @@
   border-radius: 4px;
   box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
   background-color: $white-color;
+  cursor: auto;
 }
 
 .dropdown-filter-sub-menu {
   width: 250px;
-  max-height: 280px;
   border-radius: 4px;
   box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
   background-color: $white-color;
@@ -56,13 +56,14 @@
 
 .apply-btn-right {
   width: 30% !important;
+  margin: 0 16px 16px 16px !important;
   float: right;
 }
 
 .submit-button {
   width: -webkit-fill-available;
   height: 32px;
-  margin: 0 16px 16px 16px;
+  margin: 0 16px;
   border-radius: 4px;
   font-size: 14px;
   background-color: $light-primary-blue;
@@ -95,4 +96,5 @@
   top: 0;
   right: 100%;
   margin-top: -1px;
+  cursor: auto;
 }

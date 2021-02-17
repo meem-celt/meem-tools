@@ -7,19 +7,19 @@
     <nav class="main_nav">
       <div class="top-nav">
         <ul class="main-navigation pinned-links">
-          <li>
+          <li *appPageComponentAction="'dashboard'">
             <a tooltip="Dashboard" container="body" containerClass="text-nowrap" triggers="hover"
               routerLink="/dashboard" placement="right" routerLinkActive="active">
               <span class="icon2-dashboard cg-color"></span>
             </a>
           </li>
-          <li>
+          <li *appPageComponentAction="'leadList'">
             <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
               routerLink='/core' routerLinkActive="active">
               <span class="icon2-leads cg-color"></span>
             </a>
           </li>
-          <li>
+          <li *appPageComponentAction="'channels'">
             <a tooltip="Channels" container="body" placement="right" triggers="hover" routerLink='/channels'
               routerLinkActive="active">
               <span class="icon2-channels cg-color"></span>
@@ -31,19 +31,33 @@
       <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" (mouseleave)="isScrollabled=false"
         [ngClass]="isScrollabled ? 'scroller': ''">
         <ul class="main-navigation">
-          <li>
-            <a tooltip="Create new" container="body" [adaptivePosition]="false" delay="500" triggers="hover" containerClass="text-nowrap"
-              placement="right">
+          <li *appPageComponentAction="'createNew'" class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownNew="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownNew.isOpen ? '' : 'Create New'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
+                      container="body" [adaptivePosition]="false" delay="500">
               <span class="icon2-add cg-color"></span>
             </a>
+            <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
+              <div class="sbh-14 d-color p-3">Create New</div>
+              <div class="d-flex flex-row">
+                <div class="d-flex flex-column w-100">
+                  <li *appPageComponentAction="'createNewLead'" class="create-item sbh-14" role="menuitem" (click)="openCreateWizard('lead')"><a>Lead</a></li>
+                  <li *appPageComponentAction="'createNewLineItem'" class="create-item sbh-14 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('line-item')"><a>Line Item</a></li>
+                  <li *appPageComponentAction="'uploadNewLineItem'" class="create-item sbh-14 text-nowrap px-3" role="menuitem"><a>Upload Line Item</a></li>
+                </div>
+                <div class="d-flex flex-column w-100">
+                  <li *appPageComponentAction="'createNewContacts'" class="create-item sbh-14 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('contacts')"><a>Contact</a></li>
+                  <li *appPageComponentAction="'createNewMeetings'" class="create-item sbh-14 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('meetings')"><a>Meeting</a></li>
+                </div>
+              </div>
+            </ul>
           </li>
-          <li>
+          <li *appPageComponentAction="'channels'">
             <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" triggers="hover"
               (click)="openSearch()">
-              <span class="icon2-search cg-color" style="color: #676976;"></span>
+              <span class="icon2-search cg-color"></span>
             </a>
           </li>
-          <li>
+          <li *appPageComponentAction="'globalSearch'">
             <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500">
               <span class="badge-round p-0"></span>
@@ -55,27 +69,29 @@
                       container="body" [adaptivePosition]="false" delay="500">
               <span class="icon2-tool cg-color"></span>
             </a>
-            <ul *dropdownMenu class="dropdown-menu menu-right top">
+            <ul *dropdownMenu class="dropdown-menu menu-right top" >
               <div class="sbh-14 d-color p-3">Tools</div>
-              <li role="menuitem"><a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue Drill-down</a></li>
+              <li role="menuitem" *appPageComponentAction="'revenueDrillDown'">
+                <a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue Drill-down</a>
+              </li>
             </ul>
           </li>
         </ul>
 
         <ul class="main-navigation">
-          <li>
-            <a tooltip="Pin-Board" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
+          <li *appPageComponentAction="'pinBoard'">
+            <a tooltip="Pinboard" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500">
               <span class="icon2-pinboard cg-color"></span>
             </a>
           </li>
-          <li>
+          <li *appPageComponentAction="'settings'">
             <a tooltip="Settings" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500" routerLink='/settings' routerLinkActive="active">
               <span class="icon2-settings cg-color"></span>
             </a>
           </li>
-          <li>
+          <li *appPageComponentAction="'support'">
             <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500" triggers="hover">
               <span class="icon2-support cg-color"></span>
             </a>
@@ -126,4 +142,5 @@
     <li role="menuitem"><a class="dropdown-item" href="#">Revenue Recon</a></li>
   </ul>
 </li> -->
+<app-wizard></app-wizard>
 <app-change-profile-modal #changeProfileModal (imageChanged)="getUserDetails()"></app-change-profile-modal>

@@ -4,7 +4,7 @@
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
     border: solid 1px $light-gray;
-    // border-left: none !important;
+    border-left: none !important;
     background-color: $patten-blue;
 }
 
@@ -87,7 +87,7 @@
 // }
 
 .form-control {
-    border-right: none !important;
+    // border-right: none !important;
     // height: unset;
     font-size: 12px;
     &::placeholder {
