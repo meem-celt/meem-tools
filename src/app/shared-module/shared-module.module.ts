@@ -119,6 +119,7 @@ import { TextAreaComponent } from './custom-forms/text-area/text-area.component'
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
+import { CommonFormComponent } from './common-form/common-form.component';
 
 @NgModule({
   declarations: [
@@ -220,6 +221,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
+    CommonFormComponent,
   ],
   imports: [
     CommonModule,
@@ -269,7 +271,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     LineItemTargetingSummaryComponent,
     WizardComponent,
     RevenueBreakdownWidgetComponent,
-    ToggleComponent
+    ToggleComponent,
+    CommonFormComponent
   ],
   providers: [
     FormatNumberPipe,

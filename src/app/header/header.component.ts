@@ -8,6 +8,7 @@ import { ChangeProfileModalComponent } from './change-profile-modal/change-profi
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
 import { CreateButton } from '../top-header/create-button/createButton';
+import { WizardService } from '../wizard-module/_service/wizard.service';
 
 @Component({
   selector: 'app-header',
@@ -28,6 +29,7 @@ export class HeaderComponent implements OnInit {
     private apiService: ApiService,
     private router: Router,
     private dataShare: DataShareService,
+    private wizardService: WizardService,
     private modalService: BsModalService,
     private fcmService: MessagingService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -74,6 +76,9 @@ export class HeaderComponent implements OnInit {
       case 'line-item': 
         localStorage.removeItem('lineItem');
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
+        break;
+      case 'bulkgoals': 
+        this.wizardService.toggleWizard({'open': true, 'type': 'bulkGoalsWizard'});
         break;
       default:
         break;
