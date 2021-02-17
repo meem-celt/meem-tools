@@ -29,17 +29,24 @@
     <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
             <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
-            <span class="meta-column-text" *ngIf="icon.text">{{ icon.text }}</span>
+            <span class="meta-column-text" *ngIf="icon.text && !icon.type">{{ icon.text }}</span>
+            <span class="meta-column-text" *ngIf="icon.text && icon.type && icon.type === 'button'">
+                <button class="hover-button px-3 py-1 ml-3 rounded sbh-14 title-case">{{icon.text}}</button>
+            </span>
         </div>
     </span>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
             <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
                 (click)="actionEmitter($event, icon.action)" tooltip="{{icon.name | titlecase}}" placement="top"
-                container="body" *ngIf= "icon.type === 'icon'"><span [ngClass]="icon.icon"></span></a>
-
-            <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
-                (click)="actionEmitter($event, icon.action)" *ngIf="icon.type === 'button'"><button class="hover-button px-3 py-1 ml-3 rounded sbh-14 title-case">{{icon.name}}</button></a>
+                container="body" *ngIf="icon.type === 'icon'"><span [ngClass]="icon.icon"></span></a>
         </ng-container>
+        <span *ngIf="cellColumn.columnType==='meta'">
+            <div class="meta-column-icons" *ngFor="let icon of cellValue">
+                <button (click)="actionEmitter($event, icon.action)"
+                    class="hover-button px-3 py-1 ml-3 rounded sbh-14 title-case"
+                    *ngIf="icon.text && icon.type === 'button'">{{icon.text}}</button>
+            </div>
+        </span>
     </div>
 </div>

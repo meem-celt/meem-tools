@@ -731,7 +731,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         break;
 
       case(DatatableConfig.APPROVALPANE):
-         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.dialogData.id, 'name': this.rows[event.id].name, 'page': 'summary' });
+         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.dialogData.id, 'name': this.rows[event.id].name, 'page': 'summary' , 'tab': 'approvalPane'});
          
       // default:
       //   this.header="Default";

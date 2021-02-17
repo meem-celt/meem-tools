@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 
@@ -10,11 +10,18 @@ import { Router } from '@angular/router';
 export class LeadSummaryPaneComponent implements OnInit {
   @Input() name;
   @Input() leadId;
+  @Input() paneTab;
   contextName = 'Lead';
-  tab=1;
+  tab='leadSummary';
   constructor(private dataShare:DataShareService, private router: Router) { }
 
   ngOnInit(): void {
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes && changes.paneTab && changes.paneTab.currentValue !== undefined) {
+      this.tab = changes.paneTab.currentValue;
+    }
   }
 
   closeNav() {

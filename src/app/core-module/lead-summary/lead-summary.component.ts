@@ -21,6 +21,7 @@ export class LeadSummaryComponent implements OnInit {
   paneKey: string;
   leadClickName:string;
   leadClickId:string;
+  summaryPaneTab;
 
 
   constructor(private dataShare: DataShareService,
@@ -42,6 +43,7 @@ export class LeadSummaryComponent implements OnInit {
            this.leadApprovalToggle = result['isOpened'];
            this.leadClickId = result['id'];
            this.leadClickName = result['name'];
+           this.summaryPaneTab = result['tab'];
       }   
     });
 

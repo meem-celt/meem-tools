@@ -1,6 +1,6 @@
-<div class="mt-4">
+<div class="mt-4" *ngIf="approvalData">
     <div class="p-3 sbh-16 approval rounded mx-4">
-        1/2 Approvals Obtained
+        {{ approvalData.approvalsObtained }} / {{ approvalData.totalApprovalsRequired}} Approvals Obtained
     </div>
     <div class="mt-4 mx-4">
         <accordion *ngFor="let element of approvalTable; let i = index;">
@@ -8,18 +8,24 @@
               <div class="d-flex flex-row align-items-center" accordion-heading>
                 <div class="d-flex flex-row align-items-center col-8 pl-0">
                     <div class="text-nowrap sbh-14 black-color" style="font-weight: 400;">{{ element.name }}</div>
-                    <div class="text-nowrap pl-3 t-14 d-color">{{ element.type }}</div>
-                    
+                    <div class="text-nowrap pl-3 sbh-12 sg-color">
+                      <span *ngIf="element.isApproved" class="icon2-ready pr-1" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span></span>
+                      <span *ngIf="!element.isApproved" class="icon2-pending pr-1 align-middle" style="font-size: 14px;"></span>
+                      {{ element.isApproved ? 'Approved' : 'Pending Approval' }}</div>     
                 </div> 
                 <div class="col-4 px-0">
-                    <button class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5">Approve</button>
+                    <button class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5" *ngIf = "!element.isApproved">Approve</button>
                     <span class="float-right pull-right mx-2">
                       <span [ngClass]="isApprovalStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
                     </span>
                 </div>     
               </div>
-              <!-- <span *ngTemplateOutlet="goalDetails"></span> -->
+              <div class="sbh-10 l-color mt-3">Approvers</div>
+              <div *ngFor = "let approver of element.approvers">
+                <div class="sbh-12 d-color my-1">{{approver.user__username}}</div>
+              </div>
             </accordion-group>
+            <hr class="sl-color">
          </accordion>
     </div>
 </div>
