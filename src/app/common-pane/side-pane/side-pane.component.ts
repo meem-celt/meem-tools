@@ -146,6 +146,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        let indexOfCheckField = this.fields.findIndex(el => el.metaData.checkForExistingValue);
+        if (indexOfCheckField > -1) {
+          this.fields[indexOfCheckField].metaData['editValue'] = this.fields[indexOfCheckField].value;
+        }
         setTimeout(() => {
           this.loader = true;
         }, 1200);
