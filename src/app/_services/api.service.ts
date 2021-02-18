@@ -321,7 +321,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,designation', { headers: this.headers });
   }
 
   editUserProfile(data): Observable<any> {
@@ -486,5 +486,9 @@ export class ApiService {
 
   getApprovalStatusByLead(leadId) {
     return this.http.get<any>(this.config.lead + leadId + '/approval_status/', { headers: this.headers })
+  }
+
+  setApprovalStatus(leadId,data) {
+    return this.http.put<any>(this.config.lead + leadId + '/update_approver/', data, { headers: this.headers })
   }
 }

@@ -2,8 +2,7 @@
 
 .approval {
     height: 51px;
-    font-weight: 400;;
-    border: solid 1px $dark-gray;
+    border: solid 1px rgb(47, 50, 90, 0.2);
 }
 
 
@@ -62,4 +61,9 @@
     color: $primary-blue;
     background-color: white;
     border: 1px solid $primary-blue;
+}
+
+.spinner {
+  top: 50%;
+  left: 210px;
 }

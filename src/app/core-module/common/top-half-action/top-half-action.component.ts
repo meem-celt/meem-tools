@@ -1,6 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Component({
   selector: 'app-top-half-action',
@@ -8,14 +9,17 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./top-half-action.component.scss']
 })
 export class TopHalfActionComponent implements OnInit {
+  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail','goalDetail'];
   hideIcon = false;
+  isSalesPerson;
 
   constructor(
     private router: Router,
     private dataShare: DataShareService,
+    private modalService: BsModalService
   ) {
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
@@ -28,6 +32,12 @@ export class TopHalfActionComponent implements OnInit {
         this.reconIcon = true;
       }
     });
+
+    this.dataShare.getUserDesignation().subscribe(res => {
+      if(res === 'Salesperson') {
+        this.isSalesPerson = true;
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -38,4 +48,15 @@ export class TopHalfActionComponent implements OnInit {
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
+  submitApprovalForLead() {
+
+  }
+
+  confirmModalDiscard() {
+    this.modalService.hide(22);
+  }
+
+  openConfirmModal() {
+    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+  }
 }

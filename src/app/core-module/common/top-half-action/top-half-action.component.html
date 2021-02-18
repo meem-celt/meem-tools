@@ -12,7 +12,7 @@
             </a>
         </div> -->
         <span *appPageComponentAction="'reconcilePane'">
-            <div class="action" (click)="toggleRevenueReconcilation()" *ngIf = "reconIcon">
+            <div class="action mr-24" (click)="toggleRevenueReconcilation()" *ngIf = "reconIcon">
                 <a href="Javascript:;" class="t-12 cg-color">
                     <span class="icon2-recon ic-16 mr-2 align-middle"></span>
                     <span class="">Reconcile Revenue</span>
@@ -37,4 +37,24 @@
                 <span class="">Delete</span>
             </a>
         </div> -->
+        <span>
+            <button *ngIf="isSalesPerson"(click)="openConfirmModal()" class="btn btn-primary btn-md t-12">Submit For Approval</button>
+        </span>
     </div>
+</div>    
+
+<ng-template #closeConfirmModal>
+    <div class="close-confirm-modal bw-color">
+        <div class="modal-body p-4">
+            <div class="row">
+                <div class="col">
+                    Are you sure you want to approve lead and all the line items under it?
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0">
+            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3">Cancel</button>
+            <button (click)="submitApprovalForLead()" class="btn modal-btn btn-primary">Approve</button>
+        </div>
+    </div>
+</ng-template>

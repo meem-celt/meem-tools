@@ -53,6 +53,9 @@ export class HeaderComponent implements OnInit {
       this.logo = result.logo;
       this.name = result.first_name + ' ' + result.last_name;
       this.displayPicture = result.display_picture;
+      if(result.designation) {
+        this.dataShare.toggleUserDesignation(result.designation);
+      }
 
       if (!this.displayPicture) {
         this.ovalBgColor = this.dataShare.getRandomColor();
