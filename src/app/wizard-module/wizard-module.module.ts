@@ -9,6 +9,8 @@ import { BasicDetailFormComponent } from './basic-detail-form/basic-detail-form.
 import { BulkGoalCreationComponent } from './bulk-goal-creation/bulk-goal-creation.component';
 import { LineItemsComponent } from './bulk-goal-creation/line-items/line-items.component';
 import { CardComponent } from './bulk-goal-creation/line-items/card/card.component';
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { GoalListingComponent } from './bulk-goal-creation/goal-listing/goal-listing.component';
 
 
 
@@ -19,13 +21,14 @@ import { CardComponent } from './bulk-goal-creation/line-items/card/card.compone
     BasicDetailFormComponent,
     BulkGoalCreationComponent,
     LineItemsComponent,
-    CardComponent
+    CardComponent,
+    GoalListingComponent
   ],
   imports: [
     CommonModule,
     SharedModuleModule,
     ModalModule.forRoot(),
-
+    NgxFileDropModule,
   ],
   providers: [WizardService],
   exports: [WizardComponent],
