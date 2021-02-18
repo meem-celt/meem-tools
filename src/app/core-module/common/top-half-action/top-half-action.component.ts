@@ -14,6 +14,7 @@ export class TopHalfActionComponent implements OnInit {
   excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail','goalDetail'];
   hideIcon = false;
+  isApproval = false;
   isSalesPerson;
 
   constructor(
@@ -30,6 +31,9 @@ export class TopHalfActionComponent implements OnInit {
     this.includeReconIconRoutes.forEach(route => {
       if (router.url.includes(route)) {
         this.reconIcon = true;
+        if(route === 'leadDetail') {
+          this.isApproval = true;
+        }
       }
     });
 
