@@ -29,30 +29,21 @@ export class TextBoxComponent implements AfterViewInit {
         const value = this.form.controls[this.fields.key].value%1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
         this.form.controls[this.fields.key].setValue(value);
       }
+
+      if(this.fields.metaData && this.fields.metaData['checkForExistingValue'] && this.fields.value) {
+        if(this.fields.metaData['name']){
+          this.service.getAssociationsCount(this.fields.metaData['name'], this.fields.value).subscribe(res => {
+            if(res > 0) {
+              this.fields.metaData['editValue'] = this.fields.value;
+            }
+          });
+        }
+      }
     }
 
     this.form.controls[this.fields.key].valueChanges.subscribe(res => {
        if(res) {
-         // check if form is opened in edit state
-         if (this.fields.metaData.editValue && res === this.fields.metaData.editValue) {
-           this.isValueExist = false;
-           this.form.setErrors({});
-         } else {
-          if(this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-            let url = this.fields.url + res;
-           this.service.getBaseURL(url).subscribe(result => {
-             if (result.results) {
-               if(result.results.length > 0) {
-                 this.isValueExist = true;
-                 this.form.setErrors({ 'incorrect': true });
-               } else {
-                 this.isValueExist = false;
-                 this.form.setErrors({});
-               }
-             }
-           });
-          }
-         }
+         this.checkIfAlreadyExist(res);
        }
     });
     this.cdr.detectChanges();
@@ -65,5 +56,28 @@ export class TextBoxComponent implements AfterViewInit {
 
   get fieldControl() {
     return this.form.get(this.fields.key);
+  }
+
+  checkIfAlreadyExist(value) {
+    // check if form is opened in edit state
+    if (this.fields.metaData.editValue && value === this.fields.metaData.editValue) {
+      this.isValueExist = false;
+      this.form.setErrors({});
+    } else {
+      if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+        let url = this.fields.url + value;
+        this.service.getBaseURL(url).subscribe(result => {
+          if (result.results) {
+            if (result.results.length > 0) {
+              this.isValueExist = true;
+              this.form.setErrors({ 'incorrect': true });
+            } else {
+              this.isValueExist = false;
+              this.form.setErrors({});
+            }
+          }
+        });
+      }
+    }
   }
 }
