@@ -75,7 +75,13 @@ export class BasicDetailsComponent implements OnInit {
     this.getFormValues(this.title);
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
-    })
+    });
+    
+    this.form.statusChanges.subscribe(res => {
+      if(this.form.errors && Object.keys(this.form.errors).length > 0) {
+        this.formValid.emit(false);
+      }
+    });
   }
 
   getFormValues(formGroup) {
