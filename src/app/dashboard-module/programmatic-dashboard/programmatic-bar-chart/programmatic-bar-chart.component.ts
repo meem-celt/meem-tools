@@ -518,12 +518,16 @@ export class ProgrammaticBarChartComponent implements OnInit {
 
   actionPerformed(dir) {
     if (dir === 'l' && this.defaultParams.report_parameters.pagination.offset > 0) {
-      this.rightOffsetLimitReached = false;
-      this.defaultParams.report_parameters.pagination.offset -= 5;
-      this.changeLabels();
+      if(!this.leftOffsetLimitReached) {
+        this.rightOffsetLimitReached = false;
+        this.defaultParams.report_parameters.pagination.offset -= 5;
+        this.changeLabels();
+      };
     } else if (dir === 'r') {
-      this.defaultParams.report_parameters.pagination.offset += 5;
-      this.changeLabels();
+      if(!this.rightOffsetLimitReached) {
+        this.defaultParams.report_parameters.pagination.offset += 5;
+        this.changeLabels();
+      }
     } else if (dir === 'prevDateRange') {
       this.disableNextRangeButton = false;
       let date_range_value;

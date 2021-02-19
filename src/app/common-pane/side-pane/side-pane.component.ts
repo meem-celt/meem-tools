@@ -34,17 +34,17 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isSavePressed: boolean;
   previousValues: {} = {};
   currentValues: {} = {};
+  disabled = false;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
 
   constructor(private dataShare: DataShareService,
-      private router: Router,
-      private fieldCS: FieldControlService,
-      private api: ApiService,
-      private cdr: ChangeDetectorRef,
-      private snackbarService: SnackbarService) { }
-  
+    private router: Router,
+    private fieldCS: FieldControlService,
+    private api: ApiService,
+    private cdr: ChangeDetectorRef,
+    private snackbarService: SnackbarService) { }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
@@ -100,7 +100,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   loadForm(formData) {
     formData.forEach(fields => {
-      if(!this.initialLoad) {
+      if (!this.initialLoad) {
         this.initialLoad = true;
         if (this.id === undefined || this.id === null) {
           this.loader = true;
@@ -146,6 +146,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        let indexOfCheckField = this.fields.findIndex(el => el.metaData.checkForExistingValue);
+        if (indexOfCheckField > -1) {
+          this.fields[indexOfCheckField].metaData['editValue'] = this.fields[indexOfCheckField].value;
+        }
         setTimeout(() => {
           this.loader = true;
         }, 1200);
@@ -158,7 +162,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (this.currentValues.hasOwnProperty(element) && results.hasOwnProperty(element)) {
         results[element] = this.currentValues[element];
       } else if (this.currentValues.hasOwnProperty(element)) {
-        Object.assign(results, {[element] : this.currentValues[element]});
+        Object.assign(results, { [element]: this.currentValues[element] });
       }
     });
     return results;
@@ -192,7 +196,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
-            Object.assign(this.currentValues, {[field['key']]: value});
+            Object.assign(this.currentValues, { [field['key']]: value });
             if (value && !this.checkIsPreviousSame(field['key'], value)) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
@@ -221,7 +225,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         return false;
       }
     }
-    Object.assign(this.previousValues, {[key]: value['id']});
+    Object.assign(this.previousValues, { [key]: value['id'] });
     return false;
   }
 
@@ -230,7 +234,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {
-      this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
+      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
     }
   }
 
@@ -245,23 +249,27 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   onSubmit() {
     if (this.form.valid) {
+      this.disabled = true;
       const values = this.fieldCS.toValues(this.fields, this.form.value);
       let patchData = new FormData();
-        Object.keys(values).forEach(element => {
-          if(values[element]) {
-            patchData.append(element, values[element]);
-          }
-        });
+      Object.keys(values).forEach(element => {
+        if (values[element]) {
+          patchData.append(element, values[element]);
+        }
+      });
       if (this.id) {
+
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {
-            this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.toggleReloadDatatable(true);
           // }
           this.closeNav();
           this.reset();
+          this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
@@ -272,8 +280,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
             this.closeNav();
           }
           this.reset();
+          this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
       }
