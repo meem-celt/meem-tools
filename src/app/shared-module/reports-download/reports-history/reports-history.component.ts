@@ -1,8 +1,10 @@
 import { Component, HostListener, EventEmitter, Output, Input } from '@angular/core';
-import { Subject } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { Subject, timer, Observable } from 'rxjs';
+import { debounceTime, switchMap } from 'rxjs/operators';
 import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpClient } from '@angular/common/http';
+import { share, retry, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-reports-history',
@@ -29,13 +31,18 @@ export class ReportsHistoryComponent {
     'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
     'start': 0
   }
+  isReportGenerating = false;
+  private generatingReport$: Observable<{}>;
+  private stopPolling = new Subject();
 
 
   constructor(private api: ApiService,
-    private dialogService: DialogBoxService) {
+    private dialogService: DialogBoxService, private http: HttpClient) {
     this.getHistory();
     this.searchObserver();
   }
+
+  ngOnInit() {}
 
   @HostListener('scroll')
   scroll() {
@@ -55,11 +62,51 @@ export class ReportsHistoryComponent {
         if (result.length > 0) {
           this.reportHistory = this.reportHistory.concat(result);
           this.startHistory += 15;
+          const isReportGenerating = this.reportHistory.findIndex(report => report.report_status === 'generating');
+          if (isReportGenerating > -1) {
+            let params = {
+              'limit': 15,
+              'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
+              'start': 0
+            }
+            params['id'] = this.reportHistory[isReportGenerating].id;
+            let APICount = 0;
+            this.getReport(params);
+            this.getGeneratingReport().subscribe(res => {
+              APICount = APICount + 1;
+              if (res && res[0] && res[0].report_status === 'completed') {
+                if (this.reportHistory && this.reportHistory[isReportGenerating]) {
+                  this.reportHistory[isReportGenerating].report_status = res[0].report_status;
+                  this.stopPolling.next();
+                }
+              }
+
+              // If report is not generated after even 30 sec. Stop polling
+              if (APICount == 10) {
+                this.stopPolling.next();
+              }
+            }, err => {
+              this.stopPolling.next();
+            });
+          }
         } else {
           this.startHistory = null;
         }
       });
     }
+  }
+
+  getReport(params) {
+    this.generatingReport$ = timer(1, 3000).pipe(
+      switchMap(() => this.api.getReportsJob('report_history', params)),
+      retry(),
+      share(),
+      takeUntil(this.stopPolling)
+   );
+  }
+
+  getGeneratingReport(): Observable<{}> {
+    return this.generatingReport$;
   }
 
   searchObserver() {
