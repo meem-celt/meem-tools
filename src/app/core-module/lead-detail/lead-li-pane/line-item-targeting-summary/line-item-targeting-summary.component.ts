@@ -38,7 +38,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
     }
     if (changes.summaryData && changes.summaryData.currentValue !== undefined) {
       this.lineItemDetails = changes.summaryData.currentValue;
-      this.setLineItemSummary()
+      this.setLineItemSummary();
     }
   }
 
@@ -75,7 +75,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   }
 
   setLineItemSummary() {
-    if (this.lineItemDetails.includedTargetingPresets) {
+    if (this.lineItemDetails && this.lineItemDetails.includedTargetingPresets) {
       let activePresets = [];
       let lineItemDetails = [];
       let trackersUrlPreset = ['darTracker','moat','ias','brandSafety','doubleVerify','hasThirdPartyTracker','hasClickThroughURL','hasImpressionsURL'];
@@ -99,7 +99,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
             "key": 'frequencytable',
             "included": [],
           }
-          summary.included.push(element)
+          summary.included.push(element);
           lineItemDetails.push(summary);
         }
       });
@@ -131,16 +131,16 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         lineItemDetails.push(summary);
       }
       this.getSummaryPaneData(activePresets, lineItemDetails);
+      for (let i = 0; i < this.table.length; i++) {
+        this.isOpenStates[i] = true;
+      }
     }
   }
   getData() {
     this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
       if (result) {
         this.lineItemDetails = result.lineItemDetails;
-         this.setLineItemSummary()
-        for (let i = 0; i < this.table.length; i++) {
-          this.isOpenStates[i] = true;
-        }
+        this.setLineItemSummary();
         this.loaded = true;
       }
     });
@@ -161,7 +161,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   }
 
   getFrequencyTable(frequencytableDetails) {
-    //Creates a display format for the frequencytable
+    // //Creates a display format for the frequencytable
     var frequencyTableHTML = "";
     var frequencySelected = [];
     if (frequencytableDetails.included) {
@@ -417,6 +417,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         }
       })
     }
+    this.loaded = true;
     this.lineItemCount.emit(this.table.length);
   }
 
