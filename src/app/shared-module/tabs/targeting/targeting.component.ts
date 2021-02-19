@@ -20,6 +20,7 @@ import { Subscription } from 'rxjs';
 export class TargetingComponent {
   @Output() public targetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
+  @Output() public disableUpdate = new EventEmitter<boolean>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -53,6 +54,7 @@ export class TargetingComponent {
   localIndex = 2;
   rightClickSubscription: Subscription;
   rightClickState = {};
+  disabled = false;
 
 
   constructor(private service: ApiService,
@@ -395,7 +397,7 @@ export class TargetingComponent {
     }
   }
   
-  setSuccesToast(msg) {
+  setToast(msg) {
     this.formLoad.emit(true);
     this.snackbarService.add({
       msg: msg,
@@ -412,13 +414,18 @@ export class TargetingComponent {
 
   onSubmit(formWizard) {
     if (this.preset === 'GoalTargetingPreset') {
+      this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue)
+        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
       this.service.setGoalTargetingData(submissionData).subscribe(result => {
         if (result) {
+           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setSuccesToast('Goal Targeting Updated');
+          this.setToast('Goal Targeting Updated');
         }
+      }, err => {
+         this.disableUpdate.emit(false);
+        this.setToast('Goal Targeting Has Not Been Updated');
       });
     } else {
       if(formWizard) {
@@ -428,11 +435,13 @@ export class TargetingComponent {
       }
       let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, formWizard);
       if(submissionData && this.targetingData.id ) {
+        this.disableUpdate.emit(true);
         this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
           if (result) {
+             this.disableUpdate.emit(false);
             this.targetingData = result;
             this.targetingDataChange.emit(result);
-            this.setSuccesToast('LineItem Targeting Updated');
+            this.setToast('LineItem Targeting Updated');
             //Refresh the page.
             if (this.insideWizard) {
               this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
@@ -442,6 +451,9 @@ export class TargetingComponent {
               });
             }
           }
+        },err => {
+          this.setToast('LineItem Targeting Has Not Been Updated');
+           this.disableUpdate.emit(false);
         });
       }
     }

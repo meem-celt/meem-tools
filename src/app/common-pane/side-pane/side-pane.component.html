@@ -33,7 +33,7 @@
                             class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
                     </div>
                     <div class="d-flex justify-content-end" *ngIf="isUpdate">
-                        <button type="submit" [disabled]="!form.valid" (click)="isSavePressed=true;"
+                        <button type="submit" [disabled]="!form.valid || disabled" (click)="isSavePressed=true;"
                             class="btn btn-primary btn-lg btn-block">Update</button>
                     </div>
                 </footer>
