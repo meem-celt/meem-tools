@@ -46,12 +46,6 @@ export class CommonFormComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.formName && changes.formName.currentValue) {
-      this.initialLoad = false;
-      this.loader = false;
-      this.formName = changes.formName.currentValue;
-      this.getFormConfigurations(this.formName);
-    }
     if (changes.id && changes.id.currentValue) {
       this.id = changes.id.currentValue;
     }
@@ -63,6 +57,12 @@ export class CommonFormComponent {
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
+    }
+    if (changes.formName && changes.formName.currentValue) {
+      this.initialLoad = false;
+      this.loader = false;
+      this.formName = changes.formName.currentValue;
+      this.getFormConfigurations(this.formName);
     }
   }
 

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { Router } from '@angular/router';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
+import { BulkUpload } from '../_service/bulkUpload.service';
 import { WizardService } from '../_service/wizard.service';
 
 @Component({
@@ -23,6 +24,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   id: number;
   caption: string = "Enter Details";
   submit = 0;
+  loaded = false;
 
   constructor(private modalService: BsModalService,
     private wizardService: WizardService,
@@ -62,9 +64,16 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
         this.wizardTabs = result[0].tab;
+        console.log(this.wizardTabs)
         this.changeTab(true);
+        this.setWizardData();
       }
     });
+  }
+
+  setWizardData() {
+    sessionStorage.setItem("wizard", JSON.stringify(BulkUpload.response()));
+    this.loaded =true;
   }
 
   handleTabChanged(jump) {
@@ -87,7 +96,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    localStorage.removeItem("wizard");
+    sessionStorage.removeItem("wizard");
   }
 
 }

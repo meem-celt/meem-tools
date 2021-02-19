@@ -272,7 +272,8 @@ import { CommonFormComponent } from './common-form/common-form.component';
     WizardComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
-    CommonFormComponent
+    CommonFormComponent,
+    TargetingComponent
   ],
   providers: [
     FormatNumberPipe,

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -6,42 +6,45 @@ import { FormGroup } from '@angular/forms';
   templateUrl: './basic-detail-form.component.html',
   styleUrls: ['./basic-detail-form.component.scss']
 })
-export class BasicDetailFormComponent implements OnInit {
+export class BasicDetailFormComponent implements OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
 
   @Input() id: number;
   @Input() formName: string;
   @Input() submit: number;
+  @Input() tabID: number;
   form: FormGroup;
   externalData: any;
 
   constructor() { }
 
-  ngOnInit() {
-    this.loadForm();
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.tabID && changes.tabID.currentValue >= 0) {
+      this.loadForm();
+    }
   }
 
   loadForm() {
-    let data = JSON.parse(localStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.formName)) {
-      this.externalData = data[this.formName];
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabID)) {
+      this.externalData = data[this.tabID];
     }
   }
 
   submitForm(event) {
-    let data = JSON.parse(localStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.formName)) {
-      data[this.formName] = event;
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabID)) {
+      data[this.tabID] = event;
     } else if (data && data.hasOwnProperty("steps")) {
-      data['steps'].push(this.formName);
-      Object.assign(data, {[this.formName]: event})
+      data['steps'].push(this.tabID);
+      Object.assign(data, {[this.tabID]: event})
     } else {
       data = {
-        'steps': [this.formName],
-        [this.formName]: event
+        'steps': [this.tabID],
+        [this.tabID]: event
       }
     }
-    localStorage.setItem("wizard", JSON.stringify(data));
+    sessionStorage.setItem("wizard", JSON.stringify(data));
     this.valueUpdated.emit(true);
   }
-}
+} 

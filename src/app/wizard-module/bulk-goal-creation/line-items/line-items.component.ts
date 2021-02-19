@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { FileSystemDirectoryEntry, FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 
 @Component({
@@ -6,16 +6,21 @@ import { FileSystemDirectoryEntry, FileSystemFileEntry, NgxFileDropEntry } from 
   templateUrl: './line-items.component.html',
   styleUrls: ['./line-items.component.scss']
 })
-export class LineItemsComponent implements OnInit {
-  lineItems: any[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+export class LineItemsComponent implements OnChanges {
+  @Input() lineItems: any = [];
+  @Input() itemSelected = 0;
   fileDropped = false;
 
   bulkUploadFile: NgxFileDropEntry[] = [];
 
   constructor() { }
 
-  ngOnInit(): void {
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.lineItems && changes.lineItems.currentValue) {
+      this.lineItems = changes.lineItems.currentValue;
+    }
   }
+
 
   dropped(files: NgxFileDropEntry[]) {
     this.bulkUploadFile = files;

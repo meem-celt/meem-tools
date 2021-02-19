@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -10,9 +10,10 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./goal-listing.component.scss']
 })
 export class GoalListingComponent implements OnInit {
+  @Input() data: any;
   existing = true;
   submit = true;
-  showDFP = false;
+  showDFP = true;
   form: FormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
 
@@ -39,6 +40,18 @@ export class GoalListingComponent implements OnInit {
 
   submitForm(event) {
 
+  }
+
+  getCount(adserver) {
+    if (this.data.hasOwnProperty("goals") && this.data['goals'].hasOwnProperty(adserver)) {
+      return this.data['goals'][adserver].length;
+    }
+    return 0;
+  }
+
+  addGoal(adserver) {
+    const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
+    this.data['goals'][adserver].push({'name': name});
   }
 
 }

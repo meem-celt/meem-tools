@@ -1,8 +1,11 @@
 <div class="d-flex w-100 h-100">
-    <div class="col-3 h-100 overflow-auto border-right">
-        <bulk-goal-line-items></bulk-goal-line-items>
+    <div class="col-3 p-0 h-100 overflow-auto border-right">
+        <bulk-goal-line-items [lineItems]="data" [itemSelected]="lineItemSelected"></bulk-goal-line-items>
     </div>
-    <div class="col-3 h-100 overflow-auto border-right">
-        <wizard-goal-listing></wizard-goal-listing>
+    <div class="col-3 p-0 h-100 overflow-auto border-right">
+        <wizard-goal-listing [data]="data[lineItemSelected]"></wizard-goal-listing>
+    </div>
+    <div class="col-6 p-0 h-100">
+        <wizard-goal-detail [goalData]="getDataAdserver()"></wizard-goal-detail>
     </div>
 </div>

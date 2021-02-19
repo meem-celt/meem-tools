@@ -11,6 +11,7 @@ import { LineItemsComponent } from './bulk-goal-creation/line-items/line-items.c
 import { CardComponent } from './bulk-goal-creation/line-items/card/card.component';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { GoalListingComponent } from './bulk-goal-creation/goal-listing/goal-listing.component';
+import { GoalDetailComponent } from './bulk-goal-creation/goal-detail/goal-detail.component';
 
 
 
@@ -22,7 +23,8 @@ import { GoalListingComponent } from './bulk-goal-creation/goal-listing/goal-lis
     BulkGoalCreationComponent,
     LineItemsComponent,
     CardComponent,
-    GoalListingComponent
+    GoalListingComponent,
+    GoalDetailComponent
   ],
   imports: [
     CommonModule,

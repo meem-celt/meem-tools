@@ -8,6 +8,9 @@ import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChange
 export class BulkGoalCreationComponent implements OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Input() submit: number;
+  @Input() tabID: number;
+  data: any = [];
+  lineItemSelected = 0;
 
   constructor() { }
 
@@ -15,6 +18,19 @@ export class BulkGoalCreationComponent implements OnChanges {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       this.valueUpdated.emit(true);
     }
+    if (changes.tabID && changes.tabID.currentValue) {
+      this.loadData();
+    }
   }
 
+  loadData() {
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabID)) {
+      this.data = data[this.tabID];
+    }
+  }
+  
+  getDataAdserver() {
+    return this.data[this.lineItemSelected]['goals']['dfp'][0];
+  } 
 }
