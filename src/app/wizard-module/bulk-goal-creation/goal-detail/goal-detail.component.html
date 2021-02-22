@@ -4,12 +4,12 @@
         <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;">Targeting</span>
     </div>
 </div>
-<div [ngSwitch]="tab" class="p-3" style="height: calc(100% - 40px);">
-    <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto">
+<div [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
+    <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
             <app-common-form
                 [form]="form"
-                [formName]="'createContacts'"
+                [formName]="formName"
                 [externalData]="goalData"
                 [submit]="submit"
                 (values)="submitForm($event)">
@@ -18,7 +18,7 @@
         <div class="col-6 p-0 h-100"></div>
     </div>
   <app-targeting *ngSwitchCase="'2'"
-        [insideWizard]="true"
+        [presetShowDropDown]="true"
         [targetingData]="goalData" 
         (targetingDataChange)="onFormLoad($event)"
         [preset]="'GoalTargetingPreset'"

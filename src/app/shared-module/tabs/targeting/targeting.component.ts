@@ -37,6 +37,7 @@ export class TargetingComponent {
   @Input() isReset;
   @Input() isUpdate: boolean = false;
   @Input() insideWizard;
+  @Input() presetShowDropDown = false;
   @Input() index;
   loaded = false;
   formLoaderCounter = 0;
@@ -53,6 +54,7 @@ export class TargetingComponent {
   localIndex = 2;
   rightClickSubscription: Subscription;
   rightClickState = {};
+  showPresetDropDown = false;
 
 
   constructor(private service: ApiService,

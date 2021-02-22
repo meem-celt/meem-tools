@@ -11,6 +11,7 @@ export class GoalDetailComponent implements OnInit {
   tab = 1;
   form: FormGroup;
   submit = 0;
+  formName = "bulkUploadPerGoalBasicDetail";
 
   constructor() { }
 
