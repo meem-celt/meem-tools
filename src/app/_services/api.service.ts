@@ -479,4 +479,8 @@ export class ApiService {
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
+
+  getDocumentsArray(url, id) {
+    return this.http.get<any>(this.config.baseUrl + url + id, { headers: this.headers });
+  }
 }

@@ -14,6 +14,7 @@ export class UploadComponent implements OnInit {
   // Emitter is called whenever there is a change in the files array.
   @Output() public fileUploaded = new EventEmitter<any>();
   @Output() public currentFileIndex = new EventEmitter<number>();
+  @Output() public fileRemoved = new EventEmitter<number>();
 
   constructor() { }
 
@@ -31,8 +32,6 @@ export class UploadComponent implements OnInit {
             file['url'] = reader.result;
           }
 
-          console.log(file, 'abc');
-
           this.filesArray.push(file);
           // Increment active index, switch context to new file.
           this.activeIndex = this.activeIndex + 1;
@@ -42,14 +41,14 @@ export class UploadComponent implements OnInit {
       } else {
         // It was a directory (empty directories are added, otherwise only files)
         const fileEntry = droppedFile.fileEntry as FileSystemDirectoryEntry;
-        console.log(droppedFile.relativePath, fileEntry);
       }
     }
   }
 
   removeFile(i) {
     this.filesArray.splice(i, 1);
-    this.setActiveTab(i - 1 > 0 ? i - 1 : 0);
+    this.fileRemoved.emit(i);
+    this.setActiveTab(i - 1 > 0 ? i - 1 : -1);
   }
 
   setActiveTab(index) {

@@ -32,7 +32,7 @@
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)">
     </app-targeting>
-    <app-datatable-documents *ngSwitchCase="'datatableDocumentsComponent'"></app-datatable-documents>
+    <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl"></app-datatable-documents>
     <!-- targeting's footer-->
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'"  [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>

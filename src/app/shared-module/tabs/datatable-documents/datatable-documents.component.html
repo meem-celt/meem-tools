@@ -2,27 +2,27 @@
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="loadingAnim left-col" style="width: calc(100% - 250px)">
         <div class="row m-0">
-            <span class="sbh-14 d-color">RO Document (02)</span>
+            <span class="sbh-14 d-color">RO Documents ({{roDocuments.length}})</span>
             <a (click)="openUploadModal()" class="ml-3 add-button">
                 <span class="icon2-add"></span>
             </a>
         </div>
         <div class="row m-0 mt-2">
-            <div class="doc-preview-wrapper">
+            <div *ngFor="let doc of roDocuments" class="doc-preview-wrapper">
                 <div (click)="openFilePreviewModal()" class="doc-preview-wrapper-inner">
                     <!-- Icon + pdf, trigger file preview here -->
                 </div>
                 <div class="row mt-2">
                     <div class="col-7 sbh-10 d-color">
-                        Tiktok_40sec_North
+                        File name
                     </div>
                     <div class="col-5 text-right t-10 d-color">
-                        INR 60CR
+                        {{ doc['roValue'] | numberFormat | formatCurrency: '' }}
                     </div>
                 </div>
                 <div class="row mt-1">
                     <div class="col-12 t-10 l-color">
-                        19 Sep '19 | 123456
+                        {{ doc['roDate'] }} | {{ doc['roNumber'] }}
                     </div>
                 </div>
                 <div class="row mt-3">
@@ -45,5 +45,5 @@
 </div>
 
 <!-- Upload Modal -->
-<app-upload-modal #uploadModal></app-upload-modal>
+<app-upload-modal></app-upload-modal>
 <app-file-preview #filePreviewModal></app-file-preview>

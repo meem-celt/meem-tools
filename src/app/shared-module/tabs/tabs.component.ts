@@ -32,6 +32,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   activeControlType: string;
   activeConfig: string;
   customConfig = null;
+  roDocUrl = '';
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
@@ -92,19 +93,28 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
 
-    if (activeTab['metaFilters']) {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = {
-        ...this.customConfig,
-        url: activeTab.countEndPoint,
-        name: activeTab.name
-      }
-    } else {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = null;
+    switch (activeTab.controlType) {
+      case 'datatable':
+        if (activeTab['metaFilters']) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = {
+            ...this.customConfig,
+            url: activeTab.countEndPoint,
+            name: activeTab.name
+          }
+        }
+        else {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = null;
+        }
+        this.roDocUrl = '';
+        break;
+      case 'datatableDocuments':
+        this.roDocUrl = activeTab['meta']['roDocUrl'];
+        break;
     }
+
     this.dataShare.setTabChanged(true);
-    this.isSummaryPaneHidden.emit(false);
   }
 
   getData(page_name) {
@@ -284,10 +294,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
         }
       }
     }
-  }
-
-  hideSummaryPane(event) {
-    this.isSummaryPaneHidden.emit(event);
   }
 
   displayDataChangeDetech(event) {

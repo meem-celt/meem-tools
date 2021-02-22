@@ -8,7 +8,6 @@
                 [index]="index"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
                 [index]="index"></app-rate-details>
-            <!-- <app-line-item-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [lineItemDetails]="displayData" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index"></app-line-item-targeting> -->
             <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData"
                 [preset]="preset" [isReset]="isReset" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index">
             </app-targeting>

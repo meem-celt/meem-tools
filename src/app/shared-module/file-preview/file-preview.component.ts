@@ -8,11 +8,9 @@ import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 })
 export class FilePreviewComponent {
   modalRef: BsModalRef;
+
   // List of Docs
-  docs = [
-    'https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf',
-    'http://www.pdf995.com/samples/pdf.pdf'
-  ]
+  docs = []
   currentDoc = 0;
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
@@ -34,7 +32,6 @@ export class FilePreviewComponent {
   }
 
   navigate(dir) {
-    console.log(this.currentDoc, 'aaa', this.docs[this.currentDoc])
     switch(dir) {
       case 'l':
         if (this.currentDoc > 0) {

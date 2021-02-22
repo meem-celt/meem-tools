@@ -281,6 +281,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     FieldFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
+    UploadModalComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent
   ],

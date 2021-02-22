@@ -30,11 +30,13 @@
             border: 1px solid $gainsboro;
             border-radius: 6px;
             padding: 16px;
+            margin-right: 16px;
             .doc-preview-wrapper-inner {
                 background-color: $white-lilac;
                 border: 1px solid $primary-blue;
                 border-radius: 6px;
                 height: 144px;
+                cursor: pointer;
             }
             .details-wrapper {
                 border: 1px solid $white-lilac;

@@ -10,7 +10,11 @@
                 <div class="row m-0" style="min-height: 460px">
                     <!-- Upload Column -->
                     <div class="col-5 p-0">
-                        <app-upload-component (currentFileIndex)="setActiveFileIndex($event)" (fileUploaded)="handleFileUpload($event)"></app-upload-component>
+                        <app-upload-component 
+                            (currentFileIndex)="setActiveFileIndex($event)" 
+                            (fileUploaded)="handleFileUpload($event)" 
+                            (fileRemoved)="handleFileRemoved($event)">
+                        </app-upload-component>
                     </div>
                     <!-- Form Column -->
                     <div *ngIf="files.length > 0 && overallForm.length > 0" class="col-7">
