@@ -16,7 +16,7 @@
                     <span [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
                         class="icon toggle-icon"></span>
                 </button>
-                <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
+                <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[0]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small>
                     <button (click)="changeLabels();drilldownOpen = false; $event.stopPropagation();"
