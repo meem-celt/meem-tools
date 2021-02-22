@@ -151,7 +151,7 @@
                   var val = series[key];
                   if (typeof val.data[idx] !== 'undefined') {
                     if(isNaN(val.data[idx]) === false) {
-                      actualData.push({ 'data': Number((val.actualData[idx]).toFixed(0)), 'name': val.name });
+                      actualData.push({ 'data': Number((val.actualData[idx]).toFixed(2)), 'name': val.name });
                       seriesValue[key] = val.data[idx];
                     } else {
                       actualData.push({ 'data':null, 'name': val.name });
