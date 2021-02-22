@@ -8,6 +8,7 @@ import { ErrorHandlerComponent } from './error-handler/error-handler/error-handl
   declarations: [ErrorHandlerComponent],
   imports: [
     CommonModule
-  ]
+  ],
+  exports: [ErrorHandlerComponent],
 })
 export class ErrorsHandlerModule { }
