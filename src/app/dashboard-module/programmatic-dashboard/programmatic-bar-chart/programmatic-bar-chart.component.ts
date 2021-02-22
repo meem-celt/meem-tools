@@ -12,6 +12,7 @@ import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
+import { ProgrammaticUtlity } from './../programmatic.utility';
 
 @Component({
   selector: 'app-programmatic-bar-chart',
@@ -55,14 +56,15 @@ export class ProgrammaticBarChartComponent implements OnInit {
   ]
 
   metrcicDropdown = [
-    { label: 'Revenue (USD)', value: 'revenue_in_dollars' },
-    { label: 'Revenue (INR)', value: 'revenue' },
-    { label: 'eCPM (USD)', value: 'ecpm_in_dollars' },
-    { label: 'eCPM (INR)', value: 'ecpm' },
-    { label: 'Ad Requests', value: 'ad_requests' },
-    { label: 'Impressions', value: 'impressions' },
-    { label: 'Fill Rate (%)', value: 'fill_rate' }
-  ]
+    { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum' },
+    { label: 'Revenue (INR)', value: 'revenue', 'apiKey' : 'revenue__sum' },
+    { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars' },
+    { label: 'eCPM (INR)', value: 'ecpm', 'apiKey' : 'ecpm' },
+    { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum' },
+    { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum' },
+    { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
+  ];
+
   selectedMetric = this.metrcicDropdown[1];
   inlast_input_value = 0;
 
@@ -281,8 +283,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
             let params = Object.assign({}, this.defaultParams);
             params.report_parameters.date_range.start_date = this.startDateRange;
             params.report_parameters.date_range.end_date = this.endDateRange;
-            params.report_parameters.metrics = [this.selectedMetric.value];
-
+            ProgrammaticUtlity.checkForCalculated_metrics(params,this.selectedMetric);
             res.results.forEach((partner, index) => {
               this.selecteProgPartnerArr.push(partner.name);
               let filter = {
@@ -306,7 +307,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
         let params = Object.assign({}, this.defaultParams);
         params.report_parameters.date_range.start_date = this.startDateRange;
         params.report_parameters.date_range.end_date = this.endDateRange;
-        params.report_parameters.metrics = [this.selectedMetric.value];
+        ProgrammaticUtlity.checkForCalculated_metrics(params,this.selectedMetric);
         for (let i = 0; i < programmaticPartners.length; i++) {
           this.selecteProgPartnerArr.push(programmaticPartners[i].name);
           let filter = {
@@ -423,14 +424,14 @@ export class ProgrammaticBarChartComponent implements OnInit {
         if (newGraphLabels.length > 0) {
           revenueGraphList = new Array[newGraphLabels.length].fill(0);
           this.revenueGraphData.labels.forEach(label => {
-            let index = result.results.findIndex(x => x[this.selectedMetric.value + '__sum']);
+            let index = result.results.findIndex(x => x[this.selectedMetric.apiKey]);
             if (index > -1) {
-              revenueGraphList[index] = result.results[index][this.selectedMetric.value + '__sum'];
+              revenueGraphList[index] = result.results[index][this.selectedMetric.apiKey];
             }
           })
         } else {
           if (result.results.length > 0) {
-            revenueGraphList = result.results.map(x => x[this.selectedMetric.value + '__sum']);
+            revenueGraphList = result.results.map(x => x[this.selectedMetric.apiKey]);
             newGraphLabels = result.results.map(x => x['partner__name']);
             this.revenueGraphData.labels = newGraphLabels;
           } else {
@@ -442,7 +443,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
         result.results.forEach(x => {
           let index = this.revenueGraphData.labels.findIndex(y => y === x['partner__name']);
           if (index > -1) {
-            revenueGraphList[index] = x[this.selectedMetric.value + '__sum'];
+            revenueGraphList[index] = x[this.selectedMetric.apiKey];
           } else {
             revenueGraphList[index] = 'null';
           }
