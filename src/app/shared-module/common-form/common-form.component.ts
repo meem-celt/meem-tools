@@ -102,14 +102,13 @@ export class CommonFormComponent {
   }
 
   setDataToExistingForm(data) {
+    this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data) {
       this.fieldCS.populateValuesToFormFields(this.fields, data);
-      this.externalData = null;
     }
     if (this.form.valid) {
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
     }
-    this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     this.fieldCS.setValueToFormControl(this.form, this.fields);
   }
 
@@ -181,7 +180,7 @@ export class CommonFormComponent {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
-            if (value && !this.checkIsPreviousSame(field['key'], value)) {
+            if (value && value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value)) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
                 const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);

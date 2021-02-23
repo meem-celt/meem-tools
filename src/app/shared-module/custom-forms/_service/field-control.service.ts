@@ -220,7 +220,9 @@ export class FieldControlService {
 
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
-      field['value'] = values[field['key']];
+      if (values[field['key']]) {
+        field['value'] = values[field['key']];
+      }
     });
     return formFields;
   }
