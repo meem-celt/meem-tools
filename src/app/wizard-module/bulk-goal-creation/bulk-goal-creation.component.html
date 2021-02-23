@@ -6,6 +6,6 @@
         <wizard-goal-listing [data]="data[lineItemSelected]"></wizard-goal-listing>
     </div>
     <div class="col-6 p-0 h-100">
-        <wizard-goal-detail [goalData]="getDataAdserver()"></wizard-goal-detail>
+        <wizard-goal-detail (valueUpdated)="updateStorage($event)" [goalData]="getDataAdserver()"></wizard-goal-detail>
     </div>
 </div>

@@ -22,7 +22,10 @@ export class BulkUpload {
                     "goals": {
                         "dfp": [
                             {
-                                "name" : "TickDFP"
+                                "name" : "TickDFP",
+                                "lineItemBulkUploadConfig": 30,
+                                "environemtType": 2,
+                                "dfpMasterAdFormat": [3421, 1130]
                             }
                         ]
                     }

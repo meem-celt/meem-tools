@@ -39,6 +39,7 @@ export class TargetingComponent {
   @Input() insideWizard;
   @Input() presetShowDropDown = false;
   @Input() index;
+  @Input() submitTrigger;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -99,7 +100,6 @@ export class TargetingComponent {
           this.targetingData = values;
         } else {
           this.targetingData = changes.targetingData.currentValue;
-
         }
       }
       this.getActivePreset();
@@ -114,6 +114,15 @@ export class TargetingComponent {
       if (changes.isUpdate.currentValue) {
         this.onSubmit(false);
       }
+    }
+
+    if (changes.submitTrigger && 
+          changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue) {
+      this.targetingDataChange.emit(
+              TargetingUtlity.getSubmissionDataForGoalTargeting(
+                this.targetingId, this.activePresetType, this.allFormConfigurations,
+                this.form, this.formValues, this.keyValuesTargeting,
+                this.dayPartTargetingValues, this.timeZoneValue));
     }
   }
 

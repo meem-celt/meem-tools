@@ -1,7 +1,7 @@
 <div class="pane-tabs mt-3 px-3">
     <div class="t-14 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1;">Basic Details</span>
-        <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;">Targeting</span>
+        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="showData(1);">Basic Details</span>
+        <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="showData(2);">Targeting</span>
     </div>
 </div>
 <div [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
@@ -19,9 +19,9 @@
     </div>
   <app-targeting *ngSwitchCase="'2'"
         [presetShowDropDown]="true"
-        [targetingData]="goalData" 
-        (targetingDataChange)="onFormLoad($event)"
-        [preset]="'GoalTargetingPreset'"
-        (formLoad)="onFormLoad($event)">
+        [targetingData]="goalData"
+        [submitTrigger]="submit"
+        (targetingDataChange)="submitForm($event)"
+        [preset]="'GoalTargetingPreset'">
     </app-targeting>
 </div>

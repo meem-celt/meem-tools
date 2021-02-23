@@ -31,6 +31,12 @@ export class BulkGoalCreationComponent implements OnChanges {
   }
   
   getDataAdserver() {
-    return this.data[this.lineItemSelected]['goals']['dfp'][0];
+    return this.data[this.lineItemSelected] ? this.data[this.lineItemSelected]['goals']['dfp'][0] : '';
   } 
+
+  updateStorage(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    data[this.tabID][this.lineItemSelected]['goals']['dfp'][0] = this.getDataAdserver();
+    sessionStorage.setItem("wizard", JSON.stringify(data));
+  }
 }

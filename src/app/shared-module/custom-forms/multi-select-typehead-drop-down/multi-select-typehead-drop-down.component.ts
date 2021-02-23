@@ -104,9 +104,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           let excludeValues = [];
           if (this.fields.metaData.filterName === this.fields.key) {
             excludeValues = this.fields.metaData.excludeControlValues;
-            if (this.fields.metaData.excludeControlValues.length >= 0) {
+            if (this.fields.metaData.excludeControlValues.length >= 0 && typeof this.fields.metaData.excludeControlValues === "object") {
               let param = this.fields.metaData.param.concat('__in!');
-              this.params[param] = this.fields.metaData.excludeControlValues.join(',');
+              this.params[param] = this.fields.metaData.excludeControlValues.filter(el => (el)).join(',');
             }
           }
         }
@@ -158,7 +158,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           if (this.fields.metaData.param) {
             if (finalExculdedValues.length >= 0) {
               let param = this.fields.metaData.param.concat('__in!');
-              this.params[param] = finalExculdedValues.join(',');
+              this.params[param] = finalExculdedValues.filter(el => (el)).join(',');
             }
           }
         }
