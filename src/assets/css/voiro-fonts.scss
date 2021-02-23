@@ -69,6 +69,10 @@
     color: $alice-blue !important;
 }
 
+.muzli-colo-color, .mz-color {
+    color: $muzli-color !important;
+}
+
 .spindle-color , .sp-color {
     color: $spindle-color  !important;
 }
@@ -357,4 +361,8 @@
 
 .mw-50 {
     max-width: 50%;
+}
+
+.fw-400 {
+  font-weight: 400 !important;
 }

@@ -32,3 +32,58 @@
     border: 5px solid $danger_color;
     bottom: -3px;
 }
+
+::ng-deep div.panel-body {
+.targeting-sub-title {
+    min-width: 160px;
+}
+}
+::ng-deep accordion-group {
+.card {
+    width: 100%;
+    background-clip: unset;
+    border: unset;
+    border-radius: 0;
+//  border-bottom: 1px solid #e2e4ec;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    background-color: unset;
+    .card-header {
+    margin-left: 0rem;
+    margin-right: 0rem;
+    padding: 0;
+    background-color: unset;
+    border-bottom: unset;
+    }
+    .card-body {
+    padding: 0;
+    margin-left: 0.7rem;
+    margin-right: 0.7rem;
+    div {
+        margin-bottom: 0px;
+    }
+    }
+}
+}
+
+::ng-deep {
+accordion-group .card .card-header {
+    margin-left: 0;
+    margin-right: 0;
+}
+accordion-group .card .card-body {
+    margin-left: 0;
+    margin-right: 0;
+}
+accordion-group .card .panel-body {
+    margin-left: 0px;
+    margin-right: 12px;
+}
+}
+
+
+.spinner {
+top: 50%;
+left: 210px;
+}
+ 
