@@ -102,8 +102,14 @@ export class CommonFormComponent {
   }
 
   setDataToExistingForm(data) {
-    let formFields = this.fieldCS.populateValuesToFormFields(this.fields, data);
-    this.fields = this.fieldCS.toFormFieldObjects(formFields);
+    if (data) {
+      this.fieldCS.populateValuesToFormFields(this.fields, data);
+      this.externalData = null;
+    }
+    if (this.form.valid) {
+      this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
+    }
+    this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     this.fieldCS.setValueToFormControl(this.form, this.fields);
   }
 
