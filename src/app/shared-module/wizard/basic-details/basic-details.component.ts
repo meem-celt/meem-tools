@@ -73,6 +73,7 @@ export class BasicDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getFormValues(this.title);
+    
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     });
@@ -90,6 +91,14 @@ export class BasicDetailsComponent implements OnInit {
         this.loadForm(result.results);
       }
     })
+  }
+
+  populateLeadValues(id) {
+    this.service.getLeadCaptionData(id).subscribe(result => {
+      if(result) {
+        this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
+      }
+    });
   }
 
   onSubmit() {
@@ -114,10 +123,17 @@ export class BasicDetailsComponent implements OnInit {
     if(localStorage.getItem('leadId')) {
       this.service.getLeadCaptionData(localStorage.getItem('leadId')).subscribe(result => {
         if(result) {
-          this.form.controls['lead'].setValue({'id':result.id,'name':result.name});
+          this.form.controls['lead'].setValue({'id': result.id, 'name': result.name});
+          this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
         }
       });
     }
+
+    this.form.get('lead').valueChanges.subscribe(value => {
+      if (value && value['id']) {
+        this.populateLeadValues(value['id']);
+      }
+    })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
