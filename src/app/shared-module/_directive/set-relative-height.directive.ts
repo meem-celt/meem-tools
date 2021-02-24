@@ -44,6 +44,16 @@ export class SetRelativeHeightDirective {
             this._elementRef.nativeElement.style.height = document.getElementById('revenue-drilldown').clientHeight - height + 'px';
           }
         }
+      } else if (document.getElementById('tickets')) {
+        this._elementRef.nativeElement.style.height = (document.getElementById('tickets').clientHeight) + 'px';
+        if (document.getElementsByClassName('empty-state') && Array.from(document.getElementsByClassName('empty-state')).length) {
+          this._elementRef.nativeElement.style.height = (document.getElementById('tickets').clientHeight) + 'px';
+        } else {
+          if (document.getElementsByClassName('datatable-footer') && document.getElementsByClassName('datatable-footer').length > 0) {
+            let height = document.getElementsByClassName('datatable-footer')[0].clientHeight + 12;
+            this._elementRef.nativeElement.style.height = document.getElementById('tickets').clientHeight - height + 'px';
+          }
+        }
       }
       // Run the loop for 10 seconds.
       if (loop_counter >= 20) {
