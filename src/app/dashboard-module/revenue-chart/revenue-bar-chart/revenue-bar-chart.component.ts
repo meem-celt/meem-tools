@@ -274,7 +274,6 @@ export class RevenueBarChartComponent implements OnInit {
   modifyParamsForOtherYears(params, labels) {
     let newDimensionFilters = [];
     let newParams = JSON.parse(JSON.stringify(params));
-
     labels.forEach(val => {
       let filter = {
         'field': this.selectedDimension.filterValue,
@@ -452,18 +451,18 @@ export class RevenueBarChartComponent implements OnInit {
 
   async getData(params, passedYear , index) {
     if(index === 0) {
-      params.report_parameters.dimension_filters[0].filters.forEach(el => {
-        if(el.value) {
-         this.selectedDimensionsArr.push(el.value);
-        } else {
-          this.isAllDimensionsChecksSelected = true; 
-          this.apiService.getTypeHeadSearch(this.filterField[1].url.split('?')[0] + 'count/?' + this.filterField[1].url.split('?')[1]).subscribe((result) => {
-            if(result) {
-              this.allDimensionsCount = result;
-            }
-          });
-        }
-     });
+      if (this.filterForm.controls['name-bar'].value[0]['id'] !== 0) {
+        this.filterForm.controls['name-bar'].value.forEach(element => {
+          this.selectedDimensionsArr.push(element.name);
+        });
+      } else {
+        this.isAllDimensionsChecksSelected = true;
+        this.apiService.getTypeHeadSearch(this.filterField[1].url.split('?')[0] + 'count/?' + this.filterField[1].url.split('?')[1]).subscribe((result) => {
+          if (result) {
+            this.allDimensionsCount = result;
+          }
+        });
+      }
     }
     await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */

@@ -42,7 +42,7 @@ export class RevenueLineChartComponent implements OnInit {
   dimensionFilterOptions = [
     { label: 'None', value: '', filterValue: '', pluralForm: '' },
     { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
-    { label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
+    { label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
     { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
     { label: 'Salesperson', value: 'sales_person', filterValue: 'sales_person__user__username', pluralForm: 'salespersons' }
   ];
