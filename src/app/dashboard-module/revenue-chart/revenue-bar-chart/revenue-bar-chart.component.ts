@@ -166,6 +166,16 @@ export class RevenueBarChartComponent implements OnInit {
   }
   tooltip: HTMLElement;
   retained_dimension_filters;
+  disabled = false;
+  startDateRange;
+  endDateRange;
+  rightOffsetLimitReached = false;
+  leftOffsetLimitReached = false;
+  isRightIconHidden = false;
+  isLeftIconHidden = false;
+  selectedDimensionsArr = [];
+  isAllDimensionsChecksSelected = false;
+  allDimensionsCount = 0;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
@@ -248,11 +258,16 @@ export class RevenueBarChartComponent implements OnInit {
 
   actionPerformed(dir) {
     if (dir === 'l' && this.defaultParams.report_parameters.pagination.offset > 0) {
-      this.defaultParams.report_parameters.pagination.offset -= 5;
-      this.changeDateRange();
-    } else if (dir === 'r' && (this.revenueGraphData.labels.length === this.defaultParams.report_parameters.pagination.limit)) {
-      this.defaultParams.report_parameters.pagination.offset += 5;
-      this.changeDateRange();
+      if(!this.leftOffsetLimitReached) {
+        this.rightOffsetLimitReached = false;
+        this.defaultParams.report_parameters.pagination.offset -= 6;
+        this.changeDateRange();
+      };
+    } else if (dir === 'r') {
+      if(!this.rightOffsetLimitReached) {
+        this.defaultParams.report_parameters.pagination.offset += 6;
+        this.changeDateRange();
+      }
     }
   }
 
@@ -282,11 +297,17 @@ export class RevenueBarChartComponent implements OnInit {
   async changeDateRange() {
     this.dateRangeBarOpen = false;
     this.resultArrived = false;
-
+    this.disabled = true;
     // Clear out all series data. 
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
+    this.selectedDimensionsArr = [];
     this.currentMax = 0;
+    this.rightOffsetLimitReached = false;
+    this.leftOffsetLimitReached = false;
+    this.isRightIconHidden = false;
+    this.isLeftIconHidden = false;
+    this.allDimensionsCount = 0;
 
     if (this.filterForm.controls['year-bar'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years';
@@ -316,8 +337,7 @@ export class RevenueBarChartComponent implements OnInit {
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
       }
-
-      await this.getData(params, selectedYears[i]);
+      await this.getData(params, selectedYears[i] , i);
     }
   }
 
@@ -358,6 +378,7 @@ export class RevenueBarChartComponent implements OnInit {
     } else {
       this.defaultParams.report_parameters.dimensions = [];
     }
+    this.defaultParams.report_parameters.pagination.offset = 0;
 
     // Reset the filter fields.
     this.filterField = [
@@ -429,19 +450,34 @@ export class RevenueBarChartComponent implements OnInit {
     this.changeDateRange();
   }
 
-  async getData(params, passedYear) {
+  async getData(params, passedYear , index) {
+    if(index === 0) {
+      params.report_parameters.dimension_filters[0].filters.forEach(el => {
+        if(el.value) {
+         this.selectedDimensionsArr.push(el.value);
+        } else {
+          this.isAllDimensionsChecksSelected = true; 
+          this.apiService.getTypeHeadSearch(this.filterField[1].url.split('?')[0] + 'count/?' + this.filterField[1].url.split('?')[1]).subscribe((result) => {
+            if(result) {
+              this.allDimensionsCount = result;
+            }
+          });
+        }
+     });
+    }
     await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = [];
-
       /* Logic to show empties */
       if (this.filterForm.controls['name-bar'].value[0]['id'] !== 0) {
         /* All is not selected, loop through everything and get the names */
-        this.filterForm.controls['name-bar'].value.forEach(item => {
-          newGraphLabels.push(item['name']);
-        })
-        this.revenueGraphData.labels = newGraphLabels;
+        this.revenueGraphData.labels = this.selectedDimensionsArr.filter((el, index) => {
+          if (index >= this.defaultParams.report_parameters.pagination.offset && index <= (this.defaultParams.report_parameters.pagination.limit + this.defaultParams.report_parameters.pagination.offset) - 1) {
+            return el;
+          }
+        });
+        this.allDimensionsCount = this.selectedDimensionsArr.length;
       }
 
       if (this.revenueGraphData.labels.length === 0) {
@@ -452,6 +488,8 @@ export class RevenueBarChartComponent implements OnInit {
             let index = result.findIndex(x => x[this.selectedMetric.value + '__sum']);
             if (index > -1) {
               revenueGraphList[index] = result[index][this.selectedMetric.value + '__sum'];
+            } else {
+              revenueGraphList[index] = 'null';
             }
           })
         } else {
@@ -465,6 +503,8 @@ export class RevenueBarChartComponent implements OnInit {
           let index = this.revenueGraphData.labels.findIndex(y => y === x[this.selectedDimension.filterValue]);
           if (index > -1) {
             revenueGraphList[index] = x[this.selectedMetric.value + '__sum'];
+          } else {
+            revenueGraphList[index] = 'null';
           }
         })
       }
@@ -513,13 +553,25 @@ export class RevenueBarChartComponent implements OnInit {
           "dimensions": this.selectedDimension,
           "dimension_filters": this.filterForm.controls['name-bar'] ? this.filterForm.controls['name-bar'].value : ''
         }
+        if (this.defaultParams.report_parameters.pagination.offset + this.defaultParams.report_parameters.pagination.limit >= this.allDimensionsCount) {
+          this.rightOffsetLimitReached = true;
+        }
+  
+        if (this.defaultParams.report_parameters.pagination.offset === 0) {
+          this.leftOffsetLimitReached = true;
+        }
+  
+        if (this.defaultParams.report_parameters.pagination.offset === 0 && this.defaultParams.report_parameters.pagination.limit >= this.allDimensionsCount) {
+          this.isRightIconHidden = true;
+          this.isLeftIconHidden = true;
+        }
         this.retained_dimension_filters = '';
         this.resultArrived = true;
         this.initialLoad = true;
         this.isResultArrived.emit(selecteParamas);
         this.cdr.detectChanges();
       }
-    })
+    });
   }
 
   ngOnInit() {
