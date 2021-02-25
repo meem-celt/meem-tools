@@ -222,20 +222,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.disabled = true;
       // getRawValue function return  values for disabled field too
       const values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-      let patchData = new FormData();
-      this.fields.forEach(element => {
-        if (element.controlType === InputFieldConfig.multiSelectDropDown) {
-          if(values[element['key']]) {
-            values[element['key']].forEach(v => {
-              patchData.append(element['key'], v);  
-            });
-          }
-        } else {
-          if(values[element['key']]) {
-            patchData.append(element['key'], values[element['key']]);
-          }  
-        }
-      });
+      let patchData =  this.fieldCS.toFormDataFromJSON(this.fields,values);
       if (this.id) {
 
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
