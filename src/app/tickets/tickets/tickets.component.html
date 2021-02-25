@@ -7,11 +7,14 @@
                 <div class="d-flex col flex-column pr-0" id="tickets">
                     <div class="d-flex row">
                         <div class="col-8">
+                            <app-revenue-breakdown-widget></app-revenue-breakdown-widget>
                         </div>
                         <div class="col-4">
                         </div>
                     </div>
-                    <div class="mx-0 p-0 mt-3"></div>
+                    <div class="mx-0 p-0 mt-3">
+                        <app-tabs [pageName]="page" [datatableFilterParams]="datatableFilterParams"></app-tabs>
+                    </div>
                 </div>
             </div>
         </div>

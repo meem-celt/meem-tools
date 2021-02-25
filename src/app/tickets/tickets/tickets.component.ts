@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -13,6 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   }
 })
 export class TicketsComponent implements OnInit {
+  page = DatatableConfig.TICKETS;
   title = 'Tickets';
 
   constructor(
