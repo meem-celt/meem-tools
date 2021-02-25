@@ -11,6 +11,7 @@
                 [ngClass]="isLoginPage ? 'bg-color-login' : ''" style="clear: both;">Powered by Voiro</div>
 </div>
 <app-snackbar></app-snackbar>
+<app-error-handler *ngIf="!isLoginPage"></app-error-handler>
 <dialog-box></dialog-box>
 <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [formName]="paneKey" *ngIf="addButtonToggle" appPaneClose></app-side-pane>
