@@ -1,8 +1,6 @@
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
-import { UploadModalComponent } from '../../upload-modal/upload-modal.component';
-import { FilePreviewComponent } from '../../file-preview/file-preview.component';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { LEAD_UPLOAD_RO } from '../../upload-modal/uploadConstants';
+import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -19,12 +17,14 @@ export class DatatableDocumentsComponent implements OnInit {
 
   // Document Arrays
   public roDocuments = [];
+  public dealGridDocuments = [];
+  public supportingDocuments = [];
 
   @Input() public roDocUrl = '';
+  @Input() public dealGridUrl = '';
+  @Input() public supportingDocsUrl = '';
 
-  @ViewChild('uploadModal', {static: false}) uploadModal: UploadModalComponent;
-  @ViewChild('filePreviewModal', {static: false}) filePreviewModal: FilePreviewComponent;
-
+  public uploadSubscription;
   public uploadFormGroup: string = '';
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) { }
@@ -35,7 +35,7 @@ export class DatatableDocumentsComponent implements OnInit {
         this.urlId = params["id"];
         this.getDocuments();
       }
-    });  
+    }); 
   }
 
   ngOnInit(): void {
@@ -53,14 +53,36 @@ export class DatatableDocumentsComponent implements OnInit {
     this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
       this.roDocuments = result.results;
     })
+    this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
+      this.dealGridDocuments = result.results;
+    })
+    this.service.getDocumentsArraySupporting(this.supportingDocsUrl, this.urlId).subscribe(result => {
+      this.supportingDocuments = result.results;
+    })
   }
 
-  openUploadModal() {
-    this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO});
+  openUploadModal(form) {
+    switch (form) {
+      case 'uploadRODocuments':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO});
+        break;
+      case 'uploadDealGrid':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_DEAL_GRID});
+        break;
+      case 'uploadSupportingDocs':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING});
+        break;
+      default:
+        break;
+    }
   }
 
   openFilePreviewModal() {
-    this.filePreviewModal.openModal();
+    this.dataShare.setFilePreviewModalState(true);
+  }
+
+  ngOnDestroy() {
+    this.uploadSubscription.unsubscribe();
   }
 
 }

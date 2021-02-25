@@ -4,24 +4,12 @@
     .left-col {
         padding: 24px;
         border-right: 1px solid $gainsboro;
-        .add-button {
-            border: 1px solid $primary-blue;
-            border-radius: 50%;
-            height: 24px;
-            width: 24px;
-            padding: 2px 3px;
+        .position-relative {
             position: relative;
-            bottom: 4px;
-            cursor: pointer;
-            .icon2-add {
-                color: $primary-blue;
-                font-weight: bold;
-            }
-            &:hover {
-                background-color: $primary-blue;
-                .icon2-add {
-                    color: $white-color;
-                }
+            top: -2px;
+            left: 8px;
+            .rounded-circle {
+                border: 1px solid $primary-blue;
             }
         }
         .doc-preview-wrapper {
@@ -31,18 +19,45 @@
             border-radius: 6px;
             padding: 16px;
             margin-right: 16px;
+            margin-bottom: 24px;
             .doc-preview-wrapper-inner {
                 background-color: $white-lilac;
                 border: 1px solid $primary-blue;
                 border-radius: 6px;
                 height: 144px;
-                cursor: pointer;
+                .file-icon {
+                    height: 100%;
+                    display: flex;
+                    font-size: 36px;
+                    color: #808080;
+                    justify-content: center;
+                    align-items: center;
+                }
             }
             .details-wrapper {
                 border: 1px solid $white-lilac;
                 border-radius: 6px;
                 height: 40px;
                 padding: 8px;
+            }
+        }
+    }
+    .right-col {
+        padding: 24px;
+        .supporting-doc-wrapper {
+            border: 1px solid $gainsboro;
+            height: 70px;
+            border-radius: 4px;
+            .supporting-doc-inner-wrapper {
+                background-color: $white-lilac;
+                .file-icon {
+                    height: 100%;
+                    display: flex;
+                    font-size: 24px;
+                    color: #808080;
+                    justify-content: center;
+                    align-items: center;
+                }
             }
         }
     }

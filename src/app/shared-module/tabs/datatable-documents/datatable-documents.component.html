@@ -1,20 +1,41 @@
 <app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
-    <div class="loadingAnim left-col" style="width: calc(100% - 250px)">
+<div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half
+    style="max-height: 50vh;">
+    <div class="loadingAnim left-col" style="width: calc(100% - 250px); height: 50vh; overflow-y: scroll;">
         <div class="row m-0">
             <span class="sbh-14 d-color">RO Documents ({{roDocuments.length}})</span>
-            <a (click)="openUploadModal()" class="ml-3 add-button">
-                <span class="icon2-add"></span>
-            </a>
+            <div class="position-relative" dropdown>
+                <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
+                    <span class="icon2-add ic-10 p-2 rounded-circle"></span>
+                </a>
+                <span id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left" role="menu"
+                    aria-labelledby="button-config">
+                    <li role="menuitem">
+                        <span class="dropdown-item cursor t-12 text-capitalize py-2"
+                            (click)="openUploadModal('uploadRODocuments')">Upload RO Documents</span>
+                    </li>
+                    <li role="menuitem">
+                        <span class="dropdown-item cursor t-12 text-capitalize py-2"
+                            (click)="openUploadModal('uploadDealGrid')">Upload Deal Grid Documents</span>
+                    </li>
+                    <li role="menuitem">
+                        <span class="dropdown-item cursor t-12 text-capitalize py-2"
+                            (click)="openUploadModal('uploadSupportingDocs')">Upload Supporting Documents</span>
+                    </li>
+                </span>
+            </div>
         </div>
-        <div class="row m-0 mt-2">
+        <div *ngIf="roDocuments.length === 0" class="row m-0 mt-2">
+            <div class="col text-center my-4 blue-haze-color">No RO Documents</div>
+        </div>
+        <div *ngIf="roDocuments.length > 0" class="row m-0 mt-2">
             <div *ngFor="let doc of roDocuments" class="doc-preview-wrapper">
-                <div (click)="openFilePreviewModal()" class="doc-preview-wrapper-inner">
-                    <!-- Icon + pdf, trigger file preview here -->
+                <div class="doc-preview-wrapper-inner">
+                    <span class="icon2-ro-doc file-icon"></span>
                 </div>
                 <div class="row mt-2">
-                    <div class="col-7 sbh-10 d-color">
-                        File name
+                    <div appEllipses class="col-7 sbh-10 d-color text-nowrap">
+                        {{ doc['documentName'] }}
                     </div>
                     <div class="col-5 text-right t-10 d-color">
                         {{ doc['roValue'] | numberFormat | formatCurrency: '' }}
@@ -22,28 +43,67 @@
                 </div>
                 <div class="row mt-1">
                     <div class="col-12 t-10 l-color">
-                        {{ doc['roDate'] }} | {{ doc['roNumber'] }}
+                        {{ doc['roDate'] | date: 'MMM d, y'}} | {{ doc['roNumber'] }}
                     </div>
                 </div>
                 <div class="row mt-3">
                     <div class="col-12 sbh-10 ts6 l-color text-uppercase">
-                        LINE ITEMS (01)
+                        LINE ITEMS ({{doc['lineItems'] ? doc['lineItems'].length : 0}})
                     </div>
                 </div>
-                <div class="row m-0 mt-2 details-wrapper">
-                    <div class="col-12 p-0 t-10 d-color">
-                        Ticktok_Tier2Cities_20 sep19                    
+                <ng-template [ngIf]="doc['lineItems'] && doc['lineItems'].length > 0">
+                    <div *ngFor="let lineItem of doc['lineItems']" class="row m-0 mt-2 details-wrapper">
+                        <div class="col-12 p-0 t-10 d-color">
+                            {{lineItem['name']}}
+                        </div>
+                        <div class="col-12 p-0 t-10 l-color">
+                            {{lineItem['id']}}
+                        </div>
                     </div>
-                    <div class="col-12 p-0 t-10 l-color">
-                        123400
+                </ng-template>
+            </div>
+        </div>
+    </div>
+    <div class="loadingAnim right-col" style="width: 250px; height: 50vh; overflow-y: scroll;">
+        <div class="row m-0">
+            <span class="sbh-14 d-color">Deal Grid Documents ({{dealGridDocuments.length}})</span>
+        </div>
+        <div *ngIf="dealGridDocuments.length === 0" class="row m-0">
+            <div class="col text-center my-4 blue-haze-color">No Deal Grid Documents</div>
+        </div>
+        <div *ngIf="dealGridDocuments.length > 0" class="row m-0 my-4">
+            <div *ngFor="let doc of dealGridDocuments" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+                <div class="row m-0 h-100">
+                    <div class="col-4 supporting-doc-inner-wrapper p-0">
+                        <span class="icon2-ro-doc file-icon"></span>
+                    </div>
+                    <div class="col-8 mt-2">
+                        <div class="text-nowrap t-10" appEllipses>{{doc['documentName']}}</div>
+                        <div class="sbh-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy"}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row m-0">
+            <span class="sbh-14 d-color">Supporting Documents ({{supportingDocuments.length}})</span>
+        </div>
+        <div *ngIf="supportingDocuments.length === 0" class="row m-0">
+            <div class="col text-center my-4 blue-haze-color">No Supporting Documents</div>
+        </div>
+        <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
+            <div *ngFor="let doc of supportingDocuments" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+                <div class="row m-0 h-100">
+                    <div class="col-4 supporting-doc-inner-wrapper p-0">
+                        <span class="icon2-ro-doc file-icon"></span>
+                    </div>
+                    <div class="col-8 mt-2">
+                        <div class="text-nowrap t-10" appEllipses>{{doc['documentName']}}</div>
+                        <div class="sbh-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy" }}</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="loadingAnim right-col" style="width: 250px"></div>
 </div>
 
-<!-- Upload Modal -->
-<app-upload-modal></app-upload-modal>
-<app-file-preview #filePreviewModal></app-file-preview>
+<app-file-preview [docs]="roDocuments"></app-file-preview>

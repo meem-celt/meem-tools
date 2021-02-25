@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
 
 @Component({
@@ -43,6 +44,15 @@ export class CreateButtonComponent implements OnInit {
       case 'createLineItem': 
         localStorage.removeItem('lineItem');
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
+        break;
+      case 'uploadRODocuments':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO});
+        break;
+      case 'uploadDealGrid':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_DEAL_GRID});
+        break;
+      case 'uploadSupportingDocs':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING});
         break;
       default:
         this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': key });

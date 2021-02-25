@@ -1,5 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-file-preview',
@@ -8,16 +9,30 @@ import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 })
 export class FilePreviewComponent {
   modalRef: BsModalRef;
+  stateSubscription: any;
 
   // List of Docs
-  docs = []
+  @Input() docs = []
   currentDoc = 0;
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
 
   constructor(
+    private dataShare: DataShareService,
     private modalService: BsModalService
-  ) { }
+  ) {
+    this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
+      if (result) {
+        this.openModal();
+      } 
+    })
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.docs.currentValue) {
+      this.docs = changes.docs.currentValue;
+    }
+  }
 
   openModal() {
     this.modalRef = this.modalService.show(this.filePreviewModal, { class: 'modal-dialog-centered file-preview-modal' });
@@ -29,6 +44,7 @@ export class FilePreviewComponent {
 
   closeModal() {
     this.modalRef.hide();
+    this.dataShare.setFilePreviewModalState(false);
   }
 
   navigate(dir) {
@@ -44,6 +60,10 @@ export class FilePreviewComponent {
         }
         break;
     }
+  }
+
+  ngOnDestroy() {
+    this.stateSubscription.unsubscribe();
   }
 
 }

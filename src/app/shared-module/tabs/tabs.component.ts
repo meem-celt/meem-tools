@@ -26,19 +26,24 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
+  @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
 
   data: any;
   active: string;
   activeControlType: string;
   activeConfig: string;
   customConfig = null;
-  roDocUrl = '';
   isShowAble = false;
   rowCount = {};
   minDigit: number = 2;
   urlId: String;
   loaded = false;
   externalDatatableFilterParams;
+
+  /* Document URLs */
+  roDocUrl = '';
+  dealGridUrl = '';
+  supportingDocsUrl = '';
 
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -110,8 +115,18 @@ export class TabsComponent implements OnChanges, AfterViewInit {
         this.roDocUrl = '';
         break;
       case 'datatableDocuments':
-        this.roDocUrl = activeTab['meta']['roDocUrl'];
+        if (activeTab['metaFilters']) {
+          this.roDocUrl = activeTab['metaFilters']['roDocUrl'];
+          this.dealGridUrl = activeTab['metaFilters']['dealGridUrl'];
+          this.supportingDocsUrl = activeTab['metaFilters']['supportingDocsUrl'];
+        }
         break;
+    }
+
+    if (this.activeControlType === 'datatableDocuments') {
+      this.isSummaryPaneHidden.emit(true);
+    } else {
+      this.isSummaryPaneHidden.emit(false);
     }
 
     this.dataShare.setTabChanged(true);
@@ -165,13 +180,17 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     if (this.id) {
       element.id = this.id;
       element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
-    }
+    } 
     if (element.metaFilters) {
-      element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+      if (element.controlType === 'datatableDocuments') {
+        element.countEndPoint = element.countEndPoint + this.urlId + '/get_all_documents_count/';
+      } else {
+        element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+      }
     }
     if (element.countEndPoint) {
       let url = element.countEndPoint;
-      if (this.urlId && !this.id) {
+      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments') {
         url += this.urlId;
       }
       if (this.externalDatatableFilterParams && !element['metaFilters']) {

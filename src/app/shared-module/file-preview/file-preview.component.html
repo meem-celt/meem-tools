@@ -1,10 +1,10 @@
 <ng-template #filePreviewModal>
-    <div class="file-preview-modal bw-color rounded">
+    <div *ngIf="docs.length > 0" class="file-preview-modal bw-color rounded">
         <div class="modal-body rounded">
             <div class="row m-0" style="min-height: 844px">
                 <!-- Doc Preview Column-->
                 <div class="col-8 p-0">
-                    <ngx-doc-viewer [url]="docs[currentDoc]" [disableContent]="'popout'" viewer="google" class="viewer-wrapper"
+                    <ngx-doc-viewer [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google" class="viewer-wrapper"
                         style="height: 96%;"></ngx-doc-viewer>
                     <div class="row m-0">
                         <div class="col-12 text-center">
@@ -25,7 +25,7 @@
                             </button>
                         </div>
                         <div class="row m-0">
-                            <span class="sbh-10 l-color text-uppercase">RO DOCUMENT | 12445</span>
+                            <span class="sbh-10 l-color text-uppercase">RO DOCUMENT | {{docs[currentDoc]['id']}}</span>
                         </div>
                     </div>
                     <div class="col-body">
@@ -40,25 +40,25 @@
                         <div class="ml-2 mt-4 grid-container">
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">19 Sep '19</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roDate']}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro date</div>
                                 </span>
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-10 d-color">20 Sep '19 - 20 Dec '19</div>
+                                    <div class="t-10 d-color">{{docs[currentDoc]['roStartDate'] - docs[currentDoc]['roEndDate']}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start - end</div>
                                 </span>
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">INR 60 CR</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roValue']}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro Value</div>
                                 </span>
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">TikTok</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName']}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Brand</div>
                                 </span>
                             </div>
@@ -70,7 +70,7 @@
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">08.30pm, 23 Sep '19</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['created_date']}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
                                 </span>
                             </div>

@@ -9,6 +9,7 @@ export class DataShareService {
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({'isOpened': false, 'formGroupName': null});
+    private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
@@ -38,6 +39,12 @@ export class DataShareService {
     }
     getWizardState() {
         return this.toggleWizard.asObservable();
+    }
+    getFilePreviewModalState() {
+        return this.toggleFilePreviewModal.asObservable();
+    }
+    setFilePreviewModalState(state) {
+        this.toggleFilePreviewModal.next(state);
     }
     setWizardId(state) {
         this.wizardId.next(state)

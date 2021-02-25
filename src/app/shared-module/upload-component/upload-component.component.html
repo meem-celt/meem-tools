@@ -5,7 +5,6 @@
           <div class="ml-3 mt-2 t-12 d-color">
               <span class="pb-color"><a style="cursor: pointer" (click)="openFileSelector()">Upload files </a></span>or just drag and drop.
               <br>
-              <span class="t-10 cg-color">Supported formats: jpeg, png, tiff</span>
           </div>
         </div>
     </ng-template>
@@ -21,7 +20,7 @@
         <div class="left-file-preview-inner">
             <div class="file-icon-wrapper">
                 <img *ngIf="file.type.includes('image')" class="image-preview" [src]="file['url']" />
-                <img *ngIf="!file.type.includes('image')" class="image-preview" src="/assets/icons/FileIcon.png" />
+                <span *ngIf="!file.type.includes('image')" class="icon2-ro-doc file-icon"></span>
             </div>
             <div class="file-details-wrapper">
                 <div style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>{{ file.name }}</div>
