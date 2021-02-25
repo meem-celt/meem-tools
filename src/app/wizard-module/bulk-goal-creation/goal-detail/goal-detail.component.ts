@@ -47,7 +47,7 @@ export class GoalDetailComponent implements OnChanges {
 
     Object.assign(this.getDataAdserver(), event);
     this.tab = this.swapTab;
-    // this.valueUpdated.emit(true);
+    this.valueUpdated.emit(true);
     this.hide = true;
 
     this.goalSelection.adserver = this.adserverSelection;
