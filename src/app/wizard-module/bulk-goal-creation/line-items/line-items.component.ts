@@ -1,5 +1,5 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { FileSystemDirectoryEntry, FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
+import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 
 @Component({
   selector: 'bulk-goal-line-items',
@@ -7,6 +7,7 @@ import { FileSystemDirectoryEntry, FileSystemFileEntry, NgxFileDropEntry } from 
   styleUrls: ['./line-items.component.scss']
 })
 export class LineItemsComponent implements OnChanges {
+  @Output() public lineItemSelection = new EventEmitter<boolean>();
   @Input() lineItems: any = [];
   @Input() itemSelected = 0;
   fileDropped = false;
@@ -19,6 +20,10 @@ export class LineItemsComponent implements OnChanges {
     if (changes.lineItems && changes.lineItems.currentValue) {
       this.lineItems = changes.lineItems.currentValue;
     }
+  }
+
+  selection(index) {
+    this.lineItemSelection.emit(index);
   }
 
 

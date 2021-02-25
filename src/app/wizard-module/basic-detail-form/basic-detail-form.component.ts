@@ -22,6 +22,9 @@ export class BasicDetailFormComponent implements OnChanges {
     if (changes.tabID && changes.tabID.currentValue >= 0) {
       this.loadForm();
     }
+    if (changes.submit && changes.submit.currentValue > 0) {
+      this.submit = changes.submit.currentValue;
+    }
   }
 
   loadForm() {

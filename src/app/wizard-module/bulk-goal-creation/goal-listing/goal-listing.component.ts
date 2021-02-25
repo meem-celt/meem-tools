@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -10,12 +10,15 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./goal-listing.component.scss']
 })
 export class GoalListingComponent implements OnInit {
+  @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number}>();
   @Input() data: any;
   existing = true;
   submit = true;
   showDFP = true;
   form: FormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
+
+  goalSelected = {};
 
   constructor(private fieldCS: FieldControlService,
     private api: ApiService) { }
@@ -52,6 +55,23 @@ export class GoalListingComponent implements OnInit {
   addGoal(adserver) {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     this.data['goals'][adserver].push({'name': name});
+  }
+
+  getSelectedGoal(adserver) {
+    if (this.goalSelected.hasOwnProperty(adserver)) {
+      return this.goalSelected[adserver];
+    } else {
+      return 0;
+    }
+  }
+
+  setGoalSelected(adserver, index) {
+    if (this.goalSelected.hasOwnProperty(adserver)) {
+      this.goalSelected[adserver] = index;
+    } else {
+      Object.assign(this.goalSelected, {[adserver]: index});
+    }
+    this.goalChangeOutput.emit({adserver: adserver, index: index});
   }
 
 }

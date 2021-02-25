@@ -117,7 +117,7 @@ export class TargetingComponent {
     }
 
     if (changes.submitTrigger && 
-          changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue) {
+          changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
       this.targetingDataChange.emit(
               TargetingUtlity.getSubmissionDataForGoalTargeting(
                 this.targetingId, this.activePresetType, this.allFormConfigurations,

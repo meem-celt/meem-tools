@@ -12,6 +12,9 @@ export class BulkGoalCreationComponent implements OnChanges {
   data: any = [];
   lineItemSelected = 0;
 
+  adServer = 'dfp';
+  selectedGoalIndex = 0;
+
   constructor() { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -29,14 +32,9 @@ export class BulkGoalCreationComponent implements OnChanges {
       this.data = data[this.tabID];
     }
   }
-  
-  getDataAdserver() {
-    return this.data[this.lineItemSelected] ? this.data[this.lineItemSelected]['goals']['dfp'][0] : '';
-  } 
 
-  updateStorage(event) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    data[this.tabID][this.lineItemSelected]['goals']['dfp'][0] = this.getDataAdserver();
-    sessionStorage.setItem("wizard", JSON.stringify(data));
+  updateGoalSelected(event) {
+    this.adServer = event['adserver'];
+    this.selectedGoalIndex = event['index'];
   }
 }
