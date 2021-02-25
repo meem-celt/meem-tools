@@ -5,6 +5,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-top-half-action',
@@ -18,7 +19,6 @@ export class TopHalfActionComponent implements OnInit {
   hideIcon = false;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   isApproval = false;
-  isSalesPerson;
   pageId
 
   constructor(
@@ -28,7 +28,8 @@ export class TopHalfActionComponent implements OnInit {
     private api: ApiService,
     private route: ActivatedRoute,
     private snackbarService: SnackbarService,
-    private errorsHandling : ErrorHandlingService
+    private errorsHandling : ErrorHandlingService,
+    private pageConfig: PageComponentActionsService,
   ) {
    this.route.params.subscribe(params => {
       this.pageId = params['id'];
@@ -45,18 +46,21 @@ export class TopHalfActionComponent implements OnInit {
         this.reconIcon = true;
       }
       if(route === 'leadDetail') {
-        this.isApproval = true;
+        this.pageConfig.getPageComponentActions().subscribe(result => {
+          const isApproval = result.findIndex(el => el.name === "submitForApprovals");
+          if(isApproval > -1) {
+            this.isApproval = true;
+          } else {
+            this.isApproval = false;
+          }
+       }, (error) => {
+        this.isApproval = false;
+       });
       }
-
-      // this.dataShare.getUserDesignation().subscribe(res => {
-      //   if(res === 'Salesperson') {
-      //     this.isSalesPerson = true;
-      //   }
     });
   }
 
   ngOnInit(): void {
-    this.isSalesPerson = true;
   }
 
   toggleRevenueReconcilation() {
