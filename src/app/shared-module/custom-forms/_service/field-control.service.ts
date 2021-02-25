@@ -426,4 +426,25 @@ export class FieldControlService {
     });
     return keys;
   }
+
+  toFormDataFromJSON(fields, values) {
+    let patchData = new FormData();
+    fields.forEach(element => {
+      switch (element.controlType) {
+        case (InputFieldConfig.multiSelectDropDown):
+          if (values[element['key']]) {
+            values[element['key']].forEach(v => {
+              patchData.append(element['key'], v);
+            });
+          }
+          break;
+        default:
+          if (values[element['key']]) {
+            patchData.append(element['key'], values[element['key']]);
+          }
+          break;
+      }
+    });
+     return patchData;
+  }
 }

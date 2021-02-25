@@ -59,6 +59,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
+  checkIfUrlChangedByOtherFields() {
+    if (this.fields.metaData && this.fields.metaData['UrlChangedByOtherFeilds']) {
+      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key]['urlSetByOtherField']) {
+        this.fields.url = this.form.controls[this.fields.key]['urlSetByOtherField'];
+      }
+    } 
+  }
+
   overrideWidth() {
     if (this.fields && this.fields.metaData && this.fields.metaData['width']) {
       this.width = this.fields.metaData['width'];
@@ -165,6 +173,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
+    this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
