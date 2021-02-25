@@ -23,7 +23,7 @@ export class ErrorHandlerComponent implements OnInit {
   isErrorStateOpen = {};
   approverId;
   initialLoad = false;
-  constructor(private service: ApiService,  private modalService: BsModalService, private errorHandling : ErrorHandlingService) {
+  constructor(private errorHandling : ErrorHandlingService) {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
           this.addError(error['data']);
@@ -97,5 +97,13 @@ export class ErrorHandlerComponent implements OnInit {
       this.errorsData = this.errorsData.filter((error) => (error.id).toString() !== id);
       localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
     }
+  }
+
+  updateTimeStamp() {
+    // update history_time 
+    this.errorTable.forEach(error => {
+      ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
+    });
+    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
   }
 }
