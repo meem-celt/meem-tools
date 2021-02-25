@@ -70,7 +70,7 @@ export class TopHalfActionComponent implements OnInit {
 
 
   submitApprovalForLead() {
-    this.api.submitApprovalForLead(this.pageId).subscribe(res => {
+    this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
       if(res) {
         this.modalService.hide(22);
         if(res['errors'] && res['warnings']) {
@@ -84,6 +84,9 @@ export class TopHalfActionComponent implements OnInit {
           }
           if(res['errors'].length === 0 && res['warnings'].length === 0) {
             this.checkIfLeadHasError();
+            if(res['deal_id']) {
+               window.open('/oms/deal-read/' + res['deal_id'], '_blank');
+            }
             this.setToast('Lead has been submitted for approvals successfully');
           }   
         }

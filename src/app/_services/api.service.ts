@@ -484,7 +484,7 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/' + model  + '/count/?name=' + name, { headers: this.headers });
   }
 
-  submitApprovalForLead(leadId) {
-    return this.http.get<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/', { headers: this.headers });
+  submitApprovalForLead(leadId,data) {
+    return this.http.post<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/',data, { headers: this.headers });
   }
 }
