@@ -3,7 +3,8 @@ import { Subject } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
-
+import { ErrorHandlingService } from '../../service/error-handling.service';
+import { debounceTime } from 'rxjs/operators';
 @Component({
   selector: 'app-error-handler',
   templateUrl: './error-handler.component.html',
@@ -18,28 +19,57 @@ export class ErrorHandlerComponent implements OnInit {
   count=0;
   private subject: Subject<any> = new Subject();
 
-  errorTable: Array<{}>;
+  errorTable = [];
   isErrorStateOpen = {};
   approverId;
   initialLoad = false;
-  constructor(private service: ApiService,  private modalService: BsModalService) { }
+  constructor(private service: ApiService,  private modalService: BsModalService, private errorHandling : ErrorHandlingService) {
+    this.errorHandling.get().subscribe(error => {
+      if (error['action'] === 'add') {
+          this.addError(error['data']);
+      } else if(error['action'] === 'clear') {
+          this.removeAllErrors();
+      } else if(error['action'] === 'remove') {
+        this.removeError(error['id']);
+      }
+    });
+   }
 
   ngOnInit(): void {
-    this.errorTable = [];
     this.initialLoad = true;
-    for(let i=0 ; i<= 5 ; i++) {
-      let group = {};
-      group['name'] = 'HUL_Aug_Sept';
-      group['type'] = 'LEAD';
-      group['id'] = '000876';
-      group['errorsCount'] = 3;
-      group['lastModified'] = new Date();
-      group['errorDetails'] = ['This is error 1' , 'This is error 2 whic is veryy very long.Error name should be displayed like this in this dialog' , 'This is error 3'];
-      let timeStamp = ReconReportsTimeConversion.getTimeDifference(group, group['lastModified']);
-      this.isErrorStateOpen[i] = true;
-      this.errorTable.push(group);
-      this.errorsData.push(group)
+    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
+    if(errorsTable.length > 0) {
+        errorsTable.forEach((error,index) => {
+          this.isErrorStateOpen[index] = true;
+          let timeStamp = ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
+          this.appendErrorToArray(error);
+        });
     }
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+    });
+  }
+
+  addError(err) {
+    let timeStamp = ReconReportsTimeConversion.getTimeDifference(err, err['lastModified']);
+    if(this.errorTable) {
+      if(this.isErrorAlreadyExists(err) === -1) {
+        this. appendErrorToArray(err);
+      }
+    } else {
+      this.errorTable = [];
+      this. appendErrorToArray(err);
+    }
+    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+  }
+
+  isErrorAlreadyExists(err) {
+    return this.errorTable.findIndex(el => el.id === err.id);
+  }
+
+  appendErrorToArray(err) {
+    this.errorTable.push(err);
+    this.errorsData.push(err);
   }
   
   getFilterCount(filterData) {
@@ -47,11 +77,25 @@ export class ErrorHandlerComponent implements OnInit {
     return length;
   }
 
-  onKeyUp($event) {
-    
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue);
   }
 
   toggleChevron(i,$event) {
     this.isErrorStateOpen[i] = $event;
+  }
+
+  removeAllErrors() {
+    this.errorTable = [];
+    this.errorsData = [];
+    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+  }
+
+  removeError(id){
+    if(id) {
+      this.errorTable = this.errorTable.filter((error) => (error.id).toString() !== id);
+      this.errorsData = this.errorsData.filter((error) => (error.id).toString() !== id);
+      localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    }
   }
 }
