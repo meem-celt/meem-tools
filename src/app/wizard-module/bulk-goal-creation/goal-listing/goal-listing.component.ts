@@ -74,4 +74,8 @@ export class GoalListingComponent implements OnInit {
     this.goalChangeOutput.emit({adserver: adserver, index: index});
   }
 
+  updateGoalName(event, adserver, index) {
+    this.data['goals'][adserver][index]['name'] = event;
+  }
+
 }

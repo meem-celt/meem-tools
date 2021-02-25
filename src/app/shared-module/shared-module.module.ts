@@ -120,6 +120,7 @@ import { CreateButtonFormFieldComponent } from './custom-forms/create-button-for
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 import { CommonFormComponent } from './common-form/common-form.component';
+import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 
 @NgModule({
   declarations: [
@@ -222,6 +223,7 @@ import { CommonFormComponent } from './common-form/common-form.component';
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
     CommonFormComponent,
+    DoubleClickFieldComponent,
   ],
   imports: [
     CommonModule,
@@ -273,7 +275,8 @@ import { CommonFormComponent } from './common-form/common-form.component';
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
     CommonFormComponent,
-    TargetingComponent
+    TargetingComponent,
+    DoubleClickFieldComponent
   ],
   providers: [
     FormatNumberPipe,

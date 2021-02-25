@@ -19,7 +19,7 @@
                 class="d-flex align-items-center justify-content-between cursor p-3 t-14"
                 (click)="setGoalSelected('dfp', i)"
                 [ngClass]="i===getSelectedGoal('dfp') ? 'active-bg': ''">
-            <div>{{ dfpGoal['name'] }}</div>
+            <double-click-field [value]="dfpGoal['name']" (valueChanges)="updateGoalName($event, 'dfp', i)"></double-click-field>
             <div *ngIf="i===getSelectedGoal('dfp')" 
                 class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
         </div>
