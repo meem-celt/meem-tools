@@ -6,6 +6,11 @@ import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { SnackbarService } from './snackbar/service/snackbar.service';
+import * as FullStory from '@fullstory/browser';
+import { ApiService } from './_services/api.service';
+import { getTime, getDay } from 'date-fns';
+import { environment } from 'src/environments/environment';
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -25,6 +30,7 @@ export class AppComponent {
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
+    private service: ApiService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
@@ -43,6 +49,7 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
+          this.fullStoryUser();
         }
         setTimeout(() => {
           this.loaded = true;
@@ -97,4 +104,16 @@ export class AppComponent {
     });
   }
 
+  fullStoryUser() {
+    this.service.getUserProfileDetails().subscribe(result => {
+      FullStory.init({ orgId: environment.fullstoryKey });
+      FullStory.identify(result.email, {
+        displayName: result.username,
+        email: result.email,
+        lastLogin: result.last_login,
+        dayOfWeek: getDay(new Date(result.last_login)),
+        timeOfDay: getTime(new Date(result.last_login))
+      });
+    });
+  }
 }
