@@ -483,4 +483,8 @@ export class ApiService {
   getAssociationsCount(model, name) {
     return this.http.get<any>(this.config.core + '/' + model  + '/count/?name=' + name, { headers: this.headers });
   }
+
+  submitApprovalForLead(leadId) {
+    return this.http.get<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/', { headers: this.headers });
+  }
 }
