@@ -388,6 +388,11 @@ export class FieldControlService {
             values[field['key']] = formValue[field['key']].map(el => el.id);
           }
           break;
+        case (InputFieldConfig.imageUpload):
+          if (formValue[field['key']] && typeof formValue[field['key']] != "string") {
+            values[field['key']] = formValue[field['key']];  
+          }
+          break;
         default:
           values[field['key']] = formValue[field['key']];
           break;
