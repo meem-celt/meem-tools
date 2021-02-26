@@ -31,7 +31,12 @@
 .count-circle {
     right: -8px;
     border: 5px solid $danger_color;
-    bottom: -3px;
+    top: -10px;
+}
+
+.content {
+    overflow-x: hidden;
+    max-height: 550px;
 }
 
 ::ng-deep div.panel-body {
@@ -81,3 +86,14 @@
         margin-right: 12px;
     }
 }
+ .icon2-error {
+     border: 1px solid $danger_color;
+    .path2 {
+        color: $danger_color;
+        font-size: 35px;
+    }
+    .path3 {
+        color: $danger_color;
+        font-size: 35px;
+    }
+ }

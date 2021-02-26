@@ -388,6 +388,11 @@ export class FieldControlService {
             values[field['key']] = formValue[field['key']].map(el => el.id);
           }
           break;
+        case (InputFieldConfig.imageUpload):
+          if (formValue[field['key']] && typeof formValue[field['key']] != "string") {
+            values[field['key']] = formValue[field['key']];  
+          }
+          break;
         default:
           values[field['key']] = formValue[field['key']];
           break;
@@ -425,5 +430,23 @@ export class FieldControlService {
       }
     });
     return keys;
+  }
+
+  toFormDataFromJSON(values) {
+    const formData = new FormData();
+    Object.keys(values).forEach(key => {
+      if (values[key] && values[key] !== null && values[key] !== undefined) {
+        if (Array.isArray(values[key])) {
+          if (values[key].length > 0) {
+            values[key].forEach(v => {
+              formData.append(key, v);
+            });
+          }
+        } else {
+          formData.append(key, values[key]);
+        }
+      }
+    });
+    return formData;
   }
 }

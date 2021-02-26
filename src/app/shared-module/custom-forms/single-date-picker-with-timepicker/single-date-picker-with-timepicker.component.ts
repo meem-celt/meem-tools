@@ -37,7 +37,8 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
           dateInputFormat: 'DD MMM \'YY hh:mm a',
           isAnimated: true,
           adaptivePosition: true,
-          showWeekNumbers: false
+          showWeekNumbers: false,
+          customTodayClass: 'custom-today-class'
         });
   }
 
@@ -54,7 +55,22 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     };
+    this.checkIfTimeSelectedAlreadyPast();
     this.cdr.detectChanges();
+  }
+
+
+    
+  checkIfTimeSelectedAlreadyPast() {
+    if (this.fields.metaData && this.fields.metaData['checkIfTimeSelectedAlreadyPast']) {
+      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+         if(new Date().getTime() - new Date(value).getTime() > 0) {
+            this.form.controls[this.fields.metaData['key']].setErrors({'required':true});
+         } else {
+          this.form.controls[this.fields.metaData['key']].setErrors({'required':false});
+         }
+      });
+    }
   }
   
   ngOnChanges(changes) {

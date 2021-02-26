@@ -19,7 +19,8 @@ export class TopHalfActionComponent implements OnInit {
   hideIcon = false;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   isApproval = false;
-  pageId
+  pageId;
+  isSubmittingForApprovals = false;
 
   constructor(
     private router: Router,
@@ -70,25 +71,44 @@ export class TopHalfActionComponent implements OnInit {
 
 
   submitApprovalForLead() {
-    this.api.submitApprovalForLead(this.pageId).subscribe(res => {
+    this.isSubmittingForApprovals = true;
+    this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
       if(res) {
+        this.isSubmittingForApprovals = false;
         this.modalService.hide(22);
         if(res['errors'] && res['warnings']) {
           if(res['errors'].length > 0) {
             this.setErrors(res,'errors');
-            this.setToast('There are multiple errors in this workflow');
+            if(res['errors'].length === 1) {
+              this.setToast('There is one error in this workflow');
+            } else {
+              this.setToast('There are multiple errors in this workflow');
+            }
           }
           if(res['warnings'].length > 0) {
             this.setErrors(res,'warnings');
-            this.setToast('There are multiple warnings in this workflow');
+            if(res['warnings'].length === 1) {
+              this.setToast('There is one warning in this workflow');
+            } else {
+              this.setToast('There are multiple warnings in this workflow');
+            }
           }
           if(res['errors'].length === 0 && res['warnings'].length === 0) {
             this.checkIfLeadHasError();
+            if(res['deal_id']) {
+               window.open('/oms/deal-read/' + res['deal_id'], '_blank');
+            }
             this.setToast('Lead has been submitted for approvals successfully');
           }   
         }
       }
-    }, err => {});
+    }, err => {
+      if(err) {
+        this.isSubmittingForApprovals = false;
+        this.modalService.hide(22);
+        this.setToast('Lead has not been submitted for approvals');
+      }
+    });
   }
    
 

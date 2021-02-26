@@ -6,6 +6,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
+import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 
 
 @Component({
@@ -44,6 +45,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
+    private dialogService: DialogBoxService,
     private snackbarService: SnackbarService) { }
 
   // Initialize an empty form and global add button toggle listner
@@ -63,33 +65,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
   }
 
-  ngAfterViewChecked() {
-    if (this.form && this.form.controls && this.form.controls['advertiser']) {
-      this.form.controls['advertiser'].valueChanges.subscribe(res => {
-        const brandFeild = this.fields.filter(el => el.key === 'brand')[0];
-        if (res) {
-          this.form.controls['brand'].setValue('');
-          if (!brandFeild.url.includes(res.id)) {
-            if (brandFeild.url.includes('advertiser=')) {
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
-            } else {
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.length - 1) + '&advertiser=' + res.id + '&';
-            }
-          } else {
-            let prevId = brandFeild.url.slice(brandFeild.url.indexOf('advertiser=') + 11);
-            if (brandFeild.url.includes('advertiser=') && Number(this.id) === Number(prevId.slice(0, prevId.length - 1))) {
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
-            }
-          }
-        } else {
-          if (brandFeild.url.includes('advertiser=')) {
-            this.form.controls['brand'].setValue('');
-            brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser='));
-          }
-        }
-      });
-    }
-  }
 
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
@@ -234,6 +209,29 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
   }
 
+  dialogToClose() {
+    this.dialogService.add({
+      icon: "",
+      title: "",
+      message: "Are you sure you want to close it??",
+      actions: [
+        {
+          text: "Cancel",
+          closeable: true,
+          class: "btn btn-link btn-lg sbh-14 mr-2",
+          onClick: () => { }
+        }, {
+          text: "Close",
+          closeable: true,
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.closeNav();
+          }
+        }
+      ]
+    });
+  }
+
   reset() {
     this.form = this.fieldCS.toFormGroup([]);
     this.fields = [];
@@ -246,15 +244,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
   onSubmit() {
     if (this.form.valid) {
       this.disabled = true;
-      const values = this.fieldCS.toValues(this.fields, this.form.value);
-      let patchData = new FormData();
-      Object.keys(values).forEach(element => {
-        if (values[element]) {
-          patchData.append(element, values[element]);
-        }
-      });
+      // getRawValue function return  values for disabled field too
+      const values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+      let patchData =  this.fieldCS.toFormDataFromJSON(values);
       if (this.id) {
-
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {

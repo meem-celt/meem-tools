@@ -5,8 +5,9 @@
         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
         </app-skelton-loader> 
         <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">
-          <div class="t-14 ship-clove-color *ngIf = 'data.advertiser && data.advertiser.name' "> {{ data.advertiser.name }}</div>
-          <div class="t-14 ship-clove-color pl-1"  *ngIf="data.brand && data.brand.name"> - {{ data.brand.name }}</div>
+          <div class="t-14 ship-clove-color *ngIf = 'data.advertiser && data.advertiser.name' ">
+            {{ data.advertiser.name }}</div>
+          <div class="t-14 ship-clove-color pl-1" *ngIf="data.brand && data.brand.name"> - {{ data.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions">
             <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
               *ngFor="let option of data.leadOptions | slice:0:end">{{ option.name }}</div>
@@ -25,7 +26,7 @@
       </div>
       <!-- top half hover icons -->
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
-  
+
     </div>
     <div class="d-flex w-100 meta-delivery-comp">
       <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
@@ -37,11 +38,12 @@
   </div>
 
   <div class="d-flex w-100 bottom-half" appBottomHalf>
-    <div class="mt-3 px-0" [ngClass]="expandTableView? 'col-12': 'col-9'">
-      <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+    <div class="mt-3 px-0" [ngClass]="expandTableView || summaryPaneHidden? 'col-12': 'col-9'">
+      <app-tabs [pageName]="page" (expandTable)="toggleView($event)" (isSummaryPaneHidden)="hideSummaryPane($event)"></app-tabs>
     </div>
-    <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView">
-      <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'leadID'"></app-campaign-summary-pane>
+    <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView && !summaryPaneHidden">
+      <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'leadID'">
+      </app-campaign-summary-pane>
     </div>
   </div>
   <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
@@ -67,3 +69,6 @@
       [leadDetailInfo]="leadDetailInfo" *ngIf="revenueReconcilationEditToggle"></app-revenue-reconcilation-edit-pane>
   </div>
 </div>
+
+<!-- Upload Modal -->
+<app-upload-modal></app-upload-modal>

@@ -1,0 +1,89 @@
+<ng-template #filePreviewModal>
+    <div *ngIf="docs.length > 0" class="file-preview-modal bw-color rounded">
+        <div class="modal-body rounded">
+            <div class="row m-0" style="min-height: 844px">
+                <!-- Doc Preview Column-->
+                <div class="col-8 p-0">
+                    <ngx-doc-viewer [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google" class="viewer-wrapper"
+                        style="height: 96%;"></ngx-doc-viewer>
+                    <div class="row m-0">
+                        <div class="col-12 text-center">
+                            <span class="sbh-10 d-color">sample-pdf-file.pdf - 1.3MB</span>
+                            &bull;
+                            <a (click)="viewFullSize()" class="link-btn sbh-10">View Full Size</a>
+                            &bull;
+                            <a class="link-btn sbh-10">Download</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 p-0">
+                    <div class="header">
+                        <div class="row m-0">
+                            <span class="sbh-14 d-color">Tiktok_40Sec_North</span>
+                            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                                <img src="./assets/icons/ModalCross.svg" />
+                            </button>
+                        </div>
+                        <div class="row m-0">
+                            <span class="sbh-10 l-color text-uppercase">RO DOCUMENT | {{docs[currentDoc]['id']}}</span>
+                        </div>
+                    </div>
+                    <div class="col-body">
+                        <div class="row m-0">
+                            <div class="col-5 ml-auto">
+                                <a class="cg-color t-12 mr-4"><span
+                                        class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
+                                <a class="cg-color t-12"><span
+                                        class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
+                            </div>
+                        </div>
+                        <div class="ml-2 mt-4 grid-container">
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roDate']}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro date</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-10 d-color">{{docs[currentDoc]['roStartDate'] - docs[currentDoc]['roEndDate']}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start - end</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roValue']}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro Value</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName']}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Brand</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">Rahul Balakrishnan</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['created_date']}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a (click)="navigate('l')" class="nav-oval-left">
+                <span class="icon2-chevron-left ic-12 d-color"></span>
+            </a>
+            <a (click)="navigate('r')" class="nav-oval-right">
+                <span class="icon2-chevron-right ic-12 d-color"></span>
+            </a>
+        </div>
+    </div>
+</ng-template>

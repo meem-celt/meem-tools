@@ -6,6 +6,9 @@ export namespace CreateButton {
     export const createContacts = "createContacts";
     export const createMeetings = "createMeetings";
     export const createLineItem = "createLineItem";
+    export const uploadRODocuments = "uploadRODocuments";
+    export const uploadDealGrid = "uploadDealGrid";
+    export const uploadSupportingDocs = "uploadSupportingDocs";
     export const createButtons: {} = {
         '/core': [
             {
@@ -39,6 +42,18 @@ export namespace CreateButton {
             {
                 "name": "Create Line Item",
                 "key": createLineItem
+            },
+            {
+                "name": "Upload RO Documents",
+                "key": uploadRODocuments
+            },
+            {
+                "name": "Upload Deal Grid",
+                "key": uploadDealGrid
+            },
+            {
+                "name": "Upload Supporting Documents",
+                "key": uploadSupportingDocs
             }
         ]
     };
