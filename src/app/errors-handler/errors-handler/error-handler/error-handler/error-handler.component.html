@@ -1,6 +1,7 @@
 <div class="wrapper" *ngIf = "errorTable && errorTable.length > 0">
-  <div class="icon2-warning danger-color cursor" style="font-size: 40px;" (click)="show = !show"
+  <div class="icon2-error pww-color cursor rounded-circle" style="font-size: 40px;" (click)="show = !show;updateTimeStamp()"
     [ngClass]="!show ? 'd-block' : 'd-none'">
+    <span class="path1"></span><span class="path2"></span><span class="path3"></span>
     <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color"> {{ errorTable.length }}+
     </div>
   </div>
@@ -41,7 +42,7 @@
       </div>
     </div>
     <div class="line"> </div>
-    <div class="ml-4 pr-4" style="overflow-y: scroll;overflow-x: hidden;">
+    <div class="ml-4 pr-4 mr-1 content">
       <div *ngIf="getFilterCount(errorTable | filter:searchText) === 0 && searchText.length > 0" >
         <div  class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
         </div>
@@ -62,8 +63,8 @@
               </div>
             </div>
             <div class="sbh-10 l-color mt-1 op5">{{ element.type }} | {{ element.id }}</div>
-            <ol *ngFor="let detail of element.errorDetails;let i = index" class="px-0 mt-1 mb-0" >
-              <li class="sbh-12 fw-400 mz-color pt-1 text-wrap">{{ element.errorDetails[i]  }}</li>
+            <ol class="pl-3 mt-1 mb-0" >
+              <li class="sbh-12 fw-400 mz-color pt-1 text-wrap" *ngFor="let detail of element.errorDetails;let i = index" >{{ element.errorDetails[i]  }}</li>
             </ol>
             <div class="sbh-12 fw-400 mt-1 pl-2" *ngIf="element.url">
               <a href="{{ element.url }}" target="_blank" class="pb-color">open {{ element.type }}</a>
@@ -73,6 +74,7 @@
           <hr class="sl-color">
         </accordion>
       </div>
+      <div *ngIf="getFilterCount(errorTable | filter:searchText) > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
     </div>
   </div>
 </div>

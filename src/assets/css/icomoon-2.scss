@@ -82,6 +82,17 @@
     margin-left: -1em;
     color: rgb(255, 255, 255);
   }
+  .icon2-error .path1:before {
+    content: "\e863";
+  }
+  .icon2-error .path2:before {
+    content: "\e864";
+    margin-left: -1em;
+  }
+  .icon2-error .path3:before {
+    content: "\e865";
+    margin-left: -1em;
+  }
   .icon2-share:before {
     content: "\e862";
   }
