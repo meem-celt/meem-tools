@@ -37,7 +37,8 @@ export class ImageUploadComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      this.getBase64Image(this.form.controls[this.fields.key].value);
+      this.displayPicture = this.form.controls[this.fields.key].value;   
+      // this.getBase64Image(this.form.controls[this.fields.key].value);
     }
   }
 
@@ -93,23 +94,23 @@ export class ImageUploadComponent implements AfterViewInit {
     // });
   }
 
-  getBase64Image(imgUrl) {
-    this.http.get(imgUrl, { responseType: 'blob' })
-      .subscribe(blob => {
-        const reader = new FileReader();
-        const binaryString = reader.readAsDataURL(blob);
-        reader.onload = (event: any) => {
-          this.image64 = event.target.result;
-          this.displayPicture = event.target.result;
-          let file = new File([base64ToFile(this.image64)], "logo.png");
-          this.form.controls[this.fields.key].setValue(file);
-        };
+  // getBase64Image(imgUrl) {
+  //   this.http.get(imgUrl, { responseType: 'blob' })
+  //     .subscribe(blob => {
+  //       const reader = new FileReader();
+  //       const binaryString = reader.readAsDataURL(blob);
+  //       reader.onload = (event: any) => {
+  //         this.image64 = event.target.result;
+  //         this.displayPicture = event.target.result;
+  //         let file = new File([base64ToFile(this.image64)], "logo.png");
+  //         this.form.controls[this.fields.key].setValue(file);
+  //       };
 
-        reader.onerror = (event: any) => {
-          console.log("File could not be read: " + event.target.error.code);
-        };
+  //       reader.onerror = (event: any) => {
+  //         console.log("File could not be read: " + event.target.error.code);
+  //       };
 
-      });
-  }
+  //     });
+  // }
 
 }

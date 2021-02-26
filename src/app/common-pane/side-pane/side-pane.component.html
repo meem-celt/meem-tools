@@ -1,4 +1,4 @@
-<div class="" style="overflow: hidden;" backdrop (clickBackDrop)="closeNav()">
+<div class="" style="overflow: hidden;" backdrop (clickBackDrop)="dialogToClose()">
     <div class="container h-100 pane-container px-0" [hidden]="!loader">
         <div class="w-100 bw-color sticky-top">
             <div class="d-flex justify-content-between align-items-start mx-4 py-4">
@@ -10,7 +10,7 @@
                   {{ subTitle }}
                 </span>
               </div>
-              <div class="cursor" (click)="closeNav()"><span class="icon2-cross l-color ic-12"></span></div>
+              <div class="cursor" (click)="dialogToClose()"><span class="icon2-cross l-color ic-12"></span></div>
             </div>
             <hr class="my-2">
           </div>
