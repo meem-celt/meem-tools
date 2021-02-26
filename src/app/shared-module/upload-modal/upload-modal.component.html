@@ -17,7 +17,7 @@
                         </app-upload-component>
                     </div>
                     <!-- Form Column -->
-                    <div *ngIf="files.length > 0 && overallForm.length > 0" class="col-7">
+                    <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7">
                         <div class="sbh-14 d-color mb-3">Document Details</div>
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFileIndex]">
                         </app-input-fields>

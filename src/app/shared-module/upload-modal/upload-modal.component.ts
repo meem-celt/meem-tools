@@ -20,6 +20,7 @@ export class UploadModalComponent {
   formGroupName: string = '';
 
   formFields = [];
+  hide: boolean = false;
   uploadSubscription: any;
   successUpload = 0;
 
@@ -57,7 +58,7 @@ export class UploadModalComponent {
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.successUpload > 0) {
-        window.location.reload();
+        // window.location.reload();
       } 
     }
   }
@@ -121,9 +122,14 @@ export class UploadModalComponent {
   handleFileUpload(files) {
     this.files = [...this.files, files];
 
-    let newForm = new FormGroup({});
-    newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
-    this.overallForm.push(newForm);
+    this.hide = true;
+
+    setTimeout(() => {
+      let newForm = new FormGroup({});
+      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      this.overallForm.push(newForm);
+      this.hide = false;
+    }, 500);
     this.cdr.detectChanges();
   }
 
