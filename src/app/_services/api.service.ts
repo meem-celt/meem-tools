@@ -321,7 +321,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login', { headers: this.headers });
   }
 
   editUserProfile(data): Observable<any> {
