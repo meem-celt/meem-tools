@@ -116,6 +116,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         "depth": 1
       };
       this.loader = false;
+      this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
