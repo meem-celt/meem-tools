@@ -101,10 +101,12 @@ export class TopHalfActionComponent implements OnInit {
           }
           if(res['errors'].length === 0 && res['warnings'].length === 0) {
             this.checkIfLeadHasError();
-            if(res['deal_id']) {
-               window.open('/oms/deal-read/' + res['deal_id'], '_blank');
-            }
             this.setToast('Lead has been submitted for approvals successfully');
+            setTimeout(res => {
+              if(res['deal_id']) {
+                window.open('/oms/deal-read/' + res['deal_id'], '_blank');
+             }
+            },2000)
           }   
         }
       }
@@ -122,7 +124,7 @@ export class TopHalfActionComponent implements OnInit {
     this.api.getLeadCaptionData(this.pageId).subscribe(result => {
       if(result) {
         let data ={
-          "name": result.name, 
+          "name": "bnjng bnkjlcvfgbhnjmkvbhnjfvgbhnjdcfvgbhn", 
           "type": 'lead', 
            "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
            "url" : "core/leadDetail/" + result.id

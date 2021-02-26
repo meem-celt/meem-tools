@@ -38,13 +38,14 @@ export class ErrorHandlerComponent implements OnInit {
   ngOnInit(): void {
     this.initialLoad = true;
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-    if(errorsTable.length > 0) {
+      if(errorsTable.length > 0) {
         errorsTable.forEach((error,index) => {
           this.isErrorStateOpen[index] = true;
           let timeStamp = ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
           this.appendErrorToArray(error);
         });
     }
+
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
     });
@@ -54,11 +55,11 @@ export class ErrorHandlerComponent implements OnInit {
     let timeStamp = ReconReportsTimeConversion.getTimeDifference(err, err['lastModified']);
     if(this.errorTable) {
       if(this.isErrorAlreadyExists(err) === -1) {
-        this. appendErrorToArray(err);
+        this.appendErrorToStartOfArray(err);
       }
     } else {
       this.errorTable = [];
-      this. appendErrorToArray(err);
+      this.appendErrorToStartOfArray(err);
     }
     localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
   }
@@ -70,6 +71,11 @@ export class ErrorHandlerComponent implements OnInit {
   appendErrorToArray(err) {
     this.errorTable.push(err);
     this.errorsData.push(err);
+  }
+
+  appendErrorToStartOfArray(err) {
+    this.errorTable.unshift(err);
+    this.errorsData.unshift(err);
   }
   
   getFilterCount(filterData) {

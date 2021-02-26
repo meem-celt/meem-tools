@@ -14,7 +14,7 @@
           (click)="show = false"></span></a>
     </div>
   </div>
-  <div class="caption-copy-wrap bab-color rounded d-none" [ngClass]="show ? 'd-block' : 'd-none'">
+  <div class="caption-copy-wrap bab-color rounded" *ngIf = "show">
     <div class="row d-flex justify-content-between m-3 loadingAnim" style="max-height: 22px;">
       <span class="icon2-failed" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span
           class="path3"></span></span>
@@ -51,11 +51,11 @@
         </div>
       </div>
       <div *ngIf="errorTable.length > 0 && getFilterCount(errorTable | filter:searchText) > 0">
-        <accordion *ngFor="let element of errorTable.reverse()| filter:searchText; let i = index;">
+        <accordion *ngFor="let element of errorTable | filter:searchText; let i = index;">
           <accordion-group [isOpen]="isErrorStateOpen[i]" (isOpenChange)="toggleChevron(i,$event)">
             <div class="d-flex flex-row align-items-center" accordion-heading>
               <div class="d-flex flex-row align-items-center col-8 pl-0">
-                <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 120px;" appEllipses>{{ element.name }}</div>
+                <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses>{{ element.name }}</div>
                 <div class="text-nowrap pl-2 sbh-12 sg-color fw-400">
                   ({{ element.errorsCount }} {{ element.errorsCount === 1 ? 'error' : 'errors' }})</div>
               </div>
