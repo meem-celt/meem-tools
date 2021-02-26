@@ -9,7 +9,8 @@ import { SnackbarService } from './snackbar/service/snackbar.service';
 import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
-import { environment } from 'src/environments/environment';
+import { PageComponentActionsService } from './_services/pageConfig.service';
+import { PrefrencesService } from './_services/preferences.service';
 
 @Component({
   selector: 'app-root',
@@ -31,6 +32,8 @@ export class AppComponent {
     private modalService: BsModalService,
     private dataShare: DataShareService,
     private service: ApiService,
+    private pageConfig: PageComponentActionsService,
+    private preferences: PrefrencesService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
@@ -105,15 +108,24 @@ export class AppComponent {
   }
 
   fullStoryUser() {
-    this.service.getUserProfileDetails().subscribe(result => {
-      FullStory.init({ orgId: environment.fullstoryKey });
-      FullStory.identify(result.email, {
-        displayName: result.username,
-        email: result.email,
-        lastLogin: result.last_login,
-        dayOfWeek: getDay(new Date(result.last_login)),
-        timeOfDay: getTime(new Date(result.last_login))
-      });
-    });
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      if (result.map(el => el.name).includes("fullStory")) {
+        this.preferences.getPreferences().subscribe(result => {
+          let fullStoryKey = result[result.findIndex(x => x['name'] ==="fullStoryKey")]['value'];
+          if (fullStoryKey) {
+            this.service.getUserProfileDetails().subscribe(result => {
+              FullStory.init({ orgId: fullStoryKey });
+              FullStory.identify(result.email, {
+                displayName: result.username,
+                email: result.email,
+                lastLogin: result.last_login,
+                dayOfWeek: getDay(new Date(result.last_login)),
+                timeOfDay: getTime(new Date(result.last_login))
+              });
+            });
+          }
+        });
+      }
+    })
   }
 }
