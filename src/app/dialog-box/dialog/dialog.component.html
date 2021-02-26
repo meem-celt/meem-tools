@@ -3,7 +3,7 @@
         <div class="sbh-12 d-color my-3">
             {{ dialog.title }}
         </div>
-        <div class="dropdown-divider"></div>
+        <div class="dropdown-divider" *ngIf="dialog.title"></div>
         <div class="sbh-14 d-color my-3">{{ dialog.message }}</div>
         <div class="d-flex justify-content-end my-3" >
             <button *ngFor="let action of dialog.actions" type="button" (click)="action.onClick();closeable(action.closeable)" [class]="action.class">{{ action.text }}</button>
