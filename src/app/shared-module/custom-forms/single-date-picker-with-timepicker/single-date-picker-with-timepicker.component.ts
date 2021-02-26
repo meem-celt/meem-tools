@@ -37,7 +37,8 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
           dateInputFormat: 'DD MMM \'YY hh:mm a',
           isAnimated: true,
           adaptivePosition: true,
-          showWeekNumbers: false
+          showWeekNumbers: false,
+          customTodayClass: 'custom-today-class'
         });
   }
 
