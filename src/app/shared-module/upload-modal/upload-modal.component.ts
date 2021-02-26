@@ -20,7 +20,9 @@ export class UploadModalComponent {
   formGroupName: string = '';
 
   formFields = [];
+  hide: boolean = false;
   uploadSubscription: any;
+  successUpload = 0;
 
   overallForm = new FormArray([]);
 
@@ -43,9 +45,7 @@ export class UploadModalComponent {
       if (result['isOpened'] === true) {
         this.formGroupName = result['formGroupName'];
         this.openModal(this.formGroupName);
-      } else {
-        this.closeModal();
-      }
+      } 
     })
   }
 
@@ -57,14 +57,17 @@ export class UploadModalComponent {
       this.overallForm.reset();
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
-      window.location.reload();
+      if (this.successUpload > 0) {
+        window.location.reload();
+      } 
     }
   }
 
   submitForm() {
     let lead = localStorage.getItem('leadId');
     let form;
-    let successUpload = 0;
+
+    this.successUpload = 0;
 
     // Upload each of the files.
     this.overallForm.value.forEach((doc, index) => {
@@ -88,25 +91,24 @@ export class UploadModalComponent {
       }
       this.service.uploadDocuments(this.url, form).subscribe(result => {
         if (result) {
-          successUpload = successUpload + 1;
+          this.successUpload = this.successUpload + 1;
+        }
+        if (this.successUpload === this.overallForm.value.length) {
+          this.snackbarService.add({
+            msg: 'Documents have been uploaded.',
+            action: [
+              {
+                text: "Close",
+                onClick: () => {
+                  this.snackbarService.clear();
+                }
+              }],
+            timeout: 2000
+          });
+          this.closeModal();
         }
       })
     })
-
-    if (successUpload === this.overallForm.value.length - 1) {
-      this.snackbarService.add({
-        msg: 'Documents have been uploaded.',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 2000
-      });
-      this.closeModal();
-    }
   }
 
   setActiveFileIndex(index) {
@@ -120,9 +122,14 @@ export class UploadModalComponent {
   handleFileUpload(files) {
     this.files = [...this.files, files];
 
-    let newForm = new FormGroup({});
-    newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
-    this.overallForm.push(newForm);
+    this.hide = true;
+
+    setTimeout(() => {
+      let newForm = new FormGroup({});
+      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      this.overallForm.push(newForm);
+      this.hide = false;
+    }, 500);
     this.cdr.detectChanges();
   }
 
