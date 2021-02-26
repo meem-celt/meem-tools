@@ -213,7 +213,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.dialogService.add({
       icon: "",
       title: "",
-      message: "Are you sure you want to close it??",
+      message: "Are you sure you want to discard changes?",
       actions: [
         {
           text: "Cancel",
