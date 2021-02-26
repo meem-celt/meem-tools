@@ -32,7 +32,6 @@ export class AppComponent {
     private modalService: BsModalService,
     private dataShare: DataShareService,
     private service: ApiService,
-    private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
