@@ -62,6 +62,11 @@ export class LineItemDetailComponent {
         this.editButtonToggle = result['isOpened'];
       }
     });
+    this.dataShare.getTabChanged().subscribe(result => {
+      if(result) {
+        this.getLineItemDetails();
+      }
+    });
     this.wizardService.getSubmitted().subscribe(result => {
       this.isSubmitted = result;
     })

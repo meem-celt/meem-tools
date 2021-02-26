@@ -42,9 +42,9 @@ export class RevenueLineChartComponent implements OnInit {
   dimensionFilterOptions = [
     { label: 'None', value: '', filterValue: '', pluralForm: '' },
     { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
-    { label: 'Brand', value: 'brand', filterValue: 'brand', pluralForm: 'brands' },
+    { label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
     { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
-    { label: 'Salesperson', value: 'sales_person', filterValue: 'sales_person__user__username', pluralForm: 'salespersons' }
+    { label: 'Salesperson', value: 'sales_person', filterValue: 'sales_person__user__name', pluralForm: 'salespersons' }
   ];
 
   selectedMetric = this.dropdownMetrics[1];
@@ -98,7 +98,7 @@ export class RevenueLineChartComponent implements OnInit {
       anchorToPoint: true,
       appendToBody: true,
       tooltipFnc: (meta, y, index) => {
-        let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
+        let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip-revenue' + meta + '-' + index);
         if (y) {
           if(tooltips[index]) {
             tooltips[index].style.visibility = 'visible';
@@ -117,7 +117,7 @@ export class RevenueLineChartComponent implements OnInit {
         } else {
           // Toggle visibility of all tooltips.
           for (let i = 0; i < 3; i++) {
-            let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
+            let tooltips = document.querySelectorAll<HTMLElement>('g > .revenue-line' + i);
             tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
           }
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
@@ -140,7 +140,7 @@ export class RevenueLineChartComponent implements OnInit {
       if (data.type === 'point') {
         var group = new Chartist.Svg('g', {
           style: 'visibility:hidden'
-        }, 'svg-tooltip' + data.seriesIndex);
+        }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
 
         var circle = new Chartist.Svg('circle', {
           cx: [data.x],
@@ -172,6 +172,7 @@ export class RevenueLineChartComponent implements OnInit {
   yearly = true;
   retained_dimension_filters;
   totalDataFecth = 0;
+  selectedYears;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [

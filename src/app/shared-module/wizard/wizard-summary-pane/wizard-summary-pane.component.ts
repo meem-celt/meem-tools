@@ -116,6 +116,7 @@ export class WizardSummaryPaneComponent {
     setTimeout(() => {
       let { rate, quantity, value} = this.lineItemdata;
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
+      this.loadTargetingComponent();
       if (this.lineItemdata['originalRate']) {
         this.setRateCardName();
         this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;

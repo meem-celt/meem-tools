@@ -208,7 +208,7 @@ export class TargetingUtlity {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
                                     if(formWizard) {
-                                        let type = { 'code': result};
+                                        let type = { 'code': result, "name": ele.type_name};
                                         includedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
                                     } else {
                                         includedTargetingPresets.push(ele['id']);
@@ -219,7 +219,7 @@ export class TargetingUtlity {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
                                     if(formWizard) {
-                                        let type = { 'code': result};
+                                        let type = { 'code': result, "name": ele.type_name};
                                         excludedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
                                     } else {
                                         excludedTargetingPresets.push(ele['id']);
@@ -230,7 +230,7 @@ export class TargetingUtlity {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
                                     if(formWizard) {
-                                        let type = { 'code': field.key};
+                                        let type = { 'code': field.key, "name": ele.type_name};
                                         includedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
                                     } else {
                                         includedTargetingPresets.push(ele['id']);
@@ -248,7 +248,9 @@ export class TargetingUtlity {
         if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
             data['frequencytable'].forEach(ele => {
                 if(formWizard) {
-                    t.push(ele)
+                    if (ele['timeUnit'] && ele.impressions) {
+                        t.push(ele)
+                    }
                 } else {
                     if(ele['timeUnit'] && ele.impressions) {
                         const d = {
@@ -273,7 +275,6 @@ export class TargetingUtlity {
         if(formWizard) {
             // Get the initial object, append new values, and set it back to local storage.
             let currentVal = JSON.parse(localStorage.getItem('lineItem'));
-
             let newVal = { ...currentVal, ...localStorageData }
             localStorage.setItem('lineItem', JSON.stringify(newVal));
 

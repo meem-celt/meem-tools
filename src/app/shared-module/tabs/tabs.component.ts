@@ -49,6 +49,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   dynamicTabData = [];
   isDynamicTabExpanded: boolean = false;
   selectedTabOption: any;
+  isTargetingButtonDisabled = false;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,

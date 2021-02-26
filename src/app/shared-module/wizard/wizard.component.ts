@@ -164,7 +164,7 @@ export class WizardComponent implements OnInit {
     this.resetData();
     this.dataObj = {};
     this.dataShare.setWizardRightClick({right : false, index: 0 });
-    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true });
+    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true, keyboard: false });
   }
 
   ngOnDestroy() {

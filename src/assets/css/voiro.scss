@@ -301,6 +301,11 @@ i.targeting_count_icon {
   border-width: 2px !important;
 }
 
+.field-focus-error {
+  border-color: $danger_color !important;
+  border-width: 2px !important;
+}
+
 input[type=number]::-webkit-inner-spin-button, 
 input[type=number]::-webkit-outer-spin-button { 
     -webkit-appearance: none;
@@ -312,3 +317,36 @@ input[type=number]::-webkit-outer-spin-button {
 .label-tooltip-top {
   top: -30px;
 }
+
+.close-confirm-modal {
+  box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
+  border-radius: 6px;
+  .header {
+      padding: 16px;
+      display: flex;
+      flex: 1 1 auto;
+      justify-content: space-between;
+      .close {
+          position: relative;
+          bottom: 2px;
+          color: $gainsboro;
+          opacity: 1;
+          .cross-img {
+              height: 16px;
+              width: 16px;
+          }
+      }
+  }
+  .modal-body {
+      padding: 0 16px;
+  }
+  .footer {
+      padding: 8px 16px;
+      height: 50px;
+      border-top: 1px solid $section-border;
+      justify-content: flex-end;
+      .btn {
+          width: 85px;
+      }
+  }
+}  

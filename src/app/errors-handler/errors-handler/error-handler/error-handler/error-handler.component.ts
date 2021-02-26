@@ -1,0 +1,109 @@
+import { Component, OnInit } from '@angular/core';
+import { Subject } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
+import { ErrorHandlingService } from '../../service/error-handling.service';
+import { debounceTime } from 'rxjs/operators';
+@Component({
+  selector: 'app-error-handler',
+  templateUrl: './error-handler.component.html',
+  styleUrls: ['./error-handler.component.scss']
+})
+export class ErrorHandlerComponent implements OnInit {
+  show = false;
+  searchText: string="";
+  searchInput = false;
+  searchShowable: boolean =  true;
+  errorsData: any = [];
+  count=0;
+  private subject: Subject<any> = new Subject();
+
+  errorTable = [];
+  isErrorStateOpen = {};
+  approverId;
+  initialLoad = false;
+  constructor(private errorHandling : ErrorHandlingService) {
+    this.errorHandling.get().subscribe(error => {
+      if (error['action'] === 'add') {
+          this.addError(error['data']);
+      } else if(error['action'] === 'clear') {
+          this.removeAllErrors();
+      } else if(error['action'] === 'remove') {
+        this.removeError(error['id']);
+      }
+    });
+   }
+
+  ngOnInit(): void {
+    this.initialLoad = true;
+    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
+    if(errorsTable.length > 0) {
+        errorsTable.forEach((error,index) => {
+          this.isErrorStateOpen[index] = true;
+          let timeStamp = ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
+          this.appendErrorToArray(error);
+        });
+    }
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+    });
+  }
+
+  addError(err) {
+    let timeStamp = ReconReportsTimeConversion.getTimeDifference(err, err['lastModified']);
+    if(this.errorTable) {
+      if(this.isErrorAlreadyExists(err) === -1) {
+        this. appendErrorToArray(err);
+      }
+    } else {
+      this.errorTable = [];
+      this. appendErrorToArray(err);
+    }
+    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+  }
+
+  isErrorAlreadyExists(err) {
+    return this.errorTable.findIndex(el => el.id === err.id);
+  }
+
+  appendErrorToArray(err) {
+    this.errorTable.push(err);
+    this.errorsData.push(err);
+  }
+  
+  getFilterCount(filterData) {
+    const length = filterData[0] !== -1 ? filterData.length : 0;
+    return length;
+  }
+
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue);
+  }
+
+  toggleChevron(i,$event) {
+    this.isErrorStateOpen[i] = $event;
+  }
+
+  removeAllErrors() {
+    this.errorTable = [];
+    this.errorsData = [];
+    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+  }
+
+  removeError(id){
+    if(id) {
+      this.errorTable = this.errorTable.filter((error) => (error.id).toString() !== id);
+      this.errorsData = this.errorsData.filter((error) => (error.id).toString() !== id);
+      localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    }
+  }
+
+  updateTimeStamp() {
+    // update history_time 
+    this.errorTable.forEach(error => {
+      ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
+    });
+    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+  }
+}

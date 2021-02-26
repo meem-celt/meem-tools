@@ -1,0 +1,99 @@
+@import 'voiro-color';
+
+.wrapper {
+    position: absolute;
+    bottom: 7%;
+    right: 11%;
+    z-index: 1000;
+}
+
+.caption-copy-wrap {
+    width: 400px;
+    height: 600px;
+    border: 1px solid $danger_color;
+    overflow: hidden;
+    transition: all .5s;
+    transition-delay: 0s;
+}
+
+.opacity {
+    opacity: 1 !important;
+}
+
+.line {
+    border: 1px solid $spindle-color;
+}
+
+.cross-icon {
+    border: 1px solid $light-gray;
+}
+
+.count-circle {
+    right: -8px;
+    border: 5px solid $danger_color;
+    top: -10px;
+}
+
+.content {
+    overflow-x: hidden;
+    max-height: 550px;
+}
+
+::ng-deep div.panel-body {
+    .targeting-sub-title {
+        min-width: 160px;
+    }
+}
+::ng-deep accordion-group {
+    .card {
+        width: 100%;
+        background-clip: unset;
+        border: unset;
+        border-radius: 0;
+    //  border-bottom: 1px solid #e2e4ec;
+        margin-top: 15px;
+        margin-bottom: 15px;
+        background-color: unset;
+        .card-header {
+        margin-left: 0rem;
+        margin-right: 0rem;
+        padding: 0;
+        background-color: unset;
+        border-bottom: unset;
+        }
+        .card-body {
+        padding: 0;
+        margin-left: 0.7rem;
+        margin-right: 0.7rem;
+        div {
+            margin-bottom: 0px;
+        }
+        }
+    }
+}
+
+::ng-deep {
+    accordion-group .card .card-header {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    accordion-group .card .card-body {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    accordion-group .card .panel-body {
+        margin-left: 0px;
+        margin-right: 12px;
+    }
+}
+ .icon2-error {
+     border: 1px solid $danger_color;
+    .path2 {
+        color: $danger_color;
+        font-size: 35px;
+    }
+    .path3 {
+        color: $danger_color;
+        font-size: 35px;
+    }
+ }

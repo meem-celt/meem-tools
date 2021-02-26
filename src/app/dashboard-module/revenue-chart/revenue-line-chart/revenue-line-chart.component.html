@@ -33,7 +33,7 @@
                 >
                 <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
                 <span class="cursor ic-12 cg-color" [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-                <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
+                <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small>
                     <button (click)="changeDrilldownOptions(); $event.stopPropagation();"

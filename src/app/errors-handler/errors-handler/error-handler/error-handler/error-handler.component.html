@@ -1,0 +1,80 @@
+<div class="wrapper" *ngIf = "errorTable && errorTable.length > 0">
+  <div class="icon2-error pww-color cursor rounded-circle" style="font-size: 40px;" (click)="show = !show;updateTimeStamp()"
+    [ngClass]="!show ? 'd-block' : 'd-none'">
+    <span class="path1"></span><span class="path2"></span><span class="path3"></span>
+    <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color"> {{ errorTable.length }}+
+    </div>
+  </div>
+  <div class="d-none" [ngClass]="show ? 'd-block' : 'd-none'">
+    <div class="float-right mb-1">
+      <a href="Javascript:;"> <span class="icon2-cross d-color ic-8 cursor p-1 rounded-circle cross-icon bw-color"
+          (click)="show = false"></span></a>
+    </div>
+  </div>
+  <div class="caption-copy-wrap bab-color rounded d-none" [ngClass]="show ? 'd-block' : 'd-none'">
+    <div class="row d-flex justify-content-between m-3 loadingAnim" style="max-height: 22px;">
+      <span class="icon2-failed" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span
+          class="path3"></span></span>
+      <div class="ml-2 sbh-16 d-color">Errors Log ({{ getFilterCount(errorsData | filter:searchText) }})</div>
+      <div class="col text-right">
+        <div class="row">
+          <div class="col float-right px-0 mr-3 text-nowrap" *ngIf="!searchInput">
+            <span class="pb-color sbh-12 align-middle cursor" (click)= "removeAllErrors()">Dismiss All</span>
+          </div>
+          <div class="float-right align-middle" [ngClass]="searchInput ? 'col-12' : 'col-2'">
+            <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
+              class="d-inline-flex pl-0">
+              <span>
+                <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
+                  (keyup)="onKeyUp($event)">
+              </span>
+              <span *ngIf="searchShowable && searchText.length === 0">
+                <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span
+                    class="icon2-search pw-color cursor ic-16 pl-0"></span></a>
+              </span>
+              <span *ngIf="searchText.length > 0">
+                <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span
+                    class="icon2-cross pw-color ic-8 cursor pl-0"></span></a>
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="line"> </div>
+    <div class="ml-4 pr-4 mr-1 content">
+      <div *ngIf="getFilterCount(errorTable | filter:searchText) === 0 && searchText.length > 0" >
+        <div  class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
+        </div>
+      </div>
+      <div *ngIf="errorTable.length > 0 && getFilterCount(errorTable | filter:searchText) > 0">
+        <accordion *ngFor="let element of errorTable.reverse()| filter:searchText; let i = index;" >
+          <accordion-group [isOpen]="isErrorStateOpen[i]" (isOpenChange)="toggleChevron(i,$event)">
+            <div class="d-flex flex-row align-items-center" accordion-heading>
+              <div class="d-flex flex-row align-items-center col-8 pl-0">
+                <div class="text-nowrap sbh-14 black-color fw-400">{{ element.name }}</div>
+                <div class="text-nowrap pl-2 sbh-12 sg-color fw-400">({{ element.errorsCount }} errors)</div>
+              </div>
+              <div class="col-4 px-0 d-flex flex-row align-items-center">
+                <span class="px-3 py-1 sbh-10 fw-400 pull-right ml-2 d-color op5 text-nowrap">{{ element.history_time | titlecase  }}</span>
+                <span class="float-right pull-right mx-2">
+                  <span [ngClass]="isErrorStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                </span>
+              </div>
+            </div>
+            <div class="sbh-10 l-color mt-1 op5">{{ element.type }} | {{ element.id }}</div>
+            <ol class="pl-3 mt-1 mb-0" >
+              <li class="sbh-12 fw-400 mz-color pt-1 text-wrap" *ngFor="let detail of element.errorDetails;let i = index" >{{ element.errorDetails[i]  }}</li>
+            </ol>
+            <div class="sbh-12 fw-400 mt-1 pl-2" *ngIf="element.url">
+              <a href="{{ element.url }}" target="_blank" class="pb-color">open {{ element.type }}</a>
+              <span class="l-color"> to fix error on this page</span>
+            </div>
+          </accordion-group>
+          <hr class="sl-color">
+        </accordion>
+      </div>
+      <div *ngIf="getFilterCount(errorTable | filter:searchText) > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+    </div>
+  </div>
+</div>
