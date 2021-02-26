@@ -430,12 +430,14 @@ export class FieldControlService {
   toFormDataFromJSON(values) {
     const formData = new FormData();
     Object.keys(values).forEach(key => {
-      if (typeof values[key] === "object") {
-        values[key].forEach(v => {
-          formData.append(key, v);
-        });
-      } else {
-        formData.append(key, values[key]);
+      if (values[key] && values[key] !== null && values[key] !== undefined) {
+        if (typeof values[key] === "object") {
+          values[key].forEach(v => {
+            formData.append(key, v);
+          });
+        } else {
+          formData.append(key, values[key]);
+        }
       }
     });
     return formData;
