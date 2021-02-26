@@ -55,7 +55,7 @@ export class TopHalfActionComponent implements OnInit {
                  this.isApproval = result > 0 ? true : false;
               }
             }, err => {
-              this.isApproval = true;
+              this.isApproval = false;
             });
           } else {
             this.isApproval = false;
@@ -102,8 +102,8 @@ export class TopHalfActionComponent implements OnInit {
           if(res['errors'].length === 0 && res['warnings'].length === 0) {
             this.checkIfLeadHasError();
             this.setToast('Lead has been submitted for approvals successfully');
-            setTimeout(res => {
-              if(res['deal_id']) {
+            setTimeout(() => {
+              if(res && res['deal_id']) {
                 window.open('/oms/deal-read/' + res['deal_id'], '_blank');
              }
             },2000)
