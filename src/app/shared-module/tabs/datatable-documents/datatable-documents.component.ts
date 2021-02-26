@@ -24,7 +24,6 @@ export class DatatableDocumentsComponent implements OnInit {
   @Input() public dealGridUrl = '';
   @Input() public supportingDocsUrl = '';
 
-  public uploadSubscription;
   public uploadFormGroup: string = '';
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) { }
@@ -80,9 +79,4 @@ export class DatatableDocumentsComponent implements OnInit {
   openFilePreviewModal() {
     this.dataShare.setFilePreviewModalState(true);
   }
-
-  ngOnDestroy() {
-    this.uploadSubscription.unsubscribe();
-  }
-
 }
