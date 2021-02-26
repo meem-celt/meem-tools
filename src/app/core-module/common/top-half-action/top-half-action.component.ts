@@ -50,7 +50,13 @@ export class TopHalfActionComponent implements OnInit {
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
           if(isApproval > -1) {
-            this.isApproval = true;
+            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+              if(result) {
+                 this.isApproval = result > 0 ? true : false;
+              }
+            }, err => {
+              this.isApproval = true;
+            });
           } else {
             this.isApproval = false;
           }
