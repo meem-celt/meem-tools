@@ -108,24 +108,21 @@ export class AppComponent {
   }
 
   fullStoryUser() {
-    this.pageConfig.getPageComponentActions().subscribe(result => {
-      if (result.map(el => el.name).includes("fullStory")) {
-        this.preferences.getPreferences().subscribe(result => {
-          let fullStoryKey = result[result.findIndex(x => x['name'] ==="fullStoryKey")]['value'];
-          if (fullStoryKey) {
-            this.service.getUserProfileDetails().subscribe(result => {
-              FullStory.init({ orgId: fullStoryKey });
-              FullStory.identify(result.email, {
-                displayName: result.username,
-                email: result.email,
-                lastLogin: result.last_login,
-                dayOfWeek: getDay(new Date(result.last_login)),
-                timeOfDay: getTime(new Date(result.last_login))
-              });
-            });
-          }
+    this.preferences.getPreferences().subscribe(result => {
+      const fullStoryKey = result[result.findIndex(x => x['name'] ==="fullStoryKey")]['value'];
+      const fullStoryEnabled = result[result.findIndex(x => x['name'] ==="fullStoryEnabled")]['value'];
+      if (fullStoryEnabled && fullStoryKey) {
+        this.service.getUserProfileDetails().subscribe(result => {
+          FullStory.init({ orgId: fullStoryKey });
+          FullStory.identify(result.email, {
+            displayName: result.username,
+            email: result.email,
+            lastLogin: result.last_login,
+            dayOfWeek: getDay(new Date(result.last_login)),
+            timeOfDay: getTime(new Date(result.last_login))
+          });
         });
       }
-    })
+    });
   }
 }
