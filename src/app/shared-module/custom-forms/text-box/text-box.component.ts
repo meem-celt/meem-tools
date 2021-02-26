@@ -14,6 +14,24 @@ export class TextBoxComponent implements AfterViewInit {
 
   constructor(private cdr: ChangeDetectorRef,private service:ApiService) { }
   
+  ngOnInit() {
+    if(this.fields.metaData && this.fields.metaData['checkForExistingValue'] && this.fields.value) {
+      if(this.fields.metaData['name']){
+        this.service.getAssociationsCount(this.fields.metaData['name'], this.fields.value).subscribe(res => {
+          if(res > 0) {
+            this.fields.metaData['editValue'] = this.fields.value;
+            this.isValueExist = false;;
+            setTimeout(res => {
+              if(this.form.errors && this.form.errors['incorrect'] === true) {
+                this.form.setErrors(null);
+                this.form.controls[this.fields.key].setErrors(null);
+              }
+            },1000);
+          }
+        });
+      }
+    }
+  }
   ngAfterViewInit () {
     if(this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
@@ -30,15 +48,6 @@ export class TextBoxComponent implements AfterViewInit {
         this.form.controls[this.fields.key].setValue(value);
       }
 
-      if(this.fields.metaData && this.fields.metaData['checkForExistingValue'] && this.fields.value) {
-        if(this.fields.metaData['name']){
-          this.service.getAssociationsCount(this.fields.metaData['name'], this.fields.value).subscribe(res => {
-            if(res > 0) {
-              this.fields.metaData['editValue'] = this.fields.value;
-            }
-          });
-        }
-      }
     }
 
     this.form.controls[this.fields.key].valueChanges.subscribe(res => {
@@ -62,8 +71,9 @@ export class TextBoxComponent implements AfterViewInit {
     // check if form is opened in edit state
     if (this.fields.metaData.editValue && value === this.fields.metaData.editValue) {
       this.isValueExist = false;
-      this.form.setErrors({});
-    } else {
+      this.form.setErrors(null);
+      this.form.controls[this.fields.key].setErrors(null);
+    }  else {
       if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
         let url = this.fields.url + value;
         this.service.getBaseURL(url).subscribe(result => {
@@ -71,9 +81,11 @@ export class TextBoxComponent implements AfterViewInit {
             if (result.results.length > 0) {
               this.isValueExist = true;
               this.form.setErrors({ 'incorrect': true });
+              this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
             } else {
               this.isValueExist = false;
-              this.form.setErrors({});
+              this.form.setErrors(null);
+              this.form.controls[this.fields.key].setErrors(null);
             }
           }
         });
