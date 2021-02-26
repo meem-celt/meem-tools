@@ -222,9 +222,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.disabled = true;
       // getRawValue function return  values for disabled field too
       const values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-      let patchData =  this.fieldCS.toFormDataFromJSON(this.fields,values);
+      let patchData =  this.fieldCS.toFormDataFromJSON(values);
       if (this.id) {
-
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {

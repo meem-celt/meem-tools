@@ -427,24 +427,17 @@ export class FieldControlService {
     return keys;
   }
 
-  toFormDataFromJSON(fields, values) {
-    let patchData = new FormData();
-    fields.forEach(element => {
-      switch (element.controlType) {
-        case (InputFieldConfig.multiSelectDropDown):
-          if (values[element['key']]) {
-            values[element['key']].forEach(v => {
-              patchData.append(element['key'], v);
-            });
-          }
-          break;
-        default:
-          if (values[element['key']]) {
-            patchData.append(element['key'], values[element['key']]);
-          }
-          break;
+  toFormDataFromJSON(values) {
+    const formData = new FormData();
+    Object.keys(values).forEach(key => {
+      if (typeof values[key] === "object") {
+        values[key].forEach(v => {
+          formData.append(key, v);
+        });
+      } else {
+        formData.append(key, values[key]);
       }
     });
-     return patchData;
+    return formData;
   }
 }
