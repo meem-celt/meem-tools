@@ -58,7 +58,7 @@ export class UploadModalComponent {
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.successUpload > 0) {
-        // window.location.reload();
+        window.location.reload();
       } 
     }
   }

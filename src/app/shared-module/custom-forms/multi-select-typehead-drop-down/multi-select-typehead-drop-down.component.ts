@@ -56,6 +56,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     });
     this.calculateTagsShowAble();
     this.overrideWidth();
+    this.setSearchFilterByLocalStorageKey();
     this.cdr.detectChanges();
   }
 
@@ -206,6 +207,19 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         }
       });
     }
+  }
+
+  setSearchFilterByLocalStorageKey() {
+    if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
+      this.next = 0;
+      this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      this.getData();
+    }
+
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown = result ? result : [];
+    });
+    this.cdr.detectChanges();
   }
 
   search(search) {
