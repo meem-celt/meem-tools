@@ -6,7 +6,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
-import { InputFieldConfig } from 'src/app/shared-module/_config/input-field.config';
+import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 
 
 @Component({
@@ -45,6 +45,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
+    private dialogService: DialogBoxService,
     private snackbarService: SnackbarService) { }
 
   // Initialize an empty form and global add button toggle listner
@@ -206,6 +207,29 @@ export class SidePaneComponent implements OnInit, OnChanges {
     } else {
       this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
     }
+  }
+
+  dialogToClose() {
+    this.dialogService.add({
+      icon: "",
+      title: "",
+      message: "Are you sure you want to close it??",
+      actions: [
+        {
+          text: "Cancel",
+          closeable: true,
+          class: "btn btn-link btn-lg sbh-14 mr-2",
+          onClick: () => { }
+        }, {
+          text: "Close",
+          closeable: true,
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.closeNav();
+          }
+        }
+      ]
+    });
   }
 
   reset() {
