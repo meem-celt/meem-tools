@@ -1,4 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { UploadModalComponent } from '../../upload-modal/upload-modal.component';
+import { LEAD_UPLOAD_RO } from '../../upload-modal/uploadConstants';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -10,10 +12,15 @@ export class UploadButtonComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
+  @ViewChild('uploadModal', {static: false}) uploadModal: UploadModalComponent;
+
   constructor() { }
 
   ngOnInit(): void {
-    console.log(this.fields, this.form, 'aaa');
+  }
+
+  openUploadModal() {
+    this.uploadModal.openModal(LEAD_UPLOAD_RO);
   }
 
 }
