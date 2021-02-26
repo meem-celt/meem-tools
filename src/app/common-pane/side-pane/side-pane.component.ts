@@ -292,4 +292,31 @@ export class SidePaneComponent implements OnInit, OnChanges {
       }]
     });
   }
+
+  checkForValidation() {
+    let isValid = true;
+    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
+      isValid = false;
+    } else {
+      this.fields.some(res => {
+        if (res.required) {
+
+          if (Array.isArray(this.form.getRawValue()[res.key])) {
+            if (this.form.getRawValue()[res.key].length < 0) {
+              isValid = false;
+            }
+          } else {
+            if (this.form.getRawValue()[res.key]) {
+              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+                isValid = false;
+              }
+            } else {
+              isValid = false;
+            }
+          }
+        }
+      });
+    }
+    return isValid;
+  }
 }

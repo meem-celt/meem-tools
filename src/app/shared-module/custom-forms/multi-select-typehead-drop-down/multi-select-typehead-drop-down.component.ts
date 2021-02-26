@@ -49,12 +49,20 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown =  result ? result : [];
-      this.textareaTags = this.textareaTags.length !== 0 ? this.textareaTags.filter(o => this.valueDropDown.some(({ id, name }) => o.id === id )) : this.valueDropDown;
       if(!result) {
         this.textareaTags = [];
       }
     });
-    this.calculateTagsShowAble();
+
+   // if the field is shown in right pane system, wait for 1.5 sec
+    if(this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
+      setTimeout(() => {
+        this.calculateTagsShowAble();
+      },1500);
+    } else {
+      this.calculateTagsShowAble();
+    }
+
     this.overrideWidth();
     this.cdr.detectChanges();
   }
