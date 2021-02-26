@@ -124,7 +124,7 @@ export class TopHalfActionComponent implements OnInit {
     this.api.getLeadCaptionData(this.pageId).subscribe(result => {
       if(result) {
         let data ={
-          "name": "bnjng bnkjlcvfgbhnjmkvbhnjfvgbhnjdcfvgbhn", 
+          "name": result.name, 
           "type": 'lead', 
            "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
            "url" : "core/leadDetail/" + result.id
