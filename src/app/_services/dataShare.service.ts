@@ -33,6 +33,7 @@ export class DataShareService {
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
+    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -335,5 +336,13 @@ export class DataShareService {
 
     getSnackBarShow() {
         return this.snackBarShow.asObservable();
+    }
+
+    toggleErrorHandlingVisible(state) {
+        this.isErrorHandlingVisible.next(state);
+    }
+
+    getErrorHandlingVisible() {
+        return this.isErrorHandlingVisible.asObservable();
     }
 }    

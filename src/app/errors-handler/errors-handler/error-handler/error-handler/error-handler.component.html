@@ -1,12 +1,10 @@
-<div class="wrapper" *ngIf="errorTable && errorTable.length > 0">
-  <div class="cursor rounded-circle icon-error" style="font-size: 40px;" (click)="show = !show;updateTimeStamp()"
+<div class="wrapper" *ngIf="errorTable && errorTable.length > 0 && !hide">
+  <div class="cursor rounded-circle icon-error" style="margin-right: 22px;" (click)="show = !show;updateTimeStamp()"
     [ngClass]="!show ? 'd-block' : 'd-none'">
     <img src="./assets/images/icons/Error/Errors.png" />
   </div>
-  <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color cursor"
-    (click)="show = !show;updateTimeStamp()" [ngClass]="{'count-circle-1' : errorTable.length === 1 ,
-    'count-circle-2' : errorTable.length > 1 && errorTable.length < 10
-    ,'count-circle-3' : errorTable.length >= 10,'d-block': !show, 'd-none': show}">
+  <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color cursor count-circle-1"
+    (click)="show = !show;updateTimeStamp()" [ngClass]="{'d-block': !show, 'd-none': show}">
     {{ errorTable.length }} {{errorTable.length > 1 ? '+' : ' '}}
   </div>
   <div class="d-none" [ngClass]="show ? 'd-block' : 'd-none'">
