@@ -65,6 +65,8 @@ export class ErrorHandlerComponent implements OnInit {
       let targetStyle =  window.getComputedStyle(this.target.nativeElement, null);
       let margin = targetStyle.getPropertyValue("margin-right");
       if(margin) {
+        // add 50px  for smaller screens
+        margin = margin === '0px' ? '50px' : margin;
         document.documentElement.style.setProperty('--margin_right', margin);
       }
     }
