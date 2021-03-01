@@ -16,12 +16,16 @@
     </div>
     <div *ngIf="showDFP && getCount('dfp')">
         <div *ngFor="let dfpGoal of data['goals']['dfp'];let i=index;"
+                (mouseenter)="mouseHover['dfp'][i]=true;" (mouseleave)="mouseHover['dfp'][i]=false;"
                 class="d-flex align-items-center justify-content-between cursor p-3 t-14"
                 (click)="setGoalSelected('dfp', i)"
                 [ngClass]="i===getSelectedGoal('dfp') ? 'active-bg': ''">
-            <double-click-field [value]="dfpGoal['name']" (valueChanges)="updateGoalName($event, 'dfp', i)"></double-click-field>
-            <div *ngIf="i===getSelectedGoal('dfp')" 
-                class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
+            <double-click-field [value]="dfpGoal['name']"  (valueChanges)="updateGoalName($event, 'dfp', i)"></double-click-field>
+            <div class="d-flex align-items-center">
+                <div *ngIf="mouseHover['dfp'][i]" class="icon2-delete ic-16 d-color mr-2" (click)="deleteTrigger('dfp', i)"></div>
+                <div *ngIf="i===getSelectedGoal('dfp')" 
+                    class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
+            </div>
         </div>
     </div>
     <div class="t-12 pb-color cursor ts-6 p-3" (click)="addGoal('dfp')">+ Add Goal</div>

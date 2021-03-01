@@ -6,7 +6,7 @@ import { FormGroup } from '@angular/forms';
   templateUrl: './goal-detail.component.html',
   styleUrls: ['./goal-detail.component.scss']
 })
-export class GoalDetailComponent implements OnChanges {
+export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
@@ -20,26 +20,42 @@ export class GoalDetailComponent implements OnChanges {
   submit = 0;
   formName = "bulkUploadPerGoalBasicDetail";
   hide = false;
+  selectGoal = false;
 
   constructor() { }
+
+  ngAfterViewInit() {
+    this.goalData = this.getDataAdserver();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue > 0) {
       this.data = changes.data.currentValue;
     }
-    if (this.goalSelection.adserver === null && this.goalSelection.goalIndex === null) {
+    this.selectGoal = false;
+    if (this.adserverSelection && this.goalIndex >=0) {
+      if (this.goalSelection.adserver === null && this.goalSelection.goalIndex === null) {
+        this.goalSelection.adserver = this.adserverSelection;
+        this.goalSelection.goalIndex = this.goalIndex;
+        this.hide = true;
+        setTimeout(() => {
+          this.hide = false;
+        }, 500);
+      } else {
+        if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex 
+                      || this.adserverSelection !== this.goalSelection.adserver)) {
+                        console.log("changes")
+          this.submit += 1;
+        }
+      }
+    } else {
       this.goalSelection.adserver = this.adserverSelection;
       this.goalSelection.goalIndex = this.goalIndex;
       this.hide = true;
       setTimeout(() => {
         this.hide = false;
+        this.selectGoal = true;
       }, 500);
-    } else {
-      if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex 
-                    || this.adserverSelection !== this.goalSelection.adserver)) {
-                      console.log("changes")
-        this.submit += 1;
-      }
     }
   }
   
@@ -66,6 +82,9 @@ export class GoalDetailComponent implements OnChanges {
   }
 
   getDataAdserver() {
-    return this.data['goals'][this.goalSelection.adserver][this.goalSelection.goalIndex];
+    if (this.goalSelection.adserver && this.goalSelection.goalIndex >= 0) {
+      return this.data['goals'][this.goalSelection.adserver][this.goalSelection.goalIndex];
+    }
+    return {};
   }
 }

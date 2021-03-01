@@ -12,8 +12,8 @@ export class BulkGoalCreationComponent implements OnChanges {
   data: any = [];
   lineItemSelected = 0;
 
-  adServer = 'dfp';
-  selectedGoalIndex = 0;
+  adServer = undefined;
+  selectedGoalIndex = undefined;
 
   constructor() { }
 

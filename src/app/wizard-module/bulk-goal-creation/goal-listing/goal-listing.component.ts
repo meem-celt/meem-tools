@@ -10,6 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./goal-listing.component.scss']
 })
 export class GoalListingComponent implements OnInit {
+  @Output() public valueUpdate = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number}>();
   @Input() data: any;
   existing = true;
@@ -17,6 +18,7 @@ export class GoalListingComponent implements OnInit {
   showDFP = true;
   form: FormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
+  mouseHover: {}  = {'dfp': []};
 
   goalSelected = {};
 
@@ -55,13 +57,14 @@ export class GoalListingComponent implements OnInit {
   addGoal(adserver) {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     this.data['goals'][adserver].push({'name': name});
+    this.mouseHover[adserver].push(false);
   }
 
   getSelectedGoal(adserver) {
     if (this.goalSelected.hasOwnProperty(adserver)) {
       return this.goalSelected[adserver];
     } else {
-      return 0;
+      Object.assign(this.goalSelected, { [adserver]: undefined });
     }
   }
 
@@ -78,4 +81,12 @@ export class GoalListingComponent implements OnInit {
     this.data['goals'][adserver][index]['name'] = event;
   }
 
+  deleteTrigger(adserver, index) {
+    if (this.goalSelected[adserver] === index) {
+      this.goalSelected[adserver] = undefined;
+      this.goalChangeOutput.emit({adserver: null, index: null});
+    }
+    this.data['goals'][adserver].splice(index, 1);
+    this.valueUpdate.emit(true);
+  }
 }
