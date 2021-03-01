@@ -99,7 +99,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
                       if(element['disabled']) {
                         this.form.controls[element.formKey].disable();
                        }
-                       if(element['setValueByDefault']) {
+                       if(element['setValueByDefault'] && this.form.controls[this.fields.key].touched) {
                         this.form.controls[element.formKey].setValue(element['setValueByDefault']['value']);
                       }
                     }
