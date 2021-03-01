@@ -76,6 +76,16 @@ export class TextBoxComponent implements AfterViewInit {
     }  else {
       if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
         let url = this.fields.url + value;
+
+        if (this.fields.metaData['checkForExistingValueParent']) {
+          if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
+            url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
+          } else if (this.fields.metaData['parentInLocalStorage']) {
+            let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
+            url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
+          }
+        }
+
         this.service.getBaseURL(url).subscribe(result => {
           if (result.results) {
             if (result.results.length > 0) {
