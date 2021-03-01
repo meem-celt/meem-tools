@@ -112,7 +112,11 @@ export class UploadModalComponent {
   }
 
   setActiveFileIndex(index) {
+    this.hide = true;
     this.activeFileIndex = index;
+    setTimeout(() => {
+      this.hide = false;
+    }, 600);
   }
 
   handleFileRemoved(index) {
@@ -125,7 +129,7 @@ export class UploadModalComponent {
     this.hide = true;
 
     setTimeout(() => {
-      let newForm = new FormGroup({});
+      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
       this.overallForm.push(newForm);
       this.hide = false;

@@ -48,7 +48,17 @@ export class UploadComponent implements OnInit {
   removeFile(i) {
     this.filesArray.splice(i, 1);
     this.fileRemoved.emit(i);
-    this.setActiveTab(i - 1 > 0 ? i - 1 : -1);
+    if (this.filesArray.length > 1) {
+      if (i === 0) {
+        this.setActiveTab(1);
+      } else {
+        this.setActiveTab(i - 1);
+      }
+    } else if (this.filesArray.length === 1){
+      this.setActiveTab(0);
+    } else {
+      this.setActiveTab(-1);
+    }
   }
 
   setActiveTab(index) {
