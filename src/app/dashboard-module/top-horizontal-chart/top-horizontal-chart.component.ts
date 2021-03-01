@@ -367,17 +367,17 @@ export class TopHorizontalChartComponent implements OnInit {
 
       /* If this is the first graph, add labels */
       if (this.revenueGraphData[index]['series'].length === 0) {
-        result.forEach(x => newGraphLabels.push(x[this.selectedDimension.value]));
+        result.forEach(x => {if(x[this.selectedDimension.value]) { newGraphLabels.push(x[this.selectedDimension.value])}});
         this.revenueGraphData[index]['labels'] = newGraphLabels;
       } else {
-        result.forEach(x => newGraphLabels.push(x[this.selectedDimension.value]));
+        result.forEach(x => {if(x[this.selectedDimension.value]) { newGraphLabels.push(x[this.selectedDimension.value])}});
         if (newGraphLabels.length > this.revenueGraphData[index]['labels'].length) {
           this.revenueGraphData[index]['labels'] = newGraphLabels;
         }
       }
 
       let revenueGraphList = [];
-      result.forEach(x => revenueGraphList.push(x['delivered_revenue__sum']));
+      result.forEach(x => {if(x[this.selectedDimension.value]) { revenueGraphList.push(x['delivered_revenue__sum'])}});
 
       /* Chart Ticks */
       let max_currency = Math.max.apply(null, revenueGraphList);
