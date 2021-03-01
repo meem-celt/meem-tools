@@ -28,7 +28,7 @@
             <!-- Drilldown -->
             <div *ngIf="filterField[1]" 
                 class="dropdown dr-col py-3 text-nowrap" clickOutside
-                (click)="drilldownOpen = true"
+                (click)="drilldownOpen = !drilldownOpen"
                 (clickOutside)="drilldownOpen = false"
                 >
                 <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
