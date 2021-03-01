@@ -100,7 +100,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
                         this.form.controls[element.formKey].disable();
                        }
                        if(element['setValueByDefault'] && this.form.controls[this.fields.key].touched) {
-                         if(element['setValueByDefault']['value']) {
+                         if(element['setValueByDefault']['setDefault']) {
                           this.form.controls[element.formKey].setValue(element['setValueByDefault']['value']);
                          }
                          if(element['setValueByDefault']['url'] && element['setValueByDefault']['id']) {
