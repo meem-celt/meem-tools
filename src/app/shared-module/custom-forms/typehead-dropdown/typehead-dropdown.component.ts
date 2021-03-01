@@ -106,7 +106,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
                          if(element['setValueByDefault']['url'] && element['setValueByDefault']['id']) {
                             let url = element['setValueByDefault']['url'] + element['setValueByDefault']['id'];
                             this.service.getBaseURL(url).subscribe(data => {
-                              if(data && data.results) {
+                              if(data && data.results && JSON.stringify(data.results[0]) !== JSON.stringify(this.form.controls[element.formKey].value)) {
                                 this.form.controls[element.formKey].setValue(data.results[0]);
                               }
                             });
