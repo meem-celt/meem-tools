@@ -8,6 +8,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Input() lineItemChanged: number;
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
   @Input() data;
@@ -50,18 +51,27 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         }
       }
     } else {
-      this.goalSelection.adserver = this.adserverSelection;
-      this.goalSelection.goalIndex = this.goalIndex;
-      this.hide = true;
+      setTimeout(() => {
+        this.goalSelection.adserver = this.adserverSelection;
+        this.goalSelection.goalIndex = this.goalIndex;
+        this.hide = true;
+      }, 300);
+
+      this.submit += 1;
       setTimeout(() => {
         this.hide = false;
         this.selectGoal = true;
       }, 500);
     }
+    if (changes.lineItemChanged && changes.lineItemChanged.currentValue && 
+      changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
+        if (!(this.goalSelection.goalIndex >= 0 && this.goalSelection.adserver)) {
+          this.valueUpdated.emit(true);
+        }
+    }
   }
   
   submitForm(event) {
-
     Object.assign(this.getDataAdserver(), event);
     this.tab = this.swapTab;
     this.valueUpdated.emit(true);

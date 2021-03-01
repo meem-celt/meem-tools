@@ -11,6 +11,8 @@ export class BulkGoalCreationComponent implements OnChanges {
   @Input() tabID: number;
   data: any = [];
   lineItemSelected = 0;
+  swapLineItemSelected;
+  lineItemChanged = 0;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
@@ -42,11 +44,15 @@ export class BulkGoalCreationComponent implements OnChanges {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     data[this.tabID] = this.data;
     sessionStorage.setItem("wizard", JSON.stringify(data));
+    if (this.swapLineItemSelected >= 0 && this.lineItemSelected !== this.swapLineItemSelected) {
+      this.updateGoalSelected({'adserver': undefined, 'index': undefined});
+      this.lineItemSelected = this.swapLineItemSelected;
+    }
   }
 
   lineItemSelection($event) {
-    this.updateStorage(true);
-    this.updateGoalSelected({'adserver': undefined, 'index': undefined})
-    this.lineItemSelected = $event;
+    this.updateGoalSelected({'adserver': undefined, 'index': undefined});
+    this.lineItemChanged += 1;
+    this.swapLineItemSelected = $event;
   }
 }

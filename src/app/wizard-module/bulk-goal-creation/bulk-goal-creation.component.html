@@ -8,6 +8,6 @@
     </div>
     <div class="col-6 p-0 h-100">
         <wizard-goal-detail (valueUpdated)="updateStorage($event)" [data]="data[lineItemSelected]" [adserverSelection]="adServer"
-                [goalIndex]="selectedGoalIndex"></wizard-goal-detail>
+                [goalIndex]="selectedGoalIndex" [lineItemChanged]="lineItemChanged"></wizard-goal-detail>
     </div>
 </div>

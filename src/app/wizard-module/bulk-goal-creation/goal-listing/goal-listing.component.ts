@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -9,7 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './goal-listing.component.html',
   styleUrls: ['./goal-listing.component.scss']
 })
-export class GoalListingComponent implements OnInit {
+export class GoalListingComponent implements OnInit, OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number}>();
   @Input() data: any;
@@ -27,6 +27,12 @@ export class GoalListingComponent implements OnInit {
 
   ngOnInit(): void {
     this.createNewForm();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.data && changes.data.currentValue) {
+      this.data = changes.data.currentValue;
+    }
   }
 
   createNewForm() {

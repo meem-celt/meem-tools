@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { ApiService } from 'src/app/_services/api.service';
@@ -9,7 +9,7 @@ import { FieldControlService } from '../custom-forms/_service/field-control.serv
   templateUrl: './common-form.component.html',
   styleUrls: ['./common-form.component.scss']
 })
-export class CommonFormComponent {
+export class CommonFormComponent implements OnInit, OnChanges {
   @Output() public values = new EventEmitter<any>();
   @Output() public closed = new EventEmitter<boolean>();
   @Output() public successSnackbarMessage = new EventEmitter<boolean>();
