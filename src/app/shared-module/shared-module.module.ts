@@ -6,6 +6,7 @@ import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { TreeModule } from '@circlon/angular-tree-component';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxFileDropModule } from 'ngx-file-drop';
+import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { ImageCropperModule } from 'ngx-image-cropper';
 
 import { CommonDatatableComponent } from './datatable/datatable.component';
@@ -70,6 +71,7 @@ import { VideoPositionInputFieldsComponent } from './custom-forms/video-position
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
 import { MultiselectDropdownPositionComponent } from './custom-forms/video-position/video-position-input-fields/multiselect-dropdown-position/multiselect-dropdown-position.component';
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { DateRangeTimePipe } from './_pipes/dateRangeTimePipe/dateRangeTime.pipe';
 import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
@@ -109,6 +111,10 @@ import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-it
 import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { CommonFormsModule } from '../common-forms/common-forms.module';
+import { UploadModalComponent } from './upload-modal/upload-modal.component';
+import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
+import { UploadComponent } from './upload-component/upload-component.component';
+import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
@@ -164,6 +170,7 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     ClickOutsideDirective,
     SetRelativeHeightDirective,
     FormatCurrencyPipe,
+    FileSizePipe,
     ComboDatepickerComponent,
     DateRangePipe,
     DateRangeTimePipe,
@@ -197,6 +204,10 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
+    UploadModalComponent,
+    DatatableDocumentsComponent,
+    UploadComponent,
+    FilePreviewComponent,
     WizardComponent,
     WizardTabComponent,
     WizardSummaryPaneComponent,
@@ -230,6 +241,7 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     NgxDatatableModule,
     ReactiveFormsModule,
     NgxFileDropModule,
+    NgxDocViewerModule,
     ImageCropperModule,
     BsDatepickerModule.forRoot(),
     ModalModule.forRoot(),
@@ -258,6 +270,7 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     FilterPipe,
     ClickOutsideDirective,
     FormatCurrencyPipe,
+    FileSizePipe,
     BackdropDirective,
     NumberFormatPipe,
     SetRelativeHeightDirective,
@@ -272,6 +285,7 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     FieldFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
+    UploadModalComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
     CommonFormComponent,

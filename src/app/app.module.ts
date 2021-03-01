@@ -5,7 +5,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
 import { NgxFileDropModule } from 'ngx-file-drop';
-import { ImageCropperModule } from 'ngx-image-cropper';
+import { ImageCropperModule } from 'ngx-image-cropper'
 
 // Services and helper
 import { ApiService } from './_services/api.service';
@@ -61,6 +61,7 @@ import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldow
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
+import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 
 @NgModule({
   declarations: [
@@ -104,6 +105,7 @@ import { WizardModule } from './wizard-module/wizard-module.module';
     DialogBoxModule,
     CommonPaneModule,
     WizardModule,
+    ErrorsHandlerModule
   ],
   providers: [
     ApiService,

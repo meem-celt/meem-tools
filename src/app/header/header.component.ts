@@ -9,6 +9,7 @@ import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
 import { CreateButton } from '../top-header/create-button/createButton';
 import { WizardService } from '../wizard-module/_service/wizard.service';
+import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 
 @Component({
   selector: 'app-header',
@@ -31,7 +32,8 @@ export class HeaderComponent implements OnInit {
     private dataShare: DataShareService,
     private wizardService: WizardService,
     private modalService: BsModalService,
-    private fcmService: MessagingService) {
+    private fcmService: MessagingService,
+    private errorsHandling : ErrorHandlingService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
         if (result) {
           this.getUserDetails();
@@ -86,6 +88,7 @@ export class HeaderComponent implements OnInit {
   }
 
   logout() {
+    this.checkForErrors();
     this.fcmService.removeDevice();
     this.authService.logout();
     this.router.navigateByUrl('/');
@@ -103,6 +106,13 @@ export class HeaderComponent implements OnInit {
     this.isScrollabled = false;
     if (this.scrollElement.nativeElement.clientHeight < this.scrollElement.nativeElement.scrollHeight) {
       this.isScrollabled = true;
+    }
+  }
+
+  checkForErrors() {
+    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
+    if(errorsTable) {
+     this.errorsHandling.clear();
     }
   }
 }

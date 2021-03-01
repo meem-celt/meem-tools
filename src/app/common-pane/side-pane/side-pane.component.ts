@@ -6,6 +6,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
+import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 
 
 @Component({
@@ -34,17 +35,18 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isSavePressed: boolean;
   previousValues: {} = {};
   currentValues: {} = {};
+  disabled = false;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
 
   constructor(private dataShare: DataShareService,
-      private router: Router,
-      private fieldCS: FieldControlService,
-      private api: ApiService,
-      private cdr: ChangeDetectorRef,
-      private snackbarService: SnackbarService) { }
-  
+    private router: Router,
+    private fieldCS: FieldControlService,
+    private api: ApiService,
+    private cdr: ChangeDetectorRef,
+    private dialogService: DialogBoxService,
+    private snackbarService: SnackbarService) { }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
@@ -63,33 +65,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
   }
 
-  ngAfterViewChecked() {
-    if (this.form && this.form.controls && this.form.controls['advertiser']) {
-      this.form.controls['advertiser'].valueChanges.subscribe(res => {
-        const brandFeild = this.fields.filter(el => el.key === 'brand')[0];
-        if (res) {
-          this.form.controls['brand'].setValue('');
-          if (!brandFeild.url.includes(res.id)) {
-            if (brandFeild.url.includes('advertiser=')) {
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
-            } else {
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.length - 1) + '&advertiser=' + res.id + '&';
-            }
-          } else {
-            let prevId = brandFeild.url.slice(brandFeild.url.indexOf('advertiser=') + 11);
-            if (brandFeild.url.includes('advertiser=') && Number(this.id) === Number(prevId.slice(0, prevId.length - 1))) {
-              brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser=')) + '&advertiser=' + res.id + '&';
-            }
-          }
-        } else {
-          if (brandFeild.url.includes('advertiser=')) {
-            this.form.controls['brand'].setValue('');
-            brandFeild.url = brandFeild.url.slice(0, brandFeild.url.indexOf('advertiser='));
-          }
-        }
-      });
-    }
-  }
 
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
@@ -100,7 +75,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   loadForm(formData) {
     formData.forEach(fields => {
-      if(!this.initialLoad) {
+      if (!this.initialLoad) {
         this.initialLoad = true;
         if (this.id === undefined || this.id === null) {
           this.loader = true;
@@ -141,6 +116,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         "depth": 1
       };
       this.loader = false;
+      this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
@@ -158,7 +134,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (this.currentValues.hasOwnProperty(element) && results.hasOwnProperty(element)) {
         results[element] = this.currentValues[element];
       } else if (this.currentValues.hasOwnProperty(element)) {
-        Object.assign(results, {[element] : this.currentValues[element]});
+        Object.assign(results, { [element]: this.currentValues[element] });
       }
     });
     return results;
@@ -192,7 +168,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
-            Object.assign(this.currentValues, {[field['key']]: value});
+            Object.assign(this.currentValues, { [field['key']]: value });
             if (value && !this.checkIsPreviousSame(field['key'], value)) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
@@ -221,7 +197,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         return false;
       }
     }
-    Object.assign(this.previousValues, {[key]: value['id']});
+    Object.assign(this.previousValues, { [key]: value['id'] });
     return false;
   }
 
@@ -230,8 +206,31 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {
-      this.dataShare.toggleAddState({'isOpened': false, 'activeURL': this.router.url});
+      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
     }
+  }
+
+  dialogToClose() {
+    this.dialogService.add({
+      icon: "",
+      title: "",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          closeable: true,
+          class: "btn btn-link btn-lg sbh-14 mr-2",
+          onClick: () => { }
+        }, {
+          text: "Close",
+          closeable: true,
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.closeNav();
+          }
+        }
+      ]
+    });
   }
 
   reset() {
@@ -245,23 +244,22 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   onSubmit() {
     if (this.form.valid) {
-      const values = this.fieldCS.toValues(this.fields, this.form.value);
-      let patchData = new FormData();
-        Object.keys(values).forEach(element => {
-          if(values[element]) {
-            patchData.append(element, values[element]);
-          }
-        });
+      this.disabled = true;
+      // getRawValue function return  values for disabled field too
+      const values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+      let patchData =  this.fieldCS.toFormDataFromJSON(values);
       if (this.id) {
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {
-            this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.toggleReloadDatatable(true);
           // }
           this.closeNav();
           this.reset();
+          this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
@@ -272,8 +270,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
             this.closeNav();
           }
           this.reset();
+          this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
       }
@@ -292,5 +292,32 @@ export class SidePaneComponent implements OnInit, OnChanges {
         }
       }]
     });
+  }
+
+  checkForValidation() {
+    let isValid = true;
+    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
+      isValid = false;
+    } else {
+      this.fields.some(res => {
+        if (res.required) {
+
+          if (Array.isArray(this.form.getRawValue()[res.key])) {
+            if (this.form.getRawValue()[res.key].length < 0) {
+              isValid = false;
+            }
+          } else {
+            if (this.form.getRawValue()[res.key]) {
+              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+                isValid = false;
+              }
+            } else {
+              isValid = false;
+            }
+          }
+        }
+      });
+    }
+    return isValid;
   }
 }

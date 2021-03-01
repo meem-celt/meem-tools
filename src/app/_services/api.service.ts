@@ -98,6 +98,11 @@ export class ApiService {
   getLineItemCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead', { headers: this.headers });
   }
+
+  getLineItemnCountByLeadId(id): Observable<any> {
+    return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id, { headers: this.headers });
+  }
+
   getLeadEditFormData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
   }
@@ -321,7 +326,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login', { headers: this.headers });
   }
 
   editUserProfile(data): Observable<any> {
@@ -478,5 +483,26 @@ export class ApiService {
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
+  }
+
+  getDocumentsArray(url, id) {
+    let fields = '&fields=id,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems';
+    return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });
+  }
+
+  getDocumentsArraySupporting(url, id) {
+    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,documentName,created_date', { headers: this.headers });
+  }
+
+  uploadDocuments(url, params) {
+    return this.http.post<any>(this.config.baseUrl + url, params, {headers: new HttpHeaders()});
+  } 
+  
+  getAssociationsCount(model, name) {
+    return this.http.get<any>(this.config.core + '/' + model  + '/count/?name=' + name, { headers: this.headers });
+  }
+
+  submitApprovalForLead(leadId,data) {
+    return this.http.post<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/',data, { headers: this.headers });
   }
 }
