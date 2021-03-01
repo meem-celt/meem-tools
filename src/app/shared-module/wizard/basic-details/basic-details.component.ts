@@ -63,6 +63,7 @@ export class BasicDetailsComponent implements OnInit {
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
           this.visitStateArr[this.index] = true;
+          this.form['isEditForm'] = true;
           setTimeout(() => {
             this.loaded = true;
           }, 1200);
