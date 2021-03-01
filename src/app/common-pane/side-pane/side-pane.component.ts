@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
+import { of } from 'rxjs';
 
 
 @Component({
@@ -46,11 +47,46 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private dialogService: DialogBoxService,
-    private snackbarService: SnackbarService) { }
+    private snackbarService: SnackbarService,
+    private fb: FormBuilder) { }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
+  }
+
+  ngAfterViewChecked() {
+    this.fields.forEach(res => {
+      if (res && res['metaData']['checkValueToAddOtherField']) {
+        this.form.controls[res['key']].valueChanges.subscribe(value => {
+          // check if value of field is same as that is needed to add a new field
+          if (value && res['metaData'] && value['name'] === res['metaData']['value']) {
+            // check for metadata
+            if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+              // check if not exist, then add new control
+              if (!this.form.get(res['metaData']['addForm']['key'])) {
+                let newForm = Object.assign({}, res['metaData']['addForm']);
+                this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
+                this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                if(res['metaData']['addForm']['orderingNumber']) {
+                  this.fields.splice(parseInt(res['metaData']['addForm']['orderingNumber']),0,newForm);
+                } else {
+                  this.fields.push(newForm);
+                }
+              }
+            }
+          } else {
+             // check if value doesn't match but control exist, then remove new control
+            if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+              if (this.form.get(res['metaData']['addForm']['key'])) {
+                this.form.removeControl(res['metaData']['addForm']['key']);
+                this.fields = this.fields.filter(field => field.key !== res['metaData']['addForm']['key']);
+              }
+            }
+          }
+        });
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
