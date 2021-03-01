@@ -147,8 +147,10 @@ export class WizardSummaryPaneComponent {
               }],
             timeout: 2000
           });
-          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
-          this.lineItemCreated.emit(obj);
+          setTimeout(() => {
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
+            this.lineItemCreated.emit(obj);
+          }, 2500);
         }
       }, error => {
         console.log(error);
@@ -161,7 +163,7 @@ export class WizardSummaryPaneComponent {
                 this.snackbarService.clear();
               }
             }],
-          timeout: 2000
+          timeout: 3000
         });
         this.router.navigate(['core']);
       });
@@ -169,7 +171,7 @@ export class WizardSummaryPaneComponent {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
         if (result) {
           this.snackbarService.add({
-            msg: 'Line Item has been  updated.',
+            msg: 'Line item has been  updated.',
             action: [
               {
                 text: "Close",
@@ -179,8 +181,10 @@ export class WizardSummaryPaneComponent {
               }],
             timeout: 2000
           });
-          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
-          this.lineItemCreated.emit(obj);
+          setTimeout(() => {
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
+            this.lineItemCreated.emit(obj);
+          }, 2500);
         }
       }, error => {
         console.log(error);

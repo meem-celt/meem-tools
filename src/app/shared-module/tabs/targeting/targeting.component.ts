@@ -421,11 +421,11 @@ export class TargetingComponent {
         if (result) {
            this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setToast('Goal Targeting Updated');
+          this.setToast('Goal targeting has been updated');
         }
       }, err => {
          this.disableUpdate.emit(false);
-        this.setToast('Goal Targeting Has Not Been Updated');
+        this.setToast('Goal targeting has not been updated');
       });
     } else {
       if(formWizard) {
@@ -441,7 +441,6 @@ export class TargetingComponent {
              this.disableUpdate.emit(false);
             this.targetingData = result;
             this.targetingDataChange.emit(result);
-            this.setToast('LineItem Targeting Updated');
             //Refresh the page.
             if (this.insideWizard) {
               this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
@@ -449,10 +448,12 @@ export class TargetingComponent {
                 this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
                 this.wizardService.setClearDisplayData(true);
               });
+            } else {
+              this.setToast('Line item targeting has been updated');
             }
           }
         },err => {
-          this.setToast('LineItem Targeting Has Not Been Updated');
+          this.setToast('Line item targeting could not be updated');
            this.disableUpdate.emit(false);
         });
       }
