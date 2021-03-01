@@ -312,6 +312,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     val.splice(index, 1);
     this.updateValue(val);
+    this.calculateTagsShowAble();
   }
 
   refreshDropdownData() {

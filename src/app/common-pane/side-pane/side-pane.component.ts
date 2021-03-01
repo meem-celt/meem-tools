@@ -222,7 +222,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           class: "btn btn-link btn-lg sbh-14 mr-2",
           onClick: () => { }
         }, {
-          text: "Close",
+          text: "Discard",
           closeable: true,
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
