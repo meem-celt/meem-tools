@@ -99,7 +99,13 @@ export class FieldControlService {
   }
 
   removeExistingFormObjectsUsingKey(formObjects: BaseInputField<any>[], keys: string[]) {
-    return formObjects.filter(el => !keys.includes(el.key));
+    keys.forEach(key => {
+      const index = formObjects.map(el => el.key).indexOf(key);
+      if (index !== -1) {
+        formObjects.splice(index, 1);
+      }
+    })
+    return formObjects;
   }
 
   toFormFieldObjectsSingle(field: any) {
@@ -387,7 +393,7 @@ export class FieldControlService {
         case (InputFieldConfig.tag):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            values[field['key']] = formValue[field['key']].map(el => el.id);
+            values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
           }
           break;
         case (InputFieldConfig.imageUpload):

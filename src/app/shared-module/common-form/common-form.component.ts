@@ -18,7 +18,7 @@ export class CommonFormComponent {
   @Input() id: number;
   @Input() form: FormGroup;
   @Input() submit: number;
-  @Input() externalData: boolean;
+  @Input() externalData: any;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -33,6 +33,7 @@ export class CommonFormComponent {
   isSavePressed: boolean;
   previousValues: {} = {};
   currentValues: {} = {};
+  count = 0;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -116,6 +117,9 @@ export class CommonFormComponent {
     let dynamicFieldsKey = [];
     if (this.externalData) {
       this.setDataToExistingForm(this.externalData);
+      setTimeout(() => {
+        this.externalData = null;
+      }, 3000);
     } else if (this.formSubmitUrl && this.id && !this.isFormReset) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
@@ -181,6 +185,7 @@ export class CommonFormComponent {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
             if (value && value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value)) {
+              this.form.controls[field['key']].setValue(value);
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
                 const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);

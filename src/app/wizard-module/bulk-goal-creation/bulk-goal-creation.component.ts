@@ -45,6 +45,7 @@ export class BulkGoalCreationComponent implements OnChanges {
   }
 
   lineItemSelection($event) {
+    this.updateStorage(true);
     this.updateGoalSelected({'adserver': undefined, 'index': undefined})
     this.lineItemSelected = $event;
   }
