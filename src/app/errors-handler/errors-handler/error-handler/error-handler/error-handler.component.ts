@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Renderer2, ElementRef, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { ErrorHandlingService } from '../../service/error-handling.service';
@@ -24,7 +24,9 @@ export class ErrorHandlerComponent implements OnInit {
   initialLoad = false;
   excludeApprovalRoutes = ['dashboard'];
   hide = false;
-  constructor(private errorHandling : ErrorHandlingService, private dataShare: DataShareService) {
+  @ViewChild('target') target: ElementRef;
+
+  constructor(private errorHandling : ErrorHandlingService, private dataShare: DataShareService,private _elementRef: ElementRef, private renderer : Renderer2) {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
           this.addError(error['data']);
@@ -35,10 +37,11 @@ export class ErrorHandlerComponent implements OnInit {
       }
     });
 
-  
-     this.dataShare.getErrorHandlingVisible().subscribe(res => {
-      this.hide = res ? true : false; 
-     });
+    this.dataShare.getErrorHandlingVisible().subscribe(res => {
+    this.hide = res ? true : false; 
+    });
+
+    document.documentElement.style.setProperty('--margin_right', '0px');
    }
 
   ngOnInit(): void {
@@ -55,6 +58,16 @@ export class ErrorHandlerComponent implements OnInit {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
     });
+  }
+
+  ngAfterViewInit() {
+    if(this.target) {
+      let targetStyle =  window.getComputedStyle(this.target.nativeElement, null);
+      let margin = targetStyle.getPropertyValue("margin-right");
+      if(margin) {
+        document.documentElement.style.setProperty('--margin_right', margin);
+      }
+    }
   }
 
   addError(err) {
