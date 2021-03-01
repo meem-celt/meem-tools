@@ -13,7 +13,7 @@ export class CreateButtonComponent implements OnInit {
   createConfig = [];
 
   constructor(private dataShare: DataShareService,
-    private router: Router) { }
+    public router: Router) { }
 
   ngOnInit() {
     this.config(this.router.url);
