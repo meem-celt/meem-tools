@@ -34,7 +34,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     }
     this.selectGoal = false;
     if (this.adserverSelection && this.goalIndex >=0) {
-      if (this.goalSelection.adserver === null && this.goalSelection.goalIndex === null) {
+      if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined) 
+            && (this.goalSelection.goalIndex === null || this.goalSelection.goalIndex === undefined)) {
         this.goalSelection.adserver = this.adserverSelection;
         this.goalSelection.goalIndex = this.goalIndex;
         this.hide = true;
@@ -72,6 +73,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       this.hide = false;
       this.tabChanged = false;
     }, 500);
+    this.goalData = this.getDataAdserver();
   }
 
   showData(index) {

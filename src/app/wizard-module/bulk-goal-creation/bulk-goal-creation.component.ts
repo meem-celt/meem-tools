@@ -43,4 +43,9 @@ export class BulkGoalCreationComponent implements OnChanges {
     data[this.tabID] = this.data;
     sessionStorage.setItem("wizard", JSON.stringify(data));
   }
+
+  lineItemSelection($event) {
+    this.updateGoalSelected({'adserver': undefined, 'index': undefined})
+    this.lineItemSelected = $event;
+  }
 }

@@ -20,7 +20,7 @@
     <app-targeting *ngSwitchCase="'2'"
             [insideWizard]="true"
             [presetShowDropDown]="true"
-            [targetingData]="goalData" 
+            [targetingData]="getDataAdserver()" 
             [submitTrigger]="submit"
             (targetingDataChange)="submitForm($event)"
             [preset]="'GoalTargetingPreset'">

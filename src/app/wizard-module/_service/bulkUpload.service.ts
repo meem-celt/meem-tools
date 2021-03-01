@@ -30,6 +30,20 @@ export class BulkUpload {
                         ]
                     }
 
+            }, {
+                "id": 123401,
+                "startDate": "2019-10-10",
+                "endData": "2020-10-10",
+                "name": "sachin",
+                "rate": 100,
+                "quantity": 1000,
+                "value": 100000,
+                "exhaustedValue": 22000,
+                "discount": 2,
+                "goals": {
+                    "dfp": []
+                }
+
             }]
         }
     }
