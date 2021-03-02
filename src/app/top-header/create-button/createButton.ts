@@ -22,12 +22,12 @@ export namespace CreateButton {
                 "key": createAdvertiser
             },
             {
-                "name": "Create Agency",
-                "key": createAgency
-            },
-            {
                 "name": "Create Brand",
                 "key": createBrand
+            },
+            {
+                "name": "Create Agency",
+                "key": createAgency
             },
             {
                 "name": "Create Contact",
