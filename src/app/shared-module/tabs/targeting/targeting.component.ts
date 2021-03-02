@@ -92,7 +92,15 @@ export class TargetingComponent {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData && changes.targetingData.currentValue) {
       if (this.preset === 'GoalTargetingPreset') {
-        this.targetingData = changes.targetingData.currentValue;
+        if (changes.targetingData.currentValue && this.insideWizard) {
+          if (changes.targetingData.currentValue.hasOwnProperty('targetingJSON')) {
+            this.targetingData = changes.targetingData.currentValue['targetingJSON'];
+          } else {
+            this.targetingData = {};
+          }
+        } else {
+          this.targetingData = changes.targetingData.currentValue;
+        }
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
       } else {
@@ -124,7 +132,7 @@ export class TargetingComponent {
               TargetingUtlity.getSubmissionDataForGoalTargeting(
                 this.targetingId, this.activePresetType, this.allFormConfigurations,
                 this.form, this.formValues, this.keyValuesTargeting,
-                this.dayPartTargetingValues, this.timeZoneValue));
+                this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard));
     }
   }
 

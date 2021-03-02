@@ -64,16 +64,22 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   updateControllerValueIfOnlyIDExists() {
     let params = {};
     if (this.valueDropDown && typeof this.valueDropDown === "object" && !this.valueDropDown.some(isNaN)) {
-      params = { "id__in": this.valueDropDown.join(",") };
+      if (this.valueDropDown.length > 0) {
+        params = { "id__in": this.valueDropDown.join(",") };
+      }
     } else if (this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
       const ids = this.valueDropDown.map(el => el.id);
-      params = { "id__in": ids.join(",") };
-    }
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
-      if (result.results && result.results.length > 0) {
-        this.form.controls[this.fields['key']].setValue(result.results);
+      if (ids.length > 0) {
+        params = { "id__in": ids.join(",") };
       }
-    });
+    }
+    if (Object.keys(params).length > 0) {
+      this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+        if (result.results && result.results.length > 0) {
+          this.form.controls[this.fields['key']].setValue(result.results);
+        }
+      });
+    }
   }
 
   checkIfUrlChangedByOtherFields() {

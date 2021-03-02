@@ -284,11 +284,13 @@ export class TargetingUtlity {
         }
     }
 
-    public static setDayPartForSubmission(value, dayPartValue) {
+    public static setDayPartForSubmission(value, dayPartValue, wizard = false) {
         let time;
         let days = [];
         if (value.days.length >= 1) {
-            days = value.days.join(',');
+            if (!wizard) {
+                days = value.days.join(',');
+            }
             if (value.startTime === 'EXCLUDE' && value.endTime === 'EXCLUDE') {
                 time = { 'startTime': value.startTime, 'endTime': value.endTime };
             } else {
@@ -316,14 +318,22 @@ export class TargetingUtlity {
         return { 'startTime': startTime, 'endTime': endTime };
     }
 
-    public static setKeyValueForSubmission(data, sectionKeyValue) {
+    public static setKeyValueForSubmission(data, sectionKeyValue, wizard = false) {
         let keyValPair = { 'key': '', 'operator': '', 'values': [] };
         if (data.key && data.values) {
-            keyValPair.key = data.key.id;
+            if (wizard) {
+                keyValPair.key = data.key;
+            } else {
+                keyValPair.key = data.key.id;
+            }
             keyValPair.operator = data.operator;
             if (data.values && data.values != '') {
                 data.values.filter(el => {
-                    keyValPair['values'].push(el.id);
+                    if (wizard) {
+                        keyValPair['values'].push(el);
+                    } else {
+                        keyValPair['values'].push(el.id);
+                    }
                 });
             }
             if (!Object.values(keyValPair).includes(undefined)) {
@@ -334,9 +344,11 @@ export class TargetingUtlity {
     }
 
     public static getSubmissionDataForGoalTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues,
-        keyValuesTargeting, dayPartTargetingValues, timeZoneValue) {
+        keyValuesTargeting, dayPartTargetingValues, timeZoneValue, formWizard = false) {
         let submissionData = {};
-        submissionData['campaign_ad_target_id'] = targetingId;
+        if (targetingId) {
+            submissionData['campaign_ad_target_id'] = targetingId;
+        }
         submissionData['targetingJSON'] = {};
         activePresetType.forEach(preset => {
             if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form.name === preset.form__name) {
@@ -347,8 +359,12 @@ export class TargetingUtlity {
                         let values = [];
                         if (currentForm.value[key]) {
                             currentForm.value[key].filter(val => {
-                                if (val.hasOwnProperty('id')) {
-                                    values.push(val['id']);
+                                if (formWizard) {
+                                    values.push(val);
+                                } else {
+                                    if (val.hasOwnProperty('id')) {
+                                        values.push(val['id']);
+                                    }
                                 }
                             });
                         }
@@ -362,7 +378,7 @@ export class TargetingUtlity {
                             keyValuesTargeting.forEach(element => {
                                 let sectionKeyValue = [];
                                 element.data.forEach(data => {
-                                    sectionKeyValue = this.setKeyValueForSubmission(data.value, sectionKeyValue);
+                                    sectionKeyValue = this.setKeyValueForSubmission(data.value, sectionKeyValue, formWizard);
                                 });
                                 if (sectionKeyValue.length > 0) {
                                     keyValueArr.push(sectionKeyValue);
@@ -373,7 +389,7 @@ export class TargetingUtlity {
                                 currentFormValues["keyValueTargeting"].forEach(element => {
                                     let sectionKeyValue = [];
                                     element.forEach(data => {
-                                        sectionKeyValue = this.setKeyValueForSubmission(data, sectionKeyValue);
+                                        sectionKeyValue = this.setKeyValueForSubmission(data, sectionKeyValue, formWizard);
                                     });
                                     if (sectionKeyValue.length > 0) {
                                         keyValueArr.push(sectionKeyValue);
@@ -384,23 +400,29 @@ export class TargetingUtlity {
                         submissionData['targetingJSON'][preset.form__name] = keyValueArr;
                     }
                     else if (preset.form__name === 'videoPositionTargeting') {
+
                         let targetedPositions = [];
                         const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form.name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form.name].value : '';
-                        formValues.forEach(value => {
-                            let videoPosition = { 'positionType': '', 'podPositions': [] };
-                            if (!Object.values(value).includes('')) {
-                                if (value.podPositions && value.midrollIndex) {
-                                    videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
-                                    videoPosition.positionType = value.positionType.id;
-                                    if (value.podPositions) {
-                                        value.podPositions.filter(el => {
-                                            videoPosition['podPositions'].push(el.id);
-                                        });
+                        if (formWizard) {
+                            formValues.map(el => parseInt(el['midrollIndex']));
+                            targetedPositions = formValues;
+                        } else {
+                            formValues.forEach(value => {
+                                let videoPosition = { 'positionType': '', 'podPositions': [] };
+                                if (!Object.values(value).includes('')) {
+                                    if (value.podPositions && value.midrollIndex) {
+                                        videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
+                                        videoPosition.positionType = value.positionType.id;
+                                        if (value.podPositions) {
+                                            value.podPositions.filter(el => {
+                                                videoPosition['podPositions'].push(el.id);
+                                            });
+                                        }
                                     }
+                                    targetedPositions.push(videoPosition);
                                 }
-                                targetedPositions.push(videoPosition);
-                            }
-                        });
+                            });
+                        }
                         submissionData['targetingJSON'][preset.form__name]['targetedPositions'] = targetedPositions;
                     } else if (preset.form__name === 'dayPartTargeting') {
                         let dayPartValue = { 'timeZone': '', 'dayParts': [] };
@@ -408,12 +430,14 @@ export class TargetingUtlity {
                             dayPartValue.timeZone = timeZoneValue;
                             if (dayPartTargetingValues) {
                                 dayPartTargetingValues.forEach(value => {
-                                    dayPartValue = this.setDayPartForSubmission(value, dayPartValue);
+                                    dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
                                 });
                             } else {
                                 if (currentFormValues['dayPartTargeting']) {
                                     currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
-                                        value.days = value.days.map(el => { return el.name });
+                                        if (!formWizard) {
+                                            value.days = value.days.map(el => { return el.name });
+                                        }
                                         dayPartValue = this.setDayPartForSubmission(value, dayPartValue);
                                     });
                                 }

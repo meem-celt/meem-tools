@@ -33,7 +33,7 @@
     </div>
     <div class="p-0 loadingAnim h-100" *ngIf="form" [style.width]="insideWizard ? '100%' : 'calc(100% - 200px)'"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'" style="overflow-x: hidden;overflow-y: auto;">
-        <form [formGroup]="form" autocomplete="off">
+        <form [formGroup]="form" autocomplete="off" class="h-100">
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
                 <div class="t-14 d-color" *ngIf="!presetShowDropDown">
                     {{tabName}}
@@ -75,8 +75,8 @@
                 </div>
             </div>
             <br *ngIf="presetShowDropDown">
-            <div class="form-elements">
-                <div class="p-3">
+            <div class="form-elements" style="height: calc(100% - 30px);">
+                <div class="p-3 h-100">
                     <div class="h-100 overflow-auto" *ngIf="isFormArray">
                         <div *ngIf="formFields">
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
