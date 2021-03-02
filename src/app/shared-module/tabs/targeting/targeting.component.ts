@@ -123,7 +123,7 @@ export class TargetingComponent {
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
-    }, 1200);
+    }, 2000);
   }
 
 
