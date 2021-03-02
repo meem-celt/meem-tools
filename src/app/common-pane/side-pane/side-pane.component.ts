@@ -68,7 +68,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
               if (!this.form.get(res['metaData']['addForm']['key'])) {
                 let newForm = Object.assign({}, res['metaData']['addForm']);
                 this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
-                if(this.fieldsData.hasOwnProperty(res['key'])) {
+                if(this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
                   if(this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
                     const field = res['metaData']['addForm']['key'];
                     this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields="+field)).subscribe(result => {
