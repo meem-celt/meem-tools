@@ -99,6 +99,7 @@ export class TargetingComponent {
           this.targetingData = values;
         } else {
           this.targetingData = changes.targetingData.currentValue;
+
         }
       }
       this.getActivePreset();
@@ -395,7 +396,7 @@ export class TargetingComponent {
       }
     }
   }
-
+  
   setToast(msg) {
     this.formLoad.emit(true);
     this.snackbarService.add({
@@ -418,62 +419,43 @@ export class TargetingComponent {
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
       this.service.setGoalTargetingData(submissionData).subscribe(result => {
         if (result) {
-          this.disableUpdate.emit(false);
+           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
           this.setToast('Goal targeting has been updated');
         }
       }, err => {
-        this.disableUpdate.emit(false);
+         this.disableUpdate.emit(false);
         this.setToast('Goal targeting has not been updated');
       });
     } else {
-      if (formWizard) {
-        // Set visited state 
-        this.visitStateArr[this.localIndex] = true;
-        this.wizardService.setEditModesTabVisited(this.visitStateArr);
+      if(formWizard) {
+          // Set visited state 
+          this.visitStateArr[this.localIndex] = true;
+          this.wizardService.setEditModesTabVisited(this.visitStateArr);
       }
       let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, formWizard);
-      if (submissionData && this.targetingData.id) {
+      if(submissionData && this.targetingData.id) {
         this.disableUpdate.emit(true);
-        if (this.insideWizard) {
-          this.service.patchLineItem(this.targetingData['lineItem']['targeting_id'], submissionData).toPromise().then(result => {
-            if (result) {
-              this.disableUpdate.emit(false);
-              this.targetingData = result;
-              this.targetingDataChange.emit(result);
-              //Refresh the page.
+        this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
+          if (result) {
+             this.disableUpdate.emit(false);
+            this.targetingData = result;
+            this.targetingDataChange.emit(result);
+            //Refresh the page.
+            if (this.insideWizard) {
               this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
                 this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]);
                 this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
                 this.wizardService.setClearDisplayData(true);
-              });
+              })
+            } else {
+              this.setToast('Line item targeting has been updated');
             }
-          }, err => {
-            this.setToast('Line item targeting could not be updated');
-            this.disableUpdate.emit(false);
-          });
-        } else {
-          this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
-            if (result) {
-              this.disableUpdate.emit(false);
-              this.targetingData = result;
-              this.targetingDataChange.emit(result);
-              //Refresh the page.
-              if (this.insideWizard) {
-                this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-                  this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]);
-                  this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
-                  this.wizardService.setClearDisplayData(true);
-                });
-              } else {
-                this.setToast('Line item targeting has been updated');
-              }
-            }
-          }, err => {
-            this.setToast('Line item targeting could not be updated');
-            this.disableUpdate.emit(false);
-          });
-        }
+          }
+        },err => {
+          this.setToast('Line item targeting could not be updated');
+           this.disableUpdate.emit(false);
+        });   
       }
     }
   }
