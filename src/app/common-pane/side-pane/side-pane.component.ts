@@ -37,6 +37,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   previousValues: {} = {};
   currentValues: {} = {};
   disabled = false;
+  fieldsData;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -67,7 +68,22 @@ export class SidePaneComponent implements OnInit, OnChanges {
               if (!this.form.get(res['metaData']['addForm']['key'])) {
                 let newForm = Object.assign({}, res['metaData']['addForm']);
                 this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
-                this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                if(this.fieldsData.hasOwnProperty(res['key'])) {
+                  if(this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
+                    const field = res['metaData']['addForm']['key'];
+                    this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields="+field)).subscribe(result => {
+                         if(result && result[field]) {
+                          this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
+                         } else{
+                          this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                         }
+                    }, err => {
+                      this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                    });
+                  }
+                } else {
+                  this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                }
                 if(res['metaData']['addForm']['orderingNumber']) {
                   this.fields.splice(parseInt(res['metaData']['addForm']['orderingNumber']),0,newForm);
                 } else {
@@ -154,6 +170,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.loader = false;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        this.fieldsData = result;
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
