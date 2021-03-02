@@ -32,6 +32,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
+      Object.keys(this.goalSelected).forEach(key => {
+        this.goalSelected[key] = undefined;
+      });
     }
   }
 
@@ -91,6 +94,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     if (this.goalSelected[adserver] === index) {
       this.goalSelected[adserver] = undefined;
       this.goalChangeOutput.emit({adserver: null, index: null});
+      this.goalSelected = undefined;
     }
     this.data['goals'][adserver].splice(index, 1);
     this.valueUpdate.emit(true);
