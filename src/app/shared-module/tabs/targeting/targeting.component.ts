@@ -55,6 +55,7 @@ export class TargetingComponent {
   rightClickSubscription: Subscription;
   rightClickState = {};
   disabled = false;
+  isLoadOnce = false;
 
 
   constructor(private service: ApiService,
@@ -83,6 +84,7 @@ export class TargetingComponent {
     this.route.params.subscribe(params => {
       this.targetingId = params['id'];
     });
+    this.isLoadOnce = false;
   }
 
 
@@ -102,7 +104,10 @@ export class TargetingComponent {
 
         }
       }
-      this.getActivePreset();
+      if(!this.isLoadOnce) {
+        this.getActivePreset();
+        this.isLoadOnce = true;
+      }
     }
 
     if (changes.isReset && changes.isReset.currentValue) {
@@ -299,6 +304,7 @@ export class TargetingComponent {
   }
 
   onTabSelect(form_name, name) {
+    this.animation = true;
     if (form_name) {
       this.formFields = null;
       this.activeTabName = form_name;
