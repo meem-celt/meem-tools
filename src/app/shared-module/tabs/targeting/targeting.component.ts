@@ -304,7 +304,6 @@ export class TargetingComponent {
   }
 
   onTabSelect(form_name, name) {
-    this.animation = true;
     if (form_name) {
       this.formFields = null;
       this.activeTabName = form_name;
