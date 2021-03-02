@@ -148,7 +148,7 @@ export class WizardSummaryPaneComponent {
             timeout: 2000
           });
           setTimeout(() => {
-            let obj = { lineItem: result, id: result.id, customDisplayData: true, createAnother};
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
             this.lineItemCreated.emit(obj);
           }, 2500);
         }
@@ -182,7 +182,7 @@ export class WizardSummaryPaneComponent {
             timeout: 2000
           });
           setTimeout(() => {
-            let obj = { lineItem: result, id: result.id, customDisplayData: true, createAnother}
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
             this.lineItemCreated.emit(obj);
           }, 2500);
         }

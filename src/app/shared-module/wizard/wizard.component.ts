@@ -135,9 +135,7 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
 
-    if (this.id !== null && !this.dataObj['createAnother']) {
-      this.router.navigate(['/core/lineItemDetail/', this.id]);
-    } else if (this.dataObj['createAnother']) {
+    if (this.dataObj['createAnother']) {
       this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
     }
   } 
