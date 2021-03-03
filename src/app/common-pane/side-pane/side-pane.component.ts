@@ -364,10 +364,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.customFields.forEach(field => {
       if (field.key) {
         if (patchData.get(field.key))
-          if (values[field.key]) {
-            customFields[field.key] = values[field.key];
-            patchData.delete(field.key);
-          }
+        customFields[field.key] = values[field.key];
+        patchData.delete(field.key);
       }
     });
     patchData.append('customFields', JSON.stringify(customFields));
