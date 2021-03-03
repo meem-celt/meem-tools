@@ -461,6 +461,15 @@ export class TargetingUtlity {
                                     });
                                 }
                             }
+                        } else {
+                            if (currentFormValues['dayPartTargeting']) {
+                                currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
+                                    if (!formWizard) {
+                                        value.days = value.days.map(el => { return el.name });
+                                    }
+                                    dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                });
+                            } 
                         }
                         submissionData['targetingJSON'][preset.form__name] = dayPartValue;
                     } else {
@@ -471,6 +480,8 @@ export class TargetingUtlity {
                                 valueArr.push(value);
                             }
                         });
+                        console.log(valueArr);
+                        
                         submissionData['targetingJSON'][preset.form__name] = valueArr;
                     }
                 }
