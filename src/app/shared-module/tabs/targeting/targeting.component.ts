@@ -86,6 +86,11 @@ export class TargetingComponent {
     this.route.params.subscribe(params => {
       this.targetingId = params['id'];
     });
+    this.initializeRequiredAPIToCache();
+  }
+
+  initializeRequiredAPIToCache() {
+    this.service.getWeekDays().subscribe();
   }
 
 
@@ -132,7 +137,7 @@ export class TargetingComponent {
               TargetingUtlity.getSubmissionDataForGoalTargeting(
                 this.targetingId, this.activePresetType, this.allFormConfigurations,
                 this.form, this.formValues, this.keyValuesTargeting,
-                this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard));
+                this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
     }
   }
 
@@ -435,7 +440,7 @@ export class TargetingComponent {
     if (this.preset === 'GoalTargetingPreset') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
+        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
       this.service.setGoalTargetingData(submissionData).subscribe(result => {
         if (result) {
            this.disableUpdate.emit(false);

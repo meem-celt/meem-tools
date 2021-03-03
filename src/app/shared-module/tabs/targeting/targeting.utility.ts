@@ -1,3 +1,5 @@
+import { ApiService } from "src/app/_services/api.service";
+
 export class TargetingUtlity {
     public static addIncludedPresetToFormValues(included: any, formValues) {
         included.forEach(preset => {
@@ -290,6 +292,8 @@ export class TargetingUtlity {
         if (value.days.length >= 1) {
             if (!wizard) {
                 days = value.days.join(',');
+            } else {
+                days = value.days;
             }
             if (value.startTime === 'EXCLUDE' && value.endTime === 'EXCLUDE') {
                 time = { 'startTime': value.startTime, 'endTime': value.endTime };
@@ -344,7 +348,13 @@ export class TargetingUtlity {
     }
 
     public static getSubmissionDataForGoalTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues,
-        keyValuesTargeting, dayPartTargetingValues, timeZoneValue, formWizard = false) {
+        keyValuesTargeting, dayPartTargetingValues, timeZoneValue, formWizard = false, service: ApiService = null) {
+        let dayOfWeekMapping;
+        if (service) {
+            service.getWeekDays().subscribe(result => {
+                dayOfWeekMapping = result;
+            });
+        }
         let submissionData = {};
         if (targetingId) {
             submissionData['campaign_ad_target_id'] = targetingId;
@@ -400,11 +410,9 @@ export class TargetingUtlity {
                         submissionData['targetingJSON'][preset.form__name] = keyValueArr;
                     }
                     else if (preset.form__name === 'videoPositionTargeting') {
-
                         let targetedPositions = [];
                         const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form.name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form.name].value : '';
                         if (formWizard) {
-                            formValues.map(el => parseInt(el['midrollIndex']));
                             targetedPositions = formValues;
                         } else {
                             formValues.forEach(value => {
@@ -429,16 +437,27 @@ export class TargetingUtlity {
                         if (timeZoneValue) {
                             dayPartValue.timeZone = timeZoneValue;
                             if (dayPartTargetingValues) {
-                                dayPartTargetingValues.forEach(value => {
-                                    dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
-                                });
+                                if (formWizard) {
+                                    dayPartTargetingValues.forEach(value => {
+                                        let days = [];
+                                        value.days.forEach(day => {
+                                            days.push(dayOfWeekMapping.find(el => el.name == day));
+                                        });
+                                        value.days = days;
+                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                    });
+                                } else {
+                                    dayPartTargetingValues.forEach(value => {
+                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                    });
+                                }
                             } else {
                                 if (currentFormValues['dayPartTargeting']) {
                                     currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
                                         if (!formWizard) {
                                             value.days = value.days.map(el => { return el.name });
                                         }
-                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue);
+                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
                                     });
                                 }
                             }
