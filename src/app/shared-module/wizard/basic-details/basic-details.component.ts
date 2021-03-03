@@ -63,6 +63,7 @@ export class BasicDetailsComponent implements OnInit {
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
           this.visitStateArr[this.index] = true;
+          this.form['isEditForm'] = true;
           setTimeout(() => {
             this.loaded = true;
           }, 1200);
@@ -95,8 +96,9 @@ export class BasicDetailsComponent implements OnInit {
 
   populateLeadValues(id) {
     this.service.getLeadCaptionData(id).subscribe(result => {
-      if(result) {
-        this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
+      let element = { 'id': result.brand.id, 'name': result.brand.name };
+      if(result && JSON.stringify(this.form.controls['brand']['value']) !== JSON.stringify(element)) {
+        this.form.controls['brand'].setValue(element);
       }
     });
   }

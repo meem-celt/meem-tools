@@ -48,13 +48,16 @@
     height: 18px;
     width: 18px;
     color: $white-color;
-    font-size: 14px;
+    font-size: 12px;
     background-color: $danger_color;
-    position: absolute;
-    font-weight: bold;
-    right: 14px;
+    position: relative;
+    font-weight: 800;
+    right: 10px;
+    top: -5px;
     display: block;
     text-align: center;
+    letter-spacing: -3px;
+    padding-right: 2px;
 }
 
 .active-icon {

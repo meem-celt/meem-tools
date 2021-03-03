@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, Validators } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -31,6 +31,13 @@ export class TextBoxComponent implements AfterViewInit {
       }
 
     }
+
+    //set email validator
+    setTimeout(() => {
+      if (this.fields.metaData && this.fields.metaData['checkIfEmail']) {
+        this.form.controls[this.fields.key].setValidators(Validators.email);
+      }
+    }, 0);
 
     this.form.controls[this.fields.key].valueChanges.subscribe(res => {
       if (res) {

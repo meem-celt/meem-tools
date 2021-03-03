@@ -2,7 +2,7 @@
 
 .wrapper {
     position: absolute;
-    bottom: 10%;
+    bottom: 12%;
     z-index: 1000;
     right: (var(--margin_right ));
 }
@@ -56,6 +56,7 @@
     //  border-bottom: 1px solid #e2e4ec;
         margin-top: 15px;
         margin-bottom: 15px;
+        padding-bottom: 15px;
         background-color: unset;
         .card-header {
         margin-left: 0rem;

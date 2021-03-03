@@ -298,7 +298,13 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.valueChange.emit(excludedata);
     }
     this.updateValue(val);
-    this.calculateTagsShowAble();
+    if(this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
+      setTimeout(() => {
+        this.calculateTagsShowAble();
+      },1500);
+    } else {
+      this.calculateTagsShowAble();
+    }    
     this.form.controls[this.fields.key].markAsTouched();
   }
 
@@ -326,6 +332,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     val.splice(index, 1);
     this.updateValue(val);
+    this.calculateTagsShowAble();
   }
 
   refreshDropdownData() {

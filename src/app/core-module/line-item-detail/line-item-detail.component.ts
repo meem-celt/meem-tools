@@ -73,10 +73,7 @@ export class LineItemDetailComponent {
     this.dataShare.getWizardState().subscribe(result => {
       if (result['open'] === false && result['type'] === 'lineItemWizard' && result['id'] !== null && this.isSubmitted) {
         setTimeout(() => {
-          this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-            this.router.navigate(['core/lineItemDetail', this.id]);
-            this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
-          });
+          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
         }, 500);
       }
     })

@@ -111,8 +111,18 @@ export class TypeheadDropdownComponent implements AfterViewInit {
                       if(element['disabled']) {
                         this.form.controls[element.formKey].disable();
                        }
-                       if(element['setValueByDefault']) {
-                        this.form.controls[element.formKey].setValue(element['setValueByDefault']['value']);
+                       if(element['setValueByDefault'] && this.form.controls[this.fields.key].touched) {
+                         if(element['setValueByDefault']['setDefault']) {
+                          this.form.controls[element.formKey].setValue(element['setValueByDefault']['value']);
+                         }
+                         if(element['setValueByDefault']['url'] && element['setValueByDefault']['id']) {
+                            let url = element['setValueByDefault']['url'] + element['setValueByDefault']['id'];
+                            this.service.getBaseURL(url).subscribe(data => {
+                              if(data && data.results && JSON.stringify(data.results[0]) !== JSON.stringify(this.form.controls[element.formKey].value)) {
+                                this.form.controls[element.formKey].setValue(data.results[0]);
+                              }
+                            });
+                         }
                       }
                     }
                   });

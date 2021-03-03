@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
+import { of } from 'rxjs';
 
 
 @Component({
@@ -36,6 +37,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   previousValues: {} = {};
   currentValues: {} = {};
   disabled = false;
+  fieldsData;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -46,11 +48,61 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private dialogService: DialogBoxService,
-    private snackbarService: SnackbarService) { }
+    private snackbarService: SnackbarService,
+    private fb: FormBuilder) { }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
+  }
+
+  ngAfterViewChecked() {
+    this.fields.forEach(res => {
+      if (res && res['metaData']['checkValueToAddOtherField']) {
+        this.form.controls[res['key']].valueChanges.subscribe(value => {
+          // check if value of field is same as that is needed to add a new field
+          if (value && res['metaData'] && value['name'] === res['metaData']['value']) {
+            // check for metadata
+            if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+              // check if not exist, then add new control
+              if (!this.form.get(res['metaData']['addForm']['key'])) {
+                let newForm = Object.assign({}, res['metaData']['addForm']);
+                this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
+                if(this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
+                  if(this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
+                    const field = res['metaData']['addForm']['key'];
+                    this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields="+field)).subscribe(result => {
+                         if(result && result[field]) {
+                          this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
+                         } else{
+                          this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                         }
+                    }, err => {
+                      this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                    });
+                  }
+                } else {
+                  this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                }
+                if(res['metaData']['addForm']['orderingNumber']) {
+                  this.fields.splice(parseInt(res['metaData']['addForm']['orderingNumber']),0,newForm);
+                } else {
+                  this.fields.push(newForm);
+                }
+              }
+            }
+          } else {
+             // check if value doesn't match but control exist, then remove new control
+            if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+              if (this.form.get(res['metaData']['addForm']['key'])) {
+                this.form.removeControl(res['metaData']['addForm']['key']);
+                this.fields = this.fields.filter(field => field.key !== res['metaData']['addForm']['key']);
+              }
+            }
+          }
+        });
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -118,6 +170,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.loader = false;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        this.fieldsData = result;
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
@@ -222,7 +275,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           class: "btn btn-link btn-lg sbh-14 mr-2",
           onClick: () => { }
         }, {
-          text: "Close",
+          text: "Discard",
           closeable: true,
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
@@ -301,9 +354,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
     } else {
       this.fields.some(res => {
         if (res.required) {
-
           if (Array.isArray(this.form.getRawValue()[res.key])) {
-            if (this.form.getRawValue()[res.key].length < 0) {
+            if (this.form.getRawValue()[res.key].length <= 0) {
               isValid = false;
             }
           } else {
@@ -314,6 +366,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
             } else {
               isValid = false;
             }
+          }
+        } else {
+          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+            isValid = false; 
           }
         }
       });

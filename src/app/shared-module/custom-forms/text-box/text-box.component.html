@@ -5,5 +5,5 @@
     </label>
     <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
      autocomplete="off" (input)="onInput($event)" appFieldFocus [ngClass] = "isValueExist ? 'field-focus-error' : '' ">
-     <div class="danger-color t-12 mt-2 fields-error" *ngIf="isValueExist && fields.metaData && fields.metaData.error">{{ fields.metaData.error }}</div>
+     <div class="danger-color t-12 mt-2 fields-error" *ngIf="(isValueExist || form.get(fields.key).errors?.email) && fields.metaData && fields.metaData.error">{{ fields.metaData.error }}</div>
 </div>
