@@ -38,6 +38,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   currentValues: {} = {};
   disabled = false;
   fieldsData;
+  customFields;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -175,10 +176,30 @@ export class SidePaneComponent implements OnInit, OnChanges {
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        this.checkForCusomFields();
         setTimeout(() => {
           this.loader = true;
         }, 1200);
       });
+    }
+  }
+
+  checkForCusomFields() {
+    this.customFields = this.fields.filter(field => {if(field.metaData && field.metaData['isCustomField']){ return field;}});
+    if(this.customFields && this.customFields.length > 0) {
+     const param = {
+       "fields": 'customFields',
+       "depth": 1
+     };
+     this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
+       if(result && result['customFields']){
+         this.customFields.forEach(field => {
+             if(result['customFields'].hasOwnProperty(field.key)){
+               this.form.controls[field.key].setValue(result['customFields'][field.key]);
+             }
+         });
+       }
+     });
     }
   }
 
@@ -301,6 +322,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
       // getRawValue function return  values for disabled field too
       const values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
       let patchData =  this.fieldCS.toFormDataFromJSON(values);
+      
+      if(this.customFields){
+        this.setCustomFieldsData(patchData,values);
+      }
+    
       if (this.id) {
         this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
@@ -331,6 +357,20 @@ export class SidePaneComponent implements OnInit, OnChanges {
         });
       }
     }
+  }
+
+  setCustomFieldsData(patchData, values) {
+    let customFields = {};
+    this.customFields.forEach(field => {
+      if (field.key) {
+        if (patchData.get(field.key))
+          if (values[field.key]) {
+            customFields[field.key] = values[field.key];
+            patchData.delete(field.key);
+          }
+      }
+    });
+    patchData.append('customFields', JSON.stringify(customFields));
   }
 
   showSnackBar(message: SnackBarMessage) {
