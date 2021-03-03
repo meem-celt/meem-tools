@@ -20,8 +20,8 @@ export class BulkGoalCreationComponent implements OnChanges {
   constructor() { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
-      this.valueUpdated.emit(true);
+    if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
+      this.update();
     }
     if (changes.tabID && changes.tabID.currentValue) {
       this.loadData();
@@ -35,6 +35,11 @@ export class BulkGoalCreationComponent implements OnChanges {
     }
   }
 
+  update() {
+    this.adServer = undefined;
+    this.selectedGoalIndex = undefined;
+  }
+
   updateGoalSelected(event) {
     this.adServer = event['adserver'];
     this.selectedGoalIndex = event['index'];
@@ -44,10 +49,11 @@ export class BulkGoalCreationComponent implements OnChanges {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     data[this.tabID] = this.data;
     sessionStorage.setItem("wizard", JSON.stringify(data));
-    if (this.swapLineItemSelected >= 0 && this.lineItemSelected !== this.swapLineItemSelected) {
+    if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});
       this.lineItemSelected = this.swapLineItemSelected;
     }
+    this.valueUpdated.emit(true);
   }
 
   lineItemSelection($event) {

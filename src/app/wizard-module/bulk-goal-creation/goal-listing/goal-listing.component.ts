@@ -57,7 +57,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   getCount(adserver) {
-    if (this.data.hasOwnProperty("goals") && this.data['goals'].hasOwnProperty(adserver)) {
+    if (this.data && this.data.hasOwnProperty("goals") && this.data['goals'].hasOwnProperty(adserver)) {
       return this.data['goals'][adserver].length;
     }
     return 0;
