@@ -149,6 +149,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
+      this.checkForCusomFields();
     });
     this.dynamicValueChangeListener(formData);
   }
@@ -176,14 +177,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
-        this.checkForCusomFields();
         setTimeout(() => {
           this.loader = true;
         }, 1200);
       });
     }
   }
-
   checkForCusomFields() {
     this.customFields = this.fields.filter(field => {if(field.metaData && field.metaData['isCustomField']){ return field;}});
     if(this.customFields && this.customFields.length > 0) {
@@ -191,15 +190,17 @@ export class SidePaneComponent implements OnInit, OnChanges {
        "fields": 'customFields',
        "depth": 1
      };
-     this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
-       if(result && result['customFields']){
-         this.customFields.forEach(field => {
-             if(result['customFields'].hasOwnProperty(field.key)){
-               this.form.controls[field.key].setValue(result['customFields'][field.key]);
-             }
-         });
-       }
-     });
+     if(this.id) {
+      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
+        if(result && result['customFields']){
+          this.customFields.forEach(field => {
+              if(result['customFields'].hasOwnProperty(field.key)){
+                this.form.controls[field.key].setValue(result['customFields'][field.key]);
+              }
+          });
+        }
+      });
+     }
     }
   }
 
