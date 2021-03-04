@@ -24,7 +24,7 @@
         NEXT
         <i class="icon-chevron-right ic-16" [ngClass]="canNext() ? 'icon' : ''"></i>
     </span>
-    <span container="body" [adaptivePosition]="false" delay="200" placement="top" tooltip="Jump {{ jumpSize }} pages" class="sbh-10 d-color ls8 pl-1 py-1 cursor d-flex align-items-center" (click)="selectPage(page + jumpSize)" [ngClass]="canJumpRight() ? 'd-color cursor' : 'sg-color cursor-disabled'">
+    <span container="body" [adaptivePosition]="false" delay="200" placement="top" tooltip="Jump {{ jumpSize }} pages" class="sbh-10 d-color ls8 pl-1 py-1 cursor d-flex align-items-center" (click)="canJumpRight() ? selectPage(page + jumpSize) : ''" [ngClass]="canJumpRight() ? 'd-color cursor' : 'sg-color cursor-disabled'">
         <i class="icon2-chevrondoubleright ic-16"></i>
     </span>
 </div>

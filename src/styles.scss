@@ -1868,8 +1868,8 @@ i.icon.negotiation {
 	left: 90px !important;
 }
 
-.datepicker-right-30 {
-	right: 30px !important;
+.datepicker-right-90 {
+	right: 90px !important;
 }
 
 .bs-datepicker-head {
@@ -2581,6 +2581,15 @@ main::after {
 	margin-top: 25vh;
 }
 
+.file-preview-modal {
+	min-width: 1084px;
+	max-width: 1084px;
+	max-height: 844px;
+	.modal-body {
+		padding: 0;
+	}
+}
+
 .rounded {
 	border-radius: 6px !important;
 }
@@ -2676,20 +2685,36 @@ main::after {
 	}
 }
 
-/* Dropzone */
+/* Dropzone for changing image */
 .image-modal-dropzone-wrapper {
 	background: #fafaff;
     border: 1px dashed #bcc0d2;
-    border-radius: 6px;
+	border-radius: 6px;
+	.ngx-file-drop__content {
+		height: 244px !important;
+	}
 }
 
-.ngx-file-drop__content {
-	height: 244px !important;
+/* Dropzone for uploading docs */
+.upload-component-dropzone-wrapper {
+	margin: 24px;
+	background: #fafaff;
+    border: 1px dashed #bcc0d2;
+	border-radius: 6px;
+	.ngx-file-drop__content {
+		height: 88px !important;
+	}	
 }
 
 .my-12 {
 	margin: 12px 0;
 }
+
+/* Common styles for document upload */
+.white-background{
+	background-color: $white-color;
+	min-height: 50vh;
+}   
 
 /* Rate Card Tree */
 .rate-card-tree {
@@ -2866,4 +2891,9 @@ td > .btn-default {
     pointer-events: none;
     cursor:not-allowed !important;
     opacity: 0.5;
+}
+
+.custom-today-class {
+	background-color: rgba($light-primary-blue, 0.5);
+	border-radius: 50%;
 }

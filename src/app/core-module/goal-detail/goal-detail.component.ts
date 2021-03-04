@@ -50,6 +50,11 @@ export class GoalDetailComponent implements OnInit {
         this.revenueReconcilationToggle = result['isOpened'];
       }
     });
+    this.dataShare.getTabChanged().subscribe(result => {
+      if(result) {
+        this.getGoalTargetingData();
+      }
+    });
   }
 
   ngOnInit() {

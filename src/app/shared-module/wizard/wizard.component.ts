@@ -135,9 +135,7 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
 
-    if (this.id !== null && !this.dataObj['createAnother']) {
-      this.router.navigate(['/core/lineItemDetail/', this.id]);
-    } else if (this.dataObj['createAnother']) {
+    if (this.dataObj['createAnother']) {
       this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
     }
   } 
@@ -164,7 +162,7 @@ export class WizardComponent implements OnInit {
     this.resetData();
     this.dataObj = {};
     this.dataShare.setWizardRightClick({right : false, index: 0 });
-    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true });
+    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true, keyboard: false });
   }
 
   ngOnDestroy() {

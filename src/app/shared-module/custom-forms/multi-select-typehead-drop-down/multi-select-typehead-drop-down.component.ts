@@ -49,14 +49,31 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown =  result ? result : [];
-      this.textareaTags = this.textareaTags.length !== 0 ? this.textareaTags.filter(o => this.valueDropDown.some(({ id, name }) => o.id === id )) : this.valueDropDown;
       if(!result) {
         this.textareaTags = [];
       }
     });
-    this.calculateTagsShowAble();
+
+   // if the field is shown in right pane system, wait for 1.5 sec
+    if(this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
+      setTimeout(() => {
+        this.calculateTagsShowAble();
+      },1500);
+    } else {
+      this.calculateTagsShowAble();
+    }
+
     this.overrideWidth();
+    this.setSearchFilterByLocalStorageKey();
     this.cdr.detectChanges();
+  }
+
+  checkIfUrlChangedByOtherFields() {
+    if (this.fields.metaData && this.fields.metaData['UrlChangedByOtherFeilds']) {
+      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key]['urlSetByOtherField']) {
+        this.fields.url = this.form.controls[this.fields.key]['urlSetByOtherField'];
+      }
+    } 
   }
 
   overrideWidth() {
@@ -165,6 +182,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
+    this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
@@ -197,6 +215,19 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         }
       });
     }
+  }
+
+  setSearchFilterByLocalStorageKey() {
+    if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
+      this.next = 0;
+      this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      this.getData();
+    }
+
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown = result ? result : [];
+    });
+    this.cdr.detectChanges();
   }
 
   search(search) {
@@ -253,7 +284,13 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.valueChange.emit(excludedata);
     }
     this.updateValue(val);
-    this.calculateTagsShowAble();
+    if(this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
+      setTimeout(() => {
+        this.calculateTagsShowAble();
+      },1500);
+    } else {
+      this.calculateTagsShowAble();
+    }    
     this.form.controls[this.fields.key].markAsTouched();
   }
 
@@ -281,6 +318,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     val.splice(index, 1);
     this.updateValue(val);
+    this.calculateTagsShowAble();
   }
 
   refreshDropdownData() {

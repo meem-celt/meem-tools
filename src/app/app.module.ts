@@ -5,7 +5,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
 import { NgxFileDropModule } from 'ngx-file-drop';
-import { ImageCropperModule } from 'ngx-image-cropper';
+import { ImageCropperModule } from 'ngx-image-cropper'
 
 // Services and helper
 import { ApiService } from './_services/api.service';
@@ -60,6 +60,7 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
 import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
+import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 
 @NgModule({
   declarations: [
@@ -101,7 +102,8 @@ import { CommonPaneModule } from './common-pane/common-pane.module';
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
     DialogBoxModule,
-    CommonPaneModule
+    CommonPaneModule,
+    ErrorsHandlerModule
   ],
   providers: [
     ApiService,

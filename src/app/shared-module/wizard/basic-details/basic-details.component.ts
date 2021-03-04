@@ -63,6 +63,7 @@ export class BasicDetailsComponent implements OnInit {
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
           this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
           this.visitStateArr[this.index] = true;
+          this.form['isEditForm'] = true;
           setTimeout(() => {
             this.loaded = true;
           }, 1200);
@@ -73,9 +74,16 @@ export class BasicDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getFormValues(this.title);
+    
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
-    })
+    });
+    
+    this.form.statusChanges.subscribe(res => {
+      if(this.form.errors && Object.keys(this.form.errors).length > 0) {
+        this.formValid.emit(false);
+      }
+    });
   }
 
   getFormValues(formGroup) {
@@ -84,6 +92,15 @@ export class BasicDetailsComponent implements OnInit {
         this.loadForm(result.results);
       }
     })
+  }
+
+  populateLeadValues(id) {
+    this.service.getLeadCaptionData(id).subscribe(result => {
+      let element = { 'id': result.brand.id, 'name': result.brand.name };
+      if(result && JSON.stringify(this.form.controls['brand']['value']) !== JSON.stringify(element)) {
+        this.form.controls['brand'].setValue(element);
+      }
+    });
   }
 
   onSubmit() {
@@ -108,10 +125,17 @@ export class BasicDetailsComponent implements OnInit {
     if(localStorage.getItem('leadId')) {
       this.service.getLeadCaptionData(localStorage.getItem('leadId')).subscribe(result => {
         if(result) {
-          this.form.controls['lead'].setValue({'id':result.id,'name':result.name});
+          this.form.controls['lead'].setValue({'id': result.id, 'name': result.name});
+          this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
         }
       });
     }
+
+    this.form.get('lead').valueChanges.subscribe(value => {
+      if (value && value['id']) {
+        this.populateLeadValues(value['id']);
+      }
+    })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));

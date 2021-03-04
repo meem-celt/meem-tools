@@ -1,8 +1,6 @@
 @import 'voiro-color';
 
 .upload-button-wrapper {
-    width: 240px;
-    height: 240px;
     display: flex;
     justify-content: center;
     border-radius: 6px;
@@ -17,4 +15,14 @@
             padding: 0;
         }
     }
+}
+
+.pane-button {
+    width: 100%;
+    height: 160px;
+}
+
+.normal-button {
+    width: 240px;
+    height: 240px;
 }

@@ -20,6 +20,7 @@ import { Subscription } from 'rxjs';
 export class TargetingComponent {
   @Output() public targetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
+  @Output() public disableUpdate = new EventEmitter<boolean>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -53,6 +54,8 @@ export class TargetingComponent {
   localIndex = 2;
   rightClickSubscription: Subscription;
   rightClickState = {};
+  disabled = false;
+  isLoadOnce = false;
 
 
   constructor(private service: ApiService,
@@ -81,6 +84,7 @@ export class TargetingComponent {
     this.route.params.subscribe(params => {
       this.targetingId = params['id'];
     });
+    this.isLoadOnce = false;
   }
 
 
@@ -100,7 +104,10 @@ export class TargetingComponent {
 
         }
       }
-      this.getActivePreset();
+      if(!this.isLoadOnce) {
+        this.getActivePreset();
+        this.isLoadOnce = true;
+      }
     }
 
     if (changes.isReset && changes.isReset.currentValue) {
@@ -121,7 +128,7 @@ export class TargetingComponent {
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
-    }, 1200);
+    }, 2000);
   }
 
 
@@ -395,7 +402,7 @@ export class TargetingComponent {
     }
   }
   
-  setSuccesToast(msg) {
+  setToast(msg) {
     this.formLoad.emit(true);
     this.snackbarService.add({
       msg: msg,
@@ -412,13 +419,18 @@ export class TargetingComponent {
 
   onSubmit(formWizard) {
     if (this.preset === 'GoalTargetingPreset') {
+      this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue)
+        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
       this.service.setGoalTargetingData(submissionData).subscribe(result => {
         if (result) {
+           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setSuccesToast('Goal Targeting Updated');
+          this.setToast('Goal targeting has been updated');
         }
+      }, err => {
+         this.disableUpdate.emit(false);
+        this.setToast('Goal targeting has not been updated');
       });
     } else {
       if(formWizard) {
@@ -427,22 +439,28 @@ export class TargetingComponent {
           this.wizardService.setEditModesTabVisited(this.visitStateArr);
       }
       let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, formWizard);
-      if(submissionData && this.targetingData.id ) {
+      if(submissionData && this.targetingData.id) {
+        this.disableUpdate.emit(true);
         this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
           if (result) {
+             this.disableUpdate.emit(false);
             this.targetingData = result;
             this.targetingDataChange.emit(result);
-            this.setSuccesToast('LineItem Targeting Updated');
             //Refresh the page.
             if (this.insideWizard) {
               this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
                 this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]);
                 this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
                 this.wizardService.setClearDisplayData(true);
-              });
+              })
+            } else {
+              this.setToast('Line item targeting has been updated');
             }
           }
-        });
+        },err => {
+          this.setToast('Line item targeting could not be updated');
+           this.disableUpdate.emit(false);
+        });   
       }
     }
   }

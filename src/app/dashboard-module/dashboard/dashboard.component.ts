@@ -56,6 +56,7 @@ export class DashboardComponent implements OnInit {
     document.getElementById('footer-text').classList.add('l-color');
     this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
+    this.dataShare.toggleErrorHandlingVisible(true);
   }
 
   ngOnDestroy() {
@@ -66,5 +67,6 @@ export class DashboardComponent implements OnInit {
     document.getElementsByTagName('body')[0].style.backgroundColor = '#dfdfe6';
     document.getElementById('footer-text').classList.remove('l-color');
     document.getElementById('footer-text').classList.add('d-color');
+    this.dataShare.toggleErrorHandlingVisible(false);
   }
 }

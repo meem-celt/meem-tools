@@ -131,7 +131,7 @@ export class PagerComponent {
   }
 
   canJumpRight() {
-    if (this.page + this.jumpSize < this.totalPages) {
+    if (this.page + this.jumpSize <= this.totalPages) {
       return true;
     }
     return false;

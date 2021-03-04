@@ -8,6 +8,8 @@ export class DataShareService {
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
+    private toggleUploadModal = new BehaviorSubject<{}>({'isOpened': false, 'formGroupName': null});
+    private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
@@ -33,6 +35,7 @@ export class DataShareService {
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
     private userDesignation = new BehaviorSubject<string>(null);
+    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -40,11 +43,23 @@ export class DataShareService {
     getWizardState() {
         return this.toggleWizard.asObservable();
     }
+    getFilePreviewModalState() {
+        return this.toggleFilePreviewModal.asObservable();
+    }
+    setFilePreviewModalState(state) {
+        this.toggleFilePreviewModal.next(state);
+    }
     setWizardId(state) {
         this.wizardId.next(state)
     }
     getWizardId() {
         return this.wizardId.asObservable();
+    }
+    getUploadModal() {
+        return this.toggleUploadModal.asObservable();
+    }
+    setUploadModal(state) {
+        this.toggleUploadModal.next(state);
     }
     getWizardRightClick() {
         return this.wizardRightClick.asObservable();
@@ -339,5 +354,13 @@ export class DataShareService {
 
     getUserDesignation() {
         return this.userDesignation.asObservable();
+    }
+    
+    toggleErrorHandlingVisible(state) {
+        this.isErrorHandlingVisible.next(state);
+    }
+
+    getErrorHandlingVisible() {
+        return this.isErrorHandlingVisible.asObservable();
     }
 }    

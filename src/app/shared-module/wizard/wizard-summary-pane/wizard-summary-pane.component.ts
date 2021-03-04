@@ -116,6 +116,7 @@ export class WizardSummaryPaneComponent {
     setTimeout(() => {
       let { rate, quantity, value} = this.lineItemdata;
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
+      this.loadTargetingComponent();
       if (this.lineItemdata['originalRate']) {
         this.setRateCardName();
         this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
@@ -136,7 +137,7 @@ export class WizardSummaryPaneComponent {
       this.service.createLineItem(formatted_data).subscribe(result => {
         if (result) {
           this.snackbarService.add({
-            msg: 'Line item has been created.',
+            msg: 'Line Item has been created.',
             action: [
               {
                 text: "Close",
@@ -146,13 +147,15 @@ export class WizardSummaryPaneComponent {
               }],
             timeout: 2000
           });
-          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
-          this.lineItemCreated.emit(obj);
+          setTimeout(() => {
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
+            this.lineItemCreated.emit(obj);
+          }, 2500);
         }
       }, error => {
         console.log(error);
         this.snackbarService.add({
-          msg: 'Line item could not be created, error.',
+          msg: 'Line Item could not be created, error.',
           action: [
             {
               text: "Close",
@@ -160,7 +163,7 @@ export class WizardSummaryPaneComponent {
                 this.snackbarService.clear();
               }
             }],
-          timeout: 2000
+          timeout: 3000
         });
         this.router.navigate(['core']);
       });
@@ -168,7 +171,7 @@ export class WizardSummaryPaneComponent {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
         if (result) {
           this.snackbarService.add({
-            msg: 'Line Item has been  updated.',
+            msg: 'Line Item has been updated.',
             action: [
               {
                 text: "Close",
@@ -178,13 +181,15 @@ export class WizardSummaryPaneComponent {
               }],
             timeout: 2000
           });
-          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
-          this.lineItemCreated.emit(obj);
+          setTimeout(() => {
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
+            this.lineItemCreated.emit(obj);
+          }, 2500);
         }
       }, error => {
         console.log(error);
         this.snackbarService.add({
-          msg: 'Line item could not be updated, error.',
+          msg: 'Line Item could not be updated, error.',
           action: [
             {
               text: "Close",

@@ -99,7 +99,7 @@ export class RevenueChartLineComponent implements OnInit {
       anchorToPoint: true,
       appendToBody: true,
       tooltipFnc: (meta, y, index) => {
-        let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + meta);
+        let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip-revenue' + meta + '-' + index);
         if (y) {
           if(tooltips[index]) {
             tooltips[index].style.visibility = 'visible';
@@ -118,7 +118,7 @@ export class RevenueChartLineComponent implements OnInit {
         } else {
           // Toggle visibility of all tooltips.
           for (let i = 0; i < 3; i++) {
-            let tooltips = document.querySelectorAll<HTMLElement>('g > .svg-tooltip' + i);
+            let tooltips = document.querySelectorAll<HTMLElement>('g > .revenue-line' + i);
             tooltips.forEach(tooltip => tooltip.style.visibility = 'hidden');
           }
           document.querySelector<HTMLElement>('.db-tooltip').style.visibility = 'hidden';
@@ -142,7 +142,7 @@ export class RevenueChartLineComponent implements OnInit {
       if (data.type === 'point') {
         var group = new Chartist.Svg('g', {
           style: 'visibility:hidden'
-        }, 'svg-tooltip' + data.seriesIndex);
+        }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
 
         var circle = new Chartist.Svg('circle', {
           cx: [data.x],
