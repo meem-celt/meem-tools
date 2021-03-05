@@ -486,7 +486,7 @@ export class ApiService {
   }
 
   getLIneItemsByLeadId(id,fields) {
-    return this.http.get<any>(this.config.lineItem + '?lead= +' +id + '&&fields=id,name,value,startDate,endDate,discount,rate,quantity', { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + '?lead= +' +id + '&' + fields, { headers: this.headers });
   }
 
   getApprovalByLead(leadId) {

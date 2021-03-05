@@ -21,6 +21,7 @@ export class LeadPaneComponent implements OnInit {
   loadLineItems = false;
   leadFormLoaded = false;
   subTab = 0;
+  fields = 'id,name,value,startDate,endDate,discount,rate,quantity';
   constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
 
   ngOnInit(): void {
@@ -48,7 +49,8 @@ export class LeadPaneComponent implements OnInit {
    this.lineItemCount = 0;
    this.lineItemsData = [];
    this.loadLineItems = false;
-   this.service.getLIneItemsByLeadId(this.leadId, '?fields=id,name,value,startDate,endDate,discount,rate,quantity').subscribe(res => {
+   const params = {'fields' : this.fields};
+   this.service.getLIneItemsByLeadId(this.leadId, '?fields=' + this.service.toQueryParams(params)).subscribe(res => {
      if(res && res.results) {
        this.lineItemCount = res.results.length;
        res.results.forEach((lineItem,index) => {
