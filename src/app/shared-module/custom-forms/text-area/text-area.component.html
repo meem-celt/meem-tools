@@ -5,4 +5,5 @@
     </label>
     <textarea class="form-control" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
      autocomplete="off" (input)="onInput($event)" rows="5" appFieldFocus></textarea>
+    <app-error-state [fields]= "fields" [form] = "form"></app-error-state>
 </div>

@@ -39,6 +39,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   disabled = false;
   fieldsData;
   customFields;
+  addFieldsBasedOnValues;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -58,52 +59,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   ngAfterViewChecked() {
-    this.fields.forEach(res => {
-      if (res && res['metaData']['checkValueToAddOtherField']) {
-        this.form.controls[res['key']].valueChanges.subscribe(value => {
-          // check if value of field is same as that is needed to add a new field
-          if (value && res['metaData'] && value['name'] === res['metaData']['value']) {
-            // check for metadata
-            if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
-              // check if not exist, then add new control
-              if (!this.form.get(res['metaData']['addForm']['key'])) {
-                let newForm = Object.assign({}, res['metaData']['addForm']);
-                this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
-                if(this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
-                  if(this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
-                    const field = res['metaData']['addForm']['key'];
-                    this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields="+field)).subscribe(result => {
-                         if(result && result[field]) {
-                          this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
-                         } else{
-                          this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                         }
-                    }, err => {
-                      this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                    });
-                  }
-                } else {
-                  this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                }
-                if(res['metaData']['addForm']['orderingNumber']) {
-                  this.fields.splice(parseInt(res['metaData']['addForm']['orderingNumber']),0,newForm);
-                } else {
-                  this.fields.push(newForm);
-                }
-              }
-            }
-          } else {
-             // check if value doesn't match but control exist, then remove new control
-            if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
-              if (this.form.get(res['metaData']['addForm']['key'])) {
-                this.form.removeControl(res['metaData']['addForm']['key']);
-                this.fields = this.fields.filter(field => field.key !== res['metaData']['addForm']['key']);
-              }
-            }
-          }
-        });
-      }
-    });
+    this.checkForAddingNewField();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -185,6 +141,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
   checkForCusomFields() {
     this.customFields = this.fields.filter(field => {if(field.metaData && field.metaData['isCustomField']){ return field;}});
+    this.addFieldsBasedOnValues = this.fields.filter(field => {if(field.metaData && field.metaData['checkValueToAddOtherField']){ return field;}});
     if(this.customFields && this.customFields.length > 0) {
      const param = {
        "fields": 'customFields',
@@ -201,6 +158,57 @@ export class SidePaneComponent implements OnInit, OnChanges {
         }
       });
      }
+    }
+  }
+
+  checkForAddingNewField() {
+    if(this.addFieldsBasedOnValues && this.addFieldsBasedOnValues.length > 0){
+      this.addFieldsBasedOnValues.forEach(res => {
+        if (res && res['metaData']['checkValueToAddOtherField']) {
+          this.form.controls[res['key']].valueChanges.subscribe(value => {
+            // check if value of field is same as that is needed to add a new field
+            if (value && res['metaData'] && value['name'] === res['metaData']['value']) {
+              // check for metadata
+              if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+                // check if not exist, then add new control
+                if (!this.form.get(res['metaData']['addForm']['key'])) {
+                  let newForm = Object.assign({}, res['metaData']['addForm']);
+                  this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
+                  if(this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
+                    if(this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
+                      const field = res['metaData']['addForm']['key'];
+                      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields="+field)).subscribe(result => {
+                           if(result && result[field]) {
+                            this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
+                           } else{
+                            this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                           }
+                      }, err => {
+                        this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                      });
+                    }
+                  } else {
+                    this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                  }
+                  if(res['metaData']['addForm']['orderingNumber']) {
+                    this.fields.splice(parseInt(res['metaData']['addForm']['orderingNumber']),0,newForm);
+                  } else {
+                    this.fields.push(newForm);
+                  }
+                }
+              }
+            } else {
+               // check if value doesn't match but control exist, then remove new control
+              if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+                if (this.form.get(res['metaData']['addForm']['key'])) {
+                  this.form.removeControl(res['metaData']['addForm']['key']);
+                  this.fields = this.fields.filter(field => field.key !== res['metaData']['addForm']['key']);
+                }
+              }
+            }
+          });
+        }
+      });
     }
   }
 
