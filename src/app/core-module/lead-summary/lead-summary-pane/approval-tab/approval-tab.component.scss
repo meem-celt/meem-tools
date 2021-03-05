@@ -5,6 +5,15 @@
     border: solid 1px rgb(47, 50, 90, 0.2);
 }
 
+.groups {
+  overflow-y: hidden;
+}
+
+.group-content {
+  max-height: calc(100vh + 21px);
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
 
 ::ng-deep div.panel-body {
     .targeting-sub-title {

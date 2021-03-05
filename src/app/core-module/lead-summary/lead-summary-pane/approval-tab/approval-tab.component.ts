@@ -2,6 +2,7 @@ import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -15,9 +16,10 @@ export class ApprovalTabComponent implements OnInit {
   approvalData;
   approverId;
   initialLoad = false;
+  is_no_approval_required = false;
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  constructor(private service: ApiService,  private modalService: BsModalService) { }
+  constructor(private service: ApiService,  private modalService: BsModalService, private snackbarService: SnackbarService,) { }
 
   ngOnInit(): void {
     this.approvalTable = [];
@@ -29,13 +31,18 @@ export class ApprovalTabComponent implements OnInit {
        if(res) {
         this.approvalData = res;
         this.initialLoad = true;
+        if(res.no_approval_required) {
+          this.is_no_approval_required = true;
+        }
         Object.keys(res.groups).forEach((data,index) => {
           let group = {};
           group['isApproved'] = res.groups[data]['approvalStatusForGroup'] ? true : false;
           group['name'] = data;
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
-            res = ReconReportsTimeConversion.getTimeDifference(res, res['timestampOfAction']);
+            if(res['timestampOfAction']) {
+              res = ReconReportsTimeConversion.getTimeDifference(res, res['timestampOfAction']);
+            }
           });
           this.isApprovalStateOpen[index] = true;
           this.approvalTable.push(group);
@@ -65,8 +72,12 @@ export class ApprovalTabComponent implements OnInit {
           this.initialLoad = false;
           this.modalService.hide(22);
           this.getApprovalStatus(this.leadId);
+          this.setToast('Lead has been approved succesfully');
         }
-      })  
+      }, err => {
+        this.modalService.hide(22);
+        this.setToast('Lead has not been approved');
+      });
     }
   }
 
@@ -76,5 +87,19 @@ export class ApprovalTabComponent implements OnInit {
 
   openConfirmModal() {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+  }
+
+  setToast(msg) {
+    this.snackbarService.add({
+      msg: msg,
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
   }
 }
