@@ -34,7 +34,6 @@ export class DataShareService {
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
-    private userDesignation = new BehaviorSubject<string>(null);
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
@@ -346,14 +345,6 @@ export class DataShareService {
 
     getApprovalPane() {
         return this.approvalPane.asObservable();
-    }
-
-    toggleUserDesignation(state) {
-        this.userDesignation.next(state);
-    }
-
-    getUserDesignation() {
-        return this.userDesignation.asObservable();
     }
     
     toggleErrorHandlingVisible(state) {
