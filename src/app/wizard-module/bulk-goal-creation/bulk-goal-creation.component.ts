@@ -36,8 +36,12 @@ export class BulkGoalCreationComponent implements OnChanges {
   }
 
   update() {
-    this.adServer = undefined;
-    this.selectedGoalIndex = undefined;
+    if (this.adServer == undefined && this.selectedGoalIndex == undefined) {
+      this.updateStorage(true);
+    } else {
+      this.adServer = null;
+      this.selectedGoalIndex = null;
+    }
   }
 
   updateGoalSelected(event) {

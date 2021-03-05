@@ -25,6 +25,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   caption: string = "Enter Details";
   submit = 0;
   loaded = false;
+  title = "";
 
   constructor(private modalService: BsModalService,
     private wizardService: WizardService,
@@ -57,14 +58,13 @@ export class WizardComponent implements OnInit, OnDestroy {
   } 
 
   openModal() {
-    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true });
+    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
   }
 
   getTabs(pageName) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
         this.wizardTabs = result[0].tab;
-        console.log(this.wizardTabs)
         this.changeTab(true);
         this.setWizardData();
       }
@@ -77,26 +77,24 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
-    this.submit += jump;
+    this.submit += 1;
     this.jump += jump;
   }
 
   changeTab($event) {
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-    this.cdr.detectChanges();
-  }
-
-  get title() {
-    if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta.hasOwnProperty("title")) {
-      return this.activeWizardTab.meta['title'];
+    if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+      this.title = this.activeWizardTab.meta['title'];
     } else {
-      return '';
+      this.title = null;
     }
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {
     sessionStorage.removeItem("wizard");
+    window.location.reload();
   }
 
 }

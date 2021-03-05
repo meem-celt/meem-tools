@@ -290,7 +290,8 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     ToggleComponent,
     CommonFormComponent,
     TargetingComponent,
-    DoubleClickFieldComponent
+    DoubleClickFieldComponent,
+    CommonDatatableComponent
   ],
   providers: [
     FormatNumberPipe,
