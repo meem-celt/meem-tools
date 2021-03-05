@@ -29,6 +29,7 @@ export class TextAreaComponent implements AfterViewInit {
       }
     }
     this.checkIfRequired();
+    this.checkIfTimeSelectedAlreadyPast();
     this.cdr.detectChanges();
   }
 
@@ -55,4 +56,18 @@ export class TextAreaComponent implements AfterViewInit {
     return this.form.get(this.fields.key);
   }
 
+  checkIfTimeSelectedAlreadyPast() {
+    if (this.fields.metaData && this.fields.metaData['lookUpField'] && this.fields.metaData['lookUpField']['checkIfTimeSelectedAlreadyPast']) {
+      this.form.controls[this.fields.metaData['lookUpField']['lookUpKey']].valueChanges.subscribe((value) => {
+        const val = this.form.controls[this.fields.key].value;
+         if(new Date().getTime() - new Date(value).getTime() > 0) {
+            this.form.controls[this.fields.key].setErrors({'required':true});
+            this.form.controls[this.fields.key].setValue(val);
+         } else {
+          this.form.controls[this.fields.key].setErrors({'required':false});
+          this.form.controls[this.fields.key].setValue(val);
+         }
+      });
+    }
+  }
 }
