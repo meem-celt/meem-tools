@@ -57,8 +57,8 @@ export class TextAreaComponent implements AfterViewInit {
   }
 
   checkIfTimeSelectedAlreadyPast() {
-    if (this.fields.metaData && this.fields.metaData['lookUpField'] && this.fields.metaData['lookUpField']['checkIfTimeSelectedAlreadyPast']) {
-      this.form.controls[this.fields.metaData['lookUpField']['lookUpKey']].valueChanges.subscribe((value) => {
+    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['checkIfTimeSelectedAlreadyPast']) {
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         const val = this.form.controls[this.fields.key].value;
          if(new Date().getTime() - new Date(value).getTime() > 0) {
             this.form.controls[this.fields.key].setErrors({'required':true});

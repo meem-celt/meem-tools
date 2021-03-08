@@ -76,9 +76,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValueOrUrlByOtherFields() {
-    if (this.fields.metaData && this.fields.metaData['lookUpField'] && this.fields.metaData['lookUpField']['lookUpKey']) {
-      const lookUp = this.fields.metaData['lookUpField'];
-      this.form.controls[this.fields.metaData['lookUpField']['lookUpKey']].valueChanges.subscribe(value => {
+    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
+      const lookUp = this.fields.metaData['lookUp'];
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
         if (value && value.hasOwnProperty('id') && value.id) {
           let param = {};
           if (lookUp['param']) {
@@ -122,8 +122,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setUrlByOtherField(lookUp, id) {
     if(lookUp['setUrl']) {
       this.form.controls[this.fields.key].setValue('');
-      let url = this.fields.metaData['lookUpField']['fieldUrl'];
-      url = url + this.fields.metaData['lookUpField']['lookUpKey'] + '=' + id + '&';
+      let url = this.fields.metaData['lookUp']['fieldUrl'];
+      url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';
       this.fields.url = url;        
     }
   }
