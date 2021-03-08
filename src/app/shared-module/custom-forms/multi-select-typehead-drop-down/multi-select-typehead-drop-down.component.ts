@@ -67,13 +67,34 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.setSearchFilterByLocalStorageKey();
     this.cdr.detectChanges();
   }
+  
+  clearFilerFromParams() {
+    this.params = Object.keys(this.params).filter(el => el === 'start' || el === 'search').reduce((obj, key) => {
+      obj[key] = this.params[key];
+      return obj;
+    }, {});
+  }
 
   checkIfUrlChangedByOtherFields() {
-    if (this.fields.metaData && this.fields.metaData['UrlChangedByOtherFeilds']) {
-      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key]['urlSetByOtherField']) {
-        this.fields.url = this.form.controls[this.fields.key]['urlSetByOtherField'];
-      }
-    } 
+    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'])
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+        if (value && value.hasOwnProperty('id') && value.id ) {
+          this.form.controls[this.fields.key].setValue('');
+          this.clearFilerFromParams();
+          if(this.fields.metaData['lookUp']['includeValueFromOtherField'] && value.name) {
+            if (this.form.controls[(value.name).toLowerCase()] && this.form.controls[(value.name).toLowerCase()].value) {
+              this.params[(value.name).toLowerCase()] = this.form.controls[(value.name).toLowerCase()].value.id;
+            } else {
+              this.params[(value.name).toLowerCase()] = '';
+            }            
+          } else {
+            this.params[this.fields.metaData['lookUp']['lookUpKey']] = value.id;  
+          }
+        } else {
+          this.form.controls[this.fields.key].setValue('');
+          this.clearFilerFromParams();
+        }
+      });
   }
 
   overrideWidth() {
