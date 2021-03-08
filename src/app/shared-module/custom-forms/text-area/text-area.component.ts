@@ -28,23 +28,8 @@ export class TextAreaComponent implements AfterViewInit {
         this.form.controls[this.fields.key].setValue(value);
       }
     }
-    this.checkIfRequired();
     this.checkIfTimeSelectedAlreadyPast();
     this.cdr.detectChanges();
-  }
-
-  checkIfRequired() {
-    this.form.controls[this.fields.key].statusChanges.subscribe(res => {
-      if(this.form.controls[this.fields.key] && this.form.controls[this.fields.key].errors) {
-        if(this.form.controls[this.fields.key].errors['required'] === true  ) {
-          this.fields['showIsRequired'] = true;
-          this.fields['required'] = true;
-        } else {
-          this.fields['showIsRequired'] = false;
-          this.fields['required'] = false;
-        }
-      }
-    });
   }
 
   onInput(event){
@@ -63,9 +48,13 @@ export class TextAreaComponent implements AfterViewInit {
          if(new Date().getTime() - new Date(value).getTime() > 0) {
             this.form.controls[this.fields.key].setErrors({'required':true});
             this.form.controls[this.fields.key].setValue(val);
+            this.fields['showIsRequired'] = true;
+            this.fields['required'] = true;
          } else {
           this.form.controls[this.fields.key].setErrors({'required':false});
           this.form.controls[this.fields.key].setValue(val);
+          this.fields['showIsRequired'] = false;
+          this.fields['required'] = false;
          }
       });
     }
