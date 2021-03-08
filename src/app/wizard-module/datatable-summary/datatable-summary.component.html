@@ -1,10 +1,20 @@
 <div class="col-12 p-0 d-flex h-100">
-    <app-datatable 
-        class="col-9 d-flex flex-column"
-        [dataTableId]="tableId" 
-        [externalData]="data"
-        [minHeight]="height"
-        [limit]="limit">
-    </app-datatable>
-    <wizard-summary class="col-3"></wizard-summary>
+    <div class="col-9 p-0 border-right">
+        <div class="sbh-14 d-color border-bottom">
+            <div class="p-3">Review Goals</div>
+        </div>
+        <app-datatable 
+            class="d-flex flex-column px-3"
+            [dataTableId]="tableId" 
+            [externalData]="data"
+            [minHeight]="height"
+            [limit]="limit">
+        </app-datatable>
+    </div>
+    <div class="col-3 p-0">
+        <div class="sbh-14 d-color border-bottom">
+            <div class="p-3">Tiktok_SepNov_Banner_Video_So….CPM</div>
+        </div>
+        <wizard-summary class=""></wizard-summary>
+    </div>
 </div>
