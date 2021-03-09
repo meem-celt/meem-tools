@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -19,7 +20,10 @@ export class ApprovalTabComponent implements OnInit {
   is_no_approval_required = false;
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  constructor(private service: ApiService,  private modalService: BsModalService, private snackbarService: SnackbarService,) { }
+  constructor(private service: ApiService,  private modalService: BsModalService, private snackbarService: SnackbarService,
+    private dataShare : DataShareService) { }
+
+  isLeadApproving = false;  
 
   ngOnInit(): void {
     this.approvalTable = [];
@@ -45,7 +49,10 @@ export class ApprovalTabComponent implements OnInit {
             }
           });
           this.isApprovalStateOpen[index] = true;
-          this.approvalTable.push(group);
+          for(let i =0 ;i<=20 ; i++) {
+            this.approvalTable.push(group);
+          }
+         
         });
        }
      });
@@ -66,18 +73,24 @@ export class ApprovalTabComponent implements OnInit {
         "approver_id":  this.approverId,
         "approve": true
       }
+      this.isLeadApproving = true;
       this.service.setApprovalStatus(this.leadId,data).subscribe(res => {
         if(res) {
           this.approvalTable = [];
           this.initialLoad = false;
+          this.isLeadApproving = false;
           this.modalService.hide(22);
           this.getApprovalStatus(this.leadId);
+          this.dataShare.toggleReloadDatatable(true);
           this.setToast('Lead has been approved succesfully');
         }
       }, err => {
+        this.isLeadApproving = false;
         this.modalService.hide(22);
         this.setToast('Lead has not been approved');
       });
+    } else {
+      this.setToast('Lead does not have approver id');
     }
   }
 

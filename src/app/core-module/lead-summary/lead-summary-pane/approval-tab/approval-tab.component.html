@@ -33,6 +33,9 @@
           <div class="sbh-12 d-color mt-2 fw-400" [ngClass]="approver.hasApproved ? 'op1' : 'op8'">
             {{approver.user__username}} <span *ngIf="approver.history_time"> ( {{approver.history_time}} )</span></div>
         </div>
+        <div *ngIf ="element.approvers && element.approvers.length === 0" class="text-start t-12 blue-haze-color mt-3">
+          No Approvers Assigned
+        </div>
       </accordion-group>
       <hr class="sl-color">
     </accordion>
@@ -46,6 +49,11 @@
 
 <ng-template #closeConfirmModal>
   <div class="close-confirm-modal bw-color">
+    <div class="position-absolute w-100 h-100 spinner" *ngIf="isLeadApproving">
+      <div class="d-flex text-center align-items-center">
+        <span class="spinner-border text-primary align-middle"></span>
+      </div>
+    </div>
     <div class="modal-body p-4">
       <div class="row">
         <div class="col">
@@ -54,8 +62,10 @@
       </div>
     </div>
     <div class="footer row m-0">
-      <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3">Cancel</button>
-      <button (click)="approveLead()" class="btn modal-btn btn-primary">Approve</button>
+      <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isLeadApproving"
+        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'">Cancel</button>
+      <button (click)="approveLead()" class="btn modal-btn btn-primary" [disabled]="isLeadApproving"
+        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'">Approve</button>
     </div>
   </div>
 </ng-template>
