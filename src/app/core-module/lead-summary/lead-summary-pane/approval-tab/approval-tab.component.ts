@@ -49,10 +49,7 @@ export class ApprovalTabComponent implements OnInit {
             }
           });
           this.isApprovalStateOpen[index] = true;
-          for(let i =0 ;i<=20 ; i++) {
-            this.approvalTable.push(group);
-          }
-         
+          this.approvalTable.push(group);
         });
        }
      });
