@@ -19,9 +19,10 @@ export class ApprovalTabComponent implements OnInit {
   approverArr = [];
   initialLoad = false;
   is_no_approval_required = false;
+  currentUserUsername;
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  constructor(private service: ApiService, private modalService: BsModalService, private snackbarService: SnackbarService,
+  constructor(private apiService: ApiService, private modalService: BsModalService, private snackbarService: SnackbarService,
     private dataShare: DataShareService) { }
 
   isLeadApproving = false;
@@ -29,10 +30,15 @@ export class ApprovalTabComponent implements OnInit {
   ngOnInit(): void {
     this.approvalTable = [];
     this.getApprovalStatus(this.leadId);
+    this.apiService.getUserProfileDetails().subscribe(result => {
+      if(result && result.username) {
+        this.currentUserUsername = result.username;
+      }
+    });
   }
 
   getApprovalStatus(leadId) {
-    this.service.getApprovalStatusByLead(leadId).subscribe(res => {
+    this.apiService.getApprovalStatusByLead(leadId).subscribe(res => {
       if (res) {
         this.approvalData = res;
         this.initialLoad = true;
@@ -45,6 +51,9 @@ export class ApprovalTabComponent implements OnInit {
           group['name'] = data;
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
+            if(res['user__username'] === this.currentUserUsername) {
+              group['isCurrentUser'] = true;
+            }
             if (res['timestampOfAction']) {
               res = ReconReportsTimeConversion.getTimeDifference(res, res['timestampOfAction']);
             }
@@ -54,7 +63,7 @@ export class ApprovalTabComponent implements OnInit {
         });
       }
     });
-    this.service.getLead(this.leadId, { fields: 'approvals_dict' }).subscribe(res => {
+    this.apiService.getLead(this.leadId, { fields: 'approvals_dict' }).subscribe(res => {
       if (res && res['approvals_dict']) {
         this.approverArr = res['approvals_dict'];
       }
@@ -74,7 +83,7 @@ export class ApprovalTabComponent implements OnInit {
           "approve": true
         }
         this.isLeadApproving = true;
-        this.service.setApprovalStatus(this.leadId, data).subscribe(res => {
+        this.apiService.setApprovalStatus(this.leadId, data).subscribe(res => {
           if (res) {
             this.approvalTable = [];
             this.initialLoad = false;

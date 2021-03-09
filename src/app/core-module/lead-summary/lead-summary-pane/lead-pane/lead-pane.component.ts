@@ -52,21 +52,26 @@ export class LeadPaneComponent implements OnInit {
    const params = {'fields' : this.fields};
    this.service.getLIneItemsByLeadId(this.leadId, '?fields=' + this.service.toQueryParams(params)).subscribe(res => {
      if(res && res.results) {
-       this.lineItemCount = res.results.length;
-       res.results.forEach((lineItem,index) => {
-         let data = {};
-         data['id'] = lineItem.id;
-         data['name'] = lineItem.name;
-         data['info'] = [
-           {'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM'''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM'''").concat(format(new Date(lineItem['endDate']), 'yy'))}`},
-           {'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity}(${lineItem.discount}%)`},
-           {'name': 'value', 'value': lineItem.value}
-         ]
-         this.lineItemsData.push(data);
-         if(res.results.length  == index + 1) {
-           this.loadLineItems = true;
-         }
-       });
+       if(res.results.length > 0) {
+        this.lineItemCount = res.results.length;
+        res.results.forEach((lineItem,index) => {
+          let data = {};
+          data['id'] = lineItem.id;
+          data['name'] = lineItem.name;
+          data['info'] = [
+            {'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM'''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM'''").concat(format(new Date(lineItem['endDate']), 'yy'))}`},
+            {'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity}(${lineItem.discount}%)`},
+            {'name': 'value', 'value': lineItem.value}
+          ]
+          this.lineItemsData.push(data);
+          if(res.results.length  == index + 1) {
+            this.loadLineItems = true;
+          }
+        });
+       } else {
+        this.lineItemCount = res.results.length;
+        this.loadLineItems = true;
+       }
      }
    }, () => {
      this.loadLineItems = true;
