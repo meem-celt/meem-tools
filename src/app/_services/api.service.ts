@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { URLSearchParams } from '@angular/http'
+import { Http, URLSearchParams } from '@angular/http'
 import { AppConfig } from '../app.config';
 
 import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
@@ -504,5 +504,21 @@ export class ApiService {
 
   submitApprovalForLead(leadId,data) {
     return this.http.post<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/',data, { headers: this.headers });
+  }
+
+  deleteLeadRODoc(id) {
+    return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, {headers: new HttpHeaders(), responseType: 'text' as 'json'});
+  }
+
+  deleteLeadDealGridDoc(id) {
+    return this.http.delete<any>(this.config.salesx + '/leadDealGridDoc/' + id + '/');
+  }
+
+  deleteLeadSupportingDoc(id) {
+    return this.http.delete<any>(this.config.salesx + '/leadSupportDoc/' + id + '/');
+  }
+
+  updateLeadDocuments(url, id, params) {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, {headers: new HttpHeaders()});
   }
 }

@@ -29,7 +29,7 @@
             <div class="col text-center my-4 blue-haze-color">No RO Documents</div>
         </div>
         <div *ngIf="roDocuments.length > 0" class="row m-0 mt-2">
-            <div *ngFor="let doc of roDocuments" class="doc-preview-wrapper">
+            <div (click)="openFilePreviewModal(i, 'uploadRODocuments')" *ngFor="let doc of roDocuments; let i=index" class="doc-preview-wrapper">
                 <div class="doc-preview-wrapper-inner">
                     <span class="icon2-ro-doc file-icon"></span>
                 </div>
@@ -72,7 +72,7 @@
             <div class="col text-center my-4 blue-haze-color">No Deal Grid Documents</div>
         </div>
         <div *ngIf="dealGridDocuments.length > 0" class="row m-0 my-4">
-            <div *ngFor="let doc of dealGridDocuments" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+            <div (click)="openFilePreviewModal(i, 'uploadDealGrid')" *ngFor="let doc of dealGridDocuments; let i = index" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
                 <div class="row m-0 h-100">
                     <div class="col-4 supporting-doc-inner-wrapper p-0">
                         <span class="icon2-ro-doc file-icon"></span>
@@ -91,7 +91,7 @@
             <div class="col text-center my-4 blue-haze-color">No Supporting Documents</div>
         </div>
         <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
-            <div *ngFor="let doc of supportingDocuments" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+            <div (click)="openFilePreviewModal(i, 'uploadSupportingDocs')" *ngFor="let doc of supportingDocuments; let i = index" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
                 <div class="row m-0 h-100">
                     <div class="col-4 supporting-doc-inner-wrapper p-0">
                         <span class="icon2-ro-doc file-icon"></span>
@@ -106,4 +106,4 @@
     </div>
 </div>
 
-<app-file-preview [docs]="roDocuments"></app-file-preview>
+<app-file-preview [docs]="currentDocArray" [formGroup]="currentFormGroup"></app-file-preview>

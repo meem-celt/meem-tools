@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -20,6 +19,7 @@ export class UploadModalComponent {
   formGroupName: string = '';
 
   formFields = [];
+  editMode: boolean = false;
   hide: boolean = false;
   uploadSubscription: any;
   successUpload = 0;
@@ -28,6 +28,7 @@ export class UploadModalComponent {
 
   // Files Array from Event Emitter
   files = [];
+  documentIds = [];
   activeFileIndex = 0;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
@@ -35,7 +36,6 @@ export class UploadModalComponent {
   constructor(
     private service: ApiService,
     private fieldCS: FieldControlService,
-    private router: Router,
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private modalService: BsModalService,
@@ -45,7 +45,25 @@ export class UploadModalComponent {
       if (result['isOpened'] === true) {
         this.formGroupName = result['formGroupName'];
         this.openModal(this.formGroupName);
-      } 
+        if (Array.isArray(result['docs'])) {
+          this.hide = true;
+          this.editMode = true;
+          setTimeout(() => {
+            result['docs'].forEach(doc => {
+              let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+              newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+              let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
+              formFields = this.fieldCS.toFormFieldObjects(formFields);
+              this.fieldCS.setValueToFormControl(newForm, this.formFields, doc);
+              this.files.push(doc['document']);
+              this.documentIds.push(doc['id']);
+              this.overallForm.push(newForm);
+            })
+            this.activeFileIndex = result['currentDoc'];
+            this.hide = false;
+          }, 1500);
+        }
+      }
     })
   }
 
@@ -54,61 +72,118 @@ export class UploadModalComponent {
       this.modalRef.hide();
       this.formFields = [];
       this.files = [];
+      this.documentIds = [];
       this.overallForm.reset();
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.successUpload > 0) {
         window.location.reload();
-      } 
+      }
     }
   }
 
-  submitForm() {
+  editItem() {
     let lead = localStorage.getItem('leadId');
     let form;
 
-    this.successUpload = 0;
+    let doc = this.overallForm.value[this.activeFileIndex];
+    if (doc['lineItems']) {
+      form = new FormData();
+      form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+      form.append('roStartDate', doc['roDateRange'].split(',')[0]);
+      form.append('roEndDate', doc['roDateRange'].split(',')[1]);
+      form.append('lead', lead);
+      form.append('roDate', doc['roDate']);
+      form.append('roValue', doc['roValue']);
+      form.append('roNumber', doc['roNumber']);
+      form.append('documentName', doc['roName']);
+      form.append('roBrandName', doc['roBrandName']);
+    } else {
+      form = new FormData();
+      form.append('documentName', doc['documentName']);
+      form.append('lead', lead);
+    }
 
-    // Upload each of the files.
-    this.overallForm.value.forEach((doc, index) => {
-      if (doc['lineItems']) {
-        form = new FormData();
-        form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
-        form.append('roStartDate', doc['roDateRange'].split(',')[0]);
-        form.append('roEndDate', doc['roDateRange'].split(',')[1]);
-        form.append('lead', lead);
-        form.append('document', this.files[index], doc['roName']);
-        form.append('roDate', doc['roDate']);
-        form.append('roValue', doc['roValue']);
-        form.append('roNumber', doc['roNumber']);
-        form.append('documentName', doc['roName']);
-        form.append('roBrandName', doc['roBrandName']);
-      } else {
-        form = new FormData();
-        form.append('document', this.files[index], doc['documentName']);
-        form.append('documentName', doc['documentName']);
-        form.append('lead', lead);
-      }
-      this.service.uploadDocuments(this.url, form).subscribe(result => {
-        if (result) {
-          this.successUpload = this.successUpload + 1;
+    this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
+      this.snackbarService.add({
+        msg: 'Document metadata has been edited.',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
+            }
+          }],
+        timeout: 2000
+      });
+      this.closeModal();
+    }, error => {
+      this.snackbarService.add({
+        msg: 'Document metadata could not be edited.',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
+            }
+          }],
+        timeout: 2000
+      });
+      this.closeModal();
+    }
+    )
+  }
+
+  submitForm() {
+    if (this.editMode) {
+      this.editItem();
+    } else {
+      let lead = localStorage.getItem('leadId');
+      let form;
+
+      this.successUpload = 0;
+
+      // Upload each of the files.
+      this.overallForm.value.forEach((doc, index) => {
+        if (doc['lineItems']) {
+          form = new FormData();
+          form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+          form.append('roStartDate', doc['roDateRange'].split(',')[0]);
+          form.append('roEndDate', doc['roDateRange'].split(',')[1]);
+          form.append('lead', lead);
+          form.append('document', this.files[index], doc['roName']);
+          form.append('roDate', doc['roDate']);
+          form.append('roValue', doc['roValue']);
+          form.append('roNumber', doc['roNumber']);
+          form.append('documentName', doc['roName']);
+          form.append('roBrandName', doc['roBrandName']);
+        } else {
+          form = new FormData();
+          form.append('document', this.files[index], doc['documentName']);
+          form.append('documentName', doc['documentName']);
+          form.append('lead', lead);
         }
-        if (this.successUpload === this.overallForm.value.length) {
-          this.snackbarService.add({
-            msg: 'Documents have been uploaded.',
-            action: [
-              {
-                text: "Close",
-                onClick: () => {
-                  this.snackbarService.clear();
-                }
-              }],
-            timeout: 2000
-          });
-          this.closeModal();
-        }
+        this.service.uploadDocuments(this.url, form).subscribe(result => {
+          if (result) {
+            this.successUpload = this.successUpload + 1;
+          }
+          if (this.successUpload === this.overallForm.value.length) {
+            this.snackbarService.add({
+              msg: 'Documents have been uploaded.',
+              action: [
+                {
+                  text: "Close",
+                  onClick: () => {
+                    this.snackbarService.clear();
+                  }
+                }],
+              timeout: 2000
+            });
+            this.closeModal();
+          }
+        })
       })
-    })
+    }
   }
 
   setActiveFileIndex(index) {

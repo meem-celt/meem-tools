@@ -1,5 +1,7 @@
 import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -12,25 +14,33 @@ export class FilePreviewComponent {
   stateSubscription: any;
 
   // List of Docs
-  @Input() docs = []
+  @Input() docs = [];
+  @Input() formGroup = '';
   currentDoc = 0;
+  title = '';
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
+  @ViewChild('deleteModal', { static: true }) deleteModal;
 
   constructor(
+    private service: ApiService,
+    private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private modalService: BsModalService
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
-      if (result) {
+      if (result['state'] === true) {
         this.openModal();
-      } 
+        this.currentDoc = result['index'];
+      }
     })
   }
 
   ngOnChanges(changes) {
     if (changes && changes.docs.currentValue) {
       this.docs = changes.docs.currentValue;
+      this.formGroup = changes.formGroup.currentValue;
+      this.setDocTypeTitle(this.formGroup);
     }
   }
 
@@ -38,17 +48,110 @@ export class FilePreviewComponent {
     this.modalRef = this.modalService.show(this.filePreviewModal, { class: 'modal-dialog-centered file-preview-modal' });
   }
 
-  viewFullSize() {
-    window.open(this.docs[this.currentDoc], "_blank");
+  openEditModal() {
+    this.closeModal();
+    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': this.docs, 'currentDoc': this.currentDoc });
+  }
+
+  openDeleteModal() {
+    this.modalRef = this.modalService.show(this.deleteModal, { class: 'modal-dialog-centered delete-modal' })
+  }
+
+  viewFullSize(url) {
+    window.open(url, "_blank");
+  }
+
+  setDocTypeTitle(form) {
+    switch (form) {
+      case 'uploadROLeadForm':
+        this.title = 'RO Document';
+        break;
+      case 'uploadDealGridLeadForm':
+        this.title = 'Deal Grid';
+        break;
+      case 'uploadSupportingDocsLeadForm':
+        this.title = 'Supporting Document';
+        break;
+    }
   }
 
   closeModal() {
     this.modalRef.hide();
-    this.dataShare.setFilePreviewModalState(false);
+    this.dataShare.setFilePreviewModalState({ state: false, index: null });
+  }
+
+  showDeleteSuccessToast() {
+    this.snackbarService.add({
+      msg: 'Document deleted successfully.',
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
+    setTimeout(() => {
+      window.location.reload();
+    }, 2500)
+  }
+
+  showDeleteFailureToast() {
+    this.snackbarService.add({
+      msg: 'Document could not be deleted.',
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
+    this.closeModal();
+  }
+
+  deleteDoc() {
+    switch (this.formGroup) {
+      case 'uploadROLeadForm':
+        this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          if (result) {
+            this.showDeleteSuccessToast();
+          } 
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        })
+        break;
+      case 'uploadDealGridLeadForm':
+        this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          if (result) {
+            this.showDeleteSuccessToast();
+          } 
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        })
+        break;
+      case 'uploadSupportingDocsLeadForm':
+        this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          if (result) {
+            this.showDeleteSuccessToast();
+          } 
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        })
+        break;
+    }
   }
 
   navigate(dir) {
-    switch(dir) {
+    switch (dir) {
       case 'l':
         if (this.currentDoc > 0) {
           this.currentDoc = this.currentDoc - 1;
