@@ -61,7 +61,7 @@ export class UploadModalComponent {
             })
             this.activeFileIndex = result['currentDoc'];
             this.hide = false;
-          }, 1500);
+          }, 2000);
         }
       }
     })
@@ -74,6 +74,7 @@ export class UploadModalComponent {
       this.files = [];
       this.documentIds = [];
       this.overallForm.reset();
+      this.editMode = false;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.successUpload > 0) {
