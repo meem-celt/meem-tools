@@ -15,79 +15,92 @@ export class ApprovalTabComponent implements OnInit {
   approvalTable: Array<{}>;
   isApprovalStateOpen = {};
   approvalData;
-  approverId;
+  approverGroup;
+  approverArr = [];
   initialLoad = false;
   is_no_approval_required = false;
+  currentUserUsername;
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  constructor(private service: ApiService,  private modalService: BsModalService, private snackbarService: SnackbarService,
-    private dataShare : DataShareService) { }
+  constructor(private apiService: ApiService, private modalService: BsModalService, private snackbarService: SnackbarService,
+    private dataShare: DataShareService) { }
 
-  isLeadApproving = false;  
+  isLeadApproving = false;
 
   ngOnInit(): void {
     this.approvalTable = [];
     this.getApprovalStatus(this.leadId);
+    this.apiService.getUserProfileDetails().subscribe(result => {
+      if(result && result.username) {
+        this.currentUserUsername = result.username;
+      }
+    });
   }
 
   getApprovalStatus(leadId) {
-     this.service.getApprovalStatusByLead(leadId).subscribe(res => {
-       if(res) {
+    this.apiService.getApprovalStatusByLead(leadId).subscribe(res => {
+      if (res) {
         this.approvalData = res;
         this.initialLoad = true;
-        if(res.no_approval_required) {
+        if (res.no_approval_required) {
           this.is_no_approval_required = true;
         }
-        Object.keys(res.groups).forEach((data,index) => {
+        Object.keys(res.groups).forEach((data, index) => {
           let group = {};
           group['isApproved'] = res.groups[data]['approvalStatusForGroup'] ? true : false;
           group['name'] = data;
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
-            if(res['timestampOfAction']) {
+            if(res['user__username'] === this.currentUserUsername) {
+              group['isCurrentUser'] = true;
+            }
+            if (res['timestampOfAction']) {
               res = ReconReportsTimeConversion.getTimeDifference(res, res['timestampOfAction']);
             }
           });
           this.isApprovalStateOpen[index] = true;
           this.approvalTable.push(group);
         });
-       }
-     });
-     this.service.getLead(this.leadId, { fields: 'approvals_dict' }).subscribe(res => {
+      }
+    });
+    this.apiService.getLead(this.leadId, { fields: 'approvals_dict' }).subscribe(res => {
       if (res && res['approvals_dict']) {
-        this.approverId = res.approvals_dict.approver_id; 
+        this.approverArr = res['approvals_dict'];
       }
     });
   }
- 
-  toggleChevron(i,$event) {
+
+  toggleChevron(i, $event) {
     this.isApprovalStateOpen[i] = $event;
   }
 
   approveLead() {
-    if(this.approverId) {
-      let data = {
-        "approver_id":  this.approverId,
-        "approve": true
-      }
-      this.isLeadApproving = true;
-      this.service.setApprovalStatus(this.leadId,data).subscribe(res => {
-        if(res) {
-          this.approvalTable = [];
-          this.initialLoad = false;
+    if (this.approverGroup) {
+      const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
+      if (approver && approver[0].approver_id) {
+        let data = {
+          "approver_id": approver[0].approver_id,
+          "approve": true
+        }
+        this.isLeadApproving = true;
+        this.apiService.setApprovalStatus(this.leadId, data).subscribe(res => {
+          if (res) {
+            this.approvalTable = [];
+            this.initialLoad = false;
+            this.isLeadApproving = false;
+            this.modalService.hide(22);
+            this.getApprovalStatus(this.leadId);
+            this.dataShare.toggleReloadDatatable(true);
+            this.setToast('Lead has been approved succesfully');
+          }
+        }, err => {
           this.isLeadApproving = false;
           this.modalService.hide(22);
-          this.getApprovalStatus(this.leadId);
-          this.dataShare.toggleReloadDatatable(true);
-          this.setToast('Lead has been approved succesfully');
-        }
-      }, err => {
-        this.isLeadApproving = false;
-        this.modalService.hide(22);
-        this.setToast('Lead has not been approved');
-      });
-    } else {
-      this.setToast('Lead does not have approver id');
+          this.setToast('Lead has not been approved');
+        });
+      } else {
+        this.setToast('Lead does not have approver id');
+      }
     }
   }
 
@@ -95,7 +108,8 @@ export class ApprovalTabComponent implements OnInit {
     this.modalService.hide(22);
   }
 
-  openConfirmModal() {
+  openConfirmModal(group) {
+    this.approverGroup = group;
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
 
