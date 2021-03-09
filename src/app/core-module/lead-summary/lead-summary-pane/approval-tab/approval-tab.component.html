@@ -22,7 +22,7 @@
           </div>
           <div class="col-4 px-0">
             <button class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5"
-              (click)="openConfirmModal()" *ngIf="!element.isApproved">Approve</button>
+              (click)="openConfirmModal(element.name)" *ngIf="!element.isApproved">Approve</button>
             <span class="float-right pull-right mx-2">
               <span [ngClass]="isApprovalStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             </span>

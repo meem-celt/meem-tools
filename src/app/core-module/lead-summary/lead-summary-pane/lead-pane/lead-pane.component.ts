@@ -68,6 +68,8 @@ export class LeadPaneComponent implements OnInit {
          }
        });
      }
+   }, () => {
+     this.loadLineItems = true;
    });
   }
 
