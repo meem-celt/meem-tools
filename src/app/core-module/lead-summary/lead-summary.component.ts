@@ -14,10 +14,15 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 export class LeadSummaryComponent implements OnInit {
   expandRevenue: boolean = false;
   addButtonToggle: boolean;
+  leadApprovalToggle: boolean;
   hide = false;
   page: string;
   title = "Lead List & Summary";
   paneKey: string;
+  leadClickName:string;
+  leadClickId:string;
+  summaryPaneTab;
+
 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -32,6 +37,16 @@ export class LeadSummaryComponent implements OnInit {
         }
       });
     }
+
+    this.dataShare.getApprovalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+           this.leadApprovalToggle = result['isOpened'];
+           this.leadClickId = result['id'];
+           this.leadClickName = result['name'];
+           this.summaryPaneTab = result['tab'];
+      }   
+    });
+
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
 

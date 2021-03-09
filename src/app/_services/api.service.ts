@@ -485,6 +485,22 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
+  getLIneItemsByLeadId(id,fields) {
+    return this.http.get<any>(this.config.lineItem + '?lead= +' +id + '&' + fields, { headers: this.headers });
+  }
+
+  getApprovalByLead(leadId) {
+    return this.http.get<any>(this.config.lead + leadId + '/?fields=id,approvals_dict', { headers: this.headers });
+  }
+
+  getApprovalStatusByLead(leadId) {
+    return this.http.get<any>(this.config.lead + leadId + '/approval_status/', { headers: this.headers });
+  }
+
+  setApprovalStatus(leadId,data) {
+    return this.http.put<any>(this.config.lead + leadId + '/update_approver/', data, { headers: this.headers });
+  }
+
   getDocumentsArray(url, id) {
     let fields = '&fields=id,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems';
     return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });

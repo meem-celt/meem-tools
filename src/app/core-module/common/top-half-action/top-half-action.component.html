@@ -1,5 +1,5 @@
 <div class="d-flex flex-row align-items-center">
-    <div class="px-0" [ngClass] = "isApproval ? 'col-9' : 'col-12'">
+    <div class="px-0" [ngClass] = "isApproval ? 'col-9' : isToBeApprove ? 'col-10  ml-2' : 'col-12'">
         <div class="hover-options loadingAnim">
             <div class="d-flex flex-row justify-content-end align-items-center">
                 <!-- <div *ngIf="!hideIcon" class="mr-24 action">
@@ -42,15 +42,15 @@
             </div>
         </div>
     </div>
-    <div class="col-3 ml-4">
-        <button *ngIf="isApproval" (click)="openConfirmModal()" class="btn btn-primary btn-md t-12"
-            style="display: block !important">Submit For Approval</button>
+    <div [ngClass] = "isApproval ? 'col-3 ml-4' : 'col-2 ml-4'">
+        <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()" class="btn btn-primary btn-md t-12"
+            style="display: block !important">{{ leadApprovalText }}</button>
     </div>
 </div>
 
 <ng-template #closeConfirmModal>
     <div class="close-confirm-modal bw-color">
-        <div class="position-absolute w-100 h-100 spinner" *ngIf="isSubmittingForApprovals">
+        <div class="position-absolute w-100 h-100 spinner" *ngIf="isLeadApprovalSubmit">
             <div class="d-flex text-center align-items-center">
               <span class="spinner-border text-primary align-middle"></span>
             </div>
@@ -58,15 +58,15 @@
         <div class="modal-body p-4">
             <div class="row">
                 <div class="col">
-                    Are you sure you want to submit the lead and all the line items under it for approval?
+                    {{ confirmModalText }}
                 </div>
             </div>
         </div>
         <div class="footer row m-0">
-            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isSubmittingForApprovals"
-            [ngClass]="isSubmittingForApprovals ? 'op5 cursor-disabled' : 'op1'">Cancel</button>
-            <button (click)="submitApprovalForLead()" class="btn modal-btn btn-primary" [disabled]="isSubmittingForApprovals"
-            [ngClass]="isSubmittingForApprovals? 'op5 cursor-disabled' : 'op1'">Submit</button>
+            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isLeadApprovalSubmit"
+            [ngClass]="isLeadApprovalSubmit ? 'op5 cursor-disabled' : 'op1'">Cancel</button>
+            <button (click)="isApproval ? submitApprovalForLead() : approveLead()" class="btn modal-btn btn-primary" [disabled]="isLeadApprovalSubmit"
+            [ngClass]="isLeadApprovalSubmit? 'op5 cursor-disabled' : 'op1'">Submit</button>
         </div>
     </div>
 </ng-template>
