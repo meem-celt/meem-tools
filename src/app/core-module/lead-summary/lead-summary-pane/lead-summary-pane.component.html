@@ -29,7 +29,7 @@
         <app-lead-pane [leadId]="leadId" [leadName]="name"></app-lead-pane>
     </div>
 
-    <div *ngIf="tab === 'approvalPane'" style="overflow-y: scroll;">
+    <div *ngIf="tab === 'approvalPane'">
         <app-approval-tab [leadId]="leadId"></app-approval-tab>
     </div>
 </div>

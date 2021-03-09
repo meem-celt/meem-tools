@@ -10,8 +10,8 @@
 }
 
 .group-content {
-  max-height: calc(100vh + 21px);
-  overflow-y: scroll;
+  max-height: calc(100vh - 15px);
+  overflow-y: auto;
   overflow-x: hidden;
 }
 
