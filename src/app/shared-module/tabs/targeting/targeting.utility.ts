@@ -1,3 +1,5 @@
+import { ApiService } from "src/app/_services/api.service";
+
 export class TargetingUtlity {
     public static addIncludedPresetToFormValues(included: any, formValues) {
         included.forEach(preset => {
@@ -75,28 +77,30 @@ export class TargetingUtlity {
         let values = formValues[formArrayName];
         if (config.view_name === 'isArrayTargeting' && values) {
             if (formArrayName === 'videoPositionTargeting') {
-                if (values.targetedPositions && values) {
+                if (values && values.targetedPositions) {
                     values.targetedPositions.forEach(element => {
-                        let tempArr = [];
-                        for (let j = 0; j < fields.length; j++) {
-                            const field = fields[j];
-                            if (field.key in element) {
-                                let a = Object.assign({}, field);
-                                if (field.key === 'podPositions') {
-                                    a.value = [];
-                                    element[field.key].map(el => {
-                                        a.value.push(el);
-                                    });
-                                } else {
-                                    a.value = element[field.key];
-                                    if (field.key === 'midrollIndex') {
-                                        a.value = a.value.toString();
+                        if (Object.keys(element).some(key => element[key] !== undefined)) {
+                            let tempArr = [];
+                            for (let j = 0; j < fields.length; j++) {
+                                const field = fields[j];
+                                if (field.key in element) {
+                                    let a = Object.assign({}, field);
+                                    if (field.key === 'podPositions') {
+                                        a.value = [];
+                                        element[field.key].map(el => {
+                                            a.value.push(el);
+                                        });
+                                    } else {
+                                        a.value = element[field.key];
+                                        if (field.key === 'midrollIndex') {
+                                            a.value = a.value;
+                                        }
                                     }
+                                    tempArr.push(a);
                                 }
-                                tempArr.push(a);
                             }
+                            processedFields.push(tempArr);
                         }
-                        processedFields.push(tempArr);
                     });
                 }
             } else {
@@ -284,11 +288,15 @@ export class TargetingUtlity {
         }
     }
 
-    public static setDayPartForSubmission(value, dayPartValue) {
+    public static setDayPartForSubmission(value, dayPartValue, wizard = false) {
         let time;
         let days = [];
         if (value.days.length >= 1) {
-            days = value.days.join(',');
+            if (!wizard) {
+                days = value.days.join(',');
+            } else {
+                days = value.days;
+            }
             if (value.startTime === 'EXCLUDE' && value.endTime === 'EXCLUDE') {
                 time = { 'startTime': value.startTime, 'endTime': value.endTime };
             } else {
@@ -316,14 +324,22 @@ export class TargetingUtlity {
         return { 'startTime': startTime, 'endTime': endTime };
     }
 
-    public static setKeyValueForSubmission(data, sectionKeyValue) {
+    public static setKeyValueForSubmission(data, sectionKeyValue, wizard = false) {
         let keyValPair = { 'key': '', 'operator': '', 'values': [] };
         if (data.key && data.values) {
-            keyValPair.key = data.key.id;
+            if (wizard) {
+                keyValPair.key = data.key;
+            } else {
+                keyValPair.key = data.key.id;
+            }
             keyValPair.operator = data.operator;
             if (data.values && data.values != '') {
                 data.values.filter(el => {
-                    keyValPair['values'].push(el.id);
+                    if (wizard) {
+                        keyValPair['values'].push(el);
+                    } else {
+                        keyValPair['values'].push(el.id);
+                    }
                 });
             }
             if (!Object.values(keyValPair).includes(undefined)) {
@@ -334,9 +350,17 @@ export class TargetingUtlity {
     }
 
     public static getSubmissionDataForGoalTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues,
-        keyValuesTargeting, dayPartTargetingValues, timeZoneValue) {
+        keyValuesTargeting, dayPartTargetingValues, timeZoneValue, formWizard = false, service: ApiService = null) {
+        let dayOfWeekMapping;
+        if (service) {
+            service.getWeekDays().subscribe(result => {
+                dayOfWeekMapping = result;
+            });
+        }
         let submissionData = {};
-        submissionData['campaign_ad_target_id'] = targetingId;
+        if (targetingId) {
+            submissionData['campaign_ad_target_id'] = targetingId;
+        }
         submissionData['targetingJSON'] = {};
         activePresetType.forEach(preset => {
             if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form.name === preset.form__name) {
@@ -347,8 +371,12 @@ export class TargetingUtlity {
                         let values = [];
                         if (currentForm.value[key]) {
                             currentForm.value[key].filter(val => {
-                                if (val.hasOwnProperty('id')) {
-                                    values.push(val['id']);
+                                if (formWizard) {
+                                    values.push(val);
+                                } else {
+                                    if (val.hasOwnProperty('id')) {
+                                        values.push(val['id']);
+                                    }
                                 }
                             });
                         }
@@ -362,7 +390,7 @@ export class TargetingUtlity {
                             keyValuesTargeting.forEach(element => {
                                 let sectionKeyValue = [];
                                 element.data.forEach(data => {
-                                    sectionKeyValue = this.setKeyValueForSubmission(data.value, sectionKeyValue);
+                                    sectionKeyValue = this.setKeyValueForSubmission(data.value, sectionKeyValue, formWizard);
                                 });
                                 if (sectionKeyValue.length > 0) {
                                     keyValueArr.push(sectionKeyValue);
@@ -373,7 +401,7 @@ export class TargetingUtlity {
                                 currentFormValues["keyValueTargeting"].forEach(element => {
                                     let sectionKeyValue = [];
                                     element.forEach(data => {
-                                        sectionKeyValue = this.setKeyValueForSubmission(data, sectionKeyValue);
+                                        sectionKeyValue = this.setKeyValueForSubmission(data, sectionKeyValue, formWizard);
                                     });
                                     if (sectionKeyValue.length > 0) {
                                         keyValueArr.push(sectionKeyValue);
@@ -386,45 +414,74 @@ export class TargetingUtlity {
                     else if (preset.form__name === 'videoPositionTargeting') {
                         let targetedPositions = [];
                         const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form.name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form.name].value : '';
-                        formValues.forEach(value => {
-                            let videoPosition = { 'positionType': '', 'podPositions': [] };
-                            if (!Object.values(value).includes('')) {
-                                if (value.podPositions && value.midrollIndex) {
-                                    videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
-                                    videoPosition.positionType = value.positionType.id;
-                                    if (value.podPositions) {
-                                        value.podPositions.filter(el => {
-                                            videoPosition['podPositions'].push(el.id);
-                                        });
+                        if (Object.keys(formValues).some(key => formValues[key] !== undefined)) {
+                            if (formWizard) {
+                                targetedPositions = formValues;
+                            } else {
+                                formValues.forEach(value => {
+                                    let videoPosition = { 'positionType': '', 'podPositions': [] };
+                                    if (!Object.values(value).includes('')) {
+                                        if (value.podPositions && value.midrollIndex) {
+                                            videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
+                                            videoPosition.positionType = value.positionType.id;
+                                            if (value.podPositions) {
+                                                value.podPositions.filter(el => {
+                                                    videoPosition['podPositions'].push(el.id);
+                                                });
+                                            }
+                                        }
+                                        targetedPositions.push(videoPosition);
                                     }
-                                }
-                                targetedPositions.push(videoPosition);
+                                });
                             }
-                        });
+                        }
+                        console.log(targetedPositions)
                         submissionData['targetingJSON'][preset.form__name]['targetedPositions'] = targetedPositions;
                     } else if (preset.form__name === 'dayPartTargeting') {
                         let dayPartValue = { 'timeZone': '', 'dayParts': [] };
                         if (timeZoneValue) {
                             dayPartValue.timeZone = timeZoneValue;
                             if (dayPartTargetingValues) {
-                                dayPartTargetingValues.forEach(value => {
-                                    dayPartValue = this.setDayPartForSubmission(value, dayPartValue);
-                                });
+                                if (formWizard) {
+                                    dayPartTargetingValues.forEach(value => {
+                                        let days = [];
+                                        value.days.forEach(day => {
+                                            days.push(dayOfWeekMapping.find(el => el.name == day));
+                                        });
+                                        value.days = days;
+                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                    });
+                                } else {
+                                    dayPartTargetingValues.forEach(value => {
+                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                    });
+                                }
                             } else {
                                 if (currentFormValues['dayPartTargeting']) {
                                     currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
-                                        value.days = value.days.map(el => { return el.name });
-                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue);
+                                        if (!formWizard) {
+                                            value.days = value.days.map(el => { return el.name });
+                                        }
+                                        dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
                                     });
                                 }
                             }
+                        } else {
+                            if (currentFormValues['dayPartTargeting']) {
+                                currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
+                                    dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                });
+                            } 
                         }
                         submissionData['targetingJSON'][preset.form__name] = dayPartValue;
                     } else {
                         const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form.name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form.name].value : '';
                         let valueArr = [];
                         formValues.forEach(value => {
-                            if (!Object.values(value).includes('')) {
+                            if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
+                                if (!formWizard && value['timeUnit'].hasOwnProperty('id')) {
+                                    value['timeUnit'] = value['timeUnit'].id;
+                                }
                                 valueArr.push(value);
                             }
                         });

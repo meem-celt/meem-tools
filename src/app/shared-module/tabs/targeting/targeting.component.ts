@@ -38,7 +38,9 @@ export class TargetingComponent {
   @Input() isReset;
   @Input() isUpdate: boolean = false;
   @Input() insideWizard;
+  @Input() presetShowDropDown = false;
   @Input() index;
+  @Input() submitTrigger;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -54,6 +56,7 @@ export class TargetingComponent {
   localIndex = 2;
   rightClickSubscription: Subscription;
   rightClickState = {};
+  showPresetDropDown = false;
   disabled = false;
   isLoadOnce = false;
 
@@ -85,13 +88,26 @@ export class TargetingComponent {
       this.targetingId = params['id'];
     });
     this.isLoadOnce = false;
+    this.initializeRequiredAPIToCache();
+  }
+
+  initializeRequiredAPIToCache() {
+    this.service.getWeekDays().subscribe();
   }
 
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData && changes.targetingData.currentValue) {
       if (this.preset === 'GoalTargetingPreset') {
-        this.targetingData = changes.targetingData.currentValue;
+        if (changes.targetingData.currentValue && this.insideWizard) {
+          if (changes.targetingData.currentValue.hasOwnProperty('targetingJSON')) {
+            this.targetingData = changes.targetingData.currentValue['targetingJSON'];
+          } else {
+            this.targetingData = {};
+          }
+        } else {
+          this.targetingData = changes.targetingData.currentValue;
+        }
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
       } else {
@@ -101,7 +117,6 @@ export class TargetingComponent {
           this.targetingData = values;
         } else {
           this.targetingData = changes.targetingData.currentValue;
-
         }
       }
       if(!this.isLoadOnce) {
@@ -119,6 +134,15 @@ export class TargetingComponent {
       if (changes.isUpdate.currentValue) {
         this.onSubmit(false);
       }
+    }
+
+    if (changes.submitTrigger && 
+          changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
+      this.targetingDataChange.emit(
+              TargetingUtlity.getSubmissionDataForGoalTargeting(
+                this.targetingId, this.activePresetType, this.allFormConfigurations,
+                this.form, this.formValues, this.keyValuesTargeting,
+                this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
     }
   }
 
@@ -421,7 +445,7 @@ export class TargetingComponent {
     if (this.preset === 'GoalTargetingPreset') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
+        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
       this.service.setGoalTargetingData(submissionData).subscribe(result => {
         if (result) {
            this.disableUpdate.emit(false);

@@ -1,0 +1,222 @@
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
+import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from '../custom-forms/_service/field-control.service';
+
+@Component({
+  selector: 'app-common-form',
+  templateUrl: './common-form.component.html',
+  styleUrls: ['./common-form.component.scss']
+})
+export class CommonFormComponent implements OnInit, OnChanges {
+  @Output() public values = new EventEmitter<any>();
+  @Output() public closed = new EventEmitter<boolean>();
+  @Output() public successSnackbarMessage = new EventEmitter<boolean>();
+  @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
+  @Input() formName: string;
+  @Input() id: number;
+  @Input() form: FormGroup;
+  @Input() submit: number;
+  @Input() externalData: any;
+  title: string = "";
+  subTitle;
+  initialLoad = false;
+  loader = false;
+  isFormReset = false;
+  formSubmitUrl: string;
+
+  fields: any[] = [];
+  isSave = false;
+  isUpdate = false;
+  addMore: string = "";
+  isSavePressed: boolean;
+  previousValues: {} = {};
+  currentValues: {} = {};
+  count = 0;
+  // addButtonToggle: boolean;
+
+  formFieldOrderingState: OrderingState[] = [];
+
+  constructor(private fieldCS: FieldControlService,
+      private api: ApiService) { }
+
+
+  ngOnInit() {
+    this.form = this.fieldCS.toFormGroup([]);
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.id && changes.id.currentValue) {
+      this.id = changes.id.currentValue;
+    }
+    if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
+      if (this.form && this.fields) {
+        const values = this.fieldCS.toValues(this.fields, this.form.value);
+        this.values.emit(values);
+      }
+    }
+    if (changes.externalData && changes.externalData.currentValue) {
+      this.externalData = changes.externalData.currentValue;
+    }
+    if (changes.formName && changes.formName.currentValue) {
+      this.initialLoad = false;
+      this.loader = false;
+      this.formName = changes.formName.currentValue;
+      this.getFormConfigurations(this.formName);
+    }
+  }
+
+
+  getFormConfigurations(formName): void {
+    this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+      this.loadForm(result.results);
+      this.setFormOrderingState(result.results);
+    });
+  }
+
+  loadForm(formData) {
+    formData.forEach(fields => {
+      if(!this.initialLoad) {
+        this.initialLoad = true;
+        if (this.id === undefined || this.id === null) {
+          this.loader = true;
+        }
+        this.title = fields.title;
+      }
+      if (fields.isMainForm) {
+        this.formSubmitUrl = fields.url;
+        this.isSave = fields.isSave;
+        this.isUpdate = fields.isUpdate;
+        this.successSnackbarMessage.emit(fields.success_snackbar);
+        this.errorSnackbarMessage.emit(fields.error_snackbar);
+      }
+      if (fields.showAddMore) {
+        this.addMore = fields.showAddMore;
+      }
+      this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
+      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
+      this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+      this.getEditData();
+    });
+    this.dynamicValueChangeListener(formData);
+  }
+
+  setDataToExistingForm(data) {
+    this.fields = this.fieldCS.toFormFieldObjects(this.fields);
+    if (data) {
+      this.fieldCS.populateValuesToFormFields(this.fields, data);
+    }
+    if (this.form.valid) {
+      this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
+    }
+    this.fieldCS.setValueToFormControl(this.form, this.fields);
+  }
+
+  getEditData() {
+    let dynamicFieldsKey = [];
+    if (this.externalData) {
+      this.setDataToExistingForm(this.externalData);
+      setTimeout(() => {
+        this.externalData = null;
+      }, 3000);
+    } else if (this.formSubmitUrl && this.id && !this.isFormReset) {
+      let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
+      for (let i = 0; i < keys.length; i++) {
+        if (this.previousValues.hasOwnProperty(keys[i])) {
+          dynamicFieldsKey.push(keys[i]);
+          delete keys[i];
+        }
+      }
+      keys = keys.filter(el => !(el in dynamicFieldsKey));
+      const params = {
+        "fields": keys.join(","),
+        "depth": 1
+      };
+      this.loader = false;
+      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
+        this.setDataToExistingForm(result);
+        setTimeout(() => {
+          this.loader = true;
+        }, 1200);
+      });
+    }
+  }
+
+  updateDynamicFieldsToNewValues(dynamicFieldsKey, results) {
+    dynamicFieldsKey.forEach(element => {
+      if (this.currentValues.hasOwnProperty(element) && results.hasOwnProperty(element)) {
+        results[element] = this.currentValues[element];
+      } else if (this.currentValues.hasOwnProperty(element)) {
+        Object.assign(results, {[element] : this.currentValues[element]});
+      }
+    });
+    return results;
+  }
+
+  setFormOrderingState(formData) {
+    let maxFormNumber = 0, maxOrderingNumber = 0;
+    if (this.formFieldOrderingState.length > 0) {
+      maxFormNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.formOrder));
+      maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
+    }
+    formData.forEach(fields => {
+      fields['fields'].forEach(field => {
+        maxOrderingNumber += 1;
+        const t: OrderingState = {
+          key: field['key'],
+          formOrder: maxFormNumber + 1,
+          orderingNumber: maxOrderingNumber
+        }
+        this.formFieldOrderingState.push(t);
+      });
+    });
+  }
+
+  deleteFormOrderingStateUsingFormOrder(formOrder) {
+    this.formFieldOrderingState = this.formFieldOrderingState.filter(el => el.formOrder <= formOrder);
+  }
+
+  dynamicValueChangeListener(formData) {
+    formData.forEach(fields => {
+      fields['fields'].forEach(field => {
+        if (field['isDynamic']) {
+          this.form.controls[field['key']].valueChanges.subscribe(value => {
+            Object.assign(this.currentValues, {[field['key']]: value});
+            if (value && value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value)) {
+              this.form.controls[field['key']].setValue(value);
+              const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
+              if (currentLevel.length > 0) {
+                const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);
+                this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
+                this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
+                this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
+              }
+              this.addMore = "";
+              const additionalFormName = field['key'].toString().concat('_', value['name'].toString());
+              this.getFormConfigurations(additionalFormName);
+            }
+          });
+        }
+      });
+    });
+  }
+
+
+  checkIsPreviousSame(key, value) {
+    if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
+      if (this.previousValues[key] === value['id']) {
+        return true;
+      } else {
+        this.previousValues[key] = value['id'];
+        return false;
+      }
+    }
+    Object.assign(this.previousValues, {[key]: value['id']});
+    return false;
+  }
+
+
+
+}

@@ -1,0 +1,18 @@
+<div class="rounded wizard-outline p-2 mr-3">
+    <div class="sbh-12">{{ data.name }}</div>
+    <div class="t-12 sub-title mt-1">{{ data.id }} | {{ data.startDate | date: "dd MMM '''yy" }} - {{ data.endData | date: "dd MMM '''yy" }}</div>
+    <div class="mt-2 d-flex justify-content-between">
+        <div class="d-flex flex-column justify-content-between">
+            <span class="t-14 d-color op8">{{ data.rate | numberFormat }} / {{ data.quantity }} ({{ data.discount }}%)</span>
+            <span class="sbh-12 ts6 mt-1">RATE / QTY (Disc.)</span>
+        </div>
+        <div class="d-flex flex-column justify-content-between">
+            <span class="t-14 d-color op8">{{ data.value | numberFormat }}</span>
+            <span class="sbh-12 ts6 mt-1">Line Item Value</span>
+        </div>
+        <div class="d-flex flex-column justify-content-between">
+            <span class="t-14 d-color op8">{{ data.exhaustedValue | numberFormat }}</span>
+            <span class="sbh-12 ts6 mt-1">Exhausted Value</span>
+        </div>
+    </div>
+</div>

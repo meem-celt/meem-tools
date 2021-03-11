@@ -12,13 +12,16 @@ import { GoalStateObject } from '../core-module/lead-detail/delivery-status/deli
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 import { Tabs } from '../shared-module/_model/tab.model';
+import { HttpClientService } from './http-client.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
 
-  constructor(private http: HttpClient, private config: AppConfig) { }
+  constructor(private http: HttpClient,
+    private cacheHttp: HttpClientService,
+    private config: AppConfig) { }
 
   private headers = new HttpHeaders({
     'Content-Type': 'application/json; charset=utf-8',
@@ -537,4 +540,9 @@ export class ApiService {
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, {headers: new HttpHeaders()});
   }
+  
+  getWeekDays(cached = 5): Observable<any> {
+    return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
+  }
 }
+
