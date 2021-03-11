@@ -13,7 +13,7 @@
             }
         }
         .doc-preview-wrapper {
-            width: 240px;
+            width: 235px;
             height: 384px;
             border: 1px solid $gainsboro;
             border-radius: 6px;
@@ -25,6 +25,7 @@
                 border: 1px solid $primary-blue;
                 border-radius: 6px;
                 height: 144px;
+                cursor: pointer;
                 .file-icon {
                     height: 100%;
                     display: flex;
@@ -48,6 +49,7 @@
             border: 1px solid $gainsboro;
             height: 70px;
             border-radius: 4px;
+            cursor: pointer;
             .supporting-doc-inner-wrapper {
                 background-color: $white-lilac;
                 .file-icon {

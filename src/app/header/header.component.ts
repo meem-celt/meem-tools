@@ -59,7 +59,7 @@ export class HeaderComponent implements OnInit {
       if (!this.displayPicture) {
         this.ovalBgColor = this.dataShare.getRandomColor();
       }
-    })
+    });
   }
 
   openCreateWizard(type) {
