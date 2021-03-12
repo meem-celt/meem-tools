@@ -4,8 +4,11 @@
             <div class="row m-0" style="min-height: 844px">
                 <!-- Doc Preview Column-->
                 <div class="col-8 p-0">
-                    <ngx-doc-viewer [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
+                    <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
                         class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
+                    <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])" class="viewer-wrapper image-preview-wrapper" style="height: 96%">
+                        <img class="w-100" [src]="docs[currentDoc]['document']" />
+                    </div>
                     <div class="row m-0">
                         <div class="col-12 text-center">
                             <span style="width: 200px" appEllipses
@@ -14,7 +17,7 @@
                             <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
                                 Size</a>
                             &bull;
-                            <a class="link-btn sbh-10">Download</a>
+                            <a [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
                         </div>
                     </div>
                 </div>
