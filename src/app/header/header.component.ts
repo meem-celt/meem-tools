@@ -82,6 +82,9 @@ export class HeaderComponent implements OnInit {
       case 'bulkgoals': 
         this.wizardService.toggleWizard({'open': true, 'type': 'bulkGoalsWizard'});
         break;
+      case 'goal':
+        localStorage.removeItem('goal');
+        this.wizardService.toggleWizard({'open': true, 'type': 'goalWizard'});
       default:
         break;
     }
