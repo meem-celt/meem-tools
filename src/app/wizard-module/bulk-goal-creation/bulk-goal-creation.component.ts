@@ -30,9 +30,7 @@ export class BulkGoalCreationComponent implements OnChanges {
 
   loadData() {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabID)) {
-      this.data = data[this.tabID];
-    }
+    this.data = data;
   }
 
   update() {
@@ -51,7 +49,7 @@ export class BulkGoalCreationComponent implements OnChanges {
 
   updateStorage(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    data[this.tabID] = this.data;
+    data = this.data;
     sessionStorage.setItem("wizard", JSON.stringify(data));
     if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});

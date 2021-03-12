@@ -36,17 +36,7 @@ export class BasicDetailFormComponent implements OnChanges {
 
   submitForm(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabID)) {
-      data[this.tabID] = event;
-    } else if (data && data.hasOwnProperty("steps")) {
-      data['steps'].push(this.tabID);
-      Object.assign(data, {[this.tabID]: event})
-    } else {
-      data = {
-        'steps': [this.tabID],
-        [this.tabID]: event
-      }
-    }
+    Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
     this.valueUpdated.emit(true);
   }

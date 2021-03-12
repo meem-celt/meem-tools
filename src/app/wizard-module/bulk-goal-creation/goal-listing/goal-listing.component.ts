@@ -18,7 +18,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
   showDFP = true;
   form: FormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
-  mouseHover: {}  = {'dfp': []};
+  mouseHover: {} = {};
+  adServerList: number[] = [];
 
   goalSelected = {};
 
@@ -32,9 +33,30 @@ export class GoalListingComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
+      console.log(this.data)
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
+      this.getAdServerList();
+    }
+  }
+
+  getAdServerList() {
+    this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.indexOf(item) === i);
+    this.adServerList.forEach(el => {
+      Object.assign(this.mouseHover, {[el]: []});
+    });
+  }
+
+  getGoals(index = null) {
+    if (this.data && this.data.hasOwnProperty('goals')) {
+      if (index === null) {
+        return this.data['goals'];
+      } else {
+        return this.data['goals'].filter(id => id.adServer === index);
+      }
+    } else {
+      return [];
     }
   }
 
@@ -57,46 +79,43 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   getCount(adserver) {
-    if (this.data && this.data.hasOwnProperty("goals") && this.data['goals'].hasOwnProperty(adserver)) {
-      return this.data['goals'][adserver].length;
-    }
-    return 0;
+    return this.getGoals(adserver).length;
   }
 
   addGoal(adserver) {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
-    this.data['goals'][adserver].push({'name': name});
+    this.getGoals().push({'name': name, 'adServer': adserver});
     this.mouseHover[adserver].push(false);
   }
 
   getSelectedGoal(adserver) {
-    if (this.goalSelected.hasOwnProperty(adserver)) {
-      return this.goalSelected[adserver];
-    } else {
-      Object.assign(this.goalSelected, { [adserver]: undefined });
+    if (this.goalSelected) {
+      if (this.goalSelected.hasOwnProperty(adserver)) {
+        return this.goalSelected[adserver];
+      } else {
+        Object.assign(this.goalSelected, { [adserver]: undefined });
+      }
     }
   }
 
   setGoalSelected(adserver, index) {
-    if (this.goalSelected.hasOwnProperty(adserver)) {
-      this.goalSelected[adserver] = index;
-    } else {
-      Object.assign(this.goalSelected, {[adserver]: index});
+    if (this.goalSelected) {
+      if (this.goalSelected.hasOwnProperty(adserver)) {
+        this.goalSelected[adserver] = index;
+      } else {
+        Object.assign(this.goalSelected, {[adserver]: index});
+      }
     }
     this.goalChangeOutput.emit({adserver: adserver, index: index});
   }
 
-  updateGoalName(event, adserver, index) {
-    this.data['goals'][adserver][index]['name'] = event;
-  }
-
   deleteTrigger(adserver, index) {
-    if (this.goalSelected[adserver] === index) {
+    if (this.goalSelected && this.goalSelected[adserver] === index) {
       this.goalSelected[adserver] = undefined;
       this.goalChangeOutput.emit({adserver: null, index: null});
       this.goalSelected = undefined;
     }
-    this.data['goals'][adserver].splice(index, 1);
+    this.getGoals(adserver).splice(index, 1);
     this.valueUpdate.emit(true);
   }
 }
