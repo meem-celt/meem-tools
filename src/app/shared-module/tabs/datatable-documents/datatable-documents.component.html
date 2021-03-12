@@ -51,8 +51,8 @@
                         LINE ITEMS ({{doc['lineItems'] ? doc['lineItems'].length : 0}})
                     </div>
                 </div>
-                <ng-template [ngIf]="doc['lineItems'] && doc['lineItems'].length > 0">
-                    <div *ngFor="let lineItem of doc['lineItems']" class="row m-0 mt-2 details-wrapper">
+                <div class="details-wrapper" *ngIf="doc['lineItems'] && doc['lineItems'].length > 0">
+                    <div *ngFor="let lineItem of doc['lineItems']" class="row m-0 mt-2 details-inner-wrapper">
                         <div class="col-12 p-0 t-10 d-color">
                             {{lineItem['name']}}
                         </div>
@@ -60,7 +60,7 @@
                             {{lineItem['id']}}
                         </div>
                     </div>
-                </ng-template>
+                </div>
             </div>
         </div>
     </div>
