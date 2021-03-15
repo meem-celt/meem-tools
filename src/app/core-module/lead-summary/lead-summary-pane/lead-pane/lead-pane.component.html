@@ -4,11 +4,11 @@
     <span class="p-3 t-12 ts6 d-color ">Fetching Lead Details</span>
   </div>
 </div>
-<div class="mx-4" *ngIf="leadFormLoaded && leadDetails">
+<div class="ml-4" *ngIf="leadFormLoaded && leadDetails">
     <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3"
     [innerHTML]="leadDetails.leadType.name | typeIcon"  tooltip="{{leadDetails.leadType.name}}" placement="top"
     container="body"></div>
-  <div class="grid-container mt-3">
+  <div class="grid-container mt-3 mr-4">
     <div class="grid-item" *ngFor="let data of data_dict | slice: 0: metaCountDisplay;let i=index"
       [ngClass]="data.name ? '' : 'p-0'">
       <span *ngIf="data.name">
