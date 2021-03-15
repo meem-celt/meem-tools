@@ -127,6 +127,7 @@ import { ContactFieldComponent } from './custom-forms/contact-field/contact-fiel
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
+import { SetCalcHeightDirective } from './_directive/setCalcHeight/set-calc-height.directive';
 
 @NgModule({
   declarations: [
@@ -235,6 +236,7 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     MultiSelectCheckboxDropdownTogglableComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
+    SetCalcHeightDirective,
   ],
   imports: [
     CommonModule,
@@ -293,6 +295,7 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     DoubleClickFieldComponent,
     CommonDatatableComponent,
     TypeIconPipe,
+    SetCalcHeightDirective,
   ],
   providers: [
     FormatNumberPipe,

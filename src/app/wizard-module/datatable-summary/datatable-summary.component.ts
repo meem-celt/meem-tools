@@ -9,10 +9,11 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Input() tableId: any;
   @Input() submit: any;
+  @Input() summaryKeys: [];
   data: any = [];
   height = '600px';
   limit = 14;
-  tabId = 1;
+  activeGoalData: any;
 
   constructor() { }
 
@@ -26,27 +27,19 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
     }
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit() { 
     if (window.innerHeight) {
       this.height = (window.innerHeight - 400).toString().concat('px');
       this.limit = Math.round((window.innerHeight - 400) / 40);
     }
   }
 
-
   loadData() {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabId)) {
-      data[this.tabId].forEach(element => {
-        if (element.hasOwnProperty('goals') && element['goals']) {
-          if (element['goals'].hasOwnProperty('dfp')) {
-            element['goals']['dfp'].forEach(dfp => {
-              this.data.push(dfp);
-            });
-          }
-        }
-      });
-    }
+    data.forEach(lineItems => {
+      if (lineItems && lineItems.hasOwnProperty('goals')) {
+        this.data.push(...lineItems['goals']);
+      }
+    });
   }
-
 }

@@ -28,6 +28,7 @@ import { DatatableState } from './datatable-state';
 export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
+  @Output() public outputData = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -825,6 +826,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             break;
           
           case (DatatableConfig.OUTPUTDATA):
+            if (event.row) {
+              this.outputData.emit(event.row);
+            }
             break;
         }
       }

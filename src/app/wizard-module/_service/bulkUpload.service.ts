@@ -3,7 +3,7 @@ export class BulkUpload {
 		return [{
             "id": 123400,
             "startDate": "2019-10-10",
-            "endData": "2020-10-10",
+            "endDate": "2020-10-10",
             "name": "Ticktok_Tier2Cities_20 sep19",
             "rate": 100,
             "quantity": 1000,
@@ -247,7 +247,7 @@ export class BulkUpload {
         {
             "id": 123401,
             "startDate": "2019-10-10",
-            "endData": "2020-10-10",
+            "endDate": "2020-10-10",
             "name": "sachin",
             "adServer": 1,
             "rate": 100,

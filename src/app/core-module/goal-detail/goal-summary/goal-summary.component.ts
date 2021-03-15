@@ -1,6 +1,4 @@
-import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitter, AfterViewInit } from '@angular/core';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -9,7 +7,7 @@ import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utilit
   styleUrls: ['./goal-summary.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class GoalSummaryComponent {
+export class GoalSummaryComponent implements AfterViewInit {
   goalDetails = {};
   table: Array<{}>;
   isOpenStates = {};
@@ -20,26 +18,16 @@ export class GoalSummaryComponent {
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
   loaded = false;
-  constructor(private service: ApiService,
-    private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.goalSummary && changes.goalSummary.currentValue !== undefined) {
       this.getSummaryPaneData(changes.goalSummary.currentValue);
+    } else {
+      this.getSummaryPaneData({});
     }
   }
-
-  // @HostListener('click')
-  // clickInside() {
-  //   this.dataShare.toggleCloseDatePicker(false);
-  // }
-
-  // @HostListener('document:click')
-  // clickout() {
-  //   this.dataShare.toggleCloseDatePicker(true);
-  // }
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isOpenStates[i] = isOpen;
@@ -50,9 +38,9 @@ export class GoalSummaryComponent {
       this.loaded = true;
     }, 500);
   }
- 
+
   getFrequencyTable(frequencytableDetails) {
-    //Creates a display format for the frequencytable
+    // Creates a display format for the frequencytable
     let frequencyTableHTML = "";
     let frequencySelected = [];
     frequencytableDetails.forEach(element => {
