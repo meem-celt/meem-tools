@@ -4,7 +4,7 @@
         <span class="p-3 t-12 ts6 d-color ">Fetching Line Items Details</span>
     </div>
 </div>
-<div *ngIf="lineItemData && lineItemData.length > 0 && loadLineItems"  style="overflow-y: scroll;">
+<div *ngIf="lineItemData && lineItemData.length > 0 && loadLineItems" class="lineItem-content">
     <div class="mr-4" *ngFor="let lineItem of lineItemData">
         <div class="mt-4 pl-2 line-item rounded">
             <div class="sbh-12 d-color pt-2" style="max-width: 300px;" appEllipses>{{ lineItem.name }}</div>
