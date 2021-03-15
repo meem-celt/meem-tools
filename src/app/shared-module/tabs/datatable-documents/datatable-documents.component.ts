@@ -20,6 +20,10 @@ export class DatatableDocumentsComponent implements OnInit {
   public dealGridDocuments = [];
   public supportingDocuments = [];
 
+  // For File Preview
+  public currentDocArray = [];
+  public currentFormGroup = '';
+
   @Input() public roDocUrl = '';
   @Input() public dealGridUrl = '';
   @Input() public supportingDocsUrl = '';
@@ -34,7 +38,7 @@ export class DatatableDocumentsComponent implements OnInit {
         this.urlId = params["id"];
         this.getDocuments();
       }
-    }); 
+    });
   }
 
   ngOnInit(): void {
@@ -63,20 +67,38 @@ export class DatatableDocumentsComponent implements OnInit {
   openUploadModal(form) {
     switch (form) {
       case 'uploadRODocuments':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO});
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
         break;
       case 'uploadDealGrid':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_DEAL_GRID});
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_DEAL_GRID });
         break;
       case 'uploadSupportingDocs':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING});
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING });
         break;
       default:
         break;
     }
   }
 
-  openFilePreviewModal() {
-    this.dataShare.setFilePreviewModalState(true);
+  openFilePreviewModal(index, type) {
+    switch (type) {
+        case 'uploadRODocuments':
+          this.currentDocArray = this.roDocuments;
+          this.currentFormGroup = LEAD_UPLOAD_RO;
+          this.dataShare.setFilePreviewModalState({ state: true, index });
+          break;
+        case 'uploadDealGrid':
+          this.currentDocArray = this.dealGridDocuments;
+          this.currentFormGroup = LEAD_UPLOAD_DEAL_GRID;
+          this.dataShare.setFilePreviewModalState({ state: true, index });
+          break;
+        case 'uploadSupportingDocs':
+          this.currentDocArray = this.supportingDocuments;
+          this.currentFormGroup = LEAD_UPLOAD_SUPPORTING;
+          this.dataShare.setFilePreviewModalState({ state: true, index });
+          break;
+        default:
+          break;
+    }
   }
 }

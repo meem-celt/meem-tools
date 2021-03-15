@@ -291,7 +291,8 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
     CommonFormComponent,
     TargetingComponent,
     DoubleClickFieldComponent,
-    CommonDatatableComponent
+    CommonDatatableComponent,
+    TypeIconPipe,
   ],
   providers: [
     FormatNumberPipe,

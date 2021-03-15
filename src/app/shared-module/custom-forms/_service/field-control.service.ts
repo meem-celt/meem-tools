@@ -65,7 +65,7 @@ export class FieldControlService {
       validator.push(Validators.minLength(field.minLength));
     }
     if (field.maxLength > 0) {
-      validator.push(Validators.minLength(field.maxLength));
+      validator.push(Validators.maxLength(field.maxLength));
     }
     if (field.regex.length > 0) {
       validator.push(Validators.pattern(field.regex));
