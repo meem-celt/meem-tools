@@ -64,28 +64,29 @@ export class TopHalfActionComponent implements OnInit {
               this.isApproval = false;
             });
           } else {
-            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-              if(result > 0) {
-                this.api.getApprovalByLead(this.pageId).subscribe(approvalData => {
-                    if(approvalData && approvalData.approvals_dict) {
-                      if(!approvalData.approvals_dict.hasApproved && approvalData.approvals_dict.canApprove) {
-                          this.isToBeApprove = true;
-                          this.leadApprovalText = 'Approve';
-                          this.confirmModalText = 'Are you sure you want to approve the lead and all the line items under it?';
-                          this.approverId =  approvalData.approvals_dict.approver_id;
-                      } else {
-                        this.isToBeApprove = false;
-                      }
-                    }
-                }, err => {
-                  this.isToBeApprove = false;
-                });
-              } else {
-                this.isToBeApprove = false;
-              }
-            }, err => {
-              this.isToBeApprove = false;
-            });
+            this.isToBeApprove = false;
+            // this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+            //   if(result > 0) {
+            //     this.api.getApprovalByLead(this.pageId).subscribe(approvalData => {
+            //         if(approvalData && approvalData.approvals_dict) {
+            //           if(!approvalData.approvals_dict.hasApproved && approvalData.approvals_dict.canApprove) {
+            //               this.isToBeApprove = true;
+            //               this.leadApprovalText = 'Approve';
+            //               this.confirmModalText = 'Are you sure you want to approve the lead and all the line items under it?';
+            //               this.approverId =  approvalData.approvals_dict.approver_id;
+            //           } else {
+            //             this.isToBeApprove = false;
+            //           }
+            //         }
+            //     }, err => {
+            //       this.isToBeApprove = false;
+            //     });
+            //   } else {
+            //     this.isToBeApprove = false;
+            //   }
+            // }, err => {
+            //   this.isToBeApprove = false;
+            // });
           }
        }, (error) => {
         this.isApproval = false;
