@@ -33,7 +33,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
-      console.log(this.data)
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
@@ -48,12 +47,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
     });
   }
 
-  getGoals(index = null) {
+  getGoals(adserver = null) {
     if (this.data && this.data.hasOwnProperty('goals')) {
-      if (index === null) {
+      if (adserver === null) {
         return this.data['goals'];
       } else {
-        return this.data['goals'].filter(id => id.adServer === index);
+        return this.data['goals'].filter(id => id.adServer === adserver);
       }
     } else {
       return [];
@@ -115,7 +114,11 @@ export class GoalListingComponent implements OnInit, OnChanges {
       this.goalChangeOutput.emit({adserver: null, index: null});
       this.goalSelected = undefined;
     }
-    this.getGoals(adserver).splice(index, 1);
+    if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
+      let data = this.getGoals(adserver);
+      data.splice(index, 1);
+      this.data['goals'] = data;
+    }
     this.valueUpdate.emit(true);
   }
 }
