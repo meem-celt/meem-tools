@@ -67,6 +67,18 @@ export class UploadModalComponent {
     })
   }
 
+  closeModalWithoutReload() {
+    if (this.modalRef) {
+      this.modalRef.hide();
+      this.formFields = [];
+      this.files = [];
+      this.documentIds = [];
+      this.overallForm.reset();
+      this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
+      this.editMode = false;
+    }
+  }
+
   closeModal() {
     if (this.modalRef) {
       this.modalRef.hide();
@@ -199,6 +211,7 @@ export class UploadModalComponent {
 
   handleFileRemoved(index) {
     this.overallForm.removeAt(index);
+    this.files.splice(index, 1);
   }
 
   handleFileUpload(files) {
