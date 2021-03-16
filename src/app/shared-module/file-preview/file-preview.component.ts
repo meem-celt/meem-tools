@@ -61,6 +61,14 @@ export class FilePreviewComponent {
     window.open(url, "_blank");
   }
 
+  checkIfImage(filename) {
+    if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+
   setDocTypeTitle(form) {
     switch (form) {
       case 'uploadROLeadForm':
