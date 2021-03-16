@@ -113,14 +113,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  setGoalSelected(adserver, index) {
-    if (this.goalSelected) {
-      if (this.goalSelected.hasOwnProperty(adserver)) {
-        this.goalSelected[adserver] = index;
-      } else {
-        Object.assign(this.goalSelected, {[adserver]: index});
-      }
-    }
+  setGoalSelected(adserver, index) { 
+    this.goalSelected = {};   
+    Object.assign(this.goalSelected, {[adserver]: index});
     this.goalChangeOutput.emit({adserver: adserver, index: index});
   }
 

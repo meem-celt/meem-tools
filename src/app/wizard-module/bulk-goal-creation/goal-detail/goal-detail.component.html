@@ -1,7 +1,7 @@
 <div class="pane-tabs mt-3 px-3" *ngIf="!hide && !selectGoal">
     <div class="t-14 pb-2 l-color d-flex justify-content-start">
         <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="showData(1);">Basic Details</span>
-        <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="showData(2);">Targeting</span>
+        <span *ngIf="fixedAdServerID!==goalSelection.adserver" class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="showData(2);">Targeting</span>
     </div>
 </div>
 <div *ngIf="!hide && !selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
