@@ -29,11 +29,13 @@ export class ApprovalTabComponent implements OnInit {
 
   ngOnInit(): void {
     this.approvalTable = [];
-    this.getApprovalStatus(this.leadId);
     this.apiService.getUserProfileDetails().subscribe(result => {
       if(result && result.username) {
         this.currentUserUsername = result.username;
+        this.getApprovalStatus(this.leadId);
       }
+    }, () =>{
+      this.getApprovalStatus(this.leadId);
     });
   }
 
