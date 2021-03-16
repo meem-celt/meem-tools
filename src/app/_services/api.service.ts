@@ -486,12 +486,12 @@ export class ApiService {
   }
 
   getDocumentsArray(url, id) {
-    let fields = '&fields=id,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems';
+    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems';
     return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });
   }
 
   getDocumentsArraySupporting(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,documentName,created_date', { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,documentName,created_date', { headers: this.headers });
   }
 
   uploadDocuments(url, params) {

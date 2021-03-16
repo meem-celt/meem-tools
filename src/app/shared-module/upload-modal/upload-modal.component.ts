@@ -90,7 +90,7 @@ export class UploadModalComponent {
     let form;
 
     let doc = this.overallForm.value[this.activeFileIndex];
-    if (doc['lineItems']) {
+    if (doc['roNumber']) {
       form = new FormData();
       form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
       form.append('roStartDate', doc['roDateRange'].split(',')[0]);
@@ -99,11 +99,11 @@ export class UploadModalComponent {
       form.append('roDate', doc['roDate']);
       form.append('roValue', doc['roValue']);
       form.append('roNumber', doc['roNumber']);
-      form.append('documentName', doc['roName']);
+      form.append('name', doc['name']);
       form.append('roBrandName', doc['roBrandName']);
     } else {
       form = new FormData();
-      form.append('documentName', doc['documentName']);
+      form.append('name', doc['name']);
       form.append('lead', lead);
     }
 
@@ -148,22 +148,22 @@ export class UploadModalComponent {
 
       // Upload each of the files.
       this.overallForm.value.forEach((doc, index) => {
-        if (doc['lineItems']) {
+        if (doc['roNumber']) {
           form = new FormData();
           form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
           form.append('roStartDate', doc['roDateRange'].split(',')[0]);
           form.append('roEndDate', doc['roDateRange'].split(',')[1]);
           form.append('lead', lead);
-          form.append('document', this.files[index], doc['roName']);
+          form.append('document', this.files[index], doc['name']);
           form.append('roDate', doc['roDate']);
           form.append('roValue', doc['roValue']);
           form.append('roNumber', doc['roNumber']);
-          form.append('documentName', doc['roName']);
+          form.append('name', doc['name']);
           form.append('roBrandName', doc['roBrandName']);
         } else {
           form = new FormData();
           form.append('document', this.files[index], doc['documentName']);
-          form.append('documentName', doc['documentName']);
+          form.append('name', doc['name']);
           form.append('lead', lead);
         }
         this.service.uploadDocuments(this.url, form).subscribe(result => {
