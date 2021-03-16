@@ -52,8 +52,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
-        const values = this.fieldCS.toValues(this.fields, this.form.value);
-        this.values.emit(values);
+        this.values.emit(this.form.value);
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {

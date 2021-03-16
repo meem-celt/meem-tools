@@ -1,51 +1,31 @@
-import { AfterViewInit, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 
 @Component({
   selector: 'wizard-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.scss']
 })
-export class SummaryComponent implements AfterViewInit, OnChanges {
+export class SummaryComponent implements OnChanges {
+  @ViewChild('metaElement') metaElement: ElementRef;
   @Input() data: any;
   @Input() keys: [];
   name = "Goal";
-  currency = "";
-  number = "";
-  metaData: any[];
-  metaCountDisplay = 6;
-
+  targetingCount = 0;
 
   constructor() { }
-
-  ngAfterViewInit() { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
-      this.processKey();
+      this.targetingCount = 0;
     }
   }
 
-  processKey() {
-    this.metaData = [];
-    this.keys.forEach((key: any) => {
-      let data = [];
-      key['keys'].forEach(element => {
-        if (this.data && this.data.hasOwnProperty(element)) {
-          data.push(this.data[element]);
-        }
-      });
-      let value: string;
-      if (key.hasOwnProperty('separator')) {
-        value = data.join(" " + key['separator'] + " ");
-      } else {
-        value = data.join("  ");
-      }
-      const t = {
-        'name': key['name'],
-        'value': value
-      };
-      this.metaData.push(t);
-    });
+  get metaHeight() {
+    if (this.metaElement &&  this.metaElement.nativeElement) {
+      return this.metaElement.nativeElement.offsetHeight + 50;
+    } else {
+      return 0;
+    }
   }
 }

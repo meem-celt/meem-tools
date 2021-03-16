@@ -28,6 +28,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.createNewForm();
+    this.getAdServerList();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -36,15 +37,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
-      this.getAdServerList();
     }
   }
 
   getAdServerList() {
-    this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.indexOf(item) === i);
-    this.adServerList.forEach(el => {
-      Object.assign(this.mouseHover, {[el]: []});
+    this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
+      if (result.results) {
+        this.adServerList = result.results;
+        this.adServerList.forEach(el => {
+          Object.assign(this.mouseHover, {[el['id']]: []});
+        });
+      }
     });
+    // this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.map(el => el.id).indexOf(item.id) === i);
   }
 
   getGoals(adserver = null) {
@@ -52,7 +57,11 @@ export class GoalListingComponent implements OnInit, OnChanges {
       if (adserver === null) {
         return this.data['goals'];
       } else {
-        return this.data['goals'].filter(id => id.adServer === adserver);
+        if (adserver && adserver.hasOwnProperty('id')) {
+          return this.data['goals'].filter(el => el.adServer.id === adserver.id);
+        } else {
+          return this.data['goals'].filter(el => el.adServer.id === adserver);
+        }
       }
     } else {
       return [];
@@ -91,7 +100,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
       'rate': this.data['rate'],
       'quantity': this.data['quantity']
     });
-    console.log(this.data)
     this.mouseHover[adserver].push(false);
   }
 

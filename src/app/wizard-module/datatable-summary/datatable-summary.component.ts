@@ -27,11 +27,13 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
     }
   }
 
-  ngAfterViewInit() { 
-    if (window.innerHeight) {
-      this.height = (window.innerHeight - 400).toString().concat('px');
-      this.limit = Math.round((window.innerHeight - 400) / 40);
-    }
+  ngAfterViewInit() {
+    setTimeout(() => {
+      if (window.innerHeight) {
+        this.height = (window.innerHeight - 400).toString().concat('px');
+        this.limit = Math.round((window.innerHeight - 400) / 40);
+      }
+    }, 500);
   }
 
   loadData() {

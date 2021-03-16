@@ -50,7 +50,7 @@ export class GoalSummaryComponent implements AfterViewInit {
     });
     if (frequencySelected.length > 0) {
       frequencyTableHTML += `
-      <div class="d-flex">
+      <div class="d-flex my-3">
         <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
         <div class="t-12 d-color op8 overflow-auto">${frequencySelected.join(", ")} </div>
       <div>
@@ -108,7 +108,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -121,7 +121,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -134,7 +134,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -147,7 +147,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -160,7 +160,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -173,7 +173,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -186,7 +186,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -204,7 +204,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         if (presetList && presetList.length > 0) {
           let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">TARGETING</div>
               <div class="t-12 d-color op8 overflow-auto text-capitalize">${videoPosText} </div>
             </div>`;
@@ -242,7 +242,7 @@ export class GoalSummaryComponent implements AfterViewInit {
             tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>`;
             preset.forEach(element => {
               tableContructBody += `
-              <div class="d-flex">
+              <div class="d-flex my-3">
                 <div class="sbh-10 ts6 l-color targeting-sub-title text-capitalize"> ${element.keyRel} </div>
                 <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize">${element.value} </div>
               </div>`;
@@ -269,7 +269,7 @@ export class GoalSummaryComponent implements AfterViewInit {
             let timeText = preset[0];
             let dayPartText = preset[1];
             tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title"> ${targeting} </div>
               <div class = "d-flex flex-column">
               <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
@@ -289,7 +289,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;

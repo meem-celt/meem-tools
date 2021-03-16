@@ -95,7 +95,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   getGoals(index) {
     if (this.data && this.data.hasOwnProperty('goals')) {
-      return this.data['goals'].filter(id => id.adServer === index);
+      return this.data['goals'].filter(id => id.adServer.id === index);
     } else {
       return [];
     }

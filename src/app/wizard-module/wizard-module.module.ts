@@ -15,6 +15,7 @@ import { GoalDetailComponent } from './bulk-goal-creation/goal-detail/goal-detai
 import { DatatableSummaryComponent } from './datatable-summary/datatable-summary.component';
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
 import { CoreModule } from '../core-module/core.module';
+import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
 
 
 
@@ -29,7 +30,8 @@ import { CoreModule } from '../core-module/core.module';
     GoalListingComponent,
     GoalDetailComponent,
     DatatableSummaryComponent,
-    SummaryComponent
+    SummaryComponent,
+    MetaGridComponent
   ],
   imports: [
     CommonModule,
