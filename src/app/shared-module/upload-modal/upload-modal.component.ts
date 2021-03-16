@@ -49,7 +49,8 @@ export class UploadModalComponent {
           this.hide = true;
           this.editMode = true;
           setTimeout(() => {
-            result['docs'].forEach(doc => {
+            let docs = [...result['docs']]
+            docs.forEach(doc => {
               let newForm: FormGroup = this.fieldCS.toFormGroup([]);
               newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
               let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
