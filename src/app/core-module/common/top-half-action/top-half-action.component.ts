@@ -30,6 +30,8 @@ export class TopHalfActionComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
+  adServerPush = [{type: 'all', name : 'Push to all ad servers'}];
+  show = false;
 
   constructor(
     private router: Router,
@@ -66,6 +68,13 @@ export class TopHalfActionComponent implements OnInit {
                     this.isApproval = goalCount > 0 ? true : false;
                     this.buttonText = 'Push To Adserver';
                     this.confirmModalText =  campaignData.adServer.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServer[0]} Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                    if(campaignData.adServer.length >= 1) {
+                      campaignData.adServer.forEach(adServer => {
+                        const server = {type: adServer, name : `Push to ${adServer}`};
+                        this.adServerPush.push(server);
+                      });
+                    }
+                    console.log(this.adServerPush)
                     this.cancelText = 'No';
                     this.submitText = 'Yes';
                     this.icon = 'icon2-pushed';
