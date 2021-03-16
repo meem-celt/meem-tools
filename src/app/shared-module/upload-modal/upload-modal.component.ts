@@ -79,7 +79,10 @@ export class UploadModalComponent {
 
       if (this.successUpload > 0) {
         window.location.reload();
+      } else if (this.editMode) {
+        window.location.reload();
       }
+      this.editMode = false;
     }
   }
 
