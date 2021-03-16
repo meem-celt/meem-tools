@@ -34,3 +34,9 @@
   top: 50%;
   left: 210px;
 }
+
+.icon2-pushed {
+  &::before {
+      color: $white-color;
+  }
+}
