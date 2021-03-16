@@ -14,6 +14,7 @@ import { GoalListingComponent } from './bulk-goal-creation/goal-listing/goal-lis
 import { GoalDetailComponent } from './bulk-goal-creation/goal-detail/goal-detail.component';
 import { DatatableSummaryComponent } from './datatable-summary/datatable-summary.component';
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
+import { CoreModule } from '../core-module/core.module';
 
 
 
@@ -35,6 +36,7 @@ import { SummaryComponent } from './datatable-summary/summary/summary.component'
     SharedModuleModule,
     ModalModule.forRoot(),
     NgxFileDropModule,
+    CoreModule
   ],
   providers: [WizardService],
   exports: [WizardComponent],

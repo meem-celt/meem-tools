@@ -1,3 +1,24 @@
 <div *ngIf="!data" class="d-flex w-100 align-items-center justify-content-center">Select an {{ name }}</div>
 
-<div></div>
+<div class="px-3" *ngIf="data" #metaElement>
+    <div class="grid-container mt-3">
+        <div class="grid-item" *ngFor="let meta of metaData;let i=index"
+            [ngClass]="meta.name ? '' : 'p-0'">
+            <span *ngIf="meta.name">
+                <div class="t-12 d-color" *ngIf="meta.value">{{ meta.value }}</div>
+                <div class="t-12 d-color" *ngIf="!meta.value">-</div>
+                <div class="sbh-10 pt-1 l-color ts6 text-uppercase" >{{ meta.name }}</div>
+            </span>
+            <div *ngIf="!meta.name && !meta.value" class="meta-empty-box-white w-100 h-100"></div>
+        </div>
+    </div>
+    <!-- <div class="pb-color sbh-12 pt-2 position-absolute mx-4 pr-2 cursor" style="right: 0;" *ngIf="count > 6 "
+        (click)="metaCountDisplay <= 6 ? metaCountDisplay = metaData.length : metaCountDisplay = 6">
+        {{ metaCountDisplay <= 6 ? 'View More' : 'View Less' }}
+    </div> -->
+</div>
+<div class="px-3" *ngIf="data" setCalcHeight [element]="metaElement">
+    <app-goal-summary 
+        [goalSummary] = "data['targetingJSON']">
+    </app-goal-summary>
+</div>

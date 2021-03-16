@@ -9,24 +9,22 @@
     <app-input-fields *ngFor="let field of fields" [fields]="field" [form]="form"></app-input-fields>
 </div>
 
-<div class="mt-3 d-color">
+<div class="mt-3 d-color" *ngFor="let adServer of adServerList;">
     <div class="d-flex justify-content-between align-items-center p-3">
-        <div class="sbh-14">DFP Goals ({{ getCount('dfp') }})</div>
+        <div class="sbh-14">{{ adServer }} Goals ({{ getCount(adServer) }})</div>
         <span (click)="showDFP=!showDFP" [ngClass]="showDFP? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-14 cursor"></span>
     </div>
-    <div *ngIf="showDFP && getCount('dfp')">
-        <div *ngFor="let dfpGoal of data['goals']['dfp'];let i=index;"
-                (mouseenter)="mouseHover['dfp'][i]=true;" (mouseleave)="mouseHover['dfp'][i]=false;"
-                class="d-flex align-items-center justify-content-between cursor p-3 t-14"
-                (click)="setGoalSelected('dfp', i)"
-                [ngClass]="i===getSelectedGoal('dfp') ? 'active-bg': ''">
-            <double-click-field [value]="dfpGoal['name']"  (valueChanges)="updateGoalName($event, 'dfp', i)"></double-click-field>
-            <div class="d-flex align-items-center">
-                <div *ngIf="mouseHover['dfp'][i]" class="icon2-delete ic-16 d-color mr-2" (click)="deleteTrigger('dfp', i)"></div>
-                <div *ngIf="i===getSelectedGoal('dfp')" 
-                    class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
-            </div>
+    <div *ngFor="let goals of getGoals(adServer);let i=index;"
+            (mouseenter)="mouseHover[adServer][i]=true;" (mouseleave)="mouseHover[adServer][i]=false;"
+            class="d-flex align-items-center justify-content-between cursor p-3 t-14"
+            (click)="setGoalSelected(adServer, i)"
+            [ngClass]="i===getSelectedGoal(adServer) ? 'active-bg': ''">
+        <double-click-field [value]="goals['name']"  (valueChanges)="goals['name'] = $event;"></double-click-field>
+        <div class="d-flex align-items-center">
+            <div *ngIf="mouseHover[adServer][i]" class="icon2-delete ic-16 d-color mr-2" (click)="deleteTrigger(adServer, i)"></div>
+            <div *ngIf="i===getSelectedGoal(adServer)" 
+                class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
         </div>
     </div>
-    <div class="t-12 pb-color cursor ts-6 p-3" (click)="addGoal('dfp')">+ Add Goal</div>
+    <div class="t-12 pb-color cursor ts-6 p-3" (click)="addGoal(1)">+ Add Goal</div>
 </div>

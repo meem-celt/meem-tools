@@ -1,11 +1,11 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
 
 @Component({
   selector: 'wizard-bulk-goal-creation',
   templateUrl: './bulk-goal-creation.component.html',
   styleUrls: ['./bulk-goal-creation.component.scss']
 })
-export class BulkGoalCreationComponent implements OnChanges {
+export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Input() submit: number;
   @Input() tabID: number;
@@ -19,20 +19,18 @@ export class BulkGoalCreationComponent implements OnChanges {
 
   constructor() { }
 
+  ngAfterViewInit() {
+    this.loadData();
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
       this.update();
     }
-    if (changes.tabID && changes.tabID.currentValue) {
-      this.loadData();
-    }
   }
 
   loadData() {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabID)) {
-      this.data = data[this.tabID];
-    }
+    this.data = JSON.parse(sessionStorage.getItem("wizard"));
   }
 
   update() {
@@ -51,7 +49,7 @@ export class BulkGoalCreationComponent implements OnChanges {
 
   updateStorage(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    data[this.tabID] = this.data;
+    data = this.data;
     sessionStorage.setItem("wizard", JSON.stringify(data));
     if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});

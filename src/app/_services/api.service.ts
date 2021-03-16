@@ -525,6 +525,10 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/',data, { headers: this.headers });
   }
 
+  getWeekDays(cached = 5): Observable<any> {
+    return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
+  }
+  
   deleteLeadRODoc(id) {
     return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, {headers: new HttpHeaders(), responseType: 'text' as 'json'});
   }
@@ -539,10 +543,6 @@ export class ApiService {
 
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, {headers: new HttpHeaders()});
-  }
-  
-  getWeekDays(cached = 5): Observable<any> {
-    return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
 }
 

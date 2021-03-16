@@ -109,11 +109,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           this.clearFilerFromParams();
         }
       });
-    if (this.fields.metaData && this.fields.metaData['UrlChangedByOtherFeilds']) {
-      if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key]['urlSetByOtherField']) {
-        this.fields.url = this.form.controls[this.fields.key]['urlSetByOtherField'];
-      }
-    }
   }
 
   overrideWidth() {
