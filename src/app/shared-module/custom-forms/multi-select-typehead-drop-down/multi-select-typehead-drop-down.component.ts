@@ -285,7 +285,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     // }
     let val = [];
     if (this.form.controls[this.fields.key].value) {
-      val = this.form.controls[this.fields.key].value;
+      val = [...this.form.controls[this.fields.key].value];
     }
     const index = val.findIndex(v => v.id === value.id);
     if (index > -1) {

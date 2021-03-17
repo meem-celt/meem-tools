@@ -38,7 +38,7 @@ export class FilePreviewComponent {
 
   ngOnChanges(changes) {
     if (changes && changes.docs.currentValue) {
-      this.docs = changes.docs.currentValue;
+      this.docs = [...changes.docs.currentValue];
       this.formGroup = changes.formGroup.currentValue;
       this.setDocTypeTitle(this.formGroup);
     }
@@ -50,7 +50,7 @@ export class FilePreviewComponent {
 
   openEditModal() {
     this.closeModal();
-    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': this.docs, 'currentDoc': this.currentDoc });
+    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc });
   }
 
   openDeleteModal() {
