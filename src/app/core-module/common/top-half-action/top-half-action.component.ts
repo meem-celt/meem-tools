@@ -30,8 +30,10 @@ export class TopHalfActionComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
-  adServerPush = [{type: 'all', name : 'Push to all ad servers'}];
+  adServerPush = [{type: 'all Ad', name : 'Push to all ad servers'}];
   show = false;
+  pushToMultipleGoals = false;
+  adServer;
 
   constructor(
     private router: Router,
@@ -67,14 +69,17 @@ export class TopHalfActionComponent implements OnInit {
                   if(campaignData) {
                     this.isApproval = goalCount > 0 ? true : false;
                     this.buttonText = 'Push To Adserver';
-                    this.confirmModalText =  campaignData.adServer.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServer[0]} Server?` : 'Are you sure you want to push this campaign to Ad Server?';
-                    if(campaignData.adServer.length >= 1) {
+                    this.confirmModalText =  campaignData.adServer.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServer[0]} server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                    if(campaignData.adServer.length > 1) {
                       campaignData.adServer.forEach(adServer => {
                         const server = {type: adServer, name : `Push to ${adServer}`};
                         this.adServerPush.push(server);
                       });
+                      this.pushToMultipleGoals = true;
                     }
-                    console.log(this.adServerPush)
+                    if(campaignData.adServer.length === 1) {
+                      this.adServer = {type: campaignData.adServer[0], 'name' : `Push to ${campaignData.adServer[0]}`}
+                    }
                     this.cancelText = 'No';
                     this.submitText = 'Yes';
                     this.icon = 'icon2-pushed';
@@ -257,8 +262,9 @@ export class TopHalfActionComponent implements OnInit {
     });
   }
 
-  pushToAdServer() {
-   console.log("sfdgchjbkllkjhgfcxdxfcgvhj")
+  pushToAdServer(opt) {
+    console.log(opt)
+   console.log(this.pushToMultipleGoals)
   }
 
   checkForSumbit() {
@@ -270,20 +276,12 @@ export class TopHalfActionComponent implements OnInit {
       this.approveLead();
 
       case('Push To Adserver') :
-      this.pushToAdServer();
-
+      this.pushToAdServer(this.adServer);
     }
-      
-    // if() {
-    //  
-    // } 
-    
-    // if (this.isToBeApprove) {
-    //   
-    // }
-
-    // if(this.isPushToAdServer) {
-
-    // }
-  }  
+  }
+  
+  setConfirmationText(server) {
+    this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(server.type)} servers?` : `Are you sure you want to push this campaign to ${(server.type)} server?`;
+    this.adServer = server.type;
+  }
 }

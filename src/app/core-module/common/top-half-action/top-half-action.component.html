@@ -42,20 +42,13 @@
             </div>
         </div>
     </div>
-    <div [ngClass] = "isApproval ? 'col-3 ml-4' : 'col-2 ml-4'">
-       
+    <div [ngClass]="isApproval ? 'col-3 ml-4' : 'col-2 ml-4'" *ngIf="!pushToMultipleGoals">
         <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()"
             class="btn btn-primary btn-md t-12 align-middle" style="display: block !important"> <span
                 class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>{{ buttonText }}</button>
-        
-        <button *ngIf="isApproval && adServerPush.length >= 2" (click)="openConfirmModal()"
-            class="btn btn-primary btn-md t-12 align-middle" style="display: block !important">
-            <div class="d-flex flex-row">
-                <span class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>
-                <span class="text-nowrap">{{ buttonText }}</span>
-                <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-16 pl-2"></span>
-            </div>
-        </button>
+    </div>
+    <div *ngIf="pushToMultipleGoals" [ngClass]="isApproval ? 'col-3 ml-2' : 'col-2 ml-2'">
+        <div *ngTemplateOutlet="pushMultipleGoals"></div>        
     </div>
 </div>
 
@@ -79,5 +72,19 @@
             <button (click)="checkForSumbit()" class="btn modal-btn btn-primary" [disabled]="isSubmit"
             [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'">{{ submitText }}</button>
         </div>
+    </div>
+</ng-template>
+
+<ng-template #pushMultipleGoals>
+    <button *ngIf="isApproval && adServerPush.length >= 2" (click)="show = !show" (clickOutside)="show=false"
+        class="btn btn-primary btn-md t-12 align-middle" style="display: block !important">
+        <div class="d-flex flex-row">
+            <span class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>
+            <span class="text-nowrap">{{ buttonText }}</span>
+            <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-16 pl-2"></span>
+        </div>
+    </button>
+    <div class="positon-absolute dropdown-content" *ngIf="show">
+        <option class="dropdown-options cursor" *ngFor="let opt of adServerPush" (click)="openConfirmModal();setConfirmationText(opt); show=false">{{opt.name}}</option>
     </div>
 </ng-template>
