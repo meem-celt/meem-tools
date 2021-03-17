@@ -1,15 +1,21 @@
 <app-skelton-loader *ngIf="!loaded" height="100%" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C"></app-skelton-loader>
 <div class="outer-rectangle w-100 h-100" *ngIf="deliveryData && loaded">
   <div class="col d-flex align-items-center justify-content-between p-3">
-    <span class="t-14 w-color text-capitalize">Goal Delivery Status</span>
+    <span class="t-14 w-color text-capitalize text-nowrap">Goal Delivery Status</span>
+    <div class="progress-bar bpw-color" style="width: 250px;">
+      <div class="goal-progress" [style.width]="'94%'">
+      </div>
+    </div>
+    <span class="sbh-14 w-color mx-n3">94%</span>
+    <span class="sbh-14 fw-400 text-nowrap hrb-color">(56s remaiming)</span>
     <div class="d-flex align-items-center">
-      <div class="d-flex states-header mr-3 py-2  pl-4">
+      <!-- <div class="d-flex states-header mr-3 py-2  pl-4">
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
           <span class="ml-2">{{data.key}} ({{data.value}})</span>
         </div>
-      </div>
+      </div> -->
       <span (click)="expandView()" class="op5 cursor pww-color"
         [ngClass]="expandDeliveryStatus ? 'icon2-collapse ' : 'icon2-expand'" style="font-size: 16px"></span>
     </div>

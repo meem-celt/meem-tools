@@ -30,7 +30,7 @@ export class TopHalfActionComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
-  adServerPush = [{type: 'all Ad', name : 'Push to all ad servers'}];
+  adServerPush = [{type: 'all Ad', name : 'Push to all Ad Servers'}];
   show = false;
   pushToMultipleGoals = false;
   adServer;
@@ -69,7 +69,7 @@ export class TopHalfActionComponent implements OnInit {
                   if(campaignData) {
                     this.isApproval = goalCount > 0 ? true : false;
                     this.buttonText = 'Push To Adserver';
-                    this.confirmModalText =  campaignData.adServer.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServer[0]} server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                    this.confirmModalText =  campaignData.adServer.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServer[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
                     if(campaignData.adServer.length > 1) {
                       campaignData.adServer.forEach(adServer => {
                         const server = {type: adServer, name : `Push to ${adServer}`};
@@ -281,7 +281,7 @@ export class TopHalfActionComponent implements OnInit {
   }
   
   setConfirmationText(server) {
-    this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(server.type)} servers?` : `Are you sure you want to push this campaign to ${(server.type)} server?`;
+    this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(server.type)} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
     this.adServer = server.type;
   }
 }
