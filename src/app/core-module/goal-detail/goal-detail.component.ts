@@ -33,7 +33,7 @@ export class GoalDetailComponent implements OnInit {
   goalTargeingData;
   expandMetaData = false;
   goalSummary;
-  preset = 'VideoPlazaGoalTargetingPreset';
+  preset;
   adServer;
 
   @ViewChild('title', { static: false }) title: ElementRef;
@@ -116,8 +116,8 @@ export class GoalDetailComponent implements OnInit {
   getMetaData(id) {
     this.service.getgoalMetadata(id).subscribe(result => {
       if(result) {
-      //  this.adServer = result.filter(el => el.name === 'Ad Server')[0].value;
-     //   this.setGoalPreset();
+       this.adServer = result.filter(el => el.name === 'Ad Server')[0].value;
+       this.setGoalPreset();
         this.metaData = result;
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;
@@ -143,7 +143,6 @@ export class GoalDetailComponent implements OnInit {
         this.preset = 'Fixed';
         break;
     }
-    console.log(this.preset)
     return this.preset;
   }
 
