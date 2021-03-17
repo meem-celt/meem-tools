@@ -105,11 +105,17 @@ export class CommonFormComponent implements OnInit, OnChanges {
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data) {
       this.fieldCS.populateValuesToFormFields(this.fields, data);
+      this.fields.map(el => el.key).forEach(key => {
+        if (data.hasOwnProperty(key)) {
+          delete data[key];
+          delete this.externalData[key];
+        }
+      });
     }
-    if (this.form.valid) {
-      this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
-    }
-    this.fieldCS.setValueToFormControl(this.form, this.fields);
+    this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
+    setTimeout(() => {
+      this.fieldCS.setValueToFormControl(this.form, this.fields);
+    }, 100);
   }
 
   getEditData() {
@@ -118,7 +124,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.setDataToExistingForm(this.externalData);
       setTimeout(() => {
         this.externalData = null;
-      }, 3000);
+      }, 5000);
     } else if (this.formSubmitUrl && this.id && !this.isFormReset) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
@@ -184,7 +190,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
             if (value && value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value)) {
-              this.form.controls[field['key']].setValue(value);
+              // this.form.controls[field['key']].setValue(value);
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
                 const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);

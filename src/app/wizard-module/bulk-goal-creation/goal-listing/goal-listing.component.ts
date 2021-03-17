@@ -93,6 +93,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   addGoal(adserver) {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     this.getGoals().push({
+      'id': this.getGoals().length + 1,
       'name': name,
       'adServer': adserver,
       'startDate': this.data['startDate'],
@@ -128,7 +129,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
       let data = this.getGoals(adserver);
       data.splice(index, 1);
-      this.data['goals'] = data;
+      this.data['goals'] = this.data['goals'].filter(el => el.adServer.id !== adserver).concat(data)
     }
     this.valueUpdate.emit(true);
   }

@@ -13,7 +13,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
   @Input() data;
-  goalSelection: {adserver: string, goalIndex: number} = {adserver: null, goalIndex: null};
+  goalSelection: {adserver: any, goalIndex: number} = {adserver: null, goalIndex: null};
   goalData: any = {};
   tab = 1;
   swapTab = 1;
@@ -37,8 +37,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   getAdServerList() {
     this.api.getBaseURL('core/adServer/?fields=id&name__icontains=Fixed').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
-        this.fixedAdServerID = result.results[0]['id']
-        console.log(this.fixedAdServerID)
+        this.fixedAdServerID = result.results[0]['id'];
       }
     });
   }

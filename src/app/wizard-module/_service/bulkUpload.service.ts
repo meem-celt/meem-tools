@@ -12,6 +12,7 @@ export class BulkUpload {
             "discount": 2,
             "goals": [
                 {
+                    "id": 1,
                     "name": "TickDFP",
                     "adServer": {'id': 1, 'name': 'DFP'},
                     "lineItemBulkUploadConfig": 30,
@@ -178,6 +179,7 @@ export class BulkUpload {
                     }
                 },
                 {
+                    "id": 2,
                     "name": "Goal 2",
                     "adServer":{'id': 1, 'name': 'DFP'},
                     "value": 100000,

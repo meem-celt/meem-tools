@@ -827,6 +827,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           
           case (DatatableConfig.OUTPUTDATA):
             if (event.row) {
+              this.selected = [];
+              this.selected.push(event.row);
               this.outputData.emit(event.row);
             }
             break;
