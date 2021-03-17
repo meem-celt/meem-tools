@@ -16,22 +16,18 @@ export class BasicDetailFormComponent implements OnChanges {
   form: FormGroup;
   externalData: any;
 
-  constructor() { }
+  constructor() {
+    this.loadForm();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.tabID && changes.tabID.currentValue >= 0) {
-      this.loadForm();
-    }
     if (changes.submit && changes.submit.currentValue > 0) {
       this.submit = changes.submit.currentValue;
     }
   }
 
   loadForm() {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty("steps") && data["steps"].includes(this.tabID)) {
-      this.externalData = data[this.tabID];
-    }
+    this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
   }
 
   submitForm(event) {

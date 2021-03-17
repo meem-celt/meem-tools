@@ -30,7 +30,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   }
 
   loadData() {
-    this.data = JSON.parse(sessionStorage.getItem("wizard"));
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data && data.hasOwnProperty('lineItems')) {
+      this.data = data['lineItems'];
+    }
   }
 
   update() {
@@ -49,7 +52,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   updateStorage(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    data = this.data;
+    Object.assign(data, {'lineItems': this.data});
     sessionStorage.setItem("wizard", JSON.stringify(data));
     if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});

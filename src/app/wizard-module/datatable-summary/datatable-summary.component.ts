@@ -38,10 +38,12 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
 
   loadData() {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    data.forEach(lineItems => {
-      if (lineItems && lineItems.hasOwnProperty('goals')) {
-        this.data.push(...lineItems['goals']);
-      }
-    });
+    if (data && data.hasOwnProperty('lineItems')) {
+      data['lineItems'].forEach(lineItems => {
+        if (lineItems && lineItems.hasOwnProperty('goals')) {
+          this.data.push(...lineItems['goals']);
+        }
+      });
+    }
   }
 }
