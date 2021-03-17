@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -12,7 +13,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
   @Input() data;
-  goalSelection: {adserver: string, goalIndex: number} = {adserver: null, goalIndex: null};
+  goalSelection: {adserver: any, goalIndex: number} = {adserver: null, goalIndex: null};
   goalData: any = {};
   tab = 1;
   swapTab = 1;
@@ -22,11 +23,23 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   formName = "bulkUploadPerGoalBasicDetail";
   hide = false;
   selectGoal = false;
+  showTargeting = true;
+  fixedAdServerID: number;
 
-  constructor() { }
+  constructor(private api: ApiService) {
+    this.getAdServerList();
+  }
 
   ngAfterViewInit() {
     this.goalData = this.getDataAdserver();
+  }
+
+  getAdServerList() {
+    this.api.getBaseURL('core/adServer/?fields=id&name__icontains=Fixed').subscribe(result => {
+      if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
+        this.fixedAdServerID = result.results[0]['id'];
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -46,7 +59,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       } else {
         if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex 
                       || this.adserverSelection !== this.goalSelection.adserver)) {
-                        console.log("changes")
           this.submit += 1;
         }
       }
@@ -73,7 +85,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   
   submitForm(event) {
     Object.assign(this.getDataAdserver(), event);
-    this.tab = this.swapTab;
+    if (this.tab === this.swapTab) {
+      this.tab = 1;
+    } else {
+      this.tab = this.swapTab;
+    }
     this.valueUpdated.emit(true);
     this.hide = true;
 
@@ -84,6 +100,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       this.tabChanged = false;
     }, 500);
     this.goalData = this.getDataAdserver();
+
   }
 
   showData(index) {
@@ -95,7 +112,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   getGoals(index) {
     if (this.data && this.data.hasOwnProperty('goals')) {
-      return this.data['goals'].filter(id => id.adServer === index);
+      return this.data['goals'].filter(id => id.adServer.id === index);
     } else {
       return [];
     }

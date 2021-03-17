@@ -12,10 +12,18 @@ export class BulkUpload {
             "discount": 2,
             "goals": [
                 {
+                    "id": 1,
                     "name": "TickDFP",
-                    "adServer": 1,
+                    "adServer": {'id': 1, 'name': 'DFP'},
                     "lineItemBulkUploadConfig": 30,
                     "environemtType": 2,
+                    "startDate": "2019-10-10",
+                    "endDate": "2020-10-10",
+                    "rate": 100,
+                    "quantity": 1000,
+                    "value": 100000,
+                    "exhaustedValue": 22000,
+                    "discount": 2,
                     "dfpMasterAdFormat": [
                         3421,
                         1130
@@ -171,76 +179,12 @@ export class BulkUpload {
                     }
                 },
                 {
-                    "name": "Goal 2"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 3"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 4"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 5"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 6"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 7"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 8"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 9"
-                    ,
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 10",
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 11",
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 12",
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 13",
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 14",
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 15",
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 16",
-                    "adServer": 1
-                },
-                {
-                    "name": "Goal 17",
-                    "adServer": 1
+                    "id": 2,
+                    "name": "Goal 2",
+                    "adServer":{'id': 1, 'name': 'DFP'},
+                    "value": 100000,
+                    "exhaustedValue": 22000,
+                    "discount": 2,
                 }
             ]
         },
@@ -249,7 +193,7 @@ export class BulkUpload {
             "startDate": "2019-10-10",
             "endDate": "2020-10-10",
             "name": "sachin",
-            "adServer": 1,
+            "adServer": {'id': 1, 'name': 'DFP'},
             "rate": 100,
             "quantity": 1000,
             "value": 100000,

@@ -29,9 +29,12 @@ ul {
 .form-elements {
   overflow: auto;
   overflow-x: hidden;
+  margin: 0 auto;
+}
+
+.targeting-form-height {
   min-height: 300px;
   max-height: 300px;
-  margin: 0 auto;
 }
 
 .spinner {

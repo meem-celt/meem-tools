@@ -70,12 +70,12 @@
                         </div>
                     </div>
                 </div> -->
-                <div class="t-10 l-color pt-1">
+                <div class="t-10 l-color pt-1" [ngClass]="insideWizard ? 'pt-3' : 'pt-1'">
                     {{ getActiveTab()['description'] }}
                 </div>
             </div>
             <br *ngIf="presetShowDropDown">
-            <div class="form-elements" style="height: calc(100% - 30px);">
+            <div class="form-elements" style="height: calc(100% - 30px);" [ngClass]="insideWizard ? '': 'targeting-form-height'" >
                 <div class="p-3 h-100">
                     <div class="h-100 overflow-auto" *ngIf="isFormArray">
                         <div *ngIf="formFields">
