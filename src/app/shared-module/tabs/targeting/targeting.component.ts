@@ -90,7 +90,8 @@ export class TargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData && changes.targetingData.currentValue) {
-      if (this.preset === 'GoalTargetingPreset') {
+      if (this.preset === 'DFPGoalTargetingPreset' || this.preset === 'VideoPlazaGoalTargetingPreset' ||
+        this.preset === 'VMaxGoalTargetingPreset') {
         this.targetingData = changes.targetingData.currentValue;
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
@@ -418,18 +419,19 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
-    if (this.preset === 'GoalTargetingPreset') {
+    if (this.preset === 'DFPGoalTargetingPreset' || this.preset === 'VideoPlazaGoalTargetingPreset' ||
+      this.preset === 'VMaxGoalTargetingPreset') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
       this.service.setGoalTargetingData(submissionData).subscribe(result => {
         if (result) {
-           this.disableUpdate.emit(false);
+          this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
           this.setToast('Goal targeting has been updated');
         }
       }, err => {
-         this.disableUpdate.emit(false);
+        this.disableUpdate.emit(false);
         this.setToast('Goal targeting has not been updated');
       });
     } else {
@@ -517,7 +519,8 @@ export class TargetingComponent {
 
   resetForm() {
     this.formReloaded = false;
-    if (this.preset === 'GoalTargetingPreset') {
+    if (this.preset === 'DFPGoalTargetingPreset' || this.preset === 'VideoPlazaGoalTargetingPreset' ||
+      this.preset === 'VMaxGoalTargetingPreset') {
       this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
         this.targetingData = result;
         this.form = this.fieldCS.toFormGroup([]);
