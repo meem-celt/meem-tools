@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkUpload } from '../_service/bulkUpload.service';
 import { WizardService } from '../_service/wizard.service';
@@ -26,12 +28,12 @@ export class WizardComponent implements OnInit, OnDestroy {
   submit = 0;
   loaded = false;
   title = "";
+  isFormValid = false;
 
   constructor(private modalService: BsModalService,
     private wizardService: WizardService,
     private service: ApiService,
-    private cdr: ChangeDetectorRef,
-    private router: Router) { }
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.wizardService.getToggleWizard().subscribe(state => {
@@ -95,6 +97,14 @@ export class WizardComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     sessionStorage.removeItem("wizard");
     window.location.reload();
+  }
+
+  get isNextValid() {
+    if (this.activeWizardTab.controlType === "basicDetailsComponent") {
+      return this.isFormValid;
+    } else {
+      return true;
+    }
   }
 
 }

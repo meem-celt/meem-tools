@@ -197,7 +197,7 @@ export class BulkUpload {
             },
             {
                 "id": 123401,
-                "startDate": "20`19-10-10",
+                "startDate": "2019-10-10",
                 "endDate": "2020-10-10",
                 "name": "sachin",
                 "adServer": {'id': 1, 'name': 'DFP'},

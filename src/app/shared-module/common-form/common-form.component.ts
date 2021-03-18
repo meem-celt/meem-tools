@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, AfterViewInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { ApiService } from 'src/app/_services/api.service';
@@ -9,11 +9,12 @@ import { FieldControlService } from '../custom-forms/_service/field-control.serv
   templateUrl: './common-form.component.html',
   styleUrls: ['./common-form.component.scss']
 })
-export class CommonFormComponent implements OnInit, OnChanges {
+export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public values = new EventEmitter<any>();
   @Output() public closed = new EventEmitter<boolean>();
   @Output() public successSnackbarMessage = new EventEmitter<boolean>();
   @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
+  @Output() public isFormValid = new EventEmitter<boolean>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -23,6 +24,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
   subTitle;
   initialLoad = false;
   loader = false;
+  formConfigurationsLoaded = false;
   isFormReset = false;
   formSubmitUrl: string;
 
@@ -44,6 +46,14 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => {
+      this.form.valueChanges.subscribe(() => {
+        this.isFormValid.emit(this.form.valid);
+      });
+    }, 500);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -69,6 +79,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+      this.formConfigurationsLoaded = true;
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
     });

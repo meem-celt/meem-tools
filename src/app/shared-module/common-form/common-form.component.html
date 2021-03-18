@@ -1,5 +1,5 @@
 <app-input-fields *ngFor="let field of fields" [fields]="field" [form]="form"></app-input-fields>
 
-<div *ngIf="fields.length===0 && initialLoad"  class="d-flex h-100 w-100 align-items-center justify-content-center sbh-12 l-color">
+<div *ngIf="fields.length===0 && formConfigurationsLoaded"  class="d-flex h-100 w-100 align-items-center justify-content-center sbh-12 l-color">
     No Form Data Found
 </div>

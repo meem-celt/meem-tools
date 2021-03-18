@@ -8,7 +8,8 @@ import { FormGroup } from '@angular/forms';
 })
 export class BasicDetailFormComponent implements OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
-
+  @Output() public isFormValid = new EventEmitter<boolean>();
+  
   @Input() id: number;
   @Input() formName: string;
   @Input() submit: number;

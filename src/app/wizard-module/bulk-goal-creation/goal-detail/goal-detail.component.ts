@@ -123,7 +123,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   get formName() {
-    if (this.adServerList.length > 0 && this.leadType) {
+    if (this.adServerList.length > 0 && this.leadType && this.goalSelection.adserver) {
       return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el.id === this.goalSelection.adserver)['name'], "_", this.leadType);
     }
   }
