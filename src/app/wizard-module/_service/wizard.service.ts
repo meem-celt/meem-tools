@@ -14,6 +14,6 @@ export class WizardService {
   }
 
   getToggleWizard() {
-      return this.wizardToggle.asObservable();
+    return this.wizardToggle.asObservable();
   }
 }
