@@ -1,14 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkUpload } from '../_service/bulkUpload.service';
 import { WizardService } from '../_service/wizard.service';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'wizard',
   templateUrl: './wizard.component.html',
   styleUrls: ['./wizard.component.scss']
@@ -32,8 +28,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   constructor(private modalService: BsModalService,
     private wizardService: WizardService,
-    private service: ApiService,
-    private cdr: ChangeDetectorRef) { }
+    private service: ApiService) { }
 
   ngOnInit(): void {
     this.wizardService.getToggleWizard().subscribe(state => {
@@ -91,7 +86,6 @@ export class WizardComponent implements OnInit, OnDestroy {
     } else {
       this.title = null;
     }
-    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {

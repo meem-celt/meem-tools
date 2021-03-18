@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -33,10 +33,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.goalData = this.getDataAdserver();
-    this.form.valueChanges.subscribe(() => {
-      if (this.form.valid) {
-        this.formValid.emit(this.form.valid);
-      }
+  }
+
+  listen(event) {
+    event.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+      console.log(result)
     });
   }
 

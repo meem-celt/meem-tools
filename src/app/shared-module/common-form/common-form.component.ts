@@ -12,6 +12,7 @@ import { FieldControlService } from '../custom-forms/_service/field-control.serv
 export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public values = new EventEmitter<any>();
   @Output() public closed = new EventEmitter<boolean>();
+  @Output() public outputFormGroup = new EventEmitter<FormGroup>();
   @Output() public successSnackbarMessage = new EventEmitter<boolean>();
   @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
@@ -49,10 +50,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   ngAfterViewInit() {
+    this.form.valueChanges.subscribe(() => {
+      this.isFormValid.emit(this.form.valid);
+    });
     setTimeout(() => {
-      this.form.valueChanges.subscribe(() => {
-        this.isFormValid.emit(this.form.valid);
-      });
+      this.outputFormGroup.emit(this.form);
     }, 500);
   }
 

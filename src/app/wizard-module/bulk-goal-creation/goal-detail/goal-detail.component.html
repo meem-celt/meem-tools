@@ -12,6 +12,7 @@
                 [formName]="formName"
                 [externalData]="getDataAdserver()"
                 [submit]="submit"
+                (outputFormGroup)="listen($event)"
                 (values)="submitForm($event)">
             </app-common-form>
         </div>
