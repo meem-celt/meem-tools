@@ -69,6 +69,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+      console.log(formName, result, 'abcd');
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
     });

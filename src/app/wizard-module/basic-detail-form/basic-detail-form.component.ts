@@ -19,6 +19,7 @@ export class BasicDetailFormComponent implements OnChanges {
   constructor() { }
 
   ngOnChanges(changes: SimpleChanges) {
+    console.log(this.formName, 'abcd');
     if (changes.tabID && changes.tabID.currentValue >= 0) {
       this.loadForm();
     }

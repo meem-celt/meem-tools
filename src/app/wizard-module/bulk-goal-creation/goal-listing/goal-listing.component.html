@@ -21,7 +21,7 @@
             [ngClass]="i===getSelectedGoal(adServer.id) ? 'active-bg': ''">
         <double-click-field [value]="goals['name']"  (valueChanges)="goals['name'] = $event;"></double-click-field>
         <div class="d-flex align-items-center">
-            <div *ngIf="mouseHover[adServer.id][i]" class="icon2-delete ic-16 d-color mr-2" (click)="deleteTrigger(adServer.id, i, getGoals(adServer))"></div>
+            <div *ngIf="mouseHover[adServer.id][i]" class="icon2-delete ic-16 d-color mr-2" (click)="deleteTrigger(adServer.id, i)"></div>
             <div *ngIf="i===getSelectedGoal(adServer.id)" 
                 class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
         </div>
