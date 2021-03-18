@@ -35,6 +35,7 @@ export class BulkUpload {
                             3421,
                             1130
                         ],
+                        "isRORevenueValueLocked": true,
                         "targetingJSON": {
                             "inventoryTargeting": {
                                 "allowedAdUnits": [
