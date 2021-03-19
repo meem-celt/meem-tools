@@ -76,6 +76,16 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       if (Number.isInteger(value)) {
         this.setIDName({ "id": value });
       }
+      if (value && value.hasOwnProperty('id') && value.hasOwnProperty('name')
+          && this.fields.isDisabledOnUpdate) {
+            if (!this.form.controls[this.fields.key].disabled) {
+              this.form.controls[this.fields.key].disable();
+            }
+      } else {
+        if (!this.form.controls[this.fields.key].enabled) {
+          this.form.controls[this.fields.key].enable();
+        }
+      }
     })
   }
   
@@ -206,6 +216,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
               }
             });
           }
+        } else {
+          this.setValue(null);
         }
       });
     }

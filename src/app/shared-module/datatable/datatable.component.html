@@ -46,7 +46,7 @@
             <ngx-datatable #table 
             class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
-            (reorder)="reorderColumn($event)" [selectionType]="SelectionType.checkbox" [selectAllRowsOnPage]="false"
+            (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
             [messages]="{ emptyMessage: emptyMessage }"
             (select)="onSelect($event)">
