@@ -15,7 +15,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() data: any;
   existing = true;
   submit = true;
-  showDFP = true;
+  showListing = {};
   form: FormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
   mouseHover: {} = {};
@@ -47,6 +47,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
         this.adServerList = result.results;
         this.adServerList.forEach(el => {
           Object.assign(this.mouseHover, {[el['id']]: []});
+          Object.assign(this.showListing, {[el['name']]: true});
         });
       }
     });
