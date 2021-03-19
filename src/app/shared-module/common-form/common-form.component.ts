@@ -69,6 +69,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
+      if (!changes.externalData.firstChange) {
+        this.setDataToExistingForm(this.externalData, true);
+      }
     }
     if (changes.formName && changes.formName.currentValue) {
       this.initialLoad = false;
@@ -114,7 +117,10 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     this.dynamicValueChangeListener(formData);
   }
 
-  setDataToExistingForm(data) {
+  setDataToExistingForm(data, callExternalData = false) {
+    setTimeout(() => {
+      this.externalData = null;
+    }, 5000);
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data) {
       this.fieldCS.populateValuesToFormFields(this.fields, data);
@@ -128,16 +134,13 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
     setTimeout(() => {
       this.fieldCS.setValueToFormControl(this.form, this.fields);
-    }, 100);
+    }, callExternalData ? 200 : 100);
   }
 
   getEditData() {
     let dynamicFieldsKey = [];
     if (this.externalData) {
       this.setDataToExistingForm(this.externalData);
-      setTimeout(() => {
-        this.externalData = null;
-      }, 5000);
     } else if (this.formSubmitUrl && this.id && !this.isFormReset) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {

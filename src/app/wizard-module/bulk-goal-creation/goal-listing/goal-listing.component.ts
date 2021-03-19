@@ -20,6 +20,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   fields: BaseInputField<any>[];
   mouseHover: {} = {};
   adServerList: number[] = [];
+  goalTemplateFormGroup: any = {};
 
   goalSelected = {};
 
@@ -50,6 +51,17 @@ export class GoalListingComponent implements OnInit, OnChanges {
       }
     });
     // this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.map(el => el.id).indexOf(item.id) === i);
+  }
+
+  setFormGroupTemplate(form: FormGroup, adserver) {
+    Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
+    setTimeout(() => {
+      this.goalTemplateFormGroup[adserver].controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+        if (result) {
+          console.log(result);
+        }
+      });
+    }, 100);
   }
 
   getGoals(adserver = null) {

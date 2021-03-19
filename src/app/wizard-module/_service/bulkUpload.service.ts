@@ -1,4 +1,77 @@
 export class BulkUpload {
+
+    public static dfpDetailsResponse() {
+        return {
+            "environemtType": {"id": 2, "name": "VIDEO_PLAYER"},
+            "ad_exchange_environment": {
+                "id": 3,
+                "name": "MOBILE"
+            },
+            "creative_source": {
+                "id": 1,
+                "name": "PUBLISHER"
+            },
+            "browser_sizes": [
+                {
+                    "id": 37,
+                    "name": "300 x 250"
+                }
+            ],
+            "video_sizes": [],
+            "seller_contacts": [],
+            "dfpMasterAdFormat": [
+                3421,
+                1130
+            ],
+            "goal_mode": null,
+            "name": "In_Mobile_Device_Capability",
+            "isRORevenueValueLocked": true,
+            "targetingJSON": {
+                "inventoryTargeting": {
+                    "allowedAdUnits": [
+                        {
+                            "id": 3896,
+                            "name": "Zee5_Applicaster_Staging_Test_App_Video_Masthead"
+                        }
+                    ],
+                    "deniedAdUnits": [
+                        {
+                            "id": 3895,
+                            "name": "Zee5_Applicaster_Staging_Test_App_Popup_Inererstitial"
+                        }
+                    ],
+                    "allowedPlacements": [
+                        {
+                            "id": 357,
+                            "name": "Zee5_Applicaster_App_CompanionPerformance"
+                        }
+                    ]
+                },
+                "videoPositionTargeting": {
+                    "targetedPositions": [
+                        {
+                            "positionType": {
+                                "id": 2,
+                                "name": "MIDROLL"
+                            },
+                            "midrollIndex": "8",
+                            "podPositions": [
+                                {
+                                    "id": 5,
+                                    "name": "Position 5 in pod"
+                                },
+                                {
+                                    "id": 6,
+                                    "name": "Last in pod"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        };
+    }
+
 	public static response() {
 		return {
             'lead': {'id': 6718, 'name': "Janardhan"},

@@ -58,7 +58,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});
       this.lineItemSelected = this.swapLineItemSelected;
     }
-    this.valueUpdated.emit(true);
+    if (event) {
+      this.valueUpdated.emit(true);
+    } else {
+      this.loadData();
+    }
   }
 
   lineItemSelection($event) {
