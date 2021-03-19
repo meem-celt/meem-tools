@@ -196,14 +196,16 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setValueByKey() {
     if (this.fields.metaData && this.fields.metaData['valueByKey'] && this.fields.metaData['valueFieldURL']) {
       this.form.controls[this.fields.metaData['valueByKey']].valueChanges.subscribe((value) => {
-        if (value && value.hasOwnProperty("id") 
-          && (this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === undefined)) {
-          this.service.getBaseURL(this.fields.metaData['valueFieldURL'].toString().concat(value.id)).subscribe(result => {
-            if (result && result.results.length > 0) {
-              const field = result.results[0][this.fields.key];
-              this.setValue(field, true);
-            }
-          });
+        if (value && value.hasOwnProperty("id")) {
+          if ((this.fields.metaData.hasOwnProperty('allowValueChangeAfterValueSet') && this.fields.metaData['allowValueChangeAfterValueSet'])
+            || (this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === undefined)) {
+            this.service.getBaseURL(this.fields.metaData['valueFieldURL'].toString().concat(value.id)).subscribe(result => {
+              if (result && result.results.length > 0) {
+                const field = result.results[0][this.fields.key];
+                this.setValue(field, true);
+              }
+            });
+          }
         }
       });
     }

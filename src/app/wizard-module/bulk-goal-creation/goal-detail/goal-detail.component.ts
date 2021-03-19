@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -9,6 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public formValid = new EventEmitter<boolean>(false);
   @Input() lineItemChanged: number;
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
@@ -20,10 +21,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   tabChanged = false;
   form: FormGroup;
   submit = 0;
-  formName = "bulkUploadPerGoalBasicDetail";
   hide = false;
   selectGoal = false;
   showTargeting = true;
+  adServerList = [];
   fixedAdServerID: number;
 
   constructor(private api: ApiService) {
@@ -34,10 +35,22 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     this.goalData = this.getDataAdserver();
   }
 
+  listen(event) {
+    event.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+      console.log(result)
+    });
+  }
+
   getAdServerList() {
-    this.api.getBaseURL('core/adServer/?fields=id&name__icontains=Fixed').subscribe(result => {
+    this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
-        this.fixedAdServerID = result.results[0]['id'];
+        this.adServerList = result.results;
+        this.fixedAdServerID = this.adServerList.find(adServer => adServer.name.toLowerCase().includes('fixed'));
+        if (this.fixedAdServerID && this.fixedAdServerID.hasOwnProperty('id')) {
+          this.fixedAdServerID = this.fixedAdServerID['id'];
+        } else {
+          this.fixedAdServerID = null;
+        }
       }
     });
   }
@@ -103,11 +116,23 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   }
 
+  get leadType() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
+      return data['leadType']['name'];
+    }
+  }
+
+  get formName() {
+    if (this.adServerList.length > 0 && this.leadType && this.goalSelection.adserver) {
+      return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el.id === this.goalSelection.adserver)['name'], "_", this.leadType);
+    }
+  }
+
   showData(index) {
     this.tabChanged = true;
     this.swapTab = index;
     this.submit += 1;
-
   }
 
   getGoals(index) {

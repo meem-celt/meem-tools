@@ -31,7 +31,7 @@
                 <div class="col-12 flex-grow-1 h-100">
                     <div style="overflow-x: hidden;" class="h-100" [ngSwitch]="activeWizardTab.controlType">
                         <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
-                                [formName]="activeWizardTab.formGroup" [submit]="submit"></wizard-basic-detail-form>
+                                [formName]="activeWizardTab.formGroup" [submit]="submit" (isFormValid)="isFormValid=$event;" ></wizard-basic-detail-form>
                         <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit" 
                             (valueUpdated)="changeTab($event)"></wizard-bulk-goal-creation>
                         <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
@@ -45,7 +45,8 @@
                     Previous
                 </button>
 
-                <button  (click)="handleTabChanged(1)" type="button" class="btn btn-outline-primary" *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
+                <button  (click)="handleTabChanged(1)" type="button" [disabled]="!isNextValid"
+                     class="btn btn-outline-primary" *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
                     Next
                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                 </button>
