@@ -99,11 +99,12 @@ export class TargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData && changes.targetingData.currentValue) {
-      if(this.targetingType === 'goal' && this.adServer) {
+      if (this.targetingType === 'goal' && this.adServer) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue;
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
+        console.log(this.preset, 'abcd');
       } else {
         // If navigated from another tab, make sure local changes are taken.
         if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
@@ -113,7 +114,8 @@ export class TargetingComponent {
           this.targetingData = changes.targetingData.currentValue;
         }
       }
-      if(!this.isLoadOnce) {
+      if (!this.isLoadOnce) {
+        console.log('117 line here');
         this.getActivePreset();
         this.isLoadOnce = true;
       }
@@ -130,13 +132,18 @@ export class TargetingComponent {
       }
     }
 
-    if (changes.submitTrigger && 
-          changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
+    if (changes.submitTrigger &&
+      changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
+      // this.targetingDataChange.emit(
+      //   TargetingUtlity.getSubmissionDataForGoalTargeting(
+      //     this.targetingId, this.activePresetType, this.allFormConfigurations,
+      //     this.form, this.formValues, this.keyValuesTargeting,
+      //     this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
       this.targetingDataChange.emit(
-              TargetingUtlity.getSubmissionDataForGoalTargeting(
-                this.targetingId, this.activePresetType, this.allFormConfigurations,
-                this.form, this.formValues, this.keyValuesTargeting,
-                this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
+        TargetingUtlity.getSubmissionDataForGoalTargeting(
+          this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues, this.keyValuesTargeting,
+          this.dayPartTargetingValues, this.timeZoneValue));
     }
   }
 
@@ -419,7 +426,7 @@ export class TargetingComponent {
       }
     }
   }
-  
+
   setToast(msg) {
     this.formLoad.emit(true);
     this.snackbarService.add({
@@ -451,17 +458,17 @@ export class TargetingComponent {
         this.setToast('Goal targeting has not been updated');
       });
     } else {
-      if(formWizard) {
-          // Set visited state 
-          this.visitStateArr[this.localIndex] = true;
-          this.wizardService.setEditModesTabVisited(this.visitStateArr);
+      if (formWizard) {
+        // Set visited state 
+        this.visitStateArr[this.localIndex] = true;
+        this.wizardService.setEditModesTabVisited(this.visitStateArr);
       }
       let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, formWizard);
-      if(submissionData && this.targetingData.id) {
+      if (submissionData && this.targetingData.id) {
         this.disableUpdate.emit(true);
         this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
           if (result) {
-             this.disableUpdate.emit(false);
+            this.disableUpdate.emit(false);
             this.targetingData = result;
             this.targetingDataChange.emit(result);
             //Refresh the page.
@@ -475,10 +482,10 @@ export class TargetingComponent {
               this.setToast('Line item targeting has been updated');
             }
           }
-        },err => {
+        }, err => {
           this.setToast('Line item targeting could not be updated');
-           this.disableUpdate.emit(false);
-        });   
+          this.disableUpdate.emit(false);
+        });
       }
     }
   }

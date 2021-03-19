@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkUpload } from '../_service/bulkUpload.service';
@@ -16,8 +16,10 @@ export class WizardComponent implements OnInit, OnDestroy {
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   wizardTabs: any;
+  displayData = {};
   activeWizardTab: any;
   activeTabIndex: number = 0;
+  adServer: string = 'DFP';
   jump: number = 0;
   id: number;
   caption: string = "Enter Details";
@@ -27,6 +29,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   isFormValid = false;
 
   constructor(private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
     private wizardService: WizardService,
     private service: ApiService) { }
 
@@ -76,16 +79,25 @@ export class WizardComponent implements OnInit, OnDestroy {
   handleTabChanged(jump) {
     this.submit += 1;
     this.jump += jump;
+    this.cdr.detectChanges();
   }
 
   changeTab($event) {
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
+    
+    if (sessionStorage.getItem("wizard")) {
+      this.service.getRadioButtonOptions().subscribe(result => {
+        this.adServer = result.results.find(item => item.id === JSON.parse(sessionStorage.getItem("wizard"))['adserver']).name;
+      })
+    }
+
     if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
       this.title = this.activeWizardTab.meta['title'];
     } else {
       this.title = null;
     }
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {
