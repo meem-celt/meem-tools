@@ -39,6 +39,8 @@ export class TargetingComponent {
   @Input() isUpdate: boolean = false;
   @Input() insideWizard;
   @Input() index;
+  @Input() targetingType;
+  @Input() adServer;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -90,8 +92,8 @@ export class TargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData && changes.targetingData.currentValue) {
-      if (this.preset === 'DFPGoalTargetingPreset' || this.preset === 'VideoPlazaGoalTargetingPreset' ||
-        this.preset === 'VMaxGoalTargetingPreset') {
+      if(this.targetingType === 'goal' && this.adServer) {
+        this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue;
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
@@ -419,8 +421,7 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
-    if (this.preset === 'DFPGoalTargetingPreset' || this.preset === 'VideoPlazaGoalTargetingPreset' ||
-      this.preset === 'VMaxGoalTargetingPreset') {
+    if (this.targetingType === 'goal') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
@@ -519,8 +520,7 @@ export class TargetingComponent {
 
   resetForm() {
     this.formReloaded = false;
-    if (this.preset === 'DFPGoalTargetingPreset' || this.preset === 'VideoPlazaGoalTargetingPreset' ||
-      this.preset === 'VMaxGoalTargetingPreset') {
+    if (this.targetingType === 'goal') {
       this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
         this.targetingData = result;
         this.form = this.fieldCS.toFormGroup([]);
