@@ -52,7 +52,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   selected = [];
   searchInput = false;
   ColumnMode = ColumnMode;
-  SelectionType = SelectionType;
+  selectionType = SelectionType.checkbox;
   scrollBarHorizontal = false; //(window.innerWidth < 1200);
   count: number;
   offset: number = 0;
@@ -339,6 +339,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         let meta_column = this.columns.find(column => column.columnType === 'meta');
 
         this.columns = this.columns.filter(column => column.columnType !== 'meta');
+
+        if (result.meta && result.meta.hasOwnProperty('selectionType')) {
+          this.selectionType = result.meta['selectionType'];
+        }
 
         if (meta_column) {
           this.columns.push(meta_column);
@@ -827,8 +831,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           
           case (DatatableConfig.OUTPUTDATA):
             if (event.row) {
-              this.selected = [];
-              this.selected.push(event.row);
               this.outputData.emit(event.row);
             }
             break;
@@ -873,7 +875,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   getId(row) {
-    return row.id;
+    if (row.hasOwnProperty('id')) {
+      return row.id;
+    } else {
+      return row;
+    }
   }
 
   get isHeaderChecked() {
@@ -894,11 +900,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   onSelect({ selected }) {
-    this.selected.splice(0, this.selected.length);
-    this.selected.push(...selected);
-
-    const diff = this.getIds(this.rows).filter(e => this.getIds(this.selected).indexOf(e) !== -1);
-    this.selectAllOnPage[this.page] = diff.length === this.rows.length ? true : false;
+    if (this.selectionType === SelectionType.single) {
+      this.selected = selected;
+    } else {
+      this.selected.splice(0, this.selected.length);
+      this.selected.push(...selected);
+  
+      const diff = this.getIds(this.rows).filter(e => this.getIds(this.selected).indexOf(e) !== -1);
+      this.selectAllOnPage[this.page] = diff.length === this.rows.length ? true : false;
+    }
   }
 
   get emptyMessage() {

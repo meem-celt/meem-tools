@@ -1,6 +1,8 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { pairwise, startWith } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
+import { BulkUpload } from '../../_service/bulkUpload.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -36,9 +38,19 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   listen(event) {
-    event.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
-      console.log(result)
-    });
+    event.controls['lineItemBulkUploadConfig'].valueChanges
+      .pipe(startWith(1), pairwise()).subscribe(
+        ([prevValue, selectedValue]) => {
+          // console.log(prevValue, selectedValue)
+          if (prevValue === 1) {
+            this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+          } else {
+            if (prevValue.id !== selectedValue.id) {
+              this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+            }
+          }
+        }
+      );
   }
 
   getAdServerList() {
@@ -56,7 +68,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.data && changes.data.currentValue > 0) {
+    if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
     }
     this.selectGoal = false;
@@ -114,6 +126,12 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     }, 500);
     this.goalData = this.getDataAdserver();
 
+  }
+
+  savePresetDataToCurrentGoal(data) {
+    Object.assign(this.getDataAdserver(), data);
+    this.goalData = this.getDataAdserver();
+    this.valueUpdated.emit(false);
   }
 
   get leadType() {

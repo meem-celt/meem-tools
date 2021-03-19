@@ -15,11 +15,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() data: any;
   existing = true;
   submit = true;
-  showDFP = true;
+  showListing = {};
   form: FormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
   mouseHover: {} = {};
   adServerList: number[] = [];
+  goalTemplateFormGroup: any = {};
 
   goalSelected = {};
 
@@ -46,10 +47,22 @@ export class GoalListingComponent implements OnInit, OnChanges {
         this.adServerList = result.results;
         this.adServerList.forEach(el => {
           Object.assign(this.mouseHover, {[el['id']]: []});
+          Object.assign(this.showListing, {[el['name']]: true});
         });
       }
     });
     // this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.map(el => el.id).indexOf(item.id) === i);
+  }
+
+  setFormGroupTemplate(form: FormGroup, adserver) {
+    Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
+    setTimeout(() => {
+      this.goalTemplateFormGroup[adserver].controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+        if (result) {
+          console.log(result);
+        }
+      });
+    }, 100);
   }
 
   getGoals(adserver = null) {
