@@ -7,5 +7,5 @@
 .lineItem-content {
     overflow-y: auto;
     overflow-x: hidden;
-    max-height: 500px;
+    max-height: calc(100vh - 500px);
 }
