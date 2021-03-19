@@ -271,9 +271,9 @@ export class ProgrammaticBarChartComponent implements OnInit {
     }
     if (this.filterForm && this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
       if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
-        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Indirect Partners';
       } else {
-        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Indirect Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
       }
       let programmaticPartners = this.filterForm.controls['programmaticPartner'].value;
       // Make defaultParams for each of the years and call the API.
@@ -564,14 +564,14 @@ export class ProgrammaticBarChartComponent implements OnInit {
     if (this.filterForm && this.filterForm.controls &&
       this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
       if (this.filterForm.controls['programmaticPartner'].value.length === 0) {
-        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Indirect Partners';
         this.isProgFormValid.emit(true);
         return true;
       } else {
         if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
-          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Indirect Partners';
         } else {
-          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Indirect Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
         }
         this.isProgFormValid.emit(false);
         return false;
