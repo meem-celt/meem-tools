@@ -22,6 +22,14 @@
     }
 }
 
+.right-pane {
+    padding: 24px 16px;
+    .settings-subtext {
+        padding: 6px 0;
+        color: $pale-gray;
+    }
+}
+
 .right-arrow {
     font-size: 8px !important;
 }

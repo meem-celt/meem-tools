@@ -10,24 +10,33 @@
                 </div>
                 <!-- Options -->
                 <div class="row d-flex flex-column">
-                    <div class="col t-12 option-col" [ngClass]="tabType==='organizationLogo' ? 'active' : 'cursor'" (click)="tabType='organizationLogo'">
-                        Organization Logo
+                    <div *ngFor="let m of menu;let i=index;" class="col t-12 option-col" (click)="activeMenu=m"
+                            [ngClass]="m.id===activeMenu.id ? 'active' : 'cursor'">
+                        {{ m.name }}
                         <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
-                                    [ngClass]="tabType==='organizationLogo' ? 'd-block' : 'd-none'"></span>
-                    </div>
-                    <div class="col t-12 option-col" [ngClass]="tabType==='goalTemplate' ? 'active' : 'cursor'" (click)="tabType='goalTemplate'">
-                        Goal Template
-                        <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
-                                [ngClass]="tabType==='goalTemplate' ? 'd-block' : 'd-none'"></span>
+                                [ngClass]="m.id===activeMenu.id ? 'd-block' : 'd-none'"></span>
                     </div>
                 </div>
             </div>
             <!-- Right Pane -->
-            <div [ngSwitch]="tabType" class="col-9 py-3">
-                <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
-                <app-tabs *ngSwitchCase="'goalTemplate'"
-                        [pageName]="'settingGoalTemplate'"></app-tabs>
+
+            <div class="col-9 right-pane" *ngIf="activeMenu">
+                <div class="row m-0">
+                    <div class="col t-14 p-0">
+                        {{ activeMenu.name }}
+                    </div>
+                </div>
+                <div class="row m-0">
+                    <div class="col t-12 settings-subtext">
+                        {{ activeMenu.description }}
+                    </div>
+                </div>
+                <div [ngSwitch]="activeMenu.controlType" class="">
+                    <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
+                    <app-tabs *ngSwitchCase="'phoenixTab'" [pageName]="activeMenu.meta.key"></app-tabs>
+                </div>
             </div>
+            
         </div>
     </div>
 </div>
