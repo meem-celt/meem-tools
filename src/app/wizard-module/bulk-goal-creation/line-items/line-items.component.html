@@ -1,4 +1,4 @@
-<div class="sbh-14 d-color p-3">Line Items</div>
+<div class="sbh-14 d-color p-3" *ngIf="lineItems.length > 0">Line Items</div>
 <div class="d-flex flex-column justify-content-between" style="height: calc(100% - 45px);">
     <div class="overflow-auto" style="height: calc(100% - 165px);">
         <div *ngFor="let lineItem of lineItems;let i=index;"
