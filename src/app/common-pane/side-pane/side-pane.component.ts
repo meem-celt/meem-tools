@@ -284,12 +284,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
     return false;
   }
 
-  closeNav() {
+  closeNav(id=null) {
     this.closed.emit(true);
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {
-      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
+      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
     }
   }
 
@@ -355,7 +355,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);
-            this.closeNav();
+            this.closeNav(result.id);
           }
           this.reset();
           this.disabled = false;
@@ -370,14 +370,16 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   setCustomFieldsData(patchData, values) {
     let customFields = {};
-    this.customFields.forEach(field => {
-      if (field.key) {
-        if (patchData.get(field.key))
-        customFields[field.key] = values[field.key];
-        patchData.delete(field.key);
-      }
-    });
-    patchData.append('customFields', JSON.stringify(customFields));
+    if(this.customFields.length > 0) {
+      this.customFields.forEach(field => {
+        if (field.key) {
+          if (patchData.get(field.key))
+          customFields[field.key] = values[field.key];
+          patchData.delete(field.key);
+        }
+      });
+      patchData.append('customFields', JSON.stringify(customFields));
+    }
   }
 
   showSnackBar(message: SnackBarMessage) {

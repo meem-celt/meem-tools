@@ -26,6 +26,7 @@ export class AppComponent {
   editButtonToggle = false;
   paneKey: string;
   editID: number;
+  navigationUrl;
 
 
   constructor(private router: Router,
@@ -66,6 +67,13 @@ export class AppComponent {
     this.dataShare.getToggleAddState().subscribe(result => {
       this.addButtonToggle = result['isOpened'];
       this.paneKey = result['key'];
+      if(result['navigationUrl']) {
+        this.navigationUrl = result['navigationUrl'];
+      }
+      if(result['navigateId'] && this.navigationUrl && !result['isOpened']) {
+        this.router.navigate([this.navigationUrl, result['navigateId']]);
+        this.navigationUrl = '';
+      }
     });
     this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
       if (result) {
