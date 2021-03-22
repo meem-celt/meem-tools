@@ -55,6 +55,12 @@ export namespace CreateButton {
                 "name": "Upload Supporting Documents",
                 "key": uploadSupportingDocs
             }
+        ],
+        '/settings': [
+            {
+                "name": "Goal Template",
+                "key": "createGoalTemplate"
+            }
         ]
     };
 }

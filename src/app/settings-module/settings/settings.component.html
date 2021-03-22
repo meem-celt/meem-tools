@@ -12,21 +12,22 @@
                 <div class="row d-flex flex-column">
                     <div class="col t-12 option-col" [ngClass]="tabType==='organizationLogo' ? 'active' : 'cursor'" (click)="tabType='organizationLogo'">
                         Organization Logo
-                        <span class="icon-chevron-right t-14 float-right"></span>
+                        <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
+                                    [ngClass]="tabType==='organizationLogo' ? 'd-block' : 'd-none'"></span>
                     </div>
                     <div class="col t-12 option-col" [ngClass]="tabType==='goalTemplate' ? 'active' : 'cursor'" (click)="tabType='goalTemplate'">
                         Goal Template
-                        <span class="icon-chevron-right t-14 float-right"></span>
+                        <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
+                                [ngClass]="tabType==='goalTemplate' ? 'd-block' : 'd-none'"></span>
                     </div>
                 </div>
             </div>
             <!-- Right Pane -->
-            <div [ngSwitch]="tabType">
+            <div [ngSwitch]="tabType" class="col-9 py-3">
                 <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
-                <app-tabs *ngSwitchCase="'goalTemplate'" [pageName]="'settingsGoalTemplate'"></app-tabs>
+                <app-tabs *ngSwitchCase="'goalTemplate'"
+                        [pageName]="'settingGoalTemplate'"></app-tabs>
             </div>
         </div>
     </div>
 </div>
-
-<app-change-image-modal #changeImageModal (imageChanged)="getUserDetails()"></app-change-image-modal>
