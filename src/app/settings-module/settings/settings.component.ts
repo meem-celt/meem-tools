@@ -17,6 +17,7 @@ export class SettingsComponent implements OnInit {
   @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
   logo: any;
   title = 'Settings';
+  tabType = "organizationLogo";
 
   constructor(
     private dataShare: DataShareService,

@@ -1,0 +1,28 @@
+<div class="col-9 right-pane">
+    <div class="row m-0">
+        <div class="col t-14 p-0">
+            Organization Logo
+        </div>
+    </div>
+    <div class="row m-0">
+        <div class="col t-12 settings-subtext">
+            Update your organization's logo in this section.
+        </div>
+    </div>
+    <div class="row mt-5">
+        <div class="col sub-text sbh-10 sg-color text-uppercase">
+            Logo
+        </div>
+    </div>
+    <!-- Image Container Row -->
+    <div class="row mt-3">
+        <div class="col">
+            <img class="logo-wrapper" [src]="logo" alt="Org Logo" />
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col">
+            <button (click)="openChangeModal()" class="btn change-image-btn btn-secondary sbh-14">Change Image</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+@import 'voiro-color';
+
+.right-pane {
+    padding: 24px 16px;
+    .settings-subtext {
+        padding: 6px 0;
+        color: $pale-gray;
+    }
+    .logo-wrapper {
+        height: 320px;
+        width: 320px;
+        border: 1px solid $pale-white-color;
+    }
+    .change-image-btn {
+        width: 320px;
+        padding: 12px;
+    }
+}
