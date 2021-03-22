@@ -104,7 +104,6 @@ export class TargetingComponent {
         this.targetingData = changes.targetingData.currentValue;
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
-        console.log(this.preset, 'abcd');
       } else {
         // If navigated from another tab, make sure local changes are taken.
         if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
@@ -115,7 +114,6 @@ export class TargetingComponent {
         }
       }
       if (!this.isLoadOnce) {
-        console.log('117 line here');
         this.getActivePreset();
         this.isLoadOnce = true;
       }
