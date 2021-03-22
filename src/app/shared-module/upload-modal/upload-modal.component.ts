@@ -106,7 +106,11 @@ export class UploadModalComponent {
     let doc = this.overallForm.value[this.activeFileIndex];
     if (doc['roNumber']) {
       form = new FormData();
-      form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+      if (doc['lineItems']) {
+        form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+      } else {
+        form.append('lineItems', '[]');
+      }
       form.append('roStartDate', doc['roDateRange'].split(',')[0]);
       form.append('roEndDate', doc['roDateRange'].split(',')[1]);
       form.append('lead', lead);
@@ -164,7 +168,11 @@ export class UploadModalComponent {
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();
-          form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+          if (doc['lineItems']) {
+            form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+          } else {
+            form.append('lineItems', '[]');
+          } 
           form.append('roStartDate', doc['roDateRange'].split(',')[0]);
           form.append('roEndDate', doc['roDateRange'].split(',')[1]);
           form.append('lead', lead);
