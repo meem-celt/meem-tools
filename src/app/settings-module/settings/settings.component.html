@@ -9,44 +9,34 @@
                     </div>
                 </div>
                 <!-- Options -->
-                <div class="row">
-                    <div class="col t-12 option-col active">
-                        Organization Logo
-                        <span class="icon-chevron-right t-14 float-right"></span>
+                <div class="row d-flex flex-column">
+                    <div *ngFor="let m of menu;let i=index;" class="col t-12 option-col" (click)="activeMenu=m"
+                            [ngClass]="m.id===activeMenu.id ? 'active' : 'cursor'">
+                        {{ m.name }}
+                        <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
+                                [ngClass]="m.id===activeMenu.id ? 'd-block' : 'd-none'"></span>
                     </div>
                 </div>
             </div>
             <!-- Right Pane -->
-            <div class="col-9 right-pane">
+
+            <div class="col-9 right-pane" *ngIf="activeMenu">
                 <div class="row m-0">
                     <div class="col t-14 p-0">
-                        Organization Logo
+                        {{ activeMenu.name }}
                     </div>
                 </div>
                 <div class="row m-0">
                     <div class="col t-12 settings-subtext">
-                        Update your organization's logo in this section.
+                        {{ activeMenu.description }}
                     </div>
                 </div>
-                <div class="row mt-5">
-                    <div class="col sub-text sbh-10 sg-color text-uppercase">
-                        Logo
-                    </div>
-                </div>
-                <!-- Image Container Row -->
-                <div class="row mt-3">
-                    <div class="col">
-                        <img class="logo-wrapper" [src]="logo" alt="Org Logo" />
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col">
-                        <button (click)="openChangeModal()" class="btn change-image-btn btn-secondary sbh-14">Change Image</button>
-                    </div>
+                <div [ngSwitch]="activeMenu.controlType" class="mt-3">
+                    <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
+                    <app-tabs *ngSwitchCase="'phoenixTab'" [pageName]="activeMenu.meta.key"></app-tabs>
                 </div>
             </div>
+            
         </div>
     </div>
 </div>
-
-<app-change-image-modal #changeImageModal (imageChanged)="getUserDetails()"></app-change-image-modal>
