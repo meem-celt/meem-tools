@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!loaded" class="d-inline-flex justify-content-start ml-2" height="30" width='500'
+<app-skelton-loader *ngIf="!loaded && darkBackground" class="d-inline-flex justify-content-start ml-2" height="30" width='500'
     backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
@@ -27,8 +27,12 @@
 </div>
 
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
-    [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" 
+        [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']"
+        [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight"
+        [limit]="limit" [darkBackground]="darkBackground"
+        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)">
+    </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event">

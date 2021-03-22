@@ -33,7 +33,16 @@
                 </div>
                 <div [ngSwitch]="activeMenu.controlType" class="mt-3">
                     <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
-                    <app-tabs *ngSwitchCase="'phoenixTab'" [pageName]="activeMenu.meta.key"></app-tabs>
+                    <app-tabs *ngSwitchCase="'phoenixTab'" 
+                        [pageName]="activeMenu.meta.key"
+                        [minHeight]="height"
+                        [limit]="limit"
+                        [darkBackground]="false"
+                    ></app-tabs>
+                    <app-common-form *ngSwitchCase="'phoenixForms'"
+                        [formName]="activeMenu.formGroup" 
+                    ></app-common-form> 
+                    <!-- Common Form component is added. Needs code refractor to make it work -->
                 </div>
             </div>
             

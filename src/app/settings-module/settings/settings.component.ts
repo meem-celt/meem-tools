@@ -54,8 +54,12 @@ export class SettingsComponent implements OnInit, AfterViewInit {
   }
 
   setDataTableDisplayMeta() {
-    this.height = "570px"; //(window.innerHeight - 400).toString().concat('px');
-    this.limit = Math.round((570) / 40);
+    const settingsContainer = document.getElementsByClassName("settings-container");
+    if (settingsContainer.length > 0) {
+      const settingRightPaneUseableHeight = settingsContainer[0].getBoundingClientRect().height - 250;
+      this.height = settingRightPaneUseableHeight.toString().concat("px");
+      this.limit = Math.round((settingRightPaneUseableHeight) / 40);
+    }
   }
 
 }

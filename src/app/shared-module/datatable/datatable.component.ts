@@ -38,6 +38,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Input() limit = 10;
   @Input() externalData: any[];
   @Input() minHeight;
+  @Input() darkBackground = true;
 
   @ViewChild(DatatableComponent) table: DatatableComponent;
   @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;

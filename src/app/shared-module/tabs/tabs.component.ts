@@ -19,6 +19,9 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() public displayData: any;
   @Input() public datatableFilterParams;
   @Input() public preset;
+  @Input() public minHeight;
+  @Input() public limit;
+  @Input() darkBackground = true;
   isReset = false;
   isUpdate = false;
   isAction = true;
