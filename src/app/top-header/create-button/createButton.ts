@@ -9,9 +9,8 @@ export namespace CreateButton {
     export const uploadRODocuments = "uploadRODocuments";
     export const uploadDealGrid = "uploadDealGrid";
     export const uploadSupportingDocs = "uploadSupportingDocs";
-    export const createGoalTemplateDFP = "createGoalTemplateDFP";
-    export const createGoalTemplateVideoPlaza = "createGoalTemplateVideoPlaza";
-    ""
+    export const createGoalTemplate = "createGoalTemplate";
+
     export const createButtons: {} = {
         '/core': [
             {
@@ -59,15 +58,6 @@ export namespace CreateButton {
                 "key": uploadSupportingDocs
             }
         ],
-        '/settings': [
-            {
-                "name": "Goal Template - DFP",
-                "key": createGoalTemplateDFP
-            },
-            {
-                "name": "Goal Template - Video Plaza",
-                "key": createGoalTemplateVideoPlaza
-            }
-        ]
+        '/settings': []
     };
 }
