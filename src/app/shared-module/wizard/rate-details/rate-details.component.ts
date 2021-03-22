@@ -156,7 +156,7 @@ export class RateDetailsComponent implements OnInit {
   }
 
   setDisabledInputs() {
-    let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value'];
+    let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value', 'journey'];
 
     disabledInputs.forEach(input => {
       this.form.get(input).disable();
