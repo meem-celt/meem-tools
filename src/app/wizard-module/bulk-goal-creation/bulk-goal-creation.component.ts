@@ -1,4 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'wizard-bulk-goal-creation',
@@ -18,7 +19,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   adServer = undefined;
   selectedGoalIndex = undefined;
 
-  constructor() { }
+  constructor(private api: ApiService) { }
 
   ngAfterViewInit() {
     this.loadData();
@@ -35,6 +36,19 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     if (data && data.hasOwnProperty('lineItems')) {
       this.data = data['lineItems'];
+    } else {
+      if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
+        const params = {'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
+          if (result.results) {
+            this.data = result.results;
+            this.data.forEach(element => {
+              Object.assign(element, {'goals': []});
+            });
+            Object.assign(data, {'lineItems': this.data});
+          }
+        });
+      }
     }
   }
 

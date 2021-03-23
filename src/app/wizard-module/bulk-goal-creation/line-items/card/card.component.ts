@@ -13,4 +13,9 @@ export class CardComponent implements OnInit {
   ngOnInit(): void {
   }
 
+  get exhaustedValue() {
+    return 0;
+    // if (data && this.data.hasOwnProperty('goals') )
+  }
+
 }
