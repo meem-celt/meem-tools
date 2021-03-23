@@ -15,6 +15,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   @ViewChild('wizardModal', { static: true }) wizardModal;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
+  wizardTitle: string;
   wizardTabs: any;
   activeWizardTab: any;
   activeTabIndex: number = 0;
@@ -61,6 +62,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   getTabs(pageName) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
+        this.wizardTitle = result[0]['title'];
         this.wizardTabs = result[0].tab;
         this.changeTab(true);
         this.setWizardData();

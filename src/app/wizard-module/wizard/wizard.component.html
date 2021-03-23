@@ -2,8 +2,8 @@
     <div class="wizard-modal wizard-bg h-100" *ngIf="activeWizardTab && loaded">
         <div class="header p-3 mb-3 bw-color">
             <div class="row m-0">
-                <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ activeWizardTab.name }}</div>
-                <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ activeWizardTab.name }}</div>
+                <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+                <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
                 <div class="col-1 p-0">
                     <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                         <img src="./assets/icons/ModalCross.svg" />
