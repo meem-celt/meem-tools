@@ -66,7 +66,7 @@ export class BasicDetailsComponent implements OnInit {
           this.form['isEditForm'] = true;
           setTimeout(() => {
             this.loaded = true;
-          }, 1200);
+          }, 2000);
         })
       }
     }
@@ -153,7 +153,7 @@ export class BasicDetailsComponent implements OnInit {
     }
     setTimeout(() => {
       this.loaded = true;
-    }, 1200);
+    }, 2000);
   }
 
   ngOnDestroy () {
