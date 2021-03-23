@@ -217,7 +217,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
             });
           }
         } else {
-          this.setValue(null);
+          this.setValue(null, true);
         }
       });
     }
