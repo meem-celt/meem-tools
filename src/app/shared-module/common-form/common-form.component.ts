@@ -41,6 +41,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
 
   formFieldOrderingState: OrderingState[] = [];
 
+  formAPI: any;
+
   constructor(private fieldCS: FieldControlService,
       private api: ApiService) { }
 
@@ -77,13 +79,16 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.initialLoad = false;
       this.loader = false;
       this.formName = changes.formName.currentValue;
+      this.form = this.fieldCS.toFormGroup([]);
+      this.fields = [];
+      this.formAPI = undefined;
       this.getFormConfigurations(this.formName);
     }
   }
 
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+    this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.formConfigurationsLoaded = true;
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
@@ -118,23 +123,29 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   setDataToExistingForm(data, callExternalData = false) {
-    setTimeout(() => {
-      this.externalData = null;
-    }, 5000);
-    this.fields = this.fieldCS.toFormFieldObjects(this.fields);
-    if (data) {
-      this.fieldCS.populateValuesToFormFields(this.fields, data);
-      this.fields.map(el => el.key).forEach(key => {
-        if (data.hasOwnProperty(key)) {
-          delete data[key];
-          delete this.externalData[key];
-        }
-      });
+    if (this.formAPI) {
+      setTimeout(() => {
+        this.externalData = null;
+      }, 5000);
+      this.fields = this.fieldCS.toFormFieldObjects(this.fields);
+      if (data) {
+        this.fieldCS.populateValuesToFormFields(this.fields, data);
+        this.fields.map(el => el.key).forEach(key => {
+          if (data.hasOwnProperty(key)) {
+            delete data[key];
+            delete this.externalData[key];
+          }
+        });
+      }
+      this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
+      setTimeout(() => {
+        this.fieldCS.setValueToFormControl(this.form, this.fields);
+      }, callExternalData ? 200 : 100);
+    } else {
+      setTimeout(() => {
+        this.setDataToExistingForm(data, callExternalData);
+      }, 100);
     }
-    this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
-    setTimeout(() => {
-      this.fieldCS.setValueToFormControl(this.form, this.fields);
-    }, callExternalData ? 200 : 100);
   }
 
   getEditData() {
