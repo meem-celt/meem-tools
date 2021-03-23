@@ -31,9 +31,10 @@
                         <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
                                 [formName]="activeWizardTab.formGroup" [submit]="submit" (isFormValid)="isFormValid=$event;" ></wizard-basic-detail-form>
                         <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit" 
-                            (valueUpdated)="changeTab($event)"></wizard-bulk-goal-creation>
+                            (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-bulk-goal-creation>
                         <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
-                                [tableId]="activeWizardTab['dataConfig']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']" (valueUpdated)="changeTab($event)"></wizard-datatable-summary>
+                                [tableId]="activeWizardTab['dataConfig']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']" 
+                                (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
                     </div>
                 </div>
             </div>
@@ -43,7 +44,7 @@
                     Previous
                 </button>
 
-                <button  (click)="handleTabChanged(1)" type="button" [disabled]="!isNextValid"
+                <button  (click)="handleTabChanged(1)" type="button" [disabled]="!isFormValid"
                      class="btn btn-outline-primary" *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
                     Next
                     <span class="ml-1 icon2-chevron-right ic-10"></span>
@@ -65,8 +66,8 @@
     <div class="close-confirm-modal bw-color p-2 rounded">
         <div class="modal-body">
             <div class="row">
-                <div class="col">
-                    Are you sure you want to discard this {{ activeWizardTab.name }}?
+                <div class="col py-3">
+                    Are you sure you want to discard this {{ wizardTitle }}?
                 </div>
             </div>
         </div>

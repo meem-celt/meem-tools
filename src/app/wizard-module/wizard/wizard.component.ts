@@ -46,7 +46,6 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   confirmModalDiscard() {
     this.modalService.hide(22);
-    this.ngOnDestroy();
   }
 
   confirmModalCloseFunc() {
@@ -94,13 +93,4 @@ export class WizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("wizard");
     window.location.reload();
   }
-
-  get isNextValid() {
-    if (this.activeWizardTab.controlType === "basicDetailsComponent") {
-      return this.isFormValid;
-    } else {
-      return true;
-    }
-  }
-
 }

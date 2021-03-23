@@ -7,6 +7,7 @@ import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChange
 })
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public isValid = new EventEmitter<boolean>();
   @Input() submit: number;
   @Input() tabID: number;
   data: any = [];
@@ -21,6 +22,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.loadData();
+    this.isValid.emit(true);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
