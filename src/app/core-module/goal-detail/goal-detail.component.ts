@@ -33,10 +33,9 @@ export class GoalDetailComponent implements OnInit {
   goalTargeingData;
   expandMetaData = false;
   goalSummary;
-  preset;
   adServer;
   targetingType = "goal";
-  isTargeting = false;
+  isTargeting;
 
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
@@ -119,7 +118,7 @@ export class GoalDetailComponent implements OnInit {
     this.service.getgoalMetadata(id).subscribe(result => {
       if(result) {
         this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value).replace(/\s/g, "");
-        this.isTargeting = this.adServer === 'Fixed' || this.adServer === 'NEO' ? false : true;
+        this.isTargeting = this.adServer === 'DFP' || this.adServer === 'NEO' ? false : true;
         this.metaData = result;
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;
