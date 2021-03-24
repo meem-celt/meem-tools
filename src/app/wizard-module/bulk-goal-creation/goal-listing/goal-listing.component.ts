@@ -108,11 +108,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     this.getGoals().push({
       'id': this.getGoals().length + 1,
       'name': name,
-      'adServer': adserver,
-      'startDate': this.data['startDate'],
-      'endDate': this.data['endDate'],
-      'rate': this.data['rate'],
-      'quantity': this.data['quantity']
+      'adServer': adserver
     });
     this.mouseHover[adserver].push(false);
   }

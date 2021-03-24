@@ -14,8 +14,11 @@ export class CardComponent implements OnInit {
   }
 
   get exhaustedValue() {
-    return 0;
-    // if (data && this.data.hasOwnProperty('goals') )
+    if (this.data && this.data.hasOwnProperty('goals') ) {
+      return 0; //this.data['goals'].reduce((a, b) =>  a['value'] + b['value']);
+    } else {
+      return 0;
+    }
   }
 
 }

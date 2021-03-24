@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
+import { InputFieldConfig } from '../_config/input-field.config';
 
 @Component({
   selector: 'app-common-form',
@@ -66,7 +67,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
-        this.values.emit(this.form.getRawValue());
+        const value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        this.values.emit(value);
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
@@ -130,16 +132,17 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.fields = this.fieldCS.toFormFieldObjects(this.fields);
       if (data) {
         this.fieldCS.populateValuesToFormFields(this.fields, data);
-        this.fields.map(el => el.key).forEach(key => {
-          if (data.hasOwnProperty(key)) {
-            delete data[key];
-            delete this.externalData[key];
+        this.fields.forEach(el => {
+          if (data.hasOwnProperty(el) 
+              && !el.controlType.include(InputFieldConfig.timeArray)) {
+            delete data[el];
+            delete this.externalData[el];
           }
         });
       }
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       setTimeout(() => {
-        this.fieldCS.setValueToFormControl(this.form, this.fields);
+        this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
       }, callExternalData ? 200 : 100);
     } else {
       setTimeout(() => {
