@@ -56,13 +56,13 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.id && this.visitStateArr.length > 0) {
-      if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
-        this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
-          this.loadFormData(result);
-        })
+      if (changes && changes.id && this.visitStateArr.length > 0) {
+        if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
+          this.service.getLineItem(changes.id.currentValue).subscribe(result => {
+            this.loadFormData(result);
+          })
+        }
       }
-    }
   }
 
   ngOnInit(): void {
