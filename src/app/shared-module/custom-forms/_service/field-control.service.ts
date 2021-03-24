@@ -359,26 +359,29 @@ export class FieldControlService {
                 dates = dates.split(",");
               }
               if (dates.length === 2) {
-                let temp = {};
-                if ('start_dateTime' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['start_dateTime'] as string] = format(new Date(dates[0]), "yyyy-MM-dd'T'HH:mm:ss");
+                if (dates[0] && new Date(dates[0]) && dates[0].toString() !== "Invalid Date" &&
+                  dates[1] && new Date(dates[1]) && dates[1].toString() !== "Invalid Date") {
+                  let temp = {};
+                  if ('start_dateTime' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['start_dateTime'] as string] = format(new Date(dates[0]), "yyyy-MM-dd'T'HH:mm:ss");
+                  }
+                  if ('end_dateTime' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['end_dateTime'] as string] = format(new Date(dates[1]), "yyyy-MM-dd'T'HH:mm:ss");
+                  }
+                  if ('start_date' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['start_date'] as string] = format(new Date(dates[0]), "yyyy-MM-dd");
+                  }
+                  if ('end_date' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['end_date'] as string] = format(new Date(dates[1]), "yyyy-MM-dd");
+                  }
+                  if ('start_time' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['start_time'] as string] = format(new Date(dates[0]), "HH:mm:ss");
+                  }
+                  if ('end_time' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['end_time'] as string] = format(new Date(dates[1]), "HH:mm:ss");
+                  }
+                  values = Object.assign(values, temp);
                 }
-                if ('end_dateTime' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['end_dateTime'] as string] = format(new Date(dates[1]), "yyyy-MM-dd'T'HH:mm:ss");
-                }
-                if ('start_date' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['start_date'] as string] = format(new Date(dates[0]), "yyyy-MM-dd");
-                }
-                if ('end_date' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['end_date'] as string] = format(new Date(dates[1]), "yyyy-MM-dd");
-                }
-                if ('start_time' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['start_time'] as string] = format(new Date(dates[0]), "HH:mm:ss");
-                }
-                if ('end_time' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['end_time'] as string] = format(new Date(dates[1]), "HH:mm:ss");
-                }
-                values = Object.assign(values, temp);
               }
             } else {
               values[field['key']] = formValue[field['key']];

@@ -62,7 +62,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
           console.log(result);
         }
       });
-    }, 100);
+    }, 500);
   }
 
   getGoals(adserver = null) {
@@ -110,7 +110,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
       'name': name,
       'adServer': adserver
     });
-    this.mouseHover[adserver].push(false);
+    this.mouseHover[adserver.id].push(false);
   }
 
   getSelectedGoal(adserver) {
