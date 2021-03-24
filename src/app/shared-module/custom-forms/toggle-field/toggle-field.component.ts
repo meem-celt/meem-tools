@@ -26,6 +26,11 @@ export class ToggleFieldComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(this.active);
     }
+    this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+      if (value!== undefined) {
+        this.active = Boolean(value);
+      }
+    });
     this.setCustom();
   }
 

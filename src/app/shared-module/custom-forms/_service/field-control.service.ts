@@ -347,8 +347,6 @@ export class FieldControlService {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
-        case (InputFieldConfig.textbox):
-          values[field['key']] = formValue[field['key']];
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
         case (InputFieldConfig.datepickerRangeWithTimepicker):
@@ -389,9 +387,7 @@ export class FieldControlService {
           }
           break;
           default:
-            if (formValue[field['key']]) {
-              values[field['key']] = formValue[field['key']];
-            }
+            values[field['key']] = formValue[field['key']];
             break;
       }
     });
