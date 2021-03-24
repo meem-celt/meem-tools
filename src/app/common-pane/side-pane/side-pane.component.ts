@@ -372,16 +372,16 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   setCustomFieldsData(patchData, values) {
     let customFields = {};
-    if (this.customFields.length > 0) {
+    if (this.customFields && this.customFields.length > 0) {
       this.customFields.forEach(field => {
         if (field.key) {
           if (patchData.get(field.key))
-            customFields[field.key] = values[field.key];
+          customFields[field.key] = values[field.key];
           patchData.delete(field.key);
         }
       });
+      patchData.append('customFields', JSON.stringify(customFields));
     }
-    patchData.append('customFields', JSON.stringify(customFields));
   }
 
   showSnackBar(message: SnackBarMessage) {
