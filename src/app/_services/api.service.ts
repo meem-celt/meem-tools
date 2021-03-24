@@ -179,7 +179,7 @@ export class ApiService {
     return this.http.get<any>(this.config.lineItem + '?' + url, { headers: this.headers });
   }
 
-  getLineItem(id, fields): Observable<any> {
+  getLineItem(id, fields=""): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + "/" + fields, { headers: this.headers });
   }
 

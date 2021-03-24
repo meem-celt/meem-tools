@@ -27,25 +27,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     this.search('');
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
-      && this.form.controls[this.fields.key].value.hasOwnProperty("id")
-      && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
-      this.initial_state = false;
-    } else {
-      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value !== undefined 
-          && this.form.controls[this.fields.key].value.hasOwnProperty("id")
-          && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
-        this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
-      }
-      if (this.form.controls[this.fields.key].value && Number.isInteger(this.form.controls[this.fields.key].value)) {
-        this.setIDName({ "id": this.form.controls[this.fields.key].value });
-      }
-      if (!this.dropDown) {
-        this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
-        this.initial_state = false;
-      }
-    }
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
@@ -53,6 +34,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
       this.options.push({ id: 0, name: 'All' });
+    }
+    if (this.form.controls[this.fields.key].value) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.setValueOnChange();
     }
 
     this.setDefaultValue();
@@ -62,9 +47,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.valueUpdateOnID();
     this.checkIfDisabled();
     this.setValueOrUrlByOtherFields();
-
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result ? result : [];
+      this.setValueOnChange();
     });
 
     this.cdr.detectChanges();
@@ -89,6 +74,30 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     })
   }
   
+  setValueOnChange() {
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
+      && this.form.controls[this.fields.key].value.hasOwnProperty("id")
+      && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.initial_state = false;
+    } else {
+      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
+        && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+        this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
+      }
+      if (this.form.controls[this.fields.key].value && Number.isInteger(this.form.controls[this.fields.key].value)) {
+        this.setIDName({ "id": this.form.controls[this.fields.key].value });
+      }
+      if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
+        this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+      }
+      if (!this.dropDown) {
+        this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
+        this.initial_state = false;
+      }
+    }
+  }
+
   checkIfDisabled() {
     this.form.controls[this.fields.key].statusChanges.subscribe(res => {
        if(res === 'DISABLED') {

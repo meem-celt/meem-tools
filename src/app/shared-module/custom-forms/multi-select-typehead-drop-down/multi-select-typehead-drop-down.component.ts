@@ -43,6 +43,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       }
     }, 100);
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.updateControllerValueIfOnlyIDExists();
       this.valueDropDown = result ? result : [];
       if (!result) {
         this.textareaTags = [];
