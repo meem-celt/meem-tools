@@ -74,7 +74,7 @@ export class UploadModalComponent {
       this.formFields = [];
       this.files = [];
       this.documentIds = [];
-      this.overallForm.reset();
+      this.overallForm = new FormArray([]);
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
       this.editMode = false;
     }
@@ -86,8 +86,7 @@ export class UploadModalComponent {
       this.formFields = [];
       this.files = [];
       this.documentIds = [];
-      this.overallForm.reset();
-      this.editMode = false;
+      this.overallForm = new FormArray([]);
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.successUpload > 0) {
