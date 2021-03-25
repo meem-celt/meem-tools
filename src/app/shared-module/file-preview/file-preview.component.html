@@ -66,7 +66,7 @@
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName']}}</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName'] ? docs[currentDoc]['roBrandName'] : '-'}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Brand</div>
                                 </span>
                             </div>
@@ -102,10 +102,10 @@
                     </div>
                 </div>
             </div>
-            <a (click)="navigate('l')" class="nav-oval-left">
+            <a *ngIf="docs.length > 1" (click)="navigate('l')" class="nav-oval-left">
                 <span class="icon2-chevron-left ic-12 d-color"></span>
             </a>
-            <a (click)="navigate('r')" class="nav-oval-right">
+            <a *ngIf="docs.length > 1" (click)="navigate('r')" class="nav-oval-right">
                 <span class="icon2-chevron-right ic-12 d-color"></span>
             </a>
         </div>
