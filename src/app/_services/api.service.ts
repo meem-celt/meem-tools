@@ -541,4 +541,8 @@ export class ApiService {
   getGoalsCountByCampaign(id) {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }
+
+  pushCampaignToAdServer(campaignId, adServer_ids) {
+    return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/push_to_adserver/?adserver_ids=' + adServer_ids, { headers: this.headers });
+  }
 }

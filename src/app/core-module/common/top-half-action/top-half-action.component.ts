@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { adServerConfig } from 'src/app/_config/adServer.config';
 
 @Component({
   selector: 'app-top-half-action',
@@ -30,10 +31,11 @@ export class TopHalfActionComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
-  adServerPush = [{type: 'all Ad', name : 'Push to all Ad Servers'}];
+  adServerPush = [];
   show = false;
   pushToMultipleGoals = false;
   adServer;
+  campaignData;
 
   constructor(
     private router: Router,
@@ -66,9 +68,12 @@ export class TopHalfActionComponent implements OnInit {
             this.api.getGoalsCountByCampaign(this.pageId).subscribe(goalCount => {
               if (goalCount) {
                 this.api.getCampaign(this.pageId + '/', params).subscribe(campaignData => {
+                  console.log(JSON.stringify(campaignData))
                   if(campaignData) {
+                    this.campaignData = campaignData;
                     this.isApproval = goalCount > 0 ? true : false;
                     this.buttonText = 'Push To Adserver';
+                    // campaignData.adServer = ['DFP', 'VMax', 'Video Plaza']
                     this.confirmModalText =  campaignData.adServer.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServer[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
                     if(campaignData.adServer.length > 1) {
                       campaignData.adServer.forEach(adServer => {
@@ -263,8 +268,32 @@ export class TopHalfActionComponent implements OnInit {
   }
 
   pushToAdServer(opt) {
-    console.log(opt)
-   console.log(this.pushToMultipleGoals)
+    this.isSubmit = true;
+    const adServerIds = this.pushToMultipleGoals ? adServerConfig.adServer[opt].id : adServerConfig.adServer[this.campaignData.adServer[0]].id;
+    this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
+      if (result) {
+        this.isSubmit = false;
+        this.modalService.hide(22);
+        if(result.flag) {
+          this.setToast('Campaign has been pushed to adServer');
+          this.dataShare.toggleCampaignPushAdServerStatus(true);
+        }
+        if (result.errorList) {
+          let data = {
+            "name": this.campaignData.name,
+            "type": 'campaign',
+            "id": this.pageId, "lastModified": new Date(), "errorsCount": result.errorList.length, "errorDetails": result.errorList,
+            "url": "core/campaignDetail/" + this.pageId
+          }
+          this.errorsHandling.add(data);
+          this.setToast('This Campaign cannot be pushed to Ad Server because it contains errors');
+        }
+      }
+    }, () => {
+      this.modalService.hide(22);
+      this.isSubmit = false;
+      this.setToast('Campaign has not been pushed to adServer');
+    });
   }
 
   checkForSumbit() {

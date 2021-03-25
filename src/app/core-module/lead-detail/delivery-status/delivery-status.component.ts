@@ -1,5 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
 	selector: 'delivery-status',
@@ -19,7 +20,12 @@ export class DeliveryStatusComponent implements OnChanges {
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;
 	width = "60%";
-	constructor(private service: ApiService) {
+	constructor(private service: ApiService, private dataShare: DataShareService) {
+		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
+            if(result) {
+				
+			}
+		});
 	}
 
 	ngOnChanges(changes: SimpleChanges) {
