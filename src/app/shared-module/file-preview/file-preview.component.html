@@ -17,7 +17,8 @@
                             <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
                                 Size</a>
                             &bull;
-                            <a [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"  (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">Download</a>
                         </div>
                     </div>
                 </div>

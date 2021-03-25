@@ -175,7 +175,7 @@ export class UploadModalComponent {
           form.append('roStartDate', doc['roDateRange'].split(',')[0]);
           form.append('roEndDate', doc['roDateRange'].split(',')[1]);
           form.append('lead', lead);
-          form.append('document', this.files[index], doc['name']);
+          form.append('document', this.files[index], this.files[index]['name']);
           form.append('roDate', doc['roDate']);
           form.append('roValue', doc['roValue']);
           form.append('roNumber', doc['roNumber']);
@@ -183,7 +183,7 @@ export class UploadModalComponent {
           form.append('roBrandName', doc['roBrandName']);
         } else {
           form = new FormData();
-          form.append('document', this.files[index], doc['documentName']);
+          form.append('document', this.files[index], this.files[index]['name']);
           form.append('name', doc['name']);
           form.append('lead', lead);
         }
@@ -249,7 +249,7 @@ export class UploadModalComponent {
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
       }
     })
-    this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md', keyboard: false, ignoreBackdropClick: true });
+    this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
   }
 
   ngOnDestroy() {

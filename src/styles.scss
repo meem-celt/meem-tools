@@ -2892,3 +2892,7 @@ td > .btn-default {
 	background-color: rgba($light-primary-blue, 0.5);
 	border-radius: 50%;
 }
+
+.modal-custom-width {
+	max-width: 720px !important;
+}
