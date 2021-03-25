@@ -111,6 +111,7 @@ export class RateDetailsComponent implements OnInit {
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         this.selectedRateCardJourney = result['rateJourney'];
         this.selectedRateCardId = result['rateCard'];
+        this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {

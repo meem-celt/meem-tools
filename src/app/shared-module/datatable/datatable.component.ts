@@ -700,7 +700,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.confirmDialog.openDialog();
         break;
       case (DatatableConfig.DELETE):
-        this.dialogData.title = 'Delete ' + this.footerTitle;
+        this.dialogData.title = 'Delete';
         this.dialogData.icon = 'icon-delete';
         this.dialogData.message = 'Are you sure you want to delete this ' + this.footerTitle + '?';
         this.dialogData.type = DatatableConfig.DELETE;

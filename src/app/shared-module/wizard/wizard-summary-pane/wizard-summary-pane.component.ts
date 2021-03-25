@@ -25,7 +25,7 @@ export class WizardSummaryPaneComponent {
 
   addButtonToggle: any;
   loadTargeting: boolean;
-  disabled: boolean = false;
+  disabled: boolean = true;
   lineItemdata: any;
   lineItemDate:string = '-';
   rateCardName:string = '-';
@@ -75,6 +75,9 @@ export class WizardSummaryPaneComponent {
     } else if (changes && changes.id && changes.id.currentValue === null) {
       this.lineItemdata = {};
       this.discount = 0;
+    }
+    if (changes && changes.last && changes.last.currentValue === true) {
+      this.disabled = false;
     }
   }
 
@@ -205,7 +208,7 @@ export class WizardSummaryPaneComponent {
       });
     }
     this.dataShare.setRateCardJourney({});
-    this.disabled = false;
+    // this.disabled = false;
   }
 
 
