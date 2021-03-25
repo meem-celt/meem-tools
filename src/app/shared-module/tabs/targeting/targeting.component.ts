@@ -450,11 +450,11 @@ export class TargetingComponent {
             this.targetingDataChange.emit(result);
             //Refresh the page.
             if (this.insideWizard) {
-              this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-                this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]);
-                this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
-                this.wizardService.setClearDisplayData(true);
-              })
+              this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
+              this.wizardService.setClearDisplayData(true);
+              this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
+                window.location.reload();
+              });
             } else {
               this.setToast('Line item targeting has been updated');
             }
