@@ -414,7 +414,8 @@ export class FieldControlService {
               if (!Array.isArray(dates)) {
                 dates = dates.split(",");
               }
-              if (dates.length === 2) {
+              if (dates.length === 2 && dates[0] && new Date(dates[0]) && dates[0].toString() !== "Invalid Date" &&
+                    dates[1] && new Date(dates[1]) && dates[1].toString() !== "Invalid Date") {
                 let temp = {};
                 if ('start_dateTime' in field['metaData']['range_keys']) {
                   temp[field['metaData']['range_keys']['start_dateTime'] as string] = format(new Date(dates[0]), "yyyy-MM-dd'T'HH:mm:ss");

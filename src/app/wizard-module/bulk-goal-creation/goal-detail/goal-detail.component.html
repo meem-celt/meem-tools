@@ -13,6 +13,7 @@
                 [externalData]="getDataAdserver()"
                 [submit]="submit"
                 (outputFormGroup)="listen($event)"
+                (processedValues)="saveProcessedData($event)"
                 (values)="submitForm($event)">
             </app-common-form>
         </div>
@@ -24,6 +25,7 @@
             [targetingData]="getDataAdserver()" 
             [submitTrigger]="submit"
             (targetingDataChange)="submitForm($event)"
+            (processedTargetingDataChange)="saveProcessedData($event)"
             [preset]="'GoalTargetingPreset'">
         </app-targeting>
 </div>

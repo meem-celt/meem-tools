@@ -19,6 +19,7 @@ import { Subscription } from 'rxjs';
 })
 export class TargetingComponent {
   @Output() public targetingDataChange = new EventEmitter<{}>();
+  @Output() public processedTargetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
   activePresetType: any = [];
@@ -143,6 +144,12 @@ export class TargetingComponent {
                 this.targetingId, this.activePresetType, this.allFormConfigurations,
                 this.form, this.formValues, this.keyValuesTargeting,
                 this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
+      this.processedTargetingDataChange.emit(
+        TargetingUtlity.getSubmissionDataForGoalTargeting(
+          this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues, this.keyValuesTargeting,
+          this.dayPartTargetingValues, this.timeZoneValue)
+      );
     }
   }
 

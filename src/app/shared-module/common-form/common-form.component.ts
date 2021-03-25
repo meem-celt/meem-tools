@@ -12,6 +12,7 @@ import { InputFieldConfig } from '../_config/input-field.config';
 })
 export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public values = new EventEmitter<any>();
+  @Output() public processedValues = new EventEmitter<any>();
   @Output() public closed = new EventEmitter<boolean>();
   @Output() public outputFormGroup = new EventEmitter<FormGroup>();
   @Output() public successSnackbarMessage = new EventEmitter<boolean>();
@@ -68,6 +69,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
         const value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        this.processedValues.emit(this.fieldCS.toValues(this.fields, this.form.getRawValue()));
         this.values.emit(value);
       }
     }

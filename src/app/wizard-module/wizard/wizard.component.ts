@@ -71,6 +71,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   setWizardData() {
     sessionStorage.setItem("wizard", JSON.stringify(BulkUpload.response()));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(BulkUpload.response()));
     this.loaded =true;
   }
 
@@ -91,6 +92,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     sessionStorage.removeItem("wizard");
+    sessionStorage.removeItem("wizardProcessed");
     window.location.reload();
   }
 }

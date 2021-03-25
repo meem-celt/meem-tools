@@ -16,6 +16,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
   @Input() data;
+  @Input() processedData;
   goalSelection: {adserver: any, goalIndex: number} = {adserver: null, goalIndex: null};
   goalData: any = {};
   tab = 1;
@@ -71,6 +72,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
     }
+    if (changes.processedData && changes.processedData.currentValue) {
+      this.processedData = changes.processedData.currentValue;
+    }
     this.selectGoal = false;
     if (this.adserverSelection && this.goalIndex >=0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined) 
@@ -115,23 +119,28 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     } else {
       this.tab = this.swapTab;
     }
-    this.valueUpdated.emit(true);
-    this.hide = true;
-
-    this.goalSelection.adserver = this.adserverSelection;
-    this.goalSelection.goalIndex = this.goalIndex;
     setTimeout(() => {
-      this.hide = false;
-      this.tabChanged = false;
-    }, 500);
-    this.goalData = this.getDataAdserver();
-
+      this.goalSelection.adserver = this.adserverSelection;
+      this.goalSelection.goalIndex = this.goalIndex;
+      setTimeout(() => {
+        this.hide = false;
+        this.tabChanged = false;
+      }, 500);
+      this.goalData = this.getDataAdserver();
+      this.valueUpdated.emit(true);
+    }, 200);
+    this.hide = true;
   }
 
   savePresetDataToCurrentGoal(data) {
     Object.assign(this.getDataAdserver(), data);
     this.goalData = this.getDataAdserver();
+
     this.valueUpdated.emit(false);
+  }
+
+  saveProcessedData(event) {
+    Object.assign(this.getDataAdserver(true), event);
   }
 
   get leadType() {
@@ -153,17 +162,25 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     this.submit += 1;
   }
 
-  getGoals(index) {
-    if (this.data && this.data.hasOwnProperty('goals')) {
-      return this.data['goals'].filter(id => id.adServer.id === index);
+  getGoals(index, processedGoal = false) {
+    if (processedGoal) {
+      if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+        return this.processedData['goals'].filter(id => id.adServer === index);
+      } else {
+        return [];
+      }
     } else {
-      return [];
+      if (this.data && this.data.hasOwnProperty('goals')) {
+        return this.data['goals'].filter(id => id.adServer.id === index);
+      } else {
+        return [];
+      }
     }
   }
 
-  getDataAdserver() {
+  getDataAdserver(processedGoal = false) {
     if (this.goalSelection.adserver && this.goalSelection.goalIndex >= 0) {
-      return this.getGoals(this.goalSelection.adserver)[this.goalSelection.goalIndex];
+      return this.getGoals(this.goalSelection.adserver, processedGoal)[this.goalSelection.goalIndex];
     }
     return {};
   }
