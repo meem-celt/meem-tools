@@ -53,4 +53,8 @@ export class ToggleFieldComponent implements AfterViewInit {
   change(event) {
     this.form.controls[this.fields.key].setValue(this.active);
   }
+
+  get sliderProperty() {
+    return  (this.width - 25).toString().concat('px');
+  }
 }

@@ -4,7 +4,7 @@
     </div>
     <label class="switch" [style.width.px]="width">
         <input type="checkbox" id="togBtn" [checked]="active" (change)="active=!active;change($event);">
-        <div class="slider round t-12">
+        <div class="slider round t-12" [style]="'--toggleFieldTransformValue:' + sliderProperty">
            <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>
         </div>
     </label>
