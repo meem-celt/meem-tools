@@ -65,33 +65,26 @@ export class TopHalfActionComponent implements OnInit {
             let params = {};
             params['fields'] = 'id,name,adServer';
             params['depth'] = 2;
-            this.api.getCampaignPushStatus(this.pageId).subscribe(res => {
-                console.log(res)
-            });
-            this.api.getGoalsCountByCampaign(this.pageId).subscribe(goalCount => {
-              if (goalCount) {
-                this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
-                  if(campaignData && campaignData.details) {
-                    this.campaignData = campaignData;
-                    this.isApproval = goalCount > 0 ? true : false;
-                    this.buttonText = 'Push To Adserver';
-                    // campaignData.adServer = ['DFP', 'VMax', 'Video Plaza']
-                    this.confirmModalText =  campaignData.details.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.details.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
-                    if(campaignData.details.adServers.length > 1) {
-                      campaignData.details.adServers.forEach(adServer => {
-                        const server = {type: adServer, name : `Push to ${adServer}`};
-                        this.adServerPush.push(server);
-                      });
-                      this.pushToMultipleGoals = true;
-                    }
-                    if(campaignData.details.adServers.length === 1) {
-                      this.adServer = {type: campaignData.details.adServers[0], 'name' : `Push to ${campaignData.details.adServers[0]}`}
-                    }
-                    this.cancelText = 'No';
-                    this.submitText = 'Yes';
-                    this.icon = 'icon2-pushed';
-                  }
-                });
+            this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
+              if(campaignData && campaignData.details) {
+                this.campaignData = campaignData;
+                let goalCount = this.campaignData.details.length;
+                this.isApproval = goalCount > 0 ? true : false;
+                this.buttonText = 'Push To Adserver';
+                this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                if(campaignData.adServers.length > 1) {
+                  campaignData.adServers.forEach(adServer => {
+                    const server = {type: adServer, name : `Push to ${adServer}`};
+                    this.adServerPush.push(server);
+                  });
+                  this.pushToMultipleGoals = true;
+                }
+                if(campaignData.adServers.length === 1) {
+                  this.adServer = {type: campaignData.adServers[0], 'name' : `Push to ${campaignData.adServers[0]}`}
+                }
+                this.cancelText = 'No';
+                this.submitText = 'Yes';
+                this.icon = 'icon2-pushed';
               }
             });
           }
@@ -274,14 +267,14 @@ export class TopHalfActionComponent implements OnInit {
     let adServerIds = '';
     if(this.pushToMultipleGoals) {
       if(opt === 'all Ad') {
-        adServerIds = this.campaignData.details.adServers.map(el => {
+        adServerIds = this.campaignData.adServers.map(el => {
           return adServerConfig.adServer[el].id;
         }).join();
       } else {
         adServerIds = adServerConfig.adServer[opt].id;
       }
     } else {
-      adServerIds = adServerConfig.adServer[this.campaignData.details.adServers[0]].id;
+      adServerIds = adServerConfig.adServer[this.campaignData.adServers[0]].id;
     }
     this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
       if (result) {

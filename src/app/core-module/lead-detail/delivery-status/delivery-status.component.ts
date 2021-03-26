@@ -1,6 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Router } from '@angular/router';
 
 @Component({
 	selector: 'delivery-status',
@@ -20,7 +21,10 @@ export class DeliveryStatusComponent implements OnChanges {
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;
 	width = "60%";
-	constructor(private service: ApiService, private dataShare: DataShareService) {
+	componentStatus;
+	goalPushComponent = false;
+	includePushAdServer = ['campaignDetail'];
+	constructor(private service: ApiService, private dataShare: DataShareService, private router: Router,) {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
             if(result) {
 				
@@ -30,7 +34,13 @@ export class DeliveryStatusComponent implements OnChanges {
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
-			this.getData(changes.id.currentValue)
+			this.includePushAdServer.forEach(route => {
+				if (this.router.url.includes(route)) {
+					this.getCampaignPushStatus(changes.id.currentValue);
+				} else {
+					this.getData(changes.id.currentValue)
+				}
+			});				
 		}
 	}
 
@@ -85,5 +95,20 @@ export class DeliveryStatusComponent implements OnChanges {
 
 	getPercentage(bookedRevenue, deliveredRevenue){
 		return Math.round((bookedRevenue/deliveredRevenue) * 100).toString().concat("%");
+	}
+
+	getCampaignPushStatus(id) {
+		this.service.getCampaignPushStatus(id).subscribe(campaignData => {
+              if(campaignData && campaignData.campaignPushStatus) {
+				   //campaignData.campaignPushStatus = 'PROGRESS'
+				   if(campaignData.campaignPushStatus === 'NOT STARTED') {
+					this.getData(id)
+				   }
+				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT STARTED' ? false : true;
+				   this.componentStatus = campaignData.campaignPushStatus === 'NOT STARTED' ? 'Goal Delivery Status' : 'Goal Push Status';
+			  }
+		}, () => {
+
+		});
 	}
 }
