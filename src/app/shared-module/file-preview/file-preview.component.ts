@@ -38,8 +38,10 @@ export class FilePreviewComponent {
 
   ngOnChanges(changes) {
     if (changes && changes.docs.currentValue) {
-      this.docs = changes.docs.currentValue;
-      this.formGroup = changes.formGroup.currentValue;
+      this.docs = [...changes.docs.currentValue];
+      if (changes.formGroup && changes.formGroup.currentValue) {
+        this.formGroup = changes.formGroup.currentValue;
+      }
       this.setDocTypeTitle(this.formGroup);
     }
   }
@@ -50,7 +52,7 @@ export class FilePreviewComponent {
 
   openEditModal() {
     this.closeModal();
-    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': this.docs, 'currentDoc': this.currentDoc });
+    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc });
   }
 
   openDeleteModal() {
@@ -59,6 +61,14 @@ export class FilePreviewComponent {
 
   viewFullSize(url) {
     window.open(url, "_blank");
+  }
+
+  checkIfImage(filename) {
+    if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+      return false;
+    } else {
+      return true;
+    }
   }
 
   setDocTypeTitle(form) {
