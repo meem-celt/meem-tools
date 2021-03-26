@@ -104,7 +104,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
             });
           } else {
             // set meeting type and customer type
-            if(this.form.controls[this.fields.key].touched){
+            if(this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty){
               this.form.controls[this.fields.key].setValue('');
             } else {
               this.form.controls[this.fields.key].markAsTouched();
