@@ -49,7 +49,8 @@ export class UploadModalComponent {
           this.hide = true;
           this.editMode = true;
           setTimeout(() => {
-            result['docs'].forEach(doc => {
+            let docs = [...result['docs']]
+            docs.forEach(doc => {
               let newForm: FormGroup = this.fieldCS.toFormGroup([]);
               newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
               let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
@@ -67,19 +68,33 @@ export class UploadModalComponent {
     })
   }
 
+  closeModalWithoutReload() {
+    if (this.modalRef) {
+      this.modalRef.hide();
+      this.formFields = [];
+      this.files = [];
+      this.documentIds = [];
+      this.overallForm = new FormArray([]);
+      this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
+      this.editMode = false;
+    }
+  }
+
   closeModal() {
     if (this.modalRef) {
       this.modalRef.hide();
       this.formFields = [];
       this.files = [];
       this.documentIds = [];
-      this.overallForm.reset();
-      this.editMode = false;
+      this.overallForm = new FormArray([]);
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.successUpload > 0) {
         window.location.reload();
+      } else if (this.editMode) {
+        window.location.reload();
       }
+      this.editMode = false;
     }
   }
 
@@ -88,20 +103,24 @@ export class UploadModalComponent {
     let form;
 
     let doc = this.overallForm.value[this.activeFileIndex];
-    if (doc['lineItems']) {
+    if (doc['roNumber']) {
       form = new FormData();
-      form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+      if (doc['lineItems']) {
+        form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+      } else {
+        form.append('lineItems', '[]');
+      }
       form.append('roStartDate', doc['roDateRange'].split(',')[0]);
       form.append('roEndDate', doc['roDateRange'].split(',')[1]);
       form.append('lead', lead);
       form.append('roDate', doc['roDate']);
       form.append('roValue', doc['roValue']);
       form.append('roNumber', doc['roNumber']);
-      form.append('documentName', doc['roName']);
+      form.append('name', doc['name']);
       form.append('roBrandName', doc['roBrandName']);
     } else {
       form = new FormData();
-      form.append('documentName', doc['documentName']);
+      form.append('name', doc['name']);
       form.append('lead', lead);
     }
 
@@ -146,22 +165,26 @@ export class UploadModalComponent {
 
       // Upload each of the files.
       this.overallForm.value.forEach((doc, index) => {
-        if (doc['lineItems']) {
+        if (doc['roNumber']) {
           form = new FormData();
-          form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+          if (doc['lineItems']) {
+            form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+          } else {
+            form.append('lineItems', '[]');
+          } 
           form.append('roStartDate', doc['roDateRange'].split(',')[0]);
           form.append('roEndDate', doc['roDateRange'].split(',')[1]);
           form.append('lead', lead);
-          form.append('document', this.files[index], doc['roName']);
+          form.append('document', this.files[index], doc['name']);
           form.append('roDate', doc['roDate']);
           form.append('roValue', doc['roValue']);
           form.append('roNumber', doc['roNumber']);
-          form.append('documentName', doc['roName']);
+          form.append('name', doc['name']);
           form.append('roBrandName', doc['roBrandName']);
         } else {
           form = new FormData();
           form.append('document', this.files[index], doc['documentName']);
-          form.append('documentName', doc['documentName']);
+          form.append('name', doc['name']);
           form.append('lead', lead);
         }
         this.service.uploadDocuments(this.url, form).subscribe(result => {
@@ -197,6 +220,7 @@ export class UploadModalComponent {
 
   handleFileRemoved(index) {
     this.overallForm.removeAt(index);
+    this.files.splice(index, 1);
   }
 
   handleFileUpload(files) {
