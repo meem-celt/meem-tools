@@ -39,7 +39,9 @@ export class FilePreviewComponent {
   ngOnChanges(changes) {
     if (changes && changes.docs.currentValue) {
       this.docs = [...changes.docs.currentValue];
-      this.formGroup = changes.formGroup.currentValue;
+      if (changes.formGroup && changes.formGroup.currentValue) {
+        this.formGroup = changes.formGroup.currentValue;
+      }
       this.setDocTypeTitle(this.formGroup);
     }
   }
