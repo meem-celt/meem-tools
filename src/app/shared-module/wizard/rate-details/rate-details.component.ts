@@ -20,7 +20,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() index;
 
   fields: any[] = [];
-  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney';
+  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
   form: FormGroup;
   visitStateArr = [];
 
