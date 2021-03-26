@@ -27,6 +27,33 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getData();
     this.search('');
+    if (!this.fields.url && this.fields.options) {
+      this.options = this.fields.options;
+    }
+
+    // Add the All option if selected in metadata
+    if (this.fields['metaData']['showAll']) {
+      this.options.push({ id: 0, name: 'All' });
+    }
+    if (this.form.controls[this.fields.key].value) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.setValueOnChange();
+    }
+
+    this.setDefaultValue();
+    this.setDefaultValueSelf();
+    this.setSearchFilterByKey();
+    this.checkIfDisabled();
+    this.setValueOrUrlByOtherFields();
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown = result ? result : [];
+      this.setValueOnChange();
+    });
+
+    this.cdr.detectChanges();
+  }
+
+  setValueOnChange() {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
@@ -40,31 +67,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       if (this.form.controls[this.fields.key].value && Number.isInteger(this.form.controls[this.fields.key].value)) {
         this.setIDName({ "id": this.form.controls[this.fields.key].value });
       }
+      if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
+        this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+      }
       if (!this.dropDown) {
         this.valueDropDown = { 'name': this.form.controls[this.fields.key].value };
         this.initial_state = false;
       }
     }
-    if (!this.fields.url && this.fields.options) {
-      this.options = this.fields.options;
-    }
-
-    // Add the All option if selected in metadata
-    if (this.fields['metaData']['showAll']) {
-      this.options.push({ id: 0, name: 'All' });
-    }
-
-    this.setDefaultValue();
-    this.setDefaultValueSelf();
-    this.setSearchFilterByKey();
-    this.checkIfDisabled();
-    this.setValueOrUrlByOtherFields();
-
-    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = result ? result : [];
-    });
-
-    this.cdr.detectChanges();
   }
 
   checkIfDisabled() {
