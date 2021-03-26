@@ -70,10 +70,10 @@ export class RevenueDrillDownComponent implements OnInit {
   ]
   regularWidgetMappings = [
     {
-      label: 'Pipeline',
-      isMain: true,
-      isBar: false,
-      value: 'total_pipeline'
+      label: 'Delivered',
+      isMain: false,
+      isBar: true,
+      value: 'total_delivered_revenue'
     },
     {
       label: 'Booked',
@@ -82,22 +82,22 @@ export class RevenueDrillDownComponent implements OnInit {
       value: 'total_booked_revenue'
     },
     {
-      label: 'Target',
-      isMain: false,
-      isBar: false,
-      value: 'total_sales_booked'
-    },
-    {
       label: 'Projection',
       isMain: false,
       isBar: false,
       value: 'total_projection'
     },
     {
-      label: 'Delivered',
+      label: 'Pipeline',
+      isMain: true,
+      isBar: false,
+      value: 'total_pipeline'
+    },
+    {
+      label: 'Target',
       isMain: false,
-      isBar: true,
-      value: 'total_delivered_revenue'
+      isBar: false,
+      value: 'total_sales_booked'
     }
   ]
 
@@ -144,7 +144,7 @@ export class RevenueDrillDownComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
+    // document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 

@@ -1,0 +1,78 @@
+@import 'voiro-color';
+
+.approval {
+    height: 51px;
+    border: solid 1px rgb(47, 50, 90, 0.2);
+}
+
+.groups {
+  overflow-y: hidden;
+}
+
+.group-content {
+  max-height: calc(100vh - 15px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+::ng-deep div.panel-body {
+    .targeting-sub-title {
+      min-width: 160px;
+    }
+  }
+  
+  ::ng-deep accordion-group {
+    .card {
+      width: 100%;
+      background-clip: unset; 
+      border: unset;
+      border-radius: 0;
+    //  border-bottom: 1px solid #e2e4ec;
+      margin-top: 0.7rem;
+      margin-bottom: 0.7rem;
+      background-color: unset;
+      .card-header {
+        margin-left: 0rem;
+        margin-right: 0rem;
+        padding: 0; 
+        background-color: unset;
+        border-bottom: unset;
+      }
+      .card-body {
+        padding: 0;
+        margin-left: 0.7rem;
+        margin-right: 0.7rem;
+        div {
+          margin-bottom: 0px;
+        }
+      }
+    }
+}
+
+::ng-deep {
+    accordion-group .card .card-header {
+      margin-left: 0;
+      margin-right: 0;
+    }
+    accordion-group .card .card-body {
+      margin-left: 0;
+      margin-right: 0;
+    }
+    accordion-group .card .panel-body {
+      margin-left: 0px;
+      margin-right: 12px;
+    }
+}
+
+.approval-button {
+    width: 85px;
+    height: 28px;
+    color: $primary-blue;
+    background-color: white;
+    border: 1px solid $primary-blue;
+}
+
+.spinner {
+  top: 50%;
+  left: 210px;
+}

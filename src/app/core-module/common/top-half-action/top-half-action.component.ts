@@ -19,8 +19,12 @@ export class TopHalfActionComponent implements OnInit {
   hideIcon = false;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   isApproval = false;
+  isToBeApprove = false;
   pageId;
-  isSubmittingForApprovals = false;
+  isLeadApprovalSubmit = false;
+  leadApprovalText;
+  confirmModalText;
+  approverId;
 
   constructor(
     private router: Router,
@@ -53,15 +57,40 @@ export class TopHalfActionComponent implements OnInit {
             this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
               if(result) {
                  this.isApproval = result > 0 ? true : false;
+                 this.leadApprovalText = 'Submit For Approval';
+                 this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
               }
             }, err => {
               this.isApproval = false;
             });
           } else {
-            this.isApproval = false;
+            this.isToBeApprove = false;
+            // this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+            //   if(result > 0) {
+            //     this.api.getApprovalByLead(this.pageId).subscribe(approvalData => {
+            //         if(approvalData && approvalData.approvals_dict) {
+            //           if(!approvalData.approvals_dict.hasApproved && approvalData.approvals_dict.canApprove) {
+            //               this.isToBeApprove = true;
+            //               this.leadApprovalText = 'Approve';
+            //               this.confirmModalText = 'Are you sure you want to approve the lead and all the line items under it?';
+            //               this.approverId =  approvalData.approvals_dict.approver_id;
+            //           } else {
+            //             this.isToBeApprove = false;
+            //           }
+            //         }
+            //     }, err => {
+            //       this.isToBeApprove = false;
+            //     });
+            //   } else {
+            //     this.isToBeApprove = false;
+            //   }
+            // }, err => {
+            //   this.isToBeApprove = false;
+            // });
           }
        }, (error) => {
         this.isApproval = false;
+        this.isToBeApprove = false;
        });
       }
     });
@@ -77,10 +106,10 @@ export class TopHalfActionComponent implements OnInit {
 
 
   submitApprovalForLead() {
-    this.isSubmittingForApprovals = true;
+    this.isLeadApprovalSubmit = true;
     this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
       if(res) {
-        this.isSubmittingForApprovals = false;
+        this.isLeadApprovalSubmit = false;
         this.modalService.hide(22);
         if(res['errors'] && res['warnings']) {
           if(res['errors'].length > 0) {
@@ -112,11 +141,33 @@ export class TopHalfActionComponent implements OnInit {
       }
     }, err => {
       if(err) {
-        this.isSubmittingForApprovals = false;
+        this.isLeadApprovalSubmit = false;
+        this.isToBeApprove = false;
         this.modalService.hide(22);
         this.setToast('Lead has not been submitted for approvals');
       }
     });
+  }
+
+  approveLead() {
+    if(this.approverId) {
+      this.isLeadApprovalSubmit = true;
+      let data = {
+        "approver_id":  this.approverId,
+        "approve": true
+      }
+      this.api.setApprovalStatus(this.pageId,data).subscribe(res => {
+        if(res) {
+          this.isLeadApprovalSubmit = false;
+          this.modalService.hide(22);
+          this.setToast('Lead has not been approved succesfully');
+        }
+      }, err => {
+        this.isLeadApprovalSubmit = false;
+        this.modalService.hide(22);
+        this.setToast('Lead has not been approved');
+      });
+    }
   }
    
 

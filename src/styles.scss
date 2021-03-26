@@ -2882,6 +2882,11 @@ td > .btn-default {
   pointer-events: none; 
 }
 
+.pane-spinner {
+    top: 50%;
+	left: 210px;
+}
+
 .dashboard-disable {
     pointer-events: none;
     cursor:not-allowed !important;
