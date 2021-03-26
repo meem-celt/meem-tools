@@ -17,7 +17,8 @@
                             <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
                                 Size</a>
                             &bull;
-                            <a [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"  (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">Download</a>
                         </div>
                     </div>
                 </div>
@@ -66,7 +67,7 @@
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName']}}</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName'] ? docs[currentDoc]['roBrandName'] : '-'}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Brand</div>
                                 </span>
                             </div>
@@ -102,10 +103,10 @@
                     </div>
                 </div>
             </div>
-            <a (click)="navigate('l')" class="nav-oval-left">
+            <a *ngIf="docs.length > 1" (click)="navigate('l')" class="nav-oval-left">
                 <span class="icon2-chevron-left ic-12 d-color"></span>
             </a>
-            <a (click)="navigate('r')" class="nav-oval-right">
+            <a *ngIf="docs.length > 1" (click)="navigate('r')" class="nav-oval-right">
                 <span class="icon2-chevron-right ic-12 d-color"></span>
             </a>
         </div>

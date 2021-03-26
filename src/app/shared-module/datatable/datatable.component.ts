@@ -702,7 +702,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       case (DatatableConfig.DELETE):
         this.dialogData.title = 'Delete';
         this.dialogData.icon = 'icon-delete';
-        this.dialogData.message = 'Are you sure you want to delete ?';
+        this.dialogData.message = 'Are you sure you want to delete this ' + this.footerTitle + '?';
         this.dialogData.type = DatatableConfig.DELETE;
         this.confirmDialog.openDialog();
         break;
@@ -710,7 +710,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       case (DatatableConfig.UNARCHIVE):
         this.dialogData.title = 'Unarchive';
         this.dialogData.icon = 'icon-table-archive';
-        this.dialogData.message = 'Are you sure you want to unarchive ?';
+        this.dialogData.message = 'Are you sure you want to unarchive this ' + this.footerTitle + '?';
         this.dialogData.type = DatatableConfig.UNARCHIVE;
         this.confirmDialog.openDialog();
 

@@ -9,17 +9,17 @@
         {{ d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
     <div dropdown class="dropdown" *ngIf="dynamicTabData.length > 0">
-        <a class="nav-link loadingAnim"
-            [ngClass]="active == selectedTabOption.name ? 'active' : ''" 
-            (click)="isDynamicTabExpanded = !isDynamicTabExpanded" dropdownToggle
-            (clickOutside)="isDynamicTabExpanded = false">
+        <a class="nav-link loadingAnim" style="cursor: default;" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
             {{selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
-            <span class="ic-12" [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+            <span class="ic-12 cursor" (clickOutside)="isDynamicTabExpanded = false"
+                (click)="isDynamicTabExpanded = !isDynamicTabExpanded" dropdownToggle
+                [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
             <ng-container *ngFor="let option of dynamicTabData">
                 <li role="menuitem" (click)="loadDynamicTab(option)">
-                    <a class="dropdown-item t-12 py-2">{{ option.name }} {{ getRowCount(option.name, option.countEndPoint) }}</a>
+                    <a class="dropdown-item t-12 py-2">{{ option.name }} {{ getRowCount(option.name,
+                        option.countEndPoint) }}</a>
                 </li>
             </ng-container>
         </ul>
@@ -27,17 +27,21 @@
 </div>
 
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
-    [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
-    <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
-    (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
-    (disableUpdate)="isTargetingButtonDisabled = $event">
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [customConfig]="customConfig"
+        [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
+        [datatableFilterParams]="datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
+    <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData"
+        (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset" [isReset]="isReset"
+        [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)" (disableUpdate)="isTargetingButtonDisabled = $event">
     </app-targeting>
-    <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
+    <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl"
+        [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
     <!-- targeting's footer-->
-    <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'"  [style.visibility]="!isAction ? 'visible' : 'hidden'">
+    <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'"
+        [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
+        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')"
+            [disabled]="isTargetingButtonDisabled">Update</button>
     </div>
 </span>
 <app-snackbar></app-snackbar>

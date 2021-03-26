@@ -20,7 +20,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() index;
 
   fields: any[] = [];
-  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney';
+  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
   form: FormGroup;
   visitStateArr = [];
 
@@ -111,6 +111,7 @@ export class RateDetailsComponent implements OnInit {
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         this.selectedRateCardJourney = result['rateJourney'];
         this.selectedRateCardId = result['rateCard'];
+        this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
