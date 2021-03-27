@@ -22,7 +22,6 @@
 <app-snackbar></app-snackbar>
 <app-error-handler *ngIf="!isLoginPage"></app-error-handler>
 <dialog-box></dialog-box>
-<wizard></wizard>
 <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [formName]="paneKey" *ngIf="addButtonToggle" appPaneClose></app-side-pane>
 </div>

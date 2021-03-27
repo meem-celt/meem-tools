@@ -1,18 +1,19 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkUpload } from '../_service/bulkUpload.service';
-import { WizardService } from '../_service/wizard.service';
 
 @Component({
   selector: 'wizard',
   templateUrl: './wizard.component.html',
-  styleUrls: ['./wizard.component.scss']
+  styleUrls: ['./wizard.component.scss'],
+  host: {
+    class: 'h-100'
+  }
 })
 export class WizardComponent implements OnInit, OnDestroy {
-  modalRef1: BsModalRef;
-  modalRef2: BsModalRef;
-  @ViewChild('wizardModal', { static: true }) wizardModal;
+  @Input() name: string;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   wizardTitle: string;
@@ -26,18 +27,16 @@ export class WizardComponent implements OnInit, OnDestroy {
   loaded = false;
   title = "";
   isFormValid = false;
+  wizardData: any;
+  dataTableHeight: string;
 
   constructor(private modalService: BsModalService,
-    private wizardService: WizardService,
+    private snackBarService: SnackbarService,
     private service: ApiService) { }
 
   ngOnInit(): void {
-    this.wizardService.getToggleWizard().subscribe(state => {
-      if (state && state.hasOwnProperty('open') && state.hasOwnProperty('type') && state['open']) {
-        this.openModal();
-        this.getTabs(state['type']);
-      }
-    });
+    this.getTabs(this.name);
+    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
   }
 
   closeModal() {
@@ -49,18 +48,17 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   confirmModalCloseFunc() {
-    this.modalService.hide(22);
-    this.modalService.hide(12);
     this.ngOnDestroy();
   } 
 
   openModal() {
-    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
+    // this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
   }
 
   getTabs(pageName) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
+        this.wizardData = result[0];
         this.wizardTitle = result[0]['title'];
         this.wizardTabs = result[0].tab;
         this.changeTab(true);
@@ -90,9 +88,35 @@ export class WizardComponent implements OnInit, OnDestroy {
     }
   }
 
+  submitWizard() {
+    if (this.wizardData && this.wizardData['url']) {
+      const url = this.wizardData['url'];
+      const data = sessionStorage.getItem('wizardProcessed');
+      this.service.postBaseURL(url, data).subscribe(result => {
+        if (result) {
+          this.snackBarService.add({
+            msg: "Bulk Goal Created",
+            timeout: 5000,
+            action: [{
+              text: "Close",
+              onClick: (snack) => {
+                this.snackBarService.remove(snack);
+              }
+            }]
+          });
+          this.ngOnDestroy();
+        }
+      }, (error) => {
+        console.log(error);
+      });
+    }
+  }
+
   ngOnDestroy() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
-    window.location.reload();
+    this.modalService.hide(22);
+    this.modalService.hide(12);
   }
 }

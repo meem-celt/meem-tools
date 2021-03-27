@@ -16,6 +16,7 @@ import { DatatableSummaryComponent } from './datatable-summary/datatable-summary
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
 import { CoreModule } from '../core-module/core.module';
 import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
+import { SnackbarModule } from '../snackbar/snackbar.module';
 
 
 
@@ -36,6 +37,7 @@ import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.compo
   imports: [
     CommonModule,
     SharedModuleModule,
+    SnackbarModule,
     ModalModule.forRoot(),
     NgxFileDropModule,
     CoreModule
