@@ -4,10 +4,12 @@
             (lineItemSelection)="lineItemSelection($event);"></bulk-goal-line-items>
     </div>
     <div class="col-3 p-0 h-100 overflow-auto border-right">
-        <wizard-goal-listing [data]="data[lineItemSelected]" (valueUpdate)="updateStorage($event)" (goalChangeOutput)="updateGoalSelected($event)"></wizard-goal-listing>
+        <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" 
+                (valueUpdate)="updateStorage($event)" (goalChangeOutput)="updateGoalSelected($event)"></wizard-goal-listing>
     </div>
     <div class="col-6 p-0 h-100">
-        <wizard-goal-detail (valueUpdated)="updateStorage($event)" [data]="data[lineItemSelected]" [adserverSelection]="adServer"
+        <wizard-goal-detail (valueUpdated)="updateStorage($event)" [data]="data[lineItemSelected]" 
+                [processedData]="processedData[lineItemSelected]" [adserverSelection]="adServer"
                 [goalIndex]="selectedGoalIndex" [lineItemChanged]="lineItemChanged"></wizard-goal-detail>
     </div>
 </div>

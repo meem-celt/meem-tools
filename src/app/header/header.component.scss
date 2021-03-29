@@ -181,19 +181,6 @@ li {
 
 }
 
-::ng-deep .dropdown-menu {
-    border: none;   
-    box-shadow: 0 10px 24px 0 rgba(32, 32, 35, 0.3);
-    li {
-        margin-bottom: unset !important;
-            a {
-                &:hover {
-                background-color: $primary-blue;
-                color: $white-color;
-            }
-        }
-    }
-}
 
 .fs-20 {
     font-size: 20px;

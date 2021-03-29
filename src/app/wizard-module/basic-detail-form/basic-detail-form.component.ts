@@ -35,6 +35,14 @@ export class BasicDetailFormComponent implements OnChanges {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
-    this.valueUpdated.emit(true);
+    setTimeout(() => {
+      this.valueUpdated.emit(true);
+    }, 200);
+  }
+
+  saveProcessedData(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    Object.assign(data, event);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
   }
 } 

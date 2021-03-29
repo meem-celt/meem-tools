@@ -10,6 +10,7 @@ import { DataShareService } from '../_services/dataShare.service';
 import { CreateButton } from '../top-header/create-button/createButton';
 import { WizardService } from '../wizard-module/_service/wizard.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 
 @Component({
   selector: 'app-header',
@@ -30,7 +31,6 @@ export class HeaderComponent implements OnInit {
     private apiService: ApiService,
     private router: Router,
     private dataShare: DataShareService,
-    private wizardService: WizardService,
     private modalService: BsModalService,
     private fcmService: MessagingService,
     private errorsHandling : ErrorHandlingService) {
@@ -80,7 +80,8 @@ export class HeaderComponent implements OnInit {
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
         break;
       case 'bulkgoals': 
-        this.wizardService.toggleWizard({'open': true, 'type': 'bulkGoalsWizard'});
+        this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
+                  ignoreBackdropClick: true, keyboard: false, initialState: {name: 'bulkGoalsWizard'} });
         break;
       case 'goal':
         localStorage.removeItem('goal');

@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
+import { InputFieldConfig } from '../_config/input-field.config';
 
 @Component({
   selector: 'app-common-form',
@@ -11,6 +12,7 @@ import { FieldControlService } from '../custom-forms/_service/field-control.serv
 })
 export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public values = new EventEmitter<any>();
+  @Output() public processedValues = new EventEmitter<any>();
   @Output() public closed = new EventEmitter<boolean>();
   @Output() public outputFormGroup = new EventEmitter<FormGroup>();
   @Output() public successSnackbarMessage = new EventEmitter<boolean>();
@@ -41,6 +43,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
 
   formFieldOrderingState: OrderingState[] = [];
 
+  formAPI: any;
+
   constructor(private fieldCS: FieldControlService,
       private api: ApiService) { }
 
@@ -64,7 +68,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
-        this.values.emit(this.form.value);
+        const value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        this.processedValues.emit(this.fieldCS.toValues(this.fields, this.form.getRawValue()));
+        this.values.emit(value);
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
@@ -77,13 +83,16 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.initialLoad = false;
       this.loader = false;
       this.formName = changes.formName.currentValue;
+      this.form = this.fieldCS.toFormGroup([]);
+      this.fields = [];
+      this.formAPI = undefined;
       this.getFormConfigurations(this.formName);
     }
   }
 
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+    this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.formConfigurationsLoaded = true;
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
@@ -118,23 +127,30 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   setDataToExistingForm(data, callExternalData = false) {
-    setTimeout(() => {
-      this.externalData = null;
-    }, 5000);
-    this.fields = this.fieldCS.toFormFieldObjects(this.fields);
-    if (data) {
-      this.fieldCS.populateValuesToFormFields(this.fields, data);
-      this.fields.map(el => el.key).forEach(key => {
-        if (data.hasOwnProperty(key)) {
-          delete data[key];
-          delete this.externalData[key];
-        }
-      });
+    if (this.formAPI) {
+      setTimeout(() => {
+        this.externalData = null;
+      }, 5000);
+      this.fields = this.fieldCS.toFormFieldObjects(this.fields);
+      if (data) {
+        this.fieldCS.populateValuesToFormFields(this.fields, data);
+        this.fields.forEach(el => {
+          if (data.hasOwnProperty(el) 
+              && !el.controlType.include(InputFieldConfig.timeArray)) {
+            delete data[el];
+            delete this.externalData[el];
+          }
+        });
+      }
+      this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
+      setTimeout(() => {
+        this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
+      }, callExternalData ? 200 : 100);
+    } else {
+      setTimeout(() => {
+        this.setDataToExistingForm(data, callExternalData);
+      }, 100);
     }
-    this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
-    setTimeout(() => {
-      this.fieldCS.setValueToFormControl(this.form, this.fields);
-    }, callExternalData ? 200 : 100);
   }
 
   getEditData() {

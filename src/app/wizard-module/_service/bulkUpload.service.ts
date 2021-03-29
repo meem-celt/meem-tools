@@ -73,6 +73,7 @@ export class BulkUpload {
     }
 
 	public static response() {
+        return {};
 		return {
             'lead': {'id': 6718, 'name': "Janardhan"},
             'leadType': {'id': 1, 'name': "Direct"},

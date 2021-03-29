@@ -179,7 +179,11 @@ export class ApiService {
     return this.http.get<LineItemTargetingObject>(this.config.salesxLineItemUrl + id + "/lineItemDetails/", { headers: this.headers });
   }
 
-  getLineItem(id, fields): Observable<any> {
+  getLineItemCore(url): Observable<any> {
+    return this.http.get<any>(this.config.lineItem + '?' + url, { headers: this.headers });
+  }
+
+  getLineItem(id, fields=""): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + "/" + fields, { headers: this.headers });
   }
 

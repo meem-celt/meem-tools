@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
@@ -11,16 +12,33 @@ import { CreateButton } from './createButton';
 })
 export class CreateButtonComponent implements OnInit {
   createConfig = [];
+  adserverList = [];
 
   constructor(private dataShare: DataShareService,
+    private service: ApiService,
     public router: Router) { }
 
   ngOnInit() {
+    this.getAdServerList();
     this.config(this.router.url);
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
         this.createConfig = [];
         this.config(val.url);
+      }
+    });
+    
+  }
+
+  getAdServerList() {
+    this.service.getBaseURL('core/adServer/?fields=id,name&ordering=id&isActive=true&is_deleted=false').subscribe(result => {
+      if (result.results && result.results.length > 0) {
+        this.adserverList = result.results.map(element => {
+          return {
+            "name": "Create Goal Template - ".concat(element.name),
+            "key": CreateButton.createGoalTemplate.concat(element.name)
+          }
+        });;
       }
     });
   }
@@ -33,6 +51,11 @@ export class CreateButtonComponent implements OnInit {
     }
     if (url in CreateButton.createButtons) {
       this.createConfig = CreateButton.createButtons[url];
+      if (url === '/settings') {
+        setTimeout(() => {
+          this.createConfig = this.createConfig.concat(this.adserverList);
+        }, 500);
+      }
     } else {
       this.createConfig = [];
     }

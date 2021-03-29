@@ -1,4 +1,5 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'wizard-bulk-goal-creation',
@@ -7,9 +8,11 @@ import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChange
 })
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public isValid = new EventEmitter<boolean>();
   @Input() submit: number;
   @Input() tabID: number;
   data: any = [];
+  processedData: any = [];
   lineItemSelected = 0;
   swapLineItemSelected;
   lineItemChanged = 0;
@@ -17,10 +20,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   adServer = undefined;
   selectedGoalIndex = undefined;
 
-  constructor() { }
+  constructor(private api: ApiService) { }
 
   ngAfterViewInit() {
     this.loadData();
+    this.isValid.emit(true);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -31,8 +35,29 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   loadData() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+
     if (data && data.hasOwnProperty('lineItems')) {
       this.data = data['lineItems'];
+      this.processedData = processedData['lineItems']
+    } else {
+      if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
+        const params = {'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
+          if (result.results) {
+            this.data = JSON.parse(JSON.stringify(result.results));
+            this.processedData = JSON.parse(JSON.stringify(result.results));
+            this.data.forEach(element => {
+              Object.assign(element, {'goals': []});
+            });
+            this.processedData.forEach(element => {
+              Object.assign(element, {'goals': []});
+            });
+            Object.assign(data, {'lineItems': this.data});
+            Object.assign(processedData, {'lineItems': this.processedData});
+          }
+        });
+      }
     }
   }
 
@@ -54,6 +79,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     Object.assign(data, {'lineItems': this.data});
     sessionStorage.setItem("wizard", JSON.stringify(data));
+    this.updateStorageProcessed();
     if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});
       this.lineItemSelected = this.swapLineItemSelected;
@@ -63,6 +89,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     } else {
       this.loadData();
     }
+  }
+
+  updateStorageProcessed() {
+    let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    Object.assign(processedData, {'lineItems': this.processedData});
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
   }
 
   lineItemSelection($event) {

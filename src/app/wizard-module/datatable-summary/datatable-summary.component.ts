@@ -7,6 +7,8 @@ import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Outpu
 })
 export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public isValid = new EventEmitter<boolean>();
+
   @Input() tableId: any;
   @Input() submit: any;
   @Input() summaryKeys: [];
@@ -28,6 +30,7 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
   }
 
   ngAfterViewInit() {
+    this.isValid.emit(true);
     setTimeout(() => {
       if (window.innerHeight) {
         this.height = (window.innerHeight - 400).toString().concat('px');

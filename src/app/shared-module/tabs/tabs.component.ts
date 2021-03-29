@@ -21,6 +21,9 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() public preset;
   @Input() public targetingType;
   @Input() public adServer;
+  @Input() public minHeight;
+  @Input() public limit;
+  @Input() darkBackground = true;
   isReset = false;
   isUpdate = false;
   isAction = true;

@@ -13,6 +13,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number}>();
   @Input() data: any;
+  @Input() processedData: any;
   existing = true;
   submit = true;
   showListing = {};
@@ -62,7 +63,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
           console.log(result);
         }
       });
-    }, 100);
+    }, 500);
   }
 
   getGoals(adserver = null) {
@@ -74,6 +75,22 @@ export class GoalListingComponent implements OnInit, OnChanges {
           return this.data['goals'].filter(el => el.adServer.id === adserver.id);
         } else {
           return this.data['goals'].filter(el => el.adServer.id === adserver);
+        }
+      }
+    } else {
+      return [];
+    }
+  }
+
+  getProcessGoal(adserver = null) {
+    if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+      if (adserver === null) {
+        return this.processedData['goals'];
+      } else {
+        if (adserver && adserver.hasOwnProperty('id')) {
+          return this.processedData['goals'].filter(el => el.adServer === adserver.id);
+        } else {
+          return this.processedData['goals'].filter(el => el.adServer === adserver);
         }
       }
     } else {
@@ -106,15 +123,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
   addGoal(adserver) {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     this.getGoals().push({
-      'id': this.getGoals().length + 1,
       'name': name,
-      'adServer': adserver,
-      'startDate': this.data['startDate'],
-      'endDate': this.data['endDate'],
-      'rate': this.data['rate'],
-      'quantity': this.data['quantity']
+      'adServer': adserver
     });
-    this.mouseHover[adserver].push(false);
+    this.mouseHover[adserver.id].push(false);
+    this.addProcessGoal(adserver);
+  }
+
+  addProcessGoal(adserver) {
+    const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
+    this.processedData['goals'].push({
+      'name': name,
+      'adServer': adserver.id
+    });
   }
 
   getSelectedGoal(adserver) {
@@ -143,6 +164,11 @@ export class GoalListingComponent implements OnInit, OnChanges {
       let data = this.getGoals(adserver);
       data.splice(index, 1);
       this.data['goals'] = this.data['goals'].filter(el => el.adServer.id !== adserver).concat(data)
+    }
+    if (this.processedData && this.processedData.hasOwnProperty('goals') && this.processedData.goals.length > 0) {
+      let processedData = this.getProcessGoal(adserver);
+      processedData.splice(index, 1);
+      this.processedData['goals'] = this.processedData['goals'].filter(el => el.adServer !== adserver).concat(processedData)
     }
     this.valueUpdate.emit(true);
   }
