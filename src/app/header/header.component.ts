@@ -85,7 +85,8 @@ export class HeaderComponent implements OnInit {
         break;
       case 'goal':
         localStorage.removeItem('goal');
-        this.wizardService.toggleWizard({'open': true, 'type': 'goalWizard'});
+        this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
+                  ignoreBackdropClick: true, keyboard: false, initialState: {name: 'goalWizard'} });      
       default:
         break;
     }
