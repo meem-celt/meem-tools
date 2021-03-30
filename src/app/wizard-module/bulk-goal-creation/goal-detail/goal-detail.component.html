@@ -24,7 +24,7 @@
             [adServer]="adServerName"
             [insideWizard]="true"
             [presetShowDropDown]="true"
-            [targetingData]="getDataAdserver()" 
+            [targetingData]="getDataAdserver()['targetingJSON']" 
             [submitTrigger]="submit"
             (targetingDataChange)="submitForm($event)"
             (processedTargetingDataChange)="saveProcessedData($event)">
