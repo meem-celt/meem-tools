@@ -114,7 +114,6 @@ export class TargetingComponent {
         } else {
           this.targetingData = changes.targetingData.currentValue;
         }
-        console.log(this.targetingData)
       }
       if (!this.isLoadOnce) {
         this.getActivePreset();
@@ -135,10 +134,6 @@ export class TargetingComponent {
 
     if (changes.submitTrigger &&
       changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
-      console.log(TargetingUtlity.getSubmissionDataForGoalTargeting(
-        this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.keyValuesTargeting,
-        this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
       this.targetingDataChange.emit(
         TargetingUtlity.getSubmissionDataForGoalTargeting(
           this.targetingId, this.activePresetType, this.allFormConfigurations,
@@ -165,15 +160,17 @@ export class TargetingComponent {
 
   getActivePreset() {
     this.service.getTabMenuList(this.preset).subscribe(result => {
-      this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-      const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
-      this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
-      this.firstTabToLoadInfo['name'] = this.activePresetType[0].name;
-      let lastItem = presets.length;
-      for (let i = 0; i < presets.length; i++) {
-        const preset = presets[i];
-        if (preset) {
-          this.getFormConfiguration(preset, i == lastItem - 1 ? true : false);
+      if (result && result.length > 0) {
+        this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+        const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
+        this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
+        this.firstTabToLoadInfo['name'] = this.activePresetType[0].name;
+        let lastItem = presets.length;
+        for (let i = 0; i < presets.length; i++) {
+          const preset = presets[i];
+          if (preset) {
+            this.getFormConfiguration(preset, i == lastItem - 1 ? true : false);
+          }
         }
       }
     });
