@@ -44,7 +44,7 @@
             </button>
 
             <button (click)="handleTabChanged(1)" type="button" [disabled]="!isFormValid"
-                class="btn submitWizard-outline-primary" *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
+                class="btn btn-outline-primary" *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
                 Next
                 <span class="ml-1 icon2-chevron-right ic-10"></span>
             </button>

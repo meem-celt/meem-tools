@@ -20,13 +20,14 @@
         <div class="col-6 p-0 h-100"></div>
     </div>
     <app-targeting *ngSwitchCase="'2'"
+            [targetingType]="'goal'"
+            [adServer]="adServerName"
             [insideWizard]="true"
             [presetShowDropDown]="true"
             [targetingData]="getDataAdserver()" 
             [submitTrigger]="submit"
             (targetingDataChange)="submitForm($event)"
-            (processedTargetingDataChange)="saveProcessedData($event)"
-            [preset]="'GoalTargetingPreset'">
+            (processedTargetingDataChange)="saveProcessedData($event)">
         </app-targeting>
 </div>
 <div class="d-flex align-items-center justify-content-center h-100" *ngIf="hide">

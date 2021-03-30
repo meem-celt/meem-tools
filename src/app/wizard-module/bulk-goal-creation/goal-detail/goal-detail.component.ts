@@ -156,6 +156,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     }
   }
 
+  get adServerName() {
+    return this.adServerList[this.adServerList.findIndex(el => el.id === this.goalSelection.adserver)]['name'];
+  }
+
   showData(index) {
     this.tabChanged = true;
     this.swapTab = index;
@@ -165,13 +169,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   getGoals(index, processedGoal = false) {
     if (processedGoal) {
       if (this.processedData && this.processedData.hasOwnProperty('goals')) {
-        return this.processedData['goals'].filter(id => id.adServer === index);
+        return this.processedData['goals'].filter(id => id.server === index);
       } else {
         return [];
       }
     } else {
       if (this.data && this.data.hasOwnProperty('goals')) {
-        return this.data['goals'].filter(id => id.adServer.id === index);
+        return this.data['goals'].filter(id => id.server.id === index);
       } else {
         return [];
       }

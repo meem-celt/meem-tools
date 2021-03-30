@@ -435,7 +435,6 @@ export class TargetingUtlity {
                                 });
                             }
                         }
-                        console.log(targetedPositions)
                         submissionData['targetingJSON'][preset.form__name]['targetedPositions'] = targetedPositions;
                     } else if (preset.form__name === 'dayPartTargeting') {
                         let dayPartValue = { 'timeZone': '', 'dayParts': [] };
