@@ -425,7 +425,7 @@ export class TargetingComponent {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
-      this.service.setGoalTargetingData(submissionData, this.targetingId).subscribe(result => {
+      this.service.setGoalTargetingData(submissionData['targetingJSON'], this.targetingId).subscribe(result => {
         if (result) {
           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);

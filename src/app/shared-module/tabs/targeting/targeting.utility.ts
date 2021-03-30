@@ -434,6 +434,6 @@ export class TargetingUtlity {
             }
         });
 
-        return submissionData['targetingJSON'];
+        return submissionData;
     }
 }
