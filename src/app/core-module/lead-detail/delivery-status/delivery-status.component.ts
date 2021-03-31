@@ -26,14 +26,17 @@ export class DeliveryStatusComponent implements OnChanges {
 	goalPushComponent = false;
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
-	constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private errorsHandling : ErrorHandlingService,) {
+	constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private errorsHandling : ErrorHandlingService) {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
-            if(result) {
-				
+            if(result && this.id) {
+				this.loaded = false;
+				setTimeout(() => {
+					this.getCampaignPushStatus(this.id);
+				},500);
 			}
 		});
 	}
-
+    
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
 			this.includePushAdServer.forEach(route => {
@@ -104,7 +107,7 @@ export class DeliveryStatusComponent implements OnChanges {
 	getCampaignPushStatus(id) {
 		this.service.getCampaignPushStatus(id).subscribe(campaignData => {
               if(campaignData && campaignData.campaignPushStatus) {
-				   if(campaignData.campaignPushStatus === 'NOT STARTED') {
+				   if(campaignData.campaignPushStatus === 'NOT PUSHED') {
 					this.getData(id)
 					this.loaded = true;;
 				   } else {
@@ -123,8 +126,8 @@ export class DeliveryStatusComponent implements OnChanges {
 					 }
 				   });
 				   this.goalPushProgress = (campaignData.successCount/(campaignData.details).length)*100 + '%';
-				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT STARTED' ? false : true;
-				   this.componentStatus = campaignData.campaignPushStatus === 'NOT STARTED' ? 'Goal Delivery Status' : 'Goal Push Status';
+				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
+				   this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
 			  }
 		}, () => {
 
