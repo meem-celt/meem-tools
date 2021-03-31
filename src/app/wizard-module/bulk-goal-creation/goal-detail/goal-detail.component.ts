@@ -15,9 +15,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() lineItemChanged: number;
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
+  @Input() existing: boolean;
   @Input() data;
   @Input() processedData;
-  goalSelection: {adserver: any, goalIndex: number} = {adserver: null, goalIndex: null};
+  goalSelection: {adserver: any, goalIndex: number, existing: boolean} = {adserver: null, goalIndex: null, existing: null};
   goalData: any = {};
   tab = 1;
   swapTab = 1;
@@ -78,16 +79,19 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     this.selectGoal = false;
     if (this.adserverSelection && this.goalIndex >=0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined) 
+            && (this.goalSelection.existing === null || this.goalSelection.existing === undefined) 
             && (this.goalSelection.goalIndex === null || this.goalSelection.goalIndex === undefined)) {
         this.goalSelection.adserver = this.adserverSelection;
         this.goalSelection.goalIndex = this.goalIndex;
+        this.goalSelection.existing = this.existing;
         this.hide = true;
         setTimeout(() => {
           this.hide = false;
         }, 500);
       } else {
         if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex 
-                      || this.adserverSelection !== this.goalSelection.adserver)) {
+                      || this.adserverSelection !== this.goalSelection.adserver 
+                      || this.existing !== this.goalSelection.existing)) {
           this.submit += 1;
         }
       }
@@ -95,6 +99,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       setTimeout(() => {
         this.goalSelection.adserver = this.adserverSelection;
         this.goalSelection.goalIndex = this.goalIndex;
+        this.goalSelection.existing = this.existing;
         this.hide = true;
       }, 300);
 
@@ -122,6 +127,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     setTimeout(() => {
       this.goalSelection.adserver = this.adserverSelection;
       this.goalSelection.goalIndex = this.goalIndex;
+      this.goalSelection.existing = this.existing;
       setTimeout(() => {
         this.hide = false;
         this.tabChanged = false;
@@ -166,16 +172,30 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     this.submit += 1;
   }
 
+  getFilteredGoalExistingORNot() {
+    if (this.goalSelection.existing) {
+      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
+  getFilteredProcessedGoalExistingORNot() {
+    if (this.goalSelection.existing) {
+      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
   getGoals(index, processedGoal = false) {
     if (processedGoal) {
       if (this.processedData && this.processedData.hasOwnProperty('goals')) {
-        return this.processedData['goals'].filter(id => id.server === index);
+        return this.getFilteredProcessedGoalExistingORNot().filter(id => id.server === index);
       } else {
         return [];
       }
     } else {
       if (this.data && this.data.hasOwnProperty('goals')) {
-        return this.data['goals'].filter(id => id.server.id === index);
+        return this.getFilteredGoalExistingORNot().filter(id => id.server.id === index);
       } else {
         return [];
       }

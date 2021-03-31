@@ -11,7 +11,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class GoalListingComponent implements OnInit, OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
-  @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number}>();
+  @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
   @Input() data: any;
   @Input() processedData: any;
   existing = true;
@@ -34,7 +34,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.data && changes.data.currentValue) {
+    if (changes.data && changes.data.currentValue 
+          && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
       this.data = changes.data.currentValue;
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
@@ -73,6 +74,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
   }
 
+  getFilteredProcessedGoalExistingORNot() {
+    if (this.existing) {
+      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
   getGoals(server = null) {
     if (this.data && this.data.hasOwnProperty('goals')) {
       if (server === null) {
@@ -95,9 +103,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
         return this.processedData['goals'];
       } else {
         if (server && server.hasOwnProperty('id')) {
-          return this.processedData['goals'].filter(el => el.server === server.id);
+          return this.getFilteredProcessedGoalExistingORNot().filter(el => el.server === server.id);
         } else {
-          return this.processedData['goals'].filter(el => el.server === server);
+          return this.getFilteredProcessedGoalExistingORNot().filter(el => el.server === server);
         }
       }
     } else {
@@ -158,13 +166,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
   setGoalSelected(adserver, index) { 
     this.goalSelected = {};   
     Object.assign(this.goalSelected, {[adserver]: index});
-    this.goalChangeOutput.emit({adserver: adserver, index: index});
+    this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
+  }
+
+  changeTab(existing) {
+    this.existing = existing;
+    this.goalSelected = {};   
+    // this.goalChangeOutput.emit({adserver: undefined, index: undefined, existing: this.existing});
   }
 
   deleteTrigger(server, index) {
     if (this.goalSelected && this.goalSelected[server] === index) {
       this.goalSelected[server] = undefined;
-      this.goalChangeOutput.emit({adserver: null, index: null});
+      this.goalChangeOutput.emit({adserver: null, index: null, existing: this.existing});
       this.goalSelected = undefined;
     }
     if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {

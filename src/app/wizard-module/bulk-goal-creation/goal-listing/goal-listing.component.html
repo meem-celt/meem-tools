@@ -1,7 +1,7 @@
 <div class="pane-tabs mt-3 px-3">
     <div class="t-14 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="existing ? 'active': ''" (click)="existing=true;">Existing goal</span>
-        <span class="ml-4 cursor" [ngClass]="!existing ? 'active': ''" (click)="existing=false;">New goal</span>
+        <span class="cursor" [ngClass]="existing ? 'active': ''" (click)="changeTab(true);">Existing goal</span>
+        <span class="ml-4 cursor" [ngClass]="!existing ? 'active': ''" (click)="changeTab(false);">New goal</span>
     </div>
 </div>
 

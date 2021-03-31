@@ -19,6 +19,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   adServer = undefined;
   selectedGoalIndex = undefined;
+  existing = undefined;
 
   constructor(private api: ApiService) { }
 
@@ -62,17 +63,19 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   }
 
   update() {
-    if (this.adServer == undefined && this.selectedGoalIndex == undefined) {
+    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
       this.updateStorage(true);
     } else {
       this.adServer = null;
       this.selectedGoalIndex = null;
+      this.existing = null;
     }
   }
 
   updateGoalSelected(event) {
     this.adServer = event['adserver'];
     this.selectedGoalIndex = event['index'];
+    this.existing = event['existing'];
   }
 
   updateStorage(event) {
