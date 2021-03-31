@@ -537,4 +537,16 @@ export class ApiService {
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, {headers: new HttpHeaders()});
   }
+
+  getGoalsCountByCampaign(id) {
+    return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
+  }
+
+  pushCampaignToAdServer(campaignId, adServer_ids) {
+    return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+  }
+
+  getCampaignPushStatus(campaignId) {
+    return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/getCampaignPushStatus/', { headers: this.headers });
+  }
 }

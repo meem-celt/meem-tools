@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { adServerConfig } from 'src/app/_config/adServer.config';
 
 @Component({
   selector: 'app-top-half-action',
@@ -16,15 +17,25 @@ export class TopHalfActionComponent implements OnInit {
   reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail','goalDetail'];
+  includePushAdServer = ['campaignDetail'];
   hideIcon = false;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   isApproval = false;
   isToBeApprove = false;
   pageId;
-  isLeadApprovalSubmit = false;
-  leadApprovalText;
+  isSubmit = false;
+  isPushAdServer = false;
+  buttonText;
   confirmModalText;
   approverId;
+  cancelText = 'Cancel';
+  submitText = 'Submit';
+  icon;
+  adServerPush = [];
+  show = false;
+  pushToMultipleGoals = false;
+  adServer;
+  campaignData;
 
   constructor(
     private router: Router,
@@ -46,6 +57,41 @@ export class TopHalfActionComponent implements OnInit {
       }
     });
 
+    this.includePushAdServer.forEach(route => {
+      if (router.url.includes(route)) {
+        this.pageConfig.getPageComponentActions().subscribe(result => {
+          const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
+          if (isPushToAdServer > -1) {
+            let params = {};
+            params['fields'] = 'id,name,adServer';
+            params['depth'] = 2;
+            this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
+              if(campaignData && campaignData.details) {
+                this.campaignData = campaignData;
+                let goalCount = this.campaignData.details.length;
+                this.isApproval = goalCount > 0 ? true : false;
+                this.buttonText = 'Push To Adserver';
+                this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                if(campaignData.adServers.length > 1) {
+                  campaignData.adServers.forEach(adServer => {
+                    const server = {type: adServer, name : `Push to ${adServer}`};
+                    this.adServerPush.push(server);
+                  });
+                  this.pushToMultipleGoals = true;
+                }
+                if(campaignData.adServers.length === 1) {
+                  this.adServer = {type: campaignData.adServers[0], 'name' : `Push to ${campaignData.adServers[0]}`}
+                }
+                this.cancelText = 'No';
+                this.submitText = 'Yes';
+                this.icon = 'icon2-pushed';
+              }
+            });
+          }
+        });
+      }
+    });
+
     this.includeReconIconRoutes.forEach(route => {
       if (router.url.includes(route)) {
         this.reconIcon = true;
@@ -57,36 +103,35 @@ export class TopHalfActionComponent implements OnInit {
             this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
               if(result) {
                  this.isApproval = result > 0 ? true : false;
-                 this.leadApprovalText = 'Submit For Approval';
+                 this.buttonText = 'Submit For Approval';
                  this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
               }
             }, err => {
               this.isApproval = false;
             });
           } else {
-            this.isToBeApprove = false;
-            // this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-            //   if(result > 0) {
-            //     this.api.getApprovalByLead(this.pageId).subscribe(approvalData => {
-            //         if(approvalData && approvalData.approvals_dict) {
-            //           if(!approvalData.approvals_dict.hasApproved && approvalData.approvals_dict.canApprove) {
-            //               this.isToBeApprove = true;
-            //               this.leadApprovalText = 'Approve';
-            //               this.confirmModalText = 'Are you sure you want to approve the lead and all the line items under it?';
-            //               this.approverId =  approvalData.approvals_dict.approver_id;
-            //           } else {
-            //             this.isToBeApprove = false;
-            //           }
-            //         }
-            //     }, err => {
-            //       this.isToBeApprove = false;
-            //     });
-            //   } else {
-            //     this.isToBeApprove = false;
-            //   }
-            // }, err => {
-            //   this.isToBeApprove = false;
-            // });
+            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+              if(result > 0) {
+                this.api.getApprovalByLead(this.pageId).subscribe(approvalData => {
+                    if(approvalData && approvalData.approvals_dict) {
+                      if(!approvalData.approvals_dict.hasApproved && approvalData.approvals_dict.canApprove) {
+                          this.isToBeApprove = true;
+                          this.buttonText = 'Approve';
+                          this.confirmModalText = 'Are you sure you want to approve the lead and all the line items under it?';
+                          this.approverId =  approvalData.approvals_dict.approver_id;
+                      } else {
+                        this.isToBeApprove = false;
+                      }
+                    }
+                }, err => {
+                  this.isToBeApprove = false;
+                });
+              } else {
+                this.isToBeApprove = false;
+              }
+            }, err => {
+              this.isToBeApprove = false;
+            });
           }
        }, (error) => {
         this.isApproval = false;
@@ -106,10 +151,10 @@ export class TopHalfActionComponent implements OnInit {
 
 
   submitApprovalForLead() {
-    this.isLeadApprovalSubmit = true;
+    this.isSubmit = true;
     this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
       if(res) {
-        this.isLeadApprovalSubmit = false;
+        this.isSubmit = false;
         this.modalService.hide(22);
         if(res['errors'] && res['warnings']) {
           if(res['errors'].length > 0) {
@@ -141,7 +186,7 @@ export class TopHalfActionComponent implements OnInit {
       }
     }, err => {
       if(err) {
-        this.isLeadApprovalSubmit = false;
+        this.isSubmit = false;
         this.isToBeApprove = false;
         this.modalService.hide(22);
         this.setToast('Lead has not been submitted for approvals');
@@ -151,19 +196,19 @@ export class TopHalfActionComponent implements OnInit {
 
   approveLead() {
     if(this.approverId) {
-      this.isLeadApprovalSubmit = true;
+      this.isSubmit = true;
       let data = {
         "approver_id":  this.approverId,
         "approve": true
       }
       this.api.setApprovalStatus(this.pageId,data).subscribe(res => {
         if(res) {
-          this.isLeadApprovalSubmit = false;
+          this.isSubmit = false;
           this.modalService.hide(22);
           this.setToast('Lead has not been approved succesfully');
         }
       }, err => {
-        this.isLeadApprovalSubmit = false;
+        this.isSubmit = false;
         this.modalService.hide(22);
         this.setToast('Lead has not been approved');
       });
@@ -215,5 +260,63 @@ export class TopHalfActionComponent implements OnInit {
         }],
       timeout: 2000
     });
+  }
+
+  pushToAdServer(opt) {
+    this.isSubmit = true;
+    let adServerIds = '';
+    if(this.pushToMultipleGoals) {
+      if(opt === 'all Ad') {
+        adServerIds = this.campaignData.adServers.map(el => {
+          return adServerConfig.adServer[el].id;
+        }).join();
+      } else {
+        adServerIds = adServerConfig.adServer[opt].id;
+      }
+    } else {
+      adServerIds = adServerConfig.adServer[this.campaignData.adServers[0]].id;
+    }
+    this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
+      if (result) {
+        this.isSubmit = false;
+        this.modalService.hide(22);
+        if(result.flag) {
+          this.setToast('Campaign has been pushed to adServer');
+          this.dataShare.toggleCampaignPushAdServerStatus(true);
+        }
+        if (result.errorList) {
+          let data = {
+            "name": this.campaignData.name,
+            "type": 'campaign',
+            "id": this.pageId, "lastModified": new Date(), "errorsCount": result.errorList.length, "errorDetails": result.errorList,
+            "url": "core/campaignDetail/" + this.pageId
+          }
+          this.errorsHandling.add(data);
+          this.setToast('This Campaign cannot be pushed to Ad Server because it contains errors');
+        }
+      }
+    }, () => {
+      this.modalService.hide(22);
+      this.isSubmit = false;
+      this.setToast('Campaign has not been pushed to adServer');
+    });
+  }
+
+  checkForSumbit() {
+    switch(this.buttonText) {
+      case('Submit For Approval') :
+      this.submitApprovalForLead();
+
+      case('Approve') :
+      this.approveLead();
+
+      case('Push To Adserver') :
+      this.pushToAdServer(this.adServer);
+    }
+  }
+  
+  setConfirmationText(server) {
+    this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(server.type)} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
+    this.adServer = server.type;
   }
 }

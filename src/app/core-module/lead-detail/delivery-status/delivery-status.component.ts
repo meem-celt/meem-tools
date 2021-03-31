@@ -1,5 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Router } from '@angular/router';
+import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 
 @Component({
 	selector: 'delivery-status',
@@ -19,12 +22,29 @@ export class DeliveryStatusComponent implements OnChanges {
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;
 	width = "60%";
-	constructor(private service: ApiService) {
+	componentStatus;
+	goalPushComponent = false;
+	includePushAdServer = ['campaignDetail'];
+	goalPushProgress;
+	constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private errorsHandling : ErrorHandlingService,) {
+		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
+            if(result) {
+				
+			}
+		});
 	}
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
-			this.getData(changes.id.currentValue)
+			this.includePushAdServer.forEach(route => {
+				if (this.router.url.includes(route)) {
+					this.getCampaignPushStatus(changes.id.currentValue);
+				} else {
+					this.goalPushComponent = false;
+					this.componentStatus = 'Goal Delivery Status';
+					this.getData(changes.id.currentValue)
+				}
+			});				
 		}
 	}
 
@@ -79,5 +99,32 @@ export class DeliveryStatusComponent implements OnChanges {
 
 	getPercentage(bookedRevenue, deliveredRevenue){
 		return Math.round((bookedRevenue/deliveredRevenue) * 100).toString().concat("%");
+	}
+
+	getCampaignPushStatus(id) {
+		this.service.getCampaignPushStatus(id).subscribe(campaignData => {
+              if(campaignData && campaignData.campaignPushStatus) {
+				   if(campaignData.campaignPushStatus === 'NOT STARTED') {
+					this.deliveryData = campaignData.details
+					this.loaded = true;;
+				   }
+				   campaignData.details.forEach(goal => {
+					 if(goal.errors && goal.errors.length > 0) {
+						let data = {
+							"name": goal.name,
+							"type": 'Goal',
+							"id": goal.id, "lastModified": new Date(), "errorsCount": goal.errors.length, "errorDetails": goal.errors,
+							"url": "core/goalDetail/" + goal.id
+						  }
+						  this.errorsHandling.add(data);
+					 }
+				   });
+				   this.goalPushProgress = (campaignData.successCount/(campaignData.details).length)*100 + '%';
+				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT STARTED' ? true : true;
+				   this.componentStatus = campaignData.campaignPushStatus === 'NOT STARTED' ? 'Goal Delivery Status' : 'Goal Push Status';
+			  }
+		}, () => {
+
+		});
 	}
 }

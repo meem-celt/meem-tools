@@ -1,8 +1,13 @@
 <app-skelton-loader *ngIf="!loaded" height="100%" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C"></app-skelton-loader>
 <div class="outer-rectangle w-100 h-100" *ngIf="deliveryData && loaded">
   <div class="col d-flex align-items-center justify-content-between p-3">
-    <span class="t-14 w-color text-capitalize">Goal Delivery Status</span>
-    <div class="d-flex align-items-center">
+    <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
+    <div class="progress-bar bpw-color" style="width: 250px;" *ngIf="goalPushComponent">
+      <div class="goal-progress" [style.width]="goalPushProgress">
+      </div>
+    </div>
+    <span class="sbh-14 w-color mx-n3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
+    <div class="d-flex align-items-center" *ngIf="!goalPushComponent">
       <div class="d-flex states-header mr-3 py-2  pl-4">
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
@@ -17,7 +22,7 @@
 
   <div class="divider-line"></div>
 
-  <app-delivery-cards [deliveryData]="deliveryData" class="p-3 d-block"></app-delivery-cards>
+  <app-delivery-cards [deliveryData]="deliveryData" [goalPushComponent]="goalPushComponent" class="p-3 d-block"></app-delivery-cards>
 
   <div class="divider-line"></div>
 
