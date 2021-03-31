@@ -105,8 +105,11 @@ export class DeliveryStatusComponent implements OnChanges {
 		this.service.getCampaignPushStatus(id).subscribe(campaignData => {
               if(campaignData && campaignData.campaignPushStatus) {
 				   if(campaignData.campaignPushStatus === 'NOT STARTED') {
-					this.deliveryData = campaignData.details
+					this.getData(id)
 					this.loaded = true;;
+				   } else {
+					this.loaded = true;;   
+					this.deliveryData = campaignData.details
 				   }
 				   campaignData.details.forEach(goal => {
 					 if(goal.errors && goal.errors.length > 0) {
@@ -120,7 +123,7 @@ export class DeliveryStatusComponent implements OnChanges {
 					 }
 				   });
 				   this.goalPushProgress = (campaignData.successCount/(campaignData.details).length)*100 + '%';
-				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT STARTED' ? true : true;
+				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT STARTED' ? false : true;
 				   this.componentStatus = campaignData.campaignPushStatus === 'NOT STARTED' ? 'Goal Delivery Status' : 'Goal Push Status';
 			  }
 		}, () => {
