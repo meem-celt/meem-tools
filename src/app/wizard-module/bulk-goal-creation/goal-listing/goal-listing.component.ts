@@ -174,21 +174,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
   }
 
-  changeTab(existing) {
-    this.existing = existing;
-    this.goalSelected = {};   
-    // this.goalChangeOutput.emit({adserver: undefined, index: undefined, existing: this.existing});
-  }
-
-  filterGoal(goal, server) {
-    console.log(goal, server)
-    if ((goal.server.hasOwnProperty("id") && goal.server.id !== server) || (goal.server !== server)
-          || (goal.server === server && (goal.hasOwnProperty("id") ^ Number(this.existing)))) {
-      return true;
-    }
-    return false;
-  }
-
   getDeleteData(processed, server) {
     if (processed) {
       if (this.existing) {
