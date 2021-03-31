@@ -65,7 +65,7 @@ export class RateCardTreeComponent implements OnInit {
   handleRadioChange(evt, node) {
     if (evt !== undefined) {
       let target = evt['target'];
-      if (target['checked']) {
+      if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
           this.rateCardResult = result;
           this.rateMatrixModal.openModal();
