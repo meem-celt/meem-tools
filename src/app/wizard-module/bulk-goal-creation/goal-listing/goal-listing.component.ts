@@ -156,7 +156,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
   getSelectedGoal(adserver) {
     if (this.goalSelected) {
       if (this.goalSelected.hasOwnProperty(adserver)) {
-        return this.goalSelected[adserver];
+        if (this.goalSelected[adserver] && this.goalSelected[adserver].hasOwnProperty('existing') 
+            && this.goalSelected[adserver]['existing'] === this.existing) {
+          return this.goalSelected[adserver]['index'];
+        } else {
+          return null;
+        }
       } else {
         Object.assign(this.goalSelected, { [adserver]: undefined });
       }
@@ -165,7 +170,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   setGoalSelected(adserver, index) { 
     this.goalSelected = {};   
-    Object.assign(this.goalSelected, {[adserver]: index});
+    Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
   }
 
@@ -175,21 +180,50 @@ export class GoalListingComponent implements OnInit, OnChanges {
     // this.goalChangeOutput.emit({adserver: undefined, index: undefined, existing: this.existing});
   }
 
+  filterGoal(goal, server) {
+    console.log(goal, server)
+    if ((goal.server.hasOwnProperty("id") && goal.server.id !== server) || (goal.server !== server)
+          || (goal.server === server && (goal.hasOwnProperty("id") ^ Number(this.existing)))) {
+      return true;
+    }
+    return false;
+  }
+
+  getDeleteData(processed, server) {
+    if (processed) {
+      if (this.existing) {
+        return this.processedData['goals'].filter(el => el.server !== server).concat(
+            this.processedData['goals'].filter(el => el.server === server && !el.hasOwnProperty("id")))
+      } else {
+        return this.processedData['goals'].filter(el => el.server !== server).concat(
+          this.processedData['goals'].filter(el => el.server === server && el.hasOwnProperty("id")))
+      }
+    } else {
+      if (this.existing) {
+        return this.data['goals'].filter(el => el.server.id !== server).concat(
+            this.data['goals'].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
+      } else {
+        return this.data['goals'].filter(el => el.server.id !== server).concat(
+          this.data['goals'].filter(el => el.server.id === server && el.hasOwnProperty("id")))
+      }
+    }
+  }
+
   deleteTrigger(server, index) {
-    if (this.goalSelected && this.goalSelected[server] === index) {
+    if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;
-      this.goalChangeOutput.emit({adserver: null, index: null, existing: this.existing});
+      this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
       this.goalSelected = undefined;
     }
     if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
       let data = this.getGoals(server);
       data.splice(index, 1);
-      this.data['goals'] = this.data['goals'].filter(el => el.server.id !== server).concat(data)
+      this.data['goals'] = this.getDeleteData(false, server).concat(data);
     }
     if (this.processedData && this.processedData.hasOwnProperty('goals') && this.processedData.goals.length > 0) {
       let processedData = this.getProcessGoal(server);
       processedData.splice(index, 1);
-      this.processedData['goals'] = this.processedData['goals'].filter(el => el.server !== server).concat(processedData)
+      this.processedData['goals'] = this.getDeleteData(true, server).concat(processedData);
     }
     this.valueUpdate.emit(true);
   }
