@@ -2,11 +2,6 @@
 <div class="outer-rectangle w-100 h-100" *ngIf="deliveryData && loaded">
   <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
-    <div class="progress-bar bpw-color" style="width: 250px;" *ngIf="goalPushComponent">
-      <div class="goal-progress" [style.width]="goalPushProgress">
-      </div>
-    </div>
-    <span class="sbh-14 w-color mx-n3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
     <div class="d-flex align-items-center" >
       <div class="d-flex states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent">
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
@@ -14,6 +9,13 @@
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
           <span class="ml-2">{{data.key}} ({{data.value}})</span>
         </div>
+      </div>
+      <div class="d-flex flex-row align-items-center" *ngIf="goalPushComponent">
+        <div class="progress-bar bpw-color" [style.width]="'250px'" >
+          <div class="goal-progress" [style.width]="goalPushProgress">
+          </div>
+        </div>
+        <span class="sbh-14 w-color mx-3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
       </div>
       <span (click)="expandView()" class="op5 cursor pww-color"
         [ngClass]="expandDeliveryStatus ? 'icon2-collapse ' : 'icon2-expand'" style="font-size: 16px"></span>

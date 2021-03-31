@@ -278,21 +278,34 @@ export class TopHalfActionComponent implements OnInit {
     }
     this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
       if (result) {
+        let isGoalPushStarted = false;
+        let isError = false;
         this.isSubmit = false;
         this.modalService.hide(22);
         if(result.flag) {
           this.setToast('Campaign has been pushed to adServer');
           this.dataShare.toggleCampaignPushAdServerStatus(true);
         }
-        if (result.errorList) {
-          let data = {
-            "name": this.campaignData.name,
-            "type": 'campaign',
-            "id": this.pageId, "lastModified": new Date(), "errorsCount": result.errorList.length, "errorDetails": result.errorList,
-            "url": "core/campaignDetail/" + this.pageId
+        result.forEach(serverData => {
+          if(serverData.flag) {
+            isGoalPushStarted = true;
           }
-          this.errorsHandling.add(data);
+          if (serverData.errorList) {
+            isError = true;
+            let data = {
+              "name": this.campaignData.name,
+              "type": 'campaign',
+              "id": this.pageId, "lastModified": new Date(), "errorsCount": serverData.errorList.length, "errorDetails": serverData.errorList,
+              "url": "core/campaignDetail/" + this.pageId
+            }
+            this.errorsHandling.add(data);
+          }
+        });
+        if(isError) {
           this.setToast('This Campaign cannot be pushed to Ad Server because it contains errors');
+        }
+        if(isGoalPushStarted) {
+          this.dataShare.toggleCampaignPushAdServerStatus(true);
         }
       }
     }, () => {

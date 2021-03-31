@@ -40,7 +40,6 @@ export class DeliveryCardsComponent implements AfterViewInit {
     this.topData = Object.assign([], data.slice(0, this.midLength));
     this.bottomData = Object.assign([], data.slice(this.midLength, this.fullLength));
     this.cdr.detectChanges();
-    console.log(this.goalPushComponent)
   }
 
   getStateBorder(object: any) {
