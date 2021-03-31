@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'wizard-basic-detail-form',
@@ -9,15 +10,16 @@ import { FormGroup } from '@angular/forms';
 export class BasicDetailFormComponent implements OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
-  
+
   @Input() id: number;
   @Input() formName: string;
   @Input() submit: number;
   @Input() tabID: number;
   form: FormGroup;
   externalData: any;
+  formSubscription: any;
 
-  constructor() {
+  constructor(private service: ApiService) {
     this.loadForm();
   }
 
@@ -27,8 +29,18 @@ export class BasicDetailFormComponent implements OnChanges {
     }
   }
 
+
   loadForm() {
     this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
+    if (localStorage.getItem('leadId')) {
+      const param = { 'fields': 'id,name,brand__id,brand__name', 'depth': 1 };
+      this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
+        if (result) {
+          this.form.controls['lead'].setValue({ 'id': result.id, 'name': result.name });
+          this.form.controls['brand'].setValue({ 'id': result.brand.id, 'name': result.brand.name })
+        }
+      });
+    }
   }
 
   submitForm(event) {
@@ -45,4 +57,4 @@ export class BasicDetailFormComponent implements OnChanges {
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
   }
-} 
+}

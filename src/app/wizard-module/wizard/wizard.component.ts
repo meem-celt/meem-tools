@@ -18,8 +18,10 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   wizardTitle: string;
   wizardTabs: any;
+  displayData = {};
   activeWizardTab: any;
   activeTabIndex: number = 0;
+  adServer: string = 'DFP';
   jump: number = 0;
   id: number;
   caption: string = "Enter Details";
@@ -81,6 +83,13 @@ export class WizardComponent implements OnInit, OnDestroy {
   changeTab($event) {
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
+    
+    if (sessionStorage.getItem("wizard")) {
+      this.service.getRadioButtonOptions().subscribe(result => {
+        this.adServer = result.results.find(item => item.id === JSON.parse(sessionStorage.getItem("wizard"))['adserver']).name;
+      })
+    }
+
     if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
       this.title = this.activeWizardTab.meta['title'];
     } else {

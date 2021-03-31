@@ -16,6 +16,7 @@ import { DatatableSummaryComponent } from './datatable-summary/datatable-summary
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
 import { CoreModule } from '../core-module/core.module';
 import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
+import { DeliveryDetailsFormComponent } from './delivery-details-form/delivery-details-form.component';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 
 
@@ -32,7 +33,8 @@ import { SnackbarModule } from '../snackbar/snackbar.module';
     GoalDetailComponent,
     DatatableSummaryComponent,
     SummaryComponent,
-    MetaGridComponent
+    MetaGridComponent,
+    DeliveryDetailsFormComponent
   ],
   imports: [
     CommonModule,
