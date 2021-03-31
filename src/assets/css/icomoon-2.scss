@@ -142,6 +142,9 @@
   .icon2-warning:before {
     content: "\e851";
   }
+  .icon2-fail:before {
+    content: "!";
+  }
   .icon2-pending:before {
     content: "\e852";
     color: #ff9800;
