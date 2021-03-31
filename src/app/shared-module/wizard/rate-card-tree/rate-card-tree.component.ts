@@ -96,7 +96,9 @@ export class RateCardTreeComponent implements OnInit {
 
     setTimeout(() => {
       if(document.getElementById(`radio-${path[0].id}`)) {
-        this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
+        this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).focus(), path[0]);
+        let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
+        elem.checked = true;
       }
     }, 1000);
   }
