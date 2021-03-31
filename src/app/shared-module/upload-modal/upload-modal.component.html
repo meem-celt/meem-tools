@@ -12,6 +12,7 @@
                     <!-- Upload Column -->
                     <div *ngIf="!editMode" class="col-5 p-0">
                         <app-upload-component 
+                            [form]="overallForm"
                             (currentFileIndex)="setActiveFileIndex($event)" 
                             (fileUploaded)="handleFileUpload($event)" 
                             (fileRemoved)="handleFileRemoved($event)">
