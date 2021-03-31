@@ -7,8 +7,8 @@
       </div>
     </div>
     <span class="sbh-14 w-color mx-n3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
-    <div class="d-flex align-items-center" *ngIf="!goalPushComponent">
-      <div class="d-flex states-header mr-3 py-2  pl-4">
+    <div class="d-flex align-items-center" >
+      <div class="d-flex states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent">
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>

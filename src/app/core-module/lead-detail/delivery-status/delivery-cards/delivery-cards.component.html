@@ -14,6 +14,10 @@
           <div *ngIf="goalPushComponent && data.errors && data.errors.length > 0">
             <div *ngTemplateOutlet="goalError"></div>
           </div>
+
+          <div *ngIf="goalPushComponent && data.status === 'SUCCESS'">
+            <div *ngTemplateOutlet="goalSuccess"></div>
+          </div>
       </div>
     </div>
     <div #widgetsContent2 class="overflow-hidden text-nowrap d-flex align-items-center h-50">
@@ -61,4 +65,9 @@
     class="path3"></span></span>
     <span class="t-12 danger-color mx-2">Error!</span>
   </span>
+</ng-template>
+
+
+<ng-template #goalSuccess>
+  <span class="t-12 mx-1 "style="color: #9396AA">Pushed</span>
 </ng-template>
