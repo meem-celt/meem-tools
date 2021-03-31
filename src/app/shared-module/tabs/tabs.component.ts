@@ -24,6 +24,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Input() darkBackground = true;
   @Input() public targetingType;
   @Input() public adServer;
+  @Input() public externalData;
   isReset = false;
   isUpdate = false;
   isAction = true;
@@ -32,6 +33,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
+  @Output() public outputData = new EventEmitter<any>();
 
   data: any;
   active: string;

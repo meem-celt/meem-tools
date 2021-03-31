@@ -3,15 +3,16 @@
         <div class="sbh-14 d-color border-bottom">
             <div class="p-3">Review Goals</div>
         </div>
-        <app-datatable 
-            class="d-flex flex-column px-3"
-            (outputData)="activeGoalData=$event;"
-            [dataTableId]="tableId" 
-            [externalData]="data"
-            [minHeight]="height"
-            [limit]="limit"
-            [darkBackground]="false">
-        </app-datatable>
+        <div class="p-3">
+            <app-tabs 
+                (outputData)="activeGoalData=$event;"
+                [pageName]="pageName"
+                [externalData]="data"
+                [minHeight]="height"
+                [limit]="limit"
+                [darkBackground]="false"
+            ></app-tabs>
+        </div>
     </div>
     <div class="col-3 p-0" [ngClass]="activeGoalData ? 'd-block' : 'd-none'">
         <div class="sbh-14 d-color border-bottom">

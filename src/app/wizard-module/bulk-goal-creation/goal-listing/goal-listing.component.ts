@@ -66,15 +66,22 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }, 500);
   }
 
+  getFilteredGoalExistingORNot() {
+    if (this.existing) {
+      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
   getGoals(server = null) {
     if (this.data && this.data.hasOwnProperty('goals')) {
       if (server === null) {
         return this.data['goals'];
       } else {
         if (server && server.hasOwnProperty('id')) {
-          return this.data['goals'].filter(el => el.server.id === server.id);
+          return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server.id);
         } else {
-          return this.data['goals'].filter(el => el.server.id === server);
+          return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server);
         }
       }
     } else {

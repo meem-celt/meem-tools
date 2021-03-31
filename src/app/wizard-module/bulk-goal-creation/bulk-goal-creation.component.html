@@ -3,7 +3,7 @@
         <bulk-goal-line-items [lineItems]="data" [itemSelected]="lineItemSelected"
             (lineItemSelection)="lineItemSelection($event);"></bulk-goal-line-items>
     </div>
-    <div class="col-3 p-0 h-100 overflow-auto border-right">
+    <div class="col-3 p-0 h-100 border-right">
         <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" 
                 (valueUpdate)="updateStorage($event)" (goalChangeOutput)="updateGoalSelected($event)"></wizard-goal-listing>
     </div>

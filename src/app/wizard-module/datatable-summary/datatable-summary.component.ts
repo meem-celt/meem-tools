@@ -9,7 +9,7 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
 
-  @Input() tableId: any;
+  @Input() pageName: any;
   @Input() submit: any;
   @Input() summaryKeys: [];
   data: any = [];
