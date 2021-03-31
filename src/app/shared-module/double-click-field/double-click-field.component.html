@@ -1,4 +1,4 @@
 <div *ngIf="!editMode" (dblclick)="editMode=true;">{{ value }}</div>
 <div *ngIf="editMode" (clickOutside)="editMode=false;update();">
-    <input class="material-text-field" type="text" autocomplete="off" [(ngModel)]="value" appPrefixFocus>
+    <input class="material-text-field" type="text" autocomplete="off" (keydown.enter)="editMode=false;update();" [(ngModel)]="value" appPrefixFocus>
 </div>
