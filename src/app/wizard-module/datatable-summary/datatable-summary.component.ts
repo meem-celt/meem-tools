@@ -5,7 +5,7 @@ import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Outpu
   templateUrl: './datatable-summary.component.html',
   styleUrls: ['./datatable-summary.component.scss']
 })
-export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewInit {
+export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
 
@@ -16,12 +16,9 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
   height = '600px';
   limit = 14;
   activeGoalData: any;
+  activeDTTabData: any;
 
   constructor() { }
-
-  ngOnInit(): void {
-    this.loadData();
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (!changes.submit.firstChange) {
@@ -40,13 +37,33 @@ export class DatatableSummaryComponent implements OnInit, OnChanges, AfterViewIn
   }
 
   loadData() {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (data && data.hasOwnProperty('lineItems')) {
-      data['lineItems'].forEach(lineItems => {
-        if (lineItems && lineItems.hasOwnProperty('goals')) {
-          this.data.push(...lineItems['goals']);
-        }
-      });
+    this.data = [];
+    if (this.activeDTTabData && this.activeDTTabData.hasOwnProperty('meta') && this.activeDTTabData['meta'].hasOwnProperty('dataSource')) {
+      let data = JSON.parse(sessionStorage.getItem("wizard"));
+      switch (this.activeDTTabData.meta.dataSource) {
+        case "goalExisting":
+          if (data && data.hasOwnProperty('lineItems')) {
+            data['lineItems'].forEach(lineItems => {
+              if (lineItems && lineItems.hasOwnProperty('goals')) {
+                this.data.push(...lineItems['goals'].filter(el => el.hasOwnProperty("id")));
+              }
+            });
+          }
+          break;
+        case "goalNew":
+          if (data && data.hasOwnProperty('lineItems')) {
+            data['lineItems'].forEach(lineItems => {
+              if (lineItems && lineItems.hasOwnProperty('goals')) {
+                this.data.push(...lineItems['goals'].filter(el => !el.hasOwnProperty("id")));
+              }
+            });
+          }
+          break;
+        default:
+          this.data = data;
+          break;
+      }
     }
+
   }
 }

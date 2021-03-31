@@ -34,6 +34,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public changeActiveTab = new EventEmitter<any>();
 
   data: any;
   active: string;
@@ -105,7 +106,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   loadTab(activeTab) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
-
+    this.changeActiveTab.emit(activeTab);
     switch (activeTab.controlType) {
       case 'datatable':
         if (activeTab['metaFilters']) {

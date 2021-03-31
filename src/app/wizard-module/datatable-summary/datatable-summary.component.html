@@ -6,6 +6,7 @@
         <div class="p-3">
             <app-tabs 
                 (outputData)="activeGoalData=$event;"
+                (changeActiveTab)="activeDTTabData=$event;loadData();"
                 [pageName]="pageName"
                 [externalData]="data"
                 [minHeight]="height"
