@@ -19,7 +19,7 @@ export class CreateButtonComponent implements OnInit {
     public router: Router) { }
 
   ngOnInit() {
-    this.getAdServerList();
+    // this.getAdServerList();
     this.config(this.router.url);
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
@@ -51,11 +51,6 @@ export class CreateButtonComponent implements OnInit {
     }
     if (url in CreateButton.createButtons) {
       this.createConfig = CreateButton.createButtons[url];
-      if (url === '/settings') {
-        setTimeout(() => {
-          this.createConfig = this.createConfig.concat(this.adserverList);
-        }, 500);
-      }
     } else {
       this.createConfig = [];
     }
