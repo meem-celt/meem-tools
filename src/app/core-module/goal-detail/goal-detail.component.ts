@@ -106,9 +106,11 @@ export class GoalDetailComponent implements OnInit {
   }
 
   getGoalTargetingData() {
+   if(this.goalId) {
     this.service.getGoalTargetingData(this.goalId).subscribe(result => {
       this.goalTargeingData = result;
     });
+   }
   }
   
   toggleView($event) {
@@ -117,8 +119,8 @@ export class GoalDetailComponent implements OnInit {
   getMetaData(id) {
     this.service.getgoalMetadata(id).subscribe(result => {
       if(result) {
-        this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value).replace(/\s/g, "");
-        this.isTargeting = this.adServer === 'Fixed' || this.adServer === 'NEO' ? false : true;
+        this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value);
+        this.isTargeting = this.adServer === 'Fixed' || this.adServer === 'NEO' ||  this.adServer === 'VMax' ||  this.adServer === ''? false : true;
         this.metaData = result;
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;
