@@ -1,0 +1,81 @@
+<div class="wizard-modal wizard-bg h-100" *ngIf="activeWizardTab && loaded">
+    <div class="header p-3 mb-3 bw-color">
+        <div class="row m-0">
+            <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+            <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
+            <div class="col-1 p-0">
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                    <img src="./assets/icons/ModalCross.svg" />
+                </button>
+            </div>
+        </div>
+        <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
+            <div class="col" *ngFor="let wizardTab of wizardTabs">
+                <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.name"
+                    [order]="wizardTab.orderingNumber">
+                </wizard-tab>
+            </div>
+        </div>
+    </div>
+    <div class="modal-body bw-color m-3 rounded p-0">
+        <div class="sbh-14 p-3" *ngIf="title">
+            {{ title }}
+        </div>
+        <div class="border-bottom"></div>
+        <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'">
+            <div class="col-12 flex-grow-1 h-100">
+                <div style="overflow-x: hidden;" class="h-100 overflow-hidden" [ngSwitch]="activeWizardTab.controlType">
+                    <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
+                        (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup" [submit]="submit"
+                        (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
+                    <wizard-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [submit]="submit"
+                        (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
+                    </wizard-delivery-details-form>
+                    <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-bulk-goal-creation>
+                    <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
+                        [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0 p-3 border-top ">
+            <button type="button" [disabled]="activeTabIndex===0" (click)="handleTabChanged(-1)"
+                class="btn btn-outline-secondary">
+                <span class="mr-1 icon2-chevron-left ic-10"></span>
+                Previous
+            </button>
+
+            <button (click)="handleTabChanged(1)" type="button" [disabled]="!isFormValid"
+                class="btn btn-outline-primary" *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
+                Next
+                <span class="ml-1 icon2-chevron-right ic-10"></span>
+            </button>
+
+            <button (click)="submitWizard()" type="button" class="btn btn-outline-primary"
+                *ngIf="activeTabIndex===(wizardTabs.length - 1)">
+                Submit
+            </button>
+        </div>
+    </div>
+</div>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded">
+    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>
+<ng-template #closeConfirmModal>
+    <div class="close-confirm-modal bw-color p-2 rounded">
+        <div class="modal-body">
+            <div class="row">
+                <div class="col py-3">
+                    Are you sure you want to discard this {{ wizardTitle }}?
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0">
+            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3">Cancel</button>
+            <button (click)="confirmModalCloseFunc()" class="btn modal-btn btn-primary">Discard</button>
+        </div>
+    </div>
+</ng-template>

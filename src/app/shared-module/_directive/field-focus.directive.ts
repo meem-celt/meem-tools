@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Renderer2, HostListener, HostBinding } from '@angular/core';
+import { Directive, ElementRef, Renderer2, HostListener } from '@angular/core';
 
 @Directive({
   selector: '[appFieldFocus]'
@@ -8,13 +8,6 @@ export class FieldFocusDirective {
   className = 'field-focus';
   tooltip: HTMLElement;
   constructor(private cell: ElementRef, private renderer: Renderer2) { }
-
-
-  ngAfterViewInit() {
-    setTimeout(() => {
-
-    }, 50);
-  }
 
   @HostListener('focus', ['$event']) onFocus(e) {
     if (e) {

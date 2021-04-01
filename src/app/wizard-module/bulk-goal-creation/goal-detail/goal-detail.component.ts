@@ -1,0 +1,211 @@
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { pairwise, startWith } from 'rxjs/operators';
+import { ApiService } from 'src/app/_services/api.service';
+import { BulkUpload } from '../../_service/bulkUpload.service';
+
+@Component({
+  selector: 'wizard-goal-detail',
+  templateUrl: './goal-detail.component.html',
+  styleUrls: ['./goal-detail.component.scss']
+})
+export class GoalDetailComponent implements AfterViewInit, OnChanges {
+  @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public formValid = new EventEmitter<boolean>(false);
+  @Input() lineItemChanged: number;
+  @Input() adserverSelection: string;
+  @Input() goalIndex: number;
+  @Input() existing: boolean;
+  @Input() data;
+  @Input() processedData;
+  goalSelection: {adserver: any, goalIndex: number, existing: boolean} = {adserver: null, goalIndex: null, existing: null};
+  goalData: any = {};
+  tab = 1;
+  swapTab = 1;
+  tabChanged = false;
+  form: FormGroup;
+  submit = 0;
+  hide = false;
+  selectGoal = false;
+  showTargeting = true;
+  adServerList = [];
+  fixedAdServerID: number;
+
+  constructor(private api: ApiService) {
+    this.getAdServerList();
+  }
+
+  ngAfterViewInit() {
+    this.goalData = this.getDataAdserver();
+  }
+
+  listen(event) {
+    event.controls['lineItemBulkUploadConfig'].valueChanges
+      .pipe(startWith(1), pairwise()).subscribe(
+        ([prevValue, selectedValue]) => {
+          // console.log(prevValue, selectedValue)
+          if (prevValue === 1) {
+            this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+          } else {
+            if (prevValue.id !== selectedValue.id) {
+              this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+            }
+          }
+        }
+      );
+  }
+
+  getAdServerList() {
+    this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
+      if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
+        this.adServerList = result.results;
+        this.fixedAdServerID = this.adServerList.find(adServer => adServer.name.toLowerCase().includes('fixed'));
+        if (this.fixedAdServerID && this.fixedAdServerID.hasOwnProperty('id')) {
+          this.fixedAdServerID = this.fixedAdServerID['id'];
+        } else {
+          this.fixedAdServerID = null;
+        }
+      }
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.data && changes.data.currentValue) {
+      this.data = changes.data.currentValue;
+    }
+    if (changes.processedData && changes.processedData.currentValue) {
+      this.processedData = changes.processedData.currentValue;
+    }
+    this.selectGoal = false;
+    if (this.adserverSelection && this.goalIndex >=0) {
+      if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined) 
+            && (this.goalSelection.existing === null || this.goalSelection.existing === undefined) 
+            && (this.goalSelection.goalIndex === null || this.goalSelection.goalIndex === undefined)) {
+        this.goalSelection.adserver = this.adserverSelection;
+        this.goalSelection.goalIndex = this.goalIndex;
+        this.goalSelection.existing = this.existing;
+        this.hide = true;
+        setTimeout(() => {
+          this.hide = false;
+        }, 500);
+      } else {
+        if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex 
+                      || this.adserverSelection !== this.goalSelection.adserver 
+                      || this.existing !== this.goalSelection.existing)) {
+          this.submit += 1;
+        }
+      }
+    } else {
+      setTimeout(() => {
+        this.goalSelection.adserver = this.adserverSelection;
+        this.goalSelection.goalIndex = this.goalIndex;
+        this.goalSelection.existing = this.existing;
+        this.hide = true;
+      }, 300);
+
+      this.submit += 1;
+      setTimeout(() => {
+        this.hide = false;
+        this.selectGoal = true;
+      }, 500);
+    }
+    if (changes.lineItemChanged && changes.lineItemChanged.currentValue && 
+      changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
+        if (!(this.goalSelection.goalIndex >= 0 && this.goalSelection.adserver)) {
+          this.valueUpdated.emit(true);
+        }
+    }
+  }
+  
+  submitForm(event) {
+    Object.assign(this.getDataAdserver(), event);
+    if (this.tab === this.swapTab) {
+      this.tab = 1;
+    } else {
+      this.tab = this.swapTab;
+    }
+    setTimeout(() => {
+      this.goalSelection.adserver = this.adserverSelection;
+      this.goalSelection.goalIndex = this.goalIndex;
+      this.goalSelection.existing = this.existing;
+      setTimeout(() => {
+        this.hide = false;
+        this.tabChanged = false;
+      }, 500);
+      this.goalData = this.getDataAdserver();
+      this.valueUpdated.emit(true);
+    }, 200);
+    this.hide = true;
+  }
+
+  savePresetDataToCurrentGoal(data) {
+    Object.assign(this.getDataAdserver(), data);
+    this.goalData = this.getDataAdserver();
+
+    this.valueUpdated.emit(false);
+  }
+
+  saveProcessedData(event) {
+    Object.assign(this.getDataAdserver(true), event);
+  }
+
+  get leadType() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
+      return data['leadType']['name'];
+    }
+  }
+
+  get formName() {
+    if (this.adServerList.length > 0 && this.leadType && this.goalSelection.adserver) {
+      return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el.id === this.goalSelection.adserver)['name'], "_", this.leadType);
+    }
+  }
+
+  get adServerName() {
+    return this.adServerList[this.adServerList.findIndex(el => el.id === this.goalSelection.adserver)]['name'];
+  }
+
+  showData(index) {
+    this.tabChanged = true;
+    this.swapTab = index;
+    this.submit += 1;
+  }
+
+  getFilteredGoalExistingORNot() {
+    if (this.goalSelection.existing) {
+      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
+  getFilteredProcessedGoalExistingORNot() {
+    if (this.goalSelection.existing) {
+      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
+  getGoals(index, processedGoal = false) {
+    if (processedGoal) {
+      if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+        return this.getFilteredProcessedGoalExistingORNot().filter(id => id.server === index);
+      } else {
+        return [];
+      }
+    } else {
+      if (this.data && this.data.hasOwnProperty('goals')) {
+        return this.getFilteredGoalExistingORNot().filter(id => id.server.id === index);
+      } else {
+        return [];
+      }
+    }
+  }
+
+  getDataAdserver(processedGoal = false) {
+    if (this.goalSelection.adserver && this.goalSelection.goalIndex >= 0) {
+      return this.getGoals(this.goalSelection.adserver, processedGoal)[this.goalSelection.goalIndex];
+    }
+    return {};
+  }
+}

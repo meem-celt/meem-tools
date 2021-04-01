@@ -1,0 +1,124 @@
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { BulkUpload } from '../_service/bulkUpload.service';
+
+@Component({
+  selector: 'wizard',
+  templateUrl: './wizard.component.html',
+  styleUrls: ['./wizard.component.scss'],
+  host: {
+    class: 'h-100'
+  }
+})
+export class WizardComponent implements OnInit, OnDestroy {
+  @Input() name: string;
+  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+
+  wizardTitle: string;
+  wizardTabs: any;
+  displayData = {};
+  activeWizardTab: any;
+  activeTabIndex: number = 0;
+  jump: number = 0;
+  id: number;
+  caption: string = "Enter Details";
+  submit = 0;
+  loaded = false;
+  title = "";
+  isFormValid = false;
+  wizardData: any;
+  dataTableHeight: string;
+
+  constructor(private modalService: BsModalService,
+    private snackBarService: SnackbarService,
+    private service: ApiService) { }
+
+  ngOnInit(): void {
+    this.getTabs(this.name);
+    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+  }
+
+  closeModal() {
+    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+  }
+
+  confirmModalDiscard() {
+    this.modalService.hide(22);
+  }
+
+  confirmModalCloseFunc() {
+    this.ngOnDestroy();
+  } 
+
+  openModal() {
+    // this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
+  }
+
+  getTabs(pageName) {
+    this.service.getTabConfiguration(pageName).subscribe((result) => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.wizardData = result[0];
+        this.wizardTitle = result[0]['title'];
+        this.wizardTabs = result[0].tab;
+        this.changeTab(true);
+        this.setWizardData();
+      }
+    });
+  }
+
+  setWizardData() {
+    sessionStorage.setItem("wizard", JSON.stringify(BulkUpload.response()));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(BulkUpload.response()));
+    this.loaded =true;
+  }
+
+  handleTabChanged(jump) {
+    this.submit += 1;
+    this.jump += jump;
+  }
+
+  changeTab($event) {
+    this.activeTabIndex = this.jump;
+    this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
+
+    if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+      this.title = this.activeWizardTab.meta['title'];
+    } else {
+      this.title = null;
+    }
+  }
+
+  submitWizard() {
+    if (this.wizardData && this.wizardData['url']) {
+      const url = this.wizardData['url'];
+      const data = sessionStorage.getItem('wizardProcessed');
+      this.service.postBaseURL(url, data).subscribe(result => {
+        if (result) {
+          this.snackBarService.add({
+            msg: "Bulk Goal Created",
+            timeout: 5000,
+            action: [{
+              text: "Close",
+              onClick: (snack) => {
+                this.snackBarService.remove(snack);
+              }
+            }]
+          });
+          this.ngOnDestroy();
+        }
+      }, (error) => {
+        console.log(error);
+      });
+    }
+  }
+
+  ngOnDestroy() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    sessionStorage.removeItem("wizard");
+    sessionStorage.removeItem("wizardProcessed");
+    this.modalService.hide(22);
+    this.modalService.hide(12);
+  }
+}

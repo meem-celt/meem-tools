@@ -33,8 +33,9 @@ export class GoalDetailComponent implements OnInit {
   goalTargeingData;
   expandMetaData = false;
   goalSummary;
-  preset;
   adServer;
+  targetingType = "goal";
+  isTargeting;
 
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
@@ -116,8 +117,8 @@ export class GoalDetailComponent implements OnInit {
   getMetaData(id) {
     this.service.getgoalMetadata(id).subscribe(result => {
       if(result) {
-       this.adServer = result.filter(el => el.name === 'Ad Server')[0].value;
-       this.setGoalPreset();
+        this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value).replace(/\s/g, "");
+        this.isTargeting = this.adServer === 'Fixed' || this.adServer === 'NEO' ? false : true;
         this.metaData = result;
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;
@@ -128,23 +129,6 @@ export class GoalDetailComponent implements OnInit {
     });
   }
 
-  setGoalPreset() {
-    switch (this.adServer) {
-      case ('DFP'):
-        this.preset = 'DFPGoalTargetingPreset';
-        break;
-      case ('Video Plaza'):
-        this.preset = 'VideoPlazaGoalTargetingPreset';
-        break;
-      case ('VMax'):
-        this.preset = 'VMaxGoalTargetingPreset';
-        break;
-      case ('Fixed'):
-        this.preset = 'Fixed';
-        break;
-    }
-    return this.preset;
-  }
 
   setElementCount(count) {
     this.count = count;

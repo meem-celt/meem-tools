@@ -1,0 +1,108 @@
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'wizard-bulk-goal-creation',
+  templateUrl: './bulk-goal-creation.component.html',
+  styleUrls: ['./bulk-goal-creation.component.scss']
+})
+export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
+  @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public isValid = new EventEmitter<boolean>();
+  @Input() submit: number;
+  @Input() tabID: number;
+  data: any = [];
+  processedData: any = [];
+  lineItemSelected = 0;
+  swapLineItemSelected;
+  lineItemChanged = 0;
+
+  adServer = undefined;
+  selectedGoalIndex = undefined;
+  existing = undefined;
+
+  constructor(private api: ApiService) { }
+
+  ngAfterViewInit() {
+    this.loadData();
+    this.isValid.emit(true);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
+      this.update();
+    }
+  }
+
+  loadData() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+
+    if (data && data.hasOwnProperty('lineItems')) {
+      this.data = data['lineItems'];
+      this.processedData = processedData['lineItems']
+    } else {
+      if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
+        const params = {'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
+          if (result.results) {
+            this.data = JSON.parse(JSON.stringify(result.results));
+            this.processedData = JSON.parse(JSON.stringify(result.results));
+            this.data.forEach(element => {
+              Object.assign(element, {'goals': []});
+            });
+            this.processedData.forEach(element => {
+              Object.assign(element, {'goals': []});
+            });
+            Object.assign(data, {'lineItems': this.data});
+            Object.assign(processedData, {'lineItems': this.processedData});
+          }
+        });
+      }
+    }
+  }
+
+  update() {
+    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
+      this.updateStorage(true);
+    } else {
+      this.adServer = null;
+      this.selectedGoalIndex = null;
+      this.existing = null;
+    }
+  }
+
+  updateGoalSelected(event) {
+    this.adServer = event['adserver'];
+    this.selectedGoalIndex = event['index'];
+    this.existing = event['existing'];
+  }
+
+  updateStorage(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    Object.assign(data, {'lineItems': this.data});
+    sessionStorage.setItem("wizard", JSON.stringify(data));
+    this.updateStorageProcessed();
+    if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
+      this.updateGoalSelected({'adserver': undefined, 'index': undefined});
+      this.lineItemSelected = this.swapLineItemSelected;
+    }
+    if (event) {
+      this.valueUpdated.emit(true);
+    } else {
+      this.loadData();
+    }
+  }
+
+  updateStorageProcessed() {
+    let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    Object.assign(processedData, {'lineItems': this.processedData});
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
+  }
+
+  lineItemSelection($event) {
+    this.updateGoalSelected({'adserver': undefined, 'index': undefined});
+    this.lineItemChanged += 1;
+    this.swapLineItemSelected = $event;
+  }
+}
