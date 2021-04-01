@@ -408,6 +408,7 @@ export class FieldControlService {
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
         case (InputFieldConfig.datepickerRangeWithTimepicker):
+        case (InputFieldConfig.comboFormDatepicker):
           if (formValue[field['key']]) {
             if ('metaData' in field && 'range_keys' in field.metaData) {
               let dates = formValue[field['key']];
@@ -434,6 +435,14 @@ export class FieldControlService {
                 }
                 if ('end_time' in field['metaData']['range_keys']) {
                   temp[field['metaData']['range_keys']['end_time'] as string] = format(new Date(dates[1]), "HH:mm:ss");
+                }
+                values = Object.assign(values, temp);
+              } else if (dates.length === 1) {
+                let temp = {};
+                if ('start_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
+                } else {
+                  console.log("error in admin config");
                 }
                 values = Object.assign(values, temp);
               }
