@@ -35,6 +35,7 @@ export class DataShareService {
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
+    public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -353,5 +354,13 @@ export class DataShareService {
 
     getErrorHandlingVisible() {
         return this.isErrorHandlingVisible.asObservable();
+    }
+
+    toggleCampaignPushAdServerStatus(state) {
+        this.isCampaignPushAdServer.next(state);
+    }
+
+    getCampaignPushAdServerStatus() {
+        return this.isCampaignPushAdServer.asObservable();
     }
 }    

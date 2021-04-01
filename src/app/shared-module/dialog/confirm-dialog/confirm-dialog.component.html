@@ -9,9 +9,9 @@
         <div class="d-flex justify-content-end my-3">
             <button  type="button" (click)="action(false)" class="btn btn-light btn-lg sbh-14 d-color mr-2">Cancel</button>
             <div [ngSwitch]="data.type">
-                <button *ngSwitchCase="'delete'" type="button" (click)="action(true)" class="btn btn-danger sbh-14 btn-lg">{{ data.title }}</button>
-                <button *ngSwitchCase="'archive'" type="button" (click)="action(true)" class="btn btn-primary sbh-14 btn-lg">{{ data.title }}</button>
-                <button *ngSwitchCase="'unarchive'" type="button" (click)="action(true)" class="btn btn-primary sbh-14 btn-lg">{{ data.title }}</button>
+                <button *ngSwitchCase="'delete'" type="button" (click)="action(true)" class="btn btn-danger sbh-14 btn-lg">Delete</button>
+                <button *ngSwitchCase="'archive'" type="button" (click)="action(true)" class="btn btn-primary sbh-14 btn-lg">Archive</button>
+                <button *ngSwitchCase="'unarchive'" type="button" (click)="action(true)" class="btn btn-primary sbh-14 btn-lg">Unarchive</button>
             </div>
 
         </div>
