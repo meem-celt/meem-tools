@@ -65,7 +65,7 @@ export class FieldControlService {
       validator.push(Validators.minLength(field.minLength));
     }
     if (field.maxLength > 0) {
-      validator.push(Validators.minLength(field.maxLength));
+      validator.push(Validators.maxLength(field.maxLength));
     }
     if (field.regex.length > 0) {
       validator.push(Validators.pattern(field.regex));
@@ -350,6 +350,7 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
+        case (InputFieldConfig.comboFormDatepicker):
           if (formValue[field['key']]) {
             if ('metaData' in field && 'range_keys' in field.metaData) {
               const dates = formValue[field['key']].split(",");
@@ -362,6 +363,14 @@ export class FieldControlService {
                 }
                 if ('end_date' in field['metaData']['range_keys']) {
                   temp[field['metaData']['range_keys']['end_date'] as string] = dates[1];
+                } else {
+                  console.log("error in admin config");
+                }
+                values = Object.assign(values, temp);
+              } else if (dates.length === 1) {
+                let temp = {};
+                if ('start_date' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
                 } else {
                   console.log("error in admin config");
                 }
@@ -386,6 +395,11 @@ export class FieldControlService {
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']].map(el => el.id);
+          }
+          break;
+        case (InputFieldConfig.imageUpload):
+          if (formValue[field['key']] && typeof formValue[field['key']] != "string") {
+            values[field['key']] = formValue[field['key']];  
           }
           break;
         default:
@@ -425,5 +439,23 @@ export class FieldControlService {
       }
     });
     return keys;
+  }
+
+  toFormDataFromJSON(values) {
+    const formData = new FormData();
+    Object.keys(values).forEach(key => {
+      if (values[key] && values[key] !== null && values[key] !== undefined) {
+        if (Array.isArray(values[key])) {
+          if (values[key].length > 0) {
+            values[key].forEach(v => {
+              formData.append(key, v);
+            });
+          }
+        } else {
+          formData.append(key, values[key]);
+        }
+      }
+    });
+    return formData;
   }
 }

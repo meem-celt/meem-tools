@@ -37,7 +37,8 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
           dateInputFormat: 'DD MMM \'YY hh:mm a',
           isAnimated: true,
           adaptivePosition: true,
-          showWeekNumbers: false
+          showWeekNumbers: false,
+          customTodayClass: 'custom-today-class'
         });
   }
 
@@ -56,7 +57,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     };
     this.cdr.detectChanges();
   }
-  
+
   ngOnChanges(changes) {
     let value = null;
     if (changes && changes.preselect && changes.preselect.currentValue !== null && changes.preselect.currentValue !== undefined) {

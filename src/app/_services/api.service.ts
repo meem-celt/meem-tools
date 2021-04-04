@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { URLSearchParams } from '@angular/http'
+import { Http, URLSearchParams } from '@angular/http'
 import { AppConfig } from '../app.config';
 
 import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
@@ -98,6 +98,11 @@ export class ApiService {
   getLineItemCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead', { headers: this.headers });
   }
+
+  getLineItemnCountByLeadId(id): Observable<any> {
+    return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id, { headers: this.headers });
+  }
+
   getLeadEditFormData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
   }
@@ -167,7 +172,7 @@ export class ApiService {
     return this.http.get<LineItemTargetingObject>(this.config.salesxLineItemUrl + id + "/lineItemDetails/", { headers: this.headers });
   }
 
-  getLineItem(id, fields): Observable<any> {
+  getLineItem(id, fields=""): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + "/" + fields, { headers: this.headers });
   }
 
@@ -321,7 +326,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login', { headers: this.headers });
   }
 
   editUserProfile(data): Observable<any> {
@@ -480,7 +485,56 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
+  getLIneItemsByLeadId(id,fields) {
+    return this.http.get<any>(this.config.lineItem + '?lead= +' +id + '&' + fields, { headers: this.headers });
+  }
+
+  getApprovalByLead(leadId) {
+    return this.http.get<any>(this.config.lead + leadId + '/?fields=id,approvals_dict', { headers: this.headers });
+  }
+
+  getApprovalStatusByLead(leadId) {
+    return this.http.get<any>(this.config.lead + leadId + '/approval_status/', { headers: this.headers });
+  }
+
+  setApprovalStatus(leadId,data) {
+    return this.http.put<any>(this.config.lead + leadId + '/update_approver/', data, { headers: this.headers });
+  }
+
+  getDocumentsArray(url, id) {
+    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems';
+    return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });
+  }
+
+  getDocumentsArraySupporting(url, id) {
+    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,documentName,created_date', { headers: this.headers });
+  }
+
+  uploadDocuments(url, params) {
+    return this.http.post<any>(this.config.baseUrl + url, params, {headers: new HttpHeaders()});
+  } 
+  
   getAssociationsCount(model, name) {
     return this.http.get<any>(this.config.core + '/' + model  + '/count/?name=' + name, { headers: this.headers });
+  }
+
+  submitApprovalForLead(leadId,data) {
+    return this.http.post<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/',data, { headers: this.headers });
+  }
+
+  deleteLeadRODoc(id) {
+    return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, {headers: new HttpHeaders(), responseType: 'text' as 'json'});
+  }
+
+  deleteLeadDealGridDoc(id) {
+    return this.http.delete<any>(this.config.salesx + '/leadDealGridDoc/' + id + '/');
+  }
+
+  deleteLeadSupportingDoc(id) {
+    return this.http.delete<any>(this.config.salesx + '/leadSupportDoc/' + id + '/');
+  }
+
+  updateLeadDocuments(url, id, params) {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, {headers: new HttpHeaders()});
   }
 }

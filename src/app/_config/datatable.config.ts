@@ -26,4 +26,5 @@ export namespace DatatableConfig {
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
     export const REVENUEPANE = 'RevenueDrillDownPane';
+    export const APPROVALPANE = 'Approvals'
 }

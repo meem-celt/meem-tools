@@ -1,10 +1,11 @@
 import {Injectable} from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { DialogModel } from '../model/dialog.modal';
 
 @Injectable()
 export class DialogBoxService {
-  private dialogBoxService = new BehaviorSubject<any>(null);
+  private dialogBoxService = new Subject<any>();
+
 
   get() {
     return this.dialogBoxService.asObservable();

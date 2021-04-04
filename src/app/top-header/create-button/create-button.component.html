@@ -12,7 +12,7 @@
         <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
     </a>
 
-    <span id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left"
+    <span id="dropdown-config" *dropdownMenu [ngClass]="router.url.includes('/core/leadDetail') ? 'dropdown-menu-left-175' : 'dropdown-menu-left'" class="dropdown-menu"
         role="menu" aria-labelledby="button-config" >
         <span *ngFor="let config of createConfig">
             <li role="menuitem" *appPageComponentAction="config.key" class="">

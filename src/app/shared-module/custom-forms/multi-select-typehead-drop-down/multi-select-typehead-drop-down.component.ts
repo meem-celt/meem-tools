@@ -36,27 +36,77 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getData();
-    if (this.form.controls[this.fields.key].value) {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
-      if (this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
-        const ids = this.valueDropDown.map(el => el.id);
-        const url = this.fields.url + this.service.toQueryParams({"id__in": ids.join(",")});
-        this.service.getBaseURL(url).subscribe(result => {
-          this.valueDropDown = result.results;
-          this.form.controls[this.fields.key].setValue(this.valueDropDown);
-        })
-      }
-    }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown =  result ? result : [];
-      this.textareaTags = this.textareaTags.length !== 0 ? this.textareaTags.filter(o => this.valueDropDown.some(({ id, name }) => o.id === id )) : this.valueDropDown;
-      if(!result) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.updateControllerValueIfOnlyIDExists();
+      this.valueDropDown = result ? result : [];
+      if (!result) {
         this.textareaTags = [];
       }
     });
-    this.calculateTagsShowAble();
+
+    // if the field is shown in right pane system, wait for 1.5 sec
+    if (this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
+      setTimeout(() => {
+        this.calculateTagsShowAble();
+      }, 1500);
+    } else {
+      this.calculateTagsShowAble();
+    }
+
     this.overrideWidth();
+    this.setSearchFilterByLocalStorageKey();
     this.cdr.detectChanges();
+  }
+  
+  clearFilerFromParams() {
+    this.params = Object.keys(this.params).filter(el => el === 'start' || el === 'search').reduce((obj, key) => {
+      obj[key] = this.params[key];
+      return obj;
+    }, {});
+  }
+
+  updateControllerValueIfOnlyIDExists() {
+    let params = {};
+    if (this.valueDropDown && typeof this.valueDropDown === "object" && !this.valueDropDown.some(isNaN)) {
+      if (this.valueDropDown.length > 0) {
+        params = { "id__in": this.valueDropDown.join(",") };
+      }
+    } else if (this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
+      const ids = this.valueDropDown.map(el => el.id);
+      if (ids.length > 0) {
+        params = { "id__in": ids.join(",") };
+      }
+    }
+    if (Object.keys(params).length > 0) {
+      this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+        if (result.results && result.results.length > 0) {
+          this.form.controls[this.fields['key']].setValue(result.results);
+        }
+      });
+    }
+  }
+
+  checkIfUrlChangedByOtherFields() {
+    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'])
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+        if (value && value.hasOwnProperty('id') && value.id ) {
+          this.form.controls[this.fields.key].setValue('');
+          this.clearFilerFromParams();
+          if(this.fields.metaData['lookUp']['includeValueFromOtherField'] && value.name) {
+            if (this.form.controls[(value.name).toLowerCase()] && this.form.controls[(value.name).toLowerCase()].value) {
+              this.params[(value.name).toLowerCase()] = this.form.controls[(value.name).toLowerCase()].value.id;
+            } else {
+              this.params[(value.name).toLowerCase()] = '';
+            }            
+          } else {
+            this.params[this.fields.metaData['lookUp']['lookUpKey']] = value.id;  
+          }
+        } else {
+          this.form.controls[this.fields.key].setValue('');
+          this.clearFilerFromParams();
+        }
+      });
   }
 
   overrideWidth() {
@@ -64,7 +114,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.width = this.fields.metaData['width'];
     }
   }
-  
+
   calculateTagsShowAble() {
     if (this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
@@ -89,20 +139,20 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show = false;
     } else {
-        if (!this.show) {
-          this.fetchDropdOwnData = false;
-        } 
-        if (this.fields && this.fields.metaData && this.fields.metaData.filterName && this.fields.metaData.param) {
-          let excludeValues = [];
-          if (this.fields.metaData.filterName === this.fields.key) {
-            excludeValues = this.fields.metaData.excludeControlValues;
-            if (this.fields.metaData.excludeControlValues.length >= 0) {
-              let param = this.fields.metaData.param.concat('__in!');
-              this.params[param] = this.fields.metaData.excludeControlValues.join(',');
-            }
+      if (!this.show) {
+        this.fetchDropdOwnData = false;
+      }
+      if (this.fields && this.fields.metaData && this.fields.metaData.filterName && this.fields.metaData.param) {
+        let excludeValues = [];
+        if (this.fields.metaData.filterName === this.fields.key) {
+          excludeValues = this.fields.metaData.excludeControlValues;
+          if (this.fields.metaData.excludeControlValues.length >= 0 && typeof this.fields.metaData.excludeControlValues === "object") {
+            let param = this.fields.metaData.param.concat('__in!');
+            this.params[param] = this.fields.metaData.excludeControlValues.filter(el => (el)).join(',');
           }
         }
       }
+    }
   }
 
   getValue() {
@@ -121,7 +171,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       let values = [];
       if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
         if ((this.form.controls[this.fields.key].value instanceof Object)) {
-          let newArr  = this.options.filter(o => this.form.controls[this.fields.key].value.some(({ id, name }) => o.id === id && o.name === o.name));
+          let newArr = this.options.filter(o => this.form.controls[this.fields.key].value.some(({ id, name }) => o.id === id && o.name === o.name));
           this.valueDropDown = this.form.controls[this.fields.key].value;
           newArr = [...new Map(newArr.map(item => [item.id, item])).values()];
           newArr.forEach(element => {
@@ -150,13 +200,13 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           if (this.fields.metaData.param) {
             if (finalExculdedValues.length >= 0) {
               let param = this.fields.metaData.param.concat('__in!');
-              this.params[param] = finalExculdedValues.join(',');
+              this.params[param] = finalExculdedValues.filter(el => (el)).join(',');
             }
           }
         }
       }
     }
-   }
+  }
 
   getData() {
     const ids = this.valueDropDown.map((element) => {
@@ -165,13 +215,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
+    this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
           this.fetchDropdOwnData = true;
-        //  this.options = [];
-          if(this.searchText) {
+          //  this.options = [];
+          if (this.searchText) {
             this.options = [];
           }
           this.options = this.options.concat(result.results);
@@ -199,6 +250,19 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
   }
 
+  setSearchFilterByLocalStorageKey() {
+    if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
+      this.next = 0;
+      this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      this.getData();
+    }
+
+    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.valueDropDown = result ? result : [];
+    });
+    this.cdr.detectChanges();
+  }
+
   search(search) {
     this.searchText = search;
     if (!this.searchText) {
@@ -206,7 +270,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     this.options = [];
     this.next = 0;
-    if(this.options.length === 0) {
+    if (this.options.length === 0) {
       this.getData();
     }
   }
@@ -233,7 +297,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     // }
     let val = [];
     if (this.form.controls[this.fields.key].value) {
-      val = this.form.controls[this.fields.key].value;
+      val = [...this.form.controls[this.fields.key].value];
     }
     const index = val.findIndex(v => v.id === value.id);
     if (index > -1) {
@@ -242,7 +306,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       const textareaIndex = this.textareaTags.findIndex(v => v.id === value.id);
       if (textareaIndex > -1) {
         this.textareaTags.splice(textareaIndex, 1);
-      }   
+      }
       this.excludeValueFromFeilds(valueUnchecked);
     } else {
       val.push(value);
@@ -253,14 +317,20 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.valueChange.emit(excludedata);
     }
     this.updateValue(val);
-    this.calculateTagsShowAble();
+    if(this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
+      setTimeout(() => {
+        this.calculateTagsShowAble();
+      },1500);
+    } else {
+      this.calculateTagsShowAble();
+    }    
     this.form.controls[this.fields.key].markAsTouched();
   }
 
   isSelect(id) {
     if (id) {
       const index = this.valueDropDown.findIndex(v => v.id === id);
-      if(index > -1) {
+      if (index > -1) {
         return true;
       }
     }
@@ -281,6 +351,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     val.splice(index, 1);
     this.updateValue(val);
+    this.calculateTagsShowAble();
   }
 
   refreshDropdownData() {

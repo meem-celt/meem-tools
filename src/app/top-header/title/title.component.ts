@@ -18,7 +18,7 @@ export class TitleComponent implements OnInit {
   // Options for Revenue Drilldown Dropdown 
   drilldownOptions = [
     { label: 'Direct', value: 'direct' },
-    { label: 'Programmatic', value: 'programmatic' }
+    { label: 'Indirect', value: 'programmatic' }
   ]
 
   selectedDrilldown = this.drilldownOptions[0];

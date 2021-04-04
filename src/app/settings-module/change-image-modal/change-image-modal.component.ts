@@ -2,7 +2,7 @@ import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { Snack } from 'src/app/snackbar/model/snack.model';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -24,17 +24,16 @@ export class ChangeImageModalComponent {
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
   constructor(
     private dataShare: DataShareService,
-    private snackbarService: SnackbarService,
     private apiService: ApiService,
     private modalService: BsModalService
-  ) { 
+  ) {
   }
 
   dropped(files: NgxFileDropEntry[]) {
-    this.fileDropped = true;
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile) {
+      if (droppedFile.fileEntry.isFile && this.isFileAllowed(droppedFile.fileEntry.name)) {
+        this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
           let reader = new FileReader();
@@ -45,6 +44,16 @@ export class ChangeImageModalComponent {
           // }, false);
           reader.readAsDataURL(file);
         })
+      } else {
+        const snackMsg: Snack = {
+          iconClass: 'icon-error',
+          msg: 'Allowed file types are .png, .jpeg and .tiff',
+          action: [{
+            text: "Close",
+          }],
+          timeout: 5000
+        };
+        this.dataShare.setSnackbarShow(snackMsg);
       }
     }
   }
@@ -59,6 +68,21 @@ export class ChangeImageModalComponent {
     this.formValid = false;
   }
 
+  isFileAllowed(fileName: string) {
+    let isFileAllowed = false;
+    const allowedFiles = ['.tiff', '.jpg', '.jpeg', '.png'];
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(fileName);
+    if (undefined !== extension && null !== extension) {
+      for (const ext of allowedFiles) {
+        if (ext === extension[0]) {
+          isFileAllowed = true;
+        }
+      }
+    }
+    return isFileAllowed;
+  }
+
   closeModal() {
     this.modalRef.hide();
     this.reuploadImage();
@@ -70,8 +94,8 @@ export class ChangeImageModalComponent {
 
   uploadImage() {
     let form;
-    if(this.isDefaultImage) {
-      form = {'logo': null};
+    if (this.isDefaultImage) {
+      form = { 'logo': null };
     } else {
       if (this.image64) {
         form = new FormData();

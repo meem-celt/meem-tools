@@ -65,6 +65,25 @@
     color: $blue-haze !important;
 }
 
+.black-color {
+    color: $black !important;
+}
+
+.solitude-color .sl-color {
+    color: $solitude !important;
+}
+    
+.alice-blue-color, .ab-color {
+    color: $alice-blue !important;
+}
+
+.muzli-colo-color, .mz-color {
+    color: $muzli-color !important;
+}
+
+.spindle-color , .sp-color {
+    color: $spindle-color  !important;
+}
 
 // background-color
 .background-dark-gray, .bd-color {
@@ -113,7 +132,19 @@
 
 .background-light-blue, .blb-color {
     background-color: $sky-blue !important;
- } 
+}
+
+.background-alice-blue, .bab-color {
+    background-color: $alice-blue !important;
+}
+
+.background-spindle-color , .bsp-color {
+    background-color: $spindle-color  !important;
+}
+
+.background-danger_color , .bdc-color {
+    background-color: $danger_color  !important;
+}
 
 .submit-button, .sb-button {
     background-color: #1e90ff;
@@ -338,4 +369,8 @@
 
 .mw-50 {
     max-width: 50%;
+}
+
+.fw-400 {
+    font-weight: 400 !important;
 }

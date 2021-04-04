@@ -29,7 +29,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this._bsDatePicker.adaptivePosition = true;
       this._bsDatePicker.showWeekNumbers = false;
       this._bsDatePicker.minMode = 'day';
-      this._bsDatePicker.containerClass = 'theme-default single-date-picker-text'
+      this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
+      this._bsDatePicker.customTodayClass = 'custom-today-class'
   }
   ngAfterViewInit() {
     this.getHeight();

@@ -1,0 +1,182 @@
+import { Component, Input, ViewChild } from '@angular/core';
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+
+@Component({
+  selector: 'app-file-preview',
+  templateUrl: './file-preview.component.html',
+  styleUrls: ['./file-preview.component.scss']
+})
+export class FilePreviewComponent {
+  modalRef: BsModalRef;
+  stateSubscription: any;
+
+  // List of Docs
+  @Input() docs = [];
+  @Input() formGroup = '';
+  currentDoc = 0;
+  title = '';
+
+  @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
+  @ViewChild('deleteModal', { static: true }) deleteModal;
+
+  constructor(
+    private service: ApiService,
+    private snackbarService: SnackbarService,
+    private dataShare: DataShareService,
+    private modalService: BsModalService
+  ) {
+    this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
+      if (result['state'] === true) {
+        this.openModal();
+        this.currentDoc = result['index'];
+      }
+    })
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.docs.currentValue) {
+      this.docs = [...changes.docs.currentValue];
+      if (changes.formGroup && changes.formGroup.currentValue) {
+        this.formGroup = changes.formGroup.currentValue;
+      }
+      this.setDocTypeTitle(this.formGroup);
+    }
+  }
+
+  openModal() {
+    this.modalRef = this.modalService.show(this.filePreviewModal, { class: 'modal-dialog-centered file-preview-modal' });
+  }
+
+  openEditModal() {
+    this.closeModal();
+    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc });
+  }
+
+  openDeleteModal() {
+    this.modalRef = this.modalService.show(this.deleteModal, { class: 'modal-dialog-centered delete-modal' })
+  }
+
+  viewFullSize(url) {
+    window.open(url, "_blank");
+  }
+
+  checkIfImage(filename) {
+    if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+
+  setDocTypeTitle(form) {
+    switch (form) {
+      case 'uploadROLeadForm':
+        this.title = 'RO Document';
+        break;
+      case 'uploadDealGridLeadForm':
+        this.title = 'Deal Grid';
+        break;
+      case 'uploadSupportingDocsLeadForm':
+        this.title = 'Supporting Document';
+        break;
+    }
+  }
+
+  closeModal() {
+    this.modalRef.hide();
+    this.dataShare.setFilePreviewModalState({ state: false, index: null });
+  }
+
+  showDeleteSuccessToast() {
+    this.snackbarService.add({
+      msg: 'Document deleted successfully.',
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
+    setTimeout(() => {
+      window.location.reload();
+    }, 2500)
+  }
+
+  showDeleteFailureToast() {
+    this.snackbarService.add({
+      msg: 'Document could not be deleted.',
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
+    this.closeModal();
+  }
+
+  deleteDoc() {
+    switch (this.formGroup) {
+      case 'uploadROLeadForm':
+        this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          if (result) {
+            this.showDeleteSuccessToast();
+          } 
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        })
+        break;
+      case 'uploadDealGridLeadForm':
+        this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          if (result) {
+            this.showDeleteSuccessToast();
+          } 
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        })
+        break;
+      case 'uploadSupportingDocsLeadForm':
+        this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          if (result) {
+            this.showDeleteSuccessToast();
+          } 
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        })
+        break;
+    }
+  }
+
+  navigate(dir) {
+    switch (dir) {
+      case 'l':
+        if (this.currentDoc > 0) {
+          this.currentDoc = this.currentDoc - 1;
+        }
+        break;
+      case 'r':
+        if (this.currentDoc < this.docs.length - 1) {
+          this.currentDoc = this.currentDoc + 1;
+        }
+        break;
+    }
+  }
+
+  ngOnDestroy() {
+    this.stateSubscription.unsubscribe();
+  }
+
+}

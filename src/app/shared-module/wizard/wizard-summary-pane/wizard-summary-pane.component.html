@@ -70,8 +70,8 @@
         </div>
     </div>
     <div class="footer">
-        <button [disabled]="!last" (click)="saveWizardItem(true)" class="btn link-btn">Save & Create Another</button>
-        <button [disabled]="!last" (click)="saveWizardItem(false)"
+        <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn">Save & Create Another</button>
+        <button [disabled]="!last || disabled" (click)="saveWizardItem(false)"
             class="btn btn-primary">{{ id ? 'Update Line Item' : 'Create Line Item'}}</button>
     </div>
 </div>

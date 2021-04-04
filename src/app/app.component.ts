@@ -6,6 +6,12 @@ import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { SnackbarService } from './snackbar/service/snackbar.service';
+import * as FullStory from '@fullstory/browser';
+import { ApiService } from './_services/api.service';
+import { getTime, getDay } from 'date-fns';
+import { PageComponentActionsService } from './_services/pageConfig.service';
+import { PrefrencesService } from './_services/preferences.service';
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -20,11 +26,15 @@ export class AppComponent {
   editButtonToggle = false;
   paneKey: string;
   editID: number;
+  fullDarkPage = 'd-color';
+  darkDarkBackgroundPage = ['/dashboard'];
 
 
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
+    private service: ApiService,
+    private preferences: PrefrencesService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
@@ -43,6 +53,13 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
+          this.fullStoryUser();
+        }
+
+        if (this.darkDarkBackgroundPage.includes(event.url)) {
+          this.fullDarkPage = 'l-color';
+        } else {
+          this.fullDarkPage = 'd-color';
         }
         setTimeout(() => {
           this.loaded = true;
@@ -97,4 +114,22 @@ export class AppComponent {
     });
   }
 
+  fullStoryUser() {
+    this.preferences.getPreferences().subscribe(result => {
+      const fullStoryKey = result[result.findIndex(x => x['name'] ==="fullStoryKey")]['value'];
+      const fullStoryEnabled = result[result.findIndex(x => x['name'] ==="fullStoryEnabled")]['value'];
+      if (fullStoryEnabled && fullStoryKey) {
+        this.service.getUserProfileDetails().subscribe(result => {
+          FullStory.init({ orgId: fullStoryKey });
+          FullStory.identify(result.email, {
+            displayName: result.username,
+            email: result.email,
+            lastLogin: result.last_login,
+            dayOfWeek: getDay(new Date(result.last_login)),
+            timeOfDay: getTime(new Date(result.last_login))
+          });
+        });
+      }
+    });
+  }
 }

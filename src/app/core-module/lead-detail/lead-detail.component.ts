@@ -32,6 +32,7 @@ export class LeadDetailComponent implements OnInit {
     lineItemPaneToggle: boolean;
     editButtonToggle: boolean;
     goalPaneToggle: boolean;
+    summaryPaneHidden: boolean;
     expandTableView=false;
     page: string;
     lineItemClickId: number;
@@ -133,6 +134,10 @@ export class LeadDetailComponent implements OnInit {
       });
     }
 
+    hideSummaryPane(event) {
+      this.summaryPaneHidden = event;
+    }
+
     getLeadData(){
       this.getData();
       this.getMetaData();
@@ -168,6 +173,7 @@ export class LeadDetailComponent implements OnInit {
 
       return width;
     }
+
     toggleView(event){
       this.expandTableView = event;
     }

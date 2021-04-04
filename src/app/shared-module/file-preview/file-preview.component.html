@@ -1,0 +1,136 @@
+<ng-template #filePreviewModal>
+    <div *ngIf="docs.length > 0" class="file-preview-modal bw-color rounded">
+        <div class="modal-body rounded">
+            <div class="row m-0" style="min-height: 844px">
+                <!-- Doc Preview Column-->
+                <div class="col-8 p-0">
+                    <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
+                        class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
+                    <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])" class="viewer-wrapper image-preview-wrapper" style="height: 96%">
+                        <img class="w-100" [src]="docs[currentDoc]['document']" />
+                    </div>
+                    <div class="row m-0">
+                        <div class="col-12 text-center">
+                            <span style="width: 200px" appEllipses
+                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name']}}</span>
+                            &bull;
+                            <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
+                                Size</a>
+                            &bull;
+                            <a [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 p-0">
+                    <div class="header">
+                        <div class="row m-0">
+                            <div style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
+                                {{docs[currentDoc]['name']}}</div>
+                            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                                <img src="./assets/icons/ModalCross.svg" />
+                            </button>
+                        </div>
+                        <div class="row m-0">
+                            <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
+                        </div>
+                    </div>
+                    <div class="col-body">
+                        <div class="row m-0">
+                            <div class="col-5 ml-auto">
+                                <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
+                                        class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
+                                <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
+                                        class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
+                            </div>
+                        </div>
+                        <div *ngIf="formGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy"}}
+                                    </div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro date</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-10 d-color">{{docs[currentDoc]['roStartDate'] | date: "dd MMM '''yy"}}
+                                        - {{docs[currentDoc]['roEndDate'] | date: "dd MMM '''yy"}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start - end</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roValue']}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro Value</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName'] ? docs[currentDoc]['roBrandName'] : '-'}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Brand</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">-</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['created_date'] | date: "dd MMM
+                                        '''yy"}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
+                                </span>
+                            </div>
+                        </div>
+                        <div *ngIf="formGroup !== 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">-</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['created_date'] | date: "dd MMM
+                                        '''yy"}}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a *ngIf="docs.length > 1" (click)="navigate('l')" class="nav-oval-left">
+                <span class="icon2-chevron-left ic-12 d-color"></span>
+            </a>
+            <a *ngIf="docs.length > 1" (click)="navigate('r')" class="nav-oval-right">
+                <span class="icon2-chevron-right ic-12 d-color"></span>
+            </a>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Delete Modal -->
+<ng-template #deleteModal>
+    <div class="delete-modal bw-color">
+        <div class="header">
+            <h4 class="sbh-14 d-color pull-left">Delete {{title}}</h4>
+            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                <img src="./assets/icons/ModalCross.svg" />
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="row text-break m-0" style="min-height: 50px">
+                Are you sure you want to delete this {{title}}? 
+            </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-end">
+            <div>
+                <button (click)="closeModal()" class="btn sbh-14">Cancel</button>
+                <button (click)="deleteDoc()" class="btn btn-danger ml-2 sbh-14">Delete</button>
+            </div>
+        </div>
+    </div>
+</ng-template>

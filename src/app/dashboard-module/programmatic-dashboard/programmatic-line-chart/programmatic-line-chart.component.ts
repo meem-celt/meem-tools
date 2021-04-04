@@ -13,6 +13,7 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import * as ChartistVerticalHint from '../../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
+import { ProgrammaticUtlity } from './../programmatic.utility';
 
 
 @Component({
@@ -58,14 +59,15 @@ export class ProgrammaticLineChartComponent implements OnInit {
   ]
 
   metrcicDropdown = [
-    { label: 'Revenue (USD)', value: 'revenue_in_dollars' },
-    { label: 'Revenue (INR)', value: 'revenue' },
-    { label: 'eCPM (USD)', value: 'ecpm_in_dollars' },
-    { label: 'eCPM (INR)', value: 'ecpm' },
-    { label: 'Ad Requests', value: 'ad_requests' },
-    { label: 'Impressions', value: 'impressions' },
-    { label: 'Fill Rate (%)', value: 'fill_rate' }
-  ]
+    { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum' },
+    { label: 'Revenue (INR)', value: 'revenue', 'apiKey' : 'revenue__sum' },
+    { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars' },
+    { label: 'eCPM (INR)', value: 'ecpm', 'apiKey' : 'ecpm' },
+    { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum' },
+    { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum' },
+    { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
+  ];
+
   selectedMetric = this.metrcicDropdown[0];
   inlast_input_value = 0;
 
@@ -308,9 +310,9 @@ export class ProgrammaticLineChartComponent implements OnInit {
     }
     if (this.filterForm && this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
       if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
-        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Indirect Partners';
       } else {
-        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Indirect Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
       }
       let programmaticPartners = this.filterForm.controls['programmaticPartner'].value;
       // Make defaultParams for each of the years and call the API.
@@ -320,7 +322,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
             let params = Object.assign({}, this.defaultParams);
             params.report_parameters.date_range.start_date = this.startDateRange;
             params.report_parameters.date_range.end_date = this.endDateRange;
-            params.report_parameters.metrics = [this.selectedMetric.value];
+            ProgrammaticUtlity.checkForCalculated_metrics(params,this.selectedMetric);
             let report_filters = [];
             res.results.forEach((partner, index) => {
               this.selecteProgPartnerArr.push(partner);
@@ -348,7 +350,8 @@ export class ProgrammaticLineChartComponent implements OnInit {
         let params = Object.assign({}, this.defaultParams);
         params.report_parameters.date_range.start_date = this.startDateRange;
         params.report_parameters.date_range.end_date = this.endDateRange;
-        params.report_parameters.metrics = [this.selectedMetric.value];
+        ProgrammaticUtlity.checkForCalculated_metrics(params,this.selectedMetric);
+
         let totalProgLength = 0;
         let report_filters = [];
         if (!this.expand) {
@@ -386,7 +389,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
           let params = Object.assign({}, this.defaultParams);
           params.report_parameters.date_range.start_date = this.startDateRange;
           params.report_parameters.date_range.end_date = this.endDateRange;
-          params.report_parameters.metrics = [this.selectedMetric.value];
+          ProgrammaticUtlity.checkForCalculated_metrics(params,this.selectedMetric);
           let progLength = res.results.length < 5 ? res.results.length : 5;
           let report_filters = [];
           res.results.forEach((partner, index) => {
@@ -530,7 +533,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
             partnerData.reverse().forEach((res,partnerDataIndex) => {
               let index = this.revenueGraphLabels.findIndex(y => y === res['day']);
               if (index > -1) {
-                revenueGraphList[index] = Number(res[this.selectedMetric.value + '__sum']);
+                revenueGraphList[index] = Number(res[this.selectedMetric.apiKey]);
                 if( partnerDataIndex === 0 ) {
                    firstIndexData = index;
                 }
@@ -698,14 +701,14 @@ export class ProgrammaticLineChartComponent implements OnInit {
     if (this.filterForm && this.filterForm.controls &&
       this.filterForm.controls['programmaticPartner'] && this.filterForm.controls['programmaticPartner'].value) {
       if (this.filterForm.controls['programmaticPartner'].value.length === 0) {
-        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+        this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Indirect Partners';
         this.isProgFormValid.emit(true);
         return true;
       } else {
         if (this.filterForm.controls['programmaticPartner'].value.length > 1) {
-          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Programmatic Partners';
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value.length + ' Indirect Partners';
         } else {
-          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Programmatic Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
+          this.selectedProgrammaticPartner = this.filterForm.controls['programmaticPartner'].value[0].name === 'All' ? this.filterForm.controls['programmaticPartner'].value[0].name + ' Indirect Partners' : this.filterForm.controls['programmaticPartner'].value[0].name;
         }
         this.isProgFormValid.emit(false);
         return false;

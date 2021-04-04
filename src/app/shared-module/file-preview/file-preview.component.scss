@@ -1,0 +1,80 @@
+@import 'voiro-color';
+
+.file-preview-modal {
+    .col-8 {
+        background-color: $pale-white-background-color;
+        .viewer-wrapper {
+            padding: 22px 106px 51px 106px;
+        }
+        .image-preview-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    }
+    .col-4 {
+        .header {
+            height: 64px;
+            padding: 24px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid $gainsboro;
+        }
+        .col-body {
+            padding: 20px 24px;
+            .grid-container {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                border: 1px solid rgba($color: $dark-gray, $alpha: 0.2);
+                grid-column-gap: 1px;
+                grid-row-gap: 1px;
+                background-color: rgba($color: $dark-gray, $alpha: 0.2);
+                overflow: hidden;
+                border-radius: 6px;
+            }
+            .grid-item {
+                padding: 20px;
+                background-color: $white-color;
+            }
+        }
+    }
+    .nav-oval-right,
+    .nav-oval-left {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        position: absolute;
+        background-color: $white-color;
+        padding: 10px 14px;
+        box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
+        cursor: pointer;
+    }
+
+    .nav-oval-left {
+        top: 402px;
+        left: -20px;
+    }
+    .nav-oval-right {
+        top: 402px;
+        right: -20px;
+    }
+}
+
+.delete-modal {
+    width: 600px;
+    box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
+    border-radius: 6px;
+    .header {
+        padding: 24px 20px 16px 24px;
+        display: flex;
+        flex: 1 1 auto;
+        justify-content: space-between;
+        border-bottom: 1px solid #e2e3eb;
+    }
+    .modal-body {
+        padding: 16px;
+    }
+    .modal-footer {
+        height: 48px;
+        padding: 4px 24px;
+    }
+}

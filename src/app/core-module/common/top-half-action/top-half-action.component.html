@@ -1,25 +1,27 @@
-<div class="hover-options loadingAnim">
-    <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-        <!-- <div *ngIf="!hideIcon" class="mr-24 action">
+<div class="d-flex flex-row align-items-center">
+    <div class="px-0" [ngClass] = "isApproval ? 'col-9' : isToBeApprove ? 'col-10  ml-2' : 'col-12'">
+        <div class="hover-options loadingAnim">
+            <div class="d-flex flex-row justify-content-end align-items-center">
+                <!-- <div *ngIf="!hideIcon" class="mr-24 action">
             <a href="Javascript:;" class="cg-color">
                 <span
                     class="d-flex align-items-center justify-content-center rounded-circle icon2-pinboard ic-12 oval align-middle"></span></a>
         </div> -->
-        <!-- <div class="mr-24 action">
+                <!-- <div class="mr-24 action">
             <a href="Javascript:;" class="t-12 cg-color">
                 <span class="icon2-download ic-16 mr-2"></span>
                 <span class="">Download</span>
             </a>
         </div> -->
-        <span *appPageComponentAction="'reconcilePane'">
-            <div class="action" (click)="toggleRevenueReconcilation()" *ngIf = "reconIcon">
-                <a href="Javascript:;" class="t-12 cg-color">
-                    <span class="icon2-recon ic-16 mr-2 align-middle"></span>
-                    <span class="">Reconcile Revenue</span>
-                </a>
-            </div>
-        </span>
-        <!-- <div class="mr-5 action">
+                <span *appPageComponentAction="'reconcilePane'">
+                    <div class="action" (click)="toggleRevenueReconcilation()" *ngIf="reconIcon">
+                        <a href="Javascript:;" class="t-12 cg-color">
+                            <span class="icon2-recon ic-16 mr-2 align-middle"></span>
+                            <span class="">Reconcile Revenue</span>
+                        </a>
+                    </div>
+                </span>
+                <!-- <div class="mr-5 action">
             <a href="Javascript:;" class="t-12 cg-color">
                 <span class="icon2-archive ic-16 mr-2"></span>
                 <span class="">Archive</span>
@@ -37,4 +39,34 @@
                 <span class="">Delete</span>
             </a>
         </div> -->
+            </div>
+        </div>
     </div>
+    <div [ngClass] = "isApproval ? 'col-3 ml-4' : 'col-2 ml-4'">
+        <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()" class="btn btn-primary btn-md t-12"
+            style="display: block !important">{{ leadApprovalText }}</button>
+    </div>
+</div>
+
+<ng-template #closeConfirmModal>
+    <div class="close-confirm-modal bw-color">
+        <div class="position-absolute w-100 h-100 spinner" *ngIf="isLeadApprovalSubmit">
+            <div class="d-flex text-center align-items-center">
+              <span class="spinner-border text-primary align-middle"></span>
+            </div>
+          </div>
+        <div class="modal-body p-4">
+            <div class="row">
+                <div class="col">
+                    {{ confirmModalText }}
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0">
+            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isLeadApprovalSubmit"
+            [ngClass]="isLeadApprovalSubmit ? 'op5 cursor-disabled' : 'op1'">Cancel</button>
+            <button (click)="isApproval ? submitApprovalForLead() : approveLead()" class="btn modal-btn btn-primary" [disabled]="isLeadApprovalSubmit"
+            [ngClass]="isLeadApprovalSubmit? 'op5 cursor-disabled' : 'op1'">Submit</button>
+        </div>
+    </div>
+</ng-template>

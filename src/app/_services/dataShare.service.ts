@@ -8,6 +8,8 @@ export class DataShareService {
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
+    private toggleUploadModal = new BehaviorSubject<{}>({'isOpened': false, 'formGroupName': null});
+    private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
@@ -23,6 +25,7 @@ export class DataShareService {
     private dropDownData = new BehaviorSubject<{}>({});
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
+    private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
@@ -31,6 +34,7 @@ export class DataShareService {
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
+    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -38,11 +42,23 @@ export class DataShareService {
     getWizardState() {
         return this.toggleWizard.asObservable();
     }
+    getFilePreviewModalState() {
+        return this.toggleFilePreviewModal.asObservable();
+    }
+    setFilePreviewModalState(state) {
+        this.toggleFilePreviewModal.next(state);
+    }
     setWizardId(state) {
         this.wizardId.next(state)
     }
     getWizardId() {
         return this.wizardId.asObservable();
+    }
+    getUploadModal() {
+        return this.toggleUploadModal.asObservable();
+    }
+    setUploadModal(state) {
+        this.toggleUploadModal.next(state);
     }
     getWizardRightClick() {
         return this.wizardRightClick.asObservable();
@@ -321,5 +337,21 @@ export class DataShareService {
 
     getSnackBarShow() {
         return this.snackBarShow.asObservable();
+    }
+
+    toggleApprovalPane(state) {
+        this.approvalPane.next(state);
+    }
+
+    getApprovalPane() {
+        return this.approvalPane.asObservable();
+    }
+    
+    toggleErrorHandlingVisible(state) {
+        this.isErrorHandlingVisible.next(state);
+    }
+
+    getErrorHandlingVisible() {
+        return this.isErrorHandlingVisible.asObservable();
     }
 }    

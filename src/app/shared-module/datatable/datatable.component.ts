@@ -730,6 +730,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
         }
 
+        break;
+
+      case(DatatableConfig.APPROVALPANE):
+         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.dialogData.id, 'name': this.rows[event.id].name, 'page': 'summary' , 'tab': 'approvalPane'});
+         
       // default:
       //   this.header="Default";
       //   this.instructions="Default";
@@ -766,7 +771,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             } else if (this.rowAction.key === DatatableConfig.LINEITEM) {
               this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
+            }  else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
+              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, });
             }
+
             break;
 
           case (DatatableConfig.EDITPANE):
