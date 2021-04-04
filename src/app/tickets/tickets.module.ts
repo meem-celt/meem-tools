@@ -5,11 +5,13 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { TicketsComponent } from './tickets/tickets.component';
 import { TicketsRoutingModule } from './tickets-routing.module';
 import { TicketsFiltersComponent } from './tickets-filters/tickets-filters.component';
+import { TicketSummaryPaneComponent } from './ticket-summary-pane/ticket-summary-pane.component';
+import { TicketPaneComponent } from './ticket-summary-pane/ticket-pane/ticket-pane.component';
 
 @NgModule({
   declarations: [
     TicketsComponent, 
-    TicketsFiltersComponent
+    TicketsFiltersComponent, TicketSummaryPaneComponent, TicketPaneComponent
   ],
   imports: [
     CommonModule,

@@ -1,5 +1,3 @@
-import { EditButton } from "../top-header/edit-button/editButton";
-
 export namespace DatatableConfig {
     export const LEAD_SUMMARY: string = 'leadSummary';
     export const CHANNELS: string = 'channels';
@@ -26,5 +24,5 @@ export namespace DatatableConfig {
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
     export const REVENUEPANE = 'RevenueDrillDownPane';
-    export const APPROVALPANE = 'Approvals'
+    export const APPROVALPANE = 'Approvals';
 }

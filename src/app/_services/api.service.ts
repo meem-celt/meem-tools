@@ -50,7 +50,8 @@ export class ApiService {
   }
 
   getDataTableRows(endPoint, offset, filters, limit) {
-    const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
+    // const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
+    const url = this.config.baseUrl + 'core/ticket/';
     return this.http.get(url, { headers: this.headers });
   }
 
@@ -91,6 +92,9 @@ export class ApiService {
   }
   getLeadMetadata(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
+  }
+  getTicketMetadata(id, fields): Observable<any> {
+    return this.http.get<any>(this.config.ticket + id + '/?depth=1&fields=' + fields, { headers: this.headers });
   }
   getLeadCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType', { headers: this.headers });
@@ -397,6 +401,15 @@ export class ApiService {
       url = this.config.lead + url + '/?';
     } else {
       url = this.config.lead + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
+  }
+
+  getTicket(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.ticket + url + '/?';
+    } else {
+      url = this.config.ticket + '?';
     }
     return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
   }

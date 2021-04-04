@@ -1,14 +1,4 @@
 <div class="container h-100 pane-container px-0" style="overflow: hidden;" backdrop (clickBackDrop)="closeNav()" *ngIf="loaded">
-    <!-- <div *ngIf="data && goalName">
-        <div class="d-flex justify-content-between align-items-start my-4 px-0 mx-4">
-            <div class="sbh-12 d-color d-flex flex-row" style="max-width: 500px; min-width: 500px;">
-                <div class="cursor pb-color" style="max-width: 250px;" (click)="closeNav()" appEllipses>{{ leadPageName }}</div>
-                &nbsp;/&nbsp;
-                <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses>{{ goalName }}</div></div>
-            <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
-        </div>
-        <hr>
-    </div> -->
     <div class="d-flex justify-content-between align-items-start px-4 mt-4">
         <div class="d-flex flex-column">
             <div class="sbh-20 d-color ts6 cursor" appEllipses style="max-width: 500px; min-width: 500px;">{{ name }}</div>

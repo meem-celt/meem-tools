@@ -26,6 +26,7 @@ export class DataShareService {
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
+    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
@@ -345,6 +346,14 @@ export class DataShareService {
 
     getApprovalPane() {
         return this.approvalPane.asObservable();
+    }
+
+    toggleTicketsPane(state) {
+        this.ticketsPane.next(state);
+    }
+
+    getTicketsPane() {
+        return this.ticketsPane.asObservable();
     }
     
     toggleErrorHandlingVisible(state) {

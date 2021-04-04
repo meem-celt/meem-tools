@@ -75,16 +75,31 @@ export class TicketsComponent implements OnInit {
   }
   criticalTickets = '0';
 
+  /* Variables for Tickets Pane */
+  ticketPaneToggle: boolean = false;
+  ticketClickId: string;
+  ticketClickName: string;
+
   constructor(
     private dataShare: DataShareService, 
     private router: Router,
-    private service: ApiService,
     private breadcrumbService: BreadcrumbService
-  ) { }
+  ) {
+    this.dataShare.toggleEditPencilTopHeaderState(false);
+    this.breadcrumbService.addBreadcrumb({type: 'Tickets', label: this.title, url: this.router.url });
+
+    this.dataShare.getTicketsPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+           this.ticketPaneToggle = result['isOpened'];
+           this.ticketClickId = result['id'];
+           this.ticketClickName = result['name'];
+      }   
+    });
+  }
 
   ngOnInit(): void {
-    this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
+    this.breadcrumbService.addBreadcrumb({type: 'Tickets', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
   }
