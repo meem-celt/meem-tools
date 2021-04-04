@@ -17,6 +17,64 @@ export class TicketsComponent implements OnInit {
   page = DatatableConfig.TICKETS;
   title = 'Tickets';
 
+  /* Variables for tickets breakdown widget */
+  useCurrencyFormat: boolean = true;
+  widgetHeight = 185;
+  summaryData= { "overdue": null, "delivered__sum": null, "booked__sum": null, "projection__sum": null, "pipeline__sum": null, "target__sum": null };
+  widgetHeader = {
+    title: 'Tickets SLA',
+    subtitle: ''
+  }
+  widgetMappings = [
+    {
+      label: 'Overdue',
+      isMain: true,
+      isBar: false,
+      value: 'overdue'
+    },
+    {
+      label: 'Delivered',
+      isMain: false,
+      isBar: true,
+      value: 'delivered__sum'
+    },
+    {
+      label: 'Booked',
+      isMain: false,
+      isBar: false,
+      value: 'booked__sum'
+    },
+    {
+      label: 'Projection',
+      isMain: false,
+      isBar: false,
+      value: 'projection__sum'
+    }, 
+    {
+      label: 'Pipeline',
+      isMain: false,
+      isBar: false,
+      value: 'pipeline__sum'
+    }, 
+    {
+      label: 'Target',
+      isMain: false,
+      isBar: false,
+      value: 'target__sum'
+    }, 
+  ]
+
+  /* Variables for critical tickets widget */
+  criticalTicketsHeader = {
+    title: 'Critical Tickets',
+    subtitle: ''
+  };  
+  criticalTicketsFooter= {
+    value: 0,
+    text: 'goals reconciled'
+  }
+  criticalTickets = '0';
+
   constructor(
     private dataShare: DataShareService, 
     private router: Router,

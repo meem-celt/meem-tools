@@ -1,19 +1,37 @@
 <div class="container-fluid row col mx-0 p-0">
     <div class="top-half w-100 main">
         <div class="row mx-0 col-12 p-0">
-            <app-tickets-filters class="col-3 px-0 rounded" style="background-color: white;" setRelativeHeight>
+            <app-tickets-filters 
+                class="col-3 px-0 rounded" 
+                style="background-color: white;" 
+                setRelativeHeight>
             </app-tickets-filters>
             <div class="col-9 pr-0">
                 <div class="d-flex col flex-column pr-0" id="tickets">
                     <div class="d-flex row">
                         <div class="col-8">
-                            <app-revenue-breakdown-widget></app-revenue-breakdown-widget>
+                            <app-revenue-breakdown-widget 
+                                [useCurrencyFormat]="useCurrencyFormat"
+                                [showDate]="false"
+                                [mappings]="widgetMappings"
+                                [height]="widgetHeight"
+                                [header]="widgetHeader"
+                                [summaryData]="summaryData">
+                            </app-revenue-breakdown-widget>                        
                         </div>
                         <div class="col-4">
+                            <app-revenue-reconciled 
+                                [header]="criticalTicketsHeader"
+                                [footer]="criticalTicketsFooter"
+                                [pipelineData]="criticalTickets">
+                            </app-revenue-reconciled>
                         </div>
                     </div>
                     <div class="mx-0 p-0 mt-3">
-                        <app-tabs [pageName]="page" [datatableFilterParams]="datatableFilterParams"></app-tabs>
+                        <app-tabs 
+                            [pageName]="page" 
+                            [datatableFilterParams]="datatableFilterParams">
+                        </app-tabs>
                     </div>
                 </div>
             </div>

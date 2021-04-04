@@ -113,6 +113,7 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
+import { RevenueReconciledComponent } from '../revenue-drill-down/revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 import { ToggleComponent } from './toggle/toggle.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
@@ -220,6 +221,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
+    RevenueReconciledComponent
   ],
   imports: [
     CommonModule,
@@ -269,7 +271,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     LineItemTargetingSummaryComponent,
     WizardComponent,
     RevenueBreakdownWidgetComponent,
-    ToggleComponent
+    ToggleComponent,
+    RevenueReconciledComponent
   ],
   providers: [
     FormatNumberPipe,
