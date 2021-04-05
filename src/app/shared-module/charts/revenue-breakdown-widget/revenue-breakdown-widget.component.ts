@@ -77,7 +77,7 @@ export class RevenueBreakdownWidgetComponent {
     let data = {};
     Object.keys(summaryData).forEach(key => {
       let item = this.mappings.find(item => item['value'] === key);
-      if (item.isMain === false) {
+      if (item && item.isMain === false) {
         data[item.label.toLowerCase()] = summaryData[item.value];
       }
     })
