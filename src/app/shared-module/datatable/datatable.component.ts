@@ -881,4 +881,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     }
   }
+
+  createEntity() {
+    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
+      if(this.footerTitle) {
+        switch (this.footerTitle){
+          case('Line Item'): 
+          localStorage.removeItem('lineItem');
+          this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});      
+        }
+      }
+    }
+  }
 }
