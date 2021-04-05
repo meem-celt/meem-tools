@@ -8,20 +8,6 @@
           <div class="text-14 ship-clove-color" *ngIf="data.lead.advertiser"> {{ data.lead.advertiser.name }}</div>
           <div class="text-14 ship-clove-color pl-1" *ngIf="data.lead.brand"> - {{ data.lead.brand.name }}</div>
           <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center" *ngIf="data.lineItemOption">{{ data.lineItemOption.name }}</div>
-          <!-- <div class="d-flex align-items-center" *ngIf="data.lineItemOptions">
-            <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center"
-              *ngFor="let option of data.lineItemOptions | slice:0:end">{{ option }}</div>
-          </div>
-          <div class="dropdown" *ngIf="data.lineItemOptions&&data.lineItemOptions && liOptionsCount - end > 0">
-            <div class="btn btn-link t-10" (click)="expandView()" #lineItemOptions (clickOutside)="expand = false">
-              + {{liOptionsCount - end }} More
-            </div>
-            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
-              <div class="m-1 lineItem-options-2 py-1 px-2"
-                *ngFor="let option of data.lineItemOptions | slice: end:liOptionsCount">
-                {{ option }}</div>
-            </div>
-          </div> -->
         </div>
       </div>
       <!-- top half hover icons -->

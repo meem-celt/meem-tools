@@ -20,7 +20,7 @@ export class TicketPaneComponent implements OnInit {
 
   ticketFormLoaded = false;
   subTab = 0;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignedTo,team';
+  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignedTo,team,status';
 
   constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
 

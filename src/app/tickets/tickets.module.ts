@@ -7,11 +7,13 @@ import { TicketsRoutingModule } from './tickets-routing.module';
 import { TicketsFiltersComponent } from './tickets-filters/tickets-filters.component';
 import { TicketSummaryPaneComponent } from './ticket-summary-pane/ticket-summary-pane.component';
 import { TicketPaneComponent } from './ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
+import { TicketTimelineComponent } from './ticket-timeline/ticket-timeline.component';
 
 @NgModule({
   declarations: [
     TicketsComponent, 
-    TicketsFiltersComponent, TicketSummaryPaneComponent, TicketPaneComponent
+    TicketsFiltersComponent, TicketSummaryPaneComponent, TicketPaneComponent, TicketDetailComponent, TicketTimelineComponent
   ],
   imports: [
     CommonModule,

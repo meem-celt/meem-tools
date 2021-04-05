@@ -125,6 +125,7 @@ import { ToggleComponent } from './toggle/toggle.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
+import { LeadMetadataComponent } from '../core-module/lead-detail/metadata/metadata.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 
 @NgModule({
@@ -232,7 +233,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
-    RevenueReconciledComponent
+    RevenueReconciledComponent,
+    LeadMetadataComponent
   ],
   imports: [
     CommonModule,
@@ -287,7 +289,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
     RevenueReconciledComponent,
-    TypeIconPipe
+    TypeIconPipe,
+    LeadMetadataComponent
   ],
   providers: [
     FormatNumberPipe,

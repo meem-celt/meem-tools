@@ -50,8 +50,7 @@ export class ApiService {
   }
 
   getDataTableRows(endPoint, offset, filters, limit) {
-    // const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
-    const url = this.config.baseUrl + 'core/ticket/';
+    const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
     return this.http.get(url, { headers: this.headers });
   }
 
@@ -411,7 +410,7 @@ export class ApiService {
     } else {
       url = this.config.ticket + '?';
     }
-    return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
+    return this.http.get<any>(url + this.toQueryParams(params) + '&depth=1', { headers: this.headers });
   }
 
   getGoalReconReport(goalId):Observable<any> {

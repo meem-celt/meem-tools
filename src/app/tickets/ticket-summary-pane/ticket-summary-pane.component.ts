@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -9,8 +9,8 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./ticket-summary-pane.component.scss']
 })
 export class TicketSummaryPaneComponent implements OnInit {
-  @Input() leadId;
   @Input() ticketId;
+  @Output() public openEditPane = new EventEmitter<boolean>();
 
   contextName = 'Ticket';
   loaded = false;
@@ -20,7 +20,8 @@ export class TicketSummaryPaneComponent implements OnInit {
     private dataShare:DataShareService, 
     private router: Router, 
     private service:ApiService
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.service.getTicket(this.ticketId, { fields:'object_id' }).subscribe(res => {
@@ -31,6 +32,10 @@ export class TicketSummaryPaneComponent implements OnInit {
         })
       }
     });
+  }
+
+  openEditPaneTrigger() {
+    this.openEditPane.emit(true);
   }
 
   closeNav() {

@@ -63,6 +63,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    console.log(changes, 'abcdddd');
     if (changes.formName && changes.formName.currentValue) {
       this.initialLoad = false;
       this.loader = false;

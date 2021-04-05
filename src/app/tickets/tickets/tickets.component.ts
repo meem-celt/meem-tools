@@ -80,6 +80,11 @@ export class TicketsComponent implements OnInit {
   ticketClickId: string;
   ticketClickName: string;
 
+  addButtonToggle: boolean;
+  editButtonToggle: boolean;
+  id: number;
+  paneKey: string;
+
   constructor(
     private dataShare: DataShareService, 
     private router: Router,
@@ -88,13 +93,32 @@ export class TicketsComponent implements OnInit {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({type: 'Tickets', label: this.title, url: this.router.url });
 
+    this.dataShare.getToggleAddState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.addButtonToggle = result['isOpened'];
+        this.paneKey = result['key'];
+      }
+    });
+
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.editButtonToggle = result['isOpened'];
+        this.paneKey = result['key'];
+      }
+    });
+
+
     this.dataShare.getTicketsPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
-           this.ticketPaneToggle = result['isOpened'];
-           this.ticketClickId = result['id'];
-           this.ticketClickName = result['name'];
+        this.ticketPaneToggle = result['isOpened'];
+        this.ticketClickId = result['id'];
       }   
     });
+  }
+
+  openEditPane() {
+    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
+    this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
   }
 
   ngOnInit(): void {

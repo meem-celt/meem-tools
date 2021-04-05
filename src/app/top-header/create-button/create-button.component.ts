@@ -33,6 +33,7 @@ export class CreateButtonComponent implements OnInit {
     }
     if (url in CreateButton.createButtons) {
       this.createConfig = CreateButton.createButtons[url];
+      console.log(this.createConfig, 'abcd');
     } else {
       this.createConfig = [];
     }
