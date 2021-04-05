@@ -93,7 +93,7 @@ export class ApiService {
     return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
   }
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead', { headers: this.headers });
