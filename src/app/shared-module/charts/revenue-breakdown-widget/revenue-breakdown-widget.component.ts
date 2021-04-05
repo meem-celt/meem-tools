@@ -97,7 +97,6 @@ export class RevenueBreakdownWidgetComponent {
   }
 
   getData(summaryData) {
-    console.log(summaryData)
     this.getWidth(summaryData);
     this.resultEmpty = false;
 
