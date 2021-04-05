@@ -9,7 +9,6 @@
     <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
             <app-common-form
-                [form]="form"
                 [formName]="formName"
                 [externalData]="getDataAdserver()"
                 [submit]="submit"
@@ -17,6 +16,7 @@
                 (processedValues)="saveProcessedData($event)"
                 (values)="submitForm($event)">
             </app-common-form>
+            <button type="button" class="btn btn-primary" (click)="submit=+1;">Update</button>
         </div>
         <div class="col-6 p-0 h-100"></div>
     </div>

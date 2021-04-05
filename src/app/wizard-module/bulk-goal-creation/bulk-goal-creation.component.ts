@@ -25,7 +25,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.loadData();
-    this.isValid.emit(true);
+    this.isValid.emit(false);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -92,6 +92,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     } else {
       this.loadData();
     }
+    setTimeout(() => {
+      this.checkAllStatus();
+    }, 200);
+  }
+
+  checkAllStatus() {
+    let status = [...new Set([].concat.apply([], this.data.map(el => el.goals.map(el => el.status))))];
+    this.isValid.emit(Boolean(status[0]));
   }
 
   updateStorageProcessed() {

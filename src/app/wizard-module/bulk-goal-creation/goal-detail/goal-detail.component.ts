@@ -40,19 +40,22 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   listen(event) {
-    event.controls['lineItemBulkUploadConfig'].valueChanges
-      .pipe(startWith(1), pairwise()).subscribe(
-        ([prevValue, selectedValue]) => {
-          // console.log(prevValue, selectedValue)
-          if (prevValue === 1) {
-            this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
-          } else {
-            if (prevValue.id !== selectedValue.id) {
+    this.form = event;
+    if (event && event.controls.hasOwnProperty('lineItemBulkUploadConfig')) {
+      event.controls['lineItemBulkUploadConfig'].valueChanges
+        .pipe(startWith(1), pairwise()).subscribe(
+          ([prevValue, selectedValue]) => {
+            // console.log(prevValue, selectedValue)
+            if (prevValue === 1) {
               this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+            } else {
+              if (prevValue.id !== selectedValue.id) {
+                this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+              }
             }
           }
-        }
-      );
+        );
+    }
   }
 
   getAdServerList() {
@@ -118,7 +121,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
   
   submitForm(event) {
-    Object.assign(this.getDataAdserver(), event);
+    if (this.adserverSelection !== null && this.goalIndex !== null) {
+      Object.assign(this.getDataAdserver(), event, {'status': this.form.valid});
+    }
     if (this.tab === this.swapTab) {
       this.tab = 1;
     } else {
@@ -134,7 +139,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       }, 500);
       this.goalData = this.getDataAdserver();
       this.valueUpdated.emit(true);
-    }, 200);
+    }, 300);
     this.hide = true;
   }
 
@@ -146,7 +151,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   saveProcessedData(event) {
-    Object.assign(this.getDataAdserver(true), event);
+    if (this.adserverSelection !== null && this.goalIndex !== null) {
+      Object.assign(this.getDataAdserver(true), event);
+    }
   }
 
   get leadType() {

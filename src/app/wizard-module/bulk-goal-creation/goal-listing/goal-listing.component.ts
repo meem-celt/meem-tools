@@ -198,7 +198,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
     if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;
       this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
-      this.goalSelected = undefined;
     }
     if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
       let data = this.getGoals(server);
@@ -211,5 +210,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
       this.processedData['goals'] = this.getDeleteData(true, server).concat(processedData);
     }
     this.valueUpdate.emit(true);
+  }
+
+  getObjectKeysOfGoalTemplateControls(adserver) {
+    if (this.goalTemplateFormGroup && this.goalTemplateFormGroup.hasOwnProperty(adserver)) {
+      return Object.keys(this.goalTemplateFormGroup[adserver].controls).length > 0;
+    }
+    return false;
   }
 }
