@@ -231,6 +231,7 @@ export class UploadModalComponent {
     setTimeout(() => {
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      newForm.controls['name'].setValue(files['name'].split('.')[0]);
       this.overallForm.push(newForm);
       this.hide = false;
     }, 500);

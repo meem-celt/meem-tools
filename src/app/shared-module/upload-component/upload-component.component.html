@@ -11,7 +11,7 @@
 </ngx-file-drop>
 
 <!-- Preview Array -->
-<div *ngIf="filesArray.length > 0">
+<div *ngIf="filesArray.length > 0" style="height: 485px; overflow-y: auto;">
     <div
         (click)="setActiveTab(i)" 
         *ngFor="let file of filesArray; let i = index" 
