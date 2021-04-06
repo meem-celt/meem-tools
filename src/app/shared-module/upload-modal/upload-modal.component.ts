@@ -21,6 +21,7 @@ export class UploadModalComponent {
   formFields = [];
   editMode: boolean = false;
   insidePane: boolean = false;
+  routeURL: string = '';
   hide: boolean = false;
   navigateId: string = '';
   uploadSubscription: any;
@@ -47,6 +48,7 @@ export class UploadModalComponent {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       if (result['isOpened'] === true) {
         if (result['insidePane'] === true) {
+          this.routeURL = result['activeURL'];
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
@@ -103,11 +105,16 @@ export class UploadModalComponent {
       this.overallForm = new FormArray([]);
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
-      if (this.successUpload > 0) {
-        window.location.reload();
-      } else if (this.editMode) {
-        window.location.reload();
+      if (this.insidePane === false) {
+        if (this.successUpload > 0) {
+          window.location.reload();
+        } else if (this.editMode) {
+          window.location.reload();
+        }
+      } else {
+        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.routeURL, 'navigateId' : this.navigateId });
       }
+
       this.editMode = false;
     }
   }
@@ -211,9 +218,7 @@ export class UploadModalComponent {
         }
        
         if ((this.insidePane && this.navigateId) || !this.insidePane) {
-          console.log('inside');
           this.service.uploadDocuments(this.url, form).subscribe(result => {
-            console.log(result, 'abcd');
             if (result) {
               this.successUpload = this.successUpload + 1;
             }
