@@ -140,7 +140,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     this.getGoals().push({
       'name': name,
-      'server': adserver
+      'server': adserver,
+      'targetingJSON': {}
     });
     this.mouseHover[adserver.id].push(false);
     this.addProcessGoal(adserver);
@@ -150,7 +151,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     this.processedData['goals'].push({
       'name': name,
-      'server': adserver.id
+      'server': adserver.id,
+      'targetingJSON': {}
     });
   }
 
