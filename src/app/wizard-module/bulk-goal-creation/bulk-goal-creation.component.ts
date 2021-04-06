@@ -13,11 +13,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public tabNotmoved = new EventEmitter<number>();
   @Input() submit: number;
   @Input() tabID: number;
+  @Input() changeTabFlag: boolean;
+  
   data: any = [];
   processedData: any = [];
   lineItemSelected = 0;
   swapLineItemSelected;
   lineItemChanged = 0;
+  selectedGoalDelete = false;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
@@ -90,7 +93,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});
       this.lineItemSelected = this.swapLineItemSelected;
     }
-    if (event) {
+    if (event && this.changeTabFlag) {
       setTimeout(() => {
         this.checkAllStatus();
       }, 200);
@@ -103,10 +106,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   checkAllStatus() {
     let status = [...new Set([].concat.apply([], this.data.map(el => el.goals.map(el => el.status))))];
     if (status.length === 1 && Boolean(status[0])) {
+      this.tabNotmoved.emit(2);
       this.valueUpdated.emit(true);
       // this.isValid.emit(Boolean(status[0]));
     } else {
-      this.tabNotmoved.emit(-1);
+      this.tabNotmoved.emit(1);
       this.snackbarService.add({
         html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
         msg: 'forms is incomplete',

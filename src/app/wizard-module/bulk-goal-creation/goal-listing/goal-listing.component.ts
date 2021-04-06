@@ -11,6 +11,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class GoalListingComponent implements OnInit, OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
+  @Output() public selectedGoalDelete = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
   @Input() data: any;
   @Input() processedData: any;
@@ -197,6 +198,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   deleteTrigger(server, index) {
     if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;
+      this.selectedGoalDelete.emit(true);
       this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
     } else {
       if (index < this.goalSelected[server]['index']) {
