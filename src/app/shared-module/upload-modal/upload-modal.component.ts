@@ -20,8 +20,11 @@ export class UploadModalComponent {
 
   formFields = [];
   editMode: boolean = false;
+  insidePane: boolean = false;
   hide: boolean = false;
+  navigateId: string = '';
   uploadSubscription: any;
+  navigateIdSubscription: any;
   successUpload = 0;
 
   overallForm = new FormArray([]);
@@ -43,6 +46,9 @@ export class UploadModalComponent {
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       if (result['isOpened'] === true) {
+        if (result['insidePane'] === true) {
+          this.insidePane = true;
+        }
         this.formGroupName = result['formGroupName'];
         this.openModal(this.formGroupName);
         if (Array.isArray(result['docs'])) {
@@ -64,6 +70,14 @@ export class UploadModalComponent {
             this.hide = false;
           }, 2000);
         }
+      }
+    })
+
+    this.navigateIdSubscription = this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
+      console.log(result, 'abcd');
+      if (result['navigateId'] !== '') {
+        this.navigateId = result['navigateId'];
+        this.submitForm();
       }
     })
   }
@@ -95,6 +109,12 @@ export class UploadModalComponent {
         window.location.reload();
       }
       this.editMode = false;
+    }
+  }
+
+  closeModalForUpload() {
+    if (this.modalRef) {
+      this.modalRef.hide();
     }
   }
 
@@ -155,13 +175,15 @@ export class UploadModalComponent {
   }
 
   submitForm() {
-    if (this.editMode) {
-      this.editItem();
-    } else {
-      let lead = localStorage.getItem('leadId');
+      let lead;
       let form;
-
       this.successUpload = 0;
+      
+      if (this.insidePane) {
+        lead = this.navigateId;
+      } else {
+        lead = localStorage.getItem('leadId');
+      }
 
       // Upload each of the files.
       this.overallForm.value.forEach((doc, index) => {
@@ -187,27 +209,33 @@ export class UploadModalComponent {
           form.append('name', doc['name']);
           form.append('lead', lead);
         }
-        this.service.uploadDocuments(this.url, form).subscribe(result => {
-          if (result) {
-            this.successUpload = this.successUpload + 1;
-          }
-          if (this.successUpload === this.overallForm.value.length) {
-            this.snackbarService.add({
-              msg: 'Documents have been uploaded.',
-              action: [
-                {
-                  text: "Close",
-                  onClick: () => {
-                    this.snackbarService.clear();
-                  }
-                }],
-              timeout: 2000
-            });
-            this.closeModal();
-          }
-        })
-      })
-    }
+       
+        if ((this.insidePane && this.navigateId) || !this.insidePane) {
+          console.log('inside');
+          this.service.uploadDocuments(this.url, form).subscribe(result => {
+            console.log(result, 'abcd');
+            if (result) {
+              this.successUpload = this.successUpload + 1;
+            }
+            if (this.successUpload === this.overallForm.value.length) {
+              this.snackbarService.add({
+                msg: 'Documents have been uploaded.',
+                action: [
+                  {
+                    text: "Close",
+                    onClick: () => {
+                      this.snackbarService.clear();
+                    }
+                  }],
+                timeout: 2000
+              });
+              this.closeModal();
+            }
+          })
+        } else {
+          this.closeModalForUpload();
+        }
+    })
   }
 
   setActiveFileIndex(index) {
@@ -254,7 +282,7 @@ export class UploadModalComponent {
   }
 
   ngOnDestroy() {
-    this.uploadSubscription.unsubscribe();
+    this.navigateIdSubscription.unsubscribe();
   }
 
 }

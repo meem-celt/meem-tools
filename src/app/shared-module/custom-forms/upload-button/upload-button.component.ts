@@ -1,7 +1,7 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { UploadModalComponent } from '../../upload-modal/upload-modal.component';
+import { Component, Input, OnInit } from '@angular/core';
 import { LEAD_UPLOAD_RO } from '../../upload-modal/uploadConstants';
 import { FormGroup } from '@angular/forms';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-upload-button',
@@ -12,15 +12,13 @@ export class UploadButtonComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  @ViewChild('uploadModal', {static: false}) uploadModal: UploadModalComponent;
-
-  constructor() { }
+  constructor(private dataShare: DataShareService) { }
 
   ngOnInit(): void {
   }
 
   openUploadModal() {
-    this.uploadModal.openModal(LEAD_UPLOAD_RO);
+    this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO, 'insidePane': this.fields.metaData['insidePane'] ? true : false});
   }
 
 }

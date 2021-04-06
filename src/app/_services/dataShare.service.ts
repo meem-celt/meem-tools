@@ -34,6 +34,7 @@ export class DataShareService {
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
+    private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
 
@@ -72,6 +73,12 @@ export class DataShareService {
     }
     setRateCardJourney(state) {
         this.selectedRateCardJourney.next(state);
+    }
+    setUploadDocsAfterCreate(state) {
+        this.uploadDocsAfterCreate.next(state);
+    }
+    getUploadDocsAfterCreate() {
+        return this.uploadDocsAfterCreate.asObservable();
     }
     toggleAddState(state) {
         this.toggleAdd.next(state);
