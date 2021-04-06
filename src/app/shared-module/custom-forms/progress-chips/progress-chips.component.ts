@@ -80,7 +80,7 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   getElementWidth() {
     if(this.maxWidth > 0) {
-      return (this.maxWidth + 14) + 'px';
+      return this.maxWidth + 'px';
     } 
   }
 }
