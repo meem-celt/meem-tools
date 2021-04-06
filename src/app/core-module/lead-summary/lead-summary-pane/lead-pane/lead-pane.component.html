@@ -9,7 +9,7 @@
     <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3 typeIcon"
       [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" placement="top"
       container="body"></div>
-    <div [innerHTML]="leadDetails.leadStatusWidget | statusHTML" class="ml-3 mt-3" *ngIf="leadDetails && leadDetails.leadStatusWidget"></div>
+    <div [innerHTML]="leadDetails.leadStatusWidget | statusHTML" class="ml-3 mt-3 w-50" *ngIf="leadDetails && leadDetails.leadStatusWidget"></div>
   </div>
   <div class="grid-container mt-3 mr-4">
     <div class="grid-item" *ngFor="let data of data_dict | slice: 0: metaCountDisplay;let i=index"
