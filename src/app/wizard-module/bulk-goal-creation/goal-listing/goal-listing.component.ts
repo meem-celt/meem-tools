@@ -198,6 +198,10 @@ export class GoalListingComponent implements OnInit, OnChanges {
     if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;
       this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
+    } else {
+      if (index < this.goalSelected[server]['index']) {
+        this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
+      }
     }
     if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
       let data = this.getGoals(server);
