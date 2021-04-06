@@ -8,7 +8,7 @@
             </app-tickets-filters>
             <div class="col-9 pr-0">
                 <div class="d-flex col flex-column pr-0" id="tickets">
-                    <div class="d-flex row">
+                    <div class="d-flex row top-half">
                         <div class="col-8">
                             <app-revenue-breakdown-widget 
                                 [useCurrencyFormat]="useCurrencyFormat"
@@ -27,7 +27,7 @@
                             </app-revenue-reconciled>
                         </div>
                     </div>
-                    <div class="mx-0 p-0 mt-3">
+                    <div class="mx-0 p-0 mt-3" appBottomHalf>
                         <app-tabs 
                             [pageName]="page">
                         </app-tabs>

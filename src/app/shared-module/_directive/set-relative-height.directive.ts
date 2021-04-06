@@ -21,7 +21,7 @@ export class SetRelativeHeightDirective {
   setRelativeHeight() {
     let loop_counter = 0;
     let loop = setInterval(() => {
-      if (Array.from(document.getElementsByClassName('datatable')).length && !document.getElementById('revenue-drilldown')) {
+      if (Array.from(document.getElementsByClassName('datatable')).length && !document.getElementById('revenue-drilldown') && !document.getElementById('tickets')) {
         if (Array.from(document.getElementsByClassName('empty-state')).length) {
           this._elementRef.nativeElement.style.height = document.getElementsByClassName('datatable')[0].clientHeight + document.getElementsByClassName('empty-state')[0].clientHeight + 'px';
         } else {
