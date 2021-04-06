@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectorRef, AfterViewInit } from '@angular/core';
+import { Component, Input, ChangeDetectorRef, AfterViewInit, ElementRef, ViewChildren, QueryList } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -13,6 +13,8 @@ export class ProgressChipsComponent implements AfterViewInit {
   active: number;
   hoverIndex: number;
   options: any[];
+  maxWidth = 0;
+  @ViewChildren('statusRef') statusRef: QueryList<ElementRef>;
 
   constructor(private api: ApiService,
     private cdref: ChangeDetectorRef) {
@@ -26,6 +28,8 @@ export class ProgressChipsComponent implements AfterViewInit {
       }
     });
     this.getOptions();
+    this.cdref.detectChanges();
+    this.getMaxWidth();
   }
 
   getOptions() {
@@ -58,5 +62,25 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   mouseLeave() {
     this.hoverIndex = this.active;
+  }
+
+  getMaxWidth() {
+    setTimeout(() => {
+      if(this.statusRef) {
+        this.statusRef.toArray().forEach(ref => {
+          if(ref && ref.nativeElement) {
+            if(this.maxWidth <= ref.nativeElement.offsetWidth) {
+              this.maxWidth = ref.nativeElement.offsetWidth;
+            }
+          }
+        });
+      }
+    }, 1200);
+  }
+
+  getElementWidth() {
+    if(this.maxWidth > 0) {
+      return (this.maxWidth + 14) + 'px';
+    } 
   }
 }
