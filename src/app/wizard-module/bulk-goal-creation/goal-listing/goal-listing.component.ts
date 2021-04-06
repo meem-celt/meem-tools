@@ -11,6 +11,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class GoalListingComponent implements OnInit, OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
+  @Output() public selectedGoalDelete = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
   @Input() data: any;
   @Input() processedData: any;
@@ -197,8 +198,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
   deleteTrigger(server, index) {
     if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;
+      this.selectedGoalDelete.emit(true);
       this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
-      this.goalSelected = undefined;
+    } else {
+      if (index < this.goalSelected[server]['index']) {
+        this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
+      }
     }
     if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
       let data = this.getGoals(server);
@@ -211,5 +216,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
       this.processedData['goals'] = this.getDeleteData(true, server).concat(processedData);
     }
     this.valueUpdate.emit(true);
+  }
+
+  getObjectKeysOfGoalTemplateControls(adserver) {
+    if (this.goalTemplateFormGroup && this.goalTemplateFormGroup.hasOwnProperty(adserver)) {
+      return Object.keys(this.goalTemplateFormGroup[adserver].controls).length > 0;
+    }
+    return false;
   }
 }

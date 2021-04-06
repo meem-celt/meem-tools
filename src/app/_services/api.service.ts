@@ -552,7 +552,7 @@ export class ApiService {
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
-
+  
   getGoalsCountByCampaign(id) {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }
@@ -565,4 +565,3 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/getCampaignPushStatus/', { headers: this.headers });
   }
 }
-

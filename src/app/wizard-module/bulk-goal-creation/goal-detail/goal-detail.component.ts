@@ -16,6 +16,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
   @Input() existing: boolean;
+  @Input() selectedGoalDelete: boolean;
   @Input() data;
   @Input() processedData;
   goalSelection: {adserver: any, goalIndex: number, existing: boolean} = {adserver: null, goalIndex: null, existing: null};
@@ -40,19 +41,22 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   listen(event) {
-    event.controls['lineItemBulkUploadConfig'].valueChanges
-      .pipe(startWith(1), pairwise()).subscribe(
-        ([prevValue, selectedValue]) => {
-          // console.log(prevValue, selectedValue)
-          if (prevValue === 1) {
-            this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
-          } else {
-            if (prevValue.id !== selectedValue.id) {
+    this.form = event;
+    if (event && event.controls.hasOwnProperty('lineItemBulkUploadConfig')) {
+      event.controls['lineItemBulkUploadConfig'].valueChanges
+        .pipe(startWith(1), pairwise()).subscribe(
+          ([prevValue, selectedValue]) => {
+            // console.log(prevValue, selectedValue)
+            if (prevValue === 1) {
               this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+            } else {
+              if (prevValue.id !== selectedValue.id) {
+                this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+              }
             }
           }
-        }
-      );
+        );
+    }
   }
 
   getAdServerList() {
@@ -75,6 +79,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     }
     if (changes.processedData && changes.processedData.currentValue) {
       this.processedData = changes.processedData.currentValue;
+    }
+    if (changes.selectedGoalDelete && changes.selectedGoalDelete.currentValue) {
+      this.selectedGoalDelete = changes.selectedGoalDelete.currentValue;
     }
     this.selectGoal = false;
     if (this.adserverSelection && this.goalIndex >=0) {
@@ -118,7 +125,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
   
   submitForm(event) {
-    Object.assign(this.getDataAdserver(), event);
+    let flag = true;
+    if (!this.selectedGoalDelete) {
+      Object.assign(this.getDataAdserver(), event, {'status': this.form.valid});
+    } else {
+      flag = false;
+      this.selectedGoalDelete = false;
+    }
     if (this.tab === this.swapTab) {
       this.tab = 1;
     } else {
@@ -133,8 +146,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         this.tabChanged = false;
       }, 500);
       this.goalData = this.getDataAdserver();
-      this.valueUpdated.emit(true);
-    }, 200);
+      if (flag) {
+        this.valueUpdated.emit(true);
+      }
+    }, 300);
     this.hide = true;
   }
 
@@ -146,7 +161,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   saveProcessedData(event) {
-    Object.assign(this.getDataAdserver(true), event);
+    if (!this.selectedGoalDelete) {
+      Object.assign(this.getDataAdserver(true), event);
+    }
   }
 
   get leadType() {

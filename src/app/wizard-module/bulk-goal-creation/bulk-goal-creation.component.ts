@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -9,19 +10,24 @@ import { ApiService } from 'src/app/_services/api.service';
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
+  @Output() public tabNotmoved = new EventEmitter<number>();
   @Input() submit: number;
   @Input() tabID: number;
+  @Input() changeTabFlag: number;
+  
   data: any = [];
   processedData: any = [];
   lineItemSelected = 0;
   swapLineItemSelected;
   lineItemChanged = 0;
+  selectedGoalDelete = false;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
   existing = undefined;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService,
+    private snackbarService: SnackbarService) { }
 
   ngAfterViewInit() {
     this.loadData();
@@ -87,10 +93,36 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});
       this.lineItemSelected = this.swapLineItemSelected;
     }
-    if (event) {
-      this.valueUpdated.emit(true);
+    if (event && (this.changeTabFlag === -1 || this.changeTabFlag === 1)) {
+      setTimeout(() => {
+        this.checkAllStatus();
+      }, 200);
     } else {
       this.loadData();
+    }
+    
+  }
+
+  checkAllStatus() {
+    let status = [...new Set([].concat.apply([], this.data.map(el => el.goals.map(el => el.status))))];
+    if (status.length === 1 && Boolean(status[0])) {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
+      // this.isValid.emit(Boolean(status[0]));
+    } else {
+      this.tabNotmoved.emit(1);
+      this.snackbarService.add({
+        html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
+        msg: 'forms is incomplete',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
+            }
+          }],
+        timeout: 4000
+      });
     }
   }
 
