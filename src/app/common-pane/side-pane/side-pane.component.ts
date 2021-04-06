@@ -295,7 +295,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {
-      this.dataShare.setUploadDocsAfterCreate({'navigateId': id});
+      // If upload comoponent is there, redirection has to happen after documents are uploaded.
+      if (this.hasUploadComponent) {
+        this.dataShare.setUploadDocsAfterCreate({'activeURL': this.router.url, 'navigateId': id});
+      } else { 
+        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+      }
     }
   }
 
