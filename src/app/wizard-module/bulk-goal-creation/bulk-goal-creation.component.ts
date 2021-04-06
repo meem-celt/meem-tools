@@ -13,7 +13,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public tabNotmoved = new EventEmitter<number>();
   @Input() submit: number;
   @Input() tabID: number;
-  @Input() changeTabFlag: boolean;
+  @Input() changeTabFlag: number;
   
   data: any = [];
   processedData: any = [];
@@ -93,7 +93,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});
       this.lineItemSelected = this.swapLineItemSelected;
     }
-    if (event && this.changeTabFlag) {
+    if (event && (this.changeTabFlag === -1 || this.changeTabFlag === 1)) {
       setTimeout(() => {
         this.checkAllStatus();
       }, 200);
@@ -106,7 +106,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   checkAllStatus() {
     let status = [...new Set([].concat.apply([], this.data.map(el => el.goals.map(el => el.status))))];
     if (status.length === 1 && Boolean(status[0])) {
-      this.tabNotmoved.emit(2);
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
       this.valueUpdated.emit(true);
       // this.isValid.emit(Boolean(status[0]));
     } else {

@@ -31,7 +31,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   wizardData: any;
   dataTableHeight: string;
 
-  changeTabFlag = false;
+  changeTabFlag = 0;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
@@ -77,16 +77,16 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
-    this.changeTabFlag = true;
+    this.changeTabFlag = jump;
     this.submit += 1;
     this.jump += jump;
     setTimeout(() => {
-      this.changeTabFlag = false;
-    }, 500);
+      this.changeTabFlag = 0;
+    }, 1500);
   }
 
   changeTab($event) {
-    this.changeTabFlag = false;
+    this.changeTabFlag = 0;
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
