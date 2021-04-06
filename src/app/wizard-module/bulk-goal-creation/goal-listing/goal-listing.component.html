@@ -26,10 +26,12 @@
                 class="d-flex align-items-center justify-content-between cursor p-3 t-14"
                 (click)="setGoalSelected(adServer.id, i)"
                 [ngClass]="i===getSelectedGoal(adServer.id) ? 'active-bg': ''">
-                <double-click-field [value]="goals['name']" (valueChanges)="goals['name'] = $event;">
-                </double-click-field>
-                <div class="d-flex align-items-center">
+                <div class="d-flex flex-column">
+                    <double-click-field [value]="goals['name']" (valueChanges)="goals['name'] = $event;">
+                    </double-click-field>
                     <wizard-goal-status [status]="goals"></wizard-goal-status>
+                </div>
+                <div class="d-flex align-items-center">
                     <div *ngIf="mouseHover[adServer.id][i]" class="icon2-delete ic-16 d-color mr-2"
                         (click)="deleteTrigger(adServer.id, i)"></div>
                     <div *ngIf="i===getSelectedGoal(adServer.id)"

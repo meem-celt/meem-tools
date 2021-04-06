@@ -1,2 +1,8 @@
-<span *ngIf="goalStatus" class="icon2-ready" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span></span>
-<span *ngIf="!goalStatus && goalStatus!==null && goalStatus!==undefined" class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+<div *ngIf="goalStatus">
+    <span class="icon2-ready" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span></span>
+    <span class="d-color op5 ml-2">Completed</span>
+</div>
+<div *ngIf="!goalStatus">
+    <span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+    <span class="d-color op5 ml-2">Pending completion</span>
+</div>

@@ -121,9 +121,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
   
   submitForm(event) {
-    if (this.adserverSelection !== null && this.goalIndex !== null) {
-      Object.assign(this.getDataAdserver(), event, {'status': this.form.valid});
-    }
+    Object.assign(this.getDataAdserver(), event, {'status': this.form.valid});
     if (this.tab === this.swapTab) {
       this.tab = 1;
     } else {
@@ -151,9 +149,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   saveProcessedData(event) {
-    if (this.adserverSelection !== null && this.goalIndex !== null) {
-      Object.assign(this.getDataAdserver(true), event);
-    }
+    Object.assign(this.getDataAdserver(true), event);
   }
 
   get leadType() {

@@ -5,7 +5,7 @@ import { AfterViewInit, Component, Input, OnChanges, SimpleChanges } from '@angu
   templateUrl: './goal-status.component.html',
   styleUrls: ['./goal-status.component.scss'],
   host:{
-    class: 'mr-2'
+    class: 'mr-2 mt-2'
   }
 })
 export class GoalStatusComponent implements OnChanges {
