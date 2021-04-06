@@ -37,6 +37,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   rowCount = {};
   minDigit: number = 2;
   urlId: String;
+  userId: number;
   loaded = false;
   externalDatatableFilterParams;
 
@@ -58,6 +59,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   ngAfterViewInit() {
     this.urlId = this.route.snapshot.paramMap.get("id");
+    this.getUserId();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -95,21 +97,45 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.dataShare.setTabChanged(true);
   }
 
+  getUserId() {
+    this.service.getUserProfileDetails().subscribe(result => {
+      this.userId = result.id;
+    })
+  }
+
   loadTab(activeTab) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
 
     switch (activeTab.controlType) {
       case 'datatable':
-        if (activeTab['metaFilters']) {
+        if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('programmatic')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        }
-        else {
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets')) {
+          switch (activeTab['metaFilters']['type']) {
+            case 'tickets-assignee':
+              this.activeConfig = activeTab.dataConfig;
+              this.customConfig = {
+                ...this.customConfig,
+                url: activeTab.countEndPoint + this.userId,
+                name: activeTab.name
+              }
+              break;
+            case 'tickets-reporter':
+              this.activeConfig = activeTab.dataConfig;
+              this.customConfig = {
+                ...this.customConfig,
+                url: activeTab.countEndPoint + this.userId,
+                name: activeTab.name
+              }
+              break;
+          }
+        } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
         }
@@ -185,6 +211,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     if (element.metaFilters) {
       if (element.controlType === 'datatableDocuments') {
         element.countEndPoint = element.countEndPoint + this.urlId + '/get_all_documents_count/';
+      } else if (element.metaFilters['type'].includes('tickets')) {
+        element.countEndPoint = element.countEndPoint;
       } else {
         element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
       }

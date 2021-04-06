@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { format, startOfMonth } from 'date-fns';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -18,9 +19,8 @@ export class TicketsComponent implements OnInit {
   title = 'Tickets';
 
   /* Variables for tickets breakdown widget */
-  useCurrencyFormat: boolean = true;
   widgetHeight = 185;
-  summaryData= { "overdue": null, "delivered__sum": null, "booked__sum": null, "projection__sum": null, "pipeline__sum": null, "target__sum": null };
+  summaryData;
   widgetHeader = {
     title: 'Tickets SLA',
     subtitle: ''
@@ -33,52 +33,46 @@ export class TicketsComponent implements OnInit {
       value: 'overdue'
     },
     {
-      label: 'Delivered',
+      label: 'To Do',
+      isMain: false,
+      isBar: false,
+      value: 'to_do'
+    },
+    {
+      label: 'Completed',
       isMain: false,
       isBar: true,
-      value: 'delivered__sum'
+      value: 'completed'
     },
     {
-      label: 'Booked',
+      label: 'In Progress',
       isMain: false,
       isBar: false,
-      value: 'booked__sum'
+      value: 'in_progress'
     },
     {
-      label: 'Projection',
+      label: 'Not Started',
       isMain: false,
       isBar: false,
-      value: 'projection__sum'
-    }, 
-    {
-      label: 'Pipeline',
-      isMain: false,
-      isBar: false,
-      value: 'pipeline__sum'
-    }, 
-    {
-      label: 'Target',
-      isMain: false,
-      isBar: false,
-      value: 'target__sum'
-    }, 
+    value: 'not_started'
+    }
   ]
 
   /* Variables for critical tickets widget */
-  criticalTicketsHeader = {
-    title: 'Critical Tickets',
+  ticketsCreatedTodayHeader = {
+    title: 'Tickets Raised Today',
     subtitle: ''
-  };  
-  criticalTicketsFooter= {
-    value: 0,
-    text: 'goals reconciled'
-  }
-  criticalTickets = '0';
+  };
+  ticketsCreatedToday = 0;
 
   /* Variables for Tickets Pane */
   ticketPaneToggle: boolean = false;
   ticketClickId: string;
   ticketClickName: string;
+
+  /* Filter Handling */
+  datatableFilterParams = {};
+  expandTableView = false;
 
   addButtonToggle: boolean;
   editButtonToggle: boolean;
@@ -86,12 +80,13 @@ export class TicketsComponent implements OnInit {
   paneKey: string;
 
   constructor(
-    private dataShare: DataShareService, 
+    private service: ApiService,
+    private dataShare: DataShareService,
     private router: Router,
     private breadcrumbService: BreadcrumbService
   ) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
-    this.breadcrumbService.addBreadcrumb({type: 'Tickets', label: this.title, url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
 
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -112,21 +107,98 @@ export class TicketsComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.ticketPaneToggle = result['isOpened'];
         this.ticketClickId = result['id'];
-      }   
+      }
     });
   }
 
   openEditPane() {
     this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
+    this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({type: 'Tickets', label: this.title, url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+    this.getDataForWidgets();
   }
 
+  valueChangeDetect(event) {
+    if (event) {
+      this.datatableFilterParams = event;
+      console.log(event, 'abcd');
+      this.getDataForWidgets(this.datatableFilterParams);
+    }
+  }
 
+  getDataForWidgets(params = {}) {
+
+    // Get count of tickets created today.
+    let today = format(new Date(), "yyyy-MM-dd");
+    this.service.getTicket('/count', { ticket_creation_date: today }).subscribe(result => {
+      this.ticketsCreatedToday = result;
+    })
+
+    // Get count of overdue tickets.
+    let startDate = format(startOfMonth(new Date()), "yyyy-MM-dd");
+    let createdThisMonth = 0;
+    let overdueToday = 0;
+
+    this.service.getTicket('/count', { ticket_creation_date: startDate }).subscribe(result => {
+      createdThisMonth = result;
+    });
+
+    this.service.getTicket('/count', { expected_due_date: startDate }).subscribe(result => {
+      overdueToday = result;
+    })
+
+
+    // Get number of tickets in each status
+    let submissionParams = {
+      "report_parameters": {
+        "time_dimension": "month",
+        "date_range": {
+          "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+          "end_date": format(new Date(), "yyyy-MM-dd")
+        },
+        "dimensions": [
+          "status", "status__name"
+        ],
+        "metrics": ["status__count"],
+        "order_by": [
+        ]
+      }
+    }
+    this.service.getTicketMetrics(submissionParams).subscribe(result => {
+      
+      // Initialization
+      this.summaryData = {};
+      this.widgetMappings.forEach(item => {
+        this.summaryData[item['value']] = 0;
+      })
+
+      result.forEach(status => {
+        this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
+      })
+    })
+  }
+
+  toggleView(event) {
+    this.expandTableView = event;
+    this.dataShare.togglDataTableExpanded(event);
+  }
+
+  convertToSnakeCase(str) {
+    let n = str.length;
+    let str1 = "";
+
+    for (let i = 0; i < n; i++) {
+        if (str[i] === ' ')
+          str1 = str1 + '_';
+        else
+          str1 = str1 + (str[i]).toLowerCase();
+    }
+    return str1;
+  }
 }

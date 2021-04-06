@@ -87,6 +87,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   dTMeta: DTMeta[];
   extraMetaFilters;
   rowAction: RowAction;
+  userId: number;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -133,7 +134,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.resetTable();
       }
     });
-
+    this.getUserId();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -286,6 +287,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     })
   }
 
+  getUserId() {
+    this.service.getUserProfileDetails().subscribe(result => {
+      this.userId = result.id;
+    })
+  }
 
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
@@ -298,8 +304,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
           this.dataURL = result.dataURL + this.urlId;
         } else if (this.customConfig) {
-          this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
-          this.dataURL = this.customConfig['url'];
+          if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
+            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+            this.dataURL = result.dataURL + this.userId;
+            console.log(result.dataURL, this.tableApiURL, this.dataURL, 'anbcd');
+          } else {
+            this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
+            this.dataURL = this.customConfig['url'];
+          }
         } else {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
           this.dataURL = result.dataURL;
@@ -499,6 +511,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         });
     } else {
       this.isMetrics = false;
+      console.log(this.tableApiURL, 'abcdddd');
       this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
         .subscribe((result) => {
           this.count = result['recordsTotal'];

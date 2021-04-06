@@ -4,6 +4,7 @@
             <app-tickets-filters 
                 class="col-3 px-0 rounded" 
                 style="background-color: white;" 
+                (displayDataChange)="valueChangeDetect($event)" 
                 setRelativeHeight>
             </app-tickets-filters>
             <div class="col-9 pr-0">
@@ -11,7 +12,7 @@
                     <div class="d-flex row top-half">
                         <div class="col-8">
                             <app-revenue-breakdown-widget 
-                                [useCurrencyFormat]="useCurrencyFormat"
+                                [useCurrencyFormat]="'false'"
                                 [showDate]="false"
                                 [mappings]="widgetMappings"
                                 [height]="widgetHeight"
@@ -21,14 +22,14 @@
                         </div>
                         <div class="col-4">
                             <app-revenue-reconciled 
-                                [header]="criticalTicketsHeader"
-                                [footer]="criticalTicketsFooter"
-                                [pipelineData]="criticalTickets">
+                                [header]="ticketsCreatedTodayHeader"
+                                [pipelineData]="ticketsCreatedToday">
                             </app-revenue-reconciled>
                         </div>
                     </div>
                     <div class="mx-0 p-0 mt-3" appBottomHalf>
                         <app-tabs 
+                            (expandTable)="toggleView($event)"
                             [pageName]="page">
                         </app-tabs>
                     </div>

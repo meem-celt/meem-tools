@@ -413,6 +413,10 @@ export class ApiService {
     return this.http.get<any>(url + this.toQueryParams(params) + '&depth=1', { headers: this.headers });
   }
 
+  getTicketMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.ticket + 'metrics/', params, { headers: this.headers });
+  }
+
   getGoalReconReport(goalId):Observable<any> {
     return this.http.get<any>(this.config.reports + 'reconReport/' + goalId + '/', {headers: this.headers})
   }

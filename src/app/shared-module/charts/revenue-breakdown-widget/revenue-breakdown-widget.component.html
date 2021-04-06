@@ -32,7 +32,7 @@
                     <div *ngFor="let key of labelMappings; let f=first; let l=last"
                         [ngClass]="{'justify-content-end' : l, 'justify-content-center': !f && !l}"
                         class="col p-0 d-flex">
-                        <span class="chart-indicator {{key.label.toLowerCase()}}"></span>
+                        <span class="chart-indicator {{convertToSnakeCase(key.label)}}"></span>
                         {{key.label}}
                         <br>
                         {{ resultData[key.value]}}

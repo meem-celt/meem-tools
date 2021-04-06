@@ -43,11 +43,11 @@ export class TicketsFiltersComponent implements OnInit {
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
           this.initialLoad = true;
         });
-        // submit data on first load by default
-        if (this.formFields) {
-          this.onSubmit();
-        }
       });
+      // submit data on first load by default
+      if (this.formFields) {
+        this.onSubmit();
+      }
     }
   }
 
@@ -58,16 +58,15 @@ export class TicketsFiltersComponent implements OnInit {
     this.isReset = false;
   }
 
-  setOrgIdFormControl(res, key) {
-    if (res.results.length > 0 && res.results[0] && res.results[0].hasOwnProperty('id')) {
-      this.form.controls[key].setValue(res.results[0]);
-    } else {
-      this.form.controls[key].setValue('');
-    }
-  }
-
   onSubmit() {
     let submissionData = {};
+    this.formFields.forEach(field => {
+      if (field.key === 'ticket_creation_date') {
+        submissionData[field.key] = this.form.controls[field.key].value;
+      } else {
+        submissionData[field.key] = this.form.controls[field.key].value.id;
+      }
+    })
     this.displayDataChange.emit(submissionData);
   }
 
