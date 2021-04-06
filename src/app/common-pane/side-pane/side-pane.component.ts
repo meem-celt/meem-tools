@@ -40,6 +40,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   fieldsData;
   customFields;
   addFieldsBasedOnValues;
+  hasUploadComponent: boolean = false;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -107,6 +108,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.getEditData();
       this.checkForCusomFields();
     });
+    if (formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
+      this.hasUploadComponent = true;
+    }
     this.dynamicValueChangeListener(formData);
   }
 
@@ -291,7 +295,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {
-      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+      this.dataShare.setUploadDocsAfterCreate({'navigateId': id});
     }
   }
 
