@@ -20,8 +20,6 @@
     </div>
 
     <div *ngIf="tab === 'approvalPane'">
-        <app-approval-tab [leadId]="leadId" [approvalTable]="approvalTable" [isApprovalStateOpen]="isApprovalStateOpen"
-            [approvalData]="approvalData" [approverGroup]="approverGroup" [approverArr]="approverArr"
-            [currentUserUsername]="currentUserUsername"></app-approval-tab>
+        <app-approval-tab [leadId]="leadId"></app-approval-tab>
     </div>
 </div>
