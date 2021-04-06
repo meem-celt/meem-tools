@@ -284,7 +284,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     UploadModalComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
-    TypeIconPipe
+    TypeIconPipe,
+    StatusHTMLPipe
   ],
   providers: [
     FormatNumberPipe,
