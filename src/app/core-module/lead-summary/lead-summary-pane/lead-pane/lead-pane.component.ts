@@ -58,7 +58,7 @@ export class LeadPaneComponent implements OnInit {
            this.lineItemCount = res.results.length;
            res.results.forEach((lineItem,index) => {
              let data = {};
-             const discount = lineItem.discount ? lineItem.discount !== null ? lineItem.discount + '%' : '-' : '-';
+             const discount = typeof(lineItem.discount) === 'number' && lineItem.discount !== null  ? lineItem.discount + '%' : '-';
              data['id'] = lineItem.id;
              data['name'] = lineItem.name;
              data['info'] = [
