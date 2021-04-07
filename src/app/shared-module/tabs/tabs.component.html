@@ -10,14 +10,14 @@
         {{ d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
     <div dropdown class="dropdown" *ngIf="dynamicTabData.length > 0">
-        <a class="nav-link loadingAnim" style="cursor: default;" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
+        <a (click)="loadDynamicTab(selectedTabOption)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
             {{selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
             <span class="ic-12 cursor" (clickOutside)="isDynamicTabExpanded = false"
-                (click)="isDynamicTabExpanded = !isDynamicTabExpanded" dropdownToggle
+                (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
                 [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
-            <ng-container *ngFor="let option of dynamicTabData">
+            <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
                 <li role="menuitem" (click)="loadDynamicTab(option)">
                     <a class="dropdown-item t-12 py-2">{{ option.name }} {{ getRowCount(option.name,
                         option.countEndPoint) }}</a>
