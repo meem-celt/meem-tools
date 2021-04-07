@@ -14,6 +14,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Input() submit: number;
   @Input() tabID: number;
   @Input() changeTabFlag: number;
+  @Input() lead: number;
   
   data: any = [];
   processedData: any = [];
@@ -30,7 +31,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     private snackbarService: SnackbarService) { }
 
   ngAfterViewInit() {
-    this.loadData();
     this.isValid.emit(true);
   }
 
@@ -38,13 +38,37 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
       this.update();
     }
+    if (changes.lead && changes.lead.currentValue) {
+      this.changeLeadDetection(changes.lead.currentValue);
+    }
+  }
+
+  changeLeadDetection(leadId) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0 && data['lineItems'][0].hasOwnProperty('id')) {
+      const lineItemID = data['lineItems'][0]['id'];
+      this.api.getBaseURL('core/lineItem/'.concat(lineItemID.toString(), '/?fields=lead')).subscribe(result => {
+        if (result && result.hasOwnProperty('lead') && result['lead'] !== leadId) {
+          delete data['lineItems'];
+          delete processedData['lineItems'];
+          sessionStorage.setItem("wizard", JSON.stringify(data));
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
+          this.loadData();
+        } else {
+          this.loadData();
+        }
+      });
+    } else {
+      this.loadData();
+    }
   }
 
   loadData() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
-    if (data && data.hasOwnProperty('lineItems')) {
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
       this.processedData = processedData['lineItems']
     } else {
@@ -104,11 +128,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   }
 
   checkAllStatus() {
-    let status = [...new Set([].concat.apply([], this.data.map(el => el.goals.map(el => el.status))))];
+    let allGoals = [].concat.apply([], this.data.map(el => el.goals));
+    let status = [...new Set(allGoals.map(el => el.status))];
     if (status.length === 1 && Boolean(status[0])) {
       this.tabNotmoved.emit(1 + this.changeTabFlag);
       this.valueUpdated.emit(true);
       // this.isValid.emit(Boolean(status[0]));
+    } else if (allGoals.length === 0 && this.changeTabFlag === -1) {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
     } else {
       this.tabNotmoved.emit(1);
       this.snackbarService.add({

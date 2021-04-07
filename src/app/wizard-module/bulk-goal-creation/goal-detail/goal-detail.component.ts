@@ -42,16 +42,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   listen(event) {
     this.form = event;
-    if (event && event.controls.hasOwnProperty('lineItemBulkUploadConfig')) {
-      event.controls['lineItemBulkUploadConfig'].valueChanges
+    if (event && event.controls.hasOwnProperty('goalTemplate')) {
+      event.controls['goalTemplate'].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
-            // console.log(prevValue, selectedValue)
             if (prevValue === 1) {
-              this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+              this.savePresetDataToCurrentGoal(selectedValue);
             } else {
               if (prevValue.id !== selectedValue.id) {
-                this.savePresetDataToCurrentGoal(BulkUpload.dfpDetailsResponse());
+                this.savePresetDataToCurrentGoal(selectedValue);
               }
             }
           }
@@ -127,7 +126,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   submitForm(event) {
     let flag = true;
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(), event, {'status': this.form.valid});
+      Object.assign(this.getDataAdserver(), event, {'status': this.form ? this.form.valid : false});
     } else {
       flag = false;
       this.selectedGoalDelete = false;
@@ -154,10 +153,18 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   savePresetDataToCurrentGoal(data) {
-    Object.assign(this.getDataAdserver(), data);
-    this.goalData = this.getDataAdserver();
-
-    this.valueUpdated.emit(false);
+    const params = {'fields': 'targetingJSON,environmentType,isRORevenueValueLocked'};
+    this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
+      if (result.hasOwnProperty('id')) {
+        delete result['id'];
+      }
+      if (result.hasOwnProperty('name')) {
+        delete result['name'];
+      }
+      Object.assign(this.getDataAdserver(), result);
+      this.goalData = this.getDataAdserver();
+      this.valueUpdated.emit(false);
+    });    
   }
 
   saveProcessedData(event) {

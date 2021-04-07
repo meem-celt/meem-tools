@@ -1,5 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'bulk-goal-line-items',
@@ -8,13 +9,15 @@ import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 })
 export class LineItemsComponent implements OnChanges {
   @Output() public lineItemSelection = new EventEmitter<boolean>();
+  @Output() public fileUploaded = new EventEmitter<boolean>();
   @Input() lineItems: any = [];
   @Input() itemSelected = 0;
+  @Input() lead;
   fileDropped = false;
 
   bulkUploadFile: NgxFileDropEntry[] = [];
 
-  constructor() { }
+  constructor(private api: ApiService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.lineItems && changes.lineItems.currentValue) {
@@ -28,6 +31,9 @@ export class LineItemsComponent implements OnChanges {
 
 
   dropped(files: NgxFileDropEntry[]) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+
     this.bulkUploadFile = files;
     for (const droppedFile of files) {
       // Is it a file?
@@ -38,23 +44,19 @@ export class LineItemsComponent implements OnChanges {
 
           // Here you can access the real file
           console.log(droppedFile.relativePath, file);
-
-          /**
-          // You could upload it like this:
           const formData = new FormData()
-          formData.append('logo', file, relativePath)
+          formData.append('bulkUploadTemplate', file);
 
-          // Headers
-          const headers = new HttpHeaders({
-            'security-token': 'mytoken'
-          })
-
-          this.http.post('https://mybackend.com/api/upload/sanitize-and-save-logo', formData, { headers: headers, responseType: 'blob' })
-          .subscribe(data => {
-            // Sanitized logo returned from backend
-          })
-          **/
-
+          this.api.uploadBulkGoalExcel(formData).subscribe(result => {
+            if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
+              const bulk_data = result['raw'];
+              const bulk_processedData = result['processed'];
+              if (bulk_data.hasOwnProperty('lineItems') && bulk_processedData.hasOwnProperty('lineItems'))
+              sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, {'lineItems': bulk_data['lineItems']})));
+              sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'lineItems': bulk_data['lineItems']})));
+              this.fileUploaded.emit(true);
+            }
+          });
         });
       }
     }

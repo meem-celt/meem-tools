@@ -226,11 +226,21 @@ export class FieldControlService {
 
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
-      if (values[field['key']]) {
+      if (values.hasOwnProperty(field['key'])) {
         field['value'] = values[field['key']];
       }
     });
     return formFields;
+  }
+
+  getValidValue(value) {
+    let data = {};
+    Object.keys(value).forEach(key => {
+      if (value.hasOwnProperty(key) && value[key]) {
+        data[key] = value[key];
+      }
+    });
+    return data;
   }
 
   setDisabledState(formFields, flag) {

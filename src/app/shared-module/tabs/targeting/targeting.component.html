@@ -75,7 +75,7 @@
                 </div>
             </div>
             <br *ngIf="presetShowDropDown">
-            <div class="form-elements" style="height: calc(100% - 30px);" [ngClass]="insideWizard ? '': 'targeting-form-height form-elements'" >
+            <div class="form-elements" [ngClass]="insideWizard ? '': 'targeting-form-height form-elements'" >
                 <div class="p-3 h-100">
                     <div class="h-100 overflow-y" *ngIf="isFormArray">
                         <div *ngIf="formFields">

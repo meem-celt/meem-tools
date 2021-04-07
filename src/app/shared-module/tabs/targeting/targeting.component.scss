@@ -33,8 +33,9 @@ ul {
 }
 
 .targeting-form-height {
-  min-height: 300px;
-  max-height: 300px;
+  // min-height: 300px;
+  // max-height: 300px;
+  height: calc(100% - 110px);
 }
 
 .spinner {
@@ -56,7 +57,7 @@ ul {
 }
 
 .targeting-tabs {
-  overflow-y: scroll;
+  overflow-y: auto;
   max-height: 350px;
 }
 
