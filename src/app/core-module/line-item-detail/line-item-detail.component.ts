@@ -96,6 +96,7 @@ export class LineItemDetailComponent {
       });
     }
   }
+  
   getData() {
     this.dataSubscription = this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
