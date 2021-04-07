@@ -127,7 +127,6 @@ export class TicketsComponent implements OnInit {
   valueChangeDetect(event) {
     if (event) {
       this.datatableFilterParams = event;
-      console.log(event, 'abcd');
       this.getDataForWidgets(this.datatableFilterParams);
     }
   }
@@ -152,9 +151,6 @@ export class TicketsComponent implements OnInit {
     this.service.getTicket('/count', { expected_due_date: startDate }).subscribe(result => {
       overdueToday = result;
     })
-
-
-    console.log(createdThisMonth, overdueToday, 'abcd');
 
     // Get number of tickets in each status
     let submissionParams = {

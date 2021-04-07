@@ -78,15 +78,15 @@ export class RevenueReconComponent implements OnInit {
     const queryString = '&'.concat(this.param, '=', id.toString());
     this.service.getGoalDeliveryData(queryString)
       this.service.getGoalListByLead(id).subscribe(result => {
-        this.deliveryData = result.results.filter(function(el) {
+        this.deliveryData = result.results.filter(function (el) {
           if (el && el.revenue && 'left' in el.revenue) {
             let max = Math.max.apply(null, [el.revenue.left, el.revenue.right]);
             max = NumberFormat.nFormatter(max, 2, 'en-US');
-            el.revenue.left  = Number(NumberFormat.nFormatter(el.revenue.left, 2, 'en-US', max.si)) + ' ' + max.symbol;
+            el.revenue.left = Number(NumberFormat.nFormatter(el.revenue.left, 2, 'en-US', max.si)) + ' ' + max.symbol;
             el.revenue.right = Number(NumberFormat.nFormatter(el.revenue.right, 2, 'en-US', max.si)) + ' ' + max.symbol;
-            el = ReconReportsTimeConversion.getTimeDifference(el,el.modified_date);
-            return el;
           }
+          el = ReconReportsTimeConversion.getTimeDifference(el, el.modified_date);
+          return el;
         });
         setTimeout(() => {
          this.goalDetailDataFetch = true;
