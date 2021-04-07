@@ -47,13 +47,12 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
       }
       this.documents.push(obj);
     });
-    console.log(this.documents, 'abcd');
     this.loaded = true;
   }
 
   getDocuments(url) {
-    this.service.getBaseURL(url + this.urlId).subscribe(result => {
-      return [...result.results];
+    return this.service.getBaseURL(url + this.urlId).subscribe(result => {
+      return result['results'];
     })
   }
 
