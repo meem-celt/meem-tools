@@ -22,6 +22,7 @@ import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/type
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
+import { DictToArrayPipe } from 'src/app/_pipes/dictToArray/dict-to-array.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
@@ -96,6 +97,7 @@ import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
+import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
 import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
 import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
 import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
@@ -127,6 +129,8 @@ import { CreateButtonFormFieldComponent } from './custom-forms/create-button-for
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 import { LeadMetadataComponent } from '../core-module/lead-detail/metadata/metadata.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
+import { RouterModule } from '@angular/router';
+import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 
 @NgModule({
   declarations: [
@@ -143,6 +147,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     ProgressChipsComponent,
     TagsComponent,
     FormatNumberPipe,
+    DictToArrayPipe,
     FilterComponent,
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
@@ -162,6 +167,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
+    TopHalfActionComponent,
     BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
@@ -234,7 +240,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
     RevenueReconciledComponent,
-    LeadMetadataComponent
+    LeadMetadataComponent,
+    DatatableDocumentsGenericComponent
   ],
   imports: [
     CommonModule,
@@ -250,6 +257,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,
+    RouterModule,
     TooltipModule.forRoot(),
     DialogBoxModule,
     AccordionModule.forRoot(),
@@ -290,7 +298,9 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     ToggleComponent,
     RevenueReconciledComponent,
     TypeIconPipe,
-    LeadMetadataComponent
+    DictToArrayPipe,
+    LeadMetadataComponent,
+    TopHalfActionComponent
   ],
   providers: [
     FormatNumberPipe,

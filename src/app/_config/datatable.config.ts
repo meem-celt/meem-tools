@@ -11,6 +11,7 @@ export namespace DatatableConfig {
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';
     export const HREF: String = 'href';
+    export const TICKET_DETAILS: string = 'ticketDetail';
     export const ADVERTISER: string = 'advertiser';
     export const AGENCY: string = 'agency';
     export const BRAND: string = 'brand';

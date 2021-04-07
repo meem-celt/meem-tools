@@ -23,6 +23,8 @@ export class TicketDetailComponent implements OnInit {
   dataSubscription: Subscription;
 
   id: number;
+  end = 4;
+  page: string;
   ticketDetails: any;
   loaded: boolean = false;
   metaDataLoaded: boolean = false;
@@ -36,7 +38,7 @@ export class TicketDetailComponent implements OnInit {
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService) {
-
+      this.page = DatatableConfig.TICKET_DETAILS;
   }
 
   ngOnInit() {
@@ -56,7 +58,6 @@ export class TicketDetailComponent implements OnInit {
       if (this.ticketDetails) {
         this.metaData = this.getDataDictsForMeta(this.ticketDetails);
         this.metaDataLoaded = true;
-        console.log(this.metaData, 'abcd');
         this.service.getLeadCaptionData(this.ticketDetails['object_id']).subscribe(result => {
           this.leadData = result;
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.leadData.name, url: this.router.url });
@@ -76,8 +77,12 @@ export class TicketDetailComponent implements OnInit {
       let obj = {};
       if (data[key] && typeof data[key] === 'object') {
         obj = { name: this.getTitleCase(key), value: data[key]['name'] };
-      } else {
+      } else if (typeof data[key] === 'string'){
         obj = { name: this.getTitleCase(key), value: format(new Date(data[key]), "dd MMM").concat(" '", format(new Date(data[key]), "yy")) };
+      } else if (typeof data[key] === 'number') {
+        obj = { name: this.getTitleCase(key), value: data[key] }
+      } else if (!data[key]) {
+        obj = { name: this.getTitleCase(key), value: '-' }
       }
       dict.push(obj);
     })

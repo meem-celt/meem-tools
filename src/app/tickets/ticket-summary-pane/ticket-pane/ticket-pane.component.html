@@ -24,7 +24,7 @@
     {{ metaCountDisplay <= 6 ? 'View More' : 'View Less' }}</div>
       <div class="pane-tabs">
         <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
-          <span class="cursor active " (click)="getTimeline();subTab=0">Timeline</span>
+          <span class="cursor active " (click)="subTab=0">Timeline</span>
         </div>
       </div>
       <div *ngIf="subTab === 0" style="height: calc(100vh - 400px);">

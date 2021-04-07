@@ -34,7 +34,6 @@ export class LeadMetadataComponent implements OnChanges{
                   document.documentElement.style.setProperty('--cards-columns-count', '4');
     }
     ngOnChanges(changes: SimpleChanges) {
-      console.log(changes, 'abcdd');
       if(this.data_dict){
         this.count = Object.keys(this.data_dict).length;
         this.changeDetector.detectChanges();

@@ -46,6 +46,9 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   dealGridUrl = '';
   supportingDocsUrl = '';
 
+  /* Generic Doc Tab Meta */
+  documentsGenericMeta;
+
   /* For Dynamic Tab */
   dynamicTabData = [];
   isDynamicTabExpanded: boolean = false;
@@ -148,6 +151,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           this.supportingDocsUrl = activeTab['metaFilters']['supportingDocsUrl'];
         }
         break;
+      case 'datatableDocumentsGeneric':
+        if (activeTab['meta']) {
+          this.documentsGenericMeta = activeTab['meta'];
+        }
     }
 
     if (this.activeControlType === 'datatableDocuments') {
@@ -211,7 +218,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     if (element.metaFilters) {
       if (element.controlType === 'datatableDocuments') {
         element.countEndPoint = element.countEndPoint + this.urlId + '/get_all_documents_count/';
-      } else if (element.metaFilters['type'].includes('tickets')) {
+      } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
         element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));

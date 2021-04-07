@@ -154,6 +154,8 @@ export class TicketsComponent implements OnInit {
     })
 
 
+    console.log(createdThisMonth, overdueToday, 'abcd');
+
     // Get number of tickets in each status
     let submissionParams = {
       "report_parameters": {
@@ -177,6 +179,8 @@ export class TicketsComponent implements OnInit {
       this.widgetMappings.forEach(item => {
         this.summaryData[item['value']] = 0;
       })
+
+      this.summaryData['overdue'] = (overdueToday / createdThisMonth) * 100;
 
       result.forEach(status => {
         this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];

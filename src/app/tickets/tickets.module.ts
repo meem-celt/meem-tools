@@ -9,6 +9,7 @@ import { TicketSummaryPaneComponent } from './ticket-summary-pane/ticket-summary
 import { TicketPaneComponent } from './ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
 import { TicketTimelineComponent } from './ticket-timeline/ticket-timeline.component';
+import { CommonPaneModule } from '../common-pane/common-pane.module';
 
 @NgModule({
   declarations: [
@@ -18,6 +19,7 @@ import { TicketTimelineComponent } from './ticket-timeline/ticket-timeline.compo
   imports: [
     CommonModule,
     FormsModule,
+    CommonPaneModule,
     ReactiveFormsModule,
     SharedModuleModule,
     TicketsRoutingModule
