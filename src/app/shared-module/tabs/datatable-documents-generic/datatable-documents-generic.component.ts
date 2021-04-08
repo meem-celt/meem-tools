@@ -45,9 +45,8 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         type: this.meta[i].type,
         formGroup: this.meta[i].uploadFormGroup
       }
-      this.getDocuments(this.meta[i].url, obj);
+      this.getDocuments(this.meta[i].getURL, obj);
     }
-    console.log(this.documents, 'ab');
     this.loaded = true;
   }
 
@@ -55,7 +54,6 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
     this.service.getBaseURL(url + this.urlId).subscribe(result => {
       obj.docs = [...result['results']];
       this.documents.push(obj);
-      console.log(this.documents, 'ab');
     });
   }
 
