@@ -70,7 +70,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
-      this.processedData = processedData['lineItems']
+      this.processedData = processedData['lineItems'];
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
         const params = {'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };

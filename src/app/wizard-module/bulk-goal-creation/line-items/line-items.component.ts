@@ -43,7 +43,6 @@ export class LineItemsComponent implements OnChanges {
         fileEntry.file((file: File) => {
 
           // Here you can access the real file
-          console.log(droppedFile.relativePath, file);
           const formData = new FormData()
           formData.append('bulkUploadTemplate', file);
 
@@ -53,7 +52,7 @@ export class LineItemsComponent implements OnChanges {
               const bulk_processedData = result['processed'];
               if (bulk_data.hasOwnProperty('lineItems') && bulk_processedData.hasOwnProperty('lineItems'))
               sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, {'lineItems': bulk_data['lineItems']})));
-              sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'lineItems': bulk_data['lineItems']})));
+              sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'lineItems': bulk_processedData['lineItems']})));
               this.fileUploaded.emit(true);
             }
           });
