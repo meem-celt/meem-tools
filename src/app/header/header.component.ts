@@ -79,7 +79,7 @@ export class HeaderComponent implements OnInit {
         localStorage.removeItem('lineItem');
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
         break;
-      case 'bulkgoals': 
+      case 'bulkopertion': 
         this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
                   ignoreBackdropClick: true, keyboard: false, initialState: {name: 'bulkGoalsWizard'} });
         break;

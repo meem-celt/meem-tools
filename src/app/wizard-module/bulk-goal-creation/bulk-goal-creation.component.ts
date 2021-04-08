@@ -11,7 +11,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
   @Output() public tabNotmoved = new EventEmitter<number>();
+  @Output() public emitOverrideTitle = new EventEmitter<string>();
   @Input() submit: number;
+  @Input() tabConfig: any;
   @Input() tabID: number;
   @Input() changeTabFlag: number;
   @Input() lead: number;
@@ -22,10 +24,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   swapLineItemSelected;
   lineItemChanged = 0;
   selectedGoalDelete = false;
+  overrideTitle = "Goal";
 
   adServer = undefined;
   selectedGoalIndex = undefined;
   existing = undefined;
+
+  adServerFilters = "";
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService) { }
@@ -64,9 +69,29 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     }
   }
 
+  setAdServerFilters(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('activeAdServers') 
+          && this.tabConfig.meta['activeAdServers'].hasOwnProperty(leadType)) {
+      this.adServerFilters = this.tabConfig.meta['activeAdServers'][leadType];
+    }
+  }
+
+  overridePageTitle(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle') 
+          && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
+      this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
+      this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
+    }
+  }
+
   loadData() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    
+    if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
+      this.setAdServerFilters(data['leadType']['name']);
+      this.overridePageTitle(data['leadType']['name']);
+    }
 
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
