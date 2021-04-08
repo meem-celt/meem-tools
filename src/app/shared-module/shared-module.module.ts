@@ -300,7 +300,8 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
     TypeIconPipe,
     DictToArrayPipe,
     LeadMetadataComponent,
-    TopHalfActionComponent
+    TopHalfActionComponent,
+    StatusHTMLPipe
   ],
   providers: [
     FormatNumberPipe,

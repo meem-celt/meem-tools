@@ -96,7 +96,7 @@ export class RevenueDrillDownComponent implements OnInit {
       label: 'Target',
       isMain: false,
       isBar: false,
-      value: 'total_sales_booked'
+      value: 'total_target'
     }
   ]
 

@@ -5,6 +5,10 @@
   // display: inline-block;
 }
 
+.w-color {
+  color: $white-color !important;
+}
+
 /* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   z-index: 100;
@@ -93,7 +97,7 @@ color: $cove-gray !important;
 }
 
 input:not(:placeholder-shown) {
-  color:  $dark-gray !important;
+  color:  $dark-gray;
 }
 
 .dropdown-scroller {

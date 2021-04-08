@@ -1,7 +1,7 @@
-<div class="container-fluid row col mx-0 p-0">
+<div class="container-fluid row col mx-0 p-0 ticket-detail">
     <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
-            <div class="col-9 pr-0">
+            <div class="col-9 p-0">
                 <div class="caption d-flex w-100" @title>
                     <div class="col-6 pl-0 h-100">
                         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
@@ -9,8 +9,7 @@
                         </app-skelton-loader>
                         <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim"
                             *ngIf="leadData && ticketDetails && loaded">
-                            <div class="t-14 ship-clove-color"
-                                *ngIf="leadData.advertiser ">
+                            <div class="t-14 ship-clove-color" *ngIf="leadData.advertiser ">
                                 {{ leadData.advertiser.name }}
                             </div>
                             <div class="t-14 ship-clove-color pl-1" *ngIf="leadData.brand && leadData.brand.name"> -
@@ -22,10 +21,19 @@
                         </div>
                     </div>
                 </div>
-                <div class="d-flex col flex-column pr-0" id="ticket-detail">
-                    <div class="d-flex row mx-0 top-half">
-                        <!-- metadata -->
-                        <metadata [data_dict]="metaData" class="w-54 mr-2" *ngIf="metaDataLoaded && metaData"></metadata>
+                <div class="d-flex col flex-column p-0" id="ticket-detail">
+                    <div class="top-half">
+                        <div class="d-flex row mx-0">
+                            <form [formGroup]="ticketDetailForm" class="mt-4 d-inline-flex ticket-form">
+                                <app-input-fields *ngFor="let field of dropdownField" class="mr-4" [fields]="field"
+                                    [form]="ticketDetailForm"></app-input-fields>
+                            </form>
+                        </div>
+                        <div class="d-flex row mx-0">
+                            <!-- metadata -->
+                            <metadata [data_dict]="metaData" class="w-54 mr-2" *ngIf="metaDataLoaded && metaData">
+                            </metadata>
+                        </div>
                     </div>
                     <div class="mx-0 p-0 mt-3" appBottomHalf>
                         <app-tabs [pageName]="page"></app-tabs>
@@ -36,3 +44,11 @@
         </div>
     </div>
 </div>
+
+<!--Edit Tickets Pane -->
+<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [id]="id" [formName]="'editTicket'" *ngIf="editButtonToggle" appPaneClose></app-side-pane>
+</div>
+
+<!-- Upload Modal -->
+<app-upload-modal></app-upload-modal>

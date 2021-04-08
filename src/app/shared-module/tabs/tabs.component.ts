@@ -1,7 +1,7 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
@@ -13,7 +13,7 @@ import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
   styleUrls: ['./tabs.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TabsComponent implements OnChanges, AfterViewInit {
+export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() id;
   @Input() public pageName;
   @Input() public displayData: any;
@@ -57,12 +57,15 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
+    private router: Router,
     private route: ActivatedRoute) {
+      if (this.router.url.includes('tickets')) {
+        this.getUserId();
+      }
   }
 
   ngAfterViewInit() {
     this.urlId = this.route.snapshot.paramMap.get("id");
-    this.getUserId();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -121,15 +124,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           }
         } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets')) {
           switch (activeTab['metaFilters']['type']) {
-            case 'tickets-assignee':
-              this.activeConfig = activeTab.dataConfig;
-              this.customConfig = {
-                ...this.customConfig,
-                url: activeTab.countEndPoint + this.userId,
-                name: activeTab.name
-              }
-              break;
-            case 'tickets-reporter':
+            case 'tickets':
               this.activeConfig = activeTab.dataConfig;
               this.customConfig = {
                 ...this.customConfig,
@@ -221,11 +216,16 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
-        element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+        if (element['metaFilters']['type'].includes('tickets')) {
+          element.countEndPoint = element.countEndPoint + this.userId + '&';
+        } else {
+          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+        }
       }
     }
     if (element.countEndPoint) {
       let url = element.countEndPoint;
+
       if (this.urlId && !this.id && element.controlType !== 'datatableDocuments') {
         url += this.urlId;
       }
@@ -239,6 +239,15 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       } else if (this.externalDatatableFilterParams && element['metaFilters']) {
         if (element['metaFilters']['useCustomDataConfig']) {
           this.getCountForMetricsTabs(element, totalTabs, index);
+        } else if (element['metaFilters']['type'].includes('tickets')) {
+          if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+            url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+              return el[0] + '=' + el[1];;
+            }).join('&');
+            this.getTotalCount(element, url, totalTabs, index);
+          } else {
+            this.getTotalCount(element, url, totalTabs, index);
+          }      
         }
       } else {
         this.getTotalCount(element, url, totalTabs, index);

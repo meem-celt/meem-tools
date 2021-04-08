@@ -30,6 +30,7 @@ export class TicketsComponent implements OnInit {
       label: 'Overdue',
       isMain: true,
       isBar: false,
+      isPercentage: true,
       value: 'overdue'
     },
     {
@@ -61,9 +62,8 @@ export class TicketsComponent implements OnInit {
   /* Variables for critical tickets widget */
   ticketsCreatedTodayHeader = {
     title: 'Tickets Raised Today',
-    subtitle: ''
   };
-  ticketsCreatedToday = 0;
+  ticketsCreatedToday;
 
   /* Variables for Tickets Pane */
   ticketPaneToggle: boolean = false;
@@ -98,7 +98,7 @@ export class TicketsComponent implements OnInit {
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
-        this.paneKey = result['key'];
+        this.ticketClickId = result['id'];
       }
     });
 
@@ -112,8 +112,9 @@ export class TicketsComponent implements OnInit {
   }
 
   openEditPane() {
+    let id = this.ticketClickId;
     this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url });
+    this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
   }
 
   ngOnInit(): void {
@@ -127,60 +128,86 @@ export class TicketsComponent implements OnInit {
   valueChangeDetect(event) {
     if (event) {
       this.datatableFilterParams = event;
-      console.log(event, 'abcd');
-      this.getDataForWidgets(this.datatableFilterParams);
+      this.getDataForWidgets();
     }
   }
 
-  getDataForWidgets(params = {}) {
+  getDataForWidgets() {
 
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
     this.service.getTicket('/count', { ticket_creation_date: today }).subscribe(result => {
-      this.ticketsCreatedToday = result;
+      this.ticketsCreatedToday = result + '';
     })
 
+
     // Get count of overdue tickets.
-    let startDate = format(startOfMonth(new Date()), "yyyy-MM-dd");
+    let monthRangeValue = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
     let createdThisMonth = 0;
     let overdueToday = 0;
 
-    this.service.getTicket('/count', { ticket_creation_date: startDate }).subscribe(result => {
+    this.service.getTicket('/count', { ticket_creation_date__range: monthRangeValue }).subscribe(result => {
       createdThisMonth = result;
     });
 
-    this.service.getTicket('/count', { expected_due_date: startDate }).subscribe(result => {
+    this.service.getTicket('/count', { expected_due_date: today }).subscribe(result => {
       overdueToday = result;
     })
 
-
-    console.log(createdThisMonth, overdueToday, 'abcd');
-
     // Get number of tickets in each status
+
+    // change start date and end date, dimension filters.
+    let dimensionFilters = [];
+
+    Object.keys(this.datatableFilterParams).forEach(key => {
+      if (key !== 'ticket_creation_date__range' && this.datatableFilterParams[key]){
+        let values = this.datatableFilterParams[key].split(',')
+        values.forEach(item => {
+          let filter = {
+            'field': key.split('__')[0],
+            'value': item,
+            'operator_string': '=',
+            'include': true
+          }
+          dimensionFilters.push(filter);
+        })
+      }
+    })
+
     let submissionParams = {
       "report_parameters": {
         "time_dimension": "month",
         "date_range": {
-          "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-          "end_date": format(new Date(), "yyyy-MM-dd")
+          "start_date": this.datatableFilterParams && this.datatableFilterParams['ticket_creation_date__range'] ? this.datatableFilterParams['ticket_creation_date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+          "end_date": this.datatableFilterParams && this.datatableFilterParams['ticket_creation_date__range'] ? this.datatableFilterParams['ticket_creation_date__range'].split(',')[1] : format(new Date(), "yyyy-MM-dd")
         },
         "dimensions": [
           "status", "status__name"
         ],
+        "dimension_filters": dimensionFilters,
         "metrics": ["status__count"],
         "order_by": [
         ]
       }
     }
-    this.service.getTicketMetrics(submissionParams).subscribe(result => {
-      
+
+    if (dimensionFilters.length > 0) {
+      submissionParams.report_parameters.dimension_filters = [
+        {
+          'filters': dimensionFilters,
+          'operator_string': 'or'
+        }
+      ]
+    }
+
+    this.service.getTicketMetrics(submissionParams).subscribe(result => {      
       // Initialization
       this.summaryData = {};
       this.widgetMappings.forEach(item => {
         this.summaryData[item['value']] = 0;
       })
 
-      this.summaryData['overdue'] = (overdueToday / createdThisMonth) * 100;
+      this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
 
       result.forEach(status => {
         this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];

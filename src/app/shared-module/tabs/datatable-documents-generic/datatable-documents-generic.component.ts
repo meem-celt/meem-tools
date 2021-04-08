@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, ViewChild, AfterViewInit } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../upload-modal/uploadConstants';
+import { TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -82,8 +83,9 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
     } else {
       this.isGenericComponent = false;
       switch (col.formGroup) {
-        case 'uploadRODocuments':
-          this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
+        case 'uploadTicketDocs':
+          localStorage.setItem('ticketId', this.urlId);
+          this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': TICKETS_UPLOAD });
           break;
         default:
           break;
@@ -100,9 +102,9 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
     } else {
       this.isGenericComponent = false;
       switch (form.type) {
-        case 'uploadRODocuments':
+        case 'uploadTicketDocs':
           this.currentDocArray = [...this.documents[index].docs];
-          this.currentFormGroup = LEAD_UPLOAD_RO;
+          this.currentFormGroup = TICKETS_UPLOAD;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;
         default:

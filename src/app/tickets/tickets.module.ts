@@ -10,11 +10,12 @@ import { TicketPaneComponent } from './ticket-summary-pane/ticket-pane/ticket-pa
 import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
 import { TicketTimelineComponent } from './ticket-timeline/ticket-timeline.component';
 import { CommonPaneModule } from '../common-pane/common-pane.module';
+import { CreatedTodayWidgetComponent } from './created-today-widget/created-today-widget.component';
 
 @NgModule({
   declarations: [
     TicketsComponent, 
-    TicketsFiltersComponent, TicketSummaryPaneComponent, TicketPaneComponent, TicketDetailComponent, TicketTimelineComponent
+    TicketsFiltersComponent, TicketSummaryPaneComponent, TicketPaneComponent, TicketDetailComponent, TicketTimelineComponent, CreatedTodayWidgetComponent
   ],
   imports: [
     CommonModule,

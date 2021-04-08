@@ -1,9 +1,9 @@
-import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
+import { format, startOfWeek } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -24,7 +24,7 @@ export class TicketsFiltersComponent implements OnInit {
 
   constructor(
     private service: ApiService,
-    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef,
     private fieldCS: FieldControlService,) {
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -41,30 +41,56 @@ export class TicketsFiltersComponent implements OnInit {
           let config = formConfig;
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
-          this.initialLoad = true;
+          this.formFields.forEach(field => {
+            if (field.key === 'ticket_creation_date__range') {
+              let value = format(startOfWeek(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
+              this.form.controls[field.key].setValue(value);
+            } else {
+              if (field.metaData && field.metaData.defaultValue) {
+                this.form.controls[field.key].setValue([field.metaData.defaultValue]);
+              }
+            }
+          })
         });
+        this.initialLoad = true;
+        // submit data on first load by default
+        if (this.formFields) {
+          this.onSubmit();
+        }
       });
-      // submit data on first load by default
-      if (this.formFields) {
-        this.onSubmit();
-      }
     }
   }
 
   resetFieldsToDefault() {
     this.isReset = true;
-    this.form.reset();
-    this.onSubmit();
-    this.isReset = false;
+    this.formFields.forEach(el => {
+      if (el.key !== 'ticket_creation_date__range') {
+        if (el.metaData && el.metaData.resetToDefaultValue) {
+          if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
+            this.form.controls[el.key].setValue([el.metaData.resetToDefaultValue]);
+          }
+        }           
+      }
+      let value = format(startOfWeek(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
+      this.form.controls['ticket_creation_date__range'].setValue(value);
+    });
+
+    setTimeout(() => {
+      this.onSubmit();
+      this.cdr.detectChanges();
+      this.isReset = false;
+    }, 500);
   }
 
   onSubmit() {
     let submissionData = {};
     this.formFields.forEach(field => {
-      if (field.key === 'ticket_creation_date') {
+      if (field.key === 'ticket_creation_date__range') {
         submissionData[field.key] = this.form.controls[field.key].value;
       } else {
-        submissionData[field.key] = this.form.controls[field.key].value.id;
+        submissionData[field.key] = [];
+        this.form.controls[field.key].value.forEach(el => {if (el.id !== 0) submissionData[field.key].push(el.id) });
+        submissionData[field.key] = submissionData[field.key].join(',')
       }
     })
     this.displayDataChange.emit(submissionData);
