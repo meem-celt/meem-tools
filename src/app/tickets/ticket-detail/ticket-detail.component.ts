@@ -125,7 +125,7 @@ export class TicketDetailComponent implements OnInit {
     this.service.patchBaseURL('core/ticket/', this.id, data).subscribe(result => {
       if (result) {
         this.snackbarService.add({
-          msg: 'Documents have been uploaded.',
+          msg: 'Ticket has been updated.',
           action: [
             {
               text: "Close",
