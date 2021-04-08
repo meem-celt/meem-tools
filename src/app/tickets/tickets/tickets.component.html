@@ -21,10 +21,11 @@
                             </app-revenue-breakdown-widget>                        
                         </div>
                         <div class="col-4">
-                            <app-revenue-reconciled 
+                            <app-created-today-widget
                                 [header]="ticketsCreatedTodayHeader"
-                                [pipelineData]="ticketsCreatedToday">
-                            </app-revenue-reconciled>
+                                [data]="ticketsCreatedToday"
+                            >
+                            </app-created-today-widget>
                         </div>
                     </div>
                     <div class="mx-0 p-0 mt-3" appBottomHalf>

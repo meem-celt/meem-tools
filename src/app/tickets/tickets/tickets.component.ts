@@ -61,9 +61,8 @@ export class TicketsComponent implements OnInit {
   /* Variables for critical tickets widget */
   ticketsCreatedTodayHeader = {
     title: 'Tickets Raised Today',
-    subtitle: ''
   };
-  ticketsCreatedToday = 0;
+  ticketsCreatedToday;
 
   /* Variables for Tickets Pane */
   ticketPaneToggle: boolean = false;
@@ -137,8 +136,9 @@ export class TicketsComponent implements OnInit {
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
     this.service.getTicket('/count', { ticket_creation_date: today }).subscribe(result => {
-      this.ticketsCreatedToday = result;
+      this.ticketsCreatedToday = result + '';
     })
+
 
     // Get count of overdue tickets.
     let startDate = format(startOfMonth(new Date()), "yyyy-MM-dd");
