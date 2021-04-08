@@ -62,7 +62,17 @@ export class TicketsFiltersComponent implements OnInit {
 
   resetFieldsToDefault() {
     this.isReset = true;
-    this.form.reset();
+    this.formFields.forEach(el => {
+      if (el.key !== 'ticket_creation_date') {
+        if (el.metaData && el.metaData.resetToDefaultValue) {
+          if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
+            this.form.controls[el.key].setValue([el.metaData.resetToDefaultValue]);
+          }
+        }           
+      }
+      let value = format(new Date(), 'yyyy-MM-dd');
+      this.form.controls['ticket_creation_date'].setValue(value);
+    })
     this.onSubmit();
     this.isReset = false;
   }
