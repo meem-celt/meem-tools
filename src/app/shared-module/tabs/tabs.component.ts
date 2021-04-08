@@ -62,7 +62,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   ngAfterViewInit() {
     this.urlId = this.route.snapshot.paramMap.get("id");
-    this.getUserId();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -78,6 +77,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
     }
+    this.getUserId();
   }
 
 
@@ -212,7 +212,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   getTabCountFuncs(element, totalTabs, index) {
     if (this.id) {
-      console.log(element, this.id, 'here');
       element.id = this.id;
       element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
     } 
@@ -256,6 +255,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
           }      
         }
       } else {
+        console.log(element,url, 'abcd');
         this.getTotalCount(element, url, totalTabs, index);
       }
     } else {
@@ -347,7 +347,6 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
   getTotalCount(element, url, totalTabs, index) {
-    console.log(element, url, totalTabs, index, 'abcd');
     this.service.getTabCount(url).subscribe(result => {
       if (totalTabs === index + 1) {
         this.loaded = true;

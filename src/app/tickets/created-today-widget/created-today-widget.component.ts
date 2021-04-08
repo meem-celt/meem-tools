@@ -13,12 +13,14 @@ export class CreatedTodayWidgetComponent implements OnChanges {
   @Input() data;
 
   initialLoad = false;
+  lastUpdatedValue = new Date();
 
   constructor(private apiService: ApiService) {
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue && changes.data.currentValue !== undefined) {
+      this.lastUpdatedValue = new Date();
       this.initialLoad = true;
     } else {
       this.initialLoad = false;
