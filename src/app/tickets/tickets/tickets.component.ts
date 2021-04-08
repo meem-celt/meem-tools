@@ -141,15 +141,15 @@ export class TicketsComponent implements OnInit {
 
 
     // Get count of overdue tickets.
-    let startDate = format(startOfMonth(new Date()), "yyyy-MM-dd");
+    let monthRangeValue = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
     let createdThisMonth = 0;
     let overdueToday = 0;
 
-    this.service.getTicket('/count', { ticket_creation_date: startDate }).subscribe(result => {
+    this.service.getTicket('/count', { ticket_creation_date__range: monthRangeValue }).subscribe(result => {
       createdThisMonth = result;
     });
 
-    this.service.getTicket('/count', { expected_due_date: startDate }).subscribe(result => {
+    this.service.getTicket('/count', { expected_due_date: today }).subscribe(result => {
       overdueToday = result;
     })
 

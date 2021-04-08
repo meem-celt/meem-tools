@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
+import { format, startOfWeek } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -42,8 +42,9 @@ export class TicketsFiltersComponent implements OnInit {
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
           this.formFields.forEach(field => {
-            if (field.key === 'ticket_creation_date') {
-              this.form.controls[field.key].setValue(format(new Date(), 'yyyy-MM-dd'));
+            if (field.key === 'ticket_creation_date__range') {
+              let value = format(startOfWeek(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
+              this.form.controls[field.key].setValue(value);
             } else {
               if (field.metaData && field.metaData.defaultValue) {
                 this.form.controls[field.key].setValue([field.metaData.defaultValue]);
@@ -63,15 +64,15 @@ export class TicketsFiltersComponent implements OnInit {
   resetFieldsToDefault() {
     this.isReset = true;
     this.formFields.forEach(el => {
-      if (el.key !== 'ticket_creation_date') {
+      if (el.key !== 'ticket_creation_date__range') {
         if (el.metaData && el.metaData.resetToDefaultValue) {
           if (JSON.stringify(this.form.controls[el.key].value) !== JSON.stringify(el.metaData.resetToDefaultValue)) {
             this.form.controls[el.key].setValue([el.metaData.resetToDefaultValue]);
           }
         }           
       }
-      let value = format(new Date(), 'yyyy-MM-dd');
-      this.form.controls['ticket_creation_date'].setValue(value);
+      let value = format(startOfWeek(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
+      this.form.controls['ticket_creation_date__range'].setValue(value);
     })
     this.onSubmit();
     this.isReset = false;
@@ -80,13 +81,12 @@ export class TicketsFiltersComponent implements OnInit {
   onSubmit() {
     let submissionData = {};
     this.formFields.forEach(field => {
-      if (field.key === 'ticket_creation_date') {
+      if (field.key === 'ticket_creation_date__range') {
         submissionData[field.key] = this.form.controls[field.key].value;
       } else {
         submissionData[field.key] = this.form.controls[field.key].value.map(el => {if (el !== 0) el.id }).join(',');
       }
     })
-    console.log(submissionData, this.form.value, 'aaa');
     this.displayDataChange.emit(submissionData);
   }
 
