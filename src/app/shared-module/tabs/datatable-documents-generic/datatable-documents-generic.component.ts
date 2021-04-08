@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild, AfterViewInit } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from '../../upload-modal/uploadConstants';
+import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -24,8 +24,15 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
 
   @Input() public meta;
   public uploadFormGroup: string = '';
+  pageId;
+  isGenericComponent = false;
+  docTitle;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) { }
+  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) {
+    this.route.params.subscribe(params => {
+      this.pageId = params['id'];
+    });
+   }
 
   ngAfterViewInit() {
     this.route.params.subscribe(params => {
@@ -38,36 +45,61 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
 
   formatMeta() {
     this.meta = this.meta.sort((a,b) => a.id - b.id);
-    this.meta.forEach(col => {
+    for (let i = 0; i < this.meta.length; i++) {
       let obj = {
-        name: col.name,
+        name: this.meta[i].name,
         docs: [],
-        type: col.type,
-        formGroup: col.uploadFormGroup
+        type: this.meta[i].type,
+        formGroup: this.meta[i].uploadFormGroup,
+        isGenericComponent : this.meta[i].isGenericComponent ? true : false 
       }
-      this.documents.push(obj);
-    });
+      if(this.meta[i].docTitle) {
+        this.docTitle = this.meta[i].docTitle;
+      }
+      this.getDocuments(this.meta[i].getURL, obj);
+    }
     this.loaded = true;
   }
-
-  getDocuments(url) {
-    return this.service.getBaseURL(url + this.urlId).subscribe(result => {
-      return result['results'];
-    })
-  }
-
-  openUploadModal(form) {
-    switch (form) {
-      case 'uploadRODocuments':
-        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
-        break;
-      default:
-        break;
+  
+  getDocuments(url, obj) {
+    if(obj.isGenericComponent) {
+      this.service.getAllGenericDocs(url, this.pageId).subscribe(result => {
+        obj.docs = [...result];
+        this.documents.push(obj);
+      });
+    } else {
+      return this.service.getBaseURL(url + this.urlId).subscribe(result => {
+        obj.docs = [...result['results']];
+        this.documents.push(obj);  
+      });
     }
   }
 
-  openFilePreviewModal(index, type) {
-    switch (type) {
+  openUploadModal(col) {
+    if (col.isGenericComponent) {
+      this.isGenericComponent = true;;
+      this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[col.formGroup], 'isGenericComponent': this.isGenericComponent });
+    } else {
+      this.isGenericComponent = false;
+      switch (col.formGroup) {
+        case 'uploadRODocuments':
+          this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  openFilePreviewModal(index,formIndex,form) {
+    if (form.isGenericComponent) {
+      this.currentDocArray = [...this.documents[formIndex].docs];
+      this.currentFormGroup = GENERIC_DOC_UPLOAD[form.formGroup];
+      this.dataShare.setFilePreviewModalState({ state: true, index });
+      this.isGenericComponent = true;
+    } else {
+      this.isGenericComponent = false;
+      switch (form.type) {
         case 'uploadRODocuments':
           this.currentDocArray = [...this.documents[index].docs];
           this.currentFormGroup = LEAD_UPLOAD_RO;
@@ -75,6 +107,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
           break;
         default:
           break;
+      }
     }
   }
 }

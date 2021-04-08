@@ -2,7 +2,7 @@
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half
     style="max-height: 50vh;">
     <div class="loadingAnim left-col w-100" style="height: 50vh; overflow-y: scroll">
-        <ng-container *ngFor="let col of documents">
+        <ng-container *ngFor="let col of documents;let j=index">
             <div class="{{col.type}}">
                 <div class="row m-0">
                     <span class="sbh-14 d-color">{{col.name}} ({{col.docs.length}})</span>
@@ -15,7 +15,7 @@
                             <ng-container *ngFor="let col of documents">
                                 <li role="menuitem">
                                     <span class="dropdown-item cursor t-12 text-capitalize py-2"
-                                        (click)="openUploadModal(col.formGroup)">Upload {{col.name}}</span>
+                                        (click)="openUploadModal(col)">Upload {{col.name}}</span>
                                 </li>
                             </ng-container>
                         </span>
@@ -25,7 +25,7 @@
                     <div class="col text-center my-4 blue-haze-color">No {{col.name}}</div>
                 </div>
                 <div *ngIf="col.docs.length > 0" class="row m-0 mt-2">
-                    <div (click)="openFilePreviewModal(i, col.formGroup)" *ngFor="let doc of col.docs; let i=index"
+                    <div (click)="openFilePreviewModal(i,j,col)" *ngFor="let doc of col.docs; let i=index"
                         class="doc-preview-wrapper">
                         <div class="doc-preview-wrapper-inner">
                             <span class="icon2-ro-doc file-icon"></span>
@@ -47,4 +47,4 @@
     </div>
 </div>
 
-<app-file-preview [docs]="currentDocArray" [formGroup]="currentFormGroup"></app-file-preview>
+<app-file-preview [docs]="currentDocArray" [formGroup]="currentFormGroup" [isGenericComponent] = "isGenericComponent" [title] = "docTitle"></app-file-preview>

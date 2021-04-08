@@ -55,6 +55,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
     });
+
+    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
+      this.form.controls[this.fields.key].disable();
+      this.fields.disabled = true;
+      this.setDisabledValue();
+    }
+    
     this.cdr.detectChanges();
   }
   ngOnChanges(changes) {

@@ -5,6 +5,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-upload-modal',
@@ -30,6 +31,8 @@ export class UploadModalComponent {
   files = [];
   documentIds = [];
   activeFileIndex = 0;
+  pageId;
+  isGenericComponent;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
 
@@ -39,11 +42,13 @@ export class UploadModalComponent {
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private route: ActivatedRoute,
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       if (result['isOpened'] === true) {
         this.formGroupName = result['formGroupName'];
+        this.isGenericComponent = result['isGenericComponent'];
         this.openModal(this.formGroupName);
         if (Array.isArray(result['docs'])) {
           this.hide = true;
@@ -65,7 +70,11 @@ export class UploadModalComponent {
           }, 2000);
         }
       }
-    })
+    });
+
+    this.route.params.subscribe(params => {
+      this.pageId = params['id'];
+    });
   }
 
   closeModalWithoutReload() {
@@ -123,35 +132,40 @@ export class UploadModalComponent {
       form.append('name', doc['name']);
       form.append('lead', lead);
     }
-
-    this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
-      this.snackbarService.add({
-        msg: 'Document metadata has been edited.',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 2000
+    if (this.isGenericComponent) {
+      if (this.documentIds[this.activeFileIndex]) {
+        this.service.updateGenericDocs(this.documentIds[this.activeFileIndex], form).subscribe(result => {
+          if (result) {
+            this.setToast('Document metadata has been edited.');
+          }
+        }, error => {
+          this.setToast('Document metadata could not be edited.');
+        });
+      }
+    } else {
+      this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
+        if (result) {
+          this.setToast('Document metadata has been edited.');
+        }
+      }, error => {
+        this.setToast('Document metadata could not be edited.');
       });
-      this.closeModal();
-    }, error => {
-      this.snackbarService.add({
-        msg: 'Document metadata could not be edited.',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 2000
-      });
-      this.closeModal();
     }
-    )
+  }
+
+  setToast(msg) {
+    this.snackbarService.add({
+      msg: msg,
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
+    this.closeModal();
   }
 
   submitForm() {
@@ -183,30 +197,43 @@ export class UploadModalComponent {
           form.append('roBrandName', doc['roBrandName']);
         } else {
           form = new FormData();
-          form.append('document', this.files[index], this.files['index']['name']);
+          form.append('document', this.files[index], this.files[index]['name']);
           form.append('name', doc['name']);
           form.append('lead', lead);
         }
-        this.service.uploadDocuments(this.url, form).subscribe(result => {
-          if (result) {
-            this.successUpload = this.successUpload + 1;
-          }
-          if (this.successUpload === this.overallForm.value.length) {
-            this.snackbarService.add({
-              msg: 'Documents have been uploaded.',
-              action: [
-                {
-                  text: "Close",
-                  onClick: () => {
-                    this.snackbarService.clear();
-                  }
-                }],
-              timeout: 2000
-            });
-            this.closeModal();
-          }
-        })
-      })
+        if(this.isGenericComponent) {
+          this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
+            if (result) {
+              this.successUpload = this.successUpload + 1;
+            }
+            this.checkIfAllDocsUploaded();
+          });
+        } else {
+          this.service.uploadDocuments(this.url, form).subscribe(result => {
+            if (result) {
+              this.successUpload = this.successUpload + 1;
+            }
+            this.checkIfAllDocsUploaded();
+          });
+        }
+      });
+    }
+  }
+
+  checkIfAllDocsUploaded() {
+    if (this.successUpload === this.overallForm.value.length) {
+      this.snackbarService.add({
+        msg: 'Documents have been uploaded.',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
+            }
+          }],
+        timeout: 2000
+      });
+      this.closeModal();
     }
   }
 

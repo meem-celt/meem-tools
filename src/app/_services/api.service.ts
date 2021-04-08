@@ -553,4 +553,20 @@ export class ApiService {
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, {headers: new HttpHeaders()});
   }
+
+  getAllGenericDocs(url,id) {
+    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/', {headers: new HttpHeaders()});
+  }
+
+  uploadGenericDocs(url,id,data) {
+    return this.http.post<any>(this.config.baseUrl + url + id + '/upload_document/', data, {headers: new HttpHeaders()});
+  }
+
+  deleteGenericDoc(id) {
+    return this.http.delete<any>(this.config.core + '/genericAttachments/' + id + '/');
+  }
+
+  updateGenericDocs(id,data) {
+    return this.http.patch<any>(this.config.core + 'genericAttachments' + id + '/', data, {headers: new HttpHeaders()});
+  }
 }
