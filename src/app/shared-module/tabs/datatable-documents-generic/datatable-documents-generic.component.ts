@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild, AfterViewInit } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from '../../upload-modal/uploadConstants';
+import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING, TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -38,28 +38,32 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
 
   formatMeta() {
     this.meta = this.meta.sort((a,b) => a.id - b.id);
-    this.meta.forEach(col => {
+    for (let i = 0; i < this.meta.length; i++) {
       let obj = {
-        name: col.name,
+        name: this.meta[i].name,
         docs: [],
-        type: col.type,
-        formGroup: col.uploadFormGroup
+        type: this.meta[i].type,
+        formGroup: this.meta[i].uploadFormGroup
       }
-      this.documents.push(obj);
-    });
+      this.getDocuments(this.meta[i].url, obj);
+    }
+    console.log(this.documents, 'ab');
     this.loaded = true;
   }
 
-  getDocuments(url) {
-    return this.service.getBaseURL(url + this.urlId).subscribe(result => {
-      return result['results'];
-    })
+  getDocuments(url, obj) {
+    this.service.getBaseURL(url + this.urlId).subscribe(result => {
+      obj.docs = [...result['results']];
+      this.documents.push(obj);
+      console.log(this.documents, 'ab');
+    });
   }
 
   openUploadModal(form) {
     switch (form) {
-      case 'uploadRODocuments':
-        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
+      case 'uploadTicketDocs':
+        localStorage.setItem('ticketId', this.urlId);
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': TICKETS_UPLOAD });
         break;
       default:
         break;
@@ -68,9 +72,9 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
 
   openFilePreviewModal(index, type) {
     switch (type) {
-        case 'uploadRODocuments':
+        case 'uploadTicketDocs':
           this.currentDocArray = [...this.documents[index].docs];
-          this.currentFormGroup = LEAD_UPLOAD_RO;
+          this.currentFormGroup = TICKETS_UPLOAD;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;
         default:

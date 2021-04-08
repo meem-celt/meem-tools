@@ -16,6 +16,7 @@ export class UploadModalComponent {
 
   view_name: string = '';
   url: string = '';
+  meta: any;
   formGroupName: string = '';
 
   formFields = [];
@@ -175,17 +176,23 @@ export class UploadModalComponent {
           form.append('roStartDate', doc['roDateRange'].split(',')[0]);
           form.append('roEndDate', doc['roDateRange'].split(',')[1]);
           form.append('lead', lead);
-          form.append('document', this.files[index], this.files['index']['name']);
+          form.append('document', this.files[index], this.files[index]['name']);
           form.append('roDate', doc['roDate']);
           form.append('roValue', doc['roValue']);
           form.append('roNumber', doc['roNumber']);
           form.append('name', doc['name']);
           form.append('roBrandName', doc['roBrandName']);
         } else {
-          form = new FormData();
-          form.append('document', this.files[index], this.files['index']['name']);
-          form.append('name', doc['name']);
-          form.append('lead', lead);
+          if (this.meta) {
+            form = new FormData();
+            form.append('document', this.files[index], this.files[index]['name']);
+            form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
+          } else {
+            form = new FormData();
+            form.append('document', this.files[index], this.files[index]['name']);
+            form.append('name', doc['name']);
+            form.append('lead', lead); 
+          }
         }
         this.service.uploadDocuments(this.url, form).subscribe(result => {
           if (result) {
@@ -244,6 +251,7 @@ export class UploadModalComponent {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
         this.url = result.results[0]['url'];
+        this.meta = result.results[0]['meta'];
 
         // Filter out form fields
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
