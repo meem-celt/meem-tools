@@ -122,6 +122,7 @@ export class UploadModalComponent {
     } else {
       if (this.meta) {
         form = new FormData();
+        form.append('name', doc['name']);
         form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
       } else {
         form = new FormData();
@@ -191,6 +192,7 @@ export class UploadModalComponent {
           if (this.meta) {
             form = new FormData();
             form.append('document', this.files[index], this.files[index]['name']);
+            form.append('name', doc['name']);
             form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
           } else {
             form = new FormData();
