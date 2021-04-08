@@ -81,6 +81,8 @@ export class FilePreviewComponent {
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
+      case 'uploadTicketDocs':
+        this.title = 'Document';
         break;
     }
   }

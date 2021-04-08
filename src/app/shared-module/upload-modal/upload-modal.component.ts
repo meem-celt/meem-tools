@@ -120,9 +120,14 @@ export class UploadModalComponent {
       form.append('name', doc['name']);
       form.append('roBrandName', doc['roBrandName']);
     } else {
-      form = new FormData();
-      form.append('name', doc['name']);
-      form.append('lead', lead);
+      if (this.meta) {
+        form = new FormData();
+        form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
+      } else {
+        form = new FormData();
+        form.append('name', doc['name']);
+        form.append('lead', lead); 
+      }
     }
 
     this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {

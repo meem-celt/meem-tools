@@ -26,7 +26,9 @@ export class TicketDetailComponent implements OnInit {
   end = 4;
   page: string;
   ticketDetails: any;
+  paneKey: any;
   loaded: boolean = false;
+  editButtonToggle: boolean = false;
   metaDataLoaded: boolean = false;
   metaData: any;
   leadData: any;
@@ -39,6 +41,12 @@ export class TicketDetailComponent implements OnInit {
     private changeDetector: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService) {
       this.page = DatatableConfig.TICKET_DETAILS;
+      this.dataShare.toggleEditPencilTopHeaderState(true);
+      this.dataShare.getToggleEditPaneState().subscribe(result => {
+        if (this.router.url === result['activeURL']) {
+            this.editButtonToggle = result['isOpened'];
+        }
+    });
   }
 
   ngOnInit() {
