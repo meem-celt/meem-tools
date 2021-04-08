@@ -33,7 +33,7 @@
                     </wizard-delivery-details-form>
                     <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
-                        [changeTabFlag]="changeTabFlag" (tabNotmoved)="jump=$event;"></wizard-bulk-goal-creation>
+                        [changeTabFlag]="changeTabFlag" [lead]="keyValue"  (tabNotmoved)="jump=$event;"></wizard-bulk-goal-creation>
                     <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>

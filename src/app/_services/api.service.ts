@@ -564,4 +564,8 @@ export class ApiService {
   getCampaignPushStatus(campaignId) {
     return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/getCampaignPushStatus/', { headers: this.headers });
   }
+
+  uploadBulkGoalExcel(data) {
+    return this.http.post<any>(this.config.goal + 'bulk_upload_preview/', data, { headers: new HttpHeaders() });
+  }
 }

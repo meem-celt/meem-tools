@@ -96,6 +96,24 @@ export class WizardComponent implements OnInit, OnDestroy {
     }
   }
 
+  get keyValue() {
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getkey')) {
+      const key = this.activeWizardTab['meta']['getKey'];
+      const data = JSON.parse(sessionStorage.getItem("wizard"));
+      if (data && data.hasOwnProperty(key)) {
+        return data[key];
+      }
+    }
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getProcessedkey')) {
+      const key = this.activeWizardTab['meta']['getProcessedkey'];
+      const data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+      if (data && data.hasOwnProperty(key)) {
+        return data[key];
+      }
+    }
+    return undefined;
+  }
+
   submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
       const url = this.wizardData['url'];
