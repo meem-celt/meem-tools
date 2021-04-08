@@ -9,7 +9,7 @@
     <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3 typeIcon"
       [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" placement="top"
       container="body"></div>
-    <div [innerHTML]="leadDetails.leadStatusWidget | statusHTML" class="ml-3 mt-3 w-50" *ngIf="leadDetails && leadDetails.leadStatusWidget"></div>
+    <div [innerHTML]="leadDetails.leadStatusWidget | statusHTML" class="ml-3 mt-3 w-25 pt-1" *ngIf="leadDetails && leadDetails.leadStatusWidget"></div>
   </div>
   <div class="grid-container mt-3 mr-4">
     <div class="grid-item" *ngFor="let data of data_dict | slice: 0: metaCountDisplay;let i=index"
@@ -27,7 +27,7 @@
     {{ metaCountDisplay <= 6 ? 'View More' : 'View Less'}}</div>
   <div class="pane-tabs mr-4">
     <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
-      <span class="cursor active " (click)="getLineItems();subTab=0">Line Items ({{lineItemCount}})</span>
+      <span class="cursor active " (click)="subTab=0;getLineItems();">Line Items ({{lineItemCount}})</span>
     </div>
   </div>
   <div *ngIf="subTab === 0">

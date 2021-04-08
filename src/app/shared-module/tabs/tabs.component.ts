@@ -141,6 +141,10 @@ export class TabsComponent implements OnChanges, AfterViewInit {
     this.dataShare.setTabChanged(true);
   }
 
+  filterTabs(data, option) {
+    return data.filter(item => item.name !== option.name);
+  }
+
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       this.rowCount = {};
