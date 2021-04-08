@@ -30,6 +30,7 @@ export class TicketsComponent implements OnInit {
       label: 'Overdue',
       isMain: true,
       isBar: false,
+      isPercentage: true,
       value: 'overdue'
     },
     {
@@ -126,7 +127,6 @@ export class TicketsComponent implements OnInit {
   valueChangeDetect(event) {
     if (event) {
       this.datatableFilterParams = event;
-      console.log(event, 'abcd');
       this.getDataForWidgets(this.datatableFilterParams);
     }
   }
@@ -177,7 +177,7 @@ export class TicketsComponent implements OnInit {
         this.summaryData[item['value']] = 0;
       })
 
-      this.summaryData['overdue'] = (overdueToday / createdThisMonth) * 100;
+      this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
 
       result.forEach(status => {
         this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];

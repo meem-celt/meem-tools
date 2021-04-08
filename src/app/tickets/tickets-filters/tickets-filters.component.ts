@@ -43,7 +43,7 @@ export class TicketsFiltersComponent implements OnInit {
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
           this.formFields.forEach(field => {
             if (field.key === 'ticket_creation_date') {
-              this.form.controls[field.key].setValue(new Date());
+              this.form.controls[field.key].setValue(format(new Date(), 'yyyy-MM-dd'));
             } else {
               if (field.metaData && field.metaData.defaultValue) {
                 this.form.controls[field.key].setValue([field.metaData.defaultValue]);
@@ -71,11 +71,12 @@ export class TicketsFiltersComponent implements OnInit {
     let submissionData = {};
     this.formFields.forEach(field => {
       if (field.key === 'ticket_creation_date') {
-        submissionData[field.key] = format(this.form.controls[field.key].value, 'yyyy-MM-dd');
+        submissionData[field.key] = this.form.controls[field.key].value;
       } else {
         submissionData[field.key] = this.form.controls[field.key].value.map(el => {if (el !== 0) el.id }).join(',');
       }
     })
+    console.log(submissionData, this.form.value, 'aaa');
     this.displayDataChange.emit(submissionData);
   }
 
