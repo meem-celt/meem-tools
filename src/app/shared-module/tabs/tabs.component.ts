@@ -250,7 +250,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           }      
         }
       } else {
-        console.log(element,url, 'abcd');
         this.getTotalCount(element, url, totalTabs, index);
       }
     } else {

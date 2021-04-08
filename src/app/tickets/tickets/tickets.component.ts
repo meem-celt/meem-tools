@@ -127,11 +127,11 @@ export class TicketsComponent implements OnInit {
   valueChangeDetect(event) {
     if (event) {
       this.datatableFilterParams = event;
-      this.getDataForWidgets(this.datatableFilterParams);
+      this.getDataForWidgets();
     }
   }
 
-  getDataForWidgets(params = {}) {
+  getDataForWidgets() {
 
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
@@ -154,23 +154,52 @@ export class TicketsComponent implements OnInit {
     })
 
     // Get number of tickets in each status
+
+    // change start date and end date, dimension filters.
+    let dimensionFilters = [];
+
+    Object.keys(this.datatableFilterParams).forEach(key => {
+      if (key !== 'ticket_creation_date__range' && this.datatableFilterParams[key]){
+        let values = this.datatableFilterParams[key].split(',')
+        values.forEach(item => {
+          let filter = {
+            'field': key.split('__')[0],
+            'value': item,
+            'operator_string': '=',
+            'include': true
+          }
+          dimensionFilters.push(filter);
+        })
+      }
+    })
+
     let submissionParams = {
       "report_parameters": {
         "time_dimension": "month",
         "date_range": {
-          "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-          "end_date": format(new Date(), "yyyy-MM-dd")
+          "start_date": this.datatableFilterParams && this.datatableFilterParams['ticket_creation_date__range'] ? this.datatableFilterParams['ticket_creation_date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+          "end_date": this.datatableFilterParams && this.datatableFilterParams['ticket_creation_date__range'] ? this.datatableFilterParams['ticket_creation_date__range'].split(',')[1] : format(new Date(), "yyyy-MM-dd")
         },
         "dimensions": [
           "status", "status__name"
         ],
+        "dimension_filters": dimensionFilters,
         "metrics": ["status__count"],
         "order_by": [
         ]
       }
     }
-    this.service.getTicketMetrics(submissionParams).subscribe(result => {
-      
+
+    if (dimensionFilters.length > 0) {
+      submissionParams.report_parameters.dimension_filters = [
+        {
+          'filters': dimensionFilters,
+          'operator_string': 'or'
+        }
+      ]
+    }
+
+    this.service.getTicketMetrics(submissionParams).subscribe(result => {      
       // Initialization
       this.summaryData = {};
       this.widgetMappings.forEach(item => {

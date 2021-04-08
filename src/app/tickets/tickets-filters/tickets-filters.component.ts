@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { FormGroup } from '@angular/forms';
@@ -24,7 +24,7 @@ export class TicketsFiltersComponent implements OnInit {
 
   constructor(
     private service: ApiService,
-    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef,
     private fieldCS: FieldControlService,) {
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -73,9 +73,13 @@ export class TicketsFiltersComponent implements OnInit {
       }
       let value = format(startOfWeek(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
       this.form.controls['ticket_creation_date__range'].setValue(value);
-    })
-    this.onSubmit();
-    this.isReset = false;
+    });
+
+    setTimeout(() => {
+      this.onSubmit();
+      this.cdr.detectChanges();
+      this.isReset = false;
+    }, 500);
   }
 
   onSubmit() {
@@ -84,7 +88,9 @@ export class TicketsFiltersComponent implements OnInit {
       if (field.key === 'ticket_creation_date__range') {
         submissionData[field.key] = this.form.controls[field.key].value;
       } else {
-        submissionData[field.key] = this.form.controls[field.key].value.map(el => {if (el !== 0) el.id }).join(',');
+        submissionData[field.key] = [];
+        this.form.controls[field.key].value.forEach(el => {if (el.id !== 0) submissionData[field.key].push(el.id) });
+        submissionData[field.key] = submissionData[field.key].join(',')
       }
     })
     this.displayDataChange.emit(submissionData);
