@@ -306,8 +306,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else if (this.customConfig) {
           if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-            this.dataURL = result.dataURL + this.userId;
-            console.log(result.dataURL, this.tableApiURL, this.dataURL, 'anbcd');
+            this.dataURL = result.dataURL + this.userId + '&';
           } else {
             this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
             this.dataURL = this.customConfig['url'];
@@ -511,7 +510,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         });
     } else {
       this.isMetrics = false;
-      console.log(this.tableApiURL, 'abcdddd');
       this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
         .subscribe((result) => {
           this.count = result['recordsTotal'];

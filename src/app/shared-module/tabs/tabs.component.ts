@@ -212,6 +212,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
 
   getTabCountFuncs(element, totalTabs, index) {
     if (this.id) {
+      console.log(element, this.id, 'here');
       element.id = this.id;
       element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
     } 
@@ -221,11 +222,16 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
-        element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+        if (element['metaFilters']['type'].includes('tickets')) {
+          element.countEndPoint = element.countEndPoint + this.userId + '&';
+        } else {
+          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+        }
       }
     }
     if (element.countEndPoint) {
       let url = element.countEndPoint;
+
       if (this.urlId && !this.id && element.controlType !== 'datatableDocuments') {
         url += this.urlId;
       }
@@ -239,6 +245,15 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       } else if (this.externalDatatableFilterParams && element['metaFilters']) {
         if (element['metaFilters']['useCustomDataConfig']) {
           this.getCountForMetricsTabs(element, totalTabs, index);
+        } else if (element['metaFilters']['type'].includes('tickets')) {
+          if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+            url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+              return el[0] + '=' + el[1];;
+            }).join('&');
+            this.getTotalCount(element, url, totalTabs, index);
+          } else {
+            this.getTotalCount(element, url, totalTabs, index);
+          }      
         }
       } else {
         this.getTotalCount(element, url, totalTabs, index);
@@ -332,6 +347,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   }
 
   getTotalCount(element, url, totalTabs, index) {
+    console.log(element, url, totalTabs, index, 'abcd');
     this.service.getTabCount(url).subscribe(result => {
       if (totalTabs === index + 1) {
         this.loaded = true;
