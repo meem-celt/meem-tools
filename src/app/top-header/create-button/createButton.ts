@@ -58,7 +58,12 @@ export namespace CreateButton {
                 "key": uploadSupportingDocs
             }
         ],
-        '/settings': []
+        '/settings': [
+            {
+                "name": "Goal Template",
+                "key": createGoalTemplate
+            }
+        ]
     };
 
     export const navigationUrl:{} = {

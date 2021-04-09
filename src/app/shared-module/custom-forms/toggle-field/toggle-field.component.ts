@@ -42,6 +42,10 @@ export class ToggleFieldComponent implements AfterViewInit {
       if (this.fields.metaData['inActiveName']) {
         this.inActiveName = this.fields.metaData['inActiveName'];
       }
+      if (this.fields.metaData['initialValue']) {
+        this.active = this.fields.metaData['initialValue'];
+        this.form.controls[this.fields.key].setValue(this.active);
+      }
       if (this.fields.metaData['width']) {
         this.width = this.fields.metaData['width'];
         document.documentElement.style.setProperty('--toggleFieldTransformValue', (this.width - 25).toString().concat("px"));

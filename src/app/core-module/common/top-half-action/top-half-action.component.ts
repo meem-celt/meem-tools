@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, AfterViewInit } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -6,14 +6,14 @@ import { ApiService } from 'src/app/_services/api.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { adServerConfig } from 'src/app/_config/adServer.config';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-top-half-action',
   templateUrl: './top-half-action.component.html',
   styleUrls: ['./top-half-action.component.scss']
 })
-export class TopHalfActionComponent implements OnInit {
+export class TopHalfActionComponent implements OnInit, AfterViewInit {
   reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail','goalDetail'];
@@ -36,6 +36,8 @@ export class TopHalfActionComponent implements OnInit {
   pushToMultipleGoals = false;
   adServer;
   campaignData;
+  loaded = false;
+  adServerConfig;
 
   constructor(
     private router: Router,
@@ -46,6 +48,8 @@ export class TopHalfActionComponent implements OnInit {
     private snackbarService: SnackbarService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
+    private preferences: PrefrencesService,
+    private cdr :ChangeDetectorRef
   ) {
    this.route.params.subscribe(params => {
       this.pageId = params['id'];
@@ -68,16 +72,17 @@ export class TopHalfActionComponent implements OnInit {
             this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
               if(campaignData && campaignData.details) {
                 this.campaignData = campaignData;
-                let goalCount = this.campaignData.details.length;
-                this.isApproval = goalCount > 0 ? true : false;
+                this.isApproval = campaignData.goalsCount > 0 ? true : false;
+                this.pushToMultipleGoals = campaignData.goalsCount > 1 ? true : false;
+                this.loaded = true;
                 this.buttonText = 'Push To Adserver';
+                campaignData.adServers =  campaignData.adServers.filter(el => el !== 'Fixed'); 
                 this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
                 if(campaignData.adServers.length > 1) {
                   campaignData.adServers.forEach(adServer => {
                     const server = {type: adServer, name : `Push to ${adServer}`};
                     this.adServerPush.push(server);
                   });
-                  this.pushToMultipleGoals = true;
                 }
                 if(campaignData.adServers.length === 1) {
                   this.adServer = {type: campaignData.adServers[0], 'name' : `Push to ${campaignData.adServers[0]}`}
@@ -85,6 +90,11 @@ export class TopHalfActionComponent implements OnInit {
                 this.cancelText = 'No';
                 this.submitText = 'Yes';
                 this.icon = 'icon2-pushed';
+              }
+            },err  => {
+              if(err) {
+                this.loaded = true;
+                this.isApproval = false;
               }
             });
           }
@@ -96,7 +106,8 @@ export class TopHalfActionComponent implements OnInit {
       if (router.url.includes(route)) {
         this.reconIcon = true;
       }
-      if(route === 'leadDetail') {
+      if(route === 'leadDetail' && router.url.includes(route)) {
+        this.loaded = true;
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
           if(isApproval > -1) {
@@ -138,6 +149,10 @@ export class TopHalfActionComponent implements OnInit {
         this.isToBeApprove = false;
        });
       }
+    });
+
+    this.preferences.getPreferences().subscribe(result => {
+      this.adServerConfig = result[result.findIndex(x => x['name'] ==="adserver_details_config")]['value'];
     });
   }
 
@@ -265,71 +280,96 @@ export class TopHalfActionComponent implements OnInit {
   pushToAdServer(opt) {
     this.isSubmit = true;
     let adServerIds = '';
-    if(this.pushToMultipleGoals) {
-      if(opt === 'all Ad') {
+    if (this.pushToMultipleGoals) {
+      if (opt === 'all Ad') {
         adServerIds = this.campaignData.adServers.map(el => {
-          return adServerConfig.adServer[el].id;
+          if (this.adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
+            return this.adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
+          }
         }).join();
       } else {
-        adServerIds = adServerConfig.adServer[opt].id;
+        if (this.adServerConfig[opt.replace(/\s/g, "").toLowerCase()]) {
+          adServerIds = this.adServerConfig[opt.replace(/\s/g, "").toLowerCase()].id;
+        } else {
+          this.setConfigurationError();
+        }
       }
     } else {
-      adServerIds = adServerConfig.adServer[this.campaignData.adServers[0]].id;
-    }
-    this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
-      if (result) {
-        let isGoalPushStarted = false;
-        let isError = false;
-        this.isSubmit = false;
-        this.modalService.hide(22);
-        if(result.flag) {
-          this.setToast('Campaign has been pushed to adServer');
-          this.dataShare.toggleCampaignPushAdServerStatus(true);
-        }
-        result.forEach(serverData => {
-          if(serverData.flag) {
-            isGoalPushStarted = true;
-          }
-          if (serverData.errorList) {
-            isError = true;
-            let data = {
-              "name": this.campaignData.name,
-              "type": 'campaign',
-              "id": this.pageId, "lastModified": new Date(), "errorsCount": serverData.errorList.length, "errorDetails": serverData.errorList,
-              "url": "core/campaignDetail/" + this.pageId
-            }
-            this.errorsHandling.add(data);
-          }
-        });
-        if(isError) {
-          this.setToast('This Campaign cannot be pushed to Ad Server because it contains errors');
-        }
-        if(isGoalPushStarted) {
-          this.dataShare.toggleCampaignPushAdServerStatus(true);
-        }
+      let server = (this.campaignData.adServers[0].replace(/\s/g, "")).toLowerCase();
+      if(this.adServerConfig[server]) {
+        adServerIds = this.adServerConfig[server].id;
+      } else {
+        this.setConfigurationError();
       }
-    }, () => {
-      this.modalService.hide(22);
-      this.isSubmit = false;
-      this.setToast('Campaign has not been pushed to adServer');
-    });
+    }
+
+    if(adServerIds) {
+      this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
+        if (result) {
+          let isGoalPushStarted = false;
+          let isError = false;
+          this.isSubmit = false;
+          this.modalService.hide(22);
+          if (result.flag) {
+            this.setToast('Campaign has been pushed to adServer');
+            this.dataShare.toggleCampaignPushAdServerStatus(true);
+          }
+          result.forEach(serverData => {
+            if (serverData.flag) {
+              isGoalPushStarted = true;
+            }
+            if (serverData.errorList) {
+              isError = true;
+              let data = {
+                "name": this.campaignData.name,
+                "type": 'campaign',
+                "id": this.pageId, "lastModified": new Date(), "errorsCount": serverData.errorList.length, "errorDetails": serverData.errorList,
+                "url": "core/campaignDetail/" + this.pageId
+              }
+              this.errorsHandling.add(data);
+            }
+          });
+          if (isError) {
+            this.setToast('This Campaign cannot be pushed to Ad Server because it contains errors');
+          }
+          if (isGoalPushStarted) {
+            this.dataShare.toggleCampaignPushAdServerStatus(true);
+          }
+        }
+      }, () => {
+        this.modalService.hide(22);
+        this.isSubmit = false;
+        this.setToast('Campaign has not been pushed to adServer');
+      });
+    }
   }
 
   checkForSumbit() {
-    switch(this.buttonText) {
-      case('Submit For Approval') :
-      this.submitApprovalForLead();
-
-      case('Approve') :
-      this.approveLead();
-
-      case('Push To Adserver') :
-      this.pushToAdServer(this.adServer);
+    switch (this.buttonText) {
+      case ('Submit For Approval'):
+        this.submitApprovalForLead();
+        break;
+      case ('Approve'):
+        this.approveLead();
+        break;
+      case ('Push To Adserver'):
+        this.pushToAdServer(this.adServer);
+        break;
     }
   }
   
   setConfirmationText(server) {
     this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(server.type)} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
     this.adServer = server.type;
+  }
+
+  setConfigurationError() {
+    this.isSubmit = false;
+    this.modalService.hide(22);
+    this.setToast('There is some problem with configuration. Please Check configuration');
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
   }
 }

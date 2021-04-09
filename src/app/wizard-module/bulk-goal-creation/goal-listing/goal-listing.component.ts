@@ -11,6 +11,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class GoalListingComponent implements OnInit, OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
+  @Output() public selectedGoalDelete = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
   @Input() data: any;
   @Input() processedData: any;
@@ -22,7 +23,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   mouseHover: {} = {};
   adServerList: number[] = [];
   goalTemplateFormGroup: any = {};
-
+  goalTemplateData: any = {};
   goalSelected = {};
 
   constructor(private fieldCS: FieldControlService,
@@ -59,12 +60,26 @@ export class GoalListingComponent implements OnInit, OnChanges {
   setFormGroupTemplate(form: FormGroup, adserver) {
     Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
     setTimeout(() => {
-      this.goalTemplateFormGroup[adserver].controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+      this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
         if (result) {
-          console.log(result);
+          this.savePresetDataToCurrentGoal(result, adserver);
         }
       });
     }, 500);
+  }
+
+  savePresetDataToCurrentGoal(data, server) {
+    const params = {'fields': 'targetingJSON,environmentType,isRORevenueValueLocked'};
+    this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
+      if (result.hasOwnProperty('id')) {
+        delete result['id'];
+      }
+      if (result.hasOwnProperty('name')) {
+        delete result['name'];
+      }
+      Object.assign(result, {'goalTemplate': data});
+      Object.assign(this.goalTemplateData, {[server]: result});
+    });    
   }
 
   getFilteredGoalExistingORNot() {
@@ -135,12 +150,21 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return this.getGoals(adserver).length;
   }
 
-  addGoal(adserver) {
-    const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
-    this.getGoals().push({
+  getRawPushGoalData(server) {
+    const name = "Goal ".concat((this.getCount(server) + 1).toString());
+    let data = {
       'name': name,
-      'server': adserver
-    });
+      'server': server,
+      'targetingJSON': {}
+    };
+    if (this.goalTemplateData.hasOwnProperty(server.id)) {
+      Object.assign(data, this.goalTemplateData[server.id]);
+    }
+    return data;
+  }
+
+  addGoal(adserver) {
+    this.getGoals().push(this.getRawPushGoalData(adserver));
     this.mouseHover[adserver.id].push(false);
     this.addProcessGoal(adserver);
   }
@@ -149,7 +173,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     this.processedData['goals'].push({
       'name': name,
-      'server': adserver.id
+      'server': adserver.id,
+      'targetingJSON': {}
     });
   }
 
@@ -197,8 +222,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
   deleteTrigger(server, index) {
     if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;
+      this.selectedGoalDelete.emit(true);
       this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
-      this.goalSelected = undefined;
+    } else {
+      if (index < this.goalSelected[server]['index']) {
+        this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
+      }
     }
     if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
       let data = this.getGoals(server);
@@ -211,5 +240,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
       this.processedData['goals'] = this.getDeleteData(true, server).concat(processedData);
     }
     this.valueUpdate.emit(true);
+  }
+
+  getObjectKeysOfGoalTemplateControls(adserver) {
+    if (this.goalTemplateFormGroup && this.goalTemplateFormGroup.hasOwnProperty(adserver)) {
+      return Object.keys(this.goalTemplateFormGroup[adserver].controls).length > 0;
+    }
+    return false;
   }
 }

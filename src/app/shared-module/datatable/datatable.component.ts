@@ -167,6 +167,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.minHeight = changes.minHeight.currentValue;
       this.toggleMinHeight();
     }
+
+    if (changes.limit && changes.limit.currentValue) {
+      this.limit = changes.limit.currentValue
+    } else {
+      this.limit = 10;
+    }
   }
 
 

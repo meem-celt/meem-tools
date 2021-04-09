@@ -17,8 +17,8 @@
                 class="ic-14 cursor"></span>
         </div>
         <div *ngIf="showListing[adServer.name]">
-            <div class="px-3" [ngClass]="existing ? 'd-none' : ''">
-                <app-common-form [formName]="'goalTemplate'"
+            <div class="px-3" [ngClass]="(existing || (!existing && !getObjectKeysOfGoalTemplateControls(adServer.id))) ? 'd-none' : ''">
+                <app-common-form [formName]="'goalTemplate_' + adServer.name"
                     (outputFormGroup)="setFormGroupTemplate($event, adServer.id)"></app-common-form>
             </div>
             <div *ngFor="let goals of getGoals(adServer);let i=index;" (mouseenter)="mouseHover[adServer.id][i]=true;"
@@ -26,8 +26,11 @@
                 class="d-flex align-items-center justify-content-between cursor p-3 t-14"
                 (click)="setGoalSelected(adServer.id, i)"
                 [ngClass]="i===getSelectedGoal(adServer.id) ? 'active-bg': ''">
-                <double-click-field [value]="goals['name']" (valueChanges)="goals['name'] = $event;">
-                </double-click-field>
+                <div class="d-flex flex-column">
+                    <double-click-field [value]="goals['name']" (valueChanges)="goals['name'] = $event;">
+                    </double-click-field>
+                    <wizard-goal-status [status]="goals"></wizard-goal-status>
+                </div>
                 <div class="d-flex align-items-center">
                     <div *ngIf="mouseHover[adServer.id][i]" class="icon2-delete ic-16 d-color mr-2"
                         (click)="deleteTrigger(adServer.id, i)"></div>

@@ -31,6 +31,8 @@ export class WizardComponent implements OnInit, OnDestroy {
   wizardData: any;
   dataTableHeight: string;
 
+  changeTabFlag = 0;
+
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private service: ApiService) { }
@@ -75,19 +77,41 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
+    this.changeTabFlag = jump;
     this.submit += 1;
     this.jump += jump;
+    setTimeout(() => {
+      this.changeTabFlag = 0;
+    }, 1500);
   }
 
   changeTab($event) {
+    this.changeTabFlag = 0;
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-
-    if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
       this.title = this.activeWizardTab.meta['title'];
     } else {
       this.title = null;
     }
+  }
+
+  get keyValue() {
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getkey')) {
+      const key = this.activeWizardTab['meta']['getKey'];
+      const data = JSON.parse(sessionStorage.getItem("wizard"));
+      if (data && data.hasOwnProperty(key)) {
+        return data[key];
+      }
+    }
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getProcessedkey')) {
+      const key = this.activeWizardTab['meta']['getProcessedkey'];
+      const data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+      if (data && data.hasOwnProperty(key)) {
+        return data[key];
+      }
+    }
+    return undefined;
   }
 
   submitWizard() {

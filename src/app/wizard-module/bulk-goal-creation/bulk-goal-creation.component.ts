@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -9,22 +10,27 @@ import { ApiService } from 'src/app/_services/api.service';
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
+  @Output() public tabNotmoved = new EventEmitter<number>();
   @Input() submit: number;
   @Input() tabID: number;
+  @Input() changeTabFlag: number;
+  @Input() lead: number;
+  
   data: any = [];
   processedData: any = [];
   lineItemSelected = 0;
   swapLineItemSelected;
   lineItemChanged = 0;
+  selectedGoalDelete = false;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
   existing = undefined;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService,
+    private snackbarService: SnackbarService) { }
 
   ngAfterViewInit() {
-    this.loadData();
     this.isValid.emit(true);
   }
 
@@ -32,15 +38,39 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
       this.update();
     }
+    if (changes.lead && changes.lead.currentValue) {
+      this.changeLeadDetection(changes.lead.currentValue);
+    }
+  }
+
+  changeLeadDetection(leadId) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0 && data['lineItems'][0].hasOwnProperty('id')) {
+      const lineItemID = data['lineItems'][0]['id'];
+      this.api.getBaseURL('core/lineItem/'.concat(lineItemID.toString(), '/?fields=lead')).subscribe(result => {
+        if (result && result.hasOwnProperty('lead') && result['lead'] !== leadId) {
+          delete data['lineItems'];
+          delete processedData['lineItems'];
+          sessionStorage.setItem("wizard", JSON.stringify(data));
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
+          this.loadData();
+        } else {
+          this.loadData();
+        }
+      });
+    } else {
+      this.loadData();
+    }
   }
 
   loadData() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
-    if (data && data.hasOwnProperty('lineItems')) {
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
-      this.processedData = processedData['lineItems']
+      this.processedData = processedData['lineItems'];
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
         const params = {'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
@@ -87,10 +117,40 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.updateGoalSelected({'adserver': undefined, 'index': undefined});
       this.lineItemSelected = this.swapLineItemSelected;
     }
-    if (event) {
-      this.valueUpdated.emit(true);
+    if (event && (this.changeTabFlag === -1 || this.changeTabFlag === 1)) {
+      setTimeout(() => {
+        this.checkAllStatus();
+      }, 200);
     } else {
       this.loadData();
+    }
+    
+  }
+
+  checkAllStatus() {
+    let allGoals = [].concat.apply([], this.data.map(el => el.goals));
+    let status = [...new Set(allGoals.map(el => el.status))];
+    if (status.length === 1 && Boolean(status[0])) {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
+      // this.isValid.emit(Boolean(status[0]));
+    } else if (allGoals.length === 0 && this.changeTabFlag === -1) {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
+    } else {
+      this.tabNotmoved.emit(1);
+      this.snackbarService.add({
+        html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
+        msg: 'forms is incomplete',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
+            }
+          }],
+        timeout: 4000
+      });
     }
   }
 

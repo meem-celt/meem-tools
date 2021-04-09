@@ -75,7 +75,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
-      if (!changes.externalData.firstChange) {
+      if (!changes.externalData.firstChange && this.formName) {
         this.setDataToExistingForm(this.externalData, true);
       }
     }
@@ -133,7 +133,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       }, 5000);
       this.fields = this.fieldCS.toFormFieldObjects(this.fields);
       if (data) {
-        this.fieldCS.populateValuesToFormFields(this.fields, data);
+        const combineData = Object.assign({}, this.fieldCS.getValidValue(this.form.value), data);
+        this.fieldCS.populateValuesToFormFields(this.fields, combineData);
         this.fields.forEach(el => {
           if (data.hasOwnProperty(el) 
               && !el.controlType.include(InputFieldConfig.timeArray)) {
@@ -141,15 +142,16 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
             delete this.externalData[el];
           }
         });
+      } else {
+        this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       }
-      this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       setTimeout(() => {
         this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
       }, callExternalData ? 200 : 100);
     } else {
       setTimeout(() => {
         this.setDataToExistingForm(data, callExternalData);
-      }, 100);
+      }, 300);
     }
   }
 
@@ -225,7 +227,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
               // this.form.controls[field['key']].setValue(value);
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
-                const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);
+                const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
                 this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
