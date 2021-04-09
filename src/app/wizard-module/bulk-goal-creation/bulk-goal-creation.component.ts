@@ -17,7 +17,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Input() tabID: number;
   @Input() changeTabFlag: number;
   @Input() lead: number;
-  
+
   data: any = [];
   processedData: any = [];
   lineItemSelected = 0;
@@ -59,26 +59,43 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
           delete processedData['lineItems'];
           sessionStorage.setItem("wizard", JSON.stringify(data));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
-          this.loadData();
+          this.loadExistingData(leadId);
         } else {
           this.loadData();
         }
       });
     } else {
-      this.loadData();
+      this.loadExistingData(leadId);
     }
   }
 
+  loadExistingData(leadID) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    this.api.getBaseURL("core/goal/populate_existing_goal_data/?campaign__lead=".concat(leadID.toString())).subscribe(result => {
+      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
+        sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": result['raw'] })));
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": result['processed'] })));
+        this.loadData();
+      } else {
+        this.loadData();
+      }
+    }, error => {
+      console.log(error);
+      this.loadData();
+    });
+  }
+
   setAdServerFilters(leadType) {
-    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('activeAdServers') 
-          && this.tabConfig.meta['activeAdServers'].hasOwnProperty(leadType)) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('activeAdServers')
+      && this.tabConfig.meta['activeAdServers'].hasOwnProperty(leadType)) {
       this.adServerFilters = this.tabConfig.meta['activeAdServers'][leadType];
     }
   }
 
   overridePageTitle(leadType) {
-    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle') 
-          && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle')
+      && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
       this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
       this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
     }
@@ -87,7 +104,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   loadData() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    
+
     if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
@@ -98,19 +115,19 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.processedData = processedData['lineItems'];
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
-        const params = {'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
         this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
           if (result.results) {
             this.data = JSON.parse(JSON.stringify(result.results));
             this.processedData = JSON.parse(JSON.stringify(result.results));
             this.data.forEach(element => {
-              Object.assign(element, {'goals': []});
+              Object.assign(element, { 'goals': [] });
             });
             this.processedData.forEach(element => {
-              Object.assign(element, {'goals': []});
+              Object.assign(element, { 'goals': [] });
             });
-            Object.assign(data, {'lineItems': this.data});
-            Object.assign(processedData, {'lineItems': this.processedData});
+            Object.assign(data, { 'lineItems': this.data });
+            Object.assign(processedData, { 'lineItems': this.processedData });
           }
         });
       }
@@ -135,11 +152,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   updateStorage(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
-    Object.assign(data, {'lineItems': this.data});
+    Object.assign(data, { 'lineItems': this.data });
     sessionStorage.setItem("wizard", JSON.stringify(data));
     this.updateStorageProcessed();
     if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
-      this.updateGoalSelected({'adserver': undefined, 'index': undefined});
+      this.updateGoalSelected({ 'adserver': undefined, 'index': undefined });
       this.lineItemSelected = this.swapLineItemSelected;
     }
     if (event && (this.changeTabFlag === -1 || this.changeTabFlag === 1)) {
@@ -149,7 +166,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     } else {
       this.loadData();
     }
-    
+
   }
 
   checkAllStatus() {
@@ -181,12 +198,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   updateStorageProcessed() {
     let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    Object.assign(processedData, {'lineItems': this.processedData});
+    Object.assign(processedData, { 'lineItems': this.processedData });
     sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
   }
 
   lineItemSelection($event) {
-    this.updateGoalSelected({'adserver': undefined, 'index': undefined});
+    this.updateGoalSelected({ 'adserver': undefined, 'index': undefined });
     this.lineItemChanged += 1;
     this.swapLineItemSelected = $event;
   }

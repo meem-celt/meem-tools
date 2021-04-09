@@ -49,6 +49,7 @@ export class LineItemsComponent implements OnChanges {
           // Here you can access the real file
           const formData = new FormData()
           formData.append('bulkUploadTemplate', file);
+          formData.append('lead', data['lead']['id']);
 
           this.api.uploadBulkGoalExcel(formData).subscribe(result => {
             if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
