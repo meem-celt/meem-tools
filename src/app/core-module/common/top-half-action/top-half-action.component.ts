@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, AfterViewInit } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -13,7 +13,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   templateUrl: './top-half-action.component.html',
   styleUrls: ['./top-half-action.component.scss']
 })
-export class TopHalfActionComponent implements OnInit {
+export class TopHalfActionComponent implements OnInit, AfterViewInit {
   reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail','goalDetail'];
@@ -48,7 +48,8 @@ export class TopHalfActionComponent implements OnInit {
     private snackbarService: SnackbarService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
-    private preferences: PrefrencesService
+    private preferences: PrefrencesService,
+    private cdr :ChangeDetectorRef
   ) {
    this.route.params.subscribe(params => {
       this.pageId = params['id'];
@@ -70,9 +71,10 @@ export class TopHalfActionComponent implements OnInit {
             params['depth'] = 2;
             this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
               if(campaignData && campaignData.details) {
-                this.loaded = true;
                 this.campaignData = campaignData;
                 this.isApproval = campaignData.goalsCount > 0 ? true : false;
+                this.pushToMultipleGoals = campaignData.goalsCount > 1 ? true : false;
+                this.loaded = true;
                 this.buttonText = 'Push To Adserver';
                 campaignData.adServers =  campaignData.adServers.filter(el => el !== 'Fixed'); 
                 this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
@@ -81,7 +83,6 @@ export class TopHalfActionComponent implements OnInit {
                     const server = {type: adServer, name : `Push to ${adServer}`};
                     this.adServerPush.push(server);
                   });
-                  this.pushToMultipleGoals = true;
                 }
                 if(campaignData.adServers.length === 1) {
                   this.adServer = {type: campaignData.adServers[0], 'name' : `Push to ${campaignData.adServers[0]}`}
@@ -91,8 +92,10 @@ export class TopHalfActionComponent implements OnInit {
                 this.icon = 'icon2-pushed';
               }
             },err  => {
-              this.loaded = true;
-              this.isApproval = false;
+              if(err) {
+                this.loaded = true;
+                this.isApproval = false;
+              }
             });
           }
         });
@@ -103,7 +106,7 @@ export class TopHalfActionComponent implements OnInit {
       if (router.url.includes(route)) {
         this.reconIcon = true;
       }
-      if(route === 'leadDetail') {
+      if(route === 'leadDetail' && router.url.includes(route)) {
         this.loaded = true;
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
@@ -287,12 +290,19 @@ export class TopHalfActionComponent implements OnInit {
       } else {
         if (this.adServerConfig[opt.replace(/\s/g, "").toLowerCase()]) {
           adServerIds = this.adServerConfig[opt.replace(/\s/g, "").toLowerCase()].id;
+        } else {
+          this.setConfigurationError();
         }
       }
     } else {
       let server = (this.campaignData.adServers[0].replace(/\s/g, "")).toLowerCase();
-      adServerIds = this.adServerConfig[server].id;
+      if(this.adServerConfig[server]) {
+        adServerIds = this.adServerConfig[server].id;
+      } else {
+        this.setConfigurationError();
+      }
     }
+
     if(adServerIds) {
       this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
         if (result) {
@@ -351,5 +361,15 @@ export class TopHalfActionComponent implements OnInit {
   setConfirmationText(server) {
     this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(server.type)} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
     this.adServer = server.type;
+  }
+
+  setConfigurationError() {
+    this.isSubmit = false;
+    this.modalService.hide(22);
+    this.setToast('There is some problem with configuration. Please Check configuration');
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
   }
 }
