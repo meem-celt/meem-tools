@@ -38,6 +38,7 @@ export class RateDetailsComponent implements OnInit {
 
   // Rate Card Id & Journey
   selectedRateCardId = null;
+  selectedRateCard;
   selectedRateCardJourney = {};
 
   // Search String
@@ -73,7 +74,8 @@ export class RateDetailsComponent implements OnInit {
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result['path'];
-        this.selectedRateCardId = result;
+        this.selectedRateCardId = result['rateCard']['id'];
+        this.selectedRateCard = result;
         this.setFormValues();
       }
     })
@@ -136,10 +138,10 @@ export class RateDetailsComponent implements OnInit {
 
   // Set Form Values Based on rate card selection
   setFormValues() {
-    if (this.selectedRateCardId && Object.entries(this.selectedRateCardId).length > 0 && this.formLoaded) {
-      this.form.get('journey').setValue(this.selectedRateCardId['journey']['name']);
-      this.form.get('rateCard').setValue(this.selectedRateCardId['rateCard']['id']);
-      this.form.get('originalRate').setValue(this.selectedRateCardId['rateCard']['value']);
+    if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.formLoaded) {
+      this.form.get('journey').setValue(this.selectedRateCard['journey']['name']);
+      this.form.get('rateCard').setValue(this.selectedRateCard['rateCard']['id']);
+      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']);
     }
   }
 
@@ -182,10 +184,13 @@ export class RateDetailsComponent implements OnInit {
       .pipe(debounceTime(500))
       .subscribe(val => {
         if (val.rate && val.quantity) {
-          if (this.selectedRateCardId['divider']) {
-            this.form.get('original_value').setValue((this.form.get('originalRate').value * val.quantity) / this.selectedRateCardId['divider']);
-            this.form.get('value').setValue((val.rate * val.quantity) / this.selectedRateCardId['divider']);
-          } 
+          this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
+            this.selectedRateCard['divider'] = result['divider'];
+            if (this.selectedRateCard['divider']) {
+              this.form.get('original_value').setValue((this.form.get('originalRate').value * val.quantity) / this.selectedRateCard['divider']);
+              this.form.get('value').setValue((val.rate * val.quantity) / this.selectedRateCard['divider']);
+            } 
+          })
         }
       })
 
@@ -200,7 +205,7 @@ export class RateDetailsComponent implements OnInit {
       })
 
       if (values['rateCard'] && values['rate']) {
-        this.selectedRateCardId = typeof values['rateCard'] === 'number' ? values['rateCard'] : values['rateCard']['id'];
+        this.selectedRateCardId = values['rateCard']['id'];
         this.selectedRateCardJourney = values['rateCardJourney'];
       }
     }

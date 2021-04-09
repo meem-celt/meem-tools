@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
 import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 'ngx-file-drop';
 
 @Component({
@@ -6,7 +6,7 @@ import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 
   templateUrl: './upload-component.component.html',
   styleUrls: ['./upload-component.component.scss']
 })
-export class UploadComponent implements OnInit {
+export class UploadComponent implements OnChanges {
   public files: NgxFileDropEntry[] = [];
   public filesArray = [];
   public activeIndex = -1;
