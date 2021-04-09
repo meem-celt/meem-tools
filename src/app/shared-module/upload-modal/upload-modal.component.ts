@@ -74,7 +74,10 @@ export class UploadModalComponent {
           }, 2000);
         }
       } else if (result['isOpened'] === true && this.closedFromPane) {
-        console.log('here?', this.files, 'abcd');
+        // Modal was closed without uploading anything
+        if (this.overallForm.length === 0) {
+          this.openModal(this.formGroupName);
+        }
         this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
       }
     })
