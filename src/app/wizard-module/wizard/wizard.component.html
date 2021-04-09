@@ -1,8 +1,8 @@
 <div class="wizard-modal wizard-bg h-100" *ngIf="activeWizardTab && loaded">
     <div class="header p-3 mb-3 bw-color">
         <div class="row m-0">
-            <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
-            <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
+            <div *ngIf="!id" class="col-11 p-0 h-24">{{ wizardTitle }} Create</div>
+            <div *ngIf="id" class="col-11 p-0 h-24">{{ wizardTitle }} Edit</div>
             <div class="col-1 p-0">
                 <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                     <img src="./assets/icons/ModalCross.svg" />
@@ -33,7 +33,8 @@
                     </wizard-delivery-details-form>
                     <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
-                        [changeTabFlag]="changeTabFlag" [lead]="keyValue"  (tabNotmoved)="jump=$event;"></wizard-bulk-goal-creation>
+                        [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
+                        (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;"></wizard-bulk-goal-creation>
                     <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>

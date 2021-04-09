@@ -10,6 +10,8 @@ import { ApiService } from 'src/app/_services/api.service';
 export class LineItemsComponent implements OnChanges {
   @Output() public lineItemSelection = new EventEmitter<boolean>();
   @Output() public fileUploaded = new EventEmitter<boolean>();
+  @Output() public valueUpdate = new EventEmitter<boolean>();
+
   @Input() lineItems: any = [];
   @Input() itemSelected = 0;
   @Input() lead;
@@ -30,7 +32,9 @@ export class LineItemsComponent implements OnChanges {
   }
 
 
+
   dropped(files: NgxFileDropEntry[]) {
+    this.valueUpdate.emit(false);
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
@@ -45,15 +49,41 @@ export class LineItemsComponent implements OnChanges {
           // Here you can access the real file
           const formData = new FormData()
           formData.append('bulkUploadTemplate', file);
+          formData.append('lead', data['lead']['id']);
 
           this.api.uploadBulkGoalExcel(formData).subscribe(result => {
             if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
               const bulk_data = result['raw'];
               const bulk_processedData = result['processed'];
-              if (bulk_data.hasOwnProperty('lineItems') && bulk_processedData.hasOwnProperty('lineItems'))
-              sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, {'lineItems': bulk_data['lineItems']})));
-              sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'lineItems': bulk_processedData['lineItems']})));
-              this.fileUploaded.emit(true);
+              if (bulk_data.hasOwnProperty('lineItems') && bulk_processedData.hasOwnProperty('lineItems')) {
+                let raw_lineItems = bulk_data['lineItems'];
+                let processed_lineItems = bulk_processedData['lineItems'];
+                if (data.hasOwnProperty('lineItems') && processedData.hasOwnProperty('lineItems')) {
+                  raw_lineItems.forEach(lineItems => {
+                    const index = data['lineItems'].findIndex(el => el.id === lineItems.id);
+                    if (index >= 0) {
+                      if (lineItems.hasOwnProperty('goals') && data['lineItems'][index].hasOwnProperty('goals')) {
+                        lineItems['goals'] = lineItems['goals'].concat(data['lineItems'][index]['goals']);
+                      } else if (data[index].hasOwnProperty('goals')) {
+                        Object.assign(lineItems, {'goals': data['lineItems'][index]['goals']});
+                      }
+                    }
+                  });
+                  processed_lineItems.forEach(lineItems => {
+                    const index = processedData['lineItems'].findIndex(el => el.id === lineItems.id);
+                    if (index >= 0) {
+                      if (lineItems.hasOwnProperty('goals') && processedData['lineItems'][index].hasOwnProperty('goals')) {
+                        lineItems['goals'] = lineItems['goals'].concat(processedData['lineItems'][index]['goals']);
+                      } else if (processedData['lineItems'][index].hasOwnProperty('goals')) {
+                        Object.assign(lineItems, {'goals': processedData['lineItems'][index]['goals']});
+                      }
+                    }
+                  });
+                }
+                sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { 'lineItems': raw_lineItems })));
+                sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { 'lineItems': processed_lineItems })));
+                this.fileUploaded.emit(true);
+              }
             }
           });
         });
