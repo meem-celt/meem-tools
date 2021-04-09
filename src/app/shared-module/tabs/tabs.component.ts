@@ -216,17 +216,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
-        if (element['metaFilters']['type'].includes('tickets')) {
+        if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('tickets')) {
           element.countEndPoint = element.countEndPoint + this.userId + '&';
+        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
+          element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
         } else {
           element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
         }
       }
     }
+
     if (element.countEndPoint) {
       let url = element.countEndPoint;
 
-      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments') {
+      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments' && element.controlType !== 'datatableDocumentsGeneric') {
         url += this.urlId;
       }
       if (this.externalDatatableFilterParams && !element['metaFilters']) {

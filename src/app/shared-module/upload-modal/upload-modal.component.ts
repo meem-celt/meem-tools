@@ -129,14 +129,19 @@ export class UploadModalComponent {
       form.append('name', doc['name']);
       form.append('roBrandName', doc['roBrandName']);
     } else {
-      if (this.meta) {
+      if(this.isGenericComponent) {
         form = new FormData();
         form.append('name', doc['name']);
-        form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
       } else {
-        form = new FormData();
-        form.append('name', doc['name']);
-        form.append('lead', lead); 
+        if (this.meta) {
+          form = new FormData();
+          form.append('name', doc['name']);
+          form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
+        } else {
+          form = new FormData();
+          form.append('name', doc['name']);
+          form.append('lead', lead); 
+        }
       }
     }
     if (this.isGenericComponent) {
@@ -203,16 +208,22 @@ export class UploadModalComponent {
           form.append('name', doc['name']);
           form.append('roBrandName', doc['roBrandName']);
         } else {
-          if (this.meta) {
+          if(this.isGenericComponent) {
             form = new FormData();
-            form.append('document', this.files[index], this.files[index]['name']);
+            form.append('file', this.files[index], this.files[index]['name']);
             form.append('name', doc['name']);
-            form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
           } else {
-            form = new FormData();
-            form.append('document', this.files[index], this.files[index]['name']);
-            form.append('name', doc['name']);
-            form.append('lead', lead); 
+            if (this.meta) {
+              form = new FormData();
+              form.append('document', this.files[index], this.files[index]['name']);
+              form.append('name', doc['name']);
+              form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
+            } else {
+              form = new FormData();
+              form.append('document', this.files[index], this.files[index]['name']);
+              form.append('name', doc['name']);
+              form.append('lead', lead); 
+            }
           }
         }
         if(this.isGenericComponent) {

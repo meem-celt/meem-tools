@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING } from '../../shared-module/upload-modal/uploadConstants';
+import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
 
 @Component({
@@ -38,9 +38,9 @@ export class CreateButtonComponent implements OnInit {
     }
   }
 
-  toggle(key) {
+  toggle(config) {
     // this.addToggle = !this.addToggle;
-    switch(key) {
+    switch(config.key) {
       case 'createLineItem': 
         localStorage.removeItem('lineItem');
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
@@ -54,8 +54,11 @@ export class CreateButtonComponent implements OnInit {
       case 'uploadSupportingDocs':
         this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING});
         break;
+      case 'uploadGenericDocs':
+          this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true});
+          break;  
       default:
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': key });
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key });
         break;
     }
     

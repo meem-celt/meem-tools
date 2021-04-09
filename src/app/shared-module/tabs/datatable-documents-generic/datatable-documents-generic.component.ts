@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../upload-modal/uploadConstants';
 import { TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
@@ -29,7 +29,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   isGenericComponent = false;
   docTitle;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) {
+  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.route.params.subscribe(params => {
       this.pageId = params['id'];
     });
@@ -42,6 +42,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         this.formatMeta();
       }
     });
+    this.cdr.detectChanges();
   }
 
   formatMeta() {

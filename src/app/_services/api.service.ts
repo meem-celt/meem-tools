@@ -567,6 +567,6 @@ export class ApiService {
   }
 
   updateGenericDocs(id,data) {
-    return this.http.patch<any>(this.config.core + 'genericAttachments' + id + '/', data, {headers: new HttpHeaders()});
+    return this.http.patch<any>(this.config.core + '/genericAttachments/' + id + '/', data, {headers: new HttpHeaders()});
   }
 }
