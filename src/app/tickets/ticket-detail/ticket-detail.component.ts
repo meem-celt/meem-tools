@@ -153,13 +153,12 @@ export class TicketDetailComponent implements OnInit {
   }
 
   getTicketData() {
-    this.dataSubscription = this.service.getTicketMetadata(this.id, this.fields).subscribe(result => {
+    this.dataSubscription = this.service.getTicket(this.id, this.fields).subscribe(result => {
       this.ticketDetails = result;
       this.loaded = true;
       this.changeDetector.detectChanges();
       if (this.ticketDetails) {
-        this.metaData = this.getDataDictsForMeta(this.ticketDetails);
-        this.metaDataLoaded = true;
+        this.getDataDictsForMeta();
         this.service.getLeadCaptionData(this.ticketDetails['object_id']).subscribe(result => {
           this.leadData = result;
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.leadData.name, url: this.router.url });
@@ -173,22 +172,11 @@ export class TicketDetailComponent implements OnInit {
     });
   }
 
-  getDataDictsForMeta(data) {
-    let dict = [];
-    Object.keys(data).forEach(key => {
-      let obj = {};
-      if (data[key] && typeof data[key] === 'object') {
-        obj = { name: this.getTitleCase(key), value: data[key]['name'] };
-      } else if (typeof data[key] === 'string'){
-        obj = { name: this.getTitleCase(key), value: format(new Date(data[key]), "dd MMM").concat(" '", format(new Date(data[key]), "yy")) };
-      } else if (typeof data[key] === 'number') {
-        obj = { name: this.getTitleCase(key), value: data[key] }
-      } else if (!data[key]) {
-        obj = { name: this.getTitleCase(key), value: '-' }
-      }
-      dict.push(obj);
+  getDataDictsForMeta() {
+    this.service.getTicketMetadata(this.id).subscribe(result => {
+      this.metaData = result;
+      this.metaDataLoaded = true;
     })
-    return dict;
   }
 
   getTitleCase(string) {
