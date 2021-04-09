@@ -27,6 +27,7 @@ export class UploadModalComponent {
   uploadSubscription: any;
   navigateIdSubscription: any;
   successUpload = 0;
+  closedFromPane: boolean = false;
 
   overallForm = new FormArray([]);
 
@@ -46,7 +47,7 @@ export class UploadModalComponent {
     private cdr: ChangeDetectorRef
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
-      if (result['isOpened'] === true) {
+      if (result['isOpened'] === true && !this.closedFromPane) {
         if (result['insidePane'] === true) {
           this.routeURL = result['activeURL'];
           this.insidePane = true;
@@ -72,11 +73,13 @@ export class UploadModalComponent {
             this.hide = false;
           }, 2000);
         }
+      } else if (result['isOpened'] === true && this.closedFromPane) {
+        console.log('here?', this.files, 'abcd');
+        this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
       }
     })
 
     this.navigateIdSubscription = this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
-      console.log(result, 'abcd');
       if (result['navigateId'] !== '') {
         this.navigateId = result['navigateId'];
         this.submitForm();
@@ -93,6 +96,7 @@ export class UploadModalComponent {
       this.overallForm = new FormArray([]);
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
       this.editMode = false;
+      this.closedFromPane = true;
     }
   }
 
@@ -116,12 +120,14 @@ export class UploadModalComponent {
       }
 
       this.editMode = false;
+      this.closedFromPane = true;
     }
   }
 
   closeModalForUpload() {
     if (this.modalRef) {
       this.modalRef.hide();
+      this.closedFromPane = true;
     }
   }
 

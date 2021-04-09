@@ -12,6 +12,7 @@ export class UploadComponent implements OnInit {
   public activeIndex = -1;
 
   @Input() form: any;
+  @Input() inputFilesArray: any;
 
   // Emitter is called whenever there is a change in the files array.
   @Output() public fileUploaded = new EventEmitter<any>();
@@ -68,7 +69,10 @@ export class UploadComponent implements OnInit {
     this.currentFileIndex.emit(this.activeIndex);
   }
 
-  ngOnInit(): void {
+  ngOnChanges(changes) {
+    if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
+      this.filesArray = [...changes.inputFilesArray.currentValue];
+      this.setActiveTab(0);
+    } 
   }
-
 }
