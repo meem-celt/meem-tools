@@ -47,7 +47,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if ((prevValue === 1) || (prevValue.id !== selectedValue.id)) {
-              this.savePresetDataToCurrentGoal(selectedValue);
+              const values = Object.assign({}, event.value);
+              Object.keys(values).forEach( key => {
+                if (values[key]) {
+                  values[key] = null;
+                }
+              })
+              this.savePresetDataToCurrentGoal(selectedValue, values);
             }
           }
         );
@@ -150,9 +156,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     this.hide = true;
   }
 
-  savePresetDataToCurrentGoal(data) {
+  savePresetDataToCurrentGoal(data, values) {
     const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
     this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
+      Object.assign(result, {'goalTemplate': data});
+      result = Object.assign({}, values, result);
       if (result.hasOwnProperty('id')) {
         delete result['id'];
       }
