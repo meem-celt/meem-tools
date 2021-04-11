@@ -76,7 +76,6 @@ export class UploadModalComponent {
     })
 
     this.navigateIdSubscription = this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
-      console.log(result, 'abcd');
       if (result['navigateId'] !== '') {
         this.navigateId = result['navigateId'];
         this.submitForm();
