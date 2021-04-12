@@ -77,17 +77,9 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';
                 campaignData.adServers =  campaignData.adServers.filter(el => el !== 'Fixed'); 
-                if(campaignData.adServers.length === 1) {
-                    if(campaignData.adServers[0] === 'Invidi') {
-                      campaignData.adServers[0] = 'vp'
-                    }
-                }
                 this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
                 if(campaignData.adServers.length > 1) {
                   campaignData.adServers.forEach(adServer => {
-                    if(adServer === 'Invidi') {
-                      adServer = 'vp'
-                    }
                     const server = {type: adServer, name : `Push to ${adServer}`};
                     this.adServerPush.push(server);
                   });
@@ -199,11 +191,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
           if(res['errors'].length === 0 && res['warnings'].length === 0) {
             this.checkIfLeadHasError();
             this.setToast('Lead has been submitted for approvals successfully');
-            setTimeout(() => {
-              if(res && res['deal_id']) {
-                window.open('/oms/deal-read/' + res['deal_id'], '_blank');
-             }
-            },2000)
           }   
         }
       }
