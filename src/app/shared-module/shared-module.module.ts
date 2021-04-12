@@ -22,6 +22,7 @@ import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/type
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
+import { DictToArrayPipe } from 'src/app/_pipes/dictToArray/dict-to-array.pipe';
 import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
 import { FilterComponent } from './datatable/filter/filter.component';
 import { MultiSelectCheckboxDropdownComponent } from './custom-forms/multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.component';
@@ -96,6 +97,7 @@ import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
+import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
 import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
 import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
 import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
@@ -119,15 +121,19 @@ import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
+import { RevenueReconciledComponent } from '../revenue-drill-down/revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 import { ToggleComponent } from './toggle/toggle.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
+import { LeadMetadataComponent } from '../core-module/lead-detail/metadata/metadata.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
+import { RouterModule } from '@angular/router';
+import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 
 @NgModule({
   declarations: [
@@ -144,6 +150,7 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     ProgressChipsComponent,
     TagsComponent,
     FormatNumberPipe,
+    DictToArrayPipe,
     FilterComponent,
     MultiSelectCheckboxDropdownComponent,
     SingleDatePickerComponent,
@@ -163,6 +170,7 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
+    TopHalfActionComponent,
     BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
@@ -237,6 +245,9 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     CommonFormComponent,
     DoubleClickFieldComponent,
     CommonTextFormatComponent,
+    RevenueReconciledComponent,
+    LeadMetadataComponent,
+    DatatableDocumentsGenericComponent
   ],
   imports: [
     CommonModule,
@@ -252,6 +263,7 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     SnackbarModule,
+    RouterModule,
     TooltipModule.forRoot(),
     DialogBoxModule,
     AccordionModule.forRoot(),
@@ -296,6 +308,11 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     CommonDatatableComponent,
     TypeIconPipe,
     CommonTextFormatComponent,
+    RevenueReconciledComponent,
+    TypeIconPipe,
+    DictToArrayPipe,
+    LeadMetadataComponent,
+    TopHalfActionComponent,
     StatusHTMLPipe
   ],
   providers: [

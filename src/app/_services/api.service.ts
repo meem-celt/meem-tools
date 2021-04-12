@@ -95,6 +95,7 @@ export class ApiService {
   getLeadMetadata(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
   }
+
   getLeadCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
   }
@@ -416,6 +417,23 @@ export class ApiService {
     return this.http.get<any>(this.config.reports + 'reconReport/' + goalId + '/', { headers: this.headers })
   }
 
+  getTicket(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.ticket + url + '/?';
+    } else {
+      url = this.config.ticket + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params) + '&depth=1', { headers: this.headers });
+  }
+
+  getTicketMetadata(id): Observable<any> {
+    return this.http.get<any>(this.config.ticket + id + '/get_meta/', { headers: this.headers });
+  }
+
+  getTicketMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.ticket + 'metrics/', params, { headers: this.headers });
+  }
+
   getLeadReconReport(leadId): Observable<any> {
     return this.http.get<any>(this.config.reports + 'reconReportByLead/' + leadId + '/', { headers: this.headers })
   }
@@ -567,5 +585,21 @@ export class ApiService {
 
   uploadBulkGoalExcel(data) {
     return this.http.post<any>(this.config.goal + 'bulk_upload_preview/', data, { headers: new HttpHeaders() });
+  }
+
+  getAllGenericDocs(url,id) {
+    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/', {headers: new HttpHeaders()});
+  }
+
+  uploadGenericDocs(url,id,data) {
+    return this.http.post<any>(this.config.baseUrl + url + id + '/upload_document/', data, {headers: new HttpHeaders()});
+  }
+
+  deleteGenericDoc(id) {
+    return this.http.delete<any>(this.config.core + '/genericAttachments/' + id + '/');
+  }
+
+  updateGenericDocs(id,data) {
+    return this.http.patch<any>(this.config.core + '/genericAttachments/' + id + '/', data, {headers: new HttpHeaders()});
   }
 }

@@ -52,10 +52,10 @@ export class RevenueBreakdownWidgetComponent {
         this.mappings.forEach(item => {
           this.resultData[item.value] = '';
           if (!item.isMain) {
-            this.barData[item.label.toLowerCase()] = 0;
+            this.barData[this.convertToSnakeCase(item.label)] = 0;
           }
           if (item.isBar) {
-            this.barKey = item.label.toLowerCase();
+            this.barKey = this.convertToSnakeCase(item.label);
           }
         })
         this.labelMappings = this.mappings.filter(item => !item.isMain);
@@ -77,8 +77,8 @@ export class RevenueBreakdownWidgetComponent {
     let data = {};
     Object.keys(summaryData).forEach(key => {
       let item = this.mappings.find(item => item['value'] === key);
-      if (item && item.isMain === false) {
-        data[item.label.toLowerCase()] = summaryData[item.value];
+      if (item.isMain === false) {
+        data[this.convertToSnakeCase(item.label)] = summaryData[item.value];
       }
     })
 
@@ -94,6 +94,19 @@ export class RevenueBreakdownWidgetComponent {
         this.barData[key] = Math.round((Number(data[key]) / max) * 100);
       });
     }
+  }
+
+  convertToSnakeCase(str) {
+    let n = str.length;
+    let str1 = "";
+
+    for (let i = 0; i < n; i++) {
+        if (str[i] === ' ')
+          str1 = str1 + '_';
+        else
+          str1 = str1 + (str[i]).toLowerCase();
+    }
+    return str1;
   }
 
   getData(summaryData) {

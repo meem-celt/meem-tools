@@ -91,6 +91,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   dTMeta: DTMeta[];
   extraMetaFilters;
   rowAction: RowAction;
+  userId: number;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -137,7 +138,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.resetTable();
       }
     });
-
+    this.getUserId();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -301,6 +302,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     })
   }
 
+  getUserId() {
+    this.service.getUserProfileDetails().subscribe(result => {
+      this.userId = result.id;
+    })
+  }
 
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
@@ -308,18 +314,21 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.tableConfigAPI.unsubscribe();
     }
     this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
-      if (result && result.columns) {
-        if (result.dataURL) {
-          if (this.urlId) {
-            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
-            this.dataURL = result.dataURL + this.urlId;
-          } else if (this.customConfig) {
+      if (result && result.dataURL && result.columns) {
+        if (this.urlId) {
+          this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
+          this.dataURL = result.dataURL + this.urlId;
+        } else if (this.customConfig) {
+          if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
+            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+            this.dataURL = result.dataURL + this.userId + '&';
+          } else {
             this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
             this.dataURL = this.customConfig['url'];
-          } else {
-            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
-            this.dataURL = result.dataURL;
           }
+        } else {
+          this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
+          this.dataURL = result.dataURL;
         }
         this.dataTableTitle = result.name;
         this.columns = result.columns;
@@ -809,6 +818,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             }  else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
               this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, });
+            } else if (this.rowAction.key === DatatableConfig.TICKETS) {
+              this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             }
 
             break;

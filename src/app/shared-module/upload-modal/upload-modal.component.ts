@@ -5,6 +5,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-upload-modal',
@@ -16,6 +17,7 @@ export class UploadModalComponent {
 
   view_name: string = '';
   url: string = '';
+  meta: any;
   formGroupName: string = '';
 
   formFields = [];
@@ -35,6 +37,8 @@ export class UploadModalComponent {
   files = [];
   documentIds = [];
   activeFileIndex = 0;
+  pageId;
+  isGenericComponent;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
 
@@ -44,7 +48,8 @@ export class UploadModalComponent {
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private route: ActivatedRoute,
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       if (result['isOpened'] === true && !this.closedFromPane) {
@@ -53,6 +58,7 @@ export class UploadModalComponent {
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
+        this.isGenericComponent = result['isGenericComponent'];
         this.openModal(this.formGroupName);
         if (Array.isArray(result['docs'])) {
           this.hide = true;
@@ -88,7 +94,11 @@ export class UploadModalComponent {
         this.navigateId = result['navigateId'];
         this.submitForm();
       }
-    })
+    });
+
+    this.route.params.subscribe(params => {
+      this.pageId = params['id'];
+    });
   }
 
   closeModalWithoutReload() {
@@ -121,7 +131,7 @@ export class UploadModalComponent {
           window.location.reload();
         }
       } else {
-        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.routeURL, 'navigateId' : this.navigateId });
+        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.routeURL, 'navigateId': this.navigateId });
       }
 
       this.editMode = false;
@@ -156,101 +166,138 @@ export class UploadModalComponent {
       form.append('name', doc['name']);
       form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
     } else {
-      form = new FormData();
-      form.append('name', doc['name']);
-      form.append('lead', lead);
+      if (this.isGenericComponent) {
+        form = new FormData();
+        form.append('name', doc['name']);
+      } else {
+        if (this.meta) {
+          form = new FormData();
+          form.append('name', doc['name']);
+          form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
+        } else {
+          form = new FormData();
+          form.append('name', doc['name']);
+          form.append('lead', lead);
+        }
+      }
     }
+    if (this.isGenericComponent) {
+      if (this.documentIds[this.activeFileIndex]) {
+        this.service.updateGenericDocs(this.documentIds[this.activeFileIndex], form).subscribe(result => {
+          if (result) {
+            this.setToast('Document metadata has been edited.');
+          }
+        }, error => {
+          this.setToast('Document metadata could not be edited.');
+        });
+      }
+    } else {
+      this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
+        if (result) {
+          this.setToast('Document metadata has been edited.');
+        }
+      }, error => {
+        this.setToast('Document metadata could not be edited.');
+      });
+    }
+  }
 
-    this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
-      this.snackbarService.add({
-        msg: 'Document metadata has been edited.',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 2000
-      });
-      this.closeModal();
-    }, error => {
-      this.snackbarService.add({
-        msg: 'Document metadata could not be edited.',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 2000
-      });
-      this.closeModal();
-    }
-    )
+  setToast(msg) {
+    this.snackbarService.add({
+      msg: msg,
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
+    this.closeModal();
   }
 
   submitForm() {
-      let lead;
-      let form;
-      this.successUpload = 0;
-      
-      if (this.insidePane) {
-        lead = this.navigateId;
-      } else {
-        lead = localStorage.getItem('leadId');
-      }
+    let lead;
+    let form;
+    this.successUpload = 0;
 
-      // Upload each of the files.
-      this.overallForm.value.forEach((doc, index) => {
-        if (doc['roNumber']) {
+    if (this.insidePane) {
+      lead = this.navigateId;
+    } else {
+      lead = localStorage.getItem('leadId');
+    }
+
+    // Upload each of the files.
+    this.overallForm.value.forEach((doc, index) => {
+      if (doc['roNumber']) {
+        form = new FormData();
+        if (doc['lineItems']) {
+          form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+        } else {
+          form.append('lineItems', '[]');
+        }
+        form.append('roStartDate', doc['roDateRange'].split(',')[0]);
+        form.append('roEndDate', doc['roDateRange'].split(',')[1]);
+        form.append('lead', lead);
+        form.append('document', this.files[index], this.files[index]['name']);
+        form.append('roDate', doc['roDate']);
+        form.append('roValue', doc['roValue']);
+        form.append('roNumber', doc['roNumber']);
+        form.append('name', doc['name']);
+        form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
+      } else {
+        if (this.isGenericComponent) {
           form = new FormData();
-          if (doc['lineItems']) {
-            form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
+          form.append('file', this.files[index], this.files[index]['name']);
+          form.append('name', doc['name']);
+        } else {
+          if (this.meta) {
+            form = new FormData();
+            form.append('document', this.files[index], this.files[index]['name']);
+            form.append('name', doc['name']);
+            form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
           } else {
-            form.append('lineItems', '[]');
-          } 
-          form.append('roStartDate', doc['roDateRange'].split(',')[0]);
-          form.append('roEndDate', doc['roDateRange'].split(',')[1]);
-          form.append('lead', lead);
-          form.append('document', this.files[index], this.files[index]['name']);
-          form.append('roDate', doc['roDate']);
-          form.append('roValue', doc['roValue']);
-          form.append('roNumber', doc['roNumber']);
-          form.append('name', doc['name']);
-          form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
-        } else {
-          form = new FormData();
-          form.append('document', this.files[index], this.files[index]['name']);
-          form.append('name', doc['name']);
-          form.append('lead', lead);
+            form = new FormData();
+            form.append('document', this.files[index], this.files[index]['name']);
+            form.append('name', doc['name']);
+            form.append('lead', lead);
+          }
         }
-       
-        if ((this.insidePane && this.navigateId) || !this.insidePane) {
-          this.service.uploadDocuments(this.url, form).subscribe(result => {
-            if (result) {
-              this.successUpload = this.successUpload + 1;
+      }
+      if (this.isGenericComponent) {
+        this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
+          if (result) {
+            this.successUpload = this.successUpload + 1;
+          }
+          this.checkIfAllDocsUploaded();
+        });
+      } else {
+        this.service.uploadDocuments(this.url, form).subscribe(result => {
+          if (result) {
+            this.successUpload = this.successUpload + 1;
+          }
+          this.checkIfAllDocsUploaded();
+        });
+      }
+    });
+  }
+
+  checkIfAllDocsUploaded() {
+    if (this.successUpload === this.overallForm.value.length) {
+      this.snackbarService.add({
+        msg: 'Documents have been uploaded.',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
             }
-            if (this.successUpload === this.overallForm.value.length) {
-              this.snackbarService.add({
-                msg: 'Documents have been uploaded.',
-                action: [
-                  {
-                    text: "Close",
-                    onClick: () => {
-                      this.snackbarService.clear();
-                    }
-                  }],
-                timeout: 2000
-              });
-              this.closeModal();
-            }
-          })
-        } else {
-          this.closeModalForUpload();
-        }
-    })
+          }],
+        timeout: 2000
+      });
+      this.closeModal();
+    }
   }
 
   setActiveFileIndex(index) {
@@ -288,6 +335,7 @@ export class UploadModalComponent {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
         this.url = result.results[0]['url'];
+        this.meta = result.results[0]['meta'];
 
         // Filter out form fields
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);

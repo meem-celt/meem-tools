@@ -148,14 +148,19 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setUrlByOtherField(lookUp, '');
         }
       });
-    }
+    } 
   }
 
   setUrlByOtherField(lookUp, id) {
     if(lookUp['setUrl']) {
       this.form.controls[this.fields.key].setValue('');
       let url = this.fields.metaData['lookUp']['fieldUrl'];
-      url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';
+      if (lookUp['setUrlByName']) {
+        let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
+        url = url + name + '/?fields=id,name&';        
+      } else {
+        url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';        
+      }
       this.fields.url = url;        
     }
   }
