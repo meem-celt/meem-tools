@@ -436,6 +436,11 @@ export class FieldControlService {
             keys.push(field.metaData['range_keys']['end_date'])
           }
           break;
+        case (InputFieldConfig.typeheadDropdown):
+          if ('metaData' in field && 'additional_keys' in field.metaData) {
+            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
+          }
+          break;
       }
     });
     return keys;
