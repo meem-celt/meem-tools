@@ -1,14 +1,16 @@
 <div [formGroup]="form" class="form-group mb-5">
-    <label [attr.for]="fields.key">{{fields.label}} <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
-    <br>
-    <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of badges">
-        <span class="text">{{ val.name }}</span>
-        <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ml-2 table-delete-btn"><span
-            class="icon2-cross text"></span></a>
-    </span>
-    <br>
+    <div>
+        <label [attr.for]="fields.key">{{fields.label}} <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
+    </div>
+    <div>
+        <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of badges">
+            <span class="text">{{ val.name }}</span>
+            <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ml-2 table-delete-btn"><span
+                class="icon2-cross text"></span></a>
+        </span>
+    </div>
     <div class="dropdown"  #dropDown>
-        <button type="button" class="btn btn-link btn-sm" (click)="toggle();search('')">+ Add More</button>
+        <button type="button" class="btn btn-link btn-sm" (click)="toggle();search('');">+ Add {{fields.label}}</button>
         <div class="col-12 dropdown-content" *ngIf="show">
             <div class="input-group add-on">
                 <input class="form-control" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)"/>
