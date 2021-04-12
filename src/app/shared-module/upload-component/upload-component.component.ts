@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
 import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 'ngx-file-drop';
 
 @Component({
@@ -6,12 +6,13 @@ import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 
   templateUrl: './upload-component.component.html',
   styleUrls: ['./upload-component.component.scss']
 })
-export class UploadComponent implements OnInit {
+export class UploadComponent implements OnChanges {
   public files: NgxFileDropEntry[] = [];
   public filesArray = [];
   public activeIndex = -1;
 
   @Input() form: any;
+  @Input() inputFilesArray: any;
 
   // Emitter is called whenever there is a change in the files array.
   @Output() public fileUploaded = new EventEmitter<any>();
@@ -68,7 +69,10 @@ export class UploadComponent implements OnInit {
     this.currentFileIndex.emit(this.activeIndex);
   }
 
-  ngOnInit(): void {
+  ngOnChanges(changes) {
+    if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
+      this.filesArray = [...changes.inputFilesArray.currentValue];
+      this.setActiveTab(0);
+    } 
   }
-
 }

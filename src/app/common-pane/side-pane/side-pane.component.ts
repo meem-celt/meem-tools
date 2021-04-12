@@ -102,6 +102,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (fields.showAddMore) {
         this.addMore = fields.showAddMore;
       }
+
+      // Check if edit
+      if (this.formSubmitUrl && this.id && !this.isFormReset) {
+        fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
+      }
+
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
