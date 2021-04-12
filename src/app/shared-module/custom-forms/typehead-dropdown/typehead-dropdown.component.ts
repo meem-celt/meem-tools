@@ -126,7 +126,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setUrlByOtherField(lookUp, '');
         }
       });
-    } else (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'] && this.f)
+    } 
   }
 
   setUrlByOtherField(lookUp, id) {

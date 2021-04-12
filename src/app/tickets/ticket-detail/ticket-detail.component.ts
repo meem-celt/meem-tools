@@ -106,7 +106,7 @@ export class TicketDetailComponent implements OnInit {
   formChangeListener() {
     // Assigned To
     this.ticketDetailForm.controls['assignedTo'].valueChanges.subscribe(value => {
-      if (value.id !== this.editObject['assignedTo'].id) {
+      if (value && value.id !== this.editObject['assignedTo'].id) {
         let newObject = {...this.editObject, assignedTo: value};
         this.patchTicket(this.getValuesForSubmission(newObject));
       }

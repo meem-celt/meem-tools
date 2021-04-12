@@ -229,7 +229,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (element.countEndPoint) {
       let url = element.countEndPoint;
 
-      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments' && element.controlType !== 'datatableDocumentsGeneric') {
+      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments') {
         url += this.urlId;
       }
       if (this.externalDatatableFilterParams && !element['metaFilters']) {
@@ -253,6 +253,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           }      
         }
       } else {
+        console.log('abcd', this.urlId);
         this.getTotalCount(element, url, totalTabs, index);
       }
     } else {
