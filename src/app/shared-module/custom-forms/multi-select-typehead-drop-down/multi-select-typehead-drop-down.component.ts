@@ -14,6 +14,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   @ViewChild('textArea') textArea: ElementRef;
   show = false;
+  hidden: boolean = false;
   options = [];
   searchText: string = '';
 
@@ -260,7 +261,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
       this.next = 0;
       this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
-      this.getData();
+      if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
+        this.hidden = false;
+        this.getData();
+      } else {
+        this.hidden = true;
+      }
     }
 
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
