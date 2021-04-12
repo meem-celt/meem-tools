@@ -122,7 +122,7 @@ export class EllipsesDirective implements AfterViewInit {
           this.setTooltip(topForRightTooltip, leftForRightTooltip, `ng-tooltip-left`);
           break;
         case('left'):
-          this.setTooltip(topForLeftTooltip, leftForLeftTooltip, `ng-tooltip-right`);
+          this.setTooltip(topForLeftTooltip + 3, leftForLeftTooltip - 10 , `ng-tooltip-right`);
           break;
        }
     } else {
@@ -131,7 +131,7 @@ export class EllipsesDirective implements AfterViewInit {
       } else if (topForBottomTooltip > 0 && leftForBottomTooltip > 0) {
         this.setTooltip(topForBottomTooltip, leftForBottomTooltip, `ng-tooltip-bottom`);
       } else if (topForLeftTooltip > 0 && leftForLeftTooltip > 0) {
-        this.setTooltip(topForLeftTooltip, leftForLeftTooltip, `ng-tooltip-right`);
+        this.setTooltip(topForLeftTooltip + 3, leftForLeftTooltip - 10, `ng-tooltip-right`);
       } else if (topForRightTooltip > 0 && leftForRightTooltip > 0) {
         this.setTooltip(topForRightTooltip, leftForRightTooltip, `ng-tooltip-left`);
       }
