@@ -78,7 +78,6 @@ export class UploadModalComponent {
         if (this.overallForm.length === 0) {
           this.openModal(this.formGroupName);
         }
-        this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
       }
     })
 
