@@ -15,7 +15,7 @@
     <div class="grid-item" *ngFor="let data of data_dict | slice: 0: metaCountDisplay;let i=index"
       [ngClass]="data.name ? '' : 'p-0'">
       <span *ngIf="data.name">
-        <div class="t-12 d-color" *ngIf="data.value" style="max-width: 150px;"  appEllipses>{{ data.value }}</div>
+        <div class="t-12 d-color" *ngIf="data.value" style="max-width: 150px;"  appEllipses placement="left">{{ data.value }}</div>
         <div class="t-12 d-color" *ngIf="!data.value">-</div>
         <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
       </span>
