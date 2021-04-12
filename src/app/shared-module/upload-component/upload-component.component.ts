@@ -72,7 +72,7 @@ export class UploadComponent implements OnChanges {
   ngOnChanges(changes) {
     if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
       this.filesArray = [...changes.inputFilesArray.currentValue];
-      this.setActiveTab(0);
+      this.setActiveTab(this.filesArray.length - 1);
     } 
   }
 }
