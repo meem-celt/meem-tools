@@ -51,6 +51,7 @@ export class LeadSummaryComponent implements OnInit {
   }
 
   ngOnInit() {
+    localStorage.removeItem('leadId');
     this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
   }
 

@@ -77,6 +77,8 @@ export class UploadModalComponent {
         // Modal was closed without uploading anything
         if (this.overallForm.length === 0) {
           this.openModal(this.formGroupName);
+        } else {
+          this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
         }
       }
     })
@@ -96,9 +98,9 @@ export class UploadModalComponent {
       this.files = [];
       this.documentIds = [];
       this.overallForm = new FormArray([]);
+      this.closedFromPane = false;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
       this.editMode = false;
-      this.closedFromPane = true;
     }
   }
 
@@ -109,6 +111,7 @@ export class UploadModalComponent {
       this.files = [];
       this.documentIds = [];
       this.overallForm = new FormArray([]);
+      this.closedFromPane = false;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.insidePane === false) {
@@ -122,7 +125,6 @@ export class UploadModalComponent {
       }
 
       this.editMode = false;
-      this.closedFromPane = true;
     }
   }
 
@@ -152,7 +154,7 @@ export class UploadModalComponent {
       form.append('roValue', doc['roValue']);
       form.append('roNumber', doc['roNumber']);
       form.append('name', doc['name']);
-      form.append('roBrandName', doc['roBrandName']);
+      form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
     } else {
       form = new FormData();
       form.append('name', doc['name']);
@@ -217,7 +219,7 @@ export class UploadModalComponent {
           form.append('roValue', doc['roValue']);
           form.append('roNumber', doc['roNumber']);
           form.append('name', doc['name']);
-          form.append('roBrandName', doc['roBrandName']);
+          form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
         } else {
           form = new FormData();
           form.append('document', this.files[index], this.files[index]['name']);
@@ -296,6 +298,7 @@ export class UploadModalComponent {
 
   ngOnDestroy() {
     this.navigateIdSubscription.unsubscribe();
+    this.uploadSubscription.unsubscribe();
   }
 
 }
