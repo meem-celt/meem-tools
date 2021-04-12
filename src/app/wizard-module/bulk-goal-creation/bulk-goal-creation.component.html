@@ -1,12 +1,14 @@
 <div class="d-flex w-100 h-100">
     <div class="col-3 p-0 h-100 overflow-auto border-right">
         <bulk-goal-line-items [lineItems]="data" [itemSelected]="lineItemSelected" [lead]="lead"
-            (lineItemSelection)="lineItemSelection($event);" (fileUploaded)="loadData();"></bulk-goal-line-items>
+            (lineItemSelection)="lineItemSelection($event);" (valueUpdate)="updateStorage($event)" 
+            (fileUploaded)="loadData();"></bulk-goal-line-items>
     </div>
     <div class="col-3 p-0 h-100 border-right">
         <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" 
-                (valueUpdate)="updateStorage($event)" (goalChangeOutput)="updateGoalSelected($event)"
-                (selectedGoalDelete)="selectedGoalDelete=$event;"></wizard-goal-listing>
+                [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" (valueUpdate)="updateStorage($event)" 
+                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;">
+        </wizard-goal-listing>
     </div>
     <div class="col-6 p-0 h-100">
         <wizard-goal-detail (valueUpdated)="updateStorage($event)" [data]="data[lineItemSelected]" 

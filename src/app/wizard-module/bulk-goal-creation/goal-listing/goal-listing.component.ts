@@ -15,6 +15,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
   @Input() data: any;
   @Input() processedData: any;
+  @Input() adServerFilters: string;
+  @Input() operationTitle: string;
+  
   existing = true;
   submit = true;
   showListing = {};
@@ -31,7 +34,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.createNewForm();
-    this.getAdServerList();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -42,10 +44,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
         this.goalSelected[key] = undefined;
       });
     }
+    if (changes.adServerFilters && changes.adServerFilters.currentValue) {
+      this.getAdServerList(changes.adServerFilters.currentValue);
+    }
   }
 
-  getAdServerList() {
-    this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
+  getAdServerList(adServerName) {
+    this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id&name__in='.concat(adServerName)).subscribe(result => {
       if (result.results) {
         this.adServerList = result.results;
         this.adServerList.forEach(el => {
