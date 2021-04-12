@@ -128,7 +128,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   submitForm(event) {
     let flag = true;
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(), event, { 'status': this.form ? this.form.valid : false });
+      Object.assign(this.getDataAdserver(), event, { 'status': this.form ? this.form.valid ? 'completed' : 'pending completion' : 'pending completion' });
     } else {
       setTimeout(() => {
         flag = false;
