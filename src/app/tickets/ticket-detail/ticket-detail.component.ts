@@ -190,4 +190,7 @@ export class TicketDetailComponent implements OnInit {
       });
   }
 
+  ngOnDestroy() {
+    localStorage.removeItem('ticketId');
+  }
 }

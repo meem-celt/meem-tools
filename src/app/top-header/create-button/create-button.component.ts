@@ -76,10 +76,8 @@ export class CreateButtonComponent implements OnInit {
           this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true});
           break;  
       default:
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': key , 'navigationUrl' : CreateButton.navigationUrl[key]});
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key , 'navigationUrl' : CreateButton.navigationUrl[config.key]});
         break;
     }
-    
   }
-
 }

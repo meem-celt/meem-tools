@@ -58,7 +58,6 @@ export class UploadModalComponent {
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
-        this.isGenericComponent = result['isGenericComponent'];
         this.openModal(this.formGroupName);
         if (Array.isArray(result['docs'])) {
           this.hide = true;
@@ -94,11 +93,7 @@ export class UploadModalComponent {
         this.navigateId = result['navigateId'];
         this.submitForm();
       }
-    });
-
-    this.route.params.subscribe(params => {
-      this.pageId = params['id'];
-    });
+    })
   }
 
   closeModalWithoutReload() {
@@ -164,7 +159,7 @@ export class UploadModalComponent {
       form.append('roValue', doc['roValue']);
       form.append('roNumber', doc['roNumber']);
       form.append('name', doc['name']);
-      form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
+      form.append('roBrandName', doc['roBrandName']);
     } else {
       if (this.isGenericComponent) {
         form = new FormData();
@@ -245,7 +240,7 @@ export class UploadModalComponent {
         form.append('roValue', doc['roValue']);
         form.append('roNumber', doc['roNumber']);
         form.append('name', doc['name']);
-        form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
+        form.append('roBrandName', doc['roBrandName']);
       } else {
         if (this.isGenericComponent) {
           form = new FormData();
@@ -273,12 +268,16 @@ export class UploadModalComponent {
           this.checkIfAllDocsUploaded();
         });
       } else {
-        this.service.uploadDocuments(this.url, form).subscribe(result => {
-          if (result) {
-            this.successUpload = this.successUpload + 1;
-          }
-          this.checkIfAllDocsUploaded();
-        });
+        if ((this.insidePane && this.navigateId) || !this.insidePane) {
+          this.service.uploadDocuments(this.url, form).subscribe(result => {
+            if (result) {
+              this.successUpload = this.successUpload + 1;
+            }
+            this.checkIfAllDocsUploaded();
+          });
+        } else {
+          this.closeModalForUpload();
+        }
       }
     });
   }
@@ -341,7 +340,7 @@ export class UploadModalComponent {
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
       }
     })
-    this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
+    this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md', keyboard: false, ignoreBackdropClick: true });
   }
 
   ngOnDestroy() {
