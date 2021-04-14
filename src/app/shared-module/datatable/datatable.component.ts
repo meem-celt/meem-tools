@@ -314,7 +314,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.tableConfigAPI.unsubscribe();
     }
     this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
-      if (result && result.dataURL && result.columns) {
+      if (result && result.columns) {
         if (result.dataURL) {
           if (this.urlId) {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
