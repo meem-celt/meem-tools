@@ -131,11 +131,6 @@ export class TopHalfActionComponent implements OnInit {
             this.checkIfLeadHasError();
             this.setToast('Lead has been submitted for approvals successfully');
           }
-          setTimeout(() => {
-            if(res && res['deal_id']) {
-              window.open('/oms/deal-read/' + res['deal_id'], '_blank');
-           }
-          },2000)
         }
       }
     }, err => {
