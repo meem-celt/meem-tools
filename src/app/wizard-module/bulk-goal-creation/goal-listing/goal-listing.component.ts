@@ -23,7 +23,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
   showListing = {};
   form: FormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
-  mouseHover: {} = {};
   adServerList: number[] = [];
   goalTemplateFormGroup: any = {};
   goalTemplateData: any = {};
@@ -54,7 +53,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
       if (result.results) {
         this.adServerList = result.results;
         this.adServerList.forEach(el => {
-          Object.assign(this.mouseHover, {[el['id']]: []});
           Object.assign(this.showListing, {[el['name']]: true});
         });
       }
@@ -170,7 +168,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   addGoal(adserver) {
     this.getGoals().push(this.getRawPushGoalData(adserver));
-    this.mouseHover[adserver.id].push(false);
     this.addProcessGoal(adserver);
   }
 
