@@ -37,7 +37,7 @@
                         [tableId]="activeWizardTab['dataConfig']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
                     <app-targeting *ngSwitchCase="'targetingComponent'" [preset]="''" [targetingData]="displayData"
-                        [targetingType]="'goal'" [adServer]="adServer"></app-targeting>
+                        [targetingType]="'goal'" [adServer]="server"></app-targeting>
                 </div>
             </div>
         </div>

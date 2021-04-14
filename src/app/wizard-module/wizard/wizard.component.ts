@@ -20,9 +20,8 @@ export class WizardComponent implements OnInit, OnDestroy {
   wizardTabs: any;
   displayData = {};
   activeWizardTab: any;
-  adServer: string = 'DFP';
+  server: string = '';
   activeTabIndex: number = 0;
-  adServer: string = 'DFP';
   jump: number = 0;
   id: number;
   caption: string = "Enter Details";
@@ -32,6 +31,9 @@ export class WizardComponent implements OnInit, OnDestroy {
   isFormValid = false;
   wizardData: any;
   dataTableHeight: string;
+
+  listenToValue: string = '';
+  listenToValueURL: string = '';
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
@@ -66,6 +68,12 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.wizardTabs = result[0].tab;
         this.changeTab(true);
         this.setWizardData();
+        
+        // Check if it has listener value.
+        if (result[0]['meta'] && result[0]['listenToValue']) {
+          this.listenToValue = result[0]['listenToValue'];
+          this.listenToValueURL = result[0]['listenToValueURL'];
+        }
       }
     });
   }
@@ -86,8 +94,15 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
     
     if (sessionStorage.getItem("wizard")) {
+      if (this.listenToValue && this.listenToValueURL) {
+        this.service.getBaseURL(this.listenToValueURL).subscribe(result => {
+
+        })
+      }
       this.service.getRadioButtonOptions().subscribe(result => {
-        this.adServer = result.results.find(item => item.id === JSON.parse(sessionStorage.getItem("wizard"))['adserver']).name;
+        if (JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]) {
+          this[this.listenToValue] = result.results.find(item => item.id === JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]).name;
+        }
       })
     }
 
