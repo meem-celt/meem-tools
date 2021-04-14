@@ -315,20 +315,22 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
     this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if (result && result.dataURL && result.columns) {
-        if (this.urlId) {
-          this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
-          this.dataURL = result.dataURL + this.urlId;
-        } else if (this.customConfig) {
-          if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
-            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-            this.dataURL = result.dataURL + this.userId + '&';
+        if (result.dataURL) {
+          if (this.urlId) {
+            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
+            this.dataURL = result.dataURL + this.urlId;
+          } else if (this.customConfig) {
+            if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
+              this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+              this.dataURL = result.dataURL + this.userId + '&';
+            } else {
+              this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
+              this.dataURL = this.customConfig['url'];
+            }
           } else {
-            this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
-            this.dataURL = this.customConfig['url'];
+            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
+            this.dataURL = result.dataURL;
           }
-        } else {
-          this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
-          this.dataURL = result.dataURL;
         }
         this.dataTableTitle = result.name;
         this.columns = result.columns;
