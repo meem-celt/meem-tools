@@ -134,6 +134,8 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
 import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
 import { RouterModule } from '@angular/router';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
+import { ClientNameConventionService } from '../_services/clientNameConvention.service';
+import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 
 @NgModule({
   declarations: [
@@ -247,7 +249,8 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
     CommonTextFormatComponent,
     RevenueReconciledComponent,
     LeadMetadataComponent,
-    DatatableDocumentsGenericComponent
+    DatatableDocumentsGenericComponent,
+    ClientNameConventionPipe
   ],
   imports: [
     CommonModule,
@@ -313,7 +316,8 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
     DictToArrayPipe,
     LeadMetadataComponent,
     TopHalfActionComponent,
-    StatusHTMLPipe
+    StatusHTMLPipe,
+    ClientNameConventionPipe
   ],
   providers: [
     FormatNumberPipe,
@@ -322,6 +326,8 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
     SnackbarService,
     DialogBoxService,
     AlignValuesRightPipe,
+    ClientNameConventionService,
+    ClientNameConventionPipe
   ],
 })
 export class SharedModuleModule { }
