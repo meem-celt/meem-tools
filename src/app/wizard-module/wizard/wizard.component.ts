@@ -20,6 +20,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   wizardTabs: any;
   displayData = {};
   activeWizardTab: any;
+  adServer: string = 'DFP';
   activeTabIndex: number = 0;
   adServer: string = 'DFP';
   jump: number = 0;

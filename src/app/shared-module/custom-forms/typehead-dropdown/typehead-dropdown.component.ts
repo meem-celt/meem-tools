@@ -11,6 +11,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class TypeheadDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
@@ -108,6 +109,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValueOrUrlByOtherFields() {
+
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
       const lookUp = this.fields.metaData['lookUp'];
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
