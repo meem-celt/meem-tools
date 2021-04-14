@@ -50,6 +50,7 @@ export class LineItemsComponent implements OnChanges {
           const formData = new FormData()
           formData.append('bulkUploadTemplate', file);
           formData.append('lead', data['lead']['id']);
+          formData.append('leadType', data['leadType']['id']);
 
           this.api.uploadBulkGoalExcel(formData).subscribe(result => {
             if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
