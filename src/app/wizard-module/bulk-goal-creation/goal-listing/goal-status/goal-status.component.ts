@@ -18,6 +18,6 @@ export class GoalStatusComponent implements OnChanges {
   }
 
   get goalStatus() {
-    return this.status['status'] ? this.status['status'].toString().toLowerCase() : this.status['status'];
+    return this.status['formValidationStatus'] ? this.status['formValidationStatus'].toString().toLowerCase() : this.status['formValidationStatus'];
   }
 }
