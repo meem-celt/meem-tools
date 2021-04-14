@@ -3,6 +3,7 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 @Component({
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
@@ -26,9 +27,10 @@ export class LeadSummaryComponent implements OnInit {
 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
+    private clientNameConventionService: ClientNameConventionService,
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
-    this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
+    this.setTitle();
     if (this.router.url === '/core') {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
@@ -51,11 +53,26 @@ export class LeadSummaryComponent implements OnInit {
   }
 
   ngOnInit() {
-    localStorage.removeItem('leadId');
-    this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
+    
   }
 
   toggleView(event) {
     this.hide = event;
+  }
+
+  setTitle() {
+    this.clientNameConventionService.getClientNameConventions().subscribe(result => {
+      if (result && Array.isArray(result)) {
+        const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
+        if (index >= 0) {
+          this.title = result[index]['value'].toString();
+        }
+      }
+      this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
+      this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
+    }, error => {
+      this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
+      this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
+    });
   }
 }

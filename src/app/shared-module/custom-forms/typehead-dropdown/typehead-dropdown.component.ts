@@ -41,6 +41,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.setValueOnChange();
     }
 
+    this.setInitialValueDynamically();
     this.setDefaultValue();
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
@@ -234,6 +235,28 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       });
     }
     this.cdr.detectChanges();
+  }
+
+  setInitialValueDynamically() {
+    if (this.fields.metaData && this.fields.metaData['initialDynamicValue']) {
+      const dynamicSetValueMeta = this.fields.metaData['initialDynamicValue'];
+      let filters = {};
+      dynamicSetValueMeta['lookUps'].forEach(pair => {
+        const controller = this.form.controls[pair['key']].valueChanges.subscribe((value) => {
+          if (value && value.hasOwnProperty("id")) {
+            filters[pair['field']] = value.id;
+          }
+        });
+        if (controller) {
+          controller.unsubscribe();
+        }
+      });
+      this.service.getBaseURL(dynamicSetValueMeta['url'].concat(this.service.toQueryParams(filters))).subscribe(result => {
+        if (result && result.results && result.results[0]) {
+          this.setValue(result.results[0], true);
+        }
+      });
+    }
   }
 
   @HostListener('document:mousedown', ['$event'])

@@ -70,4 +70,5 @@ export class AppConfig {
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
     public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
+    public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
 }

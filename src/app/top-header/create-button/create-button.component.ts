@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
@@ -16,6 +17,7 @@ export class CreateButtonComponent implements OnInit {
 
   constructor(private dataShare: DataShareService,
     private service: ApiService,
+    private clientNameService: ClientNameConventionService,
     public router: Router) { }
 
   ngOnInit() {
@@ -51,6 +53,17 @@ export class CreateButtonComponent implements OnInit {
     }
     if (url in CreateButton.createButtons) {
       this.createConfig = CreateButton.createButtons[url];
+      this.createConfig.forEach(element => {
+        this.clientNameService.getClientNameConventions().subscribe(result => {
+          if (result && Array.isArray(result)) {
+            const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
+            if (index >= 0) {
+              element['name'] = result[index]['value'].toString();
+            }
+          }
+          return element;
+        })
+      });
     } else {
       this.createConfig = [];
     }
