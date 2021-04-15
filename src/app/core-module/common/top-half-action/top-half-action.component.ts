@@ -191,7 +191,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
           if(res['errors'].length === 0 && res['warnings'].length === 0) {
             this.checkIfLeadHasError();
             this.setToast('Lead has been submitted for approvals successfully');
-          }   
+          }
         }
       }
     }, err => {
