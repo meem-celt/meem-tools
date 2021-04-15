@@ -125,12 +125,10 @@ export class UploadModalComponent {
         } else if (this.editMode) {
           window.location.reload();
         }
-      } else {
-        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.routeURL, 'navigateId': this.navigateId });
-      }
-
+      } 
       this.editMode = false;
     }
+    this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.routeURL, 'navigateId': this.navigateId });
   }
 
   closeModalForUpload() {
@@ -224,62 +222,66 @@ export class UploadModalComponent {
     }
 
     // Upload each of the files.
-    this.overallForm.value.forEach((doc, index) => {
-      if (doc['roNumber']) {
-        form = new FormData();
-        if (doc['lineItems']) {
-          form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
-        } else {
-          form.append('lineItems', '[]');
-        }
-        form.append('roStartDate', doc['roDateRange'].split(',')[0]);
-        form.append('roEndDate', doc['roDateRange'].split(',')[1]);
-        form.append('lead', lead);
-        form.append('document', this.files[index], this.files[index]['name']);
-        form.append('roDate', doc['roDate']);
-        form.append('roValue', doc['roValue']);
-        form.append('roNumber', doc['roNumber']);
-        form.append('name', doc['name']);
-        form.append('roBrandName', doc['roBrandName']);
-      } else {
-        if (this.isGenericComponent) {
+    if (this.overallForm.value.length > 0) {
+      this.overallForm.value.forEach((doc, index) => {
+        if (doc['roNumber']) {
           form = new FormData();
-          form.append('file', this.files[index], this.files[index]['name']);
-          form.append('name', doc['name']);
-        } else {
-          if (this.meta) {
-            form = new FormData();
-            form.append('document', this.files[index], this.files[index]['name']);
-            form.append('name', doc['name']);
-            form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
+          if (doc['lineItems']) {
+            form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
           } else {
+            form.append('lineItems', '[]');
+          }
+          form.append('roStartDate', doc['roDateRange'].split(',')[0]);
+          form.append('roEndDate', doc['roDateRange'].split(',')[1]);
+          form.append('lead', lead);
+          form.append('document', this.files[index], this.files[index]['name']);
+          form.append('roDate', doc['roDate']);
+          form.append('roValue', doc['roValue']);
+          form.append('roNumber', doc['roNumber']);
+          form.append('name', doc['name']);
+          form.append('roBrandName', doc['roBrandName']);
+        } else {
+          if (this.isGenericComponent) {
             form = new FormData();
-            form.append('document', this.files[index], this.files[index]['name']);
+            form.append('file', this.files[index], this.files[index]['name']);
             form.append('name', doc['name']);
-            form.append('lead', lead);
+          } else {
+            if (this.meta) {
+              form = new FormData();
+              form.append('document', this.files[index], this.files[index]['name']);
+              form.append('name', doc['name']);
+              form.append(this.meta['entityParameter'], localStorage.getItem(this.meta['entityParameterLocalStorageKey']));
+            } else {
+              form = new FormData();
+              form.append('document', this.files[index], this.files[index]['name']);
+              form.append('name', doc['name']);
+              form.append('lead', lead);
+            }
           }
         }
-      }
-      if (this.isGenericComponent) {
-        this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
-          if (result) {
-            this.successUpload = this.successUpload + 1;
-          }
-          this.checkIfAllDocsUploaded();
-        });
-      } else {
-        if ((this.insidePane && this.navigateId) || !this.insidePane) {
-          this.service.uploadDocuments(this.url, form).subscribe(result => {
+        if (this.isGenericComponent) {
+          this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
             if (result) {
               this.successUpload = this.successUpload + 1;
             }
             this.checkIfAllDocsUploaded();
           });
         } else {
-          this.closeModalForUpload();
+          if ((this.insidePane && this.navigateId) || !this.insidePane) {
+            this.service.uploadDocuments(this.url, form).subscribe(result => {
+              if (result) {
+                this.successUpload = this.successUpload + 1;
+              }
+              this.checkIfAllDocsUploaded();
+            });
+          } else {
+            this.closeModalForUpload();
+          }
         }
-      }
-    });
+      });
+    } else {
+      this.closeModal();
+    }
   }
 
   checkIfAllDocsUploaded() {

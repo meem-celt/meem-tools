@@ -20,10 +20,9 @@ export class UploadButtonComponent implements OnInit {
 
   openUploadModal() {
     switch(this.formName) {
-      case 'uploadRODocuments':
+      case 'createLead':
         this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO, 'insidePane': this.fields.metaData['insidePane'] ? true : false});
       break;
-
       case 'createTicket':
         this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': TICKETS_UPLOAD, 'insidePane': this.fields.metaData['insidePane'] ? true : false});
         break;
