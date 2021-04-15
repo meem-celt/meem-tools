@@ -24,7 +24,7 @@
         <div class="border-bottom"></div>
         <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'">
             <div class="col-12 flex-grow-1 h-100">
-                <div style="overflow-x: hidden;" class="h-100 overflow-hidden" [ngSwitch]="activeWizardTab.controlType">
+                <div style="overflow-x: hidden;" class="h-100" [ngSwitch]="activeWizardTab.controlType">
                     <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
                         (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup" [submit]="submit"
                         (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
