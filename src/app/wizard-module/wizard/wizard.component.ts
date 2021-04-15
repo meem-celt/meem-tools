@@ -20,6 +20,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   wizardTabs: any;
   displayData = {};
   activeWizardTab: any;
+  server: string = '';
   activeTabIndex: number = 0;
   jump: number = 0;
   id: number;
@@ -32,6 +33,8 @@ export class WizardComponent implements OnInit, OnDestroy {
   dataTableHeight: string;
 
   changeTabFlag = 0;
+  listenToValue: string = '';
+  listenToValueURL: string = '';
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
@@ -52,7 +55,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   confirmModalCloseFunc() {
     this.ngOnDestroy();
-  } 
+  }
 
   openModal() {
     // this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
@@ -66,6 +69,12 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.wizardTabs = result[0].tab;
         this.changeTab(true);
         this.setWizardData();
+
+        // Check if it has listener value.
+        if (result[0]['meta'] && result[0]['listenToValue']) {
+          this.listenToValue = result[0]['listenToValue'];
+          this.listenToValueURL = result[0]['listenToValueURL'];
+        }
       }
     });
   }
@@ -73,7 +82,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     sessionStorage.setItem("wizard", JSON.stringify(BulkUpload.response()));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(BulkUpload.response()));
-    this.loaded =true;
+    this.loaded = true;
   }
 
   handleTabChanged(jump) {
@@ -90,9 +99,18 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
-      this.title = this.activeWizardTab.meta['title'];
-    } else {
-      this.title = null;
+
+      if (sessionStorage.getItem("wizard")) {
+        if (JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]) {
+          this[this.listenToValue] = JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]['name'];
+        }
+      }
+
+      if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+        this.title = this.activeWizardTab.meta['title'];
+      } else {
+        this.title = null;
+      }
     }
   }
 
