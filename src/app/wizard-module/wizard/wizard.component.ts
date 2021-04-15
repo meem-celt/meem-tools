@@ -94,16 +94,9 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
     
     if (sessionStorage.getItem("wizard")) {
-      if (this.listenToValue && this.listenToValueURL) {
-        this.service.getBaseURL(this.listenToValueURL).subscribe(result => {
-
-        })
+      if (JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]) {
+        this[this.listenToValue] = JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]['name'];
       }
-      this.service.getRadioButtonOptions().subscribe(result => {
-        if (JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]) {
-          this[this.listenToValue] = result.results.find(item => item.id === JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]).name;
-        }
-      })
     }
 
     if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {

@@ -109,7 +109,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValueOrUrlByOtherFields() {
-
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
       const lookUp = this.fields.metaData['lookUp'];
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {

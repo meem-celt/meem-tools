@@ -36,8 +36,10 @@
                     <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [tableId]="activeWizardTab['dataConfig']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
-                    <app-targeting *ngSwitchCase="'targetingComponent'" [preset]="''" [targetingData]="displayData"
+                    <ng-container *ngIf="server !== 'Fixed'">
+                        <app-targeting *ngSwitchCase="'targetingComponent'" [preset]="''" [targetingData]="displayData"
                         [targetingType]="'goal'" [adServer]="server"></app-targeting>
+                    </ng-container>
                 </div>
             </div>
         </div>

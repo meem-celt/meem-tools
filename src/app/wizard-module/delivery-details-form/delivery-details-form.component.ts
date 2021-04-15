@@ -23,10 +23,7 @@ export class DeliveryDetailsFormComponent implements OnChanges {
   }
 
   ngOnInit() {
-    this.service.getRadioButtonOptions().subscribe(result => {
-      let adServerName = result.results.find(item => item.id === this.externalData['server']).name;
-      this.formName = `delivery_form_${adServerName}`;
-    })
+    this.formName = `delivery_form_${this.externalData['server']['name']}`;
   }
 
   ngOnChanges(changes: SimpleChanges) {
