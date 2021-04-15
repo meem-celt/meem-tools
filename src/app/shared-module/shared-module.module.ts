@@ -295,7 +295,8 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     DoubleClickFieldComponent,
     CommonDatatableComponent,
     TypeIconPipe,
-    CommonTextFormatComponent
+    CommonTextFormatComponent,
+    StatusHTMLPipe,
   ],
   providers: [
     FormatNumberPipe,
