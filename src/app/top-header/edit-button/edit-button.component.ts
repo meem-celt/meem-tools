@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { WizardComponent } from 'src/app/shared-module/wizard/wizard.component';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { EditButton } from './editButton';
 
