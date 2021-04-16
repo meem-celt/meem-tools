@@ -1,8 +1,8 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { BulkUpload } from '../_service/bulkUpload.service';
 
 @Component({
   selector: 'wizard',
@@ -14,6 +14,7 @@ import { BulkUpload } from '../_service/bulkUpload.service';
 })
 export class WizardComponent implements OnInit, OnDestroy {
   @Input() name: string;
+  @Input() id: number;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   wizardTitle: string;
@@ -23,7 +24,6 @@ export class WizardComponent implements OnInit, OnDestroy {
   server: string = '';
   activeTabIndex: number = 0;
   jump: number = 0;
-  id: number;
   caption: string = "Enter Details";
   submit = 0;
   loaded = false;
@@ -36,19 +36,16 @@ export class WizardComponent implements OnInit, OnDestroy {
   changeTabFlag = 0;
 
   constructor(private modalService: BsModalService,
+    private snackBarService: SnackbarService,
     private route: ActivatedRoute,
     private service: ApiService) {
 
     }
 
   ngOnInit(): void {
-    this.route.params.subscribe(params => {
-      this.id = params['id'];
-    });
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
   }
-
 
   closeModal() {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
@@ -142,27 +139,25 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
+      const url = this.wizardData['url'];
       const data = sessionStorage.getItem('wizardProcessed');
-      console.log('abcd');
-      // const url = this.wizardData['url'];
-      // const data = sessionStorage.getItem('wizardProcessed');
-      // this.service.postBaseURL(url, data).subscribe(result => {
-      //   if (result) {
-      //     this.snackBarService.add({
-      //       msg: "Bulk Goal Created",
-      //       timeout: 5000,
-      //       action: [{
-      //         text: "Close",
-      //         onClick: (snack) => {
-      //           this.snackBarService.remove(snack);
-      //         }
-      //       }]
-      //     });
-      //     this.ngOnDestroy();
-      //   }
-      // }, (error) => {
-      //   console.log(error);
-      // });
+      this.service.postBaseURL(url, data).subscribe(result => {
+        if (result) {
+          this.snackBarService.add({
+            msg: "Bulk Goal Created",
+            timeout: 5000,
+            action: [{
+              text: "Close",
+              onClick: (snack) => {
+                this.snackBarService.remove(snack);
+              }
+            }]
+          });
+          this.ngOnDestroy();
+        }
+      }, (error) => {
+        console.log(error);
+      });
     }
   }
 

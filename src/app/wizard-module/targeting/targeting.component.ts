@@ -25,15 +25,7 @@ export class TargetingComponent implements OnInit {
     }
   }
 
-  ngOnChanges(changes) {
-    if (changes.submit && changes.submit.currentValue) {
-      this.submit = changes.submit;
-    }
-    console.log(changes.targetingData)
-  }
-
   submitForm(event) {
-    console.log(event, 'here');
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
@@ -41,7 +33,6 @@ export class TargetingComponent implements OnInit {
   }
 
   saveProcessedData(event) {
-    console.log(event, 'abcd');
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
