@@ -86,7 +86,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   changeTab($event) {
-    if (this.activeTabIndex === (this.wizardTabs.length - 1)) {
+    if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
       this.submitWizard();
     } else {
       this.changeTabFlag = 0;
