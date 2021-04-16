@@ -86,13 +86,17 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   changeTab($event) {
-    this.changeTabFlag = 0;
-    this.activeTabIndex = this.jump;
-    this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
-      this.title = this.activeWizardTab.meta['title'];
+    if (this.activeTabIndex === (this.wizardTabs.length - 1)) {
+      this.submitWizard();
     } else {
-      this.title = null;
+      this.changeTabFlag = 0;
+      this.activeTabIndex = this.jump;
+      this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
+      if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+        this.title = this.activeWizardTab.meta['title'];
+      } else {
+        this.title = null;
+      }
     }
   }
 
