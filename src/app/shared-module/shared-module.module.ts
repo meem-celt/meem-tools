@@ -319,6 +319,7 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     StatusHTMLPipe,
     ClientNameConventionPipe,
     StatusHTMLPipe,
+    ClientNameConventionPipe
   ],
   providers: [
     FormatNumberPipe,
