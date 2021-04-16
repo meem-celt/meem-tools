@@ -6,13 +6,13 @@
     </div>
 </div>
 <div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane' : 'targeting'"
-    class="white-background row rounded m-0" *ngIf="loaded">
+    class="white-background row rounded m-0 h-100" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 200px;"
+    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr class="mt-0">
@@ -31,21 +31,53 @@
             </div>
         </div>
     </div>
-    <div class="p-0 loadingAnim" *ngIf="form" style="width: calc(100% - 200px);"
+    <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown ? '100%' : 'calc(100% - 200px)'"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
-        <form [formGroup]="form" autocomplete="off">
+        <form [formGroup]="form" autocomplete="off" class="h-100">
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
-                <div class="t-14 d-color">
+                <div class="t-14 d-color" *ngIf="!presetShowDropDown">
                     {{tabName}}
                 </div>
-                <div class="t-10 l-color pt-1">
+                <div class="btn-group" dropdown *ngIf="presetShowDropDown">
+                    <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
+                            aria-controls="dropdown-animated">
+                            {{ tabName }} <span class="caret"></span>
+                    </button>
+                    <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
+                        role="menu" aria-labelledby="button-animated">
+                        <li role="menuitem" *ngFor="let presetType of activePresetType;" >
+                            <a class="dropdown-item" 
+                                (click)="showPresetDropDown = !showPresetDropDown;
+                                onTabSelect(presetType.form__name, presetType.name);">
+                              {{ presetType.name }}
+                            </a>
+                        </li>
+                    </ul>
+                  </div>
+                <!-- <div class="dropdown rounded d-flex align-items-center justify-content-center"
+                    *ngIf="presetShowDropDown" (clickOutside) = "showPresetDropDown = false">
+                    <div class="d-flex justify-content-between align-items-center cursor h-100 w-100 p-2 rounded preset-dropdown"
+                        (click)="showPresetDropDown = !showPresetDropDown">
+                        <div class="d-flex mr-2 sbh-14 pb-color text-nowrap">{{ tabName }}</div>
+                        <div [ngClass]="showPresetDropDown? 'icon2-dropdown-up': 'icon2-dropdown'" class="ic-8 pb-color"></div>
+                    </div>
+                    <div class="dropdown-content" *ngIf="showPresetDropDown">
+                        <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor"
+                            *ngFor="let presetType of activePresetType"
+                            (click)="showPresetDropDown = !showPresetDropDown;onTabSelect(presetType.form__name, presetType.name);"
+                            [ngClass]="isTabActive(presetType.form__name) ? 'active-item': ''">
+                            <span class="text-nowrap">{{ presetType.name }}</span>
+                        </div>
+                    </div>
+                </div> -->
+                <div class="t-10 l-color pt-1" [ngClass]="insideWizard ? 'pt-3' : 'pt-1'">
                     {{ getActiveTab()['description'] }}
                 </div>
             </div>
-            <br>
-            <div class="form-elements">
-                <div class="p-3">
-                    <div class="" *ngIf="isFormArray">
+            <br *ngIf="presetShowDropDown">
+            <div class="form-elements" [ngClass]="insideWizard ? 'h-100': 'targeting-form-height'" >
+                <div class="p-3 h-100">
+                    <div class="h-100 overflow-y" *ngIf="isFormArray">
                         <div *ngIf="formFields">
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
                                 [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"

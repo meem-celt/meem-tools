@@ -7,4 +7,13 @@
 .header {
     border-bottom: 1px solid #e2e4ec; 
     padding: 0 0.7rem;
+}
+
+::ng-deep .goal-summary-targeting {
+  accordion-group .card {
+    margin-top: unset;
+    margin-bottom: unset;
+    padding-bottom: unset;
   }
+}
+

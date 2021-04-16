@@ -1,0 +1,253 @@
+import { Component, Input, OnInit, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'wizard-goal-listing',
+  templateUrl: './goal-listing.component.html',
+  styleUrls: ['./goal-listing.component.scss']
+})
+export class GoalListingComponent implements OnInit, OnChanges {
+  @Output() public valueUpdate = new EventEmitter<boolean>();
+  @Output() public selectedGoalDelete = new EventEmitter<boolean>();
+  @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
+  @Input() data: any;
+  @Input() processedData: any;
+  @Input() adServerFilters: string;
+  @Input() operationTitle: string;
+  
+  existing = true;
+  submit = true;
+  showListing = {};
+  form: FormGroup = this.fieldCS.toFormGroup([]);
+  fields: BaseInputField<any>[];
+  adServerList: number[] = [];
+  goalTemplateFormGroup: any = {};
+  goalTemplateData: any = {};
+  goalSelected = {};
+
+  constructor(private fieldCS: FieldControlService,
+    private api: ApiService) { }
+
+  ngOnInit(): void {
+    this.createNewForm();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.data && changes.data.currentValue 
+          && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
+      this.data = changes.data.currentValue;
+      Object.keys(this.goalSelected).forEach(key => {
+        this.goalSelected[key] = undefined;
+      });
+    }
+    if (changes.adServerFilters && changes.adServerFilters.currentValue) {
+      this.getAdServerList(changes.adServerFilters.currentValue);
+    }
+  }
+
+  getAdServerList(adServerName) {
+    this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id&name__in='.concat(adServerName)).subscribe(result => {
+      if (result.results) {
+        this.adServerList = result.results;
+        this.adServerList.forEach(el => {
+          Object.assign(this.showListing, {[el['name']]: true});
+        });
+      }
+    });
+    // this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.map(el => el.id).indexOf(item.id) === i);
+  }
+
+  setFormGroupTemplate(form: FormGroup, adserver) {
+    Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
+    setTimeout(() => {
+      this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
+        if (result) {
+          this.savePresetDataToCurrentGoal(result, adserver);
+        }
+      });
+    }, 500);
+  }
+
+  savePresetDataToCurrentGoal(data, server) {
+    const params = {'fields': 'targetingJSON,environmentType,isRORevenueValueLocked'};
+    this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
+      if (result.hasOwnProperty('id')) {
+        delete result['id'];
+      }
+      if (result.hasOwnProperty('name')) {
+        delete result['name'];
+      }
+      Object.assign(result, {'goalTemplate': data});
+      Object.assign(this.goalTemplateData, {[server]: result});
+    });    
+  }
+
+  getFilteredGoalExistingORNot() {
+    if (this.existing) {
+      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
+  getFilteredProcessedGoalExistingORNot() {
+    if (this.existing) {
+      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+    }
+    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+  }
+
+  getGoals(server = null) {
+    if (this.data && this.data.hasOwnProperty('goals')) {
+      if (server === null) {
+        return this.data['goals'];
+      } else {
+        if (server && server.hasOwnProperty('id')) {
+          return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server.id);
+        } else {
+          return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server);
+        }
+      }
+    } else {
+      return [];
+    }
+  }
+
+  getProcessGoal(server = null) {
+    if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+      if (server === null) {
+        return this.processedData['goals'];
+      } else {
+        if (server && server.hasOwnProperty('id')) {
+          return this.getFilteredProcessedGoalExistingORNot().filter(el => el.server === server.id);
+        } else {
+          return this.getFilteredProcessedGoalExistingORNot().filter(el => el.server === server);
+        }
+      }
+    } else {
+      return [];
+    }
+  }
+
+  createNewForm() {
+    this.api.getFormGroupConfiguration('goalTemplate').subscribe(result => {
+      if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
+        this.fields = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
+        this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+        this.form.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+          if (result) {
+            console.log(result);
+          }
+        });
+      }
+    });
+  }
+
+  submitForm(event) {
+
+  }
+
+  getCount(adserver) {
+    return this.getGoals(adserver).length;
+  }
+
+  getRawPushGoalData(server) {
+    const name = "Goal ".concat((this.getCount(server) + 1).toString());
+    let data = {
+      'name': name,
+      'server': server,
+      'targetingJSON': {}
+    };
+    if (this.goalTemplateData.hasOwnProperty(server.id)) {
+      Object.assign(data, this.goalTemplateData[server.id]);
+    }
+    return data;
+  }
+
+  addGoal(adserver) {
+    this.getGoals().push(this.getRawPushGoalData(adserver));
+    this.addProcessGoal(adserver);
+  }
+
+  addProcessGoal(adserver) {
+    const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
+    this.processedData['goals'].push({
+      'name': name,
+      'server': adserver.id,
+      'targetingJSON': {}
+    });
+  }
+
+  getSelectedGoal(adserver) {
+    if (this.goalSelected) {
+      if (this.goalSelected.hasOwnProperty(adserver)) {
+        if (this.goalSelected[adserver] && this.goalSelected[adserver].hasOwnProperty('existing') 
+            && this.goalSelected[adserver]['existing'] === this.existing) {
+          return this.goalSelected[adserver]['index'];
+        } else {
+          return null;
+        }
+      } else {
+        Object.assign(this.goalSelected, { [adserver]: undefined });
+      }
+    }
+  }
+
+  setGoalSelected(adserver, index) { 
+    this.goalSelected = {};   
+    Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
+    this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
+  }
+
+  getDeleteData(processed, server) {
+    if (processed) {
+      if (this.existing) {
+        return this.processedData['goals'].filter(el => el.server !== server).concat(
+            this.processedData['goals'].filter(el => el.server === server && !el.hasOwnProperty("id")))
+      } else {
+        return this.processedData['goals'].filter(el => el.server !== server).concat(
+          this.processedData['goals'].filter(el => el.server === server && el.hasOwnProperty("id")))
+      }
+    } else {
+      if (this.existing) {
+        return this.data['goals'].filter(el => el.server.id !== server).concat(
+            this.data['goals'].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
+      } else {
+        return this.data['goals'].filter(el => el.server.id !== server).concat(
+          this.data['goals'].filter(el => el.server.id === server && el.hasOwnProperty("id")))
+      }
+    }
+  }
+
+  deleteTrigger(server, index) {
+    if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
+      this.goalSelected[server] = undefined;
+      this.selectedGoalDelete.emit(true);
+      this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
+    } else {
+      if (index < this.goalSelected[server]['index']) {
+        this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
+      }
+    }
+    if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
+      let data = this.getGoals(server);
+      data.splice(index, 1);
+      this.data['goals'] = this.getDeleteData(false, server).concat(data);
+    }
+    if (this.processedData && this.processedData.hasOwnProperty('goals') && this.processedData.goals.length > 0) {
+      let processedData = this.getProcessGoal(server);
+      processedData.splice(index, 1);
+      this.processedData['goals'] = this.getDeleteData(true, server).concat(processedData);
+    }
+    this.valueUpdate.emit(true);
+  }
+
+  getObjectKeysOfGoalTemplateControls(adserver) {
+    if (this.goalTemplateFormGroup && this.goalTemplateFormGroup.hasOwnProperty(adserver)) {
+      return Object.keys(this.goalTemplateFormGroup[adserver].controls).length > 0;
+    }
+    return false;
+  }
+}

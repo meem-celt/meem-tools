@@ -1,0 +1,210 @@
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'wizard-bulk-goal-creation',
+  templateUrl: './bulk-goal-creation.component.html',
+  styleUrls: ['./bulk-goal-creation.component.scss']
+})
+export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
+  @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public isValid = new EventEmitter<boolean>();
+  @Output() public tabNotmoved = new EventEmitter<number>();
+  @Output() public emitOverrideTitle = new EventEmitter<string>();
+  @Input() submit: number;
+  @Input() tabConfig: any;
+  @Input() tabID: number;
+  @Input() changeTabFlag: number;
+  @Input() lead: number;
+
+  data: any = [];
+  processedData: any = [];
+  lineItemSelected = 0;
+  swapLineItemSelected;
+  lineItemChanged = 0;
+  selectedGoalDelete = false;
+  overrideTitle = "Goal";
+
+  adServer = undefined;
+  selectedGoalIndex = undefined;
+  existing = undefined;
+
+  adServerFilters = "";
+
+  constructor(private api: ApiService,
+    private snackbarService: SnackbarService) { }
+
+  ngAfterViewInit() {
+    this.isValid.emit(true);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
+      this.update();
+    }
+    if (changes.lead && changes.lead.currentValue) {
+      this.changeLeadDetection(changes.lead.currentValue);
+    }
+  }
+
+  changeLeadDetection(leadId) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0 && data['lineItems'][0].hasOwnProperty('id')) {
+      const lineItemID = data['lineItems'][0]['id'];
+      this.api.getBaseURL('core/lineItem/'.concat(lineItemID.toString(), '/?fields=lead')).subscribe(result => {
+        if (result && result.hasOwnProperty('lead') && result['lead'] !== leadId) {
+          delete data['lineItems'];
+          delete processedData['lineItems'];
+          sessionStorage.setItem("wizard", JSON.stringify(data));
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
+          this.loadExistingData(leadId);
+        } else {
+          this.loadData();
+        }
+      });
+    } else {
+      this.loadExistingData(leadId);
+    }
+  }
+
+  loadExistingData(leadID) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    this.api.getBaseURL("core/goal/populate_existing_goal_data/?campaign__lead=".concat(leadID.toString())).subscribe(result => {
+      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
+        sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": result['raw'] })));
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": result['processed'] })));
+        this.loadData();
+      } else {
+        this.loadData();
+      }
+    }, error => {
+      console.log(error);
+      this.loadData();
+    });
+  }
+
+  setAdServerFilters(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('activeAdServers')
+      && this.tabConfig.meta['activeAdServers'].hasOwnProperty(leadType)) {
+      this.adServerFilters = this.tabConfig.meta['activeAdServers'][leadType];
+    }
+  }
+
+  overridePageTitle(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle')
+      && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
+      this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
+      this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
+    }
+  }
+
+  loadData() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+
+    if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
+      this.setAdServerFilters(data['leadType']['name']);
+      this.overridePageTitle(data['leadType']['name']);
+    }
+
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
+      this.data = data['lineItems'];
+      this.processedData = processedData['lineItems'];
+    } else {
+      if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
+        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
+          if (result.results) {
+            this.data = JSON.parse(JSON.stringify(result.results));
+            this.processedData = JSON.parse(JSON.stringify(result.results));
+            this.data.forEach(element => {
+              Object.assign(element, { 'goals': [] });
+            });
+            this.processedData.forEach(element => {
+              Object.assign(element, { 'goals': [] });
+            });
+            Object.assign(data, { 'lineItems': this.data });
+            Object.assign(processedData, { 'lineItems': this.processedData });
+          }
+        });
+      }
+    }
+  }
+
+  update() {
+    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
+      this.updateStorage(true);
+    } else {
+      this.adServer = null;
+      this.selectedGoalIndex = null;
+      this.existing = null;
+    }
+  }
+
+  updateGoalSelected(event) {
+    this.adServer = event['adserver'];
+    this.selectedGoalIndex = event['index'];
+    this.existing = event['existing'];
+  }
+
+  updateStorage(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    Object.assign(data, { 'lineItems': this.data });
+    sessionStorage.setItem("wizard", JSON.stringify(data));
+    this.updateStorageProcessed();
+    if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
+      this.updateGoalSelected({ 'adserver': undefined, 'index': undefined });
+      this.lineItemSelected = this.swapLineItemSelected;
+    }
+    if (event && (this.changeTabFlag === -1 || this.changeTabFlag === 1)) {
+      setTimeout(() => {
+        this.checkAllStatus();
+      }, 200);
+    } else {
+      this.loadData();
+    }
+
+  }
+
+  checkAllStatus() {
+    let allGoals = [].concat.apply([], this.data.map(el => el.goals));
+    let status = [...new Set(allGoals.map(el => el.formValidationStatus))];
+    if (status.length === 1 && status[0].toString().toLowerCase() === 'completed') {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
+      // this.isValid.emit(Boolean(status[0]));
+    } else if (allGoals.length === 0 && this.changeTabFlag === -1) {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
+    } else {
+      this.tabNotmoved.emit(1);
+      this.snackbarService.add({
+        html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
+        msg: 'forms is incomplete',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
+            }
+          }],
+        timeout: 4000
+      });
+    }
+  }
+
+  updateStorageProcessed() {
+    let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    Object.assign(processedData, { 'lineItems': this.processedData });
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
+  }
+
+  lineItemSelection($event) {
+    this.updateGoalSelected({ 'adserver': undefined, 'index': undefined });
+    this.lineItemChanged += 1;
+    this.swapLineItemSelected = $event;
+  }
+}

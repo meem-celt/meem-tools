@@ -9,6 +9,8 @@ export namespace CreateButton {
     export const uploadRODocuments = "uploadRODocuments";
     export const uploadDealGrid = "uploadDealGrid";
     export const uploadSupportingDocs = "uploadSupportingDocs";
+    export const createGoalTemplate = "createGoalTemplate";
+
     export const createButtons: {} = {
         '/core': [
             {
@@ -48,12 +50,18 @@ export namespace CreateButton {
                 "key": uploadRODocuments
             },
             {
-                "name": "Upload Deal Grid",
+                "name": "Upload Deal Grid Documents",
                 "key": uploadDealGrid
             },
             {
                 "name": "Upload Supporting Documents",
                 "key": uploadSupportingDocs
+            }
+        ],
+        '/settings': [
+            {
+                "name": "Goal Template",
+                "key": createGoalTemplate
             }
         ]
     };

@@ -25,6 +25,7 @@ export class BasicDetailsComponent implements OnInit {
   localIndex = 0;
   title = 'basicDetailsComponent';
   rightClickSubscription: Subscription;
+  formAPI: any;
 
   constructor(
     private fieldCS: FieldControlService,
@@ -57,18 +58,28 @@ export class BasicDetailsComponent implements OnInit {
   ngOnChanges(changes) {
     if (changes && changes.id && this.visitStateArr.length > 0) {
       if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
-        this.service.getLineItem(changes.id.currentValue, this.fields).subscribe(result => {
-          let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
-          this.fields = this.fieldCS.toFormFieldObjects(formFields);
-          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
-          this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
-          this.visitStateArr[this.index] = true;
-          this.form['isEditForm'] = true;
-          setTimeout(() => {
-            this.loaded = true;
-          }, 1200);
-        })
+        this.loadFormData(changes.id.currentValue);
       }
+    }
+  }
+
+  loadFormData(id) {
+    if (this.formAPI) {
+      this.service.getLineItem(id).subscribe(result => {
+        let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
+        this.fields = this.fieldCS.toFormFieldObjects(formFields);
+        this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
+        this.visitStateArr[this.index] = true;
+        this.form['isEditForm'] = true;
+        setTimeout(() => {
+          this.loaded = true;
+        }, 2000);
+      })
+    } else {
+      setTimeout(() => {
+        this.loadFormData(id);
+      }, 500);
     }
   }
 
@@ -87,7 +98,7 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   getFormValues(formGroup) {
-    this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
+    this.formAPI = this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
       if (Array.isArray(result.results)) {
         this.loadForm(result.results);
       }
@@ -95,11 +106,9 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   populateLeadValues(id) {
-    this.service.getLeadCaptionData(id).subscribe(result => {
-      let element = { 'id': result.brand.id, 'name': result.brand.name };
-      if(result && JSON.stringify(this.form.controls['brand']['value']) !== JSON.stringify(element)) {
-        this.form.controls['brand'].setValue(element);
-      }
+    const param = {'fields': 'brand__name,brand__id', 'depth': 1}
+    this.service.getLead(id, param).subscribe(result => {
+        this.form.controls['brand'].setValue(result.brand);
     });
   }
 
@@ -121,18 +130,10 @@ export class BasicDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
-
-    if(localStorage.getItem('leadId')) {
-      this.service.getLeadCaptionData(localStorage.getItem('leadId')).subscribe(result => {
-        if(result) {
-          this.form.controls['lead'].setValue({'id': result.id, 'name': result.name});
-          this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
-        }
-      });
-    }
-
-    this.form.get('lead').valueChanges.subscribe(value => {
-      if (value && value['id']) {
+    let leadAPI: any;
+    // console.log(Object.assign({}, this.form))
+    this.form.controls['lead'].valueChanges.subscribe(value => {
+      if (value && value.hasOwnProperty('id')) {
         this.populateLeadValues(value['id']);
       }
     })

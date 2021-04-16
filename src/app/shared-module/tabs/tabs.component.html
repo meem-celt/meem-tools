@@ -1,10 +1,11 @@
-<app-skelton-loader *ngIf="!loaded" class="d-inline-flex justify-content-start ml-2" height="30" width='500'
+<app-skelton-loader *ngIf="!loaded && darkBackground" class="d-inline-flex justify-content-start ml-2" height="30" width='500'
     backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
 <div class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half>
     <a [style.display]="!isShowAble? 'none': ''" *ngFor="let d of data" class="nav-link loadingAnim"
-        [ngClass]="active == d.name ? 'active': ''" id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
+        [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
+        id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
         aria-selected="true" (click)="loadTab(d)">
         {{ d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
@@ -27,8 +28,12 @@
 </div>
 
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']" (rowCount)="updateCount($event)"
-    [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" 
+        [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']"
+        [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight" [limit]="limit" 
+        [darkBackground]="darkBackground" [externalData]="externalData" (outputData)="outputData.emit($event);" 
+        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)">
+    </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer">

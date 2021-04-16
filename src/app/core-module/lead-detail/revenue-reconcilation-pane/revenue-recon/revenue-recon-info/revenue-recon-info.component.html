@@ -40,10 +40,10 @@
         </div>
       </div>
       <div class="w-25" style="min-width: 25%;">
-        <div class="progress-bar">
+        <div class="progress-bar" *ngIf="data && data.revenue.barPercentage && data.revenue.barPercentage > 0">
           <div class="progress" [style.width.%] = "data.revenue.barPercentage"></div>
         </div>
-        <div class="progress-label">
+        <div class="progress-label" *ngIf="data && data.revenue && data.revenue.left && data.revenue.right">
           <div class="t-10 light-gray">{{ data.revenue.left }}</div>
           <div class="t-10 light-gray">{{ data.revenue.right }}</div>
         </div>
