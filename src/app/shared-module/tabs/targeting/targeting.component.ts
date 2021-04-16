@@ -132,6 +132,8 @@ export class TargetingComponent {
       }
     }
 
+    console.log(changes.submitTrigger, 'submit');
+
     if (changes.submitTrigger &&
       changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
       this.targetingDataChange.emit(

@@ -317,7 +317,8 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     LeadMetadataComponent,
     TopHalfActionComponent,
     StatusHTMLPipe,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
+    StatusHTMLPipe,
   ],
   providers: [
     FormatNumberPipe,

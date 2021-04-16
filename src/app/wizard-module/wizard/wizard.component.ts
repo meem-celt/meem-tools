@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkUpload } from '../_service/bulkUpload.service';
 
@@ -31,19 +31,24 @@ export class WizardComponent implements OnInit, OnDestroy {
   isFormValid = false;
   wizardData: any;
   dataTableHeight: string;
+  targetingType: string;
 
   changeTabFlag = 0;
-  listenToValue: string = '';
-  listenToValueURL: string = '';
 
   constructor(private modalService: BsModalService,
-    private snackBarService: SnackbarService,
-    private service: ApiService) { }
+    private route: ActivatedRoute,
+    private service: ApiService) {
+
+    }
 
   ngOnInit(): void {
+    this.route.params.subscribe(params => {
+      this.id = params['id'];
+    });
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
   }
+
 
   closeModal() {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
@@ -67,21 +72,24 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.wizardData = result[0];
         this.wizardTitle = result[0]['title'];
         this.wizardTabs = result[0].tab;
+        this.targetingType = result[0]['meta'] && result[0]['meta']['type'] ? result[0]['meta']['type'] : ''
         this.changeTab(true);
         this.setWizardData();
-
-        // Check if it has listener value.
-        if (result[0]['meta'] && result[0]['listenToValue']) {
-          this.listenToValue = result[0]['listenToValue'];
-          this.listenToValueURL = result[0]['listenToValueURL'];
-        }
       }
     });
   }
 
   setWizardData() {
-    sessionStorage.setItem("wizard", JSON.stringify(BulkUpload.response()));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(BulkUpload.response()));
+    if (this.id) {
+      this.service.getBaseURL(`${this.wizardData['url']}/${this.id}/`).subscribe(result => {
+        sessionStorage.setItem("wizard", JSON.stringify(result));
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
+      })
+    } else {
+      sessionStorage.setItem("wizard", JSON.stringify({}));
+      sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+    }
+    this.updateDisplayData();
     this.loaded = true;
   }
 
@@ -99,19 +107,17 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
-
-      if (sessionStorage.getItem("wizard")) {
-        if (JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]) {
-          this[this.listenToValue] = JSON.parse(sessionStorage.getItem("wizard"))[this.listenToValue]['name'];
-        }
-      }
-
       if (this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
         this.title = this.activeWizardTab.meta['title'];
       } else {
         this.title = null;
       }
     }
+    this.updateDisplayData();
+  }
+
+  updateDisplayData() {
+    this.displayData = JSON.parse(sessionStorage.getItem('wizard'))['targetingJSON'];
   }
 
   get keyValue() {
@@ -134,25 +140,27 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
-      const url = this.wizardData['url'];
       const data = sessionStorage.getItem('wizardProcessed');
-      this.service.postBaseURL(url, data).subscribe(result => {
-        if (result) {
-          this.snackBarService.add({
-            msg: "Bulk Goal Created",
-            timeout: 5000,
-            action: [{
-              text: "Close",
-              onClick: (snack) => {
-                this.snackBarService.remove(snack);
-              }
-            }]
-          });
-          this.ngOnDestroy();
-        }
-      }, (error) => {
-        console.log(error);
-      });
+      console.log('abcd');
+      // const url = this.wizardData['url'];
+      // const data = sessionStorage.getItem('wizardProcessed');
+      // this.service.postBaseURL(url, data).subscribe(result => {
+      //   if (result) {
+      //     this.snackBarService.add({
+      //       msg: "Bulk Goal Created",
+      //       timeout: 5000,
+      //       action: [{
+      //         text: "Close",
+      //         onClick: (snack) => {
+      //           this.snackBarService.remove(snack);
+      //         }
+      //       }]
+      //     });
+      //     this.ngOnDestroy();
+      //   }
+      // }, (error) => {
+      //   console.log(error);
+      // });
     }
   }
 

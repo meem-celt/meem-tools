@@ -19,6 +19,7 @@ import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.compo
 import { DeliveryDetailsFormComponent } from './delivery-details-form/delivery-details-form.component';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-status/goal-status.component';
+import { TargetingComponent } from './targeting/targeting.component';
 
 
 
@@ -36,7 +37,8 @@ import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-stat
     SummaryComponent,
     MetaGridComponent,
     DeliveryDetailsFormComponent,
-    GoalStatusComponent
+    GoalStatusComponent,
+    TargetingComponent
   ],
   imports: [
     CommonModule,

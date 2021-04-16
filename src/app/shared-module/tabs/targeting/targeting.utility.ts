@@ -363,7 +363,7 @@ export class TargetingUtlity {
         }
         submissionData['targetingJSON'] = {};
         activePresetType.forEach(preset => {
-            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form.name === preset.form__name) {
+            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
                 if (!allFormConfigurations[preset.form__name][0].isArray) {
                     submissionData['targetingJSON'][preset.form__name] = {};
                     allFormConfigurations[preset.form__name][0].fields.forEach(form => {
@@ -474,7 +474,7 @@ export class TargetingUtlity {
                         }
                         submissionData['targetingJSON'][preset.form__name] = dayPartValue;
                     } else {
-                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form.name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form.name].value : '';
+                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
                         let valueArr = [];
                         formValues.forEach(value => {
                             if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
