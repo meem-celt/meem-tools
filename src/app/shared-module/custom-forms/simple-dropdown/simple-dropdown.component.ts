@@ -17,7 +17,7 @@ export class SimpleDropdownComponent implements OnInit {
   ngOnInit() {
     if (this.fields.metaData['hasCustomOptions']) {
       this.options = this.fields.metaData['customOptions'];
-      this.form.controls[this.fields.key].setValue('');
+      this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
     }
     if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');

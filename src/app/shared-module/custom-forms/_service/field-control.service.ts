@@ -228,6 +228,12 @@ export class FieldControlService {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
         field['value'] = values[field['key']];
+      } else {
+        let split_field = field['key'].split('__');
+        // Max depth is 1
+        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]].hasOwnProperty(split_field[1])) {
+          field['value'] = values[split_field[0]][split_field[1]];
+        }
       }
     });
     return formFields;
@@ -527,11 +533,23 @@ export class FieldControlService {
             keys.push(field.metaData['range_keys']['start_date'])
             keys.push(field.metaData['range_keys']['end_date'])
           }
+        case (InputFieldConfig.datepickerRangeWithTimepicker):
+          if ('metaData' in field && 'range_keys' in field.metaData) {
+            keys.push(field.metaData['range_keys']['start_date'])
+            keys.push(field.metaData['range_keys']['end_date'])
+            keys.push(field.metaData['range_keys']['start_time'])
+            keys.push(field.metaData['range_keys']['end_time'])
+          }
           break;
         case (InputFieldConfig.typeheadDropdown):
           if ('metaData' in field && 'additional_keys' in field.metaData) {
             field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
           }
+          break;
+        case (InputFieldConfig.simpleDropDown):
+          if ('metaData' in field && 'additional_keys' in field.metaData) {
+            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
+          }          
           break;
       }
     });

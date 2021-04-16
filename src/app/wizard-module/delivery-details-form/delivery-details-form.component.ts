@@ -38,13 +38,21 @@ export class DeliveryDetailsFormComponent implements OnChanges {
 
   submitForm(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (!data) {
+      data = {};
+    }
     Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
-    this.valueUpdated.emit(true);
+    setTimeout(() => {
+      this.valueUpdated.emit(true);
+    }, 200);
   }
 
   saveProcessedData(event) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    if (!data) {
+      data = {};
+    }    
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
   }

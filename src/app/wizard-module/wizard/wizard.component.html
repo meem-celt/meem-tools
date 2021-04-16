@@ -28,7 +28,7 @@
                     <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
                         (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup" [submit]="submit"
                         (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
-                    <wizard-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [submit]="submit"
+                    <wizard-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
                     </wizard-delivery-details-form>
                     <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"

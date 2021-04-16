@@ -78,7 +78,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   setWizardData() {
     if (this.id) {
-      this.service.getBaseURL(`${this.wizardData['url']}/${this.id}/`).subscribe(result => {
+      this.service.getBaseURL(`${this.wizardData['url']}${this.id}/`).subscribe(result => {
         sessionStorage.setItem("wizard", JSON.stringify(result));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
       })
@@ -141,23 +141,43 @@ export class WizardComponent implements OnInit, OnDestroy {
     if (this.wizardData && this.wizardData['url']) {
       const url = this.wizardData['url'];
       const data = sessionStorage.getItem('wizardProcessed');
-      this.service.postBaseURL(url, data).subscribe(result => {
-        if (result) {
-          this.snackBarService.add({
-            msg: "Bulk Goal Created",
-            timeout: 5000,
-            action: [{
-              text: "Close",
-              onClick: (snack) => {
-                this.snackBarService.remove(snack);
-              }
-            }]
-          });
-          this.ngOnDestroy();
-        }
-      }, (error) => {
-        console.log(error);
-      });
+      if (this.id) {
+        this.service.patchBaseURL(url, this.id, data).subscribe(result => {
+          if (result) {
+            this.snackBarService.add({
+              msg: `${this.title} Updated`,
+              timeout: 5000,
+              action: [{
+                text: "Close",
+                onClick: (snack) => {
+                  this.snackBarService.remove(snack);
+                }
+              }]
+            });
+            this.ngOnDestroy();
+          }
+        }, (error) => {
+          console.log(error);
+        });
+      } else {
+        this.service.postBaseURL(url, data).subscribe(result => {
+          if (result) {
+            this.snackBarService.add({
+              msg: `${this.title} Created`,
+              timeout: 5000,
+              action: [{
+                text: "Close",
+                onClick: (snack) => {
+                  this.snackBarService.remove(snack);
+                }
+              }]
+            });
+            this.ngOnDestroy();
+          }
+        }, (error) => {
+          console.log(error);
+        });
+      }
     }
   }
 

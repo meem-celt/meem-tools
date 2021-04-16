@@ -36,6 +36,9 @@ export class BasicDetailFormComponent implements OnChanges {
 
   submitForm(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (!data) {
+      data = {};
+    }
     Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
     setTimeout(() => {
@@ -45,6 +48,9 @@ export class BasicDetailFormComponent implements OnChanges {
 
   saveProcessedData(event) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    if (!data) {
+      data = {};
+    }    
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
   }
