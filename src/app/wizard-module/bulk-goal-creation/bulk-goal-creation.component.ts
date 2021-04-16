@@ -73,7 +73,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     this.api.getBaseURL("core/goal/populate_existing_goal_data/?campaign__lead=".concat(leadID.toString())).subscribe(result => {
-      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
+      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
+            && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": result['raw'] })));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": result['processed'] })));
         this.loadData();
