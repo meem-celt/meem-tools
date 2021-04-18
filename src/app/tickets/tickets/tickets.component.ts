@@ -120,8 +120,8 @@ export class TicketsComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
-    document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
+    // document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
     this.getDataForWidgets();
   }
 
@@ -201,5 +201,9 @@ export class TicketsComponent implements OnInit {
         str1 = str1 + (str[i]).toLowerCase();
     }
     return str1;
+  }
+
+  ngOnDestroy() {
+    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }
