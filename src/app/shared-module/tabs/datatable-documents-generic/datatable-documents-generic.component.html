@@ -6,7 +6,7 @@
             <div class="{{col.type}}">
                 <div class="row m-0">
                     <span class="sbh-14 d-color">{{col.name}} ({{col.docs.length}})</span>
-                    <div class="position-relative" dropdown>
+                    <div *ngIf="documents.length > 1" class="position-relative" dropdown>
                         <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                             <span class="icon2-add ic-10 p-2 rounded-circle"></span>
                         </a>
@@ -19,6 +19,12 @@
                                 </li>
                             </ng-container>
                         </span>
+                    </div>
+                    <!-- If only one type of document, show just button -->
+                    <div *ngIf="documents.length === 1" class="position-relative">
+                        <a (click)="openUploadModal(documents[0])" placement="bottom" class="mr-0 pr-0 cursor">
+                            <span class="icon2-add ic-10 p-2 rounded-circle"></span>
+                        </a>
                     </div>
                 </div>
                 <div *ngIf="col.docs.length === 0" class="row m-0 mt-2">
