@@ -17,6 +17,7 @@ import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimat
 import { DTMeta, RowAction } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 
 @Component({
@@ -98,11 +99,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   tableConfigAPI: any;
   dataAPI: any;
   dataURL: any;
+  isCreateFromDatatable: Boolean = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
     private router: Router,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private pageConfig: PageComponentActionsService,
+    ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
     // };
@@ -508,6 +512,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.outputRowCount();
           this.getExpandSwapData();
           this.toggleMinHeight();
+          this.checkCreateFromDataTable();
         });
     }
 
@@ -873,7 +878,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle);
+        return DatatableState.getEmptyState(this.footerTitle,this.isCreateFromDatatable);
       } else if (this.filters['partner__name']) {
         return DatatableState.getEmptyState(this.footerTitle);
       } else {
@@ -891,6 +896,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});      
         }
       }
+    }
+  }
+
+  checkCreateFromDataTable() {
+    if(this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
+      this.isCreateFromDatatable = false;
+      const config = 'create' + this.footerTitle.replace(/\s/g, "") + 'FromDatatable';
+      this.pageConfig.getPageComponentActions().subscribe(result => {
+        const isCreateEntityFromDatatable = result.findIndex(el => el.name === config);
+        if(isCreateEntityFromDatatable > -1) {
+          this.isCreateFromDatatable = true;
+        }
+       });
     }
   }
 }
