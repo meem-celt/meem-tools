@@ -111,6 +111,12 @@ export class TicketsComponent implements OnInit {
     });
   }
 
+  getUserId() {
+    return this.service.getUserProfileDetails().toPromise().then(result => {
+      return result.id;
+    })
+  }
+
   openEditPane() {
     let id = this.ticketClickId;
     this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
@@ -152,33 +158,48 @@ export class TicketsComponent implements OnInit {
         overdueToday = result;
         // Get number of tickets in each status
 
-        let submissionParams = {
-          "report_parameters": {
-            "time_dimension": "month",
-            "date_range": {
-              "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-              "end_date": format(new Date(), "yyyy-MM-dd")
-            },
-            "dimensions": [
-              "status", "status__name"
-            ],
-            "metrics": ["status__count"],
-            "order_by": [
-            ]
+        this.getUserId().then(result => {
+          let userId = result;
+          let submissionParams = {
+            "report_parameters": {
+              "time_dimension": "month",
+              "date_range": {
+                "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+                "end_date": format(new Date(), "yyyy-MM-dd")
+              },
+              "dimensions": [
+                "status", "status__name"
+              ],
+              "dimension_filters": [
+                {
+                  "filters": [
+                    {
+                      "field": "assignedTo",
+                      "value": userId,
+                      "operator_string": "=",
+                      "include": true
+                    }
+                  ],
+                  "operator_string": "or"
+                }
+              ],
+              "metrics": ["status__count"],
+              "order_by": [
+              ]
+            }
           }
-        }
-
-        this.service.getTicketMetrics(submissionParams).subscribe(result => {
-          // Initialization
-          this.summaryData = {};
-          this.widgetMappings.forEach(item => {
-            this.summaryData[item['value']] = 0;
-          })
-
-          this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
-
-          result.forEach(status => {
-            this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
+          this.service.getTicketMetrics(submissionParams).subscribe(result => {
+            // Initialization
+            this.summaryData = {};
+            this.widgetMappings.forEach(item => {
+              this.summaryData[item['value']] = 0;
+            })
+  
+            this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
+  
+            result.forEach(status => {
+              this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
+            })
           })
         })
       })
