@@ -40,7 +40,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.setValueOnChange();
     }
-
     this.setDefaultValue();
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
@@ -211,7 +210,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValueByKey() {
-    if (this.fields.metaData && this.fields.metaData['valueByKey'] && this.fields.metaData['valueFieldURL']) {
+    if (this.fields.metaData && this.fields.metaData['valueByKey'] && this.fields.metaData['valueFieldURL']
+          && this.form.controls.hasOwnProperty(this.fields.metaData['valueByKey'])) {
       this.form.controls[this.fields.metaData['valueByKey']].valueChanges.subscribe((value) => {
         if (value && value.hasOwnProperty("id")) {
           if ((this.fields.metaData.hasOwnProperty('allowValueChangeAfterValueSet') && this.fields.metaData['allowValueChangeAfterValueSet'])
