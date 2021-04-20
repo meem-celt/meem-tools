@@ -87,9 +87,9 @@ export class TicketDetailComponent implements OnInit {
         key: 'assignees',
         showLabel: true,
         label: 'ASSIGNEE',
-        url: 'core/org_user/?fields=id,name&',
+        url: 'core/org_user/?fields=id,name,user&',
         placeHolder: 'Select Assignee',
-        metaData: {"dark": true}
+        metaData: {"dark": true }
       }),
       new TypeheadDropdownField({
         key: 'status',
@@ -147,7 +147,11 @@ export class TicketDetailComponent implements OnInit {
         data[key] = data[key]['id'];
       }
       if (Array.isArray(data[key]) && data[key].length > 0) {
-        data[key] = [data[key][0]['id']]
+        if (key === 'assignees') {
+          data[key] = data[key].map(el => el.id);
+        } else {
+          data[key] = [data[key][0]['id']]
+        }
       }
     })
     return data;
