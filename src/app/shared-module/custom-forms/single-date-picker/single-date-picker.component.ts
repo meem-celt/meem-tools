@@ -22,6 +22,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   dateValue: any;
   disabledValue: string;
   setHeight: string = 'h40';
+  minDate: any;
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
@@ -68,6 +69,12 @@ export class SingleDatePickerComponent implements AfterViewInit {
       // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
       // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
       this.onValueChange(defaultValue);
+     }
+
+     if (this.fields.metaData && this.fields.metaData['minDate']) {
+       this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
+         this.minDate = new Date(result);
+       })
      }
     
     this.cdr.detectChanges();
