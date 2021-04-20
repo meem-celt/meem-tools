@@ -3,7 +3,7 @@ import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate } from 'date-fns';
+import { format } from 'date-fns';
 import { InputFieldConfig } from '../../_config/input-field.config';
 @Component({
   selector: 'app-single-date-picker',
@@ -62,6 +62,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.fields.disabled = true;
       this.setDisabledValue();
     }
+
+    if(this.fields.metaData && this.fields.metaData.defaultValue) {
+      const defaultValue = new Date();
+      // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
+      // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
+      this.onValueChange(defaultValue);
+     }
     
     this.cdr.detectChanges();
   }
@@ -85,6 +92,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     }
   }
+
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];
@@ -97,10 +105,11 @@ export class SingleDatePickerComponent implements AfterViewInit {
       if (typeof event === 'string') {
         event = new Date(event);
       }
-      this.preselect = event;
-      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.preselect = value;
-      this.form.controls[this.fields.key].setValue(value);
+      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000);
+      setTimeout(() => {
+        this.preselect = event;
+        this.form.controls[this.fields.key].setValue(event);
+      }, 100);
     }
   }
   closeable(event) {
