@@ -13,6 +13,7 @@ export class TicketPaneComponent implements OnInit {
 
   @Input() ticketName;
   @Input() ticketId;
+  @Input() status;
   
   data_dict = [];
   count = 0;

@@ -142,8 +142,10 @@ export class TicketsComponent implements OnInit {
 
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
-    this.service.getTicket('/count', { ticket_creation_date: today }).subscribe(result => {
-      this.ticketsCreatedToday = result + '';
+    this.getUserId().then(reporter => {
+      this.service.getTicket('/count', { ticket_creation_date: today, reporter }).subscribe(result => {
+        this.ticketsCreatedToday = result + '';
+      })
     })
 
 

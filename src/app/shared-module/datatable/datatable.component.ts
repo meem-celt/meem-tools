@@ -88,6 +88,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   extraMetaFilters;
   rowAction: RowAction;
   userId: number;
+  teamId: number;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -134,7 +135,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.resetTable();
       }
     });
-    this.getUserId();
+    this.getUserId().then(result => {
+      this.userId = result;
+      this.getTeamId().then(result => {
+        this.teamId = result;
+      })
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -288,8 +294,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   getUserId() {
-    this.service.getUserProfileDetails().subscribe(result => {
-      this.userId = result.id;
+    return this.service.getUserProfileDetails().toPromise().then(result => {
+      return result.id;
+    })
+  }
+
+  getTeamId() {
+    return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
+      return result.results[0].team;
     })
   }
 
@@ -305,8 +317,28 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dataURL = result.dataURL + this.urlId;
         } else if (this.customConfig) {
           if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
-            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-            this.dataURL = result.dataURL + this.userId + '&';
+            switch (result['meta']['param']) {
+              case 'userId': 
+                this.getUserId().then(userId => {
+                  this.userId = userId;
+                  this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                  this.dataURL = result.dataURL + this.userId + '&';
+                  this.fetch(this.offset);
+                })
+                break;
+
+              case 'teams':
+                this.getUserId().then(userId => {
+                  this.userId = userId;
+                  this.getTeamId().then(teamId => {
+                    this.teamId = teamId;
+                    this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.teamId);
+                    this.dataURL = result.dataURL + this.teamId + '&';
+                    this.fetch(this.offset);
+                  })
+                })
+                break;
+            }
           } else {
             this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
             this.dataURL = this.customConfig['url'];
@@ -351,12 +383,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
         this.loaded = true;
 
-        if (this.externalDatatableFilterParams) {
-          if (Object.keys(this.externalDatatableFilterParams).length) {
+        if (!result['meta']['type'].includes('tickets')) {
+          if (this.externalDatatableFilterParams) {
+            if (Object.keys(this.externalDatatableFilterParams).length && result['meta']['type'].includes('tickets')) {
+              this.fetch(this.offset);
+            }
+          } else {
             this.fetch(this.offset);
           }
-        } else {
-          this.fetch(this.offset);
         }
       }
     });

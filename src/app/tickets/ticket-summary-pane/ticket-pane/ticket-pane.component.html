@@ -5,9 +5,9 @@
   </div>
 </div>
 <div class="mx-4" *ngIf="ticketFormLoaded">
-  <!-- <div *ngIf="ticketDetails && ticketDetails.leadType && ticketDetails.leadType.name" class="p-1 mt-3"
-      [innerHTML]="ticketDetails.leadType.name | typeIcon"  tooltip="{{ticketDetails.leadType.name}}" placement="top"
-      container="body"></div> -->
+  <div class="row m-0 mt-1 d-flex justify-content-end">
+    <span class="status-badge">{{ status }}</span>
+  </div>
   <div class="grid-container mt-3">
     <div class="grid-item" *ngFor="let data of data_dict | slice: 0: metaCountDisplay;let i=index"
       [ngClass]="data.name ? '' : 'p-0'">

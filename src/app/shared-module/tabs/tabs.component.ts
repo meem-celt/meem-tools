@@ -38,6 +38,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   minDigit: number = 2;
   urlId: String;
   userId: number;
+  teamId: number;
   loaded = false;
   externalDatatableFilterParams;
 
@@ -59,9 +60,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute) {
-    if (this.router.url.includes('tickets')) {
-      this.getUserId();
-    }
   }
 
   ngAfterViewInit() {
@@ -109,6 +107,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     })
   }
 
+  getTeamId() {
+    return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
+      return result.results[0]['team'];
+    })
+  }
+
   loadTab(activeTab) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
@@ -125,14 +129,22 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets')) {
           switch (activeTab['metaFilters']['type']) {
             case 'tickets':
-              setTimeout(() => {
-                this.activeConfig = activeTab.dataConfig;
-                this.customConfig = {
-                  ...this.customConfig,
-                  url: activeTab.countEndPoint + this.userId,
-                  name: activeTab.name
-                }
-              }, 100);
+              if (activeTab['metaFilters']['param'] === 'userId') {
+                  this.activeConfig = activeTab.dataConfig;
+                  this.customConfig = {
+                    ...this.customConfig,
+                    url: activeTab.countEndPoint + this.userId,
+                    name: activeTab.name
+                  }
+              }
+              if (activeTab['metaFilters']['param'] === 'teams') {
+                  this.activeConfig = activeTab.dataConfig;
+                  this.customConfig = {
+                    ...this.customConfig,
+                    url: activeTab.countEndPoint + this.teamId,
+                    name: activeTab.name
+                  }
+              }
               break;
           }
         } else {
@@ -164,6 +176,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getData(page_name) {
+
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       this.rowCount = {};
       this.dynamicTabData = [];
@@ -219,13 +232,29 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         element.countEndPoint = element.countEndPoint;
       } else {
         if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('tickets')) {
-          if (this.userId) {
-            element.countEndPoint = element.countEndPoint;
-          } else {
-            this.getUserId().then(result => {
-              this.userId = result;
-              element.countEndPoint = element.countEndPoint + this.userId + '&';
-            });
+          switch(element['metaFilters']['param']) {
+            case 'userId':
+              if (this.userId) {
+                element.countEndPoint = element.countEndPoint;
+              } else {
+                this.getUserId().then(result => {
+                  this.userId = result;
+                  element.countEndPoint = element.countEndPoint + this.userId + '&';
+                });
+              }
+              break;
+            case 'teams':
+              if (this.teamId) {
+                element.countEndPoint = element.countEndPoint;
+              } else {
+                this.getUserId().then(result => {
+                  this.userId = result;
+                  this.getTeamId().then(result => {
+                    this.teamId = result;
+                    element.countEndPoint = element.countEndPoint + this.teamId + '&';
+                  })
+                });
+              }
           }
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
@@ -252,28 +281,60 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         if (element['metaFilters']['useCustomDataConfig']) {
           this.getCountForMetricsTabs(element, totalTabs, index);
         } else if (element['metaFilters']['type'].includes('tickets')) {
-          if (!this.userId) {
-            this.getUserId().then(result => {
-              this.userId = result;
-              url = url + this.userId + '&';
-              if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-                url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-                  return el[0] + '=' + el[1];;
-                }).join('&');
-                this.getTotalCount(element, url, totalTabs, index);
+          switch (element['metaFilters']['param']) {
+            case 'userId':
+              if (!this.userId) {
+                this.getUserId().then(result => {
+                  this.userId = result;
+                  url = url + this.userId + '&';
+                  if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+                    url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                      return el[0] + '=' + el[1];;
+                    }).join('&');
+                    this.getTotalCount(element, url, totalTabs, index);
+                  } else {
+                    this.getTotalCount(element, url, totalTabs, index);
+                  }
+                })
               } else {
-                this.getTotalCount(element, url, totalTabs, index);
+                if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+                  url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                    return el[0] + '=' + el[1];;
+                  }).join('&');
+                  this.getTotalCount(element, url, totalTabs, index);
+                } else {
+                  this.getTotalCount(element, url, totalTabs, index);
+                }
               }
-            })
-          } else {
-            if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-              url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-                return el[0] + '=' + el[1];;
-              }).join('&');
-              this.getTotalCount(element, url, totalTabs, index);
-            } else {
-              this.getTotalCount(element, url, totalTabs, index);
-            }
+              break;
+            case 'teams':
+              if (!this.teamId) {
+                this.getUserId().then(result => {
+                  this.userId = result;
+                  this.getTeamId().then(result => {
+                    this.teamId = result;
+                    url = url + this.teamId + '&';
+                    if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+                      url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                        return el[0] + '=' + el[1];;
+                      }).join('&');
+                      this.getTotalCount(element, url, totalTabs, index);
+                    } else {
+                      this.getTotalCount(element, url, totalTabs, index);
+                    }
+                  })
+                })
+              } else {
+                if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+                  url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                    return el[0] + '=' + el[1];;
+                  }).join('&');
+                  this.getTotalCount(element, url, totalTabs, index);
+                } else {
+                  this.getTotalCount(element, url, totalTabs, index);
+                }
+              }
+              break;
           }
         }
       } else {

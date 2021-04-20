@@ -384,6 +384,9 @@ export class FieldControlService {
             }
           }
           break;
+        case (InputFieldConfig.singleDatePicker):
+          values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          break;
         case (InputFieldConfig.singleDatePickerWithTimePicker):
           const value = formValue[field['key']];
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
@@ -395,6 +398,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.tag):
+        case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']].map(el => el.id);

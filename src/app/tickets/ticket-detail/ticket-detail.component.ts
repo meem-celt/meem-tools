@@ -12,6 +12,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { TypeheadDropdownField } from '../../shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Subscription } from 'rxjs';
+import { MultiSelectCheckboxDropdownTogglableField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable-field';
 
 @Component({
   selector: 'app-ticket-detail',
@@ -38,7 +39,7 @@ export class TicketDetailComponent implements OnInit {
   metaData: any;
   leadData: any;
   editObject: any;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignedTo,team,status,object_id';
+  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id';
 
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
@@ -75,18 +76,18 @@ export class TicketDetailComponent implements OnInit {
   getEditObject() {
     this.service.getTicket(this.id).subscribe(result => {
       this.editObject = result;
-      this.ticketDetailForm.controls['assignedTo'].setValue(this.editObject['assignedTo']);
+      this.ticketDetailForm.controls['assignees'].setValue(this.editObject['assignees']);
       this.ticketDetailForm.controls['status'].setValue(this.editObject['status']);
     })
   }
 
   getForm() {
     this.dropdownField = [
-      new TypeheadDropdownField({
-        key: 'assignedTo',
+      new MultiSelectCheckboxDropdownTogglableField({
+        key: 'assignees',
         showLabel: true,
         label: 'ASSIGNEE',
-        url: 'core/users/?fields=id,name&',
+        url: 'core/org_user/?fields=id,name&',
         placeHolder: 'Select Assignee',
         metaData: {"dark": true}
       }),
@@ -105,9 +106,9 @@ export class TicketDetailComponent implements OnInit {
 
   formChangeListener() {
     // Assigned To
-    this.ticketDetailForm.controls['assignedTo'].valueChanges.subscribe(value => {
-      if (value && value.id !== this.editObject['assignedTo'].id) {
-        let newObject = {...this.editObject, assignedTo: value};
+    this.ticketDetailForm.controls['assignees'].valueChanges.subscribe(value => {
+      if (value && value.length) {
+        let newObject = {...this.editObject, assignees: value};
         this.patchTicket(this.getValuesForSubmission(newObject));
       }
     })
