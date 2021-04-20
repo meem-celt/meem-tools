@@ -26,7 +26,7 @@
                 (click)="$event.preventDefault();setGoalSelected(adServer.id, i)"
                 [ngClass]="i===getSelectedGoal(adServer.id) ? 'active-bg': ''">
                 <div class="d-flex flex-column">
-                    <double-click-field [value]="goals['name']" (valueChanges)="goals['name'] = $event;">
+                    <double-click-field [value]="goals['name']" (valueChanges)="updateGoalName(adServer, i, $event);">
                     </double-click-field>
                     <wizard-goal-status [status]="goals"></wizard-goal-status>
                 </div>

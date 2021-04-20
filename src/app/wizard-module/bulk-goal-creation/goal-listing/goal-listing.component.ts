@@ -250,4 +250,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
     return false;
   }
+
+  updateGoalName(server, index, newName) {
+    this.getGoals(server)[index]['name'] = newName;
+    this.getProcessGoal(server)[index]['name'] = newName;
+  }
 }
