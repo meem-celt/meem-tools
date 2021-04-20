@@ -2,6 +2,7 @@ import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -26,7 +27,8 @@ export class FilePreviewComponent {
     private service: ApiService,
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private clientNameConventionService: ClientNameConventionService
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
       if (result['state'] === true) {
@@ -75,6 +77,14 @@ export class FilePreviewComponent {
     switch (form) {
       case 'uploadROLeadForm':
         this.title = 'RO Document';
+        this.clientNameConventionService.getClientNameConventions().subscribe(result => {
+          if (result && Array.isArray(result)) {
+            const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
+            if (index >= 0) {
+              this.title = result[index]['value'].toString();
+            }
+          }
+        });
         break;
       case 'uploadDealGridLeadForm':
         this.title = 'Deal Grid';
