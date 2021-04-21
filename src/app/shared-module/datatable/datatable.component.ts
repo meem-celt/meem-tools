@@ -316,7 +316,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
           this.dataURL = result.dataURL + this.urlId;
         } else if (this.customConfig) {
-          if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
+          if (result['meta'] && result['meta']['type'] && result['meta']['type'].includes('tickets')) {
             switch (result['meta']['param']) {
               case 'userId': 
                 this.getUserId().then(userId => {
@@ -383,14 +383,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
         this.loaded = true;
 
-        if (!result['meta']['type'].includes('tickets')) {
-          if (this.externalDatatableFilterParams) {
-            if (Object.keys(this.externalDatatableFilterParams).length && result['meta']['type'].includes('tickets')) {
-              this.fetch(this.offset);
-            }
-          } else {
+        if (this.externalDatatableFilterParams) {
+          if (Object.keys(this.externalDatatableFilterParams).length) {
             this.fetch(this.offset);
           }
+        } else {
+          this.fetch(this.offset);
         }
       }
     });

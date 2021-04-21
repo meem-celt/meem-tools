@@ -62,6 +62,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   onResize(event) {
     this.isUpdated = false;
   }
+
+  getArrayCellValue(value) {
+    if (value.length > 1) {
+      return value[0].name + ' + ' + (value.length - 1) + ' others';
+    } else {
+      return value[0].name;
+    }
+  }
 ​
   reCalculateEndAction() {
     this.endAction = false;

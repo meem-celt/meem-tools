@@ -78,6 +78,7 @@ export class TicketDetailComponent implements OnInit {
       this.editObject = result;
       this.ticketDetailForm.controls['assignees'].setValue(this.editObject['assignees']);
       this.ticketDetailForm.controls['status'].setValue(this.editObject['status']);
+      this.formChangeListener();
     })
   }
 
@@ -87,7 +88,7 @@ export class TicketDetailComponent implements OnInit {
         key: 'assignees',
         showLabel: true,
         label: 'ASSIGNEE',
-        url: 'core/org_user/?fields=id,name,user&',
+        url: 'core/users/get_org_display_names/?',
         placeHolder: 'Select Assignee',
         metaData: {"dark": true }
       }),
@@ -101,7 +102,6 @@ export class TicketDetailComponent implements OnInit {
       }),
     ];
     this.ticketDetailForm = this.fieldCS.toFormGroup(this.dropdownField);
-    this.formChangeListener();
   }
 
   formChangeListener() {
