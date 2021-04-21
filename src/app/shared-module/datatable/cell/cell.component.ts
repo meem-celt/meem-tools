@@ -64,11 +64,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getArrayCellValue(value) {
-    if (value.length > 1) {
-      return value[0].name + ' + ' + (value.length - 1) + ' others';
-    } else {
-      return value[0].name;
-    }
+      if (value.length > 1) {
+        return value[0].name + ' + ' + (value.length - 1) + ' others';
+      } else if (value.length === 1) {
+        return value[0].name;
+      } else {
+        return ''
+      }
   }
 ​
   reCalculateEndAction() {
