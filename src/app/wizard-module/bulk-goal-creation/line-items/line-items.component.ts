@@ -17,7 +17,7 @@ export class LineItemsComponent implements OnChanges {
   @Input() lead;
   @Input() bulkOperationType;
   fileDropped = false;
-
+  bulkNode = 'goals';
   bulkUploadFile: NgxFileDropEntry[] = [];
 
   constructor(private api: ApiService) { }
@@ -26,7 +26,6 @@ export class LineItemsComponent implements OnChanges {
     if (changes.lineItems && changes.lineItems.currentValue) {
       this.lineItems = changes.lineItems.currentValue;
     }
-    console.log(this.bulkOperationType)
   }
 
   selection(index) {
@@ -65,20 +64,20 @@ export class LineItemsComponent implements OnChanges {
                   raw_lineItems.forEach(lineItems => {
                     const index = data['lineItems'].findIndex(el => el.id === lineItems.id);
                     if (index >= 0) {
-                      if (lineItems.hasOwnProperty('goals') && data['lineItems'][index].hasOwnProperty('goals')) {
-                        lineItems['goals'] = lineItems['goals'].concat(data['lineItems'][index]['goals']);
-                      } else if (data[index].hasOwnProperty('goals')) {
-                        Object.assign(lineItems, {'goals': data['lineItems'][index]['goals']});
+                      if (lineItems.hasOwnProperty(this.bulkNode) && data['lineItems'][index].hasOwnProperty(this.bulkNode)) {
+                        lineItems[this.bulkNode] = lineItems[this.bulkNode].concat(data['lineItems'][index][this.bulkNode]);
+                      } else if (data[index].hasOwnProperty(this.bulkNode)) {
+                        Object.assign(lineItems, {[this.bulkNode]: data['lineItems'][index][this.bulkNode]});
                       }
                     }
                   });
                   processed_lineItems.forEach(lineItems => {
                     const index = processedData['lineItems'].findIndex(el => el.id === lineItems.id);
                     if (index >= 0) {
-                      if (lineItems.hasOwnProperty('goals') && processedData['lineItems'][index].hasOwnProperty('goals')) {
-                        lineItems['goals'] = lineItems['goals'].concat(processedData['lineItems'][index]['goals']);
-                      } else if (processedData['lineItems'][index].hasOwnProperty('goals')) {
-                        Object.assign(lineItems, {'goals': processedData['lineItems'][index]['goals']});
+                      if (lineItems.hasOwnProperty(this.bulkNode) && processedData['lineItems'][index].hasOwnProperty(this.bulkNode)) {
+                        lineItems[this.bulkNode] = lineItems[this.bulkNode].concat(processedData['lineItems'][index][this.bulkNode]);
+                      } else if (processedData['lineItems'][index].hasOwnProperty(this.bulkNode)) {
+                        Object.assign(lineItems, {[this.bulkNode]: processedData['lineItems'][index][this.bulkNode]});
                       }
                     }
                   });

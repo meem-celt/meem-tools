@@ -28,6 +28,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
   goalTemplateData: any = {};
   goalSelected = {};
 
+  bulkNode = 'goals';
+
   constructor(private fieldCS: FieldControlService,
     private api: ApiService) { }
 
@@ -87,22 +89,22 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   getFilteredGoalExistingORNot() {
     if (this.existing) {
-      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.data[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.data[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getFilteredProcessedGoalExistingORNot() {
     if (this.existing) {
-      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.processedData[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.processedData[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getGoals(server = null) {
-    if (this.data && this.data.hasOwnProperty('goals')) {
+    if (this.data && this.data.hasOwnProperty(this.bulkNode)) {
       if (server === null) {
-        return this.data['goals'];
+        return this.data[this.bulkNode];
       } else {
         if (server && server.hasOwnProperty('id')) {
           return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server.id);
@@ -116,9 +118,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   getProcessGoal(server = null) {
-    if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+    if (this.processedData && this.processedData.hasOwnProperty(this.bulkNode)) {
       if (server === null) {
-        return this.processedData['goals'];
+        return this.processedData[this.bulkNode];
       } else {
         if (server && server.hasOwnProperty('id')) {
           return this.getFilteredProcessedGoalExistingORNot().filter(el => el.server === server.id);
@@ -173,7 +175,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   addProcessGoal(adserver) {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
-    this.processedData['goals'].push({
+    this.processedData[this.bulkNode].push({
       'name': name,
       'server': adserver.id,
       'targetingJSON': {}
@@ -204,19 +206,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
   getDeleteData(processed, server) {
     if (processed) {
       if (this.existing) {
-        return this.processedData['goals'].filter(el => el.server !== server).concat(
-            this.processedData['goals'].filter(el => el.server === server && !el.hasOwnProperty("id")))
+        return this.processedData[this.bulkNode].filter(el => el.server !== server).concat(
+            this.processedData[this.bulkNode].filter(el => el.server === server && !el.hasOwnProperty("id")))
       } else {
-        return this.processedData['goals'].filter(el => el.server !== server).concat(
-          this.processedData['goals'].filter(el => el.server === server && el.hasOwnProperty("id")))
+        return this.processedData[this.bulkNode].filter(el => el.server !== server).concat(
+          this.processedData[this.bulkNode].filter(el => el.server === server && el.hasOwnProperty("id")))
       }
     } else {
       if (this.existing) {
-        return this.data['goals'].filter(el => el.server.id !== server).concat(
-            this.data['goals'].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
+        return this.data[this.bulkNode].filter(el => el.server.id !== server).concat(
+            this.data[this.bulkNode].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
       } else {
-        return this.data['goals'].filter(el => el.server.id !== server).concat(
-          this.data['goals'].filter(el => el.server.id === server && el.hasOwnProperty("id")))
+        return this.data[this.bulkNode].filter(el => el.server.id !== server).concat(
+          this.data[this.bulkNode].filter(el => el.server.id === server && el.hasOwnProperty("id")))
       }
     }
   }
@@ -231,15 +233,15 @@ export class GoalListingComponent implements OnInit, OnChanges {
         this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
       }
     }
-    if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
+    if (this.data && this.data.hasOwnProperty(this.bulkNode) && this.data.goals.length > 0) {
       let data = this.getGoals(server);
       data.splice(index, 1);
-      this.data['goals'] = this.getDeleteData(false, server).concat(data);
+      this.data[this.bulkNode] = this.getDeleteData(false, server).concat(data);
     }
-    if (this.processedData && this.processedData.hasOwnProperty('goals') && this.processedData.goals.length > 0) {
+    if (this.processedData && this.processedData.hasOwnProperty(this.bulkNode) && this.processedData.goals.length > 0) {
       let processedData = this.getProcessGoal(server);
       processedData.splice(index, 1);
-      this.processedData['goals'] = this.getDeleteData(true, server).concat(processedData);
+      this.processedData[this.bulkNode] = this.getDeleteData(true, server).concat(processedData);
     }
     this.valueUpdate.emit(true);
   }

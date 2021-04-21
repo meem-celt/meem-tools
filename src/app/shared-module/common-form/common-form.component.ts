@@ -145,9 +145,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       } else {
         this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       }
-      setTimeout(() => {
-        this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
-      }, callExternalData ? 200 : 100);
+      this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
     } else {
       setTimeout(() => {
         this.setDataToExistingForm(data, callExternalData);

@@ -19,6 +19,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() selectedGoalDelete: boolean;
   @Input() data;
   @Input() processedData;
+
+  bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
   goalData: any = {};
   tab = 1;
@@ -207,27 +209,27 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   getFilteredGoalExistingORNot() {
     if (this.goalSelection.existing) {
-      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.data[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.data[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getFilteredProcessedGoalExistingORNot() {
     if (this.goalSelection.existing) {
-      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.processedData[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.processedData[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getGoals(index, processedGoal = false) {
     if (processedGoal) {
-      if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+      if (this.processedData && this.processedData.hasOwnProperty(this.bulkNode)) {
         return this.getFilteredProcessedGoalExistingORNot().filter(id => id.server === index);
       } else {
         return [];
       }
     } else {
-      if (this.data && this.data.hasOwnProperty('goals')) {
+      if (this.data && this.data.hasOwnProperty(this.bulkNode)) {
         return this.getFilteredGoalExistingORNot().filter(id => id.server.id === index);
       } else {
         return [];
