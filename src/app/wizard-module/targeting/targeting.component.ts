@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'wizard-targeting',
@@ -15,13 +15,28 @@ export class TargetingComponent implements OnInit {
 
   server: string;
   data: any;
+  isTargeting = false;
 
   constructor() { }
 
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.data && this.data.hasOwnProperty('server')) {
-      this.server = this.data['server']['name'];
+      if(this.data['server']['name'] === 'Fixed') {
+         this.isTargeting = false;
+         this.valueUpdated.emit(true);
+      } else {
+        this.isTargeting = true;
+        this.server = this.data['server']['name'];
+     }
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes && changes.submit && changes.submit.currentValue !== undefined) {
+      if(!this.isTargeting) {
+        this.valueUpdated.emit(true);
+      }
     }
   }
 
