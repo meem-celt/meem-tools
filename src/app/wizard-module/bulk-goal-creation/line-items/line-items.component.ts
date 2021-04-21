@@ -15,6 +15,7 @@ export class LineItemsComponent implements OnChanges {
   @Input() lineItems: any = [];
   @Input() itemSelected = 0;
   @Input() lead;
+  @Input() bulkOperationType;
   fileDropped = false;
 
   bulkUploadFile: NgxFileDropEntry[] = [];
@@ -25,6 +26,7 @@ export class LineItemsComponent implements OnChanges {
     if (changes.lineItems && changes.lineItems.currentValue) {
       this.lineItems = changes.lineItems.currentValue;
     }
+    console.log(this.bulkOperationType)
   }
 
   selection(index) {
@@ -52,7 +54,7 @@ export class LineItemsComponent implements OnChanges {
           formData.append('lead', data['lead']['id']);
           formData.append('leadType', data['leadType']['id']);
 
-          this.api.uploadBulkGoalExcel(formData).subscribe(result => {
+          this.api.uploadBulkPreviewExcel(this.bulkOperationType, formData).subscribe(result => {
             if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
               const bulk_data = result['raw'];
               const bulk_processedData = result['processed'];

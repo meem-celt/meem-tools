@@ -553,8 +553,8 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
 
-  uploadBulkGoalExcel(data) {
-    return this.http.post<any>(this.config.goal + 'bulk_upload_preview/', data, { headers: new HttpHeaders() });
+  uploadBulkPreviewExcel(type, data) {
+    return this.http.post<any>(this.config.core + '/' + type + '/bulk_upload_preview/', data, { headers: new HttpHeaders() });
   }
 }
 

@@ -1,6 +1,6 @@
 <div class="d-flex w-100 h-100">
     <div class="col-3 p-0 h-100 overflow-auto border-right">
-        <bulk-goal-line-items [lineItems]="data" [itemSelected]="lineItemSelected" [lead]="lead"
+        <bulk-goal-line-items [lineItems]="data" [itemSelected]="lineItemSelected" [lead]="lead" [bulkOperationType]="bulkOperationType" 
             (lineItemSelection)="lineItemSelection($event);" (valueUpdate)="updateStorage($event)" 
             (fileUploaded)="loadData();"></bulk-goal-line-items>
     </div>
