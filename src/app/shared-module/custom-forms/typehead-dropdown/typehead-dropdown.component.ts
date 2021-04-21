@@ -112,6 +112,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setValueOrUrlByOtherFields() {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
       const lookUp = this.fields.metaData['lookUp'];
+
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
         if (value && value.hasOwnProperty('id') && value.id) {
           let param = {};
@@ -160,6 +161,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       if (lookUp['setUrlByName']) {
         let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
         url = url + name + '/?fields=id,name&';        
+      } else if (lookUp['customParamKey']){
+        url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';        
       } else {
         url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';        
       }

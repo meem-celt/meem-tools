@@ -416,7 +416,11 @@ export class FieldControlService {
           }
           break;
           default:
-            values[field['key']] = formValue[field['key']];
+            if (field['metaData']['forAPI']) {
+              values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
             break;
       }
     });
@@ -428,10 +432,14 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
-          if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
-            values[field['key']] = formValue[field['key']]['id'];
-          } else if (formValue[field['key']] && typeof formValue[field['key']] === 'string') {
-            values[field['key']] = formValue[field['key']];
+          if (field['metaData']['forAPI']) {
+            values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
+          } else {
+            if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
+              values[field['key']] = formValue[field['key']]['id'];
+            } else if (formValue[field['key']] && typeof formValue[field['key']] === 'string') {
+              values[field['key']] = formValue[field['key']];
+            }
           }
           break;
         case (InputFieldConfig.datepickerRange):

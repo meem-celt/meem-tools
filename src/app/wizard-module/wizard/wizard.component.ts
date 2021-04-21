@@ -163,7 +163,9 @@ export class WizardComponent implements OnInit, OnDestroy {
             });
             setTimeout(() => {
               this.ngOnDestroy();
-              this.router.navigate(['core/goalDetail', result.id]);
+              this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                window.location.reload();
+              });
               }, 5000);
           }
         }, (error) => {
@@ -184,8 +186,11 @@ export class WizardComponent implements OnInit, OnDestroy {
             });
             setTimeout(() => {
               this.ngOnDestroy();
-              this.router.navigate(['core/goalDetail', result.id]);
-              }, 5000);          }
+              this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                window.location.reload();
+              });
+              }, 5000);          
+            }
         }, (error) => {
           console.log(error);
         });
