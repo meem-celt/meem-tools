@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -19,6 +19,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   wizardTitle: string;
   wizardTabs: any;
+  wizardRedirectionURL: string;
   displayData = {};
   activeWizardTab: any;
   server: string = '';
@@ -37,7 +38,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
-    private route: ActivatedRoute,
+    private router: Router,
     private service: ApiService) {
 
     }
@@ -69,6 +70,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.wizardData = result[0];
         this.wizardTitle = result[0]['title'];
         this.wizardTabs = result[0].tab;
+        this.wizardRedirectionURL = result[0].redirectionURL;
         this.targetingType = result[0]['meta'] && result[0]['meta']['type'] ? result[0]['meta']['type'] : ''
         this.changeTab(true);
         this.setWizardData();
@@ -142,10 +144,15 @@ export class WizardComponent implements OnInit, OnDestroy {
       const url = this.wizardData['url'];
       const data = sessionStorage.getItem('wizardProcessed');
       if (this.id) {
-        this.service.patchBaseURL(url, this.id, data).subscribe(result => {
+
+        // Pass ID as parameter in body
+        let putFormData = JSON.parse(data);
+        putFormData = { ...putFormData, id: this.id};
+
+        this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
           if (result) {
             this.snackBarService.add({
-              msg: `${this.title} Updated`,
+              msg: `${this.wizardTitle} Updated`,
               timeout: 5000,
               action: [{
                 text: "Close",
@@ -154,7 +161,10 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }
               }]
             });
-            this.ngOnDestroy();
+            setTimeout(() => {
+              this.ngOnDestroy();
+              this.router.navigate(['core/goalDetail', result.id]);
+              }, 5000);
           }
         }, (error) => {
           console.log(error);
@@ -163,7 +173,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.service.postBaseURL(url, data).subscribe(result => {
           if (result) {
             this.snackBarService.add({
-              msg: `${this.title} Created`,
+              msg: `${this.wizardTitle} Created`,
               timeout: 5000,
               action: [{
                 text: "Close",
@@ -172,8 +182,10 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }
               }]
             });
-            this.ngOnDestroy();
-          }
+            setTimeout(() => {
+              this.ngOnDestroy();
+              this.router.navigate(['core/goalDetail', result.id]);
+              }, 5000);          }
         }, (error) => {
           console.log(error);
         });
