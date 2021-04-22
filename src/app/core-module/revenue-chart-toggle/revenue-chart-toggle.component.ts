@@ -7,7 +7,7 @@ import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 })
 export class RevenueChartToggleComponent {
   @Output() public isCurrentMonth = new EventEmitter<boolean>();
-  thisMonth = false;
+  thisMonth = true;
 
   constructor() { }
 
