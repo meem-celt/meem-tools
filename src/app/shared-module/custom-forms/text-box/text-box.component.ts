@@ -47,8 +47,16 @@ export class TextBoxComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  onInput(event) {
-    this.form.controls[this.fields.key].setValue(event.target.value);
+  onInput(event) {  
+    if (this.fields.metaData && this.fields.metaData.type) {
+      switch (this.fields.metaData.type) {
+        case 'number':
+          this.form.controls[this.fields.key].setValue(Number(event.target.value));
+          break;
+      }
+    } else {
+      this.form.controls[this.fields.key].setValue(event.target.value);
+    }
     this.form.controls[this.fields.key].markAsTouched();
   }
 
@@ -96,7 +104,11 @@ export class TextBoxComponent implements AfterViewInit {
         let url = this.fields.url + value;
         if (this.fields.metaData['checkForExistingValueParent']) {
           if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
-            url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
+            if (this.fields.metaData['customParentField']) {
+              url = url + `&${this.fields.metaData['customParentField']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
+            } else {
+              url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
+            }
           } else if (this.fields.metaData['parentInLocalStorage']) {
             let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
             url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;

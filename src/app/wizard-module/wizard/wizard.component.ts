@@ -40,8 +40,7 @@ export class WizardComponent implements OnInit, OnDestroy {
     private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService) {
-
-    }
+  }
 
   ngOnInit(): void {
     this.getTabs(this.name);
@@ -147,7 +146,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
         // Pass ID as parameter in body
         let putFormData = JSON.parse(data);
-        putFormData = { ...putFormData, id: this.id};
+        putFormData = { ...putFormData, id: this.id };
 
         this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
           if (result) {
@@ -166,10 +165,20 @@ export class WizardComponent implements OnInit, OnDestroy {
               this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
                 window.location.reload();
               });
-              }, 5000);
+            }, 5000);
           }
         }, (error) => {
           console.log(error);
+          this.snackBarService.add({
+            msg: `${this.wizardTitle} Could Not Be Updated`,
+            timeout: 5000,
+            action: [{
+              text: "Close",
+              onClick: (snack) => {
+                this.snackBarService.remove(snack);
+              }
+            }]
+          });
         });
       } else {
         this.service.postBaseURL(url, data).subscribe(result => {
@@ -189,10 +198,20 @@ export class WizardComponent implements OnInit, OnDestroy {
               this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
                 window.location.reload();
               });
-              }, 5000);          
-            }
+            }, 5000);
+          }
         }, (error) => {
           console.log(error);
+          this.snackBarService.add({
+            msg: `${this.wizardTitle} Could Not Be Created`,
+            timeout: 5000,
+            action: [{
+              text: "Close",
+              onClick: (snack) => {
+                this.snackBarService.remove(snack);
+              }
+            }]
+          });
         });
       }
     }
