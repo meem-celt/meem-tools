@@ -12,13 +12,16 @@ import { GoalStateObject } from '../core-module/lead-detail/delivery-status/deli
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 import { Tabs } from '../shared-module/_model/tab.model';
+import { HttpClientService } from './http-client.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
 
-  constructor(private http: HttpClient, private config: AppConfig) { }
+  constructor(private http: HttpClient,
+    private cacheHttp: HttpClientService,
+    private config: AppConfig) { }
 
   private headers = new HttpHeaders({
     'Content-Type': 'application/json; charset=utf-8',
@@ -334,11 +337,11 @@ export class ApiService {
   }
 
   getGoalTargetingData(id): Observable<any> {
-    return this.http.get<any>(this.config.targeting + 'getTargeting/?campaign_ad_target_id=' + id, { headers: this.headers });
+    return this.http.get<any>(this.config.core + '/goal/' + id + '/targeting_details/', { headers: this.headers });
   }
 
-  setGoalTargetingData(data) {
-    return this.http.post(this.config.targeting + 'createOrUpdateTargetingDFPNew/', data, { headers: this.headers });
+  setGoalTargetingData(data, id) {
+    return this.http.post(this.config.core + '/goal/' + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
   postReportDownload(jsonRequest): Observable<any> {
     return this.http.post<any>(this.config.reportsJob + 'generate_report/', jsonRequest, { headers: this.headers });
@@ -521,7 +524,11 @@ export class ApiService {
   submitApprovalForLead(leadId,data) {
     return this.http.post<any>(this.config.core + '/lead/' + leadId  + '/validate_lead/',data, { headers: this.headers });
   }
-
+ 
+  getWeekDays(cached = 5): Observable<any> {
+    return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
+  }
+  
   deleteLeadRODoc(id) {
     return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, {headers: new HttpHeaders(), responseType: 'text' as 'json'});
   }
@@ -536,5 +543,9 @@ export class ApiService {
 
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, {headers: new HttpHeaders()});
+  }
+
+  getFormGroupConfigurationByFormNameAndId(name,id?:any): Observable<any> {
+    return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name +'&form=' + id, { headers: this.headers });
   }
 }

@@ -64,7 +64,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
         this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
       }
-      if (this.form.controls[this.fields.key].value && Number.isInteger(this.form.controls[this.fields.key].value)) {
+      if (this.form.controls[this.fields.key].value && Number.isInteger(Number(this.form.controls[this.fields.key].value))) {
         this.setIDName({ "id": this.form.controls[this.fields.key].value });
       }
       if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
