@@ -267,7 +267,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (element.countEndPoint) {
       let url = element.countEndPoint;
 
-      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments') {
+      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments' && element.controlType !== 'datatableDocumentsGeneric') {
         url += this.urlId;
       }
 
