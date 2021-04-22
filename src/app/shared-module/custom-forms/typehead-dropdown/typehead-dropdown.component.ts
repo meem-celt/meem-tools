@@ -88,7 +88,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setValueOrUrlByOtherFields() {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
       const lookUp = this.fields.metaData['lookUp'];
+      
+      // Initially, disable the dropdown until value is selected.
+      this.fields.disabled = true;
+      
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+        // Enable the dropdown when a value is received.
+        this.fields.disabled = false;
+
         if (value && value.hasOwnProperty('id') && value.id) {
           let param = {};
           if (lookUp['param']) {
@@ -126,14 +133,19 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setUrlByOtherField(lookUp, '');
         }
       });
-    }
+    } 
   }
 
   setUrlByOtherField(lookUp, id) {
     if(lookUp['setUrl']) {
       this.form.controls[this.fields.key].setValue('');
       let url = this.fields.metaData['lookUp']['fieldUrl'];
-      url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';
+      if (lookUp['setUrlByName']) {
+        let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
+        url = url + name + '/?fields=id,name&';        
+      } else {
+        url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';        
+      }
       this.fields.url = url;        
     }
   }
@@ -205,7 +217,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   getValue() {
     if (this.valueDropDown && this.valueDropDown['name']) {
-      return this.valueDropDown['name'];
+      return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
       return null;
     }

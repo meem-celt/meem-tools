@@ -73,6 +73,9 @@ export class HeaderComponent implements OnInit {
       case 'meetings': 
         this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createMeetings });
         break;
+      case 'tickets': 
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createTicket });
+        break;
       case 'line-item': 
         localStorage.removeItem('lineItem');
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});

@@ -55,7 +55,7 @@ export class TicketsComponent implements OnInit {
       label: 'Not Started',
       isMain: false,
       isBar: false,
-    value: 'not_started'
+      value: 'not_started'
     }
   ]
 
@@ -111,6 +111,12 @@ export class TicketsComponent implements OnInit {
     });
   }
 
+  getUserId() {
+    return this.service.getUserProfileDetails().toPromise().then(result => {
+      return result.id;
+    })
+  }
+
   openEditPane() {
     let id = this.ticketClickId;
     this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
@@ -120,8 +126,8 @@ export class TicketsComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
-    document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
+    // document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
     this.getDataForWidgets();
   }
 
@@ -136,8 +142,10 @@ export class TicketsComponent implements OnInit {
 
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
-    this.service.getTicket('/count', { ticket_creation_date: today }).subscribe(result => {
-      this.ticketsCreatedToday = result + '';
+    this.getUserId().then(reporter => {
+      this.service.getTicket('/count', { ticket_creation_date: today, reporter }).subscribe(result => {
+        this.ticketsCreatedToday = result + '';
+      })
     })
 
 
@@ -146,73 +154,58 @@ export class TicketsComponent implements OnInit {
     let createdThisMonth = 0;
     let overdueToday = 0;
 
-    this.service.getTicket('/count', { ticket_creation_date__range: monthRangeValue }).subscribe(result => {
+    this.service.getTicket('/count', { ticket_creation_date__range: monthRangeValue }).toPromise().then(result => {
       createdThisMonth = result;
-    });
+      this.service.getTicket('/count', { expected_due_date: today }).toPromise().then(result => {
+        overdueToday = result;
+        // Get number of tickets in each status
 
-    this.service.getTicket('/count', { expected_due_date: today }).subscribe(result => {
-      overdueToday = result;
-    })
-
-    // Get number of tickets in each status
-
-    // change start date and end date, dimension filters.
-    let dimensionFilters = [];
-
-    Object.keys(this.datatableFilterParams).forEach(key => {
-      if (key !== 'ticket_creation_date__range' && this.datatableFilterParams[key]){
-        let values = this.datatableFilterParams[key].split(',')
-        values.forEach(item => {
-          let filter = {
-            'field': key.split('__')[0],
-            'value': item,
-            'operator_string': '=',
-            'include': true
+        this.getUserId().then(result => {
+          let userId = result;
+          let submissionParams = {
+            "report_parameters": {
+              "time_dimension": "month",
+              "date_range": {
+                "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+                "end_date": format(new Date(), "yyyy-MM-dd")
+              },
+              "dimensions": [
+                "status", "status__name"
+              ],
+              "dimension_filters": [
+                {
+                  "filters": [
+                    {
+                      "field": "assignedTo",
+                      "value": userId,
+                      "operator_string": "=",
+                      "include": true
+                    }
+                  ],
+                  "operator_string": "or"
+                }
+              ],
+              "metrics": ["status__count"],
+              "order_by": [
+              ]
+            }
           }
-          dimensionFilters.push(filter);
+          this.service.getTicketMetrics(submissionParams).subscribe(result => {
+            // Initialization
+            this.summaryData = {};
+            this.widgetMappings.forEach(item => {
+              this.summaryData[item['value']] = 0;
+            })
+  
+            this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
+  
+            result.forEach(status => {
+              this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
+            })
+          })
         })
-      }
-    })
-
-    let submissionParams = {
-      "report_parameters": {
-        "time_dimension": "month",
-        "date_range": {
-          "start_date": this.datatableFilterParams && this.datatableFilterParams['ticket_creation_date__range'] ? this.datatableFilterParams['ticket_creation_date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-          "end_date": this.datatableFilterParams && this.datatableFilterParams['ticket_creation_date__range'] ? this.datatableFilterParams['ticket_creation_date__range'].split(',')[1] : format(new Date(), "yyyy-MM-dd")
-        },
-        "dimensions": [
-          "status", "status__name"
-        ],
-        "dimension_filters": dimensionFilters,
-        "metrics": ["status__count"],
-        "order_by": [
-        ]
-      }
-    }
-
-    if (dimensionFilters.length > 0) {
-      submissionParams.report_parameters.dimension_filters = [
-        {
-          'filters': dimensionFilters,
-          'operator_string': 'or'
-        }
-      ]
-    }
-
-    this.service.getTicketMetrics(submissionParams).subscribe(result => {      
-      // Initialization
-      this.summaryData = {};
-      this.widgetMappings.forEach(item => {
-        this.summaryData[item['value']] = 0;
       })
-
-      this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
-
-      result.forEach(status => {
-        this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
-      })
-    })
+    });
   }
 
   toggleView(event) {
@@ -225,11 +218,15 @@ export class TicketsComponent implements OnInit {
     let str1 = "";
 
     for (let i = 0; i < n; i++) {
-        if (str[i] === ' ')
-          str1 = str1 + '_';
-        else
-          str1 = str1 + (str[i]).toLowerCase();
+      if (str[i] === ' ')
+        str1 = str1 + '_';
+      else
+        str1 = str1 + (str[i]).toLowerCase();
     }
     return str1;
+  }
+
+  ngOnDestroy() {
+    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }

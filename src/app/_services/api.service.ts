@@ -330,6 +330,10 @@ export class ApiService {
     return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login', { headers: this.headers });
   }
 
+  getUserTeamDetails(id) : Observable<any> {
+    return this.http.get<any>(this.config.orgUser + `?fields=id,name,team&id=${id}`, { headers: this.headers });
+  }
+
   editUserProfile(data): Observable<any> {
     return this.http.put<any>(this.config.users + 'edit_profile/', data, { headers: new HttpHeaders() });
   }

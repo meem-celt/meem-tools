@@ -61,6 +61,7 @@ export class AppConfig {
     public readonly notifications = this.gethost() + 'notifications/';
     public readonly salesx = this.gethost() + 'salesx';
     public readonly reports = this.gethost() + 'reports/';
+    public readonly orgUser = this.gethost() + 'core/org_user/';
     public readonly tabMenu = this.gethost() + 'cosmetix/tabMenuConfigurations/?noPagination=true&uiElement__name=';
     public readonly rateCardJourney = this.gethost() + 'core/rateCardJourney/';
     public readonly rateCardValues = this.gethost() + 'salesx/product-rate/';

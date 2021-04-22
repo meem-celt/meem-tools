@@ -12,9 +12,10 @@ export class TicketSummaryPaneComponent implements OnInit {
   @Input() ticketId;
   @Output() public openEditPane = new EventEmitter<boolean>();
 
-  contextName = 'Ticket';
+  contextName = '';
   loaded = false;
   name: string = '';
+  status: string = '';
 
   constructor(
     private dataShare:DataShareService, 
@@ -24,10 +25,12 @@ export class TicketSummaryPaneComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.service.getTicket(this.ticketId, { fields:'object_id' }).subscribe(res => {
+    this.service.getTicket(this.ticketId, { fields:'content_type__name,object_id,status__name' }).subscribe(res => {
       if (res) {
-        this.service.getLead(res.object_id, { fields: 'name' }).subscribe(res => {
-          this.name = res.name;
+        this.service.getBaseURL(`core/${res.content_type.name}/${res.object_id}?fields=name`).subscribe(rslt => {
+          this.name = rslt.name;
+          this.status = res.status.name;
+          this.contextName = res.content_type.name;
           this.loaded = true;
         })
       }

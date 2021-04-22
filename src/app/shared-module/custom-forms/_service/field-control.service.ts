@@ -31,7 +31,7 @@ import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 
 
 @Injectable()
@@ -236,6 +236,9 @@ export class FieldControlService {
     formFields.forEach(field => {
       if (formGroup.get(field['key'])) {
         switch (field['controlType']) {
+          case (InputFieldConfig.singleDatePicker):
+            formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+            break;
           case (InputFieldConfig.datepickerRange):
             const startKey = field.metaData['range_keys']['start_date'];
             const endKey = field.metaData['range_keys']['end_date'];
@@ -381,6 +384,9 @@ export class FieldControlService {
             }
           }
           break;
+        case (InputFieldConfig.singleDatePicker):
+          values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          break;
         case (InputFieldConfig.singleDatePickerWithTimePicker):
           const value = formValue[field['key']];
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
@@ -392,6 +398,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.tag):
+        case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']].map(el => el.id);
@@ -434,6 +441,11 @@ export class FieldControlService {
           if ('metaData' in field && 'range_keys' in field.metaData) {
             keys.push(field.metaData['range_keys']['start_date'])
             keys.push(field.metaData['range_keys']['end_date'])
+          }
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          if ('metaData' in field && 'additional_keys' in field.metaData) {
+            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
           }
           break;
       }

@@ -102,7 +102,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
       this.isGenericComponent = true;
     } else {
       this.isGenericComponent = false;
-      switch (form.type) {
+      switch (form.formGroup) {
         case 'uploadTicketDocs':
           this.currentDocArray = [...this.documents[index].docs];
           this.currentFormGroup = TICKETS_UPLOAD;
