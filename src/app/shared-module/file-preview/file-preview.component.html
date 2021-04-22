@@ -17,7 +17,10 @@
                             <span style="width: 200px" appEllipses
                                 class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name']}}</span>
                             &bull;
-                            <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
+                            <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10"
+                                *ngIf="docs[currentDoc]['document']">View Full
+                                Size</a>
+                            <a (click)="viewFullSize(docs[currentDoc]['file'])" class="link-btn sbh-10" *ngIf="docs[currentDoc]['file']">View Full
                                 Size</a>
                             &bull;
                             <a [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
