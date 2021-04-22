@@ -232,6 +232,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       if (this.urlId && !this.id && element.controlType !== 'datatableDocuments' && element.controlType !== 'datatableDocumentsGeneric') {
         url += this.urlId;
       }
+
       if (this.externalDatatableFilterParams && !element['metaFilters']) {
         if (Object.keys(this.externalDatatableFilterParams).length > 0) {
           url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
