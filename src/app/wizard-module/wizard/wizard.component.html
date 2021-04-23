@@ -42,6 +42,7 @@
                         *ngSwitchCase="'targetingComponent'" 
                         (valueUpdated)="changeTab($event)"
                         [submit]="submit"
+                        [id]="id"
                         [targetingData]="displayData" 
                         [targetingType]="targetingType">
                     </wizard-targeting>
