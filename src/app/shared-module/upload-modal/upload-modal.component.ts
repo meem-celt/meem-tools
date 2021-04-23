@@ -73,6 +73,7 @@ export class UploadModalComponent {
       }
     });
 
+    //get page id  to pass in url
     this.route.params.subscribe(params => {
       this.pageId = params['id'];
     });
