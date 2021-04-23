@@ -162,12 +162,12 @@ export class GoalDetailComponent implements OnInit {
     return width;
   }
   getSummaryData() {
-    this.service.getGoalDetailSummary(this.goalId)
+    this.service.getGoalTargetingData(this.goalId)
       .subscribe((result: any) => {
         if (result) {
           this.goalSummary = result;
         }
-      })
+      });
   }
   
   valueChangeDetect(event) {

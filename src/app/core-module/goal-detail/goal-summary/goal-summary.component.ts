@@ -324,7 +324,7 @@ export class GoalSummaryComponent {
   getSummaryPaneData(goalDetails) {
     this.table = [];
     for (let key in goalDetails) {
-      if (key == "frequencyCapping") {
+      if (key == "frequencyCapping" || key === 'frequencyTargeting') {
         let frequencyTable = this.getFrequencyTable(goalDetails[key]);
         if (frequencyTable) {
           this.table.push({
