@@ -536,7 +536,7 @@ export class ApiService {
   getWeekDays(cached = 5): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
-
+  
   deleteLeadRODoc(id) {
     return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, { headers: new HttpHeaders(), responseType: 'text' as 'json' });
   }
@@ -556,5 +556,7 @@ export class ApiService {
   uploadBulkPreviewExcel(type, data) {
     return this.http.post<any>(this.config.core + '/' + type + '/bulk_upload_preview/', data, { headers: new HttpHeaders() });
   }
+  getFormGroupConfigurationByFormNameAndId(name,id?:any): Observable<any> {
+    return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name +'&form=' + id, { headers: this.headers });
+  }
 }
-

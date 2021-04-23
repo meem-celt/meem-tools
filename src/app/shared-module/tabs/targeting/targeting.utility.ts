@@ -413,7 +413,7 @@ export class TargetingUtlity {
                     }
                     else if (preset.form__name === 'videoPositionTargeting') {
                         let targetedPositions = [];
-                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form.name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form.name].value : '';
+                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
                         if (Object.keys(formValues).some(key => formValues[key] !== undefined)) {
                             if (formWizard) {
                                 targetedPositions = formValues;

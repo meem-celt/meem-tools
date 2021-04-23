@@ -168,17 +168,18 @@ export class TargetingComponent {
         let lastItem = presets.length;
         for (let i = 0; i < presets.length; i++) {
           const preset = presets[i];
+          const presetFormId =  this.activePresetType.filter(f => f.form__name === preset)[0].form;
           if (preset) {
-            this.getFormConfiguration(preset, i == lastItem - 1 ? true : false);
+            this.getFormConfiguration(preset, presetFormId, i == lastItem - 1 ? true : false);
           }
         }
       }
     });
   }
 
-  getFormConfiguration(form_name, isLastForm) {
+  getFormConfiguration(form_name,form__id, isLastForm) {
     if (form_name && form_name != '') {
-      this.service.getFormGroupConfiguration(form_name).subscribe(result => {
+      this.service.getFormGroupConfigurationByFormNameAndId(form_name,form__id).subscribe(result => {
         this.formLoaderCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
