@@ -65,7 +65,7 @@ export namespace CreateButton {
                 "formName":  "uploadScreenshotCampaign"
             }
         ],
-        '/tickets' : [
+        '/tickets/ticketSummary' : [
             {
                 "name": "Create Ticket",
                 "key": createTicket

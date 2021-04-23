@@ -290,6 +290,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.closed.emit(true);
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
+      if (this.router.url === '/tickets/ticketSummary') {
+        setTimeout(() => {
+          this.router.navigate(['/tickets/ticketDetail', this.id]);
+        }, 2000);
+      } 
     } else {
       this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
     }

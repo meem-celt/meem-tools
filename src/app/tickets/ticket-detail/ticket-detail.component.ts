@@ -169,7 +169,7 @@ export class TicketDetailComponent implements OnInit {
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.leadData.name, url: this.router.url });
           this.ticketDetails['name'] = this.leadData['name'];
           this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon2-leads', 'data': this.ticketDetails, 'id': this.id,
+            'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
             'filterKey': 'id'
           });
         })
