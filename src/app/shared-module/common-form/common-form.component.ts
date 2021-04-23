@@ -39,6 +39,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   previousValues: {} = {};
   currentValues: {} = {};
   count = 0;
+  metaValues: any = {};
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -114,6 +115,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
         this.isUpdate = fields.isUpdate;
         this.successSnackbarMessage.emit(fields.success_snackbar);
         this.errorSnackbarMessage.emit(fields.error_snackbar);
+        this.metaValues = fields.meta;
       }
       if (fields.showAddMore) {
         this.addMore = fields.showAddMore;
@@ -133,7 +135,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       }, 5000);
       this.fields = this.fieldCS.toFormFieldObjects(this.fields);
       if (data) {
-        const combineData = Object.assign({}, this.fieldCS.getValidValue(this.form.value), data);
+        const combineData = Object.assign({}, this.fieldCS.getValidValue(this.form.value), data, this.id ? this.defaultValuesOnEdit : {});
         this.fieldCS.populateValuesToFormFields(this.fields, combineData);
         this.fields.forEach(el => {
           if (data.hasOwnProperty(el) 
@@ -254,6 +256,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     return false;
   }
 
-
-
+  get defaultValuesOnEdit() {
+    if (this.metaValues && this.metaValues.hasOwnProperty('setDefaultValueOnEdit')) {
+      return this.metaValues['setDefaultValueOnEdit'];
+    }
+  }
 }
