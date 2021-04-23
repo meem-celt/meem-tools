@@ -18,6 +18,8 @@ import { DTMeta, RowAction } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { WizardComponent } from 'src/app/shared-module/wizard/wizard.component';
+import { BsModalService } from 'ngx-bootstrap/modal';
 
 
 @Component({
@@ -106,6 +108,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private router: Router,
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
+    private modalService: BsModalService,
     ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
@@ -893,7 +896,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         switch (this.footerTitle){
           case('Line Item'): 
           localStorage.removeItem('lineItem');
-          this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});      
+          this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
+          break;
+          case('Goal'):
+            localStorage.removeItem('goal');
+            console.log()
+            this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
+                      ignoreBackdropClick: true, keyboard: false, initialState: {name: 'goalWizard'}});  
+            break;
+          default:
+            break;            
         }
       }
     }
