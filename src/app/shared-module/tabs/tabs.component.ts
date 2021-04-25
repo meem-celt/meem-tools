@@ -256,6 +256,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
                 });
               }
           }
+        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
+          element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
         } else {
           element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
         }
@@ -265,13 +267,13 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (element.countEndPoint) {
       let url = element.countEndPoint;
 
-      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments' && element.controlType !== 'datatableDocumentsGeneric') {
+      if (this.urlId && !this.id && element.controlType !== 'datatableDocuments') {
         url += this.urlId;
       }
 
       if(element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')
       && element['metaFilters']['isGenericDocument']) {
-        url +=  '/documentsCount/';
+        url = url.slice(0,url.length - this.urlId.length);
       } 
 
       if (this.externalDatatableFilterParams && !element['metaFilters']) {
