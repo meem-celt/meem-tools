@@ -65,10 +65,12 @@ export class FilePreviewComponent {
   }
 
   checkIfImage(filename) {
-    if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
-      return false;
-    } else {
-      return true;
+    if(filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
     }
   }
 

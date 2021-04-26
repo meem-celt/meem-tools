@@ -237,7 +237,14 @@ export class FieldControlService {
       if (formGroup.get(field['key'])) {
         switch (field['controlType']) {
           case (InputFieldConfig.singleDatePicker):
-            formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+            if (value) {
+              if (value[field['key']].includes('T')) {
+                value[field['key']] = new Date(value[field['key']]).toISOString().split('T')[0];
+                formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+              } else {
+                formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+              }
+            }
             break;
           case (InputFieldConfig.datepickerRange):
             const startKey = field.metaData['range_keys']['start_date'];

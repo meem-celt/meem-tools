@@ -42,6 +42,9 @@ export class Utility {
     static dateFormatting(date) {
         if (date) {
             let dates = [];
+            if(typeof(date) === 'object') {
+              date = format(date, 'yyyy-MM-dd')
+            }
             date = date.split(',');
             if (date.length == 2 || date.length == 1) {
               date.forEach(date => {
