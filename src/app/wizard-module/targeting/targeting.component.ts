@@ -44,7 +44,9 @@ export class TargetingComponent implements OnInit {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
-    this.valueUpdated.emit(true);
+    setTimeout(() => {
+      this.valueUpdated.emit(true);
+    },500);
   }
 
   saveProcessedData(event) {
