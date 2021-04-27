@@ -48,7 +48,7 @@ export class FilePreviewComponent {
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.filePreviewModal, { class: 'modal-dialog-centered file-preview-modal' });
+    this.modalRef = this.modalService.show(this.filePreviewModal, { class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true });
   }
 
   openEditModal() {
@@ -57,7 +57,7 @@ export class FilePreviewComponent {
   }
 
   openDeleteModal() {
-    this.modalRef = this.modalService.show(this.deleteModal, { class: 'modal-dialog-centered delete-modal' })
+    this.modalRef = this.modalService.show(this.deleteModal, { class: 'modal-dialog-centered delete-modal', keyboard: false, ignoreBackdropClick: true })
   }
 
   viewFullSize(url) {
