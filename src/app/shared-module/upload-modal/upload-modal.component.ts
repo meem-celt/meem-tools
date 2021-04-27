@@ -5,7 +5,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-upload-modal',
@@ -45,6 +45,7 @@ export class UploadModalComponent {
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
+    private router: Router
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       if (result['isOpened'] === true) {
@@ -228,6 +229,10 @@ export class UploadModalComponent {
           }
         }
         if(this.isGenericComponent) {
+          if(!this.pageId) {
+            let routes = this.router.url.split('/');
+            this.pageId = routes[routes.length - 1];
+          }
           this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
             if (result) {
               this.successUpload = this.successUpload + 1;
