@@ -17,8 +17,8 @@
                 class="ic-14 cursor"></span>
         </div>
         <div *ngIf="showListing[adServer.name]">
-            <div class="px-3" [ngClass]="(existing || (!existing && !getObjectKeysOfGoalTemplateControls(adServer.id))) ? 'd-none' : ''">
-                <app-common-form [formName]="'goalTemplate_' + adServer.name"
+            <div class="px-3" *ngIf="bulkOperationType" [ngClass]="(existing || (!existing && !getObjectKeysOfGoalTemplateControls(adServer.id))) ? 'd-none' : ''">
+                <app-common-form [formName]="'goalTemplate_' + bulkOperationType + '_' + adServer.name"
                     (outputFormGroup)="setFormGroupTemplate($event, adServer.id)"></app-common-form>
             </div>
             <div *ngFor="let goals of getGoals(adServer);let i=index;" 

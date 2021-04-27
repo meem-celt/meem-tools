@@ -17,6 +17,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() processedData: any;
   @Input() adServerFilters: string;
   @Input() operationTitle: string;
+  @Input() bulkOperationType: string;
   
   existing = true;
   submit = true;
