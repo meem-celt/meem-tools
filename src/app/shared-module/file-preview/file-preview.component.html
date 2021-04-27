@@ -55,7 +55,7 @@
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
-                        <div *ngIf="formGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy"}}
@@ -98,7 +98,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div *ngIf="formGroup !== 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">-</div>
