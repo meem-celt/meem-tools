@@ -15,7 +15,7 @@ export class FilePreviewComponent {
 
   // List of Docs
   @Input() docs = [];
-  @Input() formGroup = '';
+  @Input() docFormGroup = '';
   @Input() isGenericComponent;
   @Input() title = '';
   currentDoc = 0;
@@ -40,10 +40,10 @@ export class FilePreviewComponent {
   ngOnChanges(changes) {
     if (changes && changes.docs && changes.docs.currentValue) {
       this.docs = [...changes.docs.currentValue];
-      if (changes.formGroup && changes.formGroup.currentValue) {
-        this.formGroup = changes.formGroup.currentValue;
+      if (changes.docFormGroup && changes.docFormGroup.currentValue) {
+        this.docFormGroup = changes.docFormGroup.currentValue;
       }
-      this.setDocTypeTitle(this.formGroup);
+      this.setDocTypeTitle(this.docFormGroup);
     }
   }
 
@@ -53,7 +53,7 @@ export class FilePreviewComponent {
 
   openEditModal() {
     this.closeModal();
-    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc, 'isGenericComponent': this.isGenericComponent });
+    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.docFormGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc, 'isGenericComponent': this.isGenericComponent });
   }
 
   openDeleteModal() {
@@ -137,7 +137,7 @@ export class FilePreviewComponent {
           }
         });
     } else {
-      switch (this.formGroup) {
+      switch (this.docFormGroup) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
             if (result) {
