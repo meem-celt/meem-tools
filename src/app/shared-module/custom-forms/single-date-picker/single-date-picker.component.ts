@@ -126,6 +126,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+      this.form.controls[this.fields.key].setValue(this.disabledValue);
     }
   }
   get isSameComponent() {
