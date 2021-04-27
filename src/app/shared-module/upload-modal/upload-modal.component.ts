@@ -308,7 +308,7 @@ export class UploadModalComponent {
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
 
         //Remove fields from meta, while uploading document
-        if(!this.editMode && result['results'][0].meta['isHiddenFields']) {
+        if(!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {
             if(result['results'][0].meta['hiddenFields']) {
               result['results'][0].meta['hiddenFields'].forEach(key => {
                 this.formFields = this.formFields.filter(el => el.key !== key)
