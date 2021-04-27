@@ -58,12 +58,6 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     });
 
-    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
-      this.form.controls[this.fields.key].disable();
-      this.fields.disabled = true;
-      this.setDisabledValue();
-    }
-
     if(this.fields.metaData && this.fields.metaData.defaultValue) {
       const defaultValue = new Date();
       // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
@@ -76,9 +70,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
          this.minDate = new Date(result);
        })
      }
-    
+    this.checkForDisabledField();
     this.cdr.detectChanges();
   }
+
   ngOnChanges(changes) {
     let value = null;
     if (changes && changes.preselect && changes.preselect.currentValue !== null && changes.preselect.currentValue !== undefined) {
@@ -88,6 +83,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
     } else {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
+        this.checkForDisabledField();
       }
     }
     if (changes && changes.datepickerOpen && this.datepicker) {
@@ -134,5 +130,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
   get isSameComponent() {
     return this.fields.controlType === InputFieldConfig.singleDatePicker;
+  }
+
+  checkForDisabledField() {
+    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
+      this.form.controls[this.fields.key].disable();
+      this.fields.disabled = true;
+      this.setDisabledValue();
+    }
   }
 }
