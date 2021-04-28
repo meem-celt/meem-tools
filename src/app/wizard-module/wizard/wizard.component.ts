@@ -3,6 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkUpload } from '../_service/bulkUpload.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard',
@@ -35,7 +36,9 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
-    private service: ApiService) { }
+    private service: ApiService,
+    private dataShare: DataShareService) {
+  }
 
   ngOnInit(): void {
     this.getTabs(this.name);
@@ -158,6 +161,7 @@ export class WizardComponent implements OnInit, OnDestroy {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
+    this.dataShare.setTabChanged(true);
     this.modalService.hide(22);
     this.modalService.hide(12);
   }
