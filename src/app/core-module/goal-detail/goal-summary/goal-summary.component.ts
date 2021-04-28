@@ -88,6 +88,7 @@ export class GoalSummaryComponent {
       let videoPositions;
       let keyValue;
       let dayPart;
+      let tagPart = {};
       for (let key in presetDetails) {
         if (key.includes('included')) {
           includedPreset = presetDetails[key];
@@ -111,6 +112,14 @@ export class GoalSummaryComponent {
           }
         } else if (key.includes('timeZone')) {
           dayPart = presetDetails.dayParts;
+        } else if (key.includes('timeZone')) {
+          dayPart = presetDetails.dayParts;
+        } else if (key.includes('allOf')) {
+          tagPart['allOf'] = presetDetails.allOf;
+        } else if (key.includes('atleastOneOf')) {
+          tagPart['atleastOneOf'] = presetDetails.atleastOneOf;
+        } else if (key.includes('noneOf')) {
+          tagPart['noneOf'] = presetDetails.noneOf;
         }
       }
       if (includedPreset) {
@@ -290,6 +299,21 @@ export class GoalSummaryComponent {
             </div>`;
           });
         }
+      }
+      if (tagPart) {
+        Object.keys(tagPart).forEach(key => {
+          let presetList = [];
+          tagPart[key].forEach(element => {
+              presetList.push(element.name)
+          });
+          if (presetList && presetList.length > 0) {
+            tableContructBody += `
+            <div class="d-flex my-3">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace( /([A-Z])/g, " $1" )).toUpperCase())}</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+          }
+        });
       }
     }
     else if (included && (excluded == false)) {
