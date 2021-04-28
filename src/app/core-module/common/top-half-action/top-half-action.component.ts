@@ -73,7 +73,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
               if(campaignData && campaignData.details) {
                 this.campaignData = campaignData;
                 this.isApproval = campaignData.goalsCount > 0 ? true : false;
-                this.pushToMultipleGoals = campaignData.goalsCount > 1 ? true : false;
+                this.pushToMultipleGoals = campaignData.adServers.count > 1 ? true : false;
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';
                 campaignData.adServers =  campaignData.adServers.filter(el => el !== 'Fixed'); 
@@ -317,7 +317,11 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
           result.forEach(serverData => {
             if (serverData.flag) {
               isGoalPushStarted = true;
-            }
+            } else {
+              if (serverData['errorMessage']) {
+                this.setToast(serverData['errorMessage']);
+              }
+            }  
             if (serverData.errorList) {
               isError = true;
               let data = {
@@ -359,7 +363,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
   }
   
   setConfirmationText(server) {
-    this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(server.type)} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
+    this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(this.adServerPush.map(el => el.type).join(', '))} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
     this.adServer = server.type;
   }
 
