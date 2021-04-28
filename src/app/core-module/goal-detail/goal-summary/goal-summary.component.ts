@@ -334,11 +334,19 @@ export class GoalSummaryComponent {
           geoTargeting[key].forEach(element => {
               presetList.push(element.name)
           });
-          if (presetList && presetList.length > 0) {
+          const filteredArr = presetList.reduce((acc, current) => {
+            const x = acc.find(item => item.id === current.id);
+            if (!x) {
+              return acc.concat([current]);
+            } else {
+              return acc;
+            }
+          }, []);
+          if (filteredArr && filteredArr.length > 0) {
             tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace( /([A-Z])/g, " $1" )).toUpperCase())}</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 d-color op8 overflow-auto">${filteredArr.join(', ')} </div>
             </div>`;
           }
         });
