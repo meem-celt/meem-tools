@@ -20,6 +20,7 @@ import { DeliveryDetailsFormComponent } from './delivery-details-form/delivery-d
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-status/goal-status.component';
 import { TargetingComponent } from './targeting/targeting.component';
+import { PopulateMetadataModalComponent } from './populate-metadata-modal/populate-metadata-modal.component';
 
 
 
@@ -38,7 +39,8 @@ import { TargetingComponent } from './targeting/targeting.component';
     MetaGridComponent,
     DeliveryDetailsFormComponent,
     GoalStatusComponent,
-    TargetingComponent
+    TargetingComponent,
+    PopulateMetadataModalComponent
   ],
   imports: [
     CommonModule,

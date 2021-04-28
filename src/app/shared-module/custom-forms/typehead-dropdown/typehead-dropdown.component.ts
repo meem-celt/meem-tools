@@ -2,6 +2,7 @@ import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, C
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -23,6 +24,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   params = {};
 
   constructor(private service: ApiService,
+    private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
   }
 
@@ -73,6 +75,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         if (!this.form.controls[this.fields.key].enabled) {
           this.form.controls[this.fields.key].enable();
         }
+      }
+      if (value && value.hasOwnProperty('id') && value.hasOwnProperty('name') && this.fields.metaData['showPopulatePopup']) {
+        this.dataShare.setPopulateMetadataModal({'isOpened': true, 'id': value['id'], 'key': this.fields.key});
       }
     })
   }

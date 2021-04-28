@@ -28,6 +28,7 @@ export class DataShareService {
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private togglePopulateMetadataModal = new BehaviorSubject<{}>({'isOpened': false, 'id': null, 'key': null});
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
@@ -62,6 +63,12 @@ export class DataShareService {
     }
     setUploadModal(state) {
         this.toggleUploadModal.next(state);
+    }
+    getPopulateMetadataModal() {
+        return this.togglePopulateMetadataModal.asObservable();
+    }
+    setPopulateMetadataModal(state) {
+        this.togglePopulateMetadataModal.next(state);
     }
     getWizardRightClick() {
         return this.wizardRightClick.asObservable();

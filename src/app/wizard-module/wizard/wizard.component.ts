@@ -107,6 +107,29 @@ export class WizardComponent implements OnInit, OnDestroy {
     }, 1500);
   }
 
+  populateFromMetadataHandler(value) {
+    switch (value['key']) {
+      case 'lineItem':
+        this.loaded = false;
+        this.service.getLineItem(value['id'], '').subscribe(result => {
+          let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+          let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+          wizard = { ...wizard, ...result };
+          wizardProcessed = { ...wizardProcessed, ...result };
+          this.service.getTargetingTabLineItemDetails(value['id']).subscribe(targeting => {
+            wizard['targetingJSON'] = targeting['lineItemDetails'];
+            wizardProcessed['targetingJSON'] = targeting['lineItemDetails'];
+
+            sessionStorage.setItem("wizard", JSON.stringify(wizard));
+            sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+          })
+        })
+        this.updateDisplayData();
+        this.loaded = true;
+        break;
+    }
+  }
+
   changeTab($event) {
     if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
       this.submitWizard();
