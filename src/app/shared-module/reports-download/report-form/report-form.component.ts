@@ -28,6 +28,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   reportGenerationView: string;
 
   page: string = 'globalReportPane';
+  sumbitted = false;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -125,6 +126,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   onSubmit() {
     if (this.reportFilterForm.valid) {
+      this.sumbitted = true;
       let params = {};
       const formData = this.fieldCS.toValues(this.reportFields, this.reportFilterForm.value);
       let reportParams = formData;
@@ -168,6 +170,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
       params['url'] = this.reportGenerationURL;
       params['view'] = this.reportGenerationView;
       this.api.postReportDownload({ 'report_parameters': params }).subscribe(() => {
+        this.sumbitted = false;
         // this.reportTypeForm.reset();
         this.reportFilterForm.reset();
         this.reportFields = [];
@@ -183,8 +186,17 @@ export class ReportFormComponent implements OnInit, OnChanges {
           }],
           timeout: 2500
         });
+      }, error => {
+        this.sumbitted = false;
       });
     }
+  }
+
+  get isFormValid() {
+    if (this.sumbitted) {
+      return true;
+    }
+    return !this.reportFilterForm.valid;
   }
 
 }
