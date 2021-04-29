@@ -26,6 +26,7 @@ export class DataShareService {
     private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
+    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
@@ -34,7 +35,9 @@ export class DataShareService {
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
+    private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
+    public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -71,6 +74,12 @@ export class DataShareService {
     }
     setRateCardJourney(state) {
         this.selectedRateCardJourney.next(state);
+    }
+    setUploadDocsAfterCreate(state) {
+        this.uploadDocsAfterCreate.next(state);
+    }
+    getUploadDocsAfterCreate() {
+        return this.uploadDocsAfterCreate.asObservable();
     }
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -346,6 +355,14 @@ export class DataShareService {
     getApprovalPane() {
         return this.approvalPane.asObservable();
     }
+
+    toggleTicketsPane(state) {
+        this.ticketsPane.next(state);
+    }
+
+    getTicketsPane() {
+        return this.ticketsPane.asObservable();
+    }
     
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
@@ -353,5 +370,13 @@ export class DataShareService {
 
     getErrorHandlingVisible() {
         return this.isErrorHandlingVisible.asObservable();
+    }
+
+    toggleCampaignPushAdServerStatus(state) {
+        this.isCampaignPushAdServer.next(state);
+    }
+
+    getCampaignPushAdServerStatus() {
+        return this.isCampaignPushAdServer.asObservable();
     }
 }    
