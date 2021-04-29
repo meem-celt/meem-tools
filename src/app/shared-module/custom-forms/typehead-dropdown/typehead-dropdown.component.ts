@@ -220,6 +220,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
               if (result && result.results.length > 0) {
                 const field = result.results[0][this.fields.key];
                 this.setValue(field, true);
+                if ((this.fields.metaData.hasOwnProperty('disabledOnUpdate') && this.fields.metaData['disabledOnUpdate'])) {
+                  if (!this.form.controls[this.fields.key].disabled) {
+                    this.fields.disabled = true;
+                    this.form.controls[this.fields.key].disable();
+                  }
+                }
               }
             });
           }

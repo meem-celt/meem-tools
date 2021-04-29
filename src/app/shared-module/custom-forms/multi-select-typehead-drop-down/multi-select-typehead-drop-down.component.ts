@@ -39,13 +39,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     setTimeout(() => {
       if (this.form.controls[this.fields.key].value) {
         this.valueDropDown = this.form.controls[this.fields.key].value;
+        this.calculateTagsShowAble();
         this.updateControllerValueIfOnlyIDExists();
       }
     }, 100);
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
       this.updateControllerValueIfOnlyIDExists();
       this.valueDropDown = result ? result : [];
+      this.calculateTagsShowAble();
       if (!result) {
         this.textareaTags = [];
       }
@@ -88,6 +89,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
         if (result.results && result.results.length > 0) {
           this.form.controls[this.fields['key']].setValue(result.results);
+          this.calculateTagsShowAble();
         }
       });
     }

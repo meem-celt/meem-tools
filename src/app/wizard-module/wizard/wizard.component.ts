@@ -122,7 +122,6 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   overrideSubmitURL(event) {
-    console.log(event)
     if (this.wizardData && this.wizardData.hasOwnProperty('url')) {
       this.wizardData['url'] = event;
     }
