@@ -111,7 +111,7 @@ export class WizardComponent implements OnInit, OnDestroy {
     switch (value['key']) {
       case 'lineItem':
         this.loaded = false;
-        this.service.getLineItem(value['id'], '').subscribe(result => {
+        this.service.getLineItem(value['id'], '?depth=1').subscribe(result => {
           let wizard = JSON.parse(sessionStorage.getItem("wizard"));
           let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
           wizard = { ...wizard, ...result };

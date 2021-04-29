@@ -1,5 +1,6 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -52,7 +53,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.valueUpdateOnID();
     this.checkIfDisabled();
     this.setValueOrUrlByOtherFields();
-    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+    this.form.controls[this.fields.key].valueChanges
+    .pipe(debounceTime(500), distinctUntilChanged())
+    .subscribe((result) => {
       this.valueDropDown = result ? result : [];
       this.setValueOnChange();
     });
@@ -76,9 +79,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.form.controls[this.fields.key].enable();
         }
       }
-      if (value && value.hasOwnProperty('id') && value.hasOwnProperty('name') && this.fields.metaData['showPopulatePopup']) {
-        this.dataShare.setPopulateMetadataModal({'isOpened': true, 'id': value['id'], 'key': this.fields.key});
-      }
     })
   }
   
@@ -88,6 +88,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
+      if (this.fields.metaData['showPopulatePopup']) {
+        this.dataShare.setPopulateMetadataModal({'isOpened': true, 'id': this.form.controls[this.fields.key].value['id'], 'key': this.fields.key});
+      }
     } else {
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
         && !this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
