@@ -233,7 +233,12 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
               }
               this.addMore = "";
-              const additionalFormName = field['key'].toString().concat('_', value['name'].toString());
+              let additionalFormName = "";
+              if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'].length > 0) {
+                additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
+              }
+              additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+
               this.getFormConfigurations(additionalFormName);
             }
           });
