@@ -34,6 +34,7 @@ export class UploadModalComponent {
   activeFileIndex = 0;
   pageId;
   isGenericComponent;
+  isScreenshotComponent;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
 
@@ -51,6 +52,7 @@ export class UploadModalComponent {
       if (result['isOpened'] === true) {
         this.formGroupName = result['formGroupName'];
         this.isGenericComponent = result['isGenericComponent'];
+        this.isScreenshotComponent = result['isScreenShotComponent'];
         this.openModal(this.formGroupName);
         if (Array.isArray(result['docs'])) {
           this.hide = true;
@@ -131,9 +133,19 @@ export class UploadModalComponent {
       form.append('name', doc['name']);
       form.append('roBrandName', doc['roBrandName']);
     } else {
-      if(this.isGenericComponent) {
-        form = new FormData();
-        form.append('name', doc['name']);
+      if (this.isGenericComponent) {
+        if (this.isScreenshotComponent) {
+          form = new FormData();
+          if (!this.pageId) {
+            let routes = this.router.url.split('/');
+            this.pageId = routes[routes.length - 1];
+          }
+          form.append('title', doc['title']);
+          form.append('campaign', this.pageId);
+        } else {
+          form = new FormData();
+          form.append('name', doc['name']);
+        }
       } else {
         if (this.meta) {
           form = new FormData();
@@ -147,14 +159,24 @@ export class UploadModalComponent {
       }
     }
     if (this.isGenericComponent) {
-      if (this.documentIds[this.activeFileIndex]) {
-        this.service.updateGenericDocs(this.documentIds[this.activeFileIndex], form).subscribe(result => {
+      if (this.isScreenshotComponent) {
+        this.service.updateDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
           if (result) {
             this.setToast('Document metadata has been edited.');
           }
         }, error => {
           this.setToast('Document metadata could not be edited.');
         });
+      } else {
+        if (this.documentIds[this.activeFileIndex]) {
+          this.service.updateGenericDocs(this.documentIds[this.activeFileIndex], form).subscribe(result => {
+            if (result) {
+              this.setToast('Document metadata has been edited.');
+            }
+          }, error => {
+            this.setToast('Document metadata could not be edited.');
+          });
+        }
       }
     } else {
       this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
@@ -210,10 +232,17 @@ export class UploadModalComponent {
           form.append('name', doc['name']);
           form.append('roBrandName', doc['roBrandName']);
         } else {
-          if(this.isGenericComponent) {
-            form = new FormData();
-            form.append('file', this.files[index], this.files[index]['name']);
-            form.append('name', doc['name']);
+          if (this.isGenericComponent) {
+            if (this.isScreenshotComponent) {
+              form = new FormData();
+              form.append('screenshot', this.files[index], this.files[index]['name']);
+              form.append('title', doc['title']);
+              form.append('campaign', this.pageId);
+            } else {
+              form = new FormData();
+              form.append('file', this.files[index], this.files[index]['name']);
+              form.append('name', doc['name']);
+            }
           } else {
             if (this.meta) {
               form = new FormData();
@@ -228,17 +257,31 @@ export class UploadModalComponent {
             }
           }
         }
-        if(this.isGenericComponent) {
-          if(!this.pageId) {
-            let routes = this.router.url.split('/');
-            this.pageId = routes[routes.length - 1];
-          }
-          this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
-            if (result) {
-              this.successUpload = this.successUpload + 1;
+        if (this.isGenericComponent) {
+          if (this.isScreenshotComponent) {
+            if (!this.pageId) {
+              let routes = this.router.url.split('/');
+              this.pageId = routes[routes.length - 1];
             }
-            this.checkIfAllDocsUploaded();
-          });
+            form.append('campaign', this.pageId);
+            this.service.uploadDocuments(this.url, form).subscribe(result => {
+              if (result) {
+                this.successUpload = this.successUpload + 1;
+              }
+              this.checkIfAllDocsUploaded();
+            });
+          } else {
+            if (!this.pageId) {
+              let routes = this.router.url.split('/');
+              this.pageId = routes[routes.length - 1];
+            }
+            this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
+              if (result) {
+                this.successUpload = this.successUpload + 1;
+              }
+              this.checkIfAllDocsUploaded();
+            });
+          }
         } else {
           this.service.uploadDocuments(this.url, form).subscribe(result => {
             if (result) {
@@ -289,6 +332,11 @@ export class UploadModalComponent {
     setTimeout(() => {
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      if (newForm && newForm.controls['name']) {
+        newForm.controls['name'].setValue(files['name'].split('.')[0]);
+      } else if (newForm && newForm.controls['title']) {
+        newForm.controls['title'].setValue(files['name'].split('.')[0]);
+      }
       this.overallForm.push(newForm);
       this.hide = false;
     }, 500);
@@ -308,12 +356,12 @@ export class UploadModalComponent {
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
 
         //Remove fields from meta, while uploading document
-        if(!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {
-            if(result['results'][0].meta['hiddenFields']) {
-              result['results'][0].meta['hiddenFields'].forEach(key => {
-                this.formFields = this.formFields.filter(el => el.key !== key)
-              });
-            }
+        if (!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {
+          if (result['results'][0].meta['hiddenFields']) {
+            result['results'][0].meta['hiddenFields'].forEach(key => {
+              this.formFields = this.formFields.filter(el => el.key !== key)
+            });
+          }
         }
       }
     });

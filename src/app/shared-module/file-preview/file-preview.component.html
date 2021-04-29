@@ -4,32 +4,56 @@
             <div class="row m-0" style="min-height: 844px">
                 <!-- Doc Preview Column-->
                 <div class="col-8 p-0">
-                    <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
-                        [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
-                        class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
-                    <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
-                        class="viewer-wrapper image-preview-wrapper" style="height: 96%">
-                        <img class="w-100" [src]="docs[currentDoc]['document']" *ngIf="docs[currentDoc]['document']" />
+                    <div *ngIf="docs[currentDoc]['documentName']">
+                        <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
+                            [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
+                            class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
+                        <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
+                            class="viewer-wrapper image-preview-wrapper" style="height: 96%">
+                            <img class="w-100" [src]="docs[currentDoc]['document']"
+                                *ngIf="docs[currentDoc]['document']" />
 
-                         <!-- For Generic Document src -->
-                        <img class="w-100" [src]="docs[currentDoc]['file']" *ngIf="docs[currentDoc]['file']" />
+                            <!-- For Generic Document src -->
+                            <img class="w-100" [src]="docs[currentDoc]['file']" *ngIf="docs[currentDoc]['file']" />
+                        </div>
+                    </div>
+                    <div *ngIf="docs[currentDoc]['title']" class="viewer-wrapper image-preview-wrapper"
+                        style="height: 96%">
+                        <div>
+                            <img class="w-100" [src]="docs[currentDoc]['screenshot']"
+                                *ngIf="docs[currentDoc]['screenshot']" />
+                        </div>
                     </div>
                     <div class="row m-0">
                         <div class="col-12 text-center">
                             <span style="width: 200px" appEllipses
                                 class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name']}}</span>
+                            <span style="width: 200px" appEllipses
+                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['title']}}</span>
                             &bull;
                             <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10"
                                 *ngIf="docs[currentDoc]['document']">View Full
                                 Size</a>
-                            <a (click)="viewFullSize(docs[currentDoc]['file'])" class="link-btn sbh-10" *ngIf="docs[currentDoc]['file']">View Full
+                            <a (click)="viewFullSize(docs[currentDoc]['file'])" class="link-btn sbh-10"
+                                *ngIf="docs[currentDoc]['file']">View Full
+                                Size</a>
+                            <a (click)="viewFullSize(docs[currentDoc]['screenshot'])" class="link-btn sbh-10"
+                                *ngIf="docs[currentDoc]['screenshot']">View Full
                                 Size</a>
                             &bull;
-                            <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
-                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['document']"  (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="!checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['document']"
+                                [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']"
+                                class="link-btn sbh-10">Download</a>
+                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['document']"
+                                (click)="viewFullSize(docs[currentDoc]['document'])"
+                                class="link-btn sbh-10">Download</a>
 
                             <!-- For Generic Document Download -->
-                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['file']"  (click)="viewFullSize(docs[currentDoc]['file'])" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['file']"
+                                (click)="viewFullSize(docs[currentDoc]['file'])" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="docs[currentDoc]['screenshot']"
+                                (click)="viewFullSize(docs[currentDoc]['screenshot'])"
+                                class="link-btn sbh-10">Download</a>
                         </div>
                     </div>
                 </div>
@@ -38,6 +62,8 @@
                         <div class="row m-0">
                             <div style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
                                 {{docs[currentDoc]['name']}}</div>
+                            <div style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
+                                {{docs[currentDoc]['title']}}</div>
                             <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                                 <img src="./assets/icons/ModalCross.svg" />
                             </button>

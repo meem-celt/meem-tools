@@ -17,6 +17,7 @@ export class FilePreviewComponent {
   @Input() docs = [];
   @Input() docFormGroup = '';
   @Input() isGenericComponent;
+  @Input() isScreenShotComponent;
   @Input() title = '';
   currentDoc = 0;
 
@@ -53,11 +54,11 @@ export class FilePreviewComponent {
 
   openEditModal() {
     this.closeModal();
-    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.docFormGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc, 'isGenericComponent': this.isGenericComponent });
+    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.docFormGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc, 'isGenericComponent': this.isGenericComponent, 'isScreenShotComponent': this.isScreenShotComponent });
   }
 
   openDeleteModal() {
-    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal' , keyboard: false, ignoreBackdropClick: true  })
+    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal', keyboard: false, ignoreBackdropClick: true })
   }
 
   viewFullSize(url) {
@@ -128,7 +129,16 @@ export class FilePreviewComponent {
   }
 
   deleteDoc() {
-    if(this.isGenericComponent) {
+    if (this.isGenericComponent) {
+      if (this.isScreenShotComponent) {
+        this.service.deleteScreenshotDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          this.showDeleteSuccessToast();
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        });
+      } else {
         this.service.deleteGenericDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
           this.showDeleteSuccessToast();
         }, error => {
@@ -136,6 +146,7 @@ export class FilePreviewComponent {
             this.showDeleteFailureToast();
           }
         });
+      }
     } else {
       switch (this.docFormGroup) {
         case 'uploadROLeadForm':

@@ -42,6 +42,11 @@
                             </div>
                         </div>
                         <div class="row mt-2">
+                            <div appEllipses class="col-12 sbh-10 d-color text-nowrap">
+                                {{ doc['title'] }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
                             <div class="col-12 t-10 l-color">
                                 {{ doc['created_date'] | date: "dd MMM '''yy" }}
                             </div>
@@ -53,4 +58,5 @@
     </div>
 </div>
 
-<app-file-preview [docs]="currentDocArray" [docFormGroup]="currentFormGroup" [isGenericComponent] = "isGenericComponent" [title] = "docTitle"></app-file-preview>
+<app-file-preview [docs]="currentDocArray" [docFormGroup]="currentFormGroup" [isGenericComponent]="isGenericComponent"
+    [title]="docTitle" [isScreenShotComponent]="isScreenShotComponent"></app-file-preview>

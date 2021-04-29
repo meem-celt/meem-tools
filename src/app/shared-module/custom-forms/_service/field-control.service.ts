@@ -238,7 +238,7 @@ export class FieldControlService {
         switch (field['controlType']) {
           case (InputFieldConfig.singleDatePicker):
             if (value) {
-              if (value[field['key']].includes('T')) {
+              if (value[field['key']] && value[field['key']].includes('T')) {
                 value[field['key']] = new Date(value[field['key']]).toISOString().split('T')[0];
                 formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
               } else {

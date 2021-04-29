@@ -27,6 +27,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   public uploadFormGroup: string = '';
   pageId;
   isGenericComponent = false;
+  isScreenShotComponent = false;
   docTitle;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
@@ -53,9 +54,10 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         docs: [],
         type: this.meta[i].type,
         formGroup: this.meta[i].uploadFormGroup,
-        isGenericComponent : this.meta[i].isGenericComponent ? true : false 
+        isGenericComponent : this.meta[i].isGenericComponent ? true : false,
+        isScreenShotComponent: this.meta[i].isScreenShotComponent ? true : false 
       }
-      if(this.meta[i].docTitle) {
+      if (this.meta[i].docTitle) {
         this.docTitle = this.meta[i].docTitle;
       }
       this.getDocuments(this.meta[i].getURL, obj);
@@ -64,11 +66,18 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   }
   
   getDocuments(url, obj) {
-    if(obj.isGenericComponent) {
-      this.service.getAllGenericDocs(url, this.pageId).subscribe(result => {
-        obj.docs = [...result];
-        this.documents.push(obj);
-      });
+    if (obj.isGenericComponent) {
+      if (obj.isScreenShotComponent) {
+        return this.service.getBaseURL(url + this.urlId).subscribe(result => {
+          obj.docs = [...result['results']];
+          this.documents.push(obj);
+        });
+      } else {
+        this.service.getAllGenericDocs(url, this.pageId).subscribe(result => {
+          obj.docs = [...result];
+          this.documents.push(obj);
+        });
+      }
     } else {
       return this.service.getBaseURL(url + this.urlId).subscribe(result => {
         obj.docs = [...result['results']];
@@ -79,10 +88,12 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
 
   openUploadModal(col) {
     if (col.isGenericComponent) {
-      this.isGenericComponent = true;;
-      this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[col.formGroup], 'isGenericComponent': this.isGenericComponent });
+      this.isGenericComponent = true;
+      this.isScreenShotComponent = true;
+      this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[col.formGroup], 'isGenericComponent': this.isGenericComponent, 'isScreenShotComponent': this.isScreenShotComponent });
     } else {
       this.isGenericComponent = false;
+      this.isScreenShotComponent = false;
       switch (col.formGroup) {
         case 'uploadTicketDocs':
           localStorage.setItem('ticketId', this.urlId);
@@ -94,14 +105,16 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
     }
   }
 
-  openFilePreviewModal(index,formIndex,form) {
+  openFilePreviewModal(index, formIndex, form) {
     if (form.isGenericComponent) {
       this.currentDocArray = [...this.documents[formIndex].docs];
       this.currentFormGroup = GENERIC_DOC_UPLOAD[form.formGroup];
       this.dataShare.setFilePreviewModalState({ state: true, index });
       this.isGenericComponent = true;
+      this.isScreenShotComponent = true;
     } else {
       this.isGenericComponent = false;
+      this.isScreenShotComponent = false;
       switch (form.formGroup) {
         case 'uploadTicketDocs':
           this.currentDocArray = [...this.documents[index].docs];

@@ -575,4 +575,12 @@ export class ApiService {
   updateGenericDocs(id,data) {
     return this.http.patch<any>(this.config.core + '/genericAttachments/' + id + '/', data, {headers: new HttpHeaders()});
   }
+
+  deleteScreenshotDoc(id) {
+    return this.http.delete<any>(this.config.core + '/screenshot/' + id + '/');
+  }
+  
+  updateDocuments(url, id, params) {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
+  }
 }
