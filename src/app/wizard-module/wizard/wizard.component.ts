@@ -31,6 +31,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   isFormValid = false;
   wizardData: any;
   dataTableHeight: string;
+  isFormSubmitted = false;
 
   changeTabFlag = 0;
 
@@ -129,9 +130,11 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
+      this.isFormSubmitted = true;
       const url = this.wizardData['url'];
       const data = sessionStorage.getItem('wizardProcessed');
       this.service.postBaseURL(url, data).subscribe(result => {
+        this.isFormSubmitted = false;
         if (result) {
           this.snackBarService.add({
             msg: "Bulk Goal Created",
@@ -146,6 +149,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.ngOnDestroy();
         }
       }, (error) => {
+        this.isFormSubmitted = false;
         console.log(error);
       });
     }
