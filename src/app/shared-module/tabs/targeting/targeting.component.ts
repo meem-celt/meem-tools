@@ -547,23 +547,27 @@ export class TargetingComponent {
   resetForm() {
     this.formReloaded = false;
     if (this.targetingType === 'goal') {
-      this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
-        this.targetingData = result;
-        this.form = this.fieldCS.toFormGroup([]);
-        this.keyValuesTargeting = '';
-        this.dayPartTargetingValues = '';
-        this.formValues = {};
-        this.getActivePreset();
-      });
-    } else {
-      this.service.getTargetingTabLineItemDetails(this.targetingData.lineItem.id).subscribe(results => {
-        if (results && results.lineItemDetails) {
-          this.targetingData = results.lineItemDetails;
+      if (this.targetingId) {
+        this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
+          this.targetingData = result;
           this.form = this.fieldCS.toFormGroup([]);
+          this.keyValuesTargeting = '';
+          this.dayPartTargetingValues = '';
           this.formValues = {};
           this.getActivePreset();
-        }
-      });
+        });
+      }
+    } else {
+      if (this.targetingData && this.targetingData.lineItem && this.targetingData.lineItem.id) {
+        this.service.getTargetingTabLineItemDetails(this.targetingData.lineItem.id).subscribe(results => {
+          if (results && results.lineItemDetails) {
+            this.targetingData = results.lineItemDetails;
+            this.form = this.fieldCS.toFormGroup([]);
+            this.formValues = {};
+            this.getActivePreset();
+          }
+        });
+      }
     }
   }
 
