@@ -68,4 +68,5 @@ export class AppConfig {
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
     public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
     public readonly addbuttonconfig = this.gethost() + 'cosmetix/addButtonConfigs/?noPagination=true';
+    public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
 }

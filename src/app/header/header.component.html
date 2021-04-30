@@ -14,7 +14,7 @@
             </a>
           </li>
           <li *appPageComponentAction="'leadList'">
-            <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
+            <a tooltip="{{ 'Lead' | clientNameConvention | async }} list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
               routerLink='/core' routerLinkActive="active">
               <span class="icon2-leads cg-color"></span>
             </a>

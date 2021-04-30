@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
@@ -17,6 +18,7 @@ export class CreateButtonComponent implements OnInit {
 
   constructor(private dataShare: DataShareService,
     public router: Router,private modalService: BsModalService,
+    private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService) { }
 
   ngOnInit() {
@@ -39,6 +41,17 @@ export class CreateButtonComponent implements OnInit {
       let buttonConfig = result.filter(el => el['identitfier'] === url && !el['isEdit']);
       if(buttonConfig.length > 0) {
        this.createConfig = buttonConfig;
+       this.createConfig.forEach(element => {
+        this.clientNameService.getClientNameConventions().subscribe(result => {
+          if (result && Array.isArray(result)) {
+            const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
+            if (index >= 0) {
+              element['name'] = result[index]['value'].toString();
+            }
+          }
+          return element;
+        })
+      });
        } else {
         this.createConfig = [];
       }
