@@ -137,13 +137,15 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
     }
   }
   getData() {
-    this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
-      if (result) {
-        this.lineItemDetails = result.lineItemDetails;
-        this.setLineItemSummary();
-        this.loaded = true;
-      }
-    });
+    if (this.id) {
+      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+        if (result) {
+          this.lineItemDetails = result.lineItemDetails;
+          this.setLineItemSummary();
+          this.loaded = true;
+        }
+      });
+    }
   }
 
   // @HostListener('click')

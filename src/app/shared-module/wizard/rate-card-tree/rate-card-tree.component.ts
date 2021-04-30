@@ -15,6 +15,7 @@ export class RateCardTreeComponent implements OnInit {
 
   level = 0;
   parent = 0;
+  executed: boolean = false;
   rateCardResult = null;
 
   @Input() collapseAll: boolean;
@@ -32,7 +33,7 @@ export class RateCardTreeComponent implements OnInit {
   options: ITreeOptions = {
     hasChildrenField: 'has_children',
     getChildren: (node) => {
-      return this.getChildNodes(node.data.level + 1, node.data.id); 
+      return this.getChildNodes(node.data.level + 1, node.data.id);
     },
   };
 
@@ -60,15 +61,17 @@ export class RateCardTreeComponent implements OnInit {
 
   ngOnInit(): void {
     this.getNodes();
+    this.executed = false;
   }
 
   handleRadioChange(evt, node) {
     if (evt !== undefined) {
       let target = evt['target'];
-      if (target['checked']) {
+      if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
           this.rateCardResult = result;
           this.rateMatrixModal.openModal();
+          this.executed = true;
         })
       } else {
         this.rateCardResult = null;
@@ -95,10 +98,15 @@ export class RateCardTreeComponent implements OnInit {
     }
 
     setTimeout(() => {
-      if(document.getElementById(`radio-${path[0].id}`)) {
-        this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0])
+      if (!this.executed) {
+        this.executed = true;
+        if (document.getElementById(`radio-${path[0].id}`)) {
+          this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0]);
+          let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
+          elem.checked = true;
+        }
       }
-    }, 1000);
+    }, 1500);
   }
 
   getNodesWithSearch(search) {

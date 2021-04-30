@@ -15,6 +15,7 @@ export class LeadSummaryPaneComponent implements OnInit {
   contextName = 'Lead';
   tab='leadSummary';
   loaded = false;
+  isApprovalTab = false;
   constructor(private dataShare:DataShareService, private router: Router, private service:ApiService) { }
 
   ngOnInit(): void {
@@ -29,6 +30,13 @@ export class LeadSummaryPaneComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     if(changes && changes.paneTab && changes.paneTab.currentValue !== undefined) {
       this.tab = changes.paneTab.currentValue;
+    }
+    if(changes && changes.leadId && changes.leadId.currentValue !== undefined) {
+      this.service.getApprovalStatusByLead(changes.leadId.currentValue ).subscribe(res => {
+           if(res && !res.no_approval_required) {
+             this.isApprovalTab = true;
+           }
+      });
     }
   }
 

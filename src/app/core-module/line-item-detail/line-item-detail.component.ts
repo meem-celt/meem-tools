@@ -88,12 +88,15 @@ export class LineItemDetailComponent {
   }
 
   getLineItemDetails() {
-    this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
-      if (results && results.lineItemDetails) {
-        this.lineItemDetails = results.lineItemDetails;
-      }
-    });
+    if (this.id) {
+      this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
+        if (results && results.lineItemDetails) {
+          this.lineItemDetails = results.lineItemDetails;
+        }
+      });
+    }
   }
+  
   getData() {
     this.dataSubscription = this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
