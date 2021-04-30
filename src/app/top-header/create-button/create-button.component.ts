@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING } from '../../shared-module/upload-modal/uploadConstants';
+import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-create-button',
@@ -13,7 +16,8 @@ export class CreateButtonComponent implements OnInit {
   createConfig = [];
 
   constructor(private dataShare: DataShareService,
-    public router: Router) { }
+    public router: Router,private modalService: BsModalService,
+    private pageConfig: PageComponentActionsService) { }
 
   ngOnInit() {
     this.config(this.router.url);
@@ -31,34 +35,43 @@ export class CreateButtonComponent implements OnInit {
     if (Number.isInteger(Number(urls[urls.length - 1]))) {
       url = urls.splice(0, urls.length - 1).join("/");
     }
-    if (url in CreateButton.createButtons) {
-      this.createConfig = CreateButton.createButtons[url];
-    } else {
-      this.createConfig = [];
-    }
+    this.pageConfig.getButtonConfig().subscribe(result => {
+      let buttonConfig = result.filter(el => el['identitfier'] === url && !el['isEdit']);
+      if(buttonConfig.length > 0) {
+       this.createConfig = buttonConfig;
+       } else {
+        this.createConfig = [];
+      }
+    });
   }
 
-  toggle(key) {
-    // this.addToggle = !this.addToggle;
-    switch(key) {
-      case 'createLineItem': 
-        localStorage.removeItem('lineItem');
-        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
-        break;
-      case 'uploadRODocuments':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO});
-        break;
-      case 'uploadDealGrid':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_DEAL_GRID});
-        break;
-      case 'uploadSupportingDocs':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING});
-        break;
-      default:
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': key });
-        break;
+  toggle(config) {
+    if (config && config.type) {
+      switch (config.type) {
+        case 'formWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
+          break;
+        case 'sidePane':
+          this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
+          break;
+        case 'lineItemWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+          break;
+        case 'documentUpload':
+          this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
+          break;
+        case 'isGenericComponent':
+          this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true });
+          break;
+        default:
+          break;
+      }
     }
-    
   }
 
 }
