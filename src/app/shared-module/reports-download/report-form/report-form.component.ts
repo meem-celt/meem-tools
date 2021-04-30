@@ -192,7 +192,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
     }
   }
 
-  get isFormValid() {
+  get isGenerateButtonDisabled() {
     if (this.sumbitted) {
       return true;
     }
