@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
+import { format } from 'date-fns';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -39,6 +40,7 @@ export class UploadModalComponent {
   activeFileIndex = 0;
   pageId;
   isGenericComponent;
+  isScreenshotComponent;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
 

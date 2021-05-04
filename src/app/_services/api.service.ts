@@ -559,10 +559,6 @@ export class ApiService {
   getWeekDays(cached = 5): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
-
-  getWeekDays(cached = 5): Observable<any> {
-    return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
-  }
   
   deleteLeadRODoc(id) {
     return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, { headers: new HttpHeaders(), responseType: 'text' as 'json' });
