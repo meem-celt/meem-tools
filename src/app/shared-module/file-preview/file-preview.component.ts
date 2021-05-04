@@ -108,6 +108,7 @@ export class FilePreviewComponent {
         }],
       timeout: 2000
     });
+    this.closeModal();
     setTimeout(() => {
       window.location.reload();
     }, 2500)

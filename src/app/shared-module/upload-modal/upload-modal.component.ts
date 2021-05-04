@@ -269,7 +269,21 @@ export class UploadModalComponent {
                 this.successUpload = this.successUpload + 1;
               }
               this.checkIfAllDocsUploaded();
-            });
+            },err => {
+              if(err && err['error'] && err['error']['screenshot']) {       
+                this.snackbarService.add({
+                  msg: err.error.screenshot[0],
+                  action: [
+                    {
+                      text: "Close",
+                      onClick: () => {
+                        this.snackbarService.clear();
+                      }
+                    }],
+                  timeout: 2000
+                });
+              }
+          });
           } else {
             if (!this.pageId) {
               let routes = this.router.url.split('/');
