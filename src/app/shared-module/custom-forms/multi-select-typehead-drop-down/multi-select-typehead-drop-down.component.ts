@@ -14,6 +14,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   @ViewChild('textArea') textArea: ElementRef;
   show = false;
+  hidden: boolean = false;
   options = [];
   searchText: string = '';
 
@@ -36,6 +37,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getData();
+    setTimeout(() => {
+      if (this.form.controls[this.fields.key].value) {
+        this.valueDropDown = this.form.controls[this.fields.key].value;
+        this.updateControllerValueIfOnlyIDExists();
+      }
+    }, 100);
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.updateControllerValueIfOnlyIDExists();
@@ -72,7 +79,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       if (this.valueDropDown.length > 0) {
         params = { "id__in": this.valueDropDown.join(",") };
       }
-    } else if (this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
+    } else if (this.valueDropDown && this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
       const ids = this.valueDropDown.map(el => el.id);
       if (ids.length > 0) {
         params = { "id__in": ids.join(",") };
@@ -254,7 +261,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
       this.next = 0;
       this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
-      this.getData();
+      if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
+        this.hidden = false;
+        this.getData();
+      } else {
+        this.hidden = true;
+      }
     }
 
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {

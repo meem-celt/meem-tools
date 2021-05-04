@@ -20,7 +20,7 @@
             </div>
             <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
                 <div class="side-pane-content px-4 pb-0" style="overflow-y: auto;" [style.height]="isSave ? 'calc(100vh - 185px)' : 'calc(100vh - 160px)'">
-                    <app-input-fields *ngFor="let field of fields" [fields]="field" [form]="form"></app-input-fields>
+                    <app-input-fields *ngFor="let field of fields" [fields]="field" [form]="form" [formName]="formName"></app-input-fields>
                     <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">+ add more</div>
                 </div>
                 <hr class="my-0">

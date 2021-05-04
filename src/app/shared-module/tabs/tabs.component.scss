@@ -18,8 +18,12 @@
     margin-right: 8px;
 }
 
-.nav-link:hover {
+.nav-link-hover-light:hover {
     color: $white-color;
+}
+
+.nav-link-hover-dark:hover {
+    color: $dark-gray;
 }
 
 .active {

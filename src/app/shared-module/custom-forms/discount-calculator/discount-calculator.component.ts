@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { AfterContentInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -6,20 +6,22 @@ import { FormGroup } from '@angular/forms';
   templateUrl: './discount-calculator.component.html',
   styleUrls: ['./discount-calculator.component.scss']
 })
-export class DiscountCalculatorComponent implements OnInit {
+export class DiscountCalculatorComponent implements AfterContentInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  discount:number = 0;
+  discount = null;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
-  ngOnInit() {
+  ngAfterContentInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
     }
-    this.calculateDiscount();
+    setTimeout(() => {
+      this.calculateDiscount();
+    }, 50);
   }
 
   calculateDiscount() {
@@ -30,7 +32,6 @@ export class DiscountCalculatorComponent implements OnInit {
           this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
         }
       })
-      this.cdr.detectChanges();
     }
   }
 

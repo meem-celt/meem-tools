@@ -353,8 +353,8 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/' + id + '/targeting_details/', { headers: this.headers });
   }
 
-  setGoalTargetingData(data) {
-    return this.http.post(this.config.targeting + 'createOrUpdateTargetingDFPNew/', data, { headers: this.headers });
+  setGoalTargetingData(data, id) {
+    return this.http.post(this.config.core + '/goal/' + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
   postReportDownload(jsonRequest): Observable<any> {
@@ -559,6 +559,10 @@ export class ApiService {
   getWeekDays(cached = 5): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
+
+  getWeekDays(cached = 5): Observable<any> {
+    return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
+  }
   
   deleteLeadRODoc(id) {
     return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, { headers: new HttpHeaders(), responseType: 'text' as 'json' });
@@ -604,27 +608,7 @@ export class ApiService {
     return this.http.delete<any>(this.config.core + '/genericAttachments/' + id + '/');
   }
 
-  deleteTicketDoc(id) {
-    return this.http.delete<any>(this.config.core + '/ticketAttachments/' + id + '/');
-  }
-
   updateGenericDocs(id,data) {
     return this.http.patch<any>(this.config.core + '/genericAttachments/' + id + '/', data, {headers: new HttpHeaders()});
-  }
-
-  getFormGroupConfigurationByFormNameAndId(name,id?:any): Observable<any> {
-    return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name +'&form=' + id, { headers: this.headers });
-  }
-
-  uploadBulkPreviewExcel(type, data) {
-    return this.http.post<any>(this.config.core + '/' + type + '/bulk_upload_preview/', data, { headers: new HttpHeaders() });
-  }
-
-  deleteScreenshotDoc(id) {
-    return this.http.delete<any>(this.config.core + '/screenshot/' + id + '/');
-  }
-  
-  updateDocuments(url, id, params) {
-    return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
 }

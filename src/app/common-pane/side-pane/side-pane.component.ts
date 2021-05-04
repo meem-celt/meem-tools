@@ -40,6 +40,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   fieldsData;
   customFields;
   addFieldsBasedOnValues;
+  hasUploadComponent: boolean = false;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -101,12 +102,21 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (fields.showAddMore) {
         this.addMore = fields.showAddMore;
       }
+
+      // Check if edit
+      if (this.formSubmitUrl && this.id && !this.isFormReset) {
+        fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
+      }
+
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
       this.checkForCusomFields();
     });
+    if (formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
+      this.hasUploadComponent = true;
+    }
     this.dynamicValueChangeListener(formData);
   }
 
@@ -254,10 +264,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, { [field['key']]: value });
-            if (value && !this.checkIsPreviousSame(field['key'], value)) {
+            if (value && !this.checkIsPreviousSame(field['key'], value) && value.hasOwnProperty('name')) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
-                const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);
+                const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
                 this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
@@ -286,12 +296,21 @@ export class SidePaneComponent implements OnInit, OnChanges {
     return false;
   }
 
-  closeNav() {
+  closeNav(id=null) {
     this.closed.emit(true);
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {
-      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
+      // If upload comoponent is there, redirection has to happen after documents are uploaded.
+      if (this.hasUploadComponent) {
+        if (this.isSavePressed) {
+          this.dataShare.setUploadDocsAfterCreate({'activeURL': this.router.url, 'navigateId': id});
+        } else {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+        }
+      } else { 
+        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+      }
     }
   }
 
@@ -357,7 +376,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);
-            this.closeNav();
+            this.closeNav(result.id);
           }
           this.reset();
           this.disabled = false;
@@ -372,7 +391,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   setCustomFieldsData(patchData, values) {
     let customFields = {};
-    if(this.customFields && this.customFields.length > 0) {
+    if (this.customFields && this.customFields.length > 0) {
       this.customFields.forEach(field => {
         if (field.key) {
           if (patchData.get(field.key))

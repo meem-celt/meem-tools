@@ -19,4 +19,7 @@
 [ngClass]="leadApprovalToggle ? 'side-pane-open' : 'side-pane-close'">
 <app-lead-summary-pane [name]="leadClickName" [leadId]="leadClickId" [paneTab]="summaryPaneTab" *ngIf="leadApprovalToggle"></app-lead-summary-pane>
 </div>
+
 <app-snackbar></app-snackbar>
+<!-- Upload modal for lead -->
+<app-upload-modal></app-upload-modal>

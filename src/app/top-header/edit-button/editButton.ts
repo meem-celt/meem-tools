@@ -10,6 +10,10 @@ export namespace EditButton {
             "name": "Edit Line Item",
             "key": "editAdvertiser"
         },
+        '/core/goalDetail': {
+            "name": "Edit Goal",
+            "key": "editGoal"
+        },
         '/channels/advertiser': {
             "name": "Edit Advertiser",
             "key": "editAdvertiser"
@@ -21,6 +25,14 @@ export namespace EditButton {
         '/channels/brand': {
             "name": "Edit Brand",
             "key": "editBrand"
+        },
+        '/tickets/ticketDetail': {
+            "name": "Edit Ticket",
+            "key": "editTicket"
+        },
+        '/tickets': {
+            "name": "Edit Ticket",
+            "key": "editTicket"
         }
     };
 }

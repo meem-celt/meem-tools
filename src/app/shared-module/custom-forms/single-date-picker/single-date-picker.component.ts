@@ -3,6 +3,7 @@ import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
+import { toDate } from 'date-fns';
 import { InputFieldConfig } from '../../_config/input-field.config';
 @Component({
   selector: 'app-single-date-picker',
@@ -29,8 +30,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this._bsDatePicker.adaptivePosition = true;
       this._bsDatePicker.showWeekNumbers = false;
       this._bsDatePicker.minMode = 'day';
-      this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
-      this._bsDatePicker.customTodayClass = 'custom-today-class'
+      this._bsDatePicker.containerClass = 'theme-default single-date-picker-text'
   }
   ngAfterViewInit() {
     this.getHeight();
@@ -55,6 +55,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
     });
+
+    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
+      this.form.controls[this.fields.key].disable();
+      this.fields.disabled = true;
+      this.setDisabledValue();
+    }
+    
     this.cdr.detectChanges();
   }
   ngOnChanges(changes) {

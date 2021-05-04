@@ -205,7 +205,7 @@ export class RateDetailsComponent implements OnInit {
       })
 
       if (values['rateCard'] && values['rate']) {
-        this.selectedRateCardId = values['rateCard'];
+        this.selectedRateCardId = values['rateCard']['id'];
         this.selectedRateCardJourney = values['rateCardJourney'];
       }
     }

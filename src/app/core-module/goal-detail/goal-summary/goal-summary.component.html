@@ -6,7 +6,7 @@
   <div  class="text-uppercase text-center my-4 blue-haze-color" *ngIf="table && table.length === 0">
     No Targeting Available
   </div>
-  <div class="loadingAnim"  style="overflow-x: hidden; overflow-y: auto; height: calc(100% - 50px);" *ngIf="table && table.length > 0">
+  <div class="loadingAnim goal-summary-targeting mx-3"  style="overflow-x: hidden; overflow-y: auto; height: calc(100% - 50px);" *ngIf="table && table.length > 0">
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
         <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">

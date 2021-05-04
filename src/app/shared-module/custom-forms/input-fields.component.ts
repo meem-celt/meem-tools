@@ -11,6 +11,7 @@ import { FormGroup } from '@angular/forms';
 export class InputFieldsComponent {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() formName: string;
   @Output() valueChanges = new EventEmitter();
 
   constructor() {

@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { EditButton } from './editButton';
 
@@ -12,6 +14,7 @@ export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
 
   constructor(private router: Router,
+    private modalService: BsModalService,
     private dataShare: DataShareService) { }
 
   ngAfterViewInit(): void {
@@ -32,10 +35,14 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   toggleEdit() {
+    let routes = this.router.url.split('/');
+    let id = routes[routes.length - 1];
     if (this.router.url.includes('lineItem')) {
-      let routes = this.router.url.split('/');
-      let id = routes[routes.length - 1];
       this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+    } else if (this.router.url.includes('goal')) {
+      localStorage.removeItem('goal');
+      this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
+                ignoreBackdropClick: true, keyboard: false, initialState: {name: 'goalWizard', id: id}});  
     } else {
       this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
     }

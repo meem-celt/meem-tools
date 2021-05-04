@@ -5,6 +5,7 @@ export namespace InputFieldConfig {
     export const tag: string = 'tag';
     export const datepickerRange: string = 'datepickerRange';
     export const textbox: string = 'textbox';
+    export const simpleDropDown: string = 'simpleDropDown';
     export const singleDatePicker: string = 'singleDatePicker';
     export const singleDatePickerWithTimePicker: string = 'singleDatePickerWithTimePicker';
     export const multiSelectCheckboxDropdown: string = 'multiSelectCheckboxDropdown';
@@ -28,4 +29,5 @@ export namespace InputFieldConfig {
     export const uploadButton:string = 'uploadButton';
     export const textArea:string = 'textArea';
     export const contact:string = 'contact';
+    export const timeArray = [singleDatePicker, singleDatePickerWithTimePicker, comboDatepicker, monthRangePicker, monthPicker, datepickerRangeWithTimepicker]
 }

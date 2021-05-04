@@ -5,8 +5,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
-import { format } from 'date-fns';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-upload-modal',
@@ -40,7 +39,6 @@ export class UploadModalComponent {
   activeFileIndex = 0;
   pageId;
   isGenericComponent;
-  isScreenshotComponent;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
 
@@ -52,11 +50,11 @@ export class UploadModalComponent {
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private router: Router
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       if (result['isOpened'] === true && !this.closedFromPane) {
         if (result['insidePane'] === true) {
+          this.routeURL = result['activeURL'];
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
@@ -89,6 +87,13 @@ export class UploadModalComponent {
         } else {
           this.modalRef = this.modalService.show(this.uploadModal, { class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
         }
+      }
+    })
+
+    this.navigateIdSubscription = this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
+      if (result['navigateId'] !== '') {
+        this.navigateId = result['navigateId'];
+        this.submitForm();
       }
     })
 
@@ -135,11 +140,10 @@ export class UploadModalComponent {
         } else if (this.editMode) {
           window.location.reload();
         }
-      }
+      } 
       this.editMode = false;
     }
-
-    this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
+    this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.routeURL, 'navigateId': this.navigateId });
   }
 
   closeModalForUpload() {
@@ -173,18 +177,8 @@ export class UploadModalComponent {
       form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
     } else {
       if (this.isGenericComponent) {
-        if (this.isScreenshotComponent) {
-          form = new FormData();
-          if (!this.pageId) {
-            let routes = this.router.url.split('/');
-            this.pageId = routes[routes.length - 1];
-          }
-          form.append('title', doc['title']);
-          form.append('campaign', this.pageId);
-        } else {
-          form = new FormData();
-          form.append('name', doc['name']);
-        }
+        form = new FormData();
+        form.append('name', doc['name']);
       } else {
         if (this.meta) {
           form = new FormData();
@@ -198,24 +192,14 @@ export class UploadModalComponent {
       }
     }
     if (this.isGenericComponent) {
-      if (this.isScreenshotComponent) {
-        this.service.updateDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
+      if (this.documentIds[this.activeFileIndex]) {
+        this.service.updateGenericDocs(this.documentIds[this.activeFileIndex], form).subscribe(result => {
           if (result) {
             this.setToast('Document metadata has been edited.');
           }
         }, error => {
           this.setToast('Document metadata could not be edited.');
         });
-      } else {
-        if (this.documentIds[this.activeFileIndex]) {
-          this.service.updateGenericDocs(this.documentIds[this.activeFileIndex], form).subscribe(result => {
-            if (result) {
-              this.setToast('Document metadata has been edited.');
-            }
-          }, error => {
-            this.setToast('Document metadata could not be edited.');
-          });
-        }
       }
     } else {
       this.service.updateLeadDocuments(this.url, this.documentIds[this.activeFileIndex], form).subscribe(result => {
@@ -247,7 +231,6 @@ export class UploadModalComponent {
     let lead;
     let form;
     this.successUpload = 0;
-    this.overallForm.setErrors({'invalid': true});
 
     if (this.insidePane) {
       lead = this.navigateId;
@@ -269,23 +252,16 @@ export class UploadModalComponent {
           form.append('roEndDate', doc['roDateRange'].split(',')[1]);
           form.append('lead', lead);
           form.append('document', this.files[index], this.files[index]['name']);
-          form.append('roDate', format(new Date(doc['roDate']), 'yyyy-MM-dd'));
+          form.append('roDate', doc['roDate']);
           form.append('roValue', doc['roValue']);
           form.append('roNumber', doc['roNumber']);
           form.append('name', doc['name']);
           form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
         } else {
           if (this.isGenericComponent) {
-            if (this.isScreenshotComponent) {
-              form = new FormData();
-              form.append('screenshot', this.files[index], this.files[index]['name']);
-              form.append('title', doc['title']);
-              form.append('campaign', this.pageId);
-            } else {
-              form = new FormData();
-              form.append('file', this.files[index], this.files[index]['name']);
-              form.append('name', doc['name']);
-            }
+            form = new FormData();
+            form.append('file', this.files[index], this.files[index]['name']);
+            form.append('name', doc['name']);
           } else {
             if (this.meta) {
               form = new FormData();
@@ -301,30 +277,12 @@ export class UploadModalComponent {
           }
         }
         if (this.isGenericComponent) {
-          if (this.isScreenshotComponent) {
-            if (!this.pageId) {
-              let routes = this.router.url.split('/');
-              this.pageId = routes[routes.length - 1];
+          this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
+            if (result) {
+              this.successUpload = this.successUpload + 1;
             }
-            form.append('campaign', this.pageId);
-            this.service.uploadDocuments(this.url, form).subscribe(result => {
-              if (result) {
-                this.successUpload = this.successUpload + 1;
-              }
-              this.checkIfAllDocsUploaded();
-            });
-          } else {
-            if (!this.pageId) {
-              let routes = this.router.url.split('/');
-              this.pageId = routes[routes.length - 1];
-            }
-            this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
-              if (result) {
-                this.successUpload = this.successUpload + 1;
-              }
-              this.checkIfAllDocsUploaded();
-            });
-          }
+            this.checkIfAllDocsUploaded();
+          });
         } else {
           if ((this.insidePane && this.navigateId) || !this.insidePane) {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
@@ -381,11 +339,7 @@ export class UploadModalComponent {
     setTimeout(() => {
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
-      if (newForm && newForm.controls['name']) {
-        newForm.controls['name'].setValue(files['name'].split('.')[0]);
-      } else if (newForm && newForm.controls['title']) {
-        newForm.controls['title'].setValue(files['name'].split('.')[0]);
-      }
+      newForm.controls['name'].setValue(files['name'].split('.')[0]);
       this.overallForm.push(newForm);
       this.hide = false;
     }, 500);

@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING } from '../../shared-module/upload-modal/uploadConstants';
+import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
 
 @Component({
@@ -11,16 +13,34 @@ import { CreateButton } from './createButton';
 })
 export class CreateButtonComponent implements OnInit {
   createConfig = [];
+  adserverList = [];
 
   constructor(private dataShare: DataShareService,
+    private service: ApiService,
+    private clientNameService: ClientNameConventionService,
     public router: Router) { }
 
   ngOnInit() {
+    // this.getAdServerList();
     this.config(this.router.url);
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
         this.createConfig = [];
         this.config(val.url);
+      }
+    });
+    
+  }
+
+  getAdServerList() {
+    this.service.getBaseURL('core/adServer/?fields=id,name&ordering=id&isActive=true&is_deleted=false').subscribe(result => {
+      if (result.results && result.results.length > 0) {
+        this.adserverList = result.results.map(element => {
+          return {
+            "name": "Create Goal Template - ".concat(element.name),
+            "key": CreateButton.createGoalTemplate.concat(element.name)
+          }
+        });;
       }
     });
   }
@@ -33,14 +53,25 @@ export class CreateButtonComponent implements OnInit {
     }
     if (url in CreateButton.createButtons) {
       this.createConfig = CreateButton.createButtons[url];
+      this.createConfig.forEach(element => {
+        this.clientNameService.getClientNameConventions().subscribe(result => {
+          if (result && Array.isArray(result)) {
+            const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
+            if (index >= 0) {
+              element['name'] = result[index]['value'].toString();
+            }
+          }
+          return element;
+        })
+      });
     } else {
       this.createConfig = [];
     }
   }
 
-  toggle(key) {
+  toggle(config) {
     // this.addToggle = !this.addToggle;
-    switch(key) {
+    switch(config.key) {
       case 'createLineItem': 
         localStorage.removeItem('lineItem');
         this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
@@ -54,11 +85,12 @@ export class CreateButtonComponent implements OnInit {
       case 'uploadSupportingDocs':
         this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING});
         break;
+      case 'uploadGenericDocs':
+          this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true});
+          break;  
       default:
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': key });
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key , 'navigationUrl' : CreateButton.navigationUrl[config.key]});
         break;
     }
-    
   }
-
 }

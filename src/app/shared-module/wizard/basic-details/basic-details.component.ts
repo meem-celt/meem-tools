@@ -23,6 +23,7 @@ export class BasicDetailsComponent implements OnInit {
   visitStateArr = [];
   loaded: boolean = false;
   localIndex = 0;
+  formApi: any;
   title = 'basicDetailsComponent';
   rightClickSubscription: Subscription;
   formAPI: any;
@@ -41,7 +42,7 @@ export class BasicDetailsComponent implements OnInit {
       } else if (state['nextIndex'] === this.localIndex) {
         let values = JSON.parse(localStorage.getItem('lineItem'));
         let valueKeys = Object.keys(values);
-  
+
         Object.keys(this.form.controls).forEach(key => {
           if (valueKeys.includes(key)) {
             this.form.get(key).setValue(values[key]);
@@ -56,11 +57,13 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.id && this.visitStateArr.length > 0) {
-      if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
-        this.loadFormData(changes.id.currentValue);
+      if (changes && changes.id && this.visitStateArr.length > 0) {
+        if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
+          this.service.getLineItem(changes.id.currentValue).subscribe(result => {
+            this.loadFormData(result['id']);
+          })
+        }
       }
-    }
   }
 
   loadFormData(id) {
@@ -85,13 +88,13 @@ export class BasicDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getFormValues(this.title);
-    
+
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     });
-    
+
     this.form.statusChanges.subscribe(res => {
-      if(this.form.errors && Object.keys(this.form.errors).length > 0) {
+      if (this.form.errors && Object.keys(this.form.errors).length > 0) {
         this.formValid.emit(false);
       }
     });
@@ -130,11 +133,10 @@ export class BasicDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
-    let leadAPI: any;
     if(localStorage.getItem('leadId')) {
-      const param = {'fields': 'id,name,brand__id,brand__name', 'depth': 1};
+      const param = {'fields': 'id,name,brand', 'depth': 1};
       this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
-        if(result) {
+        if(result && result['brand']) {
           this.form.controls['lead'].setValue({'id': result.id, 'name': result.name});
           this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
         }
@@ -163,10 +165,10 @@ export class BasicDetailsComponent implements OnInit {
     }
     setTimeout(() => {
       this.loaded = true;
-    }, 1200);
+    }, 2000);
   }
 
-  ngOnDestroy () {
+  ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
   }
 }
