@@ -21,10 +21,10 @@ export class HeaderComponent implements OnInit {
 
   displayPicture: string = '';
   logo: string = '';
-  name:string = '';
+  name: string = '';
   ovalBgColor: string = '';
-  @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement', {static: false}) scrollElement: ElementRef;
+  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
 
   constructor(private authService: AuthenticationService,
@@ -33,14 +33,14 @@ export class HeaderComponent implements OnInit {
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private fcmService: MessagingService,
-    private errorsHandling : ErrorHandlingService) {
-      this.dataShare.getNewOrgLogo().subscribe(result => {
-        if (result) {
-          this.getUserDetails();
-          this.dataShare.toggleNewOrgLogo(false);
-        }
-      })
-    }
+    private errorsHandling: ErrorHandlingService) {
+    this.dataShare.getNewOrgLogo().subscribe(result => {
+      if (result) {
+        this.getUserDetails();
+        this.dataShare.toggleNewOrgLogo(false);
+      }
+    })
+  }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -65,31 +65,42 @@ export class HeaderComponent implements OnInit {
   }
 
   openCreateWizard(type) {
-    switch(type) {
-      case 'lead': 
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createLead, 'navigationUrl' : CreateButton.navigationUrl[CreateButton.createLead] });
+    switch (type) {
+      case 'lead':
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createLead, 'navigationUrl': CreateButton.navigationUrl[CreateButton.createLead] });
         break;
-      case 'contacts': 
+      case 'contacts':
         this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createContacts });
         break;
-      case 'meetings': 
+      case 'meetings':
         this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createMeetings });
         break;
-      case 'tickets': 
+      case 'tickets':
         this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createTicket });
         break;
-      case 'line-item': 
+      case 'line-item':
         localStorage.removeItem('lineItem');
-        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
+        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
         break;
-      case 'bulkopertion': 
-        this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
-                  ignoreBackdropClick: true, keyboard: false, initialState: {name: 'bulkGoalsWizard'} });
+      case 'bulkopertion':
+        this.modalService.show(WizardComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: 'bulkGoalsWizard' }
+        });
         break;
       case 'goal':
         localStorage.removeItem('goal');
-        this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
-                  ignoreBackdropClick: true, keyboard: false, initialState: {name: 'goalWizard'}});      
+        this.modalService.show(WizardComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: 'goalWizard' }
+        });
+        break;
+      case 'ad':
+        localStorage.removeItem('ad');
+        this.modalService.show(WizardComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: 'adWizard' }
+        });
       default:
         break;
     }
@@ -119,8 +130,8 @@ export class HeaderComponent implements OnInit {
 
   checkForErrors() {
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-    if(errorsTable) {
-     this.errorsHandling.clear();
+    if (errorsTable) {
+      this.errorsHandling.clear();
     }
   }
 }
