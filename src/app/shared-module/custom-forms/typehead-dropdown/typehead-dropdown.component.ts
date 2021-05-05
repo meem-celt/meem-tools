@@ -54,11 +54,18 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.checkIfDisabled();
     this.setValueOrUrlByOtherFields();
     this.form.controls[this.fields.key].valueChanges
-    .pipe(debounceTime(500), distinctUntilChanged())
-    .subscribe((result) => {
-      this.valueDropDown = result ? result : [];
-      this.setValueOnChange();
-    });
+      .pipe(debounceTime(500), distinctUntilChanged())
+      .subscribe((result) => {
+        if (JSON.stringify(this.valueDropDown) !== JSON.stringify(result)) {
+          this.valueDropDown = result ? result : [];
+          this.setValueOnChange();
+        }
+      });
+
+    // Add the All option if selected in metadata
+    if (this.fields['metaData']['showAll']) {
+      this.options.push({ id: 0, name: 'All' });
+    }
 
     this.cdr.detectChanges();
   }
@@ -89,7 +96,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
       if (this.fields.metaData['showPopulatePopup']) {
-        this.dataShare.setPopulateMetadataModal({'isOpened': true, 'id': this.form.controls[this.fields.key].value['id'], 'key': this.fields.key});
+        this.dataShare.setPopulateMetadataModal({ 'isOpened': true, 'id': this.form.controls[this.fields.key].value['id'], 'key': this.fields.key });
       }
     } else {
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
