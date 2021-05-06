@@ -5,6 +5,7 @@ import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
+import { AdDetailComponent } from './ad-detail/ad-detail.component';
 import { AuthGuard } from '../_helper/auth.guard';
 
 
@@ -14,6 +15,7 @@ const routes: Routes = [
   {path: 'lineItemDetail/:id', component: LineItemDetailComponent, canActivate: [AuthGuard] },
   {path: 'goalDetail/:id', component: GoalDetailComponent, canActivate: [AuthGuard] },
   {path: 'campaignDetail/:id', component: CampaignDetailComponent, canActivate: [AuthGuard] },
+  {path: 'adDetail/:id', component: AdDetailComponent, canActivate: [AuthGuard] },
   {path: '**', redirectTo: 'login'}
 ];
 

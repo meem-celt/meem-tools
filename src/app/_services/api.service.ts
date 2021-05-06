@@ -122,6 +122,10 @@ export class ApiService {
   getgoalMetadata(id): Observable<any> {
     return this.http.get<any>(this.config.goalDetail + id + '/get_meta/', { headers: this.headers });
   }
+  
+  getAdMetadata(id): Observable<any> {
+    return this.http.get<any>(this.config.ad + id + '/get_meta/', { headers:  this.headers });
+  }
 
   getGoalStateDataById(id): Observable<GoalStateObject> {
     return this.http.get<GoalStateObject>(this.config.goalDetail + id + '/getGoalStateData/', { headers: this.headers });
@@ -234,6 +238,10 @@ export class ApiService {
 
   getChannelsAdvertiser(): Observable<any> {
     return this.http.get<any>(this.config.channelsAdvertiser, { headers: this.headers });
+  }
+
+  getAdDetails(id) : Observable<any> {
+    return this.http.get<any>(this.config.ad + id + '/?depth=1', { headers: this.headers })
   }
 
   getChannelsAgency(): Observable<any> {
@@ -351,6 +359,10 @@ export class ApiService {
 
   getGoalTargetingData(id): Observable<any> {
     return this.http.get<any>(this.config.core + '/goal/' + id + '/targeting_details/', { headers: this.headers });
+  }
+
+  getAdTargetingData(id): Observable<any> {
+    return this.http.get<any>(this.config.ad + id + '/targeting_details/', { headers: this.headers });
   }
 
   setGoalTargetingData(data, id) {

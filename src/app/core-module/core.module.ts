@@ -41,6 +41,8 @@ import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/le
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
 import { RouterModule } from '@angular/router';
+import { AdDetailComponent } from './ad-detail/ad-detail.component';
+import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-delivery-status.component';
 
 
 @NgModule({
@@ -74,6 +76,8 @@ import { RouterModule } from '@angular/router';
     LeadPaneComponent,
     LineItemsListComponent,
     ApprovalTabComponent,
+    AdDetailComponent,
+    AdDeliveryStatusComponent,
   ],
   imports: [
     CommonModule,
