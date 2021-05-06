@@ -38,6 +38,7 @@
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer">
     </app-targeting>
+    <app-dummy-tab *ngSwitchCase="'dummyTab'"></app-dummy-tab>
     <app-datatable-documents-generic *ngSwitchCase="'datatableDocumentsGeneric'" [meta]="documentsGenericMeta"></app-datatable-documents-generic>
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
     <!-- targeting's footer-->

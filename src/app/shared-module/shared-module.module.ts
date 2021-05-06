@@ -136,6 +136,7 @@ import { RouterModule } from '@angular/router';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
+import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 
 @NgModule({
   declarations: [
@@ -250,7 +251,8 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     RevenueReconciledComponent,
     LeadMetadataComponent,
     DatatableDocumentsGenericComponent,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
+    DummyTabComponent
   ],
   imports: [
     CommonModule,
