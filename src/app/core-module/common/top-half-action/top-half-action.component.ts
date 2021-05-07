@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -7,13 +7,14 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-top-half-action',
   templateUrl: './top-half-action.component.html',
   styleUrls: ['./top-half-action.component.scss']
 })
-export class TopHalfActionComponent implements OnInit, AfterViewInit {
+export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy {
   reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail','goalDetail'];
@@ -38,6 +39,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
   campaignData;
   loaded = false;
   adServerConfig;
+  private routeSub: Subscription;
 
   constructor(
     private router: Router,
@@ -51,62 +53,70 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
     private preferences: PrefrencesService,
     private cdr :ChangeDetectorRef
   ) {
-   this.route.params.subscribe(params => {
-      this.pageId = params['id'];
-    });
-
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
         this.hideIcon = true;
       }
     });
 
+    this.preferences.getPreferences().subscribe(result => {
+      this.adServerConfig = result[result.findIndex(x => x['name'] ==="adserver_details_config")]['value'];
+    });
+  }
+
+  ngOnInit(): void {
+    this.routeSub = this.route.params.subscribe(params => {
+      this.pageId = params['id'];
+    });
+
     this.includePushAdServer.forEach(route => {
-      if (router.url.includes(route)) {
+      if (this.router.url.includes(route)) {
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
           if (isPushToAdServer > -1) {
             let params = {};
             params['fields'] = 'id,name,adServer';
             params['depth'] = 2;
-            this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
-              if(campaignData && campaignData.details) {
-                this.campaignData = campaignData;
-                this.isApproval = campaignData.goalsCount > 0 ? true : false;
-                this.pushToMultipleGoals = campaignData.adServers.count > 1 ? true : false;
-                this.loaded = true;
-                this.buttonText = 'Push To Adserver';
-                campaignData.adServers =  campaignData.adServers.filter(el => el !== 'Fixed'); 
-                this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
-                if(campaignData.adServers.length > 1) {
-                  campaignData.adServers.forEach(adServer => {
-                    const server = {type: adServer, name : `Push to ${adServer}`};
-                    this.adServerPush.push(server);
-                  });
+            if(this.pageId) {
+              this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
+                if(campaignData && campaignData.details) {
+                  this.campaignData = campaignData;
+                  this.isApproval = campaignData.goalsCount > 0 ? true : false;
+                  this.pushToMultipleGoals = campaignData.adServers.count > 1 ? true : false;
+                  this.loaded = true;
+                  this.buttonText = 'Push To Adserver';
+                  campaignData.adServers =  campaignData.adServers.filter(el => el !== 'Fixed'); 
+                  this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                  if(campaignData.adServers.length > 1) {
+                    campaignData.adServers.forEach(adServer => {
+                      const server = {type: adServer, name : `Push to ${adServer}`};
+                      this.adServerPush.push(server);
+                    });
+                  }
+                  if(campaignData.adServers.length === 1) {
+                    this.adServer = {type: campaignData.adServers[0], 'name' : `Push to ${campaignData.adServers[0]}`}
+                  }
+                  this.cancelText = 'No';
+                  this.submitText = 'Yes';
+                  this.icon = 'icon2-pushed';
                 }
-                if(campaignData.adServers.length === 1) {
-                  this.adServer = {type: campaignData.adServers[0], 'name' : `Push to ${campaignData.adServers[0]}`}
+              },err  => {
+                if(err) {
+                  this.loaded = true;
+                  this.isApproval = false;
                 }
-                this.cancelText = 'No';
-                this.submitText = 'Yes';
-                this.icon = 'icon2-pushed';
-              }
-            },err  => {
-              if(err) {
-                this.loaded = true;
-                this.isApproval = false;
-              }
-            });
+              });
+            }
           }
         });
       }
     });
 
     this.includeReconIconRoutes.forEach(route => {
-      if (router.url.includes(route)) {
+      if (this.router.url.includes(route)) {
         this.reconIcon = true;
       }
-      if(route === 'leadDetail' && router.url.includes(route)) {
+      if(route === 'leadDetail' && this.router.url.includes(route) && this.pageId) {
         this.loaded = true;
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
@@ -150,13 +160,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
        });
       }
     });
-
-    this.preferences.getPreferences().subscribe(result => {
-      this.adServerConfig = result[result.findIndex(x => x['name'] ==="adserver_details_config")]['value'];
-    });
-  }
-
-  ngOnInit(): void {
   }
 
   toggleRevenueReconcilation() {
@@ -167,46 +170,48 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
 
   submitApprovalForLead() {
     this.isSubmit = true;
-    this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
-      if(res) {
-        this.isSubmit = false;
-        this.modalService.hide(22);
-        if(res['errors'] && res['warnings']) {
-          if(res['errors'].length > 0) {
-            this.setErrors(res,'errors');
-            if(res['errors'].length === 1) {
-              this.setToast('There is one error in this workflow');
-            } else {
-              this.setToast('There are multiple errors in this workflow');
+    if(this.pageId) {
+      this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
+        if(res) {
+          this.isSubmit = false;
+          this.modalService.hide(22);
+          if(res['errors'] && res['warnings']) {
+            if(res['errors'].length > 0) {
+              this.setErrors(res,'errors');
+              if(res['errors'].length === 1) {
+                this.setToast('There is one error in this workflow');
+              } else {
+                this.setToast('There are multiple errors in this workflow');
+              }
             }
-          }
-          if(res['warnings'].length > 0) {
-            this.setErrors(res,'warnings');
-            if(res['warnings'].length === 1) {
-              this.setToast('There is one warning in this workflow');
-            } else {
-              this.setToast('There are multiple warnings in this workflow');
+            if(res['warnings'].length > 0) {
+              this.setErrors(res,'warnings');
+              if(res['warnings'].length === 1) {
+                this.setToast('There is one warning in this workflow');
+              } else {
+                this.setToast('There are multiple warnings in this workflow');
+              }
             }
+            if(res['errors'].length === 0 && res['warnings'].length === 0) {
+              this.checkIfLeadHasError();
+              this.setToast('Lead has been submitted for approvals successfully');
+              setTimeout(() => {
+                if(res && res['deal_id']) {
+                  window.open('/oms/deal-read/' + res['deal_id'], '_blank');
+               }
+              },2000)
+            }   
           }
-          if(res['errors'].length === 0 && res['warnings'].length === 0) {
-            this.checkIfLeadHasError();
-            this.setToast('Lead has been submitted for approvals successfully');
-            setTimeout(() => {
-              if(res && res['deal_id']) {
-                window.open('/oms/deal-read/' + res['deal_id'], '_blank');
-             }
-            },2000)
-          }   
         }
-      }
-    }, err => {
-      if(err) {
-        this.isSubmit = false;
-        this.isToBeApprove = false;
-        this.modalService.hide(22);
-        this.setToast('Lead has not been submitted for approvals');
-      }
-    });
+      }, err => {
+        if(err) {
+          this.isSubmit = false;
+          this.isToBeApprove = false;
+          this.modalService.hide(22);
+          this.setToast('Lead has not been submitted for approvals');
+        }
+      });
+    }
   }
 
   approveLead() {
@@ -216,33 +221,37 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
         "approver_id":  this.approverId,
         "approve": true
       }
-      this.api.setApprovalStatus(this.pageId,data).subscribe(res => {
-        if(res) {
+      if (this.pageId) {
+        this.api.setApprovalStatus(this.pageId, data).subscribe(res => {
+          if (res) {
+            this.isSubmit = false;
+            this.modalService.hide(22);
+            this.setToast('Lead has not been approved succesfully');
+          }
+        }, err => {
           this.isSubmit = false;
           this.modalService.hide(22);
-          this.setToast('Lead has not been approved succesfully');
-        }
-      }, err => {
-        this.isSubmit = false;
-        this.modalService.hide(22);
-        this.setToast('Lead has not been approved');
-      });
+          this.setToast('Lead has not been approved');
+        });
+      }
     }
   }
    
 
   setErrors(res,type) {
-    this.api.getLeadCaptionData(this.pageId).subscribe(result => {
-      if(result) {
-        let data ={
-          "name": result.name, 
-          "type": 'lead', 
-           "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
-           "url" : "core/leadDetail/" + result.id
+    if(this.pageId) {
+      this.api.getLeadCaptionData(this.pageId).subscribe(result => {
+        if(result) {
+          let data ={
+            "name": result.name, 
+            "type": 'lead', 
+             "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
+             "url" : "core/leadDetail/" + result.id
+          }
+          this.errorsHandling.add(data);
         }
-        this.errorsHandling.add(data);
-      }
-    });
+      });
+    }
   }
 
   checkIfLeadHasError() {
@@ -303,7 +312,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
       }
     }
 
-    if(adServerIds) {
+    if(adServerIds && this.pageId) {
       this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
         if (result) {
           let isGoalPushStarted = false;
@@ -375,5 +384,9 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.cdr.detectChanges();
+  }
+
+  ngOnDestroy() {
+    this.routeSub.unsubscribe();
   }
 }
