@@ -4,7 +4,7 @@
             <div class="row m-0" style="min-height: 844px">
                 <!-- Doc Preview Column-->
                 <div class="col-8 p-0">
-                    <div *ngIf="docs[currentDoc]['documentName']">
+                    <div *ngIf="docs[currentDoc]['documentName']" style="height: 96%;">
                         <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
                             [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
                             class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
