@@ -9,6 +9,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { MultiSelectTypeheadDropdownField } from '../../shared-module/custom-forms/multi-select-typehead-drop-down/multi-select-typehead-dropdown-field';
 import { TypeheadDropdownField } from '../../shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Subscription } from 'rxjs';
@@ -84,8 +85,8 @@ export class TicketDetailComponent implements OnInit {
 
   getForm() {
     this.dropdownField = [
-      new MultiSelectCheckboxDropdownTogglableField({
-        key: 'assignees',
+      new MultiSelectTypeheadDropdownField({
+        key: 'assignees-page-dropdown',
         showLabel: true,
         label: 'ASSIGNEE',
         url: 'core/users/get_org_display_names/?',

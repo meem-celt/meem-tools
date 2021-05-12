@@ -19,6 +19,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   next = 0;
   initial_state = true;
   fetchDropdOwnData = false;
+  params = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {

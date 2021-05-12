@@ -11,11 +11,12 @@
   <div class="grid-container mt-3">
     <div class="grid-item" *ngFor="let data of data_dict | slice: 0: metaCountDisplay;let i=index"
       [ngClass]="data.name ? '' : 'p-0'">
-      <span *ngIf="data.name">
-        <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
+      <div *ngIf="data.name">
+        <div style="max-width: 150px" class="t-12 d-color text-nowrap" *ngIf="data.value && data.formatting !== 'array'" appEllipses>{{ data.value }}</div>
+        <div style="max-width: 150px" class="t-12 d-color text-nowrap" *ngIf="data.value && data.formatting === 'array'" arrayExpand>{{ data.value }}</div>
         <div class="t-12 d-color" *ngIf="!data.value">-</div>
         <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
-      </span>
+      </div>
       <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
     </div>
   </div>
