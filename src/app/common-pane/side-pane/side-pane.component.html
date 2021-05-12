@@ -47,4 +47,75 @@
     </div>
 </div>
 
+<ng-template #mainTab>
+    <div class="d-flex flex-column">
+        <div class="d-flex align-items-center justify-content-end px-0 mx-4" *ngIf="isSave">
+            <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset</button>
+        </div>
+        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
+            <div class="side-pane-content px-4 pb-0" style="overflow-y: auto;"
+                [style.height]="isSave ? 'calc(100vh - 185px)' : 'calc(100vh - 160px)'">
+                <div *ngIf="isActionItemField">
+                    <span *ngTemplateOutlet="actionItem"></span>
+                </div>
+                <div *ngFor="let field of fields">
+                    <app-input-fields [fields]="field" [form]="form" [formName]="formName" *ngIf="!field['isAdditionalField'] && !field['isActionItemField']"></app-input-fields>
+                </div>
+                <div *ngIf="hasAdditionalFields">
+                    <div class="d-flex flex-row align-items-center my-3">
+                        <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">Additional Details</div>
+                        <hr class="my-0 ml-2 line">
+                    </div>
+                    <div *ngFor="let field of fields">
+                        <app-input-fields [fields]="field" [form]="form" [formName]="formName" *ngIf="field['isAdditionalField']"></app-input-fields>
+                    </div>
+                </div>
+                <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">
+                    + add more</div>
+            </div>
+            <hr class="my-0">
+
+            <footer class="footer mx-4 py-3">
+                <div class="d-flex justify-content-end" *ngIf="isSave">
+                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
+                        class="btn btn-link btn-md" style="min-height:40px">Save & Create New</button>
+                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=true;onSubmit()"
+                        class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
+                </div>
+                <div class="d-flex justify-content-end" *ngIf="isUpdate">
+                    <button type="submit" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=true;"
+                        class="btn btn-primary btn-lg btn-block">Update</button>
+                </div>
+            </footer>
+        </form>
+    </div>
+</ng-template>
+
+<ng-template #actionItem>
+    <accordion class="loadingAnim">
+        <accordion-group [isOpen]="isStateOpen" (isOpenChange)="toggleChevron($event)">
+          <div class="d-flex flex-row align-items-center" accordion-heading>
+            <div class="col-2 text-nowrap px-0 t-14 d-color">Meeting Details</div>
+            <hr class="col-8 ml-3 mr-2 pr-3">
+            <span class="float-right pull-right mx-2">
+              <span [ngClass]="isStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+            </span>
+    
+          </div>
+              <div *ngFor="let field of fields">
+                  <div *ngIf="field && field['isActionItemField']">
+                      <app-input-fields [fields]="field" [form]="form"></app-input-fields>
+                  </div>
+              </div>
+          <div class="mt-3 mr-2 grid-container" *ngIf="parentEntityData.length > 0">
+              <div class="grid-item" *ngFor="let data of parentEntityData">
+                  <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
+                  <div class="t-12 d-color" *ngIf="!data.value">-</div>
+                  <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
+              </div>
+          </div>
+        </accordion-group>
+      </accordion>
+</ng-template>
+
 <app-snackbar></app-snackbar>
