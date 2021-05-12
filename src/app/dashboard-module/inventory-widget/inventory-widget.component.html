@@ -17,18 +17,24 @@
             <div class="col-6 px-0">
                 <x-chartist [type]="type" [data]="inventoryWidgetData" [options]="inventoryWidgetOptions"></x-chartist>
             </div>
-            <div class="col-6 px-0 py-3">
+            <div class="col-6 px-0 py-0">
                 <div class="row m-0 t-14 w-color">
-                    <span class="ml-3">{{inventory__sum}}</span>
+                    <span class="ml-3">{{impressions__sum}}</span>
                 </div>
                 <div class="row m-0 sub-text t-9 l-color text-uppercase pt-1">
-                    <span class="oval purpley mr-2"></span>Filled Inventory
+                    <span class="oval purpley mr-2"></span>Impressions
                 </div>
                 <div class="row m-0 t-14 w-color pt-3">
                     <span class="ml-3">{{unfilled__sum}}</span>
                 </div>
                 <div class="row m-0 sub-text t-9 l-color pt-1 text-uppercase">
                     <span class="barbie-pink oval mr-2"></span>Unfilled Inventory
+                </div>
+                <div class="row m-0 t-14 w-color pt-3">
+                    <span class="ml-3">{{unconverted_code_serves__sum}}</span>
+                </div>
+                <div class="row m-0 sub-text t-9 l-color pt-1 text-uppercase">
+                    <span class="ash-gray oval mr-2"></span>Missed Impressions
                 </div>
             </div>
         </div>
