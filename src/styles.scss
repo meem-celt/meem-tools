@@ -2478,6 +2478,7 @@ main::after {
 		}
 	}
 	.ct-chart-donut {
+		transform: scale(1.005,1.005);
 		.ct-series-a .ct-slice-donut-solid {
 			fill: $purpley;
 		}

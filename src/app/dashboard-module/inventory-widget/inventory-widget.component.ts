@@ -112,7 +112,7 @@ export class InventoryWidgetComponent implements OnInit {
         let centerText = ChartistFillDonut({
           items: [
             {
-              content: '<h5 class="t-20 w-color">' + this.inventory__sum + '</h5>'
+              content: '<h5 class="t-18 w-color">' + this.inventory__sum + '</h5>'
             }]
         })
         this.inventoryWidgetOptions.plugins.push(centerText);
