@@ -4,7 +4,7 @@
     <div class="t-14 pw-color pt-3 pb-3 text-capitalize"> Today </div>
     <hr>
     <div class="col flex-column d-flex justify-content-between pt-3 pb-3">
-        <div class="row d-flex justify-content-start align-items-center pw-color"><span class="sbh-14 w-color mr-3">{{ data.new_leads }}</span><span class="t-12">New Lead{{ data.new_leads !== 1 ? 's':''}}</span></div>
+        <div class="row d-flex justify-content-start align-items-center pw-color"><span class="sbh-14 w-color mr-3">{{ data.new_leads }}</span><span class="t-12">New {{ 'Lead' | clientNameConvention | async }}{{ data.new_leads !== 1 ? 's':''}}</span></div>
         <div class="row d-flex justify-content-start align-items-center pw-color"><span class="sbh-14 w-color mr-3">{{ data.new_lineItems }}</span><span class="t-12">New Line Item{{ data.new_lineItems !== 1 ? 's':''}}</span></div>
         <div class="row d-flex justify-content-start align-items-center pw-color"><span class="sbh-14 w-color mr-3">{{ data.new_goals }}</span><span class="t-12">New Goal{{ data.new_goals !== 1 ? 's':''}}</span></div>
         <div class="row d-flex justify-content-start align-items-center pw-color"><span class="sbh-14 w-color mr-3">{{ data.new_campaigns }}</span><span class="t-12">New Campaign{{ data.new_campaigns !== 1 ? 's':''}}</span></div>
