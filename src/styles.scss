@@ -2478,10 +2478,14 @@ main::after {
 		}
 	}
 	.ct-chart-donut {
+		transform: scale(1.005,1.005);
 		.ct-series-a .ct-slice-donut-solid {
 			fill: $purpley;
 		}
 		.ct-series-b .ct-slice-donut-solid {
+			fill: $ash-gray;
+		}
+		.ct-series-c .ct-slice-donut-solid {
 			fill: $barbie-pink;
 		}
 	}
