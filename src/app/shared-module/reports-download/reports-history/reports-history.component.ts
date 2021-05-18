@@ -48,7 +48,7 @@ export class ReportsHistoryComponent {
   scroll() {
     let obj = document.getElementById('report-history-scroll');
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
       this.getHistory();
     }

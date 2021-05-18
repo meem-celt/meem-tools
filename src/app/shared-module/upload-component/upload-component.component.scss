@@ -34,6 +34,24 @@
         }
         .file-details-wrapper {
             padding: 0 8px;
+            .badge-complete {
+                font-weight: bold;
+                height: 12px;
+                width: 12px;
+                border-radius: 50%;
+                background-color: $live-green;
+                color: $white-color;
+                padding: 2px;
+            }
+            .badge-incomplete {
+                font-weight: bold;
+                height: 12px;
+                width: 12px;
+                border-radius: 50%;
+                background-color: $warning_color;
+                color: $white-color;
+                padding: 2px 5px;
+            }
         }
     }
 }

@@ -33,6 +33,7 @@ export class AppConfig {
     public readonly dataTableFiltersData = this.gethost() + 'cosmetix/dataTableFilter/';
     public readonly lineItem = this.gethost() + 'core/lineItem/';
     public readonly goal = this.gethost() + 'core/goal/';
+    public readonly ticket = this.gethost() + 'core/ticket/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly radioButtonOptions = this.gethost() + 'cosmetix/radioButtonOptions/';
     public readonly formGroupConfiguration = this.gethost() + 'cosmetix/formGroupConfiguration/';
@@ -61,6 +62,7 @@ export class AppConfig {
     public readonly notifications = this.gethost() + 'notifications/';
     public readonly salesx = this.gethost() + 'salesx';
     public readonly reports = this.gethost() + 'reports/';
+    public readonly orgUser = this.gethost() + 'core/org_user/';
     public readonly tabMenu = this.gethost() + 'cosmetix/tabMenuConfigurations/?noPagination=true&uiElement__name=';
     public readonly rateCardJourney = this.gethost() + 'core/rateCardJourney/';
     public readonly rateCardValues = this.gethost() + 'salesx/product-rate/';
@@ -69,4 +71,5 @@ export class AppConfig {
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
     public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
+    public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
 }

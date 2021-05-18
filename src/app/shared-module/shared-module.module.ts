@@ -125,6 +125,8 @@ import { TextAreaComponent } from './custom-forms/text-area/text-area.component'
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
+import { ClientNameConventionService } from '../_services/clientNameConvention.service';
+import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 
 @NgModule({
   declarations: [
@@ -231,6 +233,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
+    ClientNameConventionPipe
   ],
   imports: [
     CommonModule,
@@ -285,7 +288,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
     TypeIconPipe,
-    StatusHTMLPipe
+    StatusHTMLPipe,
+    ClientNameConventionPipe
   ],
   providers: [
     FormatNumberPipe,
@@ -294,6 +298,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
     SnackbarService,
     DialogBoxService,
     AlignValuesRightPipe,
+    ClientNameConventionService,
+    ClientNameConventionPipe
   ],
 })
 export class SharedModuleModule { }
