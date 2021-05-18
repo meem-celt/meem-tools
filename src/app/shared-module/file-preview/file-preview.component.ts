@@ -15,9 +15,11 @@ export class FilePreviewComponent {
 
   // List of Docs
   @Input() docs = [];
-  @Input() formGroup = '';
+  @Input() docFormGroup = '';
+  @Input() isGenericComponent;
+  @Input() isScreenShotComponent;
+  @Input() title = '';
   currentDoc = 0;
-  title = '';
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
   @ViewChild('deleteModal', { static: true }) deleteModal;
@@ -37,24 +39,26 @@ export class FilePreviewComponent {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.docs.currentValue) {
-      this.docs = changes.docs.currentValue;
-      this.formGroup = changes.formGroup.currentValue;
-      this.setDocTypeTitle(this.formGroup);
+    if (changes && changes.docs && changes.docs.currentValue) {
+      this.docs = [...changes.docs.currentValue];
+      if (changes.docFormGroup && changes.docFormGroup.currentValue) {
+        this.docFormGroup = changes.docFormGroup.currentValue;
+      }
+      this.setDocTypeTitle(this.docFormGroup);
     }
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.filePreviewModal, { class: 'modal-dialog-centered file-preview-modal' });
+    this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
   }
 
   openEditModal() {
     this.closeModal();
-    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.formGroup, 'docs': this.docs, 'currentDoc': this.currentDoc });
+    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.docFormGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc, 'isGenericComponent': this.isGenericComponent, 'isScreenShotComponent': this.isScreenShotComponent });
   }
 
   openDeleteModal() {
-    this.modalRef = this.modalService.show(this.deleteModal, { class: 'modal-dialog-centered delete-modal' })
+    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal' , keyboard: false, ignoreBackdropClick: true  })
   }
 
   viewFullSize(url) {
@@ -62,10 +66,12 @@ export class FilePreviewComponent {
   }
 
   checkIfImage(filename) {
-    if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
-      return false;
-    } else {
-      return true;
+    if(filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
     }
   }
 
@@ -75,17 +81,25 @@ export class FilePreviewComponent {
         this.title = 'RO Document';
         break;
       case 'uploadDealGridLeadForm':
-        this.title = 'Deal Grid';
+        this.title = 'Deal Grid Document';
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
+        break;
+      case 'uploadTicketDocs':
+        this.title = 'Ticket Attachment';
         break;
     }
   }
 
   closeModal() {
-    this.modalRef.hide();
+    this.modalService.hide(1);
+    this.modalService.hide(2);
     this.dataShare.setFilePreviewModalState({ state: false, index: null });
+  }
+
+  closeDeleteModal() {
+    this.modalService.hide(2);
   }
 
   showDeleteSuccessToast() {
@@ -121,40 +135,71 @@ export class FilePreviewComponent {
   }
 
   deleteDoc() {
-    switch (this.formGroup) {
-      case 'uploadROLeadForm':
-        this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-          if (result) {
-            this.showDeleteSuccessToast();
-          } 
+    if (this.isGenericComponent) {
+      if (this.isScreenShotComponent) {
+        this.service.deleteScreenshotDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          this.showDeleteSuccessToast();
         }, error => {
           if (error) {
             this.showDeleteFailureToast();
           }
-        })
-        break;
-      case 'uploadDealGridLeadForm':
-        this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-          if (result) {
-            this.showDeleteSuccessToast();
-          } 
+        });
+      } else {
+        this.service.deleteGenericDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          this.showDeleteSuccessToast();
         }, error => {
           if (error) {
             this.showDeleteFailureToast();
           }
-        })
-        break;
-      case 'uploadSupportingDocsLeadForm':
-        this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-          if (result) {
-            this.showDeleteSuccessToast();
-          } 
-        }, error => {
-          if (error) {
-            this.showDeleteFailureToast();
-          }
-        })
-        break;
+        });
+      }
+    } else {
+      switch (this.docFormGroup) {
+        case 'uploadROLeadForm':
+          this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+            if (result) {
+              this.showDeleteSuccessToast();
+            }
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          })
+          break;
+        case 'uploadDealGridLeadForm':
+          this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+            if (result) {
+              this.showDeleteSuccessToast();
+            }
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          })
+          break;
+        case 'uploadSupportingDocsLeadForm':
+          this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+            if (result) {
+              this.showDeleteSuccessToast();
+            }
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+          break;
+        case 'uploadTicketDocs':
+          this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+            if (result) {
+              this.showDeleteSuccessToast();
+            }
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+          break;
+      }
     }
   }
 

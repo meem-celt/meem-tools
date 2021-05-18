@@ -1,17 +1,19 @@
 <ng-template #uploadModal>
     <div class="upload-modal bw-color">
         <div class="header">
-            <h4 *ngIf="editMode" class="sbh-14 d-color pull-left">Edit {{ view_name }}</h4>
+            <h4 *ngIf="editMode" class="sbh-14 d-color pull-left">Edit {{ view_name.substring(0, view_name.length - 1) }}</h4>
             <h4 *ngIf="!editMode" class="sbh-14 d-color pull-left">Upload {{ view_name }}</h4>
-            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModalWithoutReload()">
                 <img src="./assets/icons/ModalCross.svg" />
             </button>
         </div>
         <div class="modal-body">
-                <div class="row m-0" style="min-height: 630px">
+                <div class="row m-0">
                     <!-- Upload Column -->
                     <div *ngIf="!editMode" class="col-5 p-0">
                         <app-upload-component 
+                            [form]="overallForm"
+                            [inputFilesArray]="files"
                             (currentFileIndex)="setActiveFileIndex($event)" 
                             (fileUploaded)="handleFileUpload($event)" 
                             (fileRemoved)="handleFileRemoved($event)">
@@ -20,15 +22,16 @@
                     <!-- Form Column -->
                     <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" [ngClass]="editMode ? 'col-12' : 'col-7'">
                         <div class="sbh-14 d-color mb-3">Document Details</div>
-                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFileIndex]">
-                        </app-input-fields>
+                            <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFileIndex]">
+                            </app-input-fields>
                     </div>
                 </div>
         </div>
         <div class="modal-footer d-flex justify-content-end">
             <div>
-                <button (click)="closeModal()" class="btn cancel-btn sbh-14">Cancel</button>
-                <button [disabled]="overallForm.invalid" (click)="submitForm()" class="btn btn-primary save-btn ml-2 sbh-14">{{editMode ? 'Save Edits' : 'Upload'}}</button>
+                <button (click)="closeModalWithoutReload()" class="btn cancel-btn sbh-14">Cancel</button>
+                <button *ngIf="!editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="submitForm()" class="btn btn-primary save-btn ml-2 sbh-14">Upload</button>
+                <button *ngIf="editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="editItem()" class="btn btn-primary save-btn ml-2 sbh-14">Edit</button>
             </div>
         </div>
     </div>

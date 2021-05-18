@@ -1,7 +1,9 @@
 <div [formGroup]="form" class="form-group has-feedback">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
-    <label class="control-label text-uppercase ts6" [attr.for]="fields.key"
-        *ngIf="fields.showLabel && !preselect">{{fields.label}}</label>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel && !preselect" class="ts6 text-uppercase d-flex justify-content-between">
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+    </label>
     <div class="input-group add-on" *ngIf="!fields.disabled">
         <input class="form-control" [ngClass]="datepickerOpen ? 'input-focus-blue' : ''"
             [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDaterangepicker

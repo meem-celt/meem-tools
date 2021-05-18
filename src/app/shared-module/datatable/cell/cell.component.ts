@@ -73,14 +73,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
           } else {
             this.endAction = true;
           }
-          if(this.cellColumn.columnType === 'meta' && typeof(this.cellValue) === 'object') {
-            let buttonFound = this.cellValue.findIndex(el => el.type === 'button');
-            if(buttonFound > -1) {
-              this.endAction = false;
-            } else {
-              this.endAction = true;
-            }
-          }
+          // if(this.cellColumn.columnType === 'meta' && typeof(this.cellValue) === 'object') {
+          //   let buttonFound = this.cellValue.findIndex(el => el.type === 'button');
+          //   if(buttonFound > -1) {
+          //     this.endAction = false;
+          //   } else {
+          //     this.endAction = true;
+          //   }
+          // }
       }
     }
     this.cdref.detectChanges();

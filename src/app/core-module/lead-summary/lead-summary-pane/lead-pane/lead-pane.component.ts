@@ -21,6 +21,7 @@ export class LeadPaneComponent implements OnInit {
   loadLineItems = false;
   leadFormLoaded = false;
   subTab = 0;
+  currentTab;
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity';
   constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
 
@@ -46,36 +47,40 @@ export class LeadPaneComponent implements OnInit {
   }
 
   getLineItems() {
-   this.lineItemCount = 0;
-   this.lineItemsData = [];
-   this.loadLineItems = false;
-   const params = {'fields' : this.fields};
-   this.service.getLIneItemsByLeadId(this.leadId, '?fields=' + this.service.toQueryParams(params)).subscribe(res => {
-     if(res && res.results) {
-       if(res.results.length > 0) {
-        this.lineItemCount = res.results.length;
-        res.results.forEach((lineItem,index) => {
-          let data = {};
-          data['id'] = lineItem.id;
-          data['name'] = lineItem.name;
-          data['info'] = [
-            {'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM'''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM'''").concat(format(new Date(lineItem['endDate']), 'yy'))}`},
-            {'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity}(${lineItem.discount}%)`},
-            {'name': 'value', 'value': lineItem.value}
-          ]
-          this.lineItemsData.push(data);
-          if(res.results.length  == index + 1) {
-            this.loadLineItems = true;
+    if(this.currentTab !== this.subTab) {
+      this.lineItemCount = 0;
+      this.lineItemsData = [];
+      this.loadLineItems = false;
+      const params = {'fields' : this.fields};
+      this.service.getLIneItemsByLeadId(this.leadId, '?fields=' + this.service.toQueryParams(params)).subscribe(res => {
+        if(res && res.results) {
+          if(res.results.length > 0) {
+           this.lineItemCount = res.results.length;
+           res.results.forEach((lineItem,index) => {
+             let data = {};
+             const discount = typeof(lineItem.discount) === 'number' && lineItem.discount !== null  ? lineItem.discount + '%' : '-';
+             data['id'] = lineItem.id;
+             data['name'] = lineItem.name;
+             data['info'] = [
+               {'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}`},
+               {'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`},
+               {'name': 'value', 'value': lineItem.value}
+             ]
+             this.lineItemsData.push(data);
+             if(res.results.length  == index + 1) {
+               this.loadLineItems = true;
+             }
+           });
+          } else {
+           this.lineItemCount = res.results.length;
+           this.loadLineItems = true;
           }
-        });
-       } else {
-        this.lineItemCount = res.results.length;
+        }
+      }, () => {
         this.loadLineItems = true;
-       }
-     }
-   }, () => {
-     this.loadLineItems = true;
-   });
+      });
+      this.currentTab = this.subTab;
+    }
   }
 
   closeNav() {

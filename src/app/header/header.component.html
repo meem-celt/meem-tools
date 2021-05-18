@@ -14,7 +14,7 @@
             </a>
           </li>
           <li *appPageComponentAction="'leadList'">
-            <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
+            <a tooltip="{{ 'Lead' | clientNameConvention | async }} list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
               routerLink='/core' routerLinkActive="active">
               <span class="icon2-leads cg-color"></span>
             </a>
@@ -40,7 +40,7 @@
               <div class="sbh-14 d-color p-3">Create New</div>
               <div class="d-flex flex-row">
                 <div class="d-flex flex-column w-100">
-                  <li *appPageComponentAction="'createNewLead'" class="create-item sbh-14" role="menuitem" (click)="openCreateWizard('lead')"><a>Lead</a></li>
+                  <li *appPageComponentAction="'createNewLead'" class="create-item sbh-14" role="menuitem" (click)="openCreateWizard('lead')"><a>{{ 'Lead' | clientNameConvention | async }}</a></li>
                   <li *appPageComponentAction="'createNewLineItem'" class="create-item sbh-14 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('line-item')"><a>Line Item</a></li>
                   <li *appPageComponentAction="'uploadNewLineItem'" class="create-item sbh-14 text-nowrap px-3" role="menuitem"><a>Upload Line Item</a></li>
                 </div>

@@ -1,18 +1,21 @@
 <div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!leadFormLoaded && !leadDetails">
   <div class="d-flex text-center align-items-center">
     <span class="spinner-border text-primary align-middle"></span>
-    <span class="p-3 t-12 ts6 d-color ">Fetching Lead Details</span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching {{ 'Lead' | clientNameConvention | async }} Details</span>
   </div>
 </div>
-<div class="mx-4" *ngIf="leadFormLoaded && leadDetails">
-    <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3"
-    [innerHTML]="leadDetails.leadType.name | typeIcon"  tooltip="{{leadDetails.leadType.name}}" placement="top"
-    container="body"></div>
-  <div class="grid-container mt-3">
+<div class="ml-4" *ngIf="leadFormLoaded && leadDetails">
+  <div class="d-flex flex-row">
+    <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3 typeIcon"
+      [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" placement="top"
+      container="body"></div>
+    <div [innerHTML]="leadDetails.leadStatusWidget | statusHTML" class="ml-3 mt-3 w-25 pt-1" *ngIf="leadDetails && leadDetails.leadStatusWidget"></div>
+  </div>
+  <div class="grid-container mt-3 mr-4">
     <div class="grid-item" *ngFor="let data of data_dict | slice: 0: metaCountDisplay;let i=index"
       [ngClass]="data.name ? '' : 'p-0'">
       <span *ngIf="data.name">
-        <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
+        <div class="t-12 d-color" *ngIf="data.value" style="max-width: 150px;"  appEllipses placement="left">{{ data.value }}</div>
         <div class="t-12 d-color" *ngIf="!data.value">-</div>
         <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
       </span>
@@ -22,12 +25,12 @@
   <div class="pb-color sbh-12 pt-2 position-absolute mx-4 pr-2 cursor" style="right: 0;" *ngIf="count > 6 "
     (click)="metaCountDisplay <= 6 ? metaCountDisplay = data_dict.length : metaCountDisplay = 6">
     {{ metaCountDisplay <= 6 ? 'View More' : 'View Less'}}</div>
-  <div class="pane-tabs">
+  <div class="pane-tabs mr-4">
     <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
-      <span class="cursor active " (click)="getLineItems();subTab=0">Line Items ({{lineItemCount}})</span>
+      <span class="cursor active " (click)="subTab=0;getLineItems();">Line Items ({{lineItemCount}})</span>
     </div>
   </div>
-  <div *ngIf="subTab === 0" style="height: calc(100vh - 400px);">
+  <div *ngIf="subTab === 0">
     <app-line-items-list [leadId]="leadId" [lineItemData]="lineItemsData" [loadLineItems]="loadLineItems"></app-line-items-list>
   </div>
   <footer>

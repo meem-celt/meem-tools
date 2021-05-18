@@ -1,5 +1,5 @@
 <div class="container-fluid row col mx-0 p-0" >
-    <div class="top-half w-100 main">
+    <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
              <app-revenue-filters 
                 class="col-3 px-0 rounded" 
@@ -11,7 +11,7 @@
             </app-revenue-filters>
              <div class="col-9 pr-0" >  
                  <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
-                     <div class="d-flex row" *ngIf="!expandTableView">
+                     <div class="d-flex row top-half" *ngIf="!expandTableView">
                         <div class="col-8" >
                             <app-revenue-breakdown-widget 
                                 [useCurrencyFormat]="useCurrencyFormat"
@@ -29,7 +29,7 @@
                             </app-revenue-reconciled>
                         </div>
                      </div>
-                     <div class="mx-0 p-0 mt-3">
+                     <div class="mx-0 p-0 mt-3" appBottomHalf>
                         <app-tabs [pageName]="page" [loopValue]="selectedPartners" [datatableFilterParams]="datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs>
                     </div>
                  </div>

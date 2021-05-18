@@ -1,4 +1,4 @@
-<span *ngIf="createConfig.length === 1">
+<span *ngIf="createConfig && createConfig.length === 1">
     <span *ngFor="let config of createConfig">
         <a [tooltip]="config.name" placement="bottom" class="mr-0 pr-0 cursor" (click)="toggle(config.key)" 
                 *appPageComponentAction="config.key">
@@ -7,7 +7,7 @@
     </span>
 </span>
 
-<div class="position-relative" dropdown  *ngIf="createConfig.length > 1">
+<div class="position-relative" dropdown  *ngIf="createConfig && createConfig.length > 1">
     <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
         <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
     </a>

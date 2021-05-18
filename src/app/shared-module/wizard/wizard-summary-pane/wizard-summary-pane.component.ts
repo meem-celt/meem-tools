@@ -25,6 +25,7 @@ export class WizardSummaryPaneComponent {
 
   addButtonToggle: any;
   loadTargeting: boolean;
+  disabled: boolean = false;
   lineItemdata: any;
   lineItemDate:string = '-';
   rateCardName:string = '-';
@@ -131,6 +132,7 @@ export class WizardSummaryPaneComponent {
   }
 
   saveWizardItem(createAnother) {
+    this.disabled = true;
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata,this.id);
     this.wizardService.setSubmitted(true);
     if (!this.id) {
@@ -203,6 +205,7 @@ export class WizardSummaryPaneComponent {
       });
     }
     this.dataShare.setRateCardJourney({});
+    this.disabled = false;
   }
 
 

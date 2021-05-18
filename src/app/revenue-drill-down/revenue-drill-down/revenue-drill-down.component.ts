@@ -97,7 +97,7 @@ export class RevenueDrillDownComponent implements OnInit {
       label: 'Target',
       isMain: false,
       isBar: false,
-      value: 'total_sales_booked'
+      value: 'total_target'
     }
   ]
 
@@ -144,7 +144,7 @@ export class RevenueDrillDownComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
+    // document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
