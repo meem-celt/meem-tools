@@ -899,7 +899,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
           break;
           case('Goal'):
-            localStorage.removeItem('goal');
             this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
                       ignoreBackdropClick: true, keyboard: false, initialState: {name: 'goalWizard'}});  
             break;
