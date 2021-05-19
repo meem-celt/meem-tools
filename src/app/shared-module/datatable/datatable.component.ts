@@ -900,7 +900,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           break;
           case('Goal'):
             localStorage.removeItem('goal');
-            console.log()
             this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
                       ignoreBackdropClick: true, keyboard: false, initialState: {name: 'goalWizard'}});  
             break;
