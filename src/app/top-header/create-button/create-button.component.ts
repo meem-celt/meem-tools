@@ -39,7 +39,13 @@ export class CreateButtonComponent implements OnInit {
     }
     this.pageConfig.getButtonConfig(url).subscribe(result => {
       if(result) {
-        let buttonConfig = result;
+        let buttonConfig = [];
+        result.reverse().forEach(el => {
+          let isConfigEdit = el['identifier'].findIndex(config => config.name === 'isEdit');
+          if (isConfigEdit === -1) {
+            buttonConfig.push(el)
+          }
+        });
         if (buttonConfig.length > 0) {
           this.createConfig = buttonConfig;
           this.createConfig.forEach(element => {
