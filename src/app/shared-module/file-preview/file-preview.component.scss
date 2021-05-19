@@ -6,11 +6,16 @@
         .viewer-wrapper {
             padding: 22px 106px 51px 106px;
         }
+        .image-preview-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
     }
     .col-4 {
         .header {
             height: 64px;
-            padding: 24px;
+            padding: 24px 24px 8px;
             padding-bottom: 8px;
             border-bottom: 1px solid $gainsboro;
         }
@@ -39,7 +44,6 @@
         border-radius: 50%;
         position: absolute;
         background-color: $white-color;
-        padding: 10px 14px;
         box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
         cursor: pointer;
     }
@@ -47,10 +51,12 @@
     .nav-oval-left {
         top: 402px;
         left: -20px;
+        padding: 10px 14px;
     }
     .nav-oval-right {
         top: 402px;
         right: -20px;
+        padding: 10px 17px;
     }
 }
 

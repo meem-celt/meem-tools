@@ -4,18 +4,20 @@
         <span class="p-3 t-12 ts6 d-color ">Fetching Line Items Details</span>
     </div>
 </div>
-<div *ngIf="lineItemData && lineItemData.length > 0 && loadLineItems">
-    <div class="" *ngFor="let lineItem of lineItemData">
-        <div class="mt-4 pl-2 line-item rounded">
-            <div class="sbh-12 d-color pt-2">{{ lineItem.name }}</div>
-            <div class="t-10 pt-1" style="color: #696B7B;">{{ lineItem.id }}</div>
-            <div class="d-flex flex-row pt-3 pb-2 mr-4 justify-content-between">
-                <div class="d-flex flex-column" *ngFor="let data of lineItem.info | dictToArray: end">
-                    <span class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
-                    <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
+<div *ngIf="lineItemData && lineItemData.length > 0 && loadLineItems" class="lineItem-content">
+    <div class="mr-4" *ngFor="let lineItem of lineItemData">
+        <a [routerLink]="['/core/lineItemDetail/', lineItem.id]">
+            <div class="mt-4 pl-2 line-item rounded cursor">
+                <div class="sbh-12 d-color pt-2" style="max-width: 300px;" appEllipses>{{ lineItem.name }}</div>
+                <div class="t-10 pt-1" style="color: #696B7B;">{{ lineItem.id }}</div>
+                <div class="d-flex flex-row pt-3 pb-2 mr-4 justify-content-between">
+                    <div class="d-flex flex-column" *ngFor="let data of lineItem.info | dictToArray: end">
+                        <span class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
+                        <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
+                    </div>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
     <div class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
 </div>

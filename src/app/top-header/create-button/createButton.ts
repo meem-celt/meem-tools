@@ -48,7 +48,7 @@ export namespace CreateButton {
                 "key": uploadRODocuments
             },
             {
-                "name": "Upload Deal Grid",
+                "name": "Upload Deal Grid Documents",
                 "key": uploadDealGrid
             },
             {

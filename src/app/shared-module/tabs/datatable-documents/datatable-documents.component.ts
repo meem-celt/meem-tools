@@ -45,22 +45,15 @@ export class DatatableDocumentsComponent implements OnInit {
     this.loaded = true;
   }
 
-  ngOnChanges(changes) {
-    if (changes.roDocUrl && changes.roDocUrl.currentValue !== '') {
-      this.roDocUrl = changes.roDocUrl.currentValue;
-      this.getDocuments();
-    }
-  }
-
   getDocuments() {
     this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
-      this.roDocuments = result.results;
+      this.roDocuments = [...result.results];
     })
     this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
-      this.dealGridDocuments = result.results;
+      this.dealGridDocuments = [...result.results];
     })
     this.service.getDocumentsArraySupporting(this.supportingDocsUrl, this.urlId).subscribe(result => {
-      this.supportingDocuments = result.results;
+      this.supportingDocuments = [...result.results];
     })
   }
 
@@ -83,17 +76,17 @@ export class DatatableDocumentsComponent implements OnInit {
   openFilePreviewModal(index, type) {
     switch (type) {
         case 'uploadRODocuments':
-          this.currentDocArray = this.roDocuments;
+          this.currentDocArray = [...this.roDocuments];
           this.currentFormGroup = LEAD_UPLOAD_RO;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;
         case 'uploadDealGrid':
-          this.currentDocArray = this.dealGridDocuments;
+          this.currentDocArray = [...this.dealGridDocuments];
           this.currentFormGroup = LEAD_UPLOAD_DEAL_GRID;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;
         case 'uploadSupportingDocs':
-          this.currentDocArray = this.supportingDocuments;
+          this.currentDocArray = [...this.supportingDocuments];
           this.currentFormGroup = LEAD_UPLOAD_SUPPORTING;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;

@@ -35,7 +35,7 @@
                 </div>
                 <div class="row mt-2">
                     <div appEllipses class="col-7 sbh-10 d-color text-nowrap">
-                        {{ doc['documentName'] }}
+                        {{ doc['name'] }}
                     </div>
                     <div class="col-5 text-right t-10 d-color">
                         {{ doc['roValue'] | numberFormat | formatCurrency: '' }}
@@ -51,16 +51,16 @@
                         LINE ITEMS ({{doc['lineItems'] ? doc['lineItems'].length : 0}})
                     </div>
                 </div>
-                <ng-template [ngIf]="doc['lineItems'] && doc['lineItems'].length > 0">
-                    <div *ngFor="let lineItem of doc['lineItems']" class="row m-0 mt-2 details-wrapper">
-                        <div class="col-12 p-0 t-10 d-color">
+                <div class="details-wrapper" *ngIf="doc['lineItems'] && doc['lineItems'].length > 0">
+                    <div *ngFor="let lineItem of doc['lineItems']" class="row m-0 mt-2 details-inner-wrapper">
+                        <div appEllipses class="col-12 text-nowrap p-0 t-10 d-color">
                             {{lineItem['name']}}
                         </div>
                         <div class="col-12 p-0 t-10 l-color">
                             {{lineItem['id']}}
                         </div>
                     </div>
-                </ng-template>
+                </div>
             </div>
         </div>
     </div>
@@ -78,7 +78,7 @@
                         <span class="icon2-ro-doc file-icon"></span>
                     </div>
                     <div class="col-8 mt-2">
-                        <div class="text-nowrap sbh-10" appEllipses>{{doc['documentName']}}</div>
+                        <div class="text-nowrap sbh-10" appEllipses>{{doc['name']}}</div>
                         <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy"}}</div>
                     </div>
                 </div>
@@ -97,7 +97,7 @@
                         <span class="icon2-ro-doc file-icon"></span>
                     </div>
                     <div class="col-8 mt-2">
-                        <div class="text-nowrap sbh-10" appEllipses>{{doc['documentName']}}</div>
+                        <div class="text-nowrap sbh-10" appEllipses>{{doc['name']}}</div>
                         <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy" }}</div>
                     </div>
                 </div>
@@ -106,4 +106,4 @@
     </div>
 </div>
 
-<app-file-preview [docs]="currentDocArray" [formGroup]="currentFormGroup"></app-file-preview>
+<app-file-preview [docs]="currentDocArray" [docFormGroup]="currentFormGroup"></app-file-preview>

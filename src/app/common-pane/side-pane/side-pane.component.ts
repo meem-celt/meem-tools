@@ -132,7 +132,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
-        this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        setTimeout(() => {
+          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
+        }, 500);
         setTimeout(() => {
           this.loader = true;
         }, 1200);
@@ -370,7 +372,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   setCustomFieldsData(patchData, values) {
     let customFields = {};
-    if(this.customFields.length > 0) {
+    if(this.customFields && this.customFields.length > 0) {
       this.customFields.forEach(field => {
         if (field.key) {
           if (patchData.get(field.key))

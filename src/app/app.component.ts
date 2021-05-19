@@ -27,6 +27,8 @@ export class AppComponent {
   paneKey: string;
   editID: number;
   navigationUrl;
+  fullDarkPage = 'd-color';
+  darkDarkBackgroundPage = ['/dashboard'];
 
 
   constructor(private router: Router,
@@ -53,6 +55,12 @@ export class AppComponent {
           this.isLoginPage = false;
           this.callFCMService();
           this.fullStoryUser();
+        }
+
+        if (this.darkDarkBackgroundPage.includes(event.url)) {
+          this.fullDarkPage = 'l-color';
+        } else {
+          this.fullDarkPage = 'd-color';
         }
         setTimeout(() => {
           this.loaded = true;

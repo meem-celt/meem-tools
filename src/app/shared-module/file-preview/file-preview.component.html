@@ -4,17 +4,51 @@
             <div class="row m-0" style="min-height: 844px">
                 <!-- Doc Preview Column-->
                 <div class="col-8 p-0">
-                    <ngx-doc-viewer [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
+                    <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
+                        [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
                         class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
+                    <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
+                        class="viewer-wrapper image-preview-wrapper" style="height: 96%">
+                        <img class="w-100" [src]="docs[currentDoc]['document']" *ngIf="docs[currentDoc]['document']" />
+
+                        <!-- For Generic Document src -->
+                        <img class="w-100" [src]="docs[currentDoc]['file']" *ngIf="docs[currentDoc]['file']" />
+                    </div>
+                    <div *ngIf="docs[currentDoc]['title']" class="viewer-wrapper image-preview-wrapper"
+                        style="height: 96%">
+                        <div>
+                            <img class="w-100" [src]="docs[currentDoc]['screenshot']"
+                                *ngIf="docs[currentDoc]['screenshot']" />
+                        </div>
+                    </div>
                     <div class="row m-0">
                         <div class="col-12 text-center">
                             <span style="width: 200px" appEllipses
-                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['documentName']}}</span>
+                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name']}}</span>
                             &bull;
-                            <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
+                            <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10"
+                                *ngIf="docs[currentDoc]['document']">View Full
+                                Size</a>
+                            <a (click)="viewFullSize(docs[currentDoc]['file'])" class="link-btn sbh-10"
+                                *ngIf="docs[currentDoc]['file']">View Full
+                                Size</a>
+                            <a (click)="viewFullSize(docs[currentDoc]['screenshot'])" class="link-btn sbh-10"
+                                *ngIf="docs[currentDoc]['screenshot']">View Full
                                 Size</a>
                             &bull;
-                            <a class="link-btn sbh-10">Download</a>
+                            <a *ngIf="!checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['document']"
+                                [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']"
+                                class="link-btn sbh-10">Download</a>
+                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['document']"
+                                (click)="viewFullSize(docs[currentDoc]['document'])"
+                                class="link-btn sbh-10">Download</a>
+
+                            <!-- For Generic Document Download -->
+                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName']) && docs[currentDoc]['file']"
+                                (click)="viewFullSize(docs[currentDoc]['file'])" class="link-btn sbh-10">Download</a>
+                            <a *ngIf="docs[currentDoc]['screenshot']"
+                                (click)="viewFullSize(docs[currentDoc]['screenshot'])"
+                                class="link-btn sbh-10">Download</a>
                         </div>
                     </div>
                 </div>
@@ -22,7 +56,7 @@
                     <div class="header">
                         <div class="row m-0">
                             <div style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
-                                {{docs[currentDoc]['documentName']}}</div>
+                                {{docs[currentDoc]['name']}}</div>
                             <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                                 <img src="./assets/icons/ModalCross.svg" />
                             </button>
@@ -40,7 +74,7 @@
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
-                        <div *ngIf="formGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy"}}
@@ -63,7 +97,9 @@
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['roBrandName']}}</div>
+                                    <div class="t-12 d-color">
+                                        {{docs[currentDoc]['roBrandName'] ? docs[currentDoc]['roBrandName'] : '-'}}
+                                    </div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Brand</div>
                                 </span>
                             </div>
@@ -81,7 +117,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div *ngIf="formGroup !== 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">-</div>
@@ -99,10 +135,10 @@
                     </div>
                 </div>
             </div>
-            <a (click)="navigate('l')" class="nav-oval-left">
+            <a *ngIf="docs.length > 1" (click)="navigate('l')" class="nav-oval-left">
                 <span class="icon2-chevron-left ic-12 d-color"></span>
             </a>
-            <a (click)="navigate('r')" class="nav-oval-right">
+            <a *ngIf="docs.length > 1" (click)="navigate('r')" class="nav-oval-right">
                 <span class="icon2-chevron-right ic-12 d-color"></span>
             </a>
         </div>
@@ -120,12 +156,12 @@
         </div>
         <div class="modal-body">
             <div class="row text-break m-0" style="min-height: 50px">
-                Are you sure you want to delete {{docs[currentDoc]['documentName']}}? 
+                Are you sure you want to delete this {{title}}?
             </div>
         </div>
         <div class="modal-footer d-flex justify-content-end">
             <div>
-                <button (click)="closeModal()" class="btn sbh-14">Cancel</button>
+                <button (click)="closeDeleteModal()" class="btn sbh-14">Cancel</button>
                 <button (click)="deleteDoc()" class="btn btn-danger ml-2 sbh-14">Delete</button>
             </div>
         </div>
