@@ -626,4 +626,8 @@ export class ApiService {
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
+
+  getBulkOperationTemplate(id, params = {}) {
+    return this.http.get(this.config.lead + id.toString() + '/download_bulk_upload_template/?'.concat(this.toQueryParams(params)), { responseType: 'blob' });
+  }
 }
