@@ -38,10 +38,10 @@
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
               <div class="sbh-14 d-color p-3">Create New</div>
-              <div *ngIf="createConfig && createConfig.length > 1">
+              <div *ngIf="createConfig && createConfig.length > 0">
                 <span *ngFor="let config of createConfig">
                   <li *appPageComponentAction="config.key" class="dropdown-item t-12" role="menuitem"
-                    (click)="openCreateWizard(config)">{{ config.name | clientNameConvention | async }}</li>
+                    (click)="openCreateWizard(config)">{{ config.name.replace('Create ', '') | clientNameConvention | async }}</li>
                 </span>
               </div>
             </ul>

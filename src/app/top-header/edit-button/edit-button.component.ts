@@ -5,6 +5,7 @@ import { EditButton } from './editButton';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -17,7 +18,8 @@ export class EditButtonComponent implements AfterViewInit {
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
-    private pageConfig: PageComponentActionsService) { }
+    private pageConfig: PageComponentActionsService,
+    private service : ApiService) { }
 
   ngAfterViewInit(): void {
     this.config(this.router.url.split("/").splice(0, this.router.url.split("/").length - 1).join("/"));
@@ -29,14 +31,20 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   config(url) {
-    this.pageConfig.getButtonConfig().subscribe(result => {
-      let buttonConfig = result.filter(el => el['identitfier'] === url && el['isEdit']);
-      if(buttonConfig.length > 0) {
-        this.editConfig = buttonConfig[0];
-      } else {
-        this.editConfig = null;
-     }
-   });
+    this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+      if (result) {
+        let buttonConfig = [];
+        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
+        if (buttonConfig.length > 0) {
+          if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
+            this.setFormType(buttonConfig);
+          }
+          this.editConfig = buttonConfig[0];
+        } else {
+          this.editConfig = null;
+        }
+      }
+    });
   }
 
   toggleEdit(config) {
@@ -61,4 +69,21 @@ export class EditButtonComponent implements AfterViewInit {
     }
   }
 
+  setFormType(buttonConfig) {
+    const route = this.router.url.split('/');
+    const id = route[route.length - 1];
+    const param = buttonConfig[0]['meta']['param'].join(',');
+    const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&'; 
+    this.service.getBaseURL(url).subscribe(result => {
+        if(result && result.results) {
+           const type = result.results[0].lineitem_type;
+           let config = buttonConfig[0]['meta']['formTypeMapping'].filter(el => el.value === type);
+           if(config.length > 0) {
+            buttonConfig[0].type = config[0].type;
+            buttonConfig[0].key = config[0].key;
+            this.editConfig = buttonConfig[0];
+           }
+        }
+    });
+  }
 }

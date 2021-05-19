@@ -37,23 +37,25 @@ export class CreateButtonComponent implements OnInit {
     if (Number.isInteger(Number(urls[urls.length - 1]))) {
       url = urls.splice(0, urls.length - 1).join("/");
     }
-    this.pageConfig.getButtonConfig().subscribe(result => {
-      let buttonConfig = result.filter(el => el['identitfier'] === url && !el['isEdit']);
-      if(buttonConfig.length > 0) {
-       this.createConfig = buttonConfig;
-       this.createConfig.forEach(element => {
-        this.clientNameService.getClientNameConventions().subscribe(result => {
-          if (result && Array.isArray(result)) {
-            const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
-            if (index >= 0) {
-              element['name'] = result[index]['value'].toString();
-            }
-          }
-          return element;
-        })
-      });
-       } else {
-        this.createConfig = [];
+    this.pageConfig.getButtonConfig(url).subscribe(result => {
+      if(result) {
+        let buttonConfig = result;
+        if (buttonConfig.length > 0) {
+          this.createConfig = buttonConfig;
+          this.createConfig.forEach(element => {
+            this.clientNameService.getClientNameConventions().subscribe(result => {
+              if (result && Array.isArray(result)) {
+                const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
+                if (index >= 0) {
+                  element['name'] = result[index]['value'].toString();
+                }
+              }
+              return element;
+            })
+          });
+        } else {
+          this.createConfig = [];
+        }
       }
     });
   }
