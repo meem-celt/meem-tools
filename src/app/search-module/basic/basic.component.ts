@@ -99,7 +99,8 @@ export class BasicComponent implements AfterViewInit {
        const t = {
          name: result['name'],
          url: result['url'] + 'search=',
-         model: result['content_type']['model']
+         model: result['content_type']['model'],
+         icon_classes: result['icon_classes']
        };
        this.searchModels.push(t);
      });
@@ -307,10 +308,6 @@ export class BasicComponent implements AfterViewInit {
    this.activeModel = model;
    this.toggle = true;
    this.toggleView();
- }
- 
- getContentIcon(content_type) {
-   return SearchConfig.CONTENT_ICONS[content_type];
  }
  
  closeDialog() {
