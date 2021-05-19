@@ -45,7 +45,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
-      this.setFirstExistingGoalPreselected();
+      // this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
