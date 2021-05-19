@@ -31,7 +31,7 @@
                     <wizard-goal-status [status]="goals"></wizard-goal-status>
                 </div>
                 <div class="d-flex align-items-center">
-                    <a (click)="$event.preventDefault();deleteTrigger(adServer.id, i);" 
+                    <a (click)="deleteTrigger(adServer.id, i);$event.preventDefault();" 
                             class="cursor d-color ic-16 d-color mr-2 delete-btn"><span class="icon2-delete"></span></a>
                     <div *ngIf="i===getSelectedGoal(adServer.id)"
                         class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center">

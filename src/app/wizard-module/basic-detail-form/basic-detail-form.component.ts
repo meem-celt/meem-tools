@@ -32,15 +32,6 @@ export class BasicDetailFormComponent implements OnChanges {
 
   loadForm() {
     this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
-    if (localStorage.getItem('leadId')) {
-      const param = { 'fields': 'id,name,brand__id,brand__name', 'depth': 1 };
-      this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
-        if (result) {
-          this.form.controls['lead'].setValue({ 'id': result.id, 'name': result.name });
-          this.form.controls['brand'].setValue({ 'id': result.brand.id, 'name': result.brand.name })
-        }
-      });
-    }
   }
 
   submitForm(event) {

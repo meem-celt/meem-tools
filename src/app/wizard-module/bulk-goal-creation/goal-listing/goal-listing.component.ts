@@ -53,7 +53,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setFirstExistingGoalPreselected() {
-    if (this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function(k) { return this.goalSelected[k] === null })) {
+    if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function(k) { return this.goalSelected[k] === undefined })) {
       this.setGoalSelected(this.getGoals()[0].server.id, 0)
     }
   }
@@ -237,7 +237,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
       this.selectedGoalDelete.emit(true);
       this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
     } else {
-      if (index < this.goalSelected[server]['index']) {
+      if (index && this.goalSelected[server] && index < this.goalSelected[server]['index']) {
         this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
       }
     }

@@ -97,6 +97,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         this.hide = true;
         setTimeout(() => {
           this.hide = false;
+          this.selectGoal = false;
         }, 500);
       } else {
         if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex
