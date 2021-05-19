@@ -390,5 +390,9 @@ export class BasicComponent implements AfterViewInit {
    this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
    this.renderer.setStyle(this.tooltip, `z-index`, 10000);
  }
+
+ getContentIcon(model) {
+  return this.searchModels.find(el => el.model === model)['icon_classes'];
+ }
  
 }
