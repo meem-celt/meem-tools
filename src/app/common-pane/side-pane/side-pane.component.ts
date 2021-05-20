@@ -286,12 +286,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
     return false;
   }
 
-  closeNav() {
+  closeNav(id=null) {
     this.closed.emit(true);
     if (this.id) {
       this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
     } else {
-      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
+      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
     }
   }
 
@@ -357,7 +357,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);
-            this.closeNav();
+            this.closeNav(result.id);
           }
           this.reset();
           this.disabled = false;
