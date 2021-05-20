@@ -90,7 +90,7 @@ export class TargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData && changes.targetingData.currentValue) {
-      if (this.preset === 'GoalTargetingPreset') {
+      if (this.preset === 'GoalTargetingPreset' || this.preset === "proposalLineItemTargetingPreset") {
         this.targetingData = changes.targetingData.currentValue;
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
@@ -418,7 +418,7 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
-    if (this.preset === 'GoalTargetingPreset') {
+    if (this.preset === 'GoalTargetingPreset' || this.preset === "proposalLineItemTargetingPreset") {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue);
@@ -517,7 +517,7 @@ export class TargetingComponent {
 
   resetForm() {
     this.formReloaded = false;
-    if (this.preset === 'GoalTargetingPreset') {
+    if (this.preset === 'GoalTargetingPreset' || this.preset === "proposalLineItemTargetingPreset") {
       if (this.targetingId) {
         this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
           this.targetingData = result;

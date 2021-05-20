@@ -39,7 +39,7 @@ export class ProposalLineItemDetailComponent {
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
-  preset = 'LineItemTargetingPreset';
+  preset = 'proposalLineItemTargetingPreset';
   dataSubscription: any;
   summaryData;
 
@@ -47,7 +47,6 @@ export class ProposalLineItemDetailComponent {
     private router: Router,
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
-    private wizardService: WizardService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
@@ -66,16 +65,16 @@ export class ProposalLineItemDetailComponent {
       this.id = params['id'];
       this.getData();
       this.getMetaData();
-      this.getLineItemDetails();
+      this.getTargetingDetail();
     });
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
 
-  getLineItemDetails() {
+  getTargetingDetail() {
     if (this.id) {
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
-        if (results && results.lineItemDetails) {
-          this.lineItemDetails = results.lineItemDetails;
+      this.service.getProposalLineItem(this.id.toString().concat('/targeting_details/'), {}).subscribe(results => {
+        if (results && results.hasOwnProperty('raw_response')) {
+          this.lineItemDetails = results.raw_response;
         }
       });
     }
@@ -87,7 +86,6 @@ export class ProposalLineItemDetailComponent {
       "depth": 3
     };
     this.dataSubscription = this.service.getProposalLineItem(this.id, params).subscribe(result => {
-      console.log(result)
       this.data = result;
       this.loaded = true;
       this.changeDetector.detectChanges();
