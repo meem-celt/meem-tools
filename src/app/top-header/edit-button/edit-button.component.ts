@@ -58,7 +58,7 @@ export class EditButtonComponent implements AfterViewInit {
                 ignoreBackdropClick: true, keyboard: false, initialState: {name: config.key, id: id}});  
           break;
         case 'lineItemWizard':
-          this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': config.type, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
+          this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
           break;
         case 'sidePane':
           this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
