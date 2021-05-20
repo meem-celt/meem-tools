@@ -271,6 +271,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue('');
       this.show = !this.show;
     }
+    this.form.controls[this.fields.key].markAsTouched();
   }
 
   @HostListener('scroll') scroll() {
