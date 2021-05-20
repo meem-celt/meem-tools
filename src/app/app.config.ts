@@ -73,4 +73,5 @@ export class AppConfig {
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
     public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
     public readonly proposal = this.gethost() + 'core/proposal/';
+    public readonly proposalLineItem = this.gethost() + 'core/proposal_lineitem/';
 }

@@ -5,6 +5,7 @@ export namespace DatatableConfig {
     export const CHANNELS: string = 'channels';
     export const LEAD_DETAILS: string = 'leadDetail';
     export const LINE_ITEM_DETAIL: string = 'lineItemDetail';
+    export const PROPOSAL_LINE_ITEM_DETAIL: string = 'proposalLineItemDetail';
     export const CAMPAIGN_DETAIL: string = 'campaignDetail';
     export const PROPOSAL_DETAIL: string = 'proposalDetail';
     export const ARCHIVE: string = 'archive';

@@ -45,6 +45,7 @@ import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/le
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
 import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
+import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
 
 
 @NgModule({
@@ -84,6 +85,7 @@ import { ProposalDetailComponent } from './proposal-detail/proposal-detail.compo
     LineItemsListComponent,
     ApprovalTabComponent,
     ProposalDetailComponent,
+    ProposalLineItemDetailComponent,
   ],
   imports: [
     CommonModule,

@@ -631,4 +631,8 @@ export class ApiService {
   getProposal(url, params) {
     return this.http.get<any>(this.config.proposal + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
   }
+
+  getProposalLineItem(url, params) {
+    return this.http.get<any>(this.config.proposalLineItem + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
+  }
 }
