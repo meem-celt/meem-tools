@@ -29,7 +29,7 @@ export class AdDetailComponent implements OnInit {
   expand = false;
   expandMetaData = false;
   adSummary;
-  adServer;
+  adServer = 2; // only for invidi
   page = 'adDetail';
 
   @ViewChild('title', { static: false }) title: ElementRef;
@@ -62,7 +62,7 @@ export class AdDetailComponent implements OnInit {
         });
         this.counter = '1';
         this.loaded = true;
-        this.getMetaData(this.goalId);
+        this.getMetaData(this.adId);
       });
 
     this.getAdTargetingData();
@@ -91,7 +91,6 @@ export class AdDetailComponent implements OnInit {
   getMetaData(id) {
     this.service.getAdMetadata(id).subscribe(result => {
       if (result) {
-        this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value);
         this.metaData = result;
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;
