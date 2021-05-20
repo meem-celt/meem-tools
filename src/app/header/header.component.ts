@@ -65,7 +65,7 @@ export class HeaderComponent implements OnInit {
   openCreateWizard(type) {
     switch(type) {
       case 'lead': 
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createLead });
+        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createLead, 'navigationUrl' : CreateButton.navigationUrl[CreateButton.createLead] });
         break;
       case 'contacts': 
         this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createContacts });

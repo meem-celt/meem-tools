@@ -2,6 +2,8 @@
     <label [attr.for]="fields.key">{{fields.label}} <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
     <label class="labl mb-0 pb-1" *ngFor="let opt of options; let i=index" (input)="hoverChip(i)" (mouseenter) ="mouseEnter(i) "  (mouseleave) ="mouseLeave()">
         <input type="radio" [formControlName]="fields.key" [value]="opt.id"/>
-        <div><span class="text-10 badge badge-pill badge" [ngClass]="i < hoverIndex? 'active': 'inactive'" > {{ opt.name | titlecase }} </span></div>
+        <div><span class="text-10 badge badge-pill badge"
+                [ngClass]="i < hoverIndex  || (i === options.length - 1 && hoverIndex < options.length - 1) ? 'active': 'inactive'"
+                #statusRef [style.width]="getElementWidth()">{{ opt.name | titlecase }} </span></div>
     </label>
 </div>

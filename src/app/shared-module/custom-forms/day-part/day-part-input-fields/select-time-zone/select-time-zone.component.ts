@@ -28,6 +28,10 @@ export class SelectTimeZoneComponent implements OnInit {
           }
         }
         ));
+        //set by defalut value
+        if (this.options && this.options.length > 0) {
+          this.form.controls[this.fields.key].setValue(this.options[0].name);
+        }
       }
     });
   }
