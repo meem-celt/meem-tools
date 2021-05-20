@@ -94,7 +94,7 @@ export class HeaderComponent implements OnInit {
           break;
         case 'lineItemWizard':
           localStorage.removeItem(config.sessionStorage);
-          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
           break;
         default:
           break;  

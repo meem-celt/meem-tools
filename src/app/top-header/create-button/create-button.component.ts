@@ -81,7 +81,7 @@ export class CreateButtonComponent implements OnInit {
           break;
         case 'lineItemWizard':
           localStorage.removeItem(config.sessionStorage);
-          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
           break;
         case 'documentUpload':
           this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
