@@ -25,6 +25,8 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   searchShowable: boolean =  true;
   private subject: Subject<any> = new Subject();
   loaded = false;
+  buyerType: string;
+
   constructor(private service: ApiService) { }
   
   ngOnInit() {
@@ -46,11 +48,23 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     // Reset all data
     this.data = [];
     this.count = 0;
-
-    this.service.getCampaignSummary(this.filters).subscribe(result => {
-      this.data = result;
-      this.loaded = true;
-      this.count = this.data.length;
+    this.service.getLead(id.toString().concat("/"), {"fields": "buyer_type"}).subscribe(response => {
+      if (response.hasOwnProperty("buyer_type")) {
+        this.buyerType = response['buyer_type'];
+        if (response['buyer_type'] === "campaign") {
+          this.service.getCampaignSummary(this.filters).subscribe(result => {
+            this.data = result;
+            this.loaded = true;
+            this.count = this.data.length;
+          });
+        } else {
+          this.service.getProposal("", {"lead": id, "fields": "id,name"}).subscribe(result => {
+            this.data = result.results;
+            this.loaded = true;
+            this.count = this.data.length;
+          });
+        }
+      }
     });
   }
 
@@ -59,27 +73,31 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   }
 
   getBackGroundColor(data: any) {
-    if (data.state == "Paused") {
-      return "#e4e7ff";
-    }
-    else if (data.state == "Live") {
-      return "#ddfaed";
-    }
-    else if (data.state == "Completed") {
-      return "#eeeff5";
+    if (data.hasOwnProperty("state")) {
+      if (data.state == "Paused") {
+        return "#e4e7ff";
+      }
+      else if (data.state == "Live") {
+        return "#ddfaed";
+      }
+      else if (data.state == "Completed") {
+        return "#eeeff5";
+      }
     }
   }
 
   getTextColor(data: any) {
-    if (data.state == "Paused") {
-      return "#051bc8";
-    }
-    else if (data.state == "Live") {
-      return "#00a359";
-    }
-    else if (data.state == "Completed") {
-      return "#636681";
-    }
+    if (data.hasOwnProperty("state")) {
+      if (data.state == "Paused") {
+        return "#051bc8";
+      }
+      else if (data.state == "Live") {
+        return "#00a359";
+      }
+      else if (data.state == "Completed") {
+        return "#636681";
+      }
+    } 
   }
 
   getFilterCount(filterData) {

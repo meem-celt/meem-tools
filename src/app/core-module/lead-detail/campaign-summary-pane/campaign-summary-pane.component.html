@@ -25,7 +25,7 @@
   <div class="search-results loadingAnim" style="height: calc(100% - 75px);">
     <div *ngIf="data.length >= 0 && getFilterCount(data | filter:searchText) > 0">
       <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText"
-        [routerLink]="['/core/campaignDetail/', item.id]">
+        [routerLink]="'/core/' + buyerType + 'Detail/' + item.id">
         <div class="col-8">
           <div class="row">
             <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>

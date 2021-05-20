@@ -627,4 +627,8 @@ export class ApiService {
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
+
+  getProposal(url, params) {
+    return this.http.get<any>(this.config.proposal + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
+  }
 }

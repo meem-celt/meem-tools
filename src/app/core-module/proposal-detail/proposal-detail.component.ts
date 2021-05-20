@@ -1,0 +1,118 @@
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { ApiService } from 'src/app/_services/api.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+
+@Component({
+  selector: 'app-proposal-detail',
+  templateUrl: './proposal-detail.component.html',
+  styleUrls: ['./proposal-detail.component.scss'],
+  animations: [titleLoadingAnimation],
+  host: {
+      class: 'd-flex container-fluid'
+  }
+})
+export class ProposalDetailComponent {
+
+  @ViewChild('title') title: ElementRef;
+    id: number;
+    data: any;
+    expandTableView = false;
+    end = 3;
+    expand = false;
+    expandMetaData = false;
+    expandDeliveryStatus = false;
+    count = 0;
+    metaData: any;
+    page = DatatableConfig.PROPOSAL_DETAIL;
+    loaded = false;
+    metaDataLoaded = false;
+
+    goalClickId: number;
+    goalPaneToggle = false;
+
+    dataSubscription: any;
+
+    constructor(private route: ActivatedRoute,
+        private service: ApiService,
+        private router: Router,
+        private dataShare: DataShareService,
+        private breadcrumbService: BreadcrumbService) {
+        this.route.params.subscribe(params => {
+            this.id = params['id'];
+            this.getBaseData();
+            this.getMetaData();
+        });
+
+        this.dataShare.getGoalPane().subscribe(result => {
+            if (this.router.url === result['activeURL']) {
+                this.goalPaneToggle = result['isOpened'];
+                this.goalClickId = result['id'];
+            }
+        });
+    }
+
+    getBaseData() {
+        let params = {};
+        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,proposalOptions';
+        params['depth'] = 2;
+        this.dataSubscription = this.service.getProposal(this.id.toString() + '/', params).subscribe(result => {
+            this.data = result;
+            this.loaded = true;
+            setTimeout(() => {
+                this.dataShare.setStickyHeaderTitle({
+                    'page': 'summary', 'icon': 'icon2-proposal', 'data': this.data, 'id': this.id,
+                    'filterKey': 'id'
+                });
+                this.breadcrumbService.addBreadcrumb({ type: 'Proposal Detail', label: this.data.name, url: this.router.url })
+            }, 500);
+        });
+    }
+
+    getMetaData() {
+        const url = this.id.toString().concat('/get_meta/');
+        this.service.getProposal(url, {}).subscribe(result => {
+            this.metaData = result;
+            this.metaDataLoaded = true;
+            this.count = this.metaData.length;
+        }, (error) => {
+            this.metaData = [];
+            this.metaDataLoaded = true;
+            this.count = 0;
+        });
+    }
+
+    setElementCount(count) {
+        this.count = count;
+    }
+
+    calculateMetadataTableWidth() {
+        let width = '';
+        if (this.count >= 12 && this.count <= 14) {
+            document.documentElement.style.setProperty('--cards-columns-count', '5');
+            width = 'col-8';
+        }
+        else if (this.count >= 15 && this.count <= 17) {
+            document.documentElement.style.setProperty('--cards-columns-count', '6');
+            width = 'col-9';
+        }
+        else if (this.count >= 18 && this.count <= 20) {
+            document.documentElement.style.setProperty('--cards-columns-count', '7');
+            width = 'col-10';
+        }
+        else if (this.count >= 21 && this.count <= 23) {
+            document.documentElement.style.setProperty('--cards-columns-count', '8');
+            width = 'col-12';
+        }
+
+        return width;
+    }
+
+    ngOnDestroy() {
+        this.dataSubscription.unsubscribe();
+    }
+
+}
