@@ -40,6 +40,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   fieldsData;
   customFields;
   addFieldsBasedOnValues;
+  hasAdditionalFields = false;
   // addButtonToggle: boolean;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -106,6 +107,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
       this.checkForCusomFields();
+      this.checkForAdditionalFields();
     });
     this.dynamicValueChangeListener(formData);
   }
@@ -132,6 +134,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
+        this.checkForAdditionalFields();
         setTimeout(() => {
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         }, 500);
@@ -161,6 +164,15 @@ export class SidePaneComponent implements OnInit, OnChanges {
       });
      }
     }
+  }
+
+  checkForAdditionalFields() {
+    this.fields.filter(field => {
+      if (field.metaData && field.metaData['isAdditionalField']) {
+        this.hasAdditionalFields = true;
+        field['isAdditionalField'] = true;
+      }
+    });
   }
 
   checkForAddingNewField() {
@@ -324,6 +336,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.isFormReset = true;
     this.formFieldOrderingState = [];
     this.previousValues = {};
+    this.hasAdditionalFields = false;
     this.getFormConfigurations(this.formName);
   }
 
