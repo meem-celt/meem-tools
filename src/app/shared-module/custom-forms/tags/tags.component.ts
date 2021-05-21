@@ -72,7 +72,6 @@ export class TagsComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(this.form.controls[this.fields.key].value.filter(el => el.id !== value.id));
     }
-    this.show = false;
   }
 
   isSelected(option) {
