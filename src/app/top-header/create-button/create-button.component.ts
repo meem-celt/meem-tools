@@ -5,7 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+// import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({

@@ -37,7 +37,7 @@ export class EditButtonComponent implements AfterViewInit {
         result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
           if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
-            this.setFormType(buttonConfig);
+          //  this.setFormType(buttonConfig);
           }
           this.editConfig = buttonConfig[0];
         } else {
