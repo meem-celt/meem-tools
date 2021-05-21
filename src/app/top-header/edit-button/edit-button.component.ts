@@ -82,6 +82,7 @@ export class EditButtonComponent implements AfterViewInit {
             buttonConfig[0].type = config[0].type;
             buttonConfig[0].key = config[0].key;
             buttonConfig[0].name = config[0].name;
+            buttonConfig[0].formName = config[0].formName;
             this.editConfig = buttonConfig[0];
            }
         }
