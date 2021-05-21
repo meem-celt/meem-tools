@@ -89,44 +89,78 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setValueOrUrlByOtherFields() {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
       const lookUp = this.fields.metaData['lookUp'];
+
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
-        if (value && value.hasOwnProperty('id') && value.id) {
-          let param = {};
-          if (lookUp['param']) {
-            param[lookUp['param']] = value.id;
-            this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
+        this.setValuesForLookUp(value, lookUp);
+      });
+    }
+  }
+
+  setValuesForLookUp(value, lookUp) {
+    if (value && value.hasOwnProperty('id') && value.id) {
+      let param = {};
+      if (lookUp['param']) {
+        param[lookUp['param']] = value.id;
+
+        if (this.fields.metaData['lookUp']['lookUpKeyValue'] &&
+          this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] === this.fields.metaData['lookUp']['lookUpKeyValue']) {
+          this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
+            if (this.fields.metaData['lookUp']['populateKey']) {
+              if (data && data.results && data.results[0] && data.results[0][this.fields.metaData['lookUp']['populateKey']]) {
+                if (data.results[0][this.fields.metaData['lookUp']['populateKey']].hasOwnProperty('id'))
+                  this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]);
+              }
+            } else {
               if (data && data.results && data.results[0] && data.results[0][this.fields.key]) {
                 if (data.results[0][this.fields.key].hasOwnProperty('id'))
                   this.form.controls[this.fields.key].setValue(data.results[0][this.fields.key]);
               }
-              if (lookUp['disabled']) {
-                this.form.controls[this.fields.key].disable();
-              }
-            });
-          } else {
-            // set meeting type and customer type
-            if(this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty){
-              this.form.controls[this.fields.key].setValue('');
-            } else {
-              this.form.controls[this.fields.key].markAsTouched();
             }
-            if(lookUp['url']) {
-              this.service.getBaseURL(lookUp['url']).subscribe(data => {
-                if (data && data.results && data.results[0] && JSON.stringify(data.results[0].id) !== JSON.stringify(this.form.controls[this.fields.key].value.id)) {
-                  this.form.controls[this.fields.key].setValue(data.results[0]);
-                }
-              });
+            if (lookUp['disabled']) {
+              this.fields.disabled = true;
             }
-            // set url for brand in lead create/edit
-            this.setUrlByOtherField(lookUp, value.id);
-          }
+          });
         } else {
-          this.form.controls[this.fields.key].setValue('');
-          this.form.controls[this.fields.key].enable();
-          this.fields.disabled = false;
-          this.setUrlByOtherField(lookUp, '');
+          if (this.fields.metaData['lookUp']['lookUpKeyValue']) {
+            return;
+          }
+          this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
+            const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
+            if (data && data.results && data.results[0] && data.results[0][dataKey]) {
+              if (data.results[0][dataKey].hasOwnProperty('id'))
+                this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
+            }
+            if (lookUp['disabled']) {
+              this.fields.disabled = true;
+            }
+          });
         }
-      });
+      } else {
+        // set meeting type and customer type
+        if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
+          this.form.controls[this.fields.key].setValue('');
+        } else {
+          this.form.controls[this.fields.key].markAsTouched();
+        }
+        if (lookUp['url']) {
+          this.service.getBaseURL(lookUp['url']).subscribe(data => {
+            if (data && data.results && data.results[0] && JSON.stringify(data.results[0].id) !== JSON.stringify(this.form.controls[this.fields.key].value.id)) {
+              this.form.controls[this.fields.key].setValue(data.results[0]);
+            }
+          });
+        }
+        // set url for brand in lead create/edit
+        this.setUrlByOtherField(lookUp, value.id);
+      }
+    } else {
+      if (!this.fields.metaData['disableByDefault']) {
+        this.fields.disabled = false;
+      } else {
+        this.fields.disabled = true;
+      }
+      this.form.controls[this.fields.key].setValue('');
+      this.form.controls[this.fields.key].enable();
+      this.setUrlByOtherField(lookUp, '');
     }
   }
 
