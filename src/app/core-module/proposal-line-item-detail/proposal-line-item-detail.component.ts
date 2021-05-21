@@ -1,6 +1,5 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
@@ -153,8 +152,8 @@ export class ProposalLineItemDetailComponent {
 
   valueChangeDetect(event) {
     if (event) {
-      this.summaryData = event;
-      // this.getLineItemDetails();
+      // this.targetingData = event;
+      this.getTargetingDetail();
       this.counter++;
     }
   }
