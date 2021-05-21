@@ -31,11 +31,11 @@
     [datatableFilterParams] = "datatableFilterParams" (expandTable)="toggleView($event)"></app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
-    (disableUpdate)="isTargetingButtonDisabled = $event">
+    (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer">
     </app-targeting>
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
     <!-- targeting's footer-->
-    <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'"  [style.visibility]="!isAction ? 'visible' : 'hidden'">
+    <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
         <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
     </div>

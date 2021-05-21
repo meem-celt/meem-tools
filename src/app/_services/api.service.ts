@@ -353,8 +353,8 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/' + id + '/targeting_details/', { headers: this.headers });
   }
 
-  setGoalTargetingData(data) {
-    return this.http.post(this.config.targeting + 'createOrUpdateTargetingDFPNew/', data, { headers: this.headers });
+  setGoalTargetingData(data, id) {
+    return this.http.post(this.config.core + '/goal/' + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
   postReportDownload(jsonRequest): Observable<any> {
@@ -555,7 +555,7 @@ export class ApiService {
   submitApprovalForLead(leadId, data) {
     return this.http.post<any>(this.config.core + '/lead/' + leadId + '/validate_lead/', data, { headers: this.headers });
   }
-
+ 
   getWeekDays(cached = 5): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
@@ -634,5 +634,9 @@ export class ApiService {
 
   getProposalLineItem(url, params) {
     return this.http.get<any>(this.config.proposalLineItem + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
+  }
+
+  postProposalLineItemTargeting(id, data) {
+    return this.http.post<any>(this.config.proposalLineItem + id.toString() + '/create_or_update_targeting/', data, { headers: this.headers });   
   }
 }

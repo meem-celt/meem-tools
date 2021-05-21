@@ -31,9 +31,9 @@ export class ProposalLineItemDetailComponent {
   isSubmitted: boolean = false;
   expandTableView = false;
   data_dict: {};
-  header = "Line Item Targeting Summary";
+  header = "Proposal Line Item Targeting Summary";
   formData: any;
-  lineItemDetails: any = {};
+  targetingData: any = {};
   page: string = DatatableConfig.PROPOSAL_LINE_ITEM_DETAIL;
   counter = 1;
   @ViewChild('title', { static: false }) title: ElementRef;
@@ -74,7 +74,7 @@ export class ProposalLineItemDetailComponent {
     if (this.id) {
       this.service.getProposalLineItem(this.id.toString().concat('/targeting_details/'), {}).subscribe(results => {
         if (results && results.hasOwnProperty('raw_response')) {
-          this.lineItemDetails = results.raw_response;
+          this.targetingData = results.raw_response;
         }
       });
     }
