@@ -70,11 +70,11 @@ export class CreateButtonComponent implements OnInit {
     if (config && config.type) {
       switch (config.type) {
         case 'formWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.modalService.show(WizardComponent, {
-            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-          });
+          // localStorage.removeItem(config.sessionStorage);
+          // this.modalService.show(WizardComponent, {
+          //   id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          //   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          // });
           break;
         case 'sidePane':
           this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
