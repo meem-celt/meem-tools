@@ -2,8 +2,8 @@
     <div class="wizard-modal bw-color">
         <div class="header">
             <div class="row m-0">
-                <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
-                <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
+                <div *ngIf="!id" class="col-11 p-0 h-24">{{ wizardTitle }}</div>
+                <div *ngIf="id" class="col-11 p-0 h-24">{{ wizardTitle }}</div>
                 <div class="col-1 p-0">
                     <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                         <img src="./assets/icons/ModalCross.svg" />
