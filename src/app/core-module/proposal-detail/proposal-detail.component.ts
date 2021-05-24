@@ -34,6 +34,8 @@ export class ProposalDetailComponent {
     goalClickId: number;
     goalPaneToggle = false;
 
+    editButtonToggle = false;
+
     dataSubscription: any;
 
     constructor(private route: ActivatedRoute,
@@ -51,6 +53,12 @@ export class ProposalDetailComponent {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
                 this.goalClickId = result['id'];
+            }
+        });
+
+        this.dataShare.getToggleEditPaneState().subscribe(result => {
+            if (this.router.url === result['activeURL']) {
+                this.editButtonToggle = result['isOpened'];
             }
         });
     }

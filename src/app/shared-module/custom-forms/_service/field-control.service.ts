@@ -435,6 +435,37 @@ export class FieldControlService {
             keys.push(field.metaData['range_keys']['start_date'])
             keys.push(field.metaData['range_keys']['end_date'])
           }
+        case (InputFieldConfig.datepickerRangeWithTimepicker):
+          if ('metaData' in field && 'range_keys' in field.metaData) {
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_date')) {
+              keys.push(field.metaData['range_keys']['start_date']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('end_date')) {
+              keys.push(field.metaData['range_keys']['end_date']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_time')) {
+              keys.push(field.metaData['range_keys']['start_time']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('end_time')) {
+              keys.push(field.metaData['range_keys']['end_time']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('end_dateTime')) {
+              keys.push(field.metaData['range_keys']['end_dateTime']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_dateTime')) {
+              keys.push(field.metaData['range_keys']['start_dateTime']);
+            }
+          }
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          if ('metaData' in field && 'additional_keys' in field.metaData) {
+            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
+          }
+          break;
+        case (InputFieldConfig.simpleDropDown):
+          if ('metaData' in field && 'additional_keys' in field.metaData) {
+            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
+          }          
           break;
       }
     });

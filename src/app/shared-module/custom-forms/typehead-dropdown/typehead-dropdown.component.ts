@@ -203,11 +203,38 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setIDName(params) {
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
-      if (result.results && result.results.length > 0) {
-        this.valueDropDown = result.results[0];
+    if (params && Object.keys(params).length > 0 ) {
+      const lookUp = this.fields.metaData['lookUp'];
+      let url = this.fields.url;
+  
+      if (lookUp && lookUp['setUrlByField']) {
+        url = this.fields.metaData['lookUp']['fieldUrl'];
+        let field_url = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value[this.fields.metaData['lookUp']['setUrlByField']];
+        if (field_url) {
+          this.fields.disabled = false;
+          if (field_url === 'lineitem') {
+            field_url = 'lineItem';
+          }
+          url = url + field_url + '/?fields=id,name&';
+        }
+        else {
+          this.fields.disabled = true;
+          return;
+        }
       }
-    });
+  
+      if (this.fields.metaData && this.fields.metaData['disabledOnUpdate']) {
+        this.fields.disabled = true;
+      }
+  
+      this.fields.url = url;
+  
+      this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+        if (result.results && result.results.length > 0) {
+          this.setValue(result.results[0], true);
+        }
+      });
+    }
   }
 
   setSearchFilterByKey() {
