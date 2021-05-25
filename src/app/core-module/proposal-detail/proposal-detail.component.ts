@@ -97,6 +97,11 @@ export class ProposalDetailComponent {
         this.count = count;
     }
 
+    reloadPage(event) {
+        this.getBaseData();
+        this.getMetaData();
+    }
+
     calculateMetadataTableWidth() {
         let width = '';
         if (this.count >= 12 && this.count <= 14) {
