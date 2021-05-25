@@ -2,7 +2,6 @@ import { Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@a
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { BulkUpload } from '../_service/bulkUpload.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -75,8 +74,8 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   setWizardData() {
-    sessionStorage.setItem("wizard", JSON.stringify(BulkUpload.response()));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(BulkUpload.response()));
+    sessionStorage.setItem("wizard", JSON.stringify({}));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
     this.loaded =true;
   }
 
