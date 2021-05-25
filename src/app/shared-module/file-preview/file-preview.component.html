@@ -79,7 +79,7 @@
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy"}}
                                     </div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro date</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ 'Ro' | clientNameConvention | async }} date</div>
                                 </span>
                             </div>
                             <div class="grid-item">
@@ -92,7 +92,7 @@
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roValue']}}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro Value</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ 'Ro' | clientNameConvention | async }} Value</div>
                                 </span>
                             </div>
                             <div class="grid-item">
