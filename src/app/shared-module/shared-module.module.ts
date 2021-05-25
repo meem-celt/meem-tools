@@ -128,6 +128,8 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
+import { ClientNameConventionService } from '../_services/clientNameConvention.service';
+import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 
 @NgModule({
   declarations: [
@@ -237,6 +239,7 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     CommonFormComponent,
     DoubleClickFieldComponent,
     CommonTextFormatComponent,
+    ClientNameConventionPipe
   ],
   imports: [
     CommonModule,
@@ -297,6 +300,7 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     TypeIconPipe,
     CommonTextFormatComponent,
     StatusHTMLPipe,
+    ClientNameConventionPipe
   ],
   providers: [
     FormatNumberPipe,
@@ -305,6 +309,8 @@ import { CommonTextFormatComponent } from './common-text-format/common-text-form
     SnackbarService,
     DialogBoxService,
     AlignValuesRightPipe,
+    ClientNameConventionService,
+    ClientNameConventionPipe
   ],
 })
 export class SharedModuleModule { }

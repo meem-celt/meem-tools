@@ -40,6 +40,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.setValueOnChange();
     }
+
+    this.setInitialValueDynamically();
     this.setDefaultValue();
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
@@ -237,6 +239,28 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
+  setInitialValueDynamically() {
+    if (this.fields.metaData && this.fields.metaData['initialDynamicValue']) {
+      const dynamicSetValueMeta = this.fields.metaData['initialDynamicValue'];
+      let filters = {};
+      dynamicSetValueMeta['lookUps'].forEach(pair => {
+        const controller = this.form.controls[pair['key']].valueChanges.subscribe((value) => {
+          if (value && value.hasOwnProperty("id")) {
+            filters[pair['field']] = value.id;
+          }
+        });
+        if (controller) {
+          controller.unsubscribe();
+        }
+      });
+      this.service.getBaseURL(dynamicSetValueMeta['url'].concat(this.service.toQueryParams(filters))).subscribe(result => {
+        if (result && result.results && result.results[0]) {
+          this.setValue(result.results[0]);
+        }
+      });
+    }
+  }
+
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
@@ -316,6 +340,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (!dynamic) {
       this.show = !this.show;
     }
+    this.form.controls[this.fields.key].markAsTouched();
   }
 
   @HostListener('scroll') scroll() {

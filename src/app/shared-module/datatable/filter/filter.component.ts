@@ -17,7 +17,7 @@ export class FilterComponent implements OnChanges {
   @ViewChild('dataTableFilterDropDownDiv') dataTableFilterDropDownDiv: ElementRef;
   @ViewChild('subMenuFilter') subMenuFilter: ElementRef;
   @ViewChild('iconTarget') iconTarget;
-
+  overallFilters = {};
   show = false;
 
   filterInput = false;
@@ -55,6 +55,7 @@ export class FilterComponent implements OnChanges {
 
   initialize_field() {
     this.isFilterApplied();
+    this.checkForValidFilters();
     for (let i = 0; i < this.datatable_filters.length; i++) {
       this.key_mapping[i] = this.fieldCS.toFormFieldObjectsSingle(this.datatable_filters[i].field_config);
       this.form = this.fieldCS.toExistingGroupSingle(this.form, this.key_mapping[i]);
@@ -79,6 +80,7 @@ export class FilterComponent implements OnChanges {
       this.service.getDatatableFilters({ 'dataTables': this.tableId }).subscribe((result) => {
         this.datatable_filters = result['results'];
         this.initialize_field();
+        this.reloadDatatable.emit(0)
       });
     }
   }
@@ -129,10 +131,13 @@ export class FilterComponent implements OnChanges {
     }
     if (Array.isArray(value) && datatable_filter['field_config']['metaData']['useName'] === true) {
       this.filters[key] = value.map(el => el["name"]);
+      this.overallFilters[key] = value.map(el => el["name"]);
     } else if (Array.isArray(value)) {
       this.filters[key] = value.map(el => el["id"]);
+      this.overallFilters[key] = value.map(el => el["id"]);
     } else {
       this.filters[key] = value;
+      this.overallFilters[key] = value;
     }
 
     this.appliedDataTableSubFilter[i] = true;
@@ -158,6 +163,7 @@ export class FilterComponent implements OnChanges {
     this.appliedDataTableSubFilter[i] = false;
     this.appliedDataTableSubFilterKeySet.delete(key);
     delete this.filters[key];
+    delete this.overallFilters[key];
     if (this.filters && Object.keys(this.filters).length === 0) {
       this.filterApplied = false;
     }
@@ -174,6 +180,7 @@ export class FilterComponent implements OnChanges {
     for (var it = this.appliedDataTableSubFilterKeySet.values(), key = null; key = it.next().value;) {
       this.appliedDataTableSubFilterKeySet.delete(key);
       delete this.filters[key];
+      delete this.overallFilters[key];
     }
     this.form.reset();
     this.filterApplied = false;
@@ -227,6 +234,18 @@ export class FilterComponent implements OnChanges {
       if (this.appliedDataTableSubFilterKeySet && (this.appliedDataTableSubFilterKeySet.has(key)
         || this.appliedDataTableSubFilterKeySet.has(rangeParams) || this.appliedDataTableSubFilterKeySet.has(dateParams))) {
         this.filterApplied = true;
+      }
+    });
+  }
+
+  checkForValidFilters() {
+    Object.keys(this.overallFilters).forEach(filter => {
+      let filterKey = filter.split('__')[0];
+      let index = this.datatable_filters.findIndex(el => el.field_config.key === filterKey);
+      if (index === -1) {
+        delete this.filters[filter];
+      } else {
+        this.filters[filter] = this.overallFilters[filter];
       }
     });
   }

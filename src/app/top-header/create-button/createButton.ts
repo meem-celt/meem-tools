@@ -65,4 +65,11 @@ export namespace CreateButton {
             }
         ]
     };
+
+    export const navigationUrl:{} = {
+        'createLead' : 'core/leadDetail/',
+        'createAdvertiser' : 'channels/advertiser/',
+        'createAgency' : 'channels/agency/',
+        'createBrand' : 'channels/brand/'
+    }   
 }
