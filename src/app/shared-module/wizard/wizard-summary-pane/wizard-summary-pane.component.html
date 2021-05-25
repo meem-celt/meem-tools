@@ -72,6 +72,6 @@
     <div class="footer">
         <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn">Save & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(false)"
-            class="btn btn-primary">{{ id ? 'Update Line Item' : 'Create Line Item'}}</button>
+            class="btn btn-primary">{{ wizardTitle }}</button>
     </div>
 </div>

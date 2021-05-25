@@ -18,6 +18,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
+  @Input() wizardTitle: string;
 
   @Output() public lineItemCreated = new EventEmitter<{}>();
 
