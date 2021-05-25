@@ -462,11 +462,6 @@ export class FieldControlService {
             field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
           }
           break;
-        case (InputFieldConfig.simpleDropDown):
-          if ('metaData' in field && 'additional_keys' in field.metaData) {
-            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
-          }          
-          break;
       }
     });
     return keys;

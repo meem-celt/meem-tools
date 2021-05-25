@@ -72,8 +72,9 @@ export class ProposalDetailComponent {
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': 'icon2-proposal', 'data': this.data, 'id': this.id,
-                    'filterKey': 'id'
+                    'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,
+                    'filterKey': 'id', 'iconHTML': 
+                    '<span class="icon3-proposal ic-24 w-color"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>'
                 });
                 this.breadcrumbService.addBreadcrumb({ type: 'Proposal Detail', label: this.data.name, url: this.router.url })
             }, 500);

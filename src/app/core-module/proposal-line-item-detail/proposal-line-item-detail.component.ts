@@ -92,8 +92,9 @@ export class ProposalLineItemDetailComponent {
       if (this.data) {
         setTimeout(() => {
           this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon2-line-item', 'data': this.data, 'id': this.id,
-            'filterKey': 'lineItem'
+            'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,
+            'filterKey': 'lineItem', 'iconHTML': 
+            '<span class="icon3-proposal-line-item ic-24 w-color"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></span>'
           });
         }, 300);
       }
