@@ -432,8 +432,12 @@ export class FieldControlService {
       switch (field['controlType']) {
         case (InputFieldConfig.datepickerRange):
           if ('metaData' in field && 'range_keys' in field.metaData) {
-            keys.push(field.metaData['range_keys']['start_date'])
-            keys.push(field.metaData['range_keys']['end_date'])
+            if (field.metaData['range_keys'].hasOwnProperty('start_date')) {
+              keys.push(field.metaData['range_keys']['start_date'])
+            }
+            if (field.metaData['range_keys'].hasOwnProperty('end_date')) {
+              keys.push(field.metaData['range_keys']['end_date'])
+            }
           }
         case (InputFieldConfig.datepickerRangeWithTimepicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {

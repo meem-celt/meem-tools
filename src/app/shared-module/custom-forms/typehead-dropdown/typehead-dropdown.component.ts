@@ -2,6 +2,7 @@ import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, C
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -21,7 +22,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   fetchDropdOwnData = false;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private route: Router) {
   }
 
   ngAfterViewInit() {
@@ -52,6 +54,30 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     });
 
     this.cdr.detectChanges();
+  }
+
+  setValueOnRouteMatch() {
+    if (this.fields.metaData['disableBasedOnRoute']) {
+      let urls = Object.keys(this.fields.metaData)
+      urls = urls.filter(el => el !== 'disableBasedOnRoute');
+
+      // URL to Match 
+      let urlToMatch;
+      urlToMatch = this.route.url.split('/');
+      let id = urlToMatch.pop();
+      urlToMatch = urlToMatch.join('/')
+      if (urls.includes(urlToMatch)) {
+        let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        this.service.getBaseURL(url).subscribe(data => {
+          if (data && data.results && data.results[0] && data.results[0]) {
+            if (data.results[0].hasOwnProperty('id')){
+              this.form.controls[this.fields.key].setValue(data.results[0]);
+              this.fields.disabled = true;
+            }
+          }
+        });
+      }
+    }
   }
 
   setValueOnChange() {
