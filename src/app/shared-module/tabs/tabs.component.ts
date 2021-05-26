@@ -137,15 +137,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
                     name: activeTab.name
                   }
               }
-              if (activeTab['metaFilters']['param'] === 'teams') {
-                  this.activeConfig = activeTab.dataConfig;
-                  this.customConfig = {
-                    ...this.customConfig,
-                    url: activeTab.countEndPoint + this.teamId,
-                    name: activeTab.name
-                  }
-              }
-              break;
           }
         } else {
           this.activeConfig = activeTab.dataConfig;
@@ -243,18 +234,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
                 });
               }
               break;
-            case 'teams':
-              if (this.teamId) {
-                element.countEndPoint = element.countEndPoint;
-              } else {
-                this.getUserId().then(result => {
-                  this.userId = result;
-                  this.getTeamId().then(result => {
-                    this.teamId = result;
-                    element.countEndPoint = element.countEndPoint + this.teamId + '&';
-                  })
-                });
-              }
+
           }
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';

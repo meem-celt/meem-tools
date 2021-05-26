@@ -339,17 +339,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
                   })
                   break;
   
-                case 'teams':
-                  this.getUserId().then(userId => {
-                    this.userId = userId;
-                    this.getTeamId().then(teamId => {
-                      this.teamId = teamId;
-                      this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.teamId);
-                      this.dataURL = result.dataURL + this.teamId + '&';
-                      this.fetch(this.offset);
-                    })
-                  })
-                  break;
               }
             } else {
               this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
