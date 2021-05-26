@@ -394,5 +394,12 @@ export class BasicComponent implements AfterViewInit {
  getContentIcon(model) {
   return this.searchModels.find(el => el.model === model)['icon_classes'];
  }
+
+ isHTMLString(value) {
+   if (value.includes("<div") || value.includes("<span")) {
+     return true;
+   }
+   return false;
+ }
  
 }
