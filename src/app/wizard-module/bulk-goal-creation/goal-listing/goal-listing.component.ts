@@ -209,7 +209,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setGoalSelected(adserver, index) { 
-    this.goalSelected = {};   
+    this.goalSelected = {};
+    sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
   }

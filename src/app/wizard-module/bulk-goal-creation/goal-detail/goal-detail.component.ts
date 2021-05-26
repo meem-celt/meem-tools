@@ -47,13 +47,14 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       event.controls['goalTemplate'].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
-            if ((prevValue === 1) || (prevValue.id !== selectedValue.id)) {
-              const values = Object.assign({}, event.value);
-              Object.keys(values).forEach( key => {
-                if (values[key]) {
-                  values[key] = null;
-                }
-              })
+            if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
+                          && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)) {
+              let values = Object.assign({}, event.value);
+              // Object.keys(values).forEach( key => {
+              //   if (values[key]) {
+              //     values[key] = null;
+              //   }
+              // })
               this.savePresetDataToCurrentGoal(selectedValue, values);
             }
           }
@@ -163,19 +164,21 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   savePresetDataToCurrentGoal(data, values) {
     const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
-    this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
-      Object.assign(result, {'goalTemplate': data});
-      result = Object.assign({}, values, result);
-      if (result.hasOwnProperty('id')) {
-        delete result['id'];
-      }
-      if (result.hasOwnProperty('name')) {
-        delete result['name'];
-      }
-      Object.assign(this.getDataAdserver(), result);
-      this.goalData = this.getDataAdserver();
-      this.valueUpdated.emit(false);
-    });
+    if (data && data.hasOwnProperty('id')) {
+      this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
+        Object.assign(result, {'goalTemplate': data});
+        result = Object.assign({}, values, result);
+        if (result.hasOwnProperty('id')) {
+          delete result['id'];
+        }
+        if (result.hasOwnProperty('name')) {
+          delete result['name'];
+        }
+        Object.assign(this.getDataAdserver(), result);
+        this.goalData = this.getDataAdserver();
+        this.valueUpdated.emit(false);
+      });
+    }
   }
 
   saveProcessedData(event) {

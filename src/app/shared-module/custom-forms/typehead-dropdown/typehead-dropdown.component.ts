@@ -153,12 +153,52 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setUrlByOtherField(lookUp, id) {
-    if(lookUp['setUrl']) {
-      this.form.controls[this.fields.key].setValue('');
+    if (lookUp['setUrl']) {
       let url = this.fields.metaData['lookUp']['fieldUrl'];
-      url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';
-      this.fields.url = url;        
+      if (lookUp['setUrlByName']) {
+        let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
+        if (name) {
+          this.fields.disabled = false;
+          url = url + name + '/?fields=id,name&';
+        }
+        else {
+          this.fields.disabled = true;
+          return;
+        }
+      } else if (lookUp['customParamKey']) {
+        if (Array.isArray(lookUp['customParamKey'])) {
+          lookUp['customParamKey'].forEach(el => {
+            let id = this.form.controls[el['key']].value ? this.form.controls[el['key']].value['id'] : undefined;
+            if (id) {
+              url = url + el['value'] + '=' + id + '&';
+            }
+          })
+        } else {
+          url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';
+        }
+        if (lookUp['wizardLookUpKey']) {
+          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizardProcessed';
+          let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
+          url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
+        }
+      } else {
+        url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';
+      }
+      if (lookUp['setUrlByField']) {
+        url = this.fields.metaData['lookUp']['fieldUrl'];
+        let field_url = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value[this.fields.metaData['lookUp']['setUrlByField']];
+        if (field_url) {
+          this.fields.disabled = false;
+          url = url + field_url + '/?fields=id,name&';
+        }
+        else {
+          this.fields.disabled = true;
+          return;
+        }
+      }
+      this.fields.url = url;
     }
+    this.getData();
   }
 
   setDefaultValue() {
