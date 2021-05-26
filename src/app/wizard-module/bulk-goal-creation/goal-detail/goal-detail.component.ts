@@ -2,7 +2,6 @@ import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, Simpl
 import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
-import { BulkUpload } from '../../_service/bulkUpload.service';
 
 @Component({
   selector: 'wizard-goal-detail',

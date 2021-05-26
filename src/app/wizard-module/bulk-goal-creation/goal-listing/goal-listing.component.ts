@@ -35,7 +35,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     private api: ApiService) { }
 
   ngOnInit(): void {
-    this.createNewForm();
+    // this.createNewForm();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -73,11 +73,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
   setFormGroupTemplate(form: FormGroup, adserver) {
     Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
     setTimeout(() => {
-      this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
-        if (result) {
-          this.savePresetDataToCurrentGoal(result, adserver);
-        }
-      });
+      if (this.goalTemplateFormGroup[adserver].controls.hasOwnProperty('goalTemplate')) {
+        this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
+          if (result) {
+            this.savePresetDataToCurrentGoal(result, adserver);
+          }
+        });
+      }
     }, 500);
   }
 
@@ -141,19 +143,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  createNewForm() {
-    this.api.getFormGroupConfiguration('goalTemplate').subscribe(result => {
-      if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
-        this.fields = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
-        this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-        this.form.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
-          if (result) {
-            console.log(result);
-          }
-        });
-      }
-    });
-  }
+  // createNewForm() {
+  //   this.api.getFormGroupConfiguration('goalTemplate').subscribe(result => {
+  //     if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
+  //       this.fields = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
+  //       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+  //       this.form.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+  //         if (result) {
+  //           console.log(result);
+  //         }
+  //       });
+  //     }
+  //   });
+  // }
 
   submitForm(event) {
 
@@ -177,6 +179,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   addGoal(adserver) {
+    console.log(this.data, adserver)
     this.getGoals().push(this.getRawPushGoalData(adserver));
     this.addProcessGoal(adserver);
   }
