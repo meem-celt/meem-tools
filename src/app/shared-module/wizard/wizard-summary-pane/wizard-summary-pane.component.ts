@@ -138,10 +138,11 @@ export class WizardSummaryPaneComponent {
     this.wizardService.setSubmitted(true);
     let title;
     if (this.wizardTitle.includes('Create')) {
-      title = this.wizardTitle.replace('Create ', '');
+      title = this.wizardTitle.replace('Create ', '').toLowerCase();
     } else if (this.wizardTitle.includes('Edit')) {
-      title = this.wizardTitle.replace('Edit ', '');
+      title = this.wizardTitle.replace('Edit ', '').toLowerCase();
     }
+    title = title.charAt(0).toUpperCase() + title.slice(1);
     if (!this.id) {
       this.service.createLineItem(formatted_data).subscribe(result => {
         if (result) {
