@@ -7,9 +7,9 @@
     <div *ngIf="isLoginPage">
         <app-login></app-login>
     </div>
-    <div class="footer-class d-flex col-12 p-0 justify-content-center align-items-center py-4">
+    <div class="d-flex col-12 p-0 justify-content-center align-items-center py-4" [ngClass]="isLoginPage ? 'bg-color-login' : ''">
         <div id="footer-text" class="container-fluid d-flex  align-items-center justify-content-center" 
-                    [ngClass]="isLoginPage ? 'bg-color-login' : ''" style="clear: both;">
+                     style="clear: both;">
                     <div class="t-12 {{ fullDarkPage }}">Powered by Voiro</div> 
                     &nbsp;&nbsp;&nbsp;&nbsp;<div>|</div>&nbsp;&nbsp;&nbsp;&nbsp;
                     <div class="t-12">
