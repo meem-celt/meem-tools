@@ -165,13 +165,17 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return this.getGoals(adserver).length;
   }
 
-  getRawPushGoalData(server) {
+  getRawPushGoalData(server, default_data) {
     const name = "Goal ".concat((this.getCount(server) + 1).toString());
     let data = {
       'name': name,
       'server': server,
       'targetingJSON': {}
     };
+    if (default_data.hasOwnProperty('id')) {
+      delete default_data['id'];
+    }
+    Object.assign(data, default_data);
     if (this.goalTemplateData.hasOwnProperty(server.id)) {
       Object.assign(data, this.goalTemplateData[server.id]);
     }
@@ -179,18 +183,28 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   addGoal(adserver) {
-    console.log(this.data, adserver)
-    this.getGoals().push(this.getRawPushGoalData(adserver));
-    this.addProcessGoal(adserver);
+    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams({'server_id': adserver.id, 'fields': 'ad_server_defaults,ad_server_defaults_processed' }))
+    .subscribe((result) => {
+      if (result) {
+        this.getGoals().push(this.getRawPushGoalData(adserver, result['ad_server_defaults']));
+        this.addProcessGoal(adserver, result['ad_server_defaults_processed']);
+      }
+    });
+    
   }
 
-  addProcessGoal(adserver) {
+  addProcessGoal(adserver, default_data) {
     const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
-    this.processedData[this.bulkNode].push({
+    let data = {
       'name': name,
       'server': adserver.id,
       'targetingJSON': {}
-    });
+    };
+    if (default_data.hasOwnProperty('id')) {
+      delete default_data['id'];
+    }
+    Object.assign(data, default_data);
+    this.processedData[this.bulkNode].push(data);
   }
 
   getSelectedGoal(adserver) {
