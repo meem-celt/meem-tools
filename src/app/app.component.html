@@ -29,3 +29,11 @@
 <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [formName]="paneKey" [id]="editID" *ngIf="editButtonToggle" (closed)="editButtonToggle=false;" appPaneClose></app-side-pane>
 </div>
+
+<div class="side-pane" [ngClass]="addActionButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [formName]="paneKey" [id]="editID" [isActionItemPane]="isActionItemPane" *ngIf="addActionButtonToggle" [parentEntityId]="parentEntityId" appPaneClose></app-side-pane>
+ </div>
+
+<div class="side-pane" [ngClass]="editActionButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [formName]="paneKey" [id]="editID" [name]="editName" [isActionItemPane]="isActionItemPane" *ngIf="editActionButtonToggle" (closed)="editActionButtonToggle=false;" appPaneClose></app-side-pane>
+</div>

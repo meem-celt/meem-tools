@@ -2,6 +2,7 @@ import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, C
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -21,6 +22,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   fetchDropdOwnData = false;
 
   constructor(private service: ApiService,
+    private route: Router,
     private cdr: ChangeDetectorRef) {
   }
 
@@ -46,10 +48,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setSearchFilterByKey();
     this.checkIfDisabled();
     this.setValueOrUrlByOtherFields();
+    this.setValueByUrlParams();
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result ? result : [];
       this.setValueOnChange();
     });
+
+    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
+      this.fields.disabled = true;
+    }
 
     this.cdr.detectChanges();
   }
@@ -310,5 +317,19 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       return true;
     }
     return false;
+  }
+
+  setValueByUrlParams() {
+    if (this.fields.metaData['setValueByUrlParams']) {
+      let routes = this.route.url.split('/');
+      const pageId = routes[routes.length - 1];
+      if (this.route.url.includes(this.fields.metaData['routeURL'])) {
+        this.service.getBaseURL(this.fields.metaData['url'] + pageId + '/?field=id,name').subscribe(res => {
+          if (res) {
+            this.form.controls[this.fields.key].setValue(res);
+          }
+        });
+      }
+    }
   }
 }
