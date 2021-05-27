@@ -34,10 +34,27 @@
     (disableUpdate)="isTargetingButtonDisabled = $event">
     </app-targeting>
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
+    <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
+    (disableUpdate)="isTargetingButtonDisabled = $event" [activeConfig]="formGroup"></app-datatable-generic-form>
     <!-- targeting's footer-->
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'"  [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
         <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
     </div>
+    <div *ngSwitchCase="'datatableGenericFormComponent'">
+        <span *ngTemplateOutlet="datatable_footer"></span>
+    </div>
 </span>
 <app-snackbar></app-snackbar>
+
+
+
+
+
+<ng-template #datatable_footer>
+    <div class="d-flex justify-content-end mt-1 p-3 border-top footer"
+        [style.visibility]="!isAction ? 'visible' : 'hidden'">
+        <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
+    </div>
+</ng-template>
