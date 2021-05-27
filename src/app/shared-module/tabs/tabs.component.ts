@@ -337,6 +337,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       this.isReset = false;
       this.isUpdate = false;
       this.isAction = false;
+    } else {
+      this.isAction = true;
     }
   }
 }
