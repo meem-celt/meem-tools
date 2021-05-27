@@ -1,7 +1,7 @@
 <app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half
     style="max-height: 50vh;">
-    <div class="loadingAnim left-col w-100" style="height: 50vh; overflow-y: scroll">
+    <div class="loadingAnim left-col w-100" style="overflow-y: auto">
         <ng-container *ngFor="let col of documents;let j=index">
             <div class="{{col.type}}">
                 <div class="row m-0">
@@ -28,7 +28,7 @@
                     </div>
                 </div>
                 <div *ngIf="col.docs.length === 0" class="row m-0 mt-2">
-                    <div class="col text-center my-4 blue-haze-color">No {{col.name}}</div>
+                    <div class="col text-uppercase text-center my-4 blue-haze-color">No {{col.name}}</div>
                 </div>
                 <div *ngIf="col.docs.length > 0" class="row m-0 mt-2">
                     <div (click)="openFilePreviewModal(i,j,col)" *ngFor="let doc of col.docs; let i=index"

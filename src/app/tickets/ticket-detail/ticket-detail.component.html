@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 p-0 ticket-detail">
     <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
-            <div class="col-9 p-0">
+            <div class="col-8 p-0">
                 <div class="caption d-flex w-100" @title>
                     <div class="col-6 pl-0 h-100">
                         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
@@ -30,6 +30,9 @@
                             </form>
                         </div>
                         <div class="d-flex row mx-0">
+                            <app-skelton-loader *ngIf="!metaDataLoaded" width="1024" height="240" backgroundColor="#2E3146" bottom="0"
+                            backgroundAnimationColor="#22263C">
+                            </app-skelton-loader>
                             <!-- metadata -->
                             <metadata [data_dict]="metaData" class="w-80 mr-2" *ngIf="metaDataLoaded && metaData">
                             </metadata>
@@ -40,7 +43,9 @@
                     </div>
                 </div>
             </div>
-            <app-ticket-timeline></app-ticket-timeline>
+            <div class="col-4 pr-0">
+                <app-ticket-timeline [id]="id" [showHeader]="true"></app-ticket-timeline>
+            </div>
         </div>
     </div>
 </div>

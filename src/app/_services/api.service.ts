@@ -427,10 +427,14 @@ export class ApiService {
     return this.http.get<any>(this.config.reports + 'reconReport/' + goalId + '/', {headers: this.headers})
   }
 
-  getLeadReconReport(leadId):Observable<any> {
-    return this.http.get<any>(this.config.reports + 'reconReportByLead/' + leadId + '/', {headers: this.headers})
+  getTicketTimeline(id): Observable<any> {
+    return this.http.get<any>(this.config.ticket + id + '/ticket_timeline/', { headers: this.headers });
   }
 
+  getLeadReconReport(leadId): Observable<any> {
+    return this.http.get<any>(this.config.reports + 'reconReportByLead/' + leadId + '/', { headers: this.headers })
+  }
+  
   getreconReportHistoryByGoal(params):Observable<any> {
     return this.http.get<any>(this.config.reports + 'reconReportHistory/?' + params, {headers: this.headers})
   }

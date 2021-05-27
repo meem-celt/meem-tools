@@ -26,7 +26,7 @@
             </div>
         </div>
         <div *ngIf="roDocuments.length === 0" class="row m-0 mt-2">
-            <div class="col text-center my-4 blue-haze-color">No RO Documents</div>
+            <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention | async }} Documents</div>
         </div>
         <div *ngIf="roDocuments.length > 0" class="row m-0 mt-2">
             <div (click)="openFilePreviewModal(i, 'uploadRODocuments')" *ngFor="let doc of roDocuments; let i=index" class="doc-preview-wrapper">
@@ -69,7 +69,7 @@
             <span class="sbh-14 d-color">Deal Grid Documents ({{dealGridDocuments.length}})</span>
         </div>
         <div *ngIf="dealGridDocuments.length === 0" class="row m-0">
-            <div class="col text-center my-4 blue-haze-color">No Deal Grid Documents</div>
+            <div class="col text-uppercase text-center my-4 blue-haze-color">No Deal Grid Documents</div>
         </div>
         <div *ngIf="dealGridDocuments.length > 0" class="row m-0 my-4">
             <div (click)="openFilePreviewModal(i, 'uploadDealGrid')" *ngFor="let doc of dealGridDocuments; let i = index" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
@@ -88,7 +88,7 @@
             <span class="sbh-14 d-color">Supporting Documents ({{supportingDocuments.length}})</span>
         </div>
         <div *ngIf="supportingDocuments.length === 0" class="row m-0">
-            <div class="col text-center my-4 blue-haze-color">No Supporting Documents</div>
+            <div class="col text-uppercase text-center my-4 blue-haze-color">No Supporting Documents</div>
         </div>
         <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
             <div (click)="openFilePreviewModal(i, 'uploadSupportingDocs')" *ngFor="let doc of supportingDocuments; let i = index" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
