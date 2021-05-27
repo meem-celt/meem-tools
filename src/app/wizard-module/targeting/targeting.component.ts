@@ -1,4 +1,5 @@
 import { Component, Input, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Utility } from '../../_helper/utils';
 @Component({
   selector: 'wizard-targeting',
   templateUrl: './targeting.component.html',
@@ -8,13 +9,17 @@ export class TargetingComponent implements OnInit {
   @Input() targetingData = {};
   @Input() targetingType: string = 'goal';
   @Input() submit;
-  @Input() tabMeta: any;
-  preset: string;
+  @Input() tabMeta;
+
   @Output() public valueUpdated = new EventEmitter<boolean>();
   server: string;
   data: any;
   isTargeting = false;
+  dataPickUpKey: string;
+  preset: string;
+
   constructor() { }
+  
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.data && this.data.hasOwnProperty('server')) {
@@ -27,6 +32,7 @@ export class TargetingComponent implements OnInit {
      }
     }
   }
+
   ngOnChanges(changes: SimpleChanges) {
     if(changes && changes.submit && changes.submit.currentValue !== undefined) {
       if(!this.isTargeting) {
@@ -39,8 +45,12 @@ export class TargetingComponent implements OnInit {
         this.targetingType = undefined;
         this.preset = this.tabMeta['targetingType'];
       }
+      if (this.tabMeta.hasOwnProperty('dataPickUpKey') && this.tabMeta['dataPickUpKey']) {
+        this.dataPickUpKey = this.tabMeta['dataPickUpKey'];
+      }
     }
   }
+
   submitForm(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     Object.assign(data, event);
@@ -49,13 +59,17 @@ export class TargetingComponent implements OnInit {
       this.valueUpdated.emit(true);
     },500);
   }
+
   saveProcessedData(event) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
   }
+
   get targetingJSON() {
-    if (this.data && this.data.hasOwnProperty('targetingJSON')) {
+    if (this.dataPickUpKey && Utility.resolve(this.dataPickUpKey, this.data)) {
+      return Utility.resolve(this.dataPickUpKey, this.data);
+    } else if (this.data && this.data.hasOwnProperty('targetingJSON')) {
       return this.data['targetingJSON'];
     }
     return undefined;
