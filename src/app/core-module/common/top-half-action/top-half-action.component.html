@@ -45,7 +45,7 @@
     </div>
     <div [ngClass] = "isApproval ? 'col-3 ml-4' : 'col-2 ml-4'">
         <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()" class="btn btn-primary btn-md t-12"
-            style="display: block !important">{{ leadApprovalText }}</button>
+            style="display: block !important">{{ buttonText }}</button>
     </div>
 </div>
 

@@ -107,6 +107,10 @@ export class ApiService {
     return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id, { headers: this.headers });
   }
 
+  getLineItemnCountByLeadIdAndType(id,params): Observable<any> {
+    return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id + '&' + params, { headers: this.headers });
+  }
+
   getLeadEditFormData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
   }
