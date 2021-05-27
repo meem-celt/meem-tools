@@ -627,4 +627,12 @@ export class ApiService {
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
+
+  notifyMSIteam(data) {
+    return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyMSITeam/', data, {headers: new HttpHeaders()});
+  }
+
+  pushToPTP(data) {
+    return this.http.post<any>(this.config.adservers + 'pushToPTP/', data, {headers: new HttpHeaders()});
+  }
 }
