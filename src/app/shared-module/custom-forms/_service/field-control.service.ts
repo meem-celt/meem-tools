@@ -266,7 +266,9 @@ export class FieldControlService {
                 value[field['key']] = new Date(value[field['key']]).toISOString().split('T')[0];
                 formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
               } else {
-                formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+                if(value[field['key']]) {
+                  formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+                }
               }
             }
             break;
@@ -500,7 +502,9 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.singleDatePicker):
-          values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          if(field['key'] && formValue &&  formValue[field['key']]) {
+            values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          }
           break;
         case (InputFieldConfig.singleDatePickerWithTimePicker):
           const value = formValue[field['key']];
@@ -585,7 +589,7 @@ export class FieldControlService {
         case (InputFieldConfig.typeheadDropdown):
           if ('metaData' in field && 'additional_keys' in field.metaData) {
             field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
-          }      
+          }
           break;
       }
     });
