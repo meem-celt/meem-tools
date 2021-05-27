@@ -37,6 +37,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   successToast;
   failureToast;
   customTabs = [];
+  orignalCustomTabDataLength = 0;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -114,6 +115,9 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   getFormValues(form_name, form_config) {
     let routes = this.router.url.split('/');
     this.pageId = routes[routes.length - 1];
+    if(this.pageId) {
+      this.form['isEditForm'] = true;
+    }
     let feild = this.allFormConfigurations[form_name][0].fields.map(el => el.key).join(',');
     const datepickerRangeField = this.allFormConfigurations[form_name][0].fields.filter(el => el.controlType === 'datepickerRange');
     if (datepickerRangeField.length > 0) {
@@ -310,27 +314,31 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       if (tab.meta && tab.meta['postDataUrl']) {
         let customValuesUpdated = 0;
         if (customTabsValue.length > 0) {
-          customTabsValue.forEach(data => {
-            const isNotValid = Object.keys(data).some(el => data[el] === undefined || data[el] === null || data[el] === '');
-            if (!isNotValid) {
-              Object.keys(data).forEach(key => {
-                if (data[key] && data[key].hasOwnProperty("id")) {
-                  data[key] = data[key]['id'];
-                }
-              });
-              data['lead'] = this.pageId;
-              this.service.postFormDataBaseURL(tab.meta['postDataUrl'], data).subscribe(result => {
-                if (result) {
-                  customValuesUpdated += 1;
-                  if (customValuesUpdated == customTabsValue.length) {
-                    this.setToast(tab.success_snackbar.message);
+          customTabsValue.forEach((data, index) => {
+            if (index > this.orignalCustomTabDataLength - 1) {
+              const isNotValid = Object.keys(data).some(el => data[el] === undefined || data[el] === null || data[el] === '');
+              if (!isNotValid) {
+                Object.keys(data).forEach(key => {
+                  if (data[key] && data[key].hasOwnProperty("id")) {
+                    data[key] = data[key]['id'];
                   }
-                }
-              }, err => {
-                if (err) {
-                  this.setToast(tab.error_snackbar.message);
-                }
-              });
+                });
+                data['lead'] = this.pageId;
+                this.service.postFormDataBaseURL(tab.meta['postDataUrl'], data).subscribe(result => {
+                  if (result) {
+                    customValuesUpdated += 1;
+                    if (customValuesUpdated == customTabsValue.length) {
+                      this.setToast(tab.success_snackbar.message);
+                    }
+                  }
+                }, err => {
+                  if (err) {
+                    this.setToast(tab.error_snackbar.message);
+                  }
+                });
+              } else {
+                customValuesUpdated += 1;
+              }
             } else {
               customValuesUpdated += 1;
             }
@@ -356,6 +364,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
               customTabsData.push(data);
             }
           });
+          this.orignalCustomTabDataLength = customTabsData.length;
           this.formValues[this.formArrayName] = customTabsData;
           this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config, config.fields, this.formArrayName, this.formValues), this.formArrayName);
         }
