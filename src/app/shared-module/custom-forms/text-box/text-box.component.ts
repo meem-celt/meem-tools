@@ -135,7 +135,9 @@ export class TextBoxComponent implements AfterViewInit {
             url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
           }
         }
-        url += '&' + this.service.toQueryParams(this.params);
+        if(this.fields.metaData.hasOwnProperty("filtersParams")) {
+          url += '&' + this.service.toQueryParams(this.params);
+        }
         this.service.getBaseURL(url).subscribe(result => {
           if (result.results) {
             if (result.results.length > 0) {
