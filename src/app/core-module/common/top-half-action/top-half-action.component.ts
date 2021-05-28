@@ -8,6 +8,7 @@ import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/serv
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
+import { Utility } from '../../../_helper/utils';
 
 @Component({
   selector: 'app-top-half-action',
@@ -18,7 +19,8 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail','goalDetail'];
-  includePushAdServer = ['campaignDetail'];
+  includePushAdServerCampaign = ['campaignDetail'];
+  includePushAdServerProposal = ['proposalDetail'];
   hideIcon = false;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   isApproval = false;
@@ -69,48 +71,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       this.pageId = params['id'];
     });
 
-    this.includePushAdServer.forEach(route => {
-      if (this.router.url.includes(route)) {
-        this.pageConfig.getPageComponentActions().subscribe(result => {
-          const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
-          if (isPushToAdServer > -1) {
-            let params = {};
-            params['fields'] = 'id,name,adServer';
-            params['depth'] = 2;
-            if(this.pageId) {
-              this.api.getCampaignPushStatus(this.pageId).subscribe(campaignData => {
-                if(campaignData && campaignData.details) {
-                  this.campaignData = campaignData;
-                  this.isApproval = campaignData.goalsCount > 0 ? true : false;
-                  this.pushToMultipleGoals = campaignData.adServers.count > 1 ? true : false;
-                  this.loaded = true;
-                  this.buttonText = 'Push To Adserver';
-                  campaignData.adServers =  campaignData.adServers.filter(el => el !== 'Fixed'); 
-                  this.confirmModalText =  campaignData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${campaignData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
-                  if(campaignData.adServers.length > 1) {
-                    campaignData.adServers.forEach(adServer => {
-                      const server = {type: adServer, name : `Push to ${adServer}`};
-                      this.adServerPush.push(server);
-                    });
-                  }
-                  if(campaignData.adServers.length === 1) {
-                    this.adServer = {type: campaignData.adServers[0], 'name' : `Push to ${campaignData.adServers[0]}`}
-                  }
-                  this.cancelText = 'No';
-                  this.submitText = 'Yes';
-                  this.icon = 'icon2-pushed';
-                }
-              },err  => {
-                if(err) {
-                  this.loaded = true;
-                  this.isApproval = false;
-                }
-              });
-            }
-          }
-        });
-      }
-    });
+    this.checkPushToAdServer();
 
     this.includeReconIconRoutes.forEach(route => {
       if (this.router.url.includes(route)) {
@@ -317,14 +278,20 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     if(adServerIds && this.pageId) {
-      this.api.pushCampaignToAdServer(this.pageId, adServerIds).subscribe(result => {
+      let context;
+      if (this.includePushAdServerProposal.some(el => this.router.url.includes(el))) {
+        context = 'proposal';
+      } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
+        context = 'campaign';
+      }
+      this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           let isGoalPushStarted = false;
           let isError = false;
           this.isSubmit = false;
           this.modalService.hide(22);
           if (result.flag) {
-            this.setToast('Campaign has been pushed to adServer');
+            this.setToast( Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
           }
           result.forEach(serverData => {
@@ -339,15 +306,15 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               isError = true;
               let data = {
                 "name": this.campaignData.name,
-                "type": 'campaign',
+                "type": context,
                 "id": this.pageId, "lastModified": new Date(), "errorsCount": serverData.errorList.length, "errorDetails": serverData.errorList,
-                "url": "core/campaignDetail/" + this.pageId
+                "url": this.router.url
               }
               this.errorsHandling.add(data);
             }
           });
           if (isError) {
-            this.setToast('This Campaign cannot be pushed to Ad Server because it contains errors');
+            this.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors');
           }
           if (isGoalPushStarted) {
             this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -356,7 +323,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }, () => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast('Campaign has not been pushed to adServer');
+        this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
       });
     }
   }
@@ -384,6 +351,56 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     this.isSubmit = false;
     this.modalService.hide(22);
     this.setToast('There is some problem with configuration. Please Check configuration');
+  }
+
+  checkPushToAdServer() {
+    let context;
+    if (this.includePushAdServerProposal.some(el => this.router.url.includes(el))) {
+      context = 'proposal';
+    } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
+      context = 'campaign';
+    }
+    if (context) {
+      this.pageConfig.getPageComponentActions().subscribe(result => {
+        const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
+        if (isPushToAdServer > -1) {
+          if(this.pageId) {
+            this.api.getCampaignORProposalPushStatus(context, this.pageId).subscribe(pushData => {
+              if(pushData && pushData.details) {
+                this.campaignData = pushData;
+                if (context === 'campaign') {
+                  this.isApproval = pushData.goalsCount > 0 ? true : false;
+                } else {
+                  this.isApproval = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
+                }
+                this.pushToMultipleGoals = pushData.adServers.count > 1 ? true : false;
+                this.loaded = true;
+                this.buttonText = 'Push To Adserver';
+                pushData.adServers =  pushData.adServers.filter(el => el !== 'Fixed'); 
+                this.confirmModalText =  pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                if(pushData.adServers.length > 1) {
+                  pushData.adServers.forEach(adServer => {
+                    const server = {type: adServer, name : `Push to ${adServer}`};
+                    this.adServerPush.push(server);
+                  });
+                }
+                if(pushData.adServers.length === 1) {
+                  this.adServer = {type: pushData.adServers[0], 'name' : `Push to ${pushData.adServers[0]}`}
+                }
+                this.cancelText = 'No';
+                this.submitText = 'Yes';
+                this.icon = 'icon2-pushed';
+              }
+            },err  => {
+              if(err) {
+                this.loaded = true;
+                this.isApproval = false;
+              }
+            });
+          }
+        }
+      });
+    }
   }
 
   ngAfterViewInit() {
