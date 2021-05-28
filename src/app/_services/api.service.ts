@@ -100,7 +100,7 @@ export class ApiService {
     return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead', { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type', { headers: this.headers });
   }
 
   getLineItemnCountByLeadId(id): Observable<any> {
@@ -364,7 +364,7 @@ export class ApiService {
   setGoalTargetingData(data, id) {
     return this.http.post(this.config.goal + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
-
+  
   postReportDownload(jsonRequest): Observable<any> {
     return this.http.post<any>(this.config.reportsJob + 'generate_report/', jsonRequest, { headers: this.headers });
   }
@@ -450,7 +450,7 @@ export class ApiService {
   getLeadReconReport(leadId): Observable<any> {
     return this.http.get<any>(this.config.reports + 'reconReportByLead/' + leadId + '/', { headers: this.headers })
   }
-
+  
   getreconReportHistoryByGoal(params): Observable<any> {
     return this.http.get<any>(this.config.reports + 'reconReportHistory/?' + params, { headers: this.headers })
   }
@@ -556,9 +556,9 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, params, { headers: new HttpHeaders() });
   }
 
-  getAssociationsCount(model, name) {
-    return this.http.get<any>(this.config.core + '/' + model + '/count/?name=' + name, { headers: this.headers });
-  }
+  getAssociationsCount(model, params) {
+    return this.http.get<any>(this.config.core + '/' + model + '/count/?'+ this.toQueryParams(params), { headers: this.headers });
+  } 
 
   submitApprovalForLead(leadId, data) {
     return this.http.post<any>(this.config.core + '/lead/' + leadId + '/validate_lead/', data, { headers: this.headers });
@@ -643,7 +643,7 @@ export class ApiService {
   pushToPTP(data) {
     return this.http.post<any>(this.config.adservers + 'pushToPTP/', data, {headers: new HttpHeaders()});
   }
-  
+
   getBulkOperationTemplate(id, params = {}) {
     return this.http.get(this.config.lead + id.toString() + '/download_bulk_upload_template/?'.concat(this.toQueryParams(params)), { responseType: 'blob' });
   }
