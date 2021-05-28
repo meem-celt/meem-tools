@@ -131,15 +131,6 @@ export class BasicDetailsComponent implements OnInit {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
     let leadAPI: any;
-    if(localStorage.getItem('leadId')) {
-      const param = {'fields': 'id,name,brand__id,brand__name', 'depth': 1};
-      this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
-        if(result) {
-          this.form.controls['lead'].setValue({'id': result.id, 'name': result.name});
-          this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
-        }
-      });
-    }
     // console.log(Object.assign({}, this.form))
     this.form.controls['lead'].valueChanges.subscribe(value => {
       if (value && value.hasOwnProperty('id')) {

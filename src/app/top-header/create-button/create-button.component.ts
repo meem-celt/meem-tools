@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
@@ -15,18 +16,36 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 })
 export class CreateButtonComponent implements OnInit {
   createConfig = [];
+  adserverList = [];
 
   constructor(private dataShare: DataShareService,
-    public router: Router,private modalService: BsModalService,
+    private service: ApiService,
+    public router: Router,
+    private modalService: BsModalService,
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService) { }
 
   ngOnInit() {
+    // this.getAdServerList();
     this.config(this.router.url);
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
         this.createConfig = [];
         this.config(val.url);
+      }
+    });
+    
+  }
+
+  getAdServerList() {
+    this.service.getBaseURL('core/adServer/?fields=id,name&ordering=id&isActive=true&is_deleted=false').subscribe(result => {
+      if (result.results && result.results.length > 0) {
+        this.adserverList = result.results.map(element => {
+          return {
+            "name": "Create Goal Template - ".concat(element.name),
+            "key": CreateButton.createGoalTemplate.concat(element.name)
+          }
+        });;
       }
     });
   }
