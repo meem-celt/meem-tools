@@ -9,13 +9,15 @@ import { FormGroup } from '@angular/forms';
 export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-
+  width = 90;
   active = false;
 
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef) {
+    document.documentElement.style.setProperty('--toggleFieldTransformValue', "65px");
+  }
 
   ngAfterViewInit(): void {
     if(this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value 
@@ -24,10 +26,15 @@ export class ToggleFieldComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(this.active);
     }
-    this.setCustomName();
+    this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+      if (value!== undefined) {
+        this.active = Boolean(value);
+      }
+    });
+    this.setCustom();
   }
 
-  setCustomName() {
+  setCustom() {
     if (this.fields.metaData) {
       if (this.fields.metaData['activeName']) {
         this.activeName = this.fields.metaData['activeName'];
@@ -35,11 +42,23 @@ export class ToggleFieldComponent implements AfterViewInit {
       if (this.fields.metaData['inActiveName']) {
         this.inActiveName = this.fields.metaData['inActiveName'];
       }
+      if (this.fields.metaData['initialValue']) {
+        this.active = this.fields.metaData['initialValue'];
+        this.form.controls[this.fields.key].setValue(this.active);
+      }
+      if (this.fields.metaData['width']) {
+        this.width = this.fields.metaData['width'];
+        document.documentElement.style.setProperty('--toggleFieldTransformValue', (this.width - 25).toString().concat("px"));
+      }
     }
     this.cdr.detectChanges();
   }
 
   change(event) {
     this.form.controls[this.fields.key].setValue(this.active);
+  }
+
+  get sliderProperty() {
+    return  (this.width - 25).toString().concat('px');
   }
 }

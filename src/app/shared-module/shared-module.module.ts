@@ -125,6 +125,9 @@ import { TextAreaComponent } from './custom-forms/text-area/text-area.component'
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
+import { CommonFormComponent } from './common-form/common-form.component';
+import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
+import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 
@@ -233,6 +236,9 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
+    CommonFormComponent,
+    DoubleClickFieldComponent,
+    CommonTextFormatComponent,
     ClientNameConventionPipe
   ],
   imports: [
@@ -287,7 +293,12 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     UploadModalComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
+    CommonFormComponent,
+    TargetingComponent,
+    DoubleClickFieldComponent,
+    CommonDatatableComponent,
     TypeIconPipe,
+    CommonTextFormatComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe
   ],

@@ -357,8 +357,8 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/' + id + '/targeting_details/', { headers: this.headers });
   }
 
-  setGoalTargetingData(data) {
-    return this.http.post(this.config.targeting + 'createOrUpdateTargetingDFPNew/', data, { headers: this.headers });
+  setGoalTargetingData(data, id) {
+    return this.http.post(this.config.goal + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
   postReportDownload(jsonRequest): Observable<any> {
@@ -630,5 +630,9 @@ export class ApiService {
   
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
+  }
+
+  getBulkOperationTemplate(id, params = {}) {
+    return this.http.get(this.config.lead + id.toString() + '/download_bulk_upload_template/?'.concat(this.toQueryParams(params)), { responseType: 'blob' });
   }
 }

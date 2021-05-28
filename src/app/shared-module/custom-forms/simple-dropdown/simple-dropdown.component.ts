@@ -15,21 +15,34 @@ export class SimpleDropdownComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value){
+    if (this.fields.metaData['hasCustomOptions']) {
+      this.options = this.fields.metaData['customOptions'];
+      this.form.controls[this.fields.key].setValue('');
+    }
+    if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');
     }
   }
 
   getValue() {
-    let val = this.form.controls[this.fields.key].value === 'IS_NOT' ? 'IS NOT' : this.form.controls[this.fields.key].value;
-    return val;
+    if (!this.fields.metaData['hasCustomOptions']) {
+      let val = this.form.controls[this.fields.key].value === 'IS_NOT' ? 'IS NOT' : this.form.controls[this.fields.key].value;
+      return val;
+    } else if (this.fields.metaData['hasCustomOptions']) {
+      let val = this.form.controls[this.fields.key].value ? this.form.controls[this.fields.key].value['name'] : null;
+      return val;
+    }
   }
 
   setValue(opt){
-    if(opt.name === 'IS NOT') {
-      opt.name = "IS_NOT";
+    if (!this.fields.metaData['hasCustomOptions']) {
+      if(opt.name === 'IS NOT') {
+        opt.name = "IS_NOT";
+      }
+      this.form.controls[this.fields.key].setValue(opt.name);
+    } else if (this.fields.metaData['hasCustomOptions']) {
+      this.form.controls[this.fields.key].setValue(opt);
     }
-    this.form.controls[this.fields.key].setValue(opt.name);
     this.show = false;
   }
 
