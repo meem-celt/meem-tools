@@ -163,8 +163,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setUrlByOtherField(lookUp, id) {
-    if(lookUp['setUrl']) {
-      this.form.controls[this.fields.key].setValue('');
+    if (lookUp['setUrl']) {
+      // this.form.controls[this.fields.key].setValue('');
       let url = this.fields.metaData['lookUp']['fieldUrl'];
       if (lookUp['setUrlByName']) {
         let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
