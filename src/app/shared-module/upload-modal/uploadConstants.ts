@@ -6,7 +6,7 @@ export const GENERIC_DOC_UPLOAD = {
 }
 
 export const DOC_UPLOAD = {
-    'LEAD_UPLOAD_RO': 'uploadScreenshotCampaign',
+    'LEAD_UPLOAD_RO': 'uploadROLeadForm',
     'LEAD_UPLOAD_DEAL_GRID': 'uploadDealGridLeadForm',
     'LEAD_UPLOAD_SUPPORTING': 'uploadSupportingDocsLeadForm',
     'TICKETS_UPLOAD': 'uploadTicketDocs'

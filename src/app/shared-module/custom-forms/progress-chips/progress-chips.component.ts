@@ -43,7 +43,11 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   setActiveChip() {
     if (this.fields.value) {
-      this.active = this.options.findIndex(p => p.id == this.fields.value.id);
+      if (this.fields.value.hasOwnProperty('id')) {
+        this.active = this.options.findIndex(p => p.id == this.fields.value.id);
+      } else {
+        this.active = this.options.findIndex(p => p.id == this.fields.value);
+      }
       this.hoverIndex = this.active;
       this.cdref.detectChanges();
     } else {
