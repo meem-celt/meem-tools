@@ -590,7 +590,7 @@ export class FieldControlService {
         case (InputFieldConfig.typeheadDropdown):
           if ('metaData' in field && 'additional_keys' in field.metaData) {
             field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
-          }
+          }         
           break;
       }
     });
