@@ -86,7 +86,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   savePresetDataToCurrentGoal(data, server) {
-    let params = {};
+    let params = { 'depth': 1 };
     const adServer = this.adServerList.find(el => el['id'] === server);
     if (this.tabConfig['meta'].hasOwnProperty('goalTemplateFields') && adServer) {
       params['fields'] = this.tabConfig['meta']['goalTemplateFields'][adServer['name']];

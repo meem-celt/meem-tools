@@ -18,6 +18,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() selectedGoalDelete: boolean;
   @Input() data;
   @Input() processedData;
+  @Input() tabConfig;
 
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
@@ -163,7 +164,14 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   savePresetDataToCurrentGoal(data, values) {
-    const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
+    let params = { 'depth': 1 };
+    const adServer = this.adServerList.find(el => el['id'] === this.goalSelection.adserver);
+    if (this.tabConfig['meta'].hasOwnProperty('goalTemplateFields') && adServer) {
+      params['fields'] = this.tabConfig['meta']['goalTemplateFields'][adServer['name']];
+    } else {
+      console.error("goal Template fields are not configured.")
+    }
+    // const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
     if (data && data.hasOwnProperty('id')) {
       this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
         Object.assign(result, {'goalTemplate': data});
