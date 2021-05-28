@@ -7,8 +7,8 @@ import { MessagingService } from '../_services/messaging.service';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
-import { CreateButton } from '../top-header/create-button/createButton';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
 // import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 
@@ -83,11 +83,11 @@ export class HeaderComponent implements OnInit {
     if (config && config.type) {
       switch (config.type) {
         case 'formWizard':
-          // localStorage.removeItem(config.sessionStorage);
-          // this.modalService.show(WizardComponent, {
-          //   id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          //   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-          // });
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
           break;
         case 'sidePane':
           this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });

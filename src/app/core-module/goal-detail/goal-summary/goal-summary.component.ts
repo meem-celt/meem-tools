@@ -1,6 +1,4 @@
-import { Component, OnInit, Input, HostListener, SimpleChanges, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitter, AfterViewInit } from '@angular/core';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -9,7 +7,7 @@ import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utilit
   styleUrls: ['./goal-summary.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class GoalSummaryComponent {
+export class GoalSummaryComponent implements AfterViewInit {
   goalDetails = {};
   table: Array<{}>;
   isOpenStates = {};
@@ -20,26 +18,16 @@ export class GoalSummaryComponent {
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
   loaded = false;
-  constructor(private service: ApiService,
-    private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.goalSummary && changes.goalSummary.currentValue !== undefined) {
       this.getSummaryPaneData(changes.goalSummary.currentValue);
+    } else {
+      this.getSummaryPaneData({});
     }
   }
-
-  // @HostListener('click')
-  // clickInside() {
-  //   this.dataShare.toggleCloseDatePicker(false);
-  // }
-
-  // @HostListener('document:click')
-  // clickout() {
-  //   this.dataShare.toggleCloseDatePicker(true);
-  // }
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isOpenStates[i] = isOpen;
@@ -50,9 +38,9 @@ export class GoalSummaryComponent {
       this.loaded = true;
     }, 500);
   }
- 
+
   getFrequencyTable(frequencytableDetails) {
-    //Creates a display format for the frequencytable
+    // Creates a display format for the frequencytable
     let frequencyTableHTML = "";
     let frequencySelected = [];
     frequencytableDetails.forEach(element => {
@@ -62,7 +50,7 @@ export class GoalSummaryComponent {
     });
     if (frequencySelected.length > 0) {
       frequencyTableHTML += `
-      <div class="d-flex">
+      <div class="d-flex my-3">
         <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
         <div class="t-12 d-color op8 overflow-auto">${frequencySelected.join(", ")} </div>
       <div>
@@ -120,7 +108,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -133,7 +121,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -146,7 +134,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -159,7 +147,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -172,7 +160,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -185,7 +173,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -198,7 +186,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -216,7 +204,7 @@ export class GoalSummaryComponent {
         if (presetList && presetList.length > 0) {
           let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">TARGETING</div>
               <div class="t-12 d-color op8 overflow-auto text-capitalize">${videoPosText} </div>
             </div>`;
@@ -254,7 +242,7 @@ export class GoalSummaryComponent {
             tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>`;
             preset.forEach(element => {
               tableContructBody += `
-              <div class="d-flex">
+              <div class="d-flex my-3">
                 <div class="sbh-10 ts6 l-color targeting-sub-title text-capitalize"> ${element.keyRel} </div>
                 <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize">${element.value} </div>
               </div>`;
@@ -281,7 +269,7 @@ export class GoalSummaryComponent {
             let timeText = preset[0];
             let dayPartText = preset[1];
             tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title"> ${targeting} </div>
               <div class = "d-flex flex-column">
               <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
@@ -301,7 +289,7 @@ export class GoalSummaryComponent {
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
-            <div class="d-flex">
+            <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;

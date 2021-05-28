@@ -21,6 +21,9 @@ export class FormatCurrencyPipe implements PipeTransform {
 
   transform(number: any, args = null): any {
     if (number) {
+      if (typeof number === "number") {
+        number = number.toString();
+      }
       const num = number.replace(/[^0-9\.]+/g,"");
       const suffix = number.split(num);
       number = num.toLocaleString(this.currencyLocale, {

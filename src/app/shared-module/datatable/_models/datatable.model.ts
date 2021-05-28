@@ -65,6 +65,7 @@ export class DataTableConfirgurations {
     hiddenFields: string;
     hoverIcons: HoverIcon[];
     metaFilters: DTMeta[];
+    meta: any;
     rowAction: RowAction;
 }
 
