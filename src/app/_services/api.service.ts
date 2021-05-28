@@ -107,6 +107,10 @@ export class ApiService {
     return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id, { headers: this.headers });
   }
 
+  getLineItemnCountByLeadIdAndType(id,params): Observable<any> {
+    return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id + '&' + params, { headers: this.headers });
+  }
+
   getLeadEditFormData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
   }
@@ -632,6 +636,14 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
 
+  notifyMSIteam(data) {
+    return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyMSITeam/', data, {headers: new HttpHeaders()});
+  }
+
+  pushToPTP(data) {
+    return this.http.post<any>(this.config.adservers + 'pushToPTP/', data, {headers: new HttpHeaders()});
+  }
+  
   getBulkOperationTemplate(id, params = {}) {
     return this.http.get(this.config.lead + id.toString() + '/download_bulk_upload_template/?'.concat(this.toQueryParams(params)), { responseType: 'blob' });
   }
