@@ -147,7 +147,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
-      this.checkForCusomFields();
+      this.checkForCustomFields();
       this.checkForAdditionalFields();
     });
     this.dynamicValueChangeListener(formData);
@@ -164,6 +164,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
         }
       }
       keys = keys.filter(el => !(el in dynamicFieldsKey));
+      if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
+        keys.push('customFields');
+      }
       const params = {
         "fields": keys.join(","),
         "depth": 1
@@ -171,6 +174,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.loader = false;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        if (result.hasOwnProperty('customFields')) {
+          Object.assign(result, result['customFields']);
+          delete result['customFields'];
+        }
         this.fieldsData = result;
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
@@ -185,34 +192,34 @@ export class SidePaneComponent implements OnInit, OnChanges {
       });
     }
   }
-  checkForCusomFields() {
-    this.customFields = this.fields.filter(field => {if(field.metaData && field.metaData['isCustomField']){ return field;}});
-    this.addFieldsBasedOnValues = this.fields.filter(field => {if(field.metaData && field.metaData['checkValueToAddOtherField']){ return field;}});
-    this.addActionItemMetaData = this.fields.filter(field => {if(field.metaData && field.metaData['hasActionItemMetaData']){ return field;}});
-    if(this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
+  checkForCustomFields() {
+    this.customFields = this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
+    this.addFieldsBasedOnValues = this.fields.filter(field => { if (field.metaData && field.metaData['checkValueToAddOtherField']) { return field; } });
+    this.addActionItemMetaData = this.fields.filter(field => { if (field.metaData && field.metaData['hasActionItemMetaData']) { return field; } });
+    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
       this.isActionItemField = true;
     }
-    if(this.parentEntityId) {
+    if (this.parentEntityId) {
       this.setActionItemFieldData();
     }
- 
-    if(this.customFields && this.customFields.length > 0) {
-     const param = {
-       "fields": 'customFields',
-       "depth": 1
-     };
-     if(this.id) {
-      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
-        if(result && result['customFields']){
-          this.customFields.forEach(field => {
-              if(result['customFields'].hasOwnProperty(field.key)){
-                this.form.controls[field.key].setValue(result['customFields'][field.key]);
-              }
-          });
-        }
-      });
-     }
-    }
+
+    // if(this.customFields && this.customFields.length > 0) {
+    //  const param = {
+    //    "fields": 'customFields',
+    //    "depth": 1
+    //  };
+    //  if(this.id) {
+    //   this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
+    //     if(result && result['customFields']){
+    //       this.customFields.forEach(field => {
+    //           if(result['customFields'].hasOwnProperty(field.key)){
+    //             this.form.controls[field.key].setValue(result['customFields'][field.key]);
+    //           }
+    //       });
+    //     }
+    //   });
+    //  }
+    // }
   }
 
   checkForAdditionalFields() {
