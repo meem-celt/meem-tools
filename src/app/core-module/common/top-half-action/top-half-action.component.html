@@ -1,5 +1,5 @@
 <div class="d-flex flex-row align-items-center">
-    <div class="px-0" [ngClass] = "isApproval ? 'col-9' : isToBeApprove ? 'col-10  ml-2' : 'col-12'">
+    <div class="px-0 d-flex flex-row justify-content-end" [ngClass] = "isApproval ? 'col-9' : isToBeApprove ? 'col-10  ml-2' : 'col-12'">
         <div class="hover-options loadingAnim">
             <div class="d-flex flex-row justify-content-end align-items-center">
                 <!-- <div *ngIf="!hideIcon" class="mr-24 action">
@@ -41,10 +41,11 @@
         </div> -->
             </div>
         </div>
+        <app-top-half-button [ngClass]="!isApproval ? 'mr-4' : ''"></app-top-half-button>
     </div>
     <div [ngClass] = "isApproval ? 'col-3 ml-4' : 'col-2 ml-4'">
         <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()" class="btn btn-primary btn-md t-12"
-            style="display: block !important">{{ leadApprovalText }}</button>
+            style="display: block !important">{{ buttonText }}</button>
     </div>
 </div>
 

@@ -5,6 +5,7 @@ export class BaseInputField<T> {
   label: string;
   required: boolean;
   order: number;
+  orderingNumber: number;
   controlType: string;
   placeHolder: string;
   url: String;
@@ -26,6 +27,7 @@ export class BaseInputField<T> {
     label?: string,
     required?: boolean,
     order?: number,
+    orderingNumber?: number,
     controlType?: string,
     placeHolder?: string,
     url?: String,
@@ -46,6 +48,7 @@ export class BaseInputField<T> {
     this.showLabel = options.showLabel;
     this.required = !!options.required;
     this.order = options.order === undefined ? 1 : options.order;
+    this.orderingNumber = options.orderingNumber === undefined ? 1 : options.orderingNumber;
     this.controlType = options.controlType || '';
     this.placeHolder = options.placeHolder || '';
     this.url = options.url || '';

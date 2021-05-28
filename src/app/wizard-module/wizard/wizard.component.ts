@@ -1,0 +1,170 @@
+import { Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+
+@Component({
+  selector: 'wizard',
+  templateUrl: './wizard.component.html',
+  styleUrls: ['./wizard.component.scss'],
+  host: {
+    class: 'h-100'
+  }
+})
+export class WizardComponent implements OnInit, OnDestroy {
+  @Input() name: string;
+  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+
+  wizardTitle: string;
+  wizardTabs: any;
+  displayData = {};
+  activeWizardTab: any;
+  activeTabIndex: number = 0;
+  jump: number = 0;
+  id: number;
+  caption: string = "Enter Details";
+  submit = 0;
+  loaded = false;
+  title = "";
+  isFormValid = false;
+  wizardData: any;
+  dataTableHeight: string;
+  isFormSubmitted = false;
+
+  changeTabFlag = 0;
+
+  constructor(private modalService: BsModalService,
+    private snackBarService: SnackbarService,
+    private service: ApiService,
+    private dataShare: DataShareService) {
+  }
+
+  ngOnInit(): void {
+    this.getTabs(this.name);
+    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+  }
+
+  closeModal() {
+    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+  }
+
+  confirmModalDiscard() {
+    this.modalService.hide(22);
+  }
+
+  confirmModalCloseFunc() {
+    this.ngOnDestroy();
+  } 
+
+  openModal() {
+    // this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
+  }
+
+  getTabs(pageName) {
+    this.service.getTabConfiguration(pageName).subscribe((result) => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.wizardData = result[0];
+        this.wizardTitle = result[0]['title'];
+        this.wizardTabs = result[0].tab;
+        this.changeTab(true);
+        this.setWizardData();
+      }
+    });
+  }
+
+  setWizardData() {
+    sessionStorage.setItem("wizard", JSON.stringify({}));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+    this.loaded =true;
+  }
+
+  handleTabChanged(jump) {
+    this.changeTabFlag = jump;
+    this.submit += 1;
+    this.jump += jump;
+    setTimeout(() => {
+      this.changeTabFlag = 0;
+    }, 1500);
+  }
+
+  changeTab($event) {
+    if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
+      this.submitWizard();
+    } else {
+      this.changeTabFlag = 0;
+      this.activeTabIndex = this.jump;
+      this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
+      if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+        this.title = this.activeWizardTab.meta['title'];
+      } else {
+        this.title = null;
+      }
+    }
+  }
+
+  get keyValue() {
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getkey')) {
+      const key = this.activeWizardTab['meta']['getKey'];
+      const data = JSON.parse(sessionStorage.getItem("wizard"));
+      if (data && data.hasOwnProperty(key)) {
+        return data[key];
+      }
+    }
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getProcessedkey')) {
+      const key = this.activeWizardTab['meta']['getProcessedkey'];
+      const data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+      if (data && data.hasOwnProperty(key)) {
+        return data[key];
+      }
+    }
+    return undefined;
+  }
+
+  overrideSubmitURL(event) {
+    if (this.wizardData && this.wizardData.hasOwnProperty('url')) {
+      this.wizardData['url'] = event;
+    }
+  }
+
+  submitWizard() {
+    if (this.wizardData && this.wizardData['url']) {
+      this.isFormSubmitted = true;
+      const url = this.wizardData['url'];
+      const data = sessionStorage.getItem('wizardProcessed');
+      this.service.postBaseURL(url, data).subscribe(result => {
+        this.isFormSubmitted = false;
+        if (result) {
+          this.snackBarService.add({
+            msg: "Bulk Goal Created",
+            timeout: 5000,
+            action: [{
+              text: "Close",
+              onClick: (snack) => {
+                this.snackBarService.remove(snack);
+              }
+            }]
+          });
+          this.ngOnDestroy();
+        }
+      }, (error) => {
+        this.isFormSubmitted = false;
+        console.log(error);
+      });
+    }
+  }
+
+  @HostListener('contextmenu', ['$event'])
+  onRightClick(event) {
+    event.preventDefault();
+  }
+
+  ngOnDestroy() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    sessionStorage.removeItem("wizard");
+    sessionStorage.removeItem("wizardProcessed");
+    this.dataShare.setTabChanged(true);
+    this.modalService.hide(22);
+    this.modalService.hide(12);
+  }
+}

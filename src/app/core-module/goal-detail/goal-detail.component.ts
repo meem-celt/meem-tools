@@ -33,7 +33,9 @@ export class GoalDetailComponent implements OnInit {
   goalTargeingData;
   expandMetaData = false;
   goalSummary;
-  preset = 'GoalTargetingPreset';
+  adServer;
+  targetingType = "goal";
+  isTargeting;
 
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
@@ -104,9 +106,15 @@ export class GoalDetailComponent implements OnInit {
   }
 
   getGoalTargetingData() {
+   if(this.goalId) {
     this.service.getGoalTargetingData(this.goalId).subscribe(result => {
       this.goalTargeingData = result;
+    }, err => {
+      if(err) {
+        this.goalTargeingData = {};
+      }
     });
+   }
   }
   
   toggleView($event) {
@@ -114,14 +122,19 @@ export class GoalDetailComponent implements OnInit {
 
   getMetaData(id) {
     this.service.getgoalMetadata(id).subscribe(result => {
-      this.metaData = result;
-      this.metaDataLoaded = true;
-      this.count = Object.keys(this.metaData).length;
+      if(result) {
+        this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value);
+        this.isTargeting = this.adServer === 'Fixed' || this.adServer === 'NEO' ||  this.adServer === 'VMax' ||  this.adServer === ''? false : true;
+        this.metaData = result;
+        this.metaDataLoaded = true;
+        this.count = Object.keys(this.metaData).length;
+      }
     },
     error => {this.metaData= [];
       this.count = 0;
     });
   }
+
 
   setElementCount(count) {
     this.count = count;
@@ -158,7 +171,7 @@ export class GoalDetailComponent implements OnInit {
         if (result) {
           this.goalSummary = result;
         }
-      })
+      });
   }
   
   valueChangeDetect(event) {
