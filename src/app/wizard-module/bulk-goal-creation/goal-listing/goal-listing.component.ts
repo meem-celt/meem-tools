@@ -2,6 +2,7 @@ import { Component, Input, OnInit, EventEmitter, Output, OnChanges, SimpleChange
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -18,6 +19,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() adServerFilters: string;
   @Input() operationTitle: string;
   @Input() bulkOperationType: string;
+  @Input() tabConfig: string;
   
   existing = true;
   submit = true;
@@ -84,7 +86,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   savePresetDataToCurrentGoal(data, server) {
-    const params = {'fields': 'targetingJSON,environmentType,isRORevenueValueLocked'};
+    let params = {};
+    const adServer = this.adServerList.find(el => el['id'] === server);
+    if (this.tabConfig['meta'].hasOwnProperty('goalTemplateFields') && adServer) {
+      params['fields'] = this.tabConfig['meta']['goalTemplateFields'][adServer['name']];
+    } else {
+      console.error("goal Template fields are not configured.")
+    }
     this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
       if (result.hasOwnProperty('id')) {
         delete result['id'];
@@ -182,12 +190,34 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return data;
   }
 
+  getProcessedData(data) {
+    Object.keys(data).forEach(key => {
+      if (data[key] && data[key].hasOwnProperty("id") && data[key].hasOwnProperty("name")) {
+        data[key] = data[key]['id'];
+      } else if (data[key] && Array.isArray(data[key]) && data[key].length > 0 && data[key][0].hasOwnProperty("id")) {
+        data[key] = data[key].map(el => el.id);
+      }
+    })
+    return data;
+  }
+
   addGoal(adserver) {
-    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams({'server_id': adserver.id, 'fields': 'ad_server_defaults,ad_server_defaults_processed' }))
+    let params = {
+      'server_id': adserver.id,
+      'fields': 'ad_server_defaults,ad_server_defaults_processed'
+    }
+    let extraFields;
+    if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(adserver.name)) {
+      extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
+      params['fields'] = params.fields + "," + Object.keys(extraFields);
+    }
+    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
     .subscribe((result) => {
       if (result) {
-        this.getGoals().push(this.getRawPushGoalData(adserver, result['ad_server_defaults']));
-        this.addProcessGoal(adserver, result['ad_server_defaults_processed']);
+        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result));
+        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)));
+        this.getGoals().push(this.getRawPushGoalData(adserver, rawData));
+        this.addProcessGoal(adserver, processedData);
       }
     });
     

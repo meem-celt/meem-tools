@@ -6,7 +6,7 @@
     </div>
     <div class="col-3 p-0 h-100 border-right">
         <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" 
-                [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" 
+                [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" [tabConfig]="tabConfig"
                 [bulkOperationType]="bulkOperationType" (valueUpdate)="updateStorage($event)" 
                 (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;">
         </wizard-goal-listing>
