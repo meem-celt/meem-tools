@@ -85,7 +85,7 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
       this.isSubmit = true;
       this.api.notifyMSIteam(data).subscribe(res => {
         if(res){
-          window.open('tickets/ticketDetail/' + res.id, '_blank');
+         // window.open('tickets/ticketDetail/' + res.id, '_blank');
           this.modalService.hide(22);
           this.isSubmit = false;
           this.setToast('Ticket successfully created');    
@@ -107,7 +107,7 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
         if(res){
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast(`Brief with ID ${this.pageId} pushed to PTP Succesfully`);    
+          this.setToast(`Brief with ID ${this.pageId} pushed to PTP Successfully`);    
         }
       }, () => {
         this.modalService.hide(22);
