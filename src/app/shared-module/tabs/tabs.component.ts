@@ -58,6 +58,7 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   isDynamicTabExpanded: boolean = false;
   selectedTabOption: any;
   isTargetingButtonDisabled = false;
+  formGroup;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -106,6 +107,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
   loadTab(activeTab) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
+    this.formGroup = activeTab.formGroup;
+
     this.changeActiveTab.emit(activeTab);
     switch (activeTab.controlType) {
       case 'datatable':
@@ -343,6 +346,8 @@ export class TabsComponent implements OnChanges, AfterViewInit {
       this.isReset = false;
       this.isUpdate = false;
       this.isAction = false;
+    } else {
+      this.isAction = true;
     }
   }
 }
