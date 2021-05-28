@@ -105,7 +105,8 @@ export class DeliveryStatusComponent implements OnChanges {
 	}
 
 	getCampaignPushStatus(id) {
-		this.service.getCampaignPushStatus(id).subscribe(campaignData => {
+		let context = 'campaign';
+		this.service.getCampaignORProposalPushStatus(context, id).subscribe(campaignData => {
               if(campaignData && campaignData.campaignPushStatus) {
 				   if(campaignData.campaignPushStatus === 'NOT PUSHED') {
 					this.getData(id)
