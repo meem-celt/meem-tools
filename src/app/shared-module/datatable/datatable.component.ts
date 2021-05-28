@@ -128,6 +128,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.searchValue = searchTextValue;
       this.searchFilter(searchTextValue);
     });
+    this.checkCreateFromDataTable();
     this.loadingIndicator = true;
     this.cdr.detectChanges();
   }
