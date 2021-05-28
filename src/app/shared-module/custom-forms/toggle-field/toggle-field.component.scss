@@ -3,7 +3,6 @@
 .switch {
     position: relative;
     display: inline-block;
-    width: 90px;
     height: 24px;
   }
   
@@ -42,9 +41,9 @@
   }
   
   input:checked + .slider:before {
-    -webkit-transform: translateX(67px);
-    -ms-transform: translateX(67px);
-    transform: translateX(67px);
+    -webkit-transform: translateX(var(--toggleFieldTransformValue));
+    -ms-transform: translateX(var(--toggleFieldTransformValue));
+    transform: translateX(var(--toggleFieldTransformValue));
   }
   
   /*------ ADDED CSS ---------*/

@@ -22,9 +22,9 @@ export class TopHalfActionComponent implements OnInit {
   isToBeApprove = false;
   pageId;
   isLeadApprovalSubmit = false;
-  leadApprovalText;
   confirmModalText;
   approverId;
+  buttonText;
 
   constructor(
     private router: Router,
@@ -54,15 +54,32 @@ export class TopHalfActionComponent implements OnInit {
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
           if(isApproval > -1) {
-            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-              if(result) {
-                 this.isApproval = result > 0 ? true : false;
-                 this.leadApprovalText = 'Submit For Approval';
-                 this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
+            const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
+            if (isCheckTypeForApprovals > -1) {
+              let params = {};
+              if(result[isCheckTypeForApprovals] && result[isCheckTypeForApprovals].name) {
+                params = {"lineitem_type__in" : result[isCheckTypeForApprovals].name.split('=')[1]};
               }
-            }, err => {
-              this.isApproval = false;
-            });
+              this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
+                if (result) {
+                  this.isApproval = result > 0 ? true : false;
+                  this.buttonText = 'Submit For Approval';
+                  this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
+                }
+              }, err => {
+                this.isApproval = false;
+              });
+            } else {
+              this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+                if (result) {
+                  this.isApproval = result > 0 ? true : false;
+                  this.buttonText = 'Submit For Approval';
+                  this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
+                }
+              }, err => {
+                this.isApproval = false;
+              });
+            }            
           } else {
             this.isToBeApprove = false;
             // this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {

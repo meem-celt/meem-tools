@@ -1,9 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ChangeImageModalComponent } from '../change-image-modal/change-image-modal.component';
 
 @Component({
   selector: 'app-settings',
@@ -13,42 +12,54 @@ import { ChangeImageModalComponent } from '../change-image-modal/change-image-mo
     class:'d-flex container-fluid'
   }
 })
-export class SettingsComponent implements OnInit {
-  @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
-  logo: any;
+export class SettingsComponent implements OnInit, AfterViewInit {
+  
   title = 'Settings';
+  tabType = "organizationLogo";
+  height = '600px';
+  limit = 14;
+  menu = [];
+  activeMenu: any;
 
   constructor(
     private dataShare: DataShareService,
-    private apiService: ApiService,
     private breadcrumbService: BreadcrumbService,
+    private api: ApiService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
+    this.getSettingsList();
     this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
-    this.getUserDetails();
     document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
   }
 
-  getUserDetails() {
-    this.apiService.getUserProfileDetails().subscribe(result => {
-      if(result.logo) {
-        this.logo = result.logo;
-      } else {
-        this.logo = './assets/images/voiro_logo.svg';
+  getSettingsList() {
+    this.api.getTabConfiguration('settingsPage').subscribe(result => {
+      if (result && result[0] && result[0].tab && result[0].tab.length > 0) {
+        this.menu = result[0].tab;
+        this.activeMenu = result[0].tab[0];
       }
-    })
+    });
   }
 
-  openChangeModal() {
-    this.changeImageModal.openModal();
+  ngAfterViewInit() {
+    this.setDataTableDisplayMeta();
   }
 
   ngOnDestroy() {
     document.getElementsByTagName('body')[0].style.removeProperty('background');
+  }
+
+  setDataTableDisplayMeta() {
+    const settingsContainer = document.getElementsByClassName("settings-container");
+    if (settingsContainer.length > 0) {
+      const settingRightPaneUseableHeight = settingsContainer[0].getBoundingClientRect().height - 250;
+      this.height = settingRightPaneUseableHeight.toString().concat("px");
+      this.limit = Math.round((settingRightPaneUseableHeight) / 40);
+    }
   }
 
 }

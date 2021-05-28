@@ -69,9 +69,9 @@
             </app-line-item-targeting-summary>
         </div>
     </div>
-    <div class="footer">
+    <div class="footer d-flex text-nowrap">
         <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn">Save & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(false)"
-            class="btn btn-primary">{{ id ? 'Update Line Item' : 'Create Line Item'}}</button>
+            class="btn btn-primary">{{ wizardTitle }}</button>
     </div>
 </div>

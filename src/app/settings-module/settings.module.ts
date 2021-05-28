@@ -10,11 +10,13 @@ import { SettingsComponent } from './settings/settings.component';
 import { ChangeImageModalComponent } from './change-image-modal/change-image-modal.component';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { OrganizationLogoComponent } from './organization-logo/organization-logo.component';
 
 @NgModule({
   declarations: [
     SettingsComponent,
-    ChangeImageModalComponent
+    ChangeImageModalComponent,
+    OrganizationLogoComponent
   ],
   imports: [
     CommonModule,

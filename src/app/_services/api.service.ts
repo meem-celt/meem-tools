@@ -107,6 +107,10 @@ export class ApiService {
     return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id, { headers: this.headers });
   }
 
+  getLineItemnCountByLeadIdAndType(id,params): Observable<any> {
+    return this.http.get<any>(this.config.lineItem + 'count/?lead=' + id + '&' + params, { headers: this.headers });
+  }
+
   getLeadEditFormData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '.json?component=lead-edit-form&depth=2', { headers: this.headers });
   }
@@ -222,6 +226,10 @@ export class ApiService {
 
   putFormDataBaseURL(url, id, data): Observable<any> {
     return this.http.put<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
+  }
+
+  patchFormDataBaseURL(url, id, data): Observable<any> {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
   }
 
   toQueryParams(options) {
@@ -354,7 +362,7 @@ export class ApiService {
   }
 
   setGoalTargetingData(data, id) {
-    return this.http.post(this.config.core + '/goal/' + id + '/create_or_update_targeting/', data, { headers: this.headers });
+    return this.http.post(this.config.goal + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
   postReportDownload(jsonRequest): Observable<any> {
@@ -626,5 +634,17 @@ export class ApiService {
   
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
+  }
+
+  notifyMSIteam(data) {
+    return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyMSITeam/', data, {headers: new HttpHeaders()});
+  }
+
+  pushToPTP(data) {
+    return this.http.post<any>(this.config.adservers + 'pushToPTP/', data, {headers: new HttpHeaders()});
+  }
+  
+  getBulkOperationTemplate(id, params = {}) {
+    return this.http.get(this.config.lead + id.toString() + '/download_bulk_upload_template/?'.concat(this.toQueryParams(params)), { responseType: 'blob' });
   }
 }

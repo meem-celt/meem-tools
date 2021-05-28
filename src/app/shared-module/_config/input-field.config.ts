@@ -28,4 +28,5 @@ export namespace InputFieldConfig {
     export const uploadButton:string = 'uploadButton';
     export const textArea:string = 'textArea';
     export const contact:string = 'contact';
+    export const timeArray = [singleDatePicker, singleDatePickerWithTimePicker, comboDatepicker, monthRangePicker, monthPicker, datepickerRangeWithTimepicker]
 }
