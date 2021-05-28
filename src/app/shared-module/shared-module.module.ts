@@ -127,6 +127,7 @@ import { ContactFieldComponent } from './custom-forms/contact-field/contact-fiel
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
+import { CommonFormComponent } from './common-form/common-form.component';
 
 @NgModule({
   declarations: [
@@ -233,7 +234,8 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
+    CommonFormComponent
   ],
   imports: [
     CommonModule,
