@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
 import { BsModalService } from 'ngx-bootstrap/modal';
-// import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
@@ -26,7 +26,7 @@ export class CreateButtonComponent implements OnInit {
     private pageConfig: PageComponentActionsService) { }
 
   ngOnInit() {
-    // this.getAdServerList();
+    this.getAdServerList();
     this.config(this.router.url);
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
@@ -89,11 +89,11 @@ export class CreateButtonComponent implements OnInit {
     if (config && config.type) {
       switch (config.type) {
         case 'formWizard':
-          // localStorage.removeItem(config.sessionStorage);
-          // this.modalService.show(WizardComponent, {
-          //   id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          //   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-          // });
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
           break;
         case 'sidePane':
           this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
