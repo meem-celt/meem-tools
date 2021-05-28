@@ -23,8 +23,8 @@
         </div>
         <div class="border-bottom"></div>
         <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'" style="overflow-y: scroll">
-            <div class="col-12 flex-grow-1 h-100">
-                <div class="h-100" [ngSwitch]="activeWizardTab.controlType">
+            <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
+                <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
                     <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
                         (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup" [submit]="submit"
                         (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
@@ -36,18 +36,9 @@
                         [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
                         (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
                     </wizard-bulk-goal-creation>
-                    <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
+                 <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
-                    <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponentDSTV'" [id]="id" (valueUpdated)="changeTab($event)"
-                        [formName]="activeWizardTab.formGroup" [submit]="submit" (isFormValid)="isFormValid=$event;">
-                    </wizard-basic-detail-form>
-                    <wizard-basic-detail-form *ngSwitchCase="'campaignDetailsComponentDSTV'" [id]="id" (valueUpdated)="changeTab($event)"
-                        [formName]="activeWizardTab.formGroup" [submit]="submit" (isFormValid)="isFormValid=$event;">
-                    </wizard-basic-detail-form>
-                    <wizard-basic-detail-form *ngSwitchCase="'additonalCampaignDetailsComponentDSTV'" [id]="id"
-                        (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup" [submit]="submit"
-                        (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
                 </div>
             </div>
         </div>

@@ -37,7 +37,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   dataTableHeight: string;
   targetingType: string;
   isFormSubmitted = false;
-
+  tabChangeFlag  = true;
   changeTabFlag = 0;
 
   constructor(private modalService: BsModalService,
@@ -173,6 +173,8 @@ export class WizardComponent implements OnInit, OnDestroy {
       if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
         this.submitWizard();
       } else {
+        this.tabChangeFlag = false;
+        this.loaded = false;
         this.changeTabFlag = 0;
         this.activeTabIndex = this.jump;
         this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
@@ -181,6 +183,11 @@ export class WizardComponent implements OnInit, OnDestroy {
         } else {
           this.title = null;
         }
+
+        setTimeout(() => {
+          this.tabChangeFlag = true;
+          this.loaded = true;
+        });
       }
     }
     this.updateDisplayData();
