@@ -224,6 +224,10 @@ export class ApiService {
     return this.http.put<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
   }
 
+  patchFormDataBaseURL(url, id, data): Observable<any> {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
+  }
+
   toQueryParams(options) {
     let params = new URLSearchParams();
     for (let key in options) {
