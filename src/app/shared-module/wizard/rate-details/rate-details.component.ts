@@ -7,6 +7,7 @@ import { FieldControlService } from '../../../shared-module/custom-forms/_servic
 import { WizardService } from '../_service/wizard.service';
 import { Subscription } from 'rxjs';
 
+
 @Component({
   selector: 'app-rate-details',
   templateUrl: './rate-details.component.html',
@@ -18,6 +19,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
+  @Input() control;
 
   fields: any[] = [];
   params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
@@ -84,6 +86,9 @@ export class RateDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if(this.control && this.control === 'rateDetailsComponentDSTVDigital') {
+      this.title = 'rateDetailsComponentDSTVDigital';
+    }
     this.getFormValues(this.title);
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
