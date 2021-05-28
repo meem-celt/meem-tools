@@ -221,7 +221,7 @@ export class FieldControlService {
       if (control !== null)
         fields.push(control);
     });
-    return fields;
+    return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
   }
 
   populateValuesToFormFields(formFields, values) {
