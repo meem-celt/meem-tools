@@ -60,6 +60,7 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
 import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
+import { WizardModule } from './wizard-module/wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 
 @NgModule({
@@ -103,6 +104,7 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     AngularFireModule.initializeApp(environment.firebase),
     DialogBoxModule,
     CommonPaneModule,
+    WizardModule,
     ErrorsHandlerModule
   ],
   providers: [
@@ -124,6 +126,7 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     DialogBoxService,
     SnackbarService,
     PageComponentActionsService,
+    WizardService
   ],
   bootstrap: [
     AppComponent

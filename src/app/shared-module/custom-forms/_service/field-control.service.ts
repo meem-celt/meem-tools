@@ -31,7 +31,7 @@ import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 
 
 @Injectable()
@@ -99,7 +99,13 @@ export class FieldControlService {
   }
 
   removeExistingFormObjectsUsingKey(formObjects: BaseInputField<any>[], keys: string[]) {
-    return formObjects.filter(el => !keys.includes(el.key));
+    keys.forEach(key => {
+      const index = formObjects.map(el => el.key).indexOf(key);
+      if (index !== -1) {
+        formObjects.splice(index, 1);
+      }
+    })
+    return formObjects;
   }
 
   toFormFieldObjectsSingle(field: any) {
@@ -215,14 +221,32 @@ export class FieldControlService {
       if (control !== null)
         fields.push(control);
     });
-    return fields;
+    return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
   }
 
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
-      field['value'] = values[field['key']];
+      if (values.hasOwnProperty(field['key'])) {
+        field['value'] = values[field['key']];
+      } else {
+        let split_field = field['key'].split('__');
+        // Max depth is 1
+        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]].hasOwnProperty(split_field[1])) {
+          field['value'] = values[split_field[0]][split_field[1]];
+        }
+      }
     });
     return formFields;
+  }
+
+  getValidValue(value) {
+    let data = {};
+    Object.keys(value).forEach(key => {
+      if (value.hasOwnProperty(key) && value[key]) {
+        data[key] = value[key];
+      }
+    });
+    return data;
   }
 
   setDisabledState(formFields, flag) {
@@ -236,45 +260,78 @@ export class FieldControlService {
     formFields.forEach(field => {
       if (formGroup.get(field['key'])) {
         switch (field['controlType']) {
+          case (InputFieldConfig.singleDatePicker):
+            if (value) {
+              if (value[field['key']] && typeof(value[field['key']]) === 'string' && value[field['key']].includes('T')) {
+                value[field['key']] = new Date(value[field['key']]).toISOString().split('T')[0];
+                formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+              } else {
+                if(value[field['key']]) {
+                  formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
+                }
+              }
+            }
+            break;
           case (InputFieldConfig.datepickerRange):
-            const startKey = field.metaData['range_keys']['start_date'];
-            const endKey = field.metaData['range_keys']['end_date'];
-            formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+            if (field.metaData['range_keys']) {
+              const startKey = field.metaData['range_keys']['start_date'];
+              const endKey = field.metaData['range_keys']['end_date'];
+              if (value[startKey] && value[endKey]) {
+                formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+              }
+            }
             break;
           case (InputFieldConfig.datepickerRangeWithTimepicker):
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
-              const startKey = field.metaData['range_keys']['start_date'];
-              const startTime = field.metaData['range_keys']['start_time'];
-              const endKey = field.metaData['range_keys']['end_date'];
-              const endTime = field.metaData['range_keys']['end_time'];
+              let startKey, startTime, endKey, endTime, startDate, endDate;
+              if (field.metaData['range_keys'].hasOwnProperty("start_dateTime") &&
+                field.metaData['range_keys'].hasOwnProperty("end_dateTime")) {
+                startKey = field.metaData['range_keys']['start_dateTime'];
+                startTime = field.metaData['range_keys']['start_dateTime'];
+                endKey = field.metaData['range_keys']['end_dateTime'];
+                endTime = field.metaData['range_keys']['end_dateTime'];
+                startDate = new Date(value[startKey]);
+                endDate = new Date(value[endKey]);
+              } else {
+                startKey = field.metaData['range_keys']['start_date'];
+                startTime = field.metaData['range_keys']['start_time'];
+                endKey = field.metaData['range_keys']['end_date'];
+                endTime = field.metaData['range_keys']['end_time'];
+                startDate = new Date(value[startKey]);
+                if (value[startTime]) {
+                  let startHours = value[startTime].split(':')[0];
+                  let startMins = value[startTime].split(':')[1];
+                  let startSecs = value[startTime].split(':')[2];
 
-              let startDate = new Date(value[startKey]);
-              if(value[startTime]) {
-                let startHours = value[startTime].split(':')[0];
-                let startMins = value[startTime].split(':')[1];
-                let startSecs = value[startTime].split(':')[2];
-              
-                startDate.setHours(startHours);
-                startDate.setMinutes(startMins);
-                startDate.setSeconds(startSecs);
+                  startDate.setHours(startHours);
+                  startDate.setMinutes(startMins);
+                  startDate.setSeconds(startSecs);
+                }
+
+                endDate = new Date(value[endKey]);
+                if (value[endTime]) {
+                  let endHours = value[endTime].split(':')[0];
+                  let endMins = value[endTime].split(':')[1];
+                  let endSecs = value[endTime].split(':')[2];
+
+                  endDate.setHours(endHours);
+                  endDate.setMinutes(endMins);
+                  endDate.setSeconds(endSecs);
+                }
               }
-
-              let endDate = new Date(value[endKey]);
-              if(value[endTime]) {
-              let endHours = value[endTime].split(':')[0];
-              let endMins = value[endTime].split(':')[1];
-              let endSecs = value[endTime].split(':')[2];
-
-              endDate.setHours(endHours);
-              endDate.setMinutes(endMins);
-              endDate.setSeconds(endSecs);
+              if (startDate && endDate) {
+                formGroup.controls[field['key']].setValue([startDate, endDate]);
               }
-
-              formGroup.controls[field['key']].setValue([startDate, endDate]);
             }
             break;
           case (InputFieldConfig.progressChips):
-            formGroup.controls[field['key']].setValue(field['value']['id']);
+            if (field && field['value']) {
+              if (field['value']['id']) {
+                formGroup.controls[field['key']].setValue(field['value']['id']);
+              } else {
+                formGroup.controls[field['key']].setValue(field['value']);
+              }
+            }
             break;
           default:
             formGroup.controls[field['key']].setValue(field['value']);
@@ -334,37 +391,101 @@ export class FieldControlService {
     return formFields;
   }
 
+  toValuesExceptional(formFields: BaseInputField<any>[], formValue: any) {
+    let values = {};
+    formFields.forEach((field) => {
+      switch (field['controlType']) {
+        case (InputFieldConfig.datepickerRange):
+        case (InputFieldConfig.monthRangePicker):
+        case (InputFieldConfig.datepickerRangeWithTimepicker):
+          if (formValue[field['key']]) {
+            if ('metaData' in field && 'range_keys' in field.metaData) {
+              let dates = formValue[field['key']];
+              if (!Array.isArray(dates)) {
+                dates = dates.split(",");
+              }
+              if (dates.length === 2) {
+                if (dates[0] && new Date(dates[0]) && dates[0].toString() !== "Invalid Date" &&
+                  dates[1] && new Date(dates[1]) && dates[1].toString() !== "Invalid Date") {
+                  let temp = {};
+                  if ('start_dateTime' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['start_dateTime'] as string] = format(new Date(dates[0]), "yyyy-MM-dd'T'HH:mm:ss");
+                  }
+                  if ('end_dateTime' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['end_dateTime'] as string] = format(new Date(dates[1]), "yyyy-MM-dd'T'HH:mm:ss");
+                  }
+                  if ('start_date' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['start_date'] as string] = format(new Date(dates[0]), "yyyy-MM-dd");
+                  }
+                  if ('end_date' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['end_date'] as string] = format(new Date(dates[1]), "yyyy-MM-dd");
+                  }
+                  if ('start_time' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['start_time'] as string] = format(new Date(dates[0]), "HH:mm:ss");
+                  }
+                  if ('end_time' in field['metaData']['range_keys']) {
+                    temp[field['metaData']['range_keys']['end_time'] as string] = format(new Date(dates[1]), "HH:mm:ss");
+                  }
+                  values = Object.assign(values, temp);
+                }
+              }
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
+          default:
+            values[field['key']] = formValue[field['key']];
+            break;
+      }
+    });
+    return values;
+  }
+
   toValues(formFields: BaseInputField<any>[], formValue: any) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
-        case (InputFieldConfig.textbox):
-          values[field['key']] = formValue[field['key']];
-          break;
         case (InputFieldConfig.typeheadDropdown):
-          if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
-            values[field['key']] = formValue[field['key']]['id'];
-          } else if (formValue[field['key']] && typeof formValue[field['key']] === 'string') {
-            values[field['key']] = formValue[field['key']];
-          }
+            if ('customFieldForPost' in field['metaData']) {
+              values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
+            } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
+              values[field['key']] = formValue[field['key']]['id'];
+            } else if (formValue[field['key']] && typeof formValue[field['key']] === 'string') {
+              values[field['key']] = formValue[field['key']];
+            }
           break;
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
+        case (InputFieldConfig.datepickerRangeWithTimepicker):
         case (InputFieldConfig.comboFormDatepicker):
+        case (InputFieldConfig.datepickerRangeWithTimepicker):
           if (formValue[field['key']]) {
             if ('metaData' in field && 'range_keys' in field.metaData) {
-              const dates = formValue[field['key']].split(",");
-              if (dates.length === 2) {
+              let dates = formValue[field['key']];
+              if (!Array.isArray(dates)) {
+                dates = dates.split(",");
+              }
+              if (dates.length === 2 && dates[0] && new Date(dates[0]) && dates[0].toString() !== "Invalid Date" &&
+                    dates[1] && new Date(dates[1]) && dates[1].toString() !== "Invalid Date") {
                 let temp = {};
+                if ('start_dateTime' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['start_dateTime'] as string] = format(new Date(dates[0]), "yyyy-MM-dd'T'HH:mm:ss");
+                }
+                if ('end_dateTime' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['end_dateTime'] as string] = format(new Date(dates[1]), "yyyy-MM-dd'T'HH:mm:ss");
+                }
                 if ('start_date' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
-                } else {
-                  console.log("error in admin config");
+                  temp[field['metaData']['range_keys']['start_date'] as string] = format(new Date(dates[0]), "yyyy-MM-dd");
                 }
                 if ('end_date' in field['metaData']['range_keys']) {
-                  temp[field['metaData']['range_keys']['end_date'] as string] = dates[1];
-                } else {
-                  console.log("error in admin config");
+                  temp[field['metaData']['range_keys']['end_date'] as string] = format(new Date(dates[1]), "yyyy-MM-dd");
+                }
+                if ('start_time' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['start_time'] as string] = format(new Date(dates[0]), "HH:mm:ss");
+                }
+                if ('end_time' in field['metaData']['range_keys']) {
+                  temp[field['metaData']['range_keys']['end_time'] as string] = format(new Date(dates[1]), "HH:mm:ss");
                 }
                 values = Object.assign(values, temp);
               } else if (dates.length === 1) {
@@ -381,6 +502,11 @@ export class FieldControlService {
             }
           }
           break;
+        case (InputFieldConfig.singleDatePicker):
+          if(field['key'] && formValue &&  formValue[field['key']]) {
+            values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          }
+          break;
         case (InputFieldConfig.singleDatePickerWithTimePicker):
           const value = formValue[field['key']];
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
@@ -392,9 +518,10 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.tag):
+        case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            values[field['key']] = formValue[field['key']].map(el => el.id);
+            values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
           }
           break;
         case (InputFieldConfig.imageUpload):
@@ -405,7 +532,6 @@ export class FieldControlService {
         default:
           values[field['key']] = formValue[field['key']];
           break;
-
       }
     });
     return values;
@@ -432,8 +558,38 @@ export class FieldControlService {
       switch (field['controlType']) {
         case (InputFieldConfig.datepickerRange):
           if ('metaData' in field && 'range_keys' in field.metaData) {
-            keys.push(field.metaData['range_keys']['start_date'])
-            keys.push(field.metaData['range_keys']['end_date'])
+            if (field.metaData['range_keys'].hasOwnProperty('start_date')) {
+              keys.push(field.metaData['range_keys']['start_date'])
+            }
+            if (field.metaData['range_keys'].hasOwnProperty('end_date')) {
+              keys.push(field.metaData['range_keys']['end_date'])
+            }
+          }
+        case (InputFieldConfig.datepickerRangeWithTimepicker):
+          if ('metaData' in field && 'range_keys' in field.metaData) {
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_date')) {
+              keys.push(field.metaData['range_keys']['start_date']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('end_date')) {
+              keys.push(field.metaData['range_keys']['end_date']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_time')) {
+              keys.push(field.metaData['range_keys']['start_time']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('end_time')) {
+              keys.push(field.metaData['range_keys']['end_time']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('end_dateTime')) {
+              keys.push(field.metaData['range_keys']['end_dateTime']);
+            }
+            if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_dateTime')) {
+              keys.push(field.metaData['range_keys']['start_dateTime']);
+            }
+          }
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          if ('metaData' in field && 'additional_keys' in field.metaData) {
+            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
           }
           break;
       }
