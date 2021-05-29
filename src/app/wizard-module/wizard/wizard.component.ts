@@ -266,6 +266,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Updated`,
               timeout: 5000,
@@ -299,6 +300,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Updated`,
               timeout: 5000,
@@ -339,6 +341,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Created`,
               timeout: 5000,
@@ -372,6 +375,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Created`,
               timeout: 5000,
