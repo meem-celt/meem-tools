@@ -167,6 +167,7 @@ export class WizardSummaryPaneComponent {
         }
       }, error => {
         console.log(error);
+        this.disabled = false;
         this.snackbarService.add({
           msg: `${title} could not be created`,
           action: [
@@ -201,6 +202,7 @@ export class WizardSummaryPaneComponent {
         }
       }, error => {
         console.log(error);
+        this.disabled = false;
         this.snackbarService.add({
           msg: `${title} could not be updated`,
           action: [
