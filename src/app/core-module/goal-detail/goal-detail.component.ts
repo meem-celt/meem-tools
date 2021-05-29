@@ -109,6 +109,10 @@ export class GoalDetailComponent implements OnInit {
    if(this.goalId) {
     this.service.getGoalTargetingData(this.goalId).subscribe(result => {
       this.goalTargeingData = result;
+    }, err => {
+      if(err) {
+        this.goalTargeingData = {};
+      }
     });
    }
   }

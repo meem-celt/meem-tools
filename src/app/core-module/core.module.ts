@@ -18,7 +18,6 @@ import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pan
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
-// import { LineItemTargetingSummaryComponent } from './lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -46,6 +45,7 @@ import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pa
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
 import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
 import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
+import { TopHalfButtonComponent } from './common/top-half-action/top-half-button/top-half-button.component';
 
 
 @NgModule({
@@ -63,8 +63,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     PaneCloseDirective,
     LeadLIPaneComponent,
     LineItemDetailComponent,
-    // LineItemTargetingSummaryComponent,
-    // LeadEditComponent,
     GoalDetailComponent,
     GoalMetadataComponent,
     GoalDeliveryStatusComponent,
@@ -86,6 +84,7 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     ApprovalTabComponent,
     ProposalDetailComponent,
     ProposalLineItemDetailComponent,
+    TopHalfButtonComponent,
   ],
   imports: [
     CommonModule,
@@ -103,6 +102,7 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     LeadLIPaneComponent,
     RevenueReconcilationEditPaneComponent,
     RevenueReconcilationPaneComponent,
+    GoalSummaryComponent,
   ],
   providers: [
     SnackbarService

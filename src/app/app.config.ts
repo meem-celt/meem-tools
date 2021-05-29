@@ -70,8 +70,10 @@ export class AppConfig {
     public readonly pageComponentActions = this.gethost() + 'cosmetix/pageComponentActions/?noPagination=true';
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
     public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
+    public readonly addbuttonconfig = this.gethost() + 'cosmetix/addButtonConfigs/?noPagination=true&identifier__name=';
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
     public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
     public readonly proposal = this.gethost() + 'core/proposal/';
     public readonly proposalLineItem = this.gethost() + 'core/proposal_lineitem/';
+    public readonly adservers = this.gethost() + 'adservers/';
 }

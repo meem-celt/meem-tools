@@ -1,0 +1,92 @@
+@import 'voiro-color';
+
+.tabs {
+    border-right: 1px solid $dark-gray;
+  }
+
+.white-background{
+    background-color: $white-color;
+    min-height: 425px;
+}
+
+ul {
+    list-style-type:none;
+}
+
+.active {
+    background-color: $option-white;
+    color: $dark-gray;
+}
+
+.form-elements {
+  overflow: auto;
+  overflow-x: hidden;
+  min-height: 300px;
+  max-height: 300px;
+  margin: 0 auto;
+}
+
+.targeting-form-height {
+  height: calc(100% - 110px);
+}
+
+.spinner {
+  top: 50%;
+  left: 500px;
+} 
+
+.targeting {
+  max-height: 440px;;
+}
+
+.wizard-pane {
+  height: 640px
+}
+
+.wizard-pane-tabs {
+  height: 100%;
+  overflow-y: scroll;
+}
+
+.targeting-tabs {
+  overflow-y: scroll;
+  max-height: 350px;
+}
+
+/* The container <div> - needed to position the dropdown content */
+.dropdown {
+  position: relative;
+  min-width: 160px;
+  max-width: 160px;
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
+  z-index: 100;
+  position: absolute;
+  border-radius: 4px;
+  background-color: $white-color;
+  box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
+  z-index: 1;
+  max-height: 250px;
+  overflow-y: auto;
+  top: 2.5em;
+  min-width: 160px;
+  max-width: 160px;
+}
+
+.dropdown-item:hover {
+  color: $white-color;
+  background-color: $primary-blue;
+  i::before {
+    color: $white-color;
+  }
+}
+
+.active-item {
+  display: none !important;
+}
+
+.preset-dropdown {
+  border: 1px solid $primary-blue;
+}

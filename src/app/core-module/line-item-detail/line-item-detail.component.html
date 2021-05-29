@@ -8,20 +8,6 @@
           <div class="text-14 ship-clove-color" *ngIf="data.lead.advertiser"> {{ data.lead.advertiser.name }}</div>
           <div class="text-14 ship-clove-color pl-1" *ngIf="data.lead.brand"> - {{ data.lead.brand.name }}</div>
           <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center" *ngIf="data.lineItemOption">{{ data.lineItemOption.name }}</div>
-          <!-- <div class="d-flex align-items-center" *ngIf="data.lineItemOptions">
-            <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center"
-              *ngFor="let option of data.lineItemOptions | slice:0:end">{{ option }}</div>
-          </div>
-          <div class="dropdown" *ngIf="data.lineItemOptions&&data.lineItemOptions && liOptionsCount - end > 0">
-            <div class="btn btn-link t-10" (click)="expandView()" #lineItemOptions (clickOutside)="expand = false">
-              + {{liOptionsCount - end }} More
-            </div>
-            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
-              <div class="m-1 lineItem-options-2 py-1 px-2"
-                *ngFor="let option of data.lineItemOptions | slice: end:liOptionsCount">
-                {{ option }}</div>
-            </div>
-          </div> -->
         </div>
       </div>
       <!-- top half hover icons -->
@@ -33,12 +19,12 @@
       <app-skelton-loader class="w-54" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
       <metadata [data_dict]="data_dict" *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
           [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54 mr-2'"></metadata>
-      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineID'" (expandEvent)="onExpandDeliveryStatus($event)"
+      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
         [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
     </div>
   </div>
 
-  <div class="bottom-half d-flex w-100 mb-5 pr-0" appBottomHalf>
+  <div class="bottom-half d-flex w-100 mb-5 pr-0" appBottomHalf *ngIf="isTargeting">
     <div class="mx-0 mt-3 pl-0" [ngClass]="expandTableView? 'col-12': 'col-9'" >
       <app-tabs [pageName]="page" [displayData]="lineItemDetails" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
     </div>
@@ -46,4 +32,9 @@
       <app-line-item-targeting-summary [id]="id" [change]="counter" [header]="header" [summaryData]="summaryData" class="d-flex"></app-line-item-targeting-summary>
     </div>
   </div>
+  <div class="text-center t-16 text-uppercase blue-haze-color w-100 bottom-half white-background px-0 rounded" appBottomHalf style="padding-top: 200px;margin-top: 52px;" *ngIf="isTargeting === false">This line item type does not contain targeting</div>      
+</div> 
+
+<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+  <app-side-pane [formName]="'editLinearLineItem'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
 </div>
