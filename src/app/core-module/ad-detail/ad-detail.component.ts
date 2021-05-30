@@ -58,7 +58,7 @@ export class AdDetailComponent implements OnInit {
         this.goalId = result.campaignAdTarget.id;
         this.breadcrumbService.addBreadcrumb({ type: 'Ad Detail', label: this.adDetails.name, url: this.router.url });
         this.dataShare.setStickyHeaderTitle({
-          'page': 'summary', 'icon': 'icon2-goals', 'data': this.adDetails, 'id': this.adId,
+          'page': 'summary', 'icon': 'icon3-ads', 'data': this.adDetails, 'id': this.adId,
         });
         this.counter = '1';
         this.loaded = true;

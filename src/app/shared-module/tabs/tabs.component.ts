@@ -180,8 +180,22 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     return true;
   }
 
+  getUpdatedTabConfigAfterChecks(url_checks) {
+    url_checks.forEach(el => {
+        let url = DatatableUrlReform.urlReform(el.url + this.urlId);
+        this.service.getTabCount(url).subscribe(result => {
+          if (result > 0) {
+            this.getData(el.tabConfigName);
+          }
+        })
+    })
+  }
+
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
+      if (result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+        this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
+      }
       this.rowCount = {};
       this.dynamicTabData = [];
       if (result && result[0]) {

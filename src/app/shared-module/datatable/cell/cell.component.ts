@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-​
+
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -18,7 +18,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
   @Input() changed: any;
-​
+
   endAction: boolean;
   tooltip: HTMLElement;
   offset = 10;
@@ -27,7 +27,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   isUpdated = false;
   cellRef: ElementRef;
   reference_period;
-​
+
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2) { }
@@ -45,15 +45,15 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   ngAfterViewChecked() {
-    if (this.cellColumn.value!== null && this.cellColumn.value 
-          && typeof(this.cellColumn.value) === 'string') {
-       this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    if (this.cellColumn.value !== null && this.cellColumn.value
+      && typeof (this.cellColumn.value) === 'string') {
+      this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
     this.reCalculateEndAction();
     if (!this.isUpdated && this.cellColumn.columnType === 'rawText') {
       this.updateText();
     }
-    if(this.cell) {
+    if (this.cell) {
       this.cellRef = this.cell;
     }
   }
@@ -62,30 +62,42 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   onResize(event) {
     this.isUpdated = false;
   }
-​
+
+  getArrayCellValue(value) {
+    if (value.length > 2) {
+      return value[0].name + ' + ' + (value.length - 1) + ' others';
+    } else if (value.length === 2) {
+      return value[0].name + ' + 1 other';
+    } else if (value.length === 1) {
+      return value[0].name;
+    } else {
+      return ''
+    }
+  }
+
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
       if (Object.keys(this.hoverIcons[0]).length > 0) {
         //check if hoverIcons array contains only metadata
-          if(Object.keys(this.hoverIcons[0]).length  === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')){
+        if (Object.keys(this.hoverIcons[0]).length === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')) {
+          this.endAction = false;
+        } else {
+          this.endAction = true;
+        }
+        if (this.cellColumn.columnType === 'meta' && typeof (this.cellValue) === 'object') {
+          let buttonFound = this.cellValue.findIndex(el => el.type === 'button');
+          if (buttonFound > -1) {
             this.endAction = false;
           } else {
             this.endAction = true;
           }
-          if(this.cellColumn.columnType === 'meta' && typeof(this.cellValue) === 'object') {
-            let buttonFound = this.cellValue.findIndex(el => el.type === 'button');
-            if(buttonFound > -1) {
-              this.endAction = false;
-            } else {
-              this.endAction = true;
-            }
-          }
+        }
       }
     }
     this.cdref.detectChanges();
   }
-​
+
   checkBox(event) {
     this.changeCheckBox.emit(event);
   }
@@ -93,77 +105,90 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   get isRightAliged() {
     return this.cellColumn.isRightAliged ? 'text-right' : '';
   }
-​
+
   actionEmitter(event, type) {
     event.stopPropagation();
-    this.endActionEmitter.emit({'type': type, 'id': this.rowIndex});
+    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex });
   }
-​
+
   updateText() {
     const parentWidth = this.cell.nativeElement.offsetWidth;
-    this.cell.nativeElement.innerHTML = this.cellValue;
+    if (this.cellColumn.columnType === 'rawText') {
+      this.cell.nativeElement.innerHTML = this.cellValue;
+    } else {  
+      this.cell.nativeElement.innerHTML = this.getArrayCellValue(this.cellValue);
+    }
     if (parentWidth !== 0) {
-      this.text = this.cellValue;
+      if (this.cellColumn.columnType === 'rawText') {
+        this.text = this.cellValue;
+      } else {  
+        this.text = this.cellValue.map(el => el.name).join(', ');
+      }
       let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
       let element = document.createElement('canvas');
       let context = element.getContext("2d");
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
-      const textLength = this.text.toString().length;
+      let textLength = this.text.toString().length;
       if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
-        // console.log(textLength, parentWidth, wordLength, this.cell);
         let length = Math.round((parentWidth)/6 - 10) - 3;
-        this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
-        this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        if (this.cellColumn.columnType !== 'array') {
+          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+          this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        } else {
+          let txt = this.getArrayCellValue(this.cellValue);
+          textLength = txt.toString().length;
+          this.truncatedText = txt.toString().substring(0, length) + '...' + txt.toString().substring(textLength -3, textLength);
+          this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        }
       } else {
         this.cell.nativeElement.innerHTML = this.text;
-        // this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.text);
         this.truncatedText = undefined;
       }
       this.isUpdated = true;
     }
   }
-​
+
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.tooltip && this.truncatedText) { this.show(); }
   }
-​
+
   @HostListener('mouseleave') onMouseLeave() {
     if (this.tooltip && this.truncatedText) { this.hide(); }
   }
-​
+
   @HostListener('click') onMouseClick() {
     if (this.tooltip && this.truncatedText) { this.hide(); }
   }
-  
+
   show() {
     this.create();
     this.setPosition();
     this.renderer.addClass(this.tooltip, 'tooltip');
     this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
   }
-​
+
   hide() {
     this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    window.setTimeout(() => { 
-      if(this.tooltip) {
+    window.setTimeout(() => {
+      if (this.tooltip) {
         this.renderer.removeChild(document.body, this.tooltip);
         this.tooltip = null;
       }
     }, 500);
   }
-​
+
   create() {
     this.tooltip = this.renderer.createElement('span');
-​
+
     this.renderer.appendChild(
       this.tooltip,
       this.renderer.createText(this.text) // textNode
     );
     this.renderer.appendChild(document.body, this.tooltip);
-    this.renderer.addClass(this.tooltip, 'ng-tooltip');​
+    this.renderer.addClass(this.tooltip, 'ng-tooltip');
   }
-​
+
   setPosition() {
     let paddingTop = 0;
     const hostPos = this.cell.nativeElement.getBoundingClientRect();
@@ -174,7 +199,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
     //topPosition
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
+    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop;
     let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
 
     // bottom position    
@@ -189,7 +214,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
     let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
 
-    if(topForTopTooltip > 0 && leftForTopTooltip > 0) {
+    if (topForTopTooltip > 0 && leftForTopTooltip > 0) {
       this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
       this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
       this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
@@ -205,9 +230,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
       this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
       this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
+    }
   }
-  }
-​
+
   checkIsBoolean(value) {
     if (value instanceof Array) {
       return Boolean(value.length)
@@ -217,13 +242,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getStyleColor(data) {
-    if(data === 'High Performance') {
-        return '#19D27E';
-    } 
-    if(data === 'At Risk') {
-        return '#F40932';
+    if (data === 'High Performance') {
+      return '#19D27E';
     }
-    if(data === 'On Track') {
+    if (data === 'At Risk') {
+      return '#F40932';
+    }
+    if (data === 'On Track') {
       return '#979797';
     }
   }
