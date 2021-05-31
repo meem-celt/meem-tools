@@ -2,6 +2,7 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-lead-summary-pane',
@@ -16,7 +17,8 @@ export class LeadSummaryPaneComponent implements OnInit {
   tab='leadSummary';
   loaded = false;
   isApprovalTab = false;
-  constructor(private dataShare:DataShareService, private router: Router, private service:ApiService) { }
+  constructor(private dataShare:DataShareService, private router: Router,
+     private service:ApiService,  private pageConfig: PageComponentActionsService) { }
 
   ngOnInit(): void {
     this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
@@ -38,6 +40,18 @@ export class LeadSummaryPaneComponent implements OnInit {
            }
       });
     }
+  }
+
+  checksubmitLeadPermission() {
+    let isSubmitLeadForApprovals = false;
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      const isApproval = result.findIndex(el => el.name === "submitForApprovals");
+      isSubmitLeadForApprovals =  isApproval > -1 ? true : false;
+    }, () => {
+      isSubmitLeadForApprovals = false;
+    });
+
+    return isSubmitLeadForApprovals;
   }
 
   closeNav() {

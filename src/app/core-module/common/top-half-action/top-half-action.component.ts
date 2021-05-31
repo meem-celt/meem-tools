@@ -25,6 +25,7 @@ export class TopHalfActionComponent implements OnInit {
   confirmModalText;
   approverId;
   buttonText;
+  isSubmitToCreateDeal = false;
 
   constructor(
     private router: Router,
@@ -54,6 +55,7 @@ export class TopHalfActionComponent implements OnInit {
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
           if(isApproval > -1) {
+            this.isSubmitToCreateDeal = false;
             const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
             if (isCheckTypeForApprovals > -1) {
               let params = {};
@@ -81,7 +83,7 @@ export class TopHalfActionComponent implements OnInit {
               });
             }            
           } else {
-            this.isToBeApprove = false;
+            //this.isToBeApprove = false;
             // this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
             //   if(result > 0) {
             //     this.api.getApprovalByLead(this.pageId).subscribe(approvalData => {
@@ -104,6 +106,10 @@ export class TopHalfActionComponent implements OnInit {
             // }, err => {
             //   this.isToBeApprove = false;
             // });
+            this.isApproval = true;
+            this.isSubmitToCreateDeal = true;
+            this.buttonText = 'Submit';
+            this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
           }
        }, (error) => {
         this.isApproval = false;
@@ -172,7 +178,7 @@ export class TopHalfActionComponent implements OnInit {
         if(res) {
           this.isLeadApprovalSubmit = false;
           this.modalService.hide(22);
-          this.setToast('Lead has not been approved succesfully');
+          this.setToast('Lead has been approved succesfully');
         }
       }, err => {
         this.isLeadApprovalSubmit = false;

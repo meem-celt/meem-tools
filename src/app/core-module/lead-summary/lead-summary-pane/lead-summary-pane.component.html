@@ -11,7 +11,8 @@
     <div class="pane-tabs mt-3 mx-4">
         <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
             <span class="cursor ts6" [ngClass]="tab=== 'leadSummary' ? 'active': 'cove-gray-color'" (click)="tab='leadSummary'">{{ 'Lead' | clientNameConvention | async }} Summary</span>
-            <span class="pl-5 cursor ts6" [ngClass]="tab=== 'approvalPane' ? 'active': 'cove-gray-color'" (click)="tab='approvalPane'">Approvals</span>
+            <span class="pl-5 cursor ts6" [hidden]="checksubmitLeadPermission()"
+            [ngClass]="tab=== 'approvalPane' ? 'active': 'cove-gray-color'" (click)="tab='approvalPane'">Approvals</span>
         </div>
     </div>
 
