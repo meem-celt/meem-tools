@@ -80,12 +80,12 @@ export class WizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
         })
       } else {
-        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
         })
@@ -110,19 +110,16 @@ export class WizardComponent implements OnInit, OnDestroy {
   populateFromMetadataHandler(value) {
     switch (value['key']) {
       case 'lineItem':
-        this.loaded = false;
-        this.service.getLineItem(value['id'], '?depth=1').subscribe(result => {
-          let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-          let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-          wizard = { ...wizard, ...result };
-          wizardProcessed = { ...wizardProcessed, ...result };
-          this.service.getTargetingTabLineItemDetails(value['id']).subscribe(targeting => {
-            wizard['targetingJSON'] = targeting['lineItemDetails'];
-            wizardProcessed['targetingJSON'] = targeting['lineItemDetails'];
+        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+        let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
-            sessionStorage.setItem("wizard", JSON.stringify(wizard));
-            sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-          })
+        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
+          let formattedResult = { ...result };
+          delete formattedResult['id'];
+          wizard = { ...wizard, ...formattedResult };
+          wizardProcessed = { ...wizardProcessed, ...formattedResult };
+          sessionStorage.setItem("wizard", JSON.stringify(wizard));
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
         })
         this.updateDisplayData();
         this.loaded = true;

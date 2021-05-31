@@ -1,24 +1,25 @@
 import { Component, Input, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
-
+import { Utility } from '../../_helper/utils';
 @Component({
   selector: 'wizard-targeting',
   templateUrl: './targeting.component.html',
   styleUrls: ['./targeting.component.scss']
 })
 export class TargetingComponent implements OnInit {
-
   @Input() targetingData = {};
-  @Input() targetingType: string;
+  @Input() targetingType: string = 'goal';
   @Input() submit;
+  @Input() tabMeta;
 
   @Output() public valueUpdated = new EventEmitter<boolean>();
-
   server: string;
   data: any;
   isTargeting = false;
+  dataPickUpKey: string;
+  preset: string;
 
   constructor() { }
-
+  
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.data && this.data.hasOwnProperty('server')) {
@@ -36,6 +37,16 @@ export class TargetingComponent implements OnInit {
     if(changes && changes.submit && changes.submit.currentValue !== undefined) {
       if(!this.isTargeting) {
         this.valueUpdated.emit(true);
+      }
+    }
+    if (changes && changes.tabMeta && changes.tabMeta.currentValue) {
+      this.tabMeta = changes.tabMeta.currentValue;
+      if (this.tabMeta.hasOwnProperty('targetingType') && this.tabMeta['targetingType']) {
+        this.targetingType = undefined;
+        this.preset = this.tabMeta['targetingType'];
+      }
+      if (this.tabMeta.hasOwnProperty('dataPickUpKey') && this.tabMeta['dataPickUpKey']) {
+        this.dataPickUpKey = this.tabMeta['dataPickUpKey'];
       }
     }
   }
@@ -56,10 +67,11 @@ export class TargetingComponent implements OnInit {
   }
 
   get targetingJSON() {
-    if (this.data && this.data.hasOwnProperty('targetingJSON')) {
+    if (this.dataPickUpKey && Utility.resolve(this.dataPickUpKey, this.data)) {
+      return Utility.resolve(this.dataPickUpKey, this.data);
+    } else if (this.data && this.data.hasOwnProperty('targetingJSON')) {
       return this.data['targetingJSON'];
     }
     return undefined;
   }
-
 }
