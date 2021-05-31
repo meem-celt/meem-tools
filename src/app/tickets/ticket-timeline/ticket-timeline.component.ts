@@ -64,7 +64,7 @@ export class TicketTimelineComponent {
           timeline.push(obj);
           break;
         case 'sla_breached':
-          if (node.new.field) {
+          if (node.new) {
             obj.type = 'error';
             obj.leadText = 'Ticket breached SLA';
             timeline.push(obj);
