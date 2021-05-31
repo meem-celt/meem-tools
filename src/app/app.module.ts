@@ -62,6 +62,7 @@ import { EditButtonComponent } from './top-header/edit-button/edit-button.compon
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
+import { FooterComponent } from './footer/footer.component';
 
 @NgModule({
   declarations: [
@@ -80,6 +81,7 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     ObjectStatusComponent,
     DrilldownToggleComponent,
     EditButtonComponent,
+    FooterComponent,
     // FormatNumberPipe
   ],
   imports: [

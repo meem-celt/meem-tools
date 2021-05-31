@@ -647,4 +647,8 @@ export class ApiService {
   getBulkOperationTemplate(id, params = {}) {
     return this.http.get(this.config.lead + id.toString() + '/download_bulk_upload_template/?'.concat(this.toQueryParams(params)), { responseType: 'blob' });
   }
+
+  postRestPassword(data) {
+    return this.http.post(this.config.resetPassword, data, {headers: new HttpHeaders()});
+  }
 }

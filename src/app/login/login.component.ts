@@ -9,6 +9,7 @@ import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { environment } from '../../environments/environment';
 import { MessagingService } from '../_services/messaging.service';
+import { ApiService } from '../_services/api.service';
 
 @Component({
   selector: 'app-login',
@@ -22,21 +23,26 @@ export class LoginComponent implements OnInit {
   loginFields: any[];
   showErrorMessage = false;
   errorMessage: string;
+  client: {client_id: string, client_logo: string};
 
   forgotPassword: boolean;
   buttonText: string;
   formAutofilled: boolean = false;
+  loader = false;
+  forgotPasswordSuccess = false;
 
   constructor(private authService: AuthenticationService,
     private router: Router,
     private route: ActivatedRoute,
     private fieldCS: FieldControlService,
-    private messagingService: MessagingService) {
+    private messagingService: MessagingService,
+    private service: ApiService) {
     this.createLoginForm();
-  }
+  } 
 
   ngOnInit() {
     // this.authService.logout();
+    this.getClientLogo();
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
   }
 
@@ -80,12 +86,12 @@ export class LoginComponent implements OnInit {
     this.showErrorMessage = false;
     this.errorMessage = '';
     this.forgotPassword = true;
-    this.buttonText = 'Send Instruction';
+    this.buttonText = 'Send reset link';
     let forgot: BaseInputField<any>[] = [
 
       new TextboxField({
-        key: 'username',
-        label: 'USERNAME',
+        key: 'email',
+        label: 'EMAIL',
         required: true,
         order: 1,
       }),
@@ -97,18 +103,27 @@ export class LoginComponent implements OnInit {
   login() {
     this.showErrorMessage = false;
     this.errorMessage = '';
+    this.loader= true;
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
       if (this.forgotPassword) {
-        this.showErrorMessage = true;
-        this.errorMessage = 'Coming Soon ... !'
+        this.service.postRestPassword(data).subscribe(result => {
+          this.forgotPasswordSuccess = true;
+          this.loader = false;
+        }, error => {
+          console.log(error);
+          this.showErrorMessage = true;
+          this.errorMessage = error.toString();
+        })
       } else {
         data = Object.assign({}, data, environment.test_user);
         this.authService.login(data).subscribe((result) => {
           this.messagingService.requestPermission();
           this.messagingService.receiveMessage();
           this.router.navigateByUrl(this.returnUrl);
+          this.loader = false;
         }, (error) => {
+          this.loader = false;
           console.log(error, 'err');
           if ('error_description' in error.error) {
             this.showErrorMessage = true;
@@ -120,5 +135,14 @@ export class LoginComponent implements OnInit {
       this.router.navigate(['/login']);
       // console.log('error');
     }
+  }
+
+  getClientLogo() {
+    this.service.getBaseURL('core/base/').subscribe(result => {
+      if (result && result.hasOwnProperty('client_logo') && result.hasOwnProperty('client_id')) {
+        this.client = result;
+      }
+    })
+  ;
   }
 }
