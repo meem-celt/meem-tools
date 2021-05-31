@@ -31,7 +31,7 @@
                 }
             }
             .error::after{
-                content: url('/assets/icons/SLA alert.svg');
+                content: url('./assets/icons/SLA alert.svg');
                 padding: 2px 6px;
                 position: absolute;
                 width: 28px;
@@ -43,7 +43,7 @@
                 z-index: 1;
             }
             .success::after{
-                content: url('/assets/icons/Tick.svg');
+                content: url('./assets/icons/Tick.svg');
                 padding: 2px 6px;
                 position: absolute;
                 width: 28px;
