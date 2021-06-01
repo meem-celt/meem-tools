@@ -235,7 +235,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
-          this.fetchDropdOwnData = true;
           //  this.options = [];
           if (this.searchText) {
             this.options = [];
@@ -253,6 +252,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             this.isMetaDataId = false;
             this.valueChange.emit(this.data);
           }
+          this.fetchDropdOwnData = true;
         } else {
           this.fetchDropdOwnData = true;
         }

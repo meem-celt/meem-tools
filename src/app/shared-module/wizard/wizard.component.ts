@@ -33,6 +33,7 @@ export class WizardComponent implements OnInit {
   activeTab = {};
   activeTabIndex = 0;
   activeTabFormName: string = '';
+  pageName;
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
@@ -55,6 +56,7 @@ export class WizardComponent implements OnInit {
         this.openModal();
         this.getTabs(state['type'])
         this.wizardTitle = state['title'];
+        this.pageName = state['type']
       }
     })
     
@@ -136,7 +138,7 @@ export class WizardComponent implements OnInit {
     localStorage.removeItem('lineItem');
 
     if (this.dataObj['createAnother']) {
-      this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+      this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': false, 'customDisplayData': false });
     }
   } 
 

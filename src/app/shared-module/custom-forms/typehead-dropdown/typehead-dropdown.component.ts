@@ -461,7 +461,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.valueDropDown && this.fields.custome_display_key) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } 
-    if (this.valueDropDown && this.valueDropDown['name']) {
+    if (this.valueDropDown && this.valueDropDown['name']) {      
       return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
       return null;
@@ -498,7 +498,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.fields.url = url;
 
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe(result => {
-      this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
         this.options = [];
         this.options = this.options.concat(result['results']);
@@ -519,6 +518,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       } else {
         this.next = null;
       }
+      this.fetchDropdOwnData = true;
     }, (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
