@@ -78,7 +78,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         if (this.cellColumn.columnType === 'meta' && typeof (this.cellValue) === 'object') {
           let buttonFound = this.cellValue.findIndex(el => el.type === 'button');
           if (buttonFound > -1) {
-              this.checkForButtonPermission(buttonFound);
+            this.checkForButtonPermission(buttonFound);
           } else {
             this.endAction = true;
           }
@@ -234,12 +234,12 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (this.cellValue && this.cellValue[buttonFound] && this.cellValue[buttonFound]['action'] && this.cellValue[buttonFound]['action'] === 'Approvals') {
       this.pageConfig.getPageComponentActions().subscribe(result => {
         const isApproval = result.findIndex(el => el.name === "submitForApprovals");
-        this.endAction = isApproval > -1 ? true : false;
+        this.endAction = isApproval > -1 ? false : true;
       }, () => {
-        this.endAction = false;
+        this.endAction = true;
       });
     } else {
-      this.endAction = false;
+      this.endAction = true;
     }
   }
 }
