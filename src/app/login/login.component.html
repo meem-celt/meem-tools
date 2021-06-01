@@ -5,7 +5,7 @@
         </div>
         <div class="col-4 bw-color p-5 rounded">
             <div *ngIf="client" class="d-flex align-items-center justify-content-between">
-                <span class="d-color t-28"> {{ forgotPassword || forgotPasswordSuccess ? 'Forgot password' :  'Sign in to' + client.client_id }}</span>
+                <span class="d-color t-28"> {{ forgotPassword || forgotPasswordSuccess ? 'Forgot password' :  'Sign in to ' + client.client_id }}</span>
                 <img [src]="client.client_logo" width="60" height="60">
             </div>
             <div class="t-14 cg-color mt-5" [ngClass]="forgotPassword && !forgotPasswordSuccess ? 'd-block' : 'd-none'">
@@ -21,7 +21,7 @@
                 </div>
             </div>
 
-            <form class="mt-5" [formGroup]="loginForm" (ngSubmit)="login()">
+            <form class="mt-5" [formGroup]="loginForm" (ngSubmit)="login()" *ngIf="!forgotPasswordSuccess">
                 <div *ngFor="let field of loginFields">
                     <app-input-fields [fields]="field" [form]="loginForm"></app-input-fields>
                 </div>

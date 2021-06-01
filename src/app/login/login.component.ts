@@ -44,6 +44,7 @@ export class LoginComponent implements OnInit {
     // this.authService.logout();
     this.getClientLogo();
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
+    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
 
   ngAfterViewInit() {
@@ -59,6 +60,7 @@ export class LoginComponent implements OnInit {
     this.showErrorMessage = false;
     this.errorMessage = '';
     this.forgotPassword = false;
+    this.forgotPasswordSuccess = false;
     this.buttonText = 'Login';
     let login: BaseInputField<any>[] = [
 
