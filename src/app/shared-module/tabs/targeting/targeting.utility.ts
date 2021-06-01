@@ -242,6 +242,19 @@ export class TargetingUtlity {
                                 });
                             };
                         }
+                    } else {
+                        allFormConfigurations[result][0].fields.forEach(field => {
+                            if(data.hasOwnProperty(field.key)) {
+                                if(formWizard) {
+                                    if(!localStorageData[result]) {
+                                        localStorageData[result] = {};
+                                    }
+                                    localStorageData[result][field.key] = data[field.key];
+                                } else {
+                                  submissionData[field.key] = data[field.key];
+                                }
+                            }
+                        });
                     }
                 });
             }

@@ -206,6 +206,19 @@ export class TargetingComponent {
             this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
           }
           this.getFormValues(form_name);
+          if(!this.targetingData.hasOwnProperty(form_name)) {
+            let fields = this.allFormConfigurations[form_name][0].fields.map(el => el.key);
+            if(!this.formValues[form_name]) {
+              this.formValues[form_name] = {};
+            }
+            if(fields.length > 0) {
+              fields.forEach(field => {
+                if(this.targetingData && this.targetingData[field]) {
+                  this.formValues[form_name][field] = this.targetingData[field];
+                }
+              });
+            }
+          }
           this.loadForm(form_name);
         }
         if (this.formLoaderCounter % this.activePresetType.length === 0) {
@@ -254,6 +267,7 @@ export class TargetingComponent {
   }
 
   processFormData(fields, preset_code: string) {
+   // console.log(this.formValues[preset_code],)
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;

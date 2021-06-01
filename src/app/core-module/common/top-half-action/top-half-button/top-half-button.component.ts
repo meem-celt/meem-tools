@@ -107,7 +107,9 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
         if(res){
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast(`Brief with ID ${this.pageId} pushed to PTP Successfully`);    
+          if(res.flag && res.message) {
+            this.setToast(res.message + ' Successfully'); 
+          }
         }
       }, () => {
         this.modalService.hide(22);
