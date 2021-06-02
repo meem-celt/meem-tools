@@ -21,7 +21,6 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
 
-
 @Component({
   selector: 'app-datatable',
   templateUrl: './datatable.component.html',
@@ -107,8 +106,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   tableConfigAPI: any;
   dataAPI: any;
   dataURL: any;
-  isCreateFromDatatable: Boolean = false;
+  isCreateFromDatatable: boolean = false;
   buttonConfig = [];
+
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -320,7 +320,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   getTeamId() {
     return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
-      return result.results[0].team;
+      return result.results[0].team ? result.results[0].team : '';
     })
   }
 
@@ -337,8 +337,22 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
             this.dataURL = result.dataURL + this.urlId;
           } else if (this.customConfig) {
-            this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
-            this.dataURL = this.customConfig['url'];
+            if (result['meta'] && result['meta']['type'] && result['meta']['type'].includes('tickets')) {
+              switch (result['meta']['param']) {
+                case 'userId': 
+                  this.getUserId().then(userId => {
+                    this.userId = userId;
+                    this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                    this.dataURL = result.dataURL + this.userId + '&';
+                    this.fetch(this.offset);
+                  })
+                  break;
+  
+              }
+            } else {
+              this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
+              this.dataURL = this.customConfig['url'];
+            }
           } else {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
             this.dataURL = result.dataURL;
@@ -949,7 +963,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle,this.isCreateFromDatatable);
+        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable);
       } else if (this.filters['partner__name']) {
         return DatatableState.getEmptyState(this.footerTitle);
       } else {
@@ -957,7 +971,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     }
   }
-
+  
   createEntity() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.footerTitle) {

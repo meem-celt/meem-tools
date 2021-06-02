@@ -126,6 +126,7 @@ export class TicketsComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
+    localStorage.removeItem('ticketId');
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
     // document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
     this.getDataForWidgets();
@@ -143,7 +144,7 @@ export class TicketsComponent implements OnInit {
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
     this.getUserId().then(reporter => {
-      this.service.getTicket('/count', { ticket_creation_date: today, reporter }).subscribe(result => {
+      this.service.getTicket('count', { ticket_creation_date: today, reporter }).subscribe(result => {
         this.ticketsCreatedToday = result + '';
       })
     })
@@ -154,9 +155,9 @@ export class TicketsComponent implements OnInit {
     let createdThisMonth = 0;
     let overdueToday = 0;
 
-    this.service.getTicket('/count', { ticket_creation_date__range: monthRangeValue }).toPromise().then(result => {
+    this.service.getTicket('count', { ticket_creation_date__range: monthRangeValue }).toPromise().then(result => {
       createdThisMonth = result;
-      this.service.getTicket('/count', { expected_due_date: today }).toPromise().then(result => {
+      this.service.getTicket('count', { expected_due_date: today }).toPromise().then(result => {
         overdueToday = result;
         // Get number of tickets in each status
 
@@ -176,7 +177,7 @@ export class TicketsComponent implements OnInit {
                 {
                   "filters": [
                     {
-                      "field": "assignedTo",
+                      "field": "assignees",
                       "value": userId,
                       "operator_string": "=",
                       "include": true
@@ -197,8 +198,11 @@ export class TicketsComponent implements OnInit {
               this.summaryData[item['value']] = 0;
             })
   
-            this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
-  
+            if (createdThisMonth > 0) 
+              this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
+            else 
+              this.summaryData['overdue'] = 0;
+
             result.forEach(status => {
               this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
             })

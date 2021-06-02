@@ -8,15 +8,15 @@
                             backgroundAnimationColor="#22263C">
                         </app-skelton-loader>
                         <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim"
-                            *ngIf="leadData && ticketDetails && loaded">
-                            <div class="t-14 ship-clove-color" *ngIf="leadData.advertiser ">
-                                {{ leadData.advertiser.name }}
+                            *ngIf="entityData && ticketDetails && loaded">
+                            <div class="t-14 ship-clove-color" *ngIf="entityData.advertiser ">
+                                {{ entityData.advertiser.name }}
                             </div>
-                            <div class="t-14 ship-clove-color pl-1" *ngIf="leadData.brand && leadData.brand.name"> -
-                                {{ leadData.brand.name }}</div>
-                            <div class="d-flex align-items-center" *ngIf="leadData.leadOptions">
+                            <div class="t-14 ship-clove-color pl-1" *ngIf="entityData.brand && entityData.brand.name"> -
+                                {{ entityData.brand.name }}</div>
+                            <div class="d-flex align-items-center" *ngIf="entityData.leadOptions">
                                 <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
-                                    *ngFor="let option of leadData.leadOptions | slice:0:end">{{ option.name }}</div>
+                                    *ngFor="let option of entityData.leadOptions | slice:0:end">{{ option.name }}</div>
                             </div>
                         </div>
                     </div>
@@ -54,6 +54,3 @@
 <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [id]="id" [formName]="'editTicket'" *ngIf="editButtonToggle" appPaneClose></app-side-pane>
 </div>
-
-<!-- Upload Modal -->
-<app-upload-modal></app-upload-modal>

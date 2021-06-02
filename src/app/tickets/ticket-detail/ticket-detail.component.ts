@@ -1,5 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
-import { format } from 'date-fns';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { FormGroup } from '@angular/forms';
@@ -13,8 +12,6 @@ import { MultiSelectTypeheadDropdownField } from '../../shared-module/custom-for
 import { TypeheadDropdownField } from '../../shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Subscription } from 'rxjs';
-import { MultiSelectCheckboxDropdownTogglableField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable-field';
-
 @Component({
   selector: 'app-ticket-detail',
   templateUrl: './ticket-detail.component.html',
@@ -38,9 +35,9 @@ export class TicketDetailComponent implements OnInit {
   editButtonToggle: boolean = false;
   metaDataLoaded: boolean = false;
   metaData: any;
-  leadData: any;
+  entityData: any;
   editObject: any;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id';
+  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type&depth=1';
 
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
@@ -77,8 +74,8 @@ export class TicketDetailComponent implements OnInit {
   getEditObject() {
     this.service.getTicket(this.id).subscribe(result => {
       this.editObject = result;
-      this.ticketDetailForm.controls['assignees'].setValue(this.editObject['assignees']);
-      this.ticketDetailForm.controls['status'].setValue(this.editObject['status']);
+      this.ticketDetailForm.controls['assignees-page-dropdown'].setValue(this.editObject['assignees']);
+      this.ticketDetailForm.controls['status-page-dropdown'].setValue(this.editObject['status']);
       this.formChangeListener();
     })
   }
@@ -88,13 +85,13 @@ export class TicketDetailComponent implements OnInit {
       new MultiSelectTypeheadDropdownField({
         key: 'assignees-page-dropdown',
         showLabel: true,
-        label: 'ASSIGNEE',
+        label: 'ASSIGNEES',
         url: 'core/users/get_org_display_names/?',
         placeHolder: 'Select Assignee',
-        metaData: {"dark": true }
+        metaData: {"width": {"max-width": "100%", "width": "450px"}, "dark": true}
       }),
       new TypeheadDropdownField({
-        key: 'status',
+        key: 'status-page-dropdown',
         showLabel: true,
         label: 'STATUS',
         url: 'core/ticketStatus/?fields=id,name&',
@@ -107,7 +104,7 @@ export class TicketDetailComponent implements OnInit {
 
   formChangeListener() {
     // Assigned To
-    this.ticketDetailForm.controls['assignees'].valueChanges.subscribe(value => {
+    this.ticketDetailForm.controls['assignees-page-dropdown'].valueChanges.subscribe(value => {
       if (value && value.length) {
         let newObject = {...this.editObject, assignees: value};
         this.patchTicket(this.getValuesForSubmission(newObject));
@@ -115,7 +112,7 @@ export class TicketDetailComponent implements OnInit {
     })
 
     // Status 
-    this.ticketDetailForm.controls['status'].valueChanges.subscribe(value => {
+    this.ticketDetailForm.controls['status-page-dropdown'].valueChanges.subscribe(value => {
       if (value.id !== this.editObject['status'].id) {
         let newObject = {...this.editObject, status: value};
         this.patchTicket(this.getValuesForSubmission(newObject));
@@ -158,17 +155,39 @@ export class TicketDetailComponent implements OnInit {
     return data;
   }
 
+  getParams(type) {
+    switch(type) {
+      case 'campaign':
+        return 'id,name,lead&depth=2';
+      case 'lead':
+        return 'id,name,advertiser,brand&depth=1';
+      case 'agency':
+      case 'lineItem':
+      case 'advertiser':
+        return 'id,name'
+    }
+  }
+
   getTicketData() {
-    this.dataSubscription = this.service.getTicket(this.id, this.fields).subscribe(result => {
+    this.dataSubscription = this.service.getBaseURL(`core/ticket/${this.id}/?fields=${this.fields}`).subscribe(result => {
       this.ticketDetails = result;
       this.loaded = true;
       this.changeDetector.detectChanges();
       if (this.ticketDetails) {
         this.getDataDictsForMeta();
-        this.service.getLeadCaptionData(this.ticketDetails['object_id']).subscribe(result => {
-          this.leadData = result;
-          this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.leadData.name, url: this.router.url });
-          this.ticketDetails['name'] = this.leadData['name'];
+        // BE issue - ask to redo to avoid this
+        if (this.ticketDetails['content_type']['model'] === 'lineitem') {
+          this.ticketDetails['content_type']['model'] = 'lineItem';
+        }
+        let params = this.getParams(this.ticketDetails['content_type']['model']);
+        this.service.getBaseURL(`core/${this.ticketDetails['content_type']['model']}/${this.ticketDetails['object_id']}/?fields=${params}`).subscribe(result => {
+          if (result['lead']) {
+            this.entityData = result['lead'];
+          } else {
+            this.entityData = result;
+          }
+          this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
+          this.ticketDetails['name'] = this.entityData['name'];
           this.dataShare.setStickyHeaderTitle({
             'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
             'filterKey': 'id'
@@ -196,4 +215,7 @@ export class TicketDetailComponent implements OnInit {
       });
   }
 
+  ngOnDestroy() {
+    localStorage.removeItem('ticketId');
+  }
 }

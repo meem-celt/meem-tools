@@ -57,6 +57,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   /* Generic Doc Tab Meta */
   documentsGenericMeta;
+  reloadSubscription;
 
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -69,6 +70,15 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute) {
+      this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+        if (result) {
+          this.loaded = false;
+          this.getTabCount();
+          setTimeout(() => {
+            this.loaded = true;
+          }, 1500);
+        }
+      })
   }
 
   ngAfterViewInit() {
@@ -118,7 +128,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   getTeamId() {
     return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
-      return result.results[0]['team'];
+      return result.results[0]['team'] ? result.results[0]['team'] : '';
     })
   }
 
@@ -126,7 +136,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
-
     this.changeActiveTab.emit(activeTab);
     switch (activeTab.controlType) {
       case 'datatable':
@@ -175,6 +184,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
 
     this.dataShare.setTabChanged(true);
+  }
+
+  filterTabs(data, option) {
+    return data.filter(item => item.name !== option.name);
   }
 
   getData(page_name) {
@@ -229,7 +242,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
     if (element.metaFilters) {
       if (element.controlType === 'datatableDocuments') {
-        element.countEndPoint = element.countEndPoint + this.urlId + '/get_all_documents_count/';
+        if (element.countEndPoint.includes('get_all_documents_count')) {
+          element.countEndPoint = element.countEndPoint;
+        } else {
+          element.countEndPoint = element.countEndPoint + this.urlId + '/get_all_documents_count/';
+        }
       } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
@@ -469,5 +486,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     } else {
       this.isAction = true;
     }
+  }
+
+  ngOnDestroy() {
+    this.reloadSubscription.unsubscribe();
   }
 }

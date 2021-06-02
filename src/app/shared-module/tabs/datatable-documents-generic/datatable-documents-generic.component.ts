@@ -16,6 +16,8 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   public loaded: boolean = false;
   public urlId: string;
 
+  public reloadSubscription;
+
   // Document Arrays
   public documents = [];
 
@@ -25,15 +27,19 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
 
   @Input() public meta;
   public uploadFormGroup: string = '';
-  pageId;
   isGenericComponent = false;
   isScreenShotComponent = false;
   docTitle;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
-    this.route.params.subscribe(params => {
-      this.pageId = params['id'];
-    });
+    this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+      if (result) {
+        this.documents = [];
+        if (this.meta) {
+          this.formatMeta();
+        }
+      }
+    })
    }
 
   ngAfterViewInit() {
@@ -73,7 +79,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
           this.documents.push(obj);
         });
       } else {
-        this.service.getAllGenericDocs(url, this.pageId).subscribe(result => {
+        this.service.getAllGenericDocs(url, this.urlId).subscribe(result => {
           obj.docs = [...result];
           this.documents.push(obj);
         });
@@ -87,6 +93,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   }
 
   openUploadModal(col) {
+    console.log(col, 'abcd');
     if (col.isGenericComponent) {
       this.isGenericComponent = true;
       this.isScreenShotComponent = true;
@@ -117,7 +124,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
       this.isScreenShotComponent = false;
       switch (form.formGroup) {
         case 'uploadTicketDocs':
-          this.currentDocArray = [...this.documents[index].docs];
+          this.currentDocArray = [...this.documents[formIndex].docs];
           this.currentFormGroup = TICKETS_UPLOAD;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;
@@ -125,5 +132,9 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
           break;
       }
     }
+  }
+
+  ngOnDestroy() {
+    this.reloadSubscription.unsubscribe();
   }
 }

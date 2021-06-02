@@ -32,6 +32,7 @@ export class TicketPaneComponent implements OnInit {
     this.service.getTicketMetadata(this.ticketId).subscribe(result => {
       this.ticketFormLoaded = true;
       this.data_dict = result.filter(el => el.name !== 'Associations');
+      this.data_dict.push({});
       this.count = Object.keys(this.data_dict).length;
       this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
     },
