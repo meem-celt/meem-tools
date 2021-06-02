@@ -111,7 +111,7 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
             this.setToast(res.message + ' Successfully'); 
           }
           if(!res.flag && res.message) {
-            this.setToast(res.message + ' Successfully'); 
+            this.setToast(res.message); 
           }
         }
       }, () => {
