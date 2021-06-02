@@ -7,8 +7,10 @@ import { MessagingService } from '../_services/messaging.service';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
-import { CreateButton } from '../top-header/create-button/createButton';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { WizardComponent } from '../wizard-module/wizard/wizard.component';
+import { PageComponentActionsService } from '../_services/pageConfig.service';
+// import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 
 @Component({
   selector: 'app-header',
@@ -24,14 +26,15 @@ export class HeaderComponent implements OnInit {
   @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
   @ViewChild('scrollElement', {static: false}) scrollElement: ElementRef;
   isScrollabled = false;
-
+  createConfig = [];
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private fcmService: MessagingService,
-    private errorsHandling : ErrorHandlingService) {
+    private errorsHandling : ErrorHandlingService,
+    private pageConfig: PageComponentActionsService,) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
         if (result) {
           this.getUserDetails();
@@ -48,6 +51,7 @@ export class HeaderComponent implements OnInit {
       }
     })
     this.getUserDetails();
+    this.getCreateButtonConfig();
   }
 
   getUserDetails() {
@@ -62,28 +66,41 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  openCreateWizard(type) {
-    switch(type) {
-      case 'lead': 
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createLead });
-        break;
-      case 'contacts': 
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createContacts });
-        break;
-      case 'meetings': 
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createMeetings });
-        break;
-      case 'tickets': 
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': CreateButton.createTicket });
-        break;
-      case 'line-item': 
-        localStorage.removeItem('lineItem');
-        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
-        break;
-      default:
-        break;
-    }
+  getCreateButtonConfig() {
+    this.pageConfig.getButtonConfig('isSideHeader').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.createConfig = buttonConfig;
+        } else {
+          this.createConfig = [];
+        }
+      }
+    });
   }
+
+  openCreateWizard(config) {
+    if (config && config.type) {
+      switch (config.type) {
+        case 'formWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
+          break;
+        case 'sidePane':
+          this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
+          break;
+        case 'lineItemWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
+          break;
+        default:
+          break;  
+      }
+    }
+  }  
 
   logout() {
     this.checkForErrors();

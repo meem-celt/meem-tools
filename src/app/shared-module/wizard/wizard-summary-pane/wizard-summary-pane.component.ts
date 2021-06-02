@@ -18,6 +18,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
+  @Input() wizardTitle: string;
 
   @Output() public lineItemCreated = new EventEmitter<{}>();
 
@@ -25,7 +26,7 @@ export class WizardSummaryPaneComponent {
 
   addButtonToggle: any;
   loadTargeting: boolean;
-  disabled: boolean = false;
+  disabled: boolean = true;
   lineItemdata: any;
   lineItemDate:string = '-';
   rateCardName:string = '-';
@@ -75,6 +76,9 @@ export class WizardSummaryPaneComponent {
     } else if (changes && changes.id && changes.id.currentValue === null) {
       this.lineItemdata = {};
       this.discount = 0;
+    }
+    if (changes && changes.last && changes.last.currentValue === true) {
+      this.disabled = false;
     }
   }
 
@@ -135,11 +139,18 @@ export class WizardSummaryPaneComponent {
     this.disabled = true;
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata,this.id);
     this.wizardService.setSubmitted(true);
+    let title;
+    if (this.wizardTitle.includes('Create')) {
+      title = this.wizardTitle.replace('Create ', '').toLowerCase();
+    } else if (this.wizardTitle.includes('Edit')) {
+      title = this.wizardTitle.replace('Edit ', '').toLowerCase();
+    }
+    title = title.charAt(0).toUpperCase() + title.slice(1);
     if (!this.id) {
       this.service.createLineItem(formatted_data).subscribe(result => {
         if (result) {
           this.snackbarService.add({
-            msg: 'Line Item has been created.',
+            msg: `${title} created successfully`,
             action: [
               {
                 text: "Close",
@@ -156,8 +167,9 @@ export class WizardSummaryPaneComponent {
         }
       }, error => {
         console.log(error);
+        this.disabled = false;
         this.snackbarService.add({
-          msg: 'Line Item could not be created, error.',
+          msg: `${title} could not be created`,
           action: [
             {
               text: "Close",
@@ -173,7 +185,7 @@ export class WizardSummaryPaneComponent {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
         if (result) {
           this.snackbarService.add({
-            msg: 'Line Item has been updated.',
+            msg: `${title} updated successfully`,
             action: [
               {
                 text: "Close",
@@ -190,8 +202,9 @@ export class WizardSummaryPaneComponent {
         }
       }, error => {
         console.log(error);
+        this.disabled = false;
         this.snackbarService.add({
-          msg: 'Line Item could not be updated, error.',
+          msg: `${title} could not be updated`,
           action: [
             {
               text: "Close",
@@ -205,7 +218,7 @@ export class WizardSummaryPaneComponent {
       });
     }
     this.dataShare.setRateCardJourney({});
-    this.disabled = false;
+    // this.disabled = false;
   }
 
 

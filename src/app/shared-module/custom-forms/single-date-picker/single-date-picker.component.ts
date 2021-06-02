@@ -32,7 +32,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this._bsDatePicker.showWeekNumbers = false;
       this._bsDatePicker.minMode = 'day';
       this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
-      this._bsDatePicker.customTodayClass = 'custom-today-class'
+      this._bsDatePicker.customTodayClass = 'custom-today-class';
   }
   ngAfterViewInit() {
     this.getHeight();
@@ -59,11 +59,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
     });
 
     if(this.fields.metaData && this.fields.metaData.defaultValue) {
-      const defaultValue = new Date();
-      // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
-      // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
-      this.onValueChange(defaultValue);
-     }
+      if(!this.fields.value) {
+        const defaultValue = new Date();
+        // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
+        // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
+        this.onValueChange(defaultValue);
+      }
+    }   
 
      if (this.fields.metaData && this.fields.metaData['minDate']) {
        this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
@@ -104,7 +106,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
   onValueChange(event) {
     let value = null
-    if(event){
+    if(event && !isNaN(event.getTime())){
       if (typeof event === 'string') {
         event = new Date(event);
       }
@@ -112,6 +114,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       setTimeout(() => {
         this.preselect = event;
         this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].markAsTouched();
       }, 100);
     }
   }

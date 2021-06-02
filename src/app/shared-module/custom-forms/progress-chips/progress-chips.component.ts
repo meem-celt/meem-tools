@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectorRef, AfterViewInit } from '@angular/core';
+import { Component, Input, ChangeDetectorRef, AfterViewInit, ElementRef, ViewChildren, QueryList } from '@angular/core';
 import { FormGroup }        from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -13,6 +13,8 @@ export class ProgressChipsComponent implements AfterViewInit {
   active: number;
   hoverIndex: number;
   options: any[];
+  maxWidth = 0;
+  @ViewChildren('statusRef') statusRef: QueryList<ElementRef>;
 
   constructor(private api: ApiService,
     private cdref: ChangeDetectorRef) {
@@ -26,6 +28,8 @@ export class ProgressChipsComponent implements AfterViewInit {
       }
     });
     this.getOptions();
+    this.cdref.detectChanges();
+    this.getMaxWidth();
   }
 
   getOptions() {
@@ -39,9 +43,16 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   setActiveChip() {
     if (this.fields.value) {
-      this.active = this.options.findIndex(p => p.id == this.fields.value.id);
+      if (this.fields.value.hasOwnProperty('id')) {
+        this.active = this.options.findIndex(p => p.id == this.fields.value.id);
+      } else {
+        this.active = this.options.findIndex(p => p.id == this.fields.value);
+      }
       this.hoverIndex = this.active;
       this.cdref.detectChanges();
+    } else {
+      this.hoverIndex = this.options.length - 1;
+      this.active = this.options.length - 1;
     }
   }
 
@@ -55,5 +66,25 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   mouseLeave() {
     this.hoverIndex = this.active;
+  }
+
+  getMaxWidth() {
+    setTimeout(() => {
+      if(this.statusRef) {
+        this.statusRef.toArray().forEach(ref => {
+          if(ref && ref.nativeElement) {
+            if(this.maxWidth <= ref.nativeElement.offsetWidth) {
+              this.maxWidth = ref.nativeElement.offsetWidth;
+            }
+          }
+        });
+      }
+    }, 1200);
+  }
+
+  getElementWidth() {
+    if(this.maxWidth > 0) {
+      return this.maxWidth + 'px';
+    } 
   }
 }

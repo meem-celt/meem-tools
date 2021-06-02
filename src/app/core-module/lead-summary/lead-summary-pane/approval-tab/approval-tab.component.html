@@ -20,7 +20,7 @@
               <span *ngIf="!element.isApproved" class="icon2-pending pr-1 align-middle" style="font-size: 14px;"></span>
               {{ element.isApproved ? 'Approved' : 'Pending Approval' }}</div>
           </div>
-          <div class="col-4 px-0">
+          <div class="col-4 px-0 d-flex flex-row justify-content-end pr-2 align-items-center">
             <button class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5"
               (click)="openConfirmModal(element.name)" *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
             <span class="float-right pull-right mx-2">
@@ -43,7 +43,7 @@
   </div>
 </div>
 <div *ngIf="is_no_approval_required">
-  <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Approvals required for this Lead
+  <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Approvals required for this {{ 'lead' | clientNameConvention | async }}
   </div>
 </div>
 
@@ -57,7 +57,7 @@
     <div class="modal-body p-4">
       <div class="row">
         <div class="col">
-          Are you sure you want to approve lead and all the line items under it?
+          Are you sure you want to approve {{ 'lead' | clientNameConvention | async }} and all the line items under it?
         </div>
       </div>
     </div>

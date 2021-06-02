@@ -2,6 +2,7 @@ import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -28,7 +29,8 @@ export class FilePreviewComponent {
     private service: ApiService,
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private clientNameConventionService: ClientNameConventionService
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
       if (result['state'] === true) {
@@ -58,7 +60,7 @@ export class FilePreviewComponent {
   }
 
   openDeleteModal() {
-    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal', keyboard: false, ignoreBackdropClick: true })
+    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal' , keyboard: false, ignoreBackdropClick: true  })
   }
 
   viewFullSize(url) {
@@ -79,21 +81,37 @@ export class FilePreviewComponent {
     switch (form) {
       case 'uploadROLeadForm':
         this.title = 'RO Document';
+        this.clientNameConventionService.getClientNameConventions().subscribe(result => {
+          if (result && Array.isArray(result)) {
+            const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
+            if (index >= 0) {
+              this.title = result[index]['value'].toString();
+            }
+          }
+        });
         break;
       case 'uploadDealGridLeadForm':
-        this.title = 'Deal Grid';
+        this.title = 'Deal Grid Document';
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
       case 'uploadTicketDocs':
         this.title = 'Document';
         break;
+      case 'uploadTicketDocs':
+        this.title = 'Ticket Attachment';
+        break;
     }
   }
 
   closeModal() {
-    this.modalRef.hide();
+    this.modalService.hide(1);
+    this.modalService.hide(2);
     this.dataShare.setFilePreviewModalState({ state: false, index: null });
+  }
+
+  closeDeleteModal() {
+    this.modalService.hide(2);
   }
 
   showDeleteSuccessToast() {
@@ -154,7 +172,7 @@ export class FilePreviewComponent {
           this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
             if (result) {
               this.showDeleteSuccessToast();
-            } 
+            }
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
@@ -165,7 +183,7 @@ export class FilePreviewComponent {
           this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
             if (result) {
               this.showDeleteSuccessToast();
-            } 
+            }
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
@@ -176,14 +194,25 @@ export class FilePreviewComponent {
           this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
             if (result) {
               this.showDeleteSuccessToast();
-            } 
+            }
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
             }
           });
           break;
-       }
+        case 'uploadTicketDocs':
+          this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+            if (result) {
+              this.showDeleteSuccessToast();
+            }
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+          break;
+      }
     }
   }
 

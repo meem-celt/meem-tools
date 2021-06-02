@@ -130,8 +130,12 @@ import { CreateButtonFormFieldComponent } from './custom-forms/create-button-for
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
 import { LeadMetadataComponent } from '../core-module/lead-detail/metadata/metadata.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
-import { RouterModule } from '@angular/router';
-import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
+import { CommonFormComponent } from './common-form/common-form.component';
+import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
+import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
+import { ClientNameConventionService } from '../_services/clientNameConvention.service';
+import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
+import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 
 @NgModule({
   declarations: [
@@ -241,9 +245,11 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
-    RevenueReconciledComponent,
-    LeadMetadataComponent,
-    DatatableDocumentsGenericComponent
+    DatatableGenericFormComponent,
+    CommonFormComponent,
+    DoubleClickFieldComponent,
+    CommonTextFormatComponent,
+    ClientNameConventionPipe,
   ],
   imports: [
     CommonModule,
@@ -299,12 +305,14 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
     UploadModalComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
-    RevenueReconciledComponent,
+    CommonFormComponent,
+    TargetingComponent,
+    DoubleClickFieldComponent,
+    CommonDatatableComponent,
     TypeIconPipe,
-    DictToArrayPipe,
-    LeadMetadataComponent,
-    TopHalfActionComponent,
-    StatusHTMLPipe
+    CommonTextFormatComponent,
+    StatusHTMLPipe,
+    ClientNameConventionPipe
   ],
   providers: [
     FormatNumberPipe,
@@ -313,6 +321,8 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
     SnackbarService,
     DialogBoxService,
     AlignValuesRightPipe,
+    ClientNameConventionService,
+    ClientNameConventionPipe
   ],
 })
 export class SharedModuleModule { }

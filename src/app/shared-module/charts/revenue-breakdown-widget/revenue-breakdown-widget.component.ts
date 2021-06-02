@@ -75,12 +75,11 @@ export class RevenueBreakdownWidgetComponent {
 
   getWidth(summaryData) {
     let data = {};
-    Object.keys(summaryData).forEach(key => {
-      let item = this.mappings.find(item => item['value'] === key);
-      if (item.isMain === false) {
+    this.mappings.forEach(item => {
+      if (item && item.hasOwnProperty('isMain') && item.isMain === false) {
         data[this.convertToSnakeCase(item.label)] = summaryData[item.value];
       }
-    })
+    });
 
     let max = 0;
     for (let d in data) {
@@ -148,5 +147,17 @@ export class RevenueBreakdownWidgetComponent {
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
       this.arrow['_results'][index].nativeElement.setAttribute('style', 'right:' + (right - 1.5) + 'px');
     })
+  }
+
+  convertToSnakeCase(str) {
+    let n = str.length;
+    let str1 = "";
+    for (let i = 0; i < n; i++) {
+        if (str[i] === ' ')
+          str1 = str1 + '_';
+        else
+          str1 = str1 + (str[i]).toLowerCase();
+    }
+    return str1;
   }
 } 

@@ -22,14 +22,25 @@ export class DatatableState {
         `
     }
 
-    public static getEmptyState(title) {
-        return `
+    public static getEmptyState(title, isCreateButton?: Boolean) {
+        if(isCreateButton) {
+            return `
+            <img src="./assets/images/empty-state.svg" class="p-3">
+            <div class="text p-3 w-25">
+                <div class="sbh-20 d-color">Get Started!</div>
+                <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating a new <span class="text-lowercase">${title}</span></div>
+                <div class="btn btn-primary btn-md mt-3 rounded sbh-14 text-nowrap p-2">Create ${title}</div>
+            </div>
+        `;
+        } else {
+            return `
             <img src="./assets/images/empty-state.svg" class="p-3">
             <div class="text p-3 w-25">
                 <div class="sbh-20 d-color">Get Started!</div>
                 <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating a new <span class="text-lowercase">${title}</span></div>
             </div>
         `;
+        }
     }
 
     public static getEmptyStateSearch() {

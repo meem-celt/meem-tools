@@ -14,6 +14,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   @ViewChild('textArea') textArea: ElementRef;
   show = false;
+  hidden: boolean = false;
   options = [];
   searchText: string = '';
 
@@ -36,10 +37,17 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getData();
+    setTimeout(() => {
+      if (this.form.controls[this.fields.key].value) {
+        this.valueDropDown = this.form.controls[this.fields.key].value;
+        this.calculateTagsShowAble();
+        this.updateControllerValueIfOnlyIDExists();
+      }
+    }, 100);
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
       this.updateControllerValueIfOnlyIDExists();
       this.valueDropDown = result ? result : [];
+      this.calculateTagsShowAble();
       if (!result) {
         this.textareaTags = [];
       }
@@ -72,7 +80,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       if (this.valueDropDown.length > 0) {
         params = { "id__in": this.valueDropDown.join(",") };
       }
-    } else if (this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
+    } else if (this.valueDropDown && this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
       const ids = this.valueDropDown.map(el => el.id);
       if (ids.length > 0) {
         params = { "id__in": ids.join(",") };
@@ -82,6 +90,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
         if (result.results && result.results.length > 0) {
           this.form.controls[this.fields['key']].setValue(result.results);
+          this.calculateTagsShowAble();
         }
       });
     }
@@ -90,17 +99,23 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   checkIfUrlChangedByOtherFields() {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'])
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
-        if (value && value.hasOwnProperty('id') && value.id ) {
+        if (value && value.hasOwnProperty('id') && value.id) {
           this.form.controls[this.fields.key].setValue('');
           this.clearFilerFromParams();
-          if(this.fields.metaData['lookUp']['includeValueFromOtherField'] && value.name) {
+          if (this.fields.metaData['lookUp']['includeValueFromOtherField'] && value.name) {
             if (this.form.controls[(value.name).toLowerCase()] && this.form.controls[(value.name).toLowerCase()].value) {
               this.params[(value.name).toLowerCase()] = this.form.controls[(value.name).toLowerCase()].value.id;
             } else {
               this.params[(value.name).toLowerCase()] = '';
-            }            
+            }
+          } else if (this.fields.metaData['lookUp']['excludeValueFromOtherField'] && value) {
+            if (value && value[this.fields.metaData['lookUp']['param']]) {
+              this.params[this.fields.metaData['lookUp']['param'].concat('!')] = value[this.fields.metaData['lookUp']['param']];
+            } else {
+              this.params[this.fields.metaData['lookUp']['param'].concat('!')] = '';
+            }
           } else {
-            this.params[this.fields.metaData['lookUp']['lookUpKey']] = value.id;  
+            this.params[this.fields.metaData['lookUp']['lookUpKey']] = value.id;
           }
         } else {
           this.form.controls[this.fields.key].setValue('');
@@ -254,7 +269,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
       this.next = 0;
       this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
-      this.getData();
+      if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
+        this.hidden = false;
+        this.getData();
+      } else {
+        this.hidden = true;
+      }
     }
 
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {

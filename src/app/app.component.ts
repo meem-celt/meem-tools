@@ -26,8 +26,14 @@ export class AppComponent {
   editButtonToggle = false;
   paneKey: string;
   editID: number;
+  navigationUrl;
   fullDarkPage = 'd-color';
   darkDarkBackgroundPage = ['/dashboard'];
+  editName;
+  addActionButtonToggle = false;
+  editActionButtonToggle = false;
+  isActionItemPane = false;
+  parentEntityId;
 
 
   constructor(private router: Router,
@@ -72,14 +78,42 @@ export class AppComponent {
       }
     });
     this.dataShare.getToggleAddState().subscribe(result => {
-      this.addButtonToggle = result['isOpened'];
-      this.paneKey = result['key'];
+      if(result) {
+        if(result['isActionItemPane']) { 
+          this.addActionButtonToggle = result['isOpened'];
+          this.isActionItemPane = result['isActionItemPane'];
+          this.editID = result['id'];
+          this.parentEntityId = result['parentEntityId'];
+        } else {
+          this.addButtonToggle = result['isOpened'];
+        }
+        this.paneKey = result['key'];
+        if(result['navigationUrl']) {
+          this.navigationUrl = result['navigationUrl'];
+        }
+        if(result['navigateId'] && this.navigationUrl && !result['isOpened']) {
+          this.router.navigate([this.navigationUrl, result['navigateId']]);
+          this.navigationUrl = '';
+        }
+      }
     });
     this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
       if (result) {
         this.editButtonToggle = result['isOpened'];
         this.editID = result['id'];
         this.paneKey = result['key'];
+      }
+    });
+
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (result) {
+       if(result['isActionItemPane']) {
+        this.editActionButtonToggle = result['isOpened'];
+        this.editID = result['id'];
+        this.editName = result['name'];
+        this.paneKey = result['key'];
+        this.isActionItemPane = result['isActionItemPane'];
+       }
       }
     });
     this.showSnackBar();

@@ -7,6 +7,7 @@ import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -43,6 +44,7 @@ export class LineItemDetailComponent {
   preset = 'LineItemTargetingPreset';
   dataSubscription: any;
   summaryData;
+  isTargeting;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -50,7 +52,8 @@ export class LineItemDetailComponent {
     private breadcrumbService: BreadcrumbService,
     private wizardService: WizardService,
     private dataShare: DataShareService,
-    private changeDetector: ChangeDetectorRef) {
+    private changeDetector: ChangeDetectorRef,
+    private pageConfig: PageComponentActionsService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -88,16 +91,33 @@ export class LineItemDetailComponent {
   }
 
   getLineItemDetails() {
-    this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
-      if (results && results.lineItemDetails) {
-        this.lineItemDetails = results.lineItemDetails;
-      }
-    });
+    if (this.id) {
+      this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
+        if (results && results.lineItemDetails) {
+          this.lineItemDetails = results.lineItemDetails;
+        }
+      });
+    }
   }
+  
   getData() {
     this.dataSubscription = this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.loaded = true;
+      this.pageConfig.getPageComponentActions().subscribe(pageConfigs => {
+        if (this.data['lineitem_type']) {
+          const isDisableTargeting = pageConfigs.findIndex(el => el.name === (this.data['lineitem_type'].toLowerCase()).concat('LineItemDisableTargeting'));
+          if (isDisableTargeting > -1) {
+            this.isTargeting = false;
+          } else {
+            this.isTargeting = true;
+          }
+        } else {
+          this.isTargeting = true;
+        }
+      }, () => {
+        this.isTargeting = false;
+      });
       // if(this.data.lineItemOptions) {
       //   this.liOptionsCount = result.lineItemOptions.split(", ").length;
       //   this.data.lineItemOptions = result.lineItemOptions.split(", ");
@@ -170,6 +190,14 @@ export class LineItemDetailComponent {
       this.summaryData = event;
       // this.getLineItemDetails();
       this.counter++;
+    }
+  }
+
+  reloadPage(event) {
+    if(event) {
+      this.getData();
+      this.getMetaData();
+      this.getLineItemDetails();
     }
   }
 

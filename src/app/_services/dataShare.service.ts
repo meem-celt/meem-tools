@@ -28,6 +28,7 @@ export class DataShareService {
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private togglePopulateMetadataModal = new BehaviorSubject<{}>({'isOpened': false, 'id': null, 'key': null});
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
@@ -35,7 +36,9 @@ export class DataShareService {
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
+    private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
+    public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -61,6 +64,12 @@ export class DataShareService {
     setUploadModal(state) {
         this.toggleUploadModal.next(state);
     }
+    getPopulateMetadataModal() {
+        return this.togglePopulateMetadataModal.asObservable();
+    }
+    setPopulateMetadataModal(state) {
+        this.togglePopulateMetadataModal.next(state);
+    }
     getWizardRightClick() {
         return this.wizardRightClick.asObservable();
     }
@@ -72,6 +81,12 @@ export class DataShareService {
     }
     setRateCardJourney(state) {
         this.selectedRateCardJourney.next(state);
+    }
+    setUploadDocsAfterCreate(state) {
+        this.uploadDocsAfterCreate.next(state);
+    }
+    getUploadDocsAfterCreate() {
+        return this.uploadDocsAfterCreate.asObservable();
     }
     toggleAddState(state) {
         this.toggleAdd.next(state);
@@ -362,5 +377,13 @@ export class DataShareService {
 
     getErrorHandlingVisible() {
         return this.isErrorHandlingVisible.asObservable();
+    }
+
+    toggleCampaignPushAdServerStatus(state) {
+        this.isCampaignPushAdServer.next(state);
+    }
+
+    getCampaignPushAdServerStatus() {
+        return this.isCampaignPushAdServer.asObservable();
     }
 }    

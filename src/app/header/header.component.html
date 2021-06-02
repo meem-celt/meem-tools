@@ -14,7 +14,7 @@
             </a>
           </li>
           <li *appPageComponentAction="'leadList'">
-            <a tooltip="Lead list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
+            <a tooltip="{{ 'Lead' | clientNameConvention | async }} list" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
               routerLink='/core' routerLinkActive="active">
               <span class="icon2-leads cg-color"></span>
             </a>
@@ -39,14 +39,12 @@
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
               <div class="sbh-14 d-color p-3">Create New</div>
-              <li *appPageComponentAction="'createNewLead'" class="dropdown-item t-12" role="menuitem" (click)="openCreateWizard('lead')"><a>{{ 'Lead' | clientNameConvention | async }}</a></li>
-              <li *appPageComponentAction="'createNewLineItem'" class="dropdown-item t-12 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('line-item')"><a>Line Item</a></li>
-              <li *appPageComponentAction="'createNewGoal'" class="dropdown-item t-12 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('goal')"><a>Goal</a></li>
-              <li *appPageComponentAction="'createBulkGoal'" class="dropdown-item t-12 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('bulkopertion')"><a>Bulk Operation</a></li>
-              <li *appPageComponentAction="'tickets'" class="dropdown-item t-12 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('tickets')"><a>Tickets</a></li>
-              <li *appPageComponentAction="'uploadNewLineItem'" class="dropdown-item t-12 text-nowrap px-3" role="menuitem"><a>Upload Line Item</a></li>
-              <li *appPageComponentAction="'createNewContacts'" class="dropdown-item t-12 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('contacts')"><a>Contact</a></li>
-              <li *appPageComponentAction="'createNewMeetings'" class="dropdown-item t-12 text-nowrap px-3" role="menuitem" (click)="openCreateWizard('meetings')"><a>Meeting</a></li>
+              <div *ngIf="createConfig && createConfig.length > 0">
+                <span *ngFor="let config of createConfig">
+                  <li *appPageComponentAction="config.key" class="dropdown-item t-12" role="menuitem"
+                    (click)="openCreateWizard(config)">{{ config.name.replace('Create ', '') | clientNameConvention | async }}</li>
+                </span>
+              </div>
             </ul>
           </li>
           <li *appPageComponentAction="'channels'">

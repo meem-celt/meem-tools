@@ -4,20 +4,16 @@
             <div class="row m-0" style="min-height: 844px">
                 <!-- Doc Preview Column-->
                 <div class="col-8 p-0">
-                    <div *ngIf="docs[currentDoc]['documentName']" style="height: 96%;">
-                        <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
-                            [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
-                            class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
-                        <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
-                            class="viewer-wrapper image-preview-wrapper" style="height: 96%">
-                            <img class="w-100" [src]="docs[currentDoc]['document']"
-                                *ngIf="docs[currentDoc]['document']" />
+                    <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
+                        [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
+                        class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
+                    <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
+                        class="viewer-wrapper image-preview-wrapper" style="height: 96%">
+                        <img class="w-100" [src]="docs[currentDoc]['document']" *ngIf="docs[currentDoc]['document']" />
 
-                            <!-- For Generic Document src -->
-                            <img class="w-100" [src]="docs[currentDoc]['file']" *ngIf="docs[currentDoc]['file']" />
-                        </div>
+                        <!-- For Generic Document src -->
+                        <img class="w-100" [src]="docs[currentDoc]['file']" *ngIf="docs[currentDoc]['file']" />
                     </div>
-                    <!-- Screenshot file preview -->
                     <div *ngIf="docs[currentDoc]['title']" class="viewer-wrapper image-preview-wrapper"
                         style="height: 96%">
                         <div>
@@ -87,7 +83,7 @@
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy"}}
                                     </div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro date</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ 'Ro' | clientNameConvention | async }} date</div>
                                 </span>
                             </div>
                             <div class="grid-item">
@@ -100,7 +96,7 @@
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roValue']}}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Ro Value</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ 'Ro' | clientNameConvention | async }} Value</div>
                                 </span>
                             </div>
                             <div class="grid-item">
@@ -169,7 +165,7 @@
         </div>
         <div class="modal-footer d-flex justify-content-end">
             <div>
-                <button (click)="closeModal()" class="btn sbh-14">Cancel</button>
+                <button (click)="closeDeleteModal()" class="btn sbh-14">Cancel</button>
                 <button (click)="deleteDoc()" class="btn btn-danger ml-2 sbh-14">Delete</button>
             </div>
         </div>

@@ -2119,15 +2119,18 @@ i.icon.negotiation {
 /* The side navigation menu */
 .side-pane {
 	height: 100%; /* 100% Full-height */
-	width: 0; /* 0 width - change this with JavaScript */
+	width: 30%; /* 0 width - change this with JavaScript */
 	position: fixed; /* Stay in place */
 	z-index: 1001; /* Stay on top */
 	top: 0; /* Stay at the top */
-	right: 0;
+	right: -560px;
 	background-color: #fff; /* Black*/
 	overflow-x: hidden; /* Disable horizontal scroll */
 	// padding-top: 60px; /* Place content 60px from the top */
-	transition: 0.2s; /* 0.5 second transition effect to slide in the sidenav */
+	-webkit-transition: 0.5s;
+	-moz-transition: 0.5s;
+	-o-transition:0.5s;
+	transition: 0.5s ; /* 0.5 second transition effect to slide in the sidenav */
 }
 
 .b-none {
@@ -2135,16 +2138,17 @@ i.icon.negotiation {
 }
 
 .side-pane-open {
-	width: 30%;
-	min-width: 432px;
+	right : 0;
 }
 
 .side-pane-close {
-	width: 0;
+	width: 0px;
+	right: -560px;
 }
 
 .revenue-recon-side-pane-open {
 	width: 576px;
+	right : 0;
 	}	
 
 
@@ -2474,10 +2478,14 @@ main::after {
 		}
 	}
 	.ct-chart-donut {
+		transform: scale(1.005,1.005);
 		.ct-series-a .ct-slice-donut-solid {
 			fill: $purpley;
 		}
 		.ct-series-b .ct-slice-donut-solid {
+			fill: $ash-gray;
+		}
+		.ct-series-c .ct-slice-donut-solid {
 			fill: $barbie-pink;
 		}
 	}

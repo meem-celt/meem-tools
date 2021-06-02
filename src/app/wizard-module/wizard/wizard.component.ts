@@ -37,7 +37,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   dataTableHeight: string;
   targetingType: string;
   isFormSubmitted = false;
-
+  tabChangeFlag  = true;
   changeTabFlag = 0;
 
   constructor(private modalService: BsModalService,
@@ -85,12 +85,12 @@ export class WizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
         })
       } else {
-        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
         })
@@ -129,26 +129,27 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   populateFromMetadataHandler(value) {
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+
     switch (value['key']) {
       case 'lineItem':
-        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-        let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-
-        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}`).subscribe(result => {
+        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
           let formattedResult = {...result};
           delete formattedResult['id'];
           wizard = { ...wizard, ...formattedResult };
           wizardProcessed = { ...wizardProcessed, ...formattedResult };
           sessionStorage.setItem("wizard", JSON.stringify(wizard));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-
-          this.submit = this.submit - 1;
-          this.jump = this.jump - 1;
-          this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-          this.updateDisplayData();
         })
         break;
+      default:
+        break;
     }
+    this.submit = this.submit - 1;
+    this.jump = this.jump - 1;
+    this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
+    this.updateDisplayData();
   }
 
   checkMetadataValueChange() {
@@ -172,6 +173,8 @@ export class WizardComponent implements OnInit, OnDestroy {
       if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
         this.submitWizard();
       } else {
+        this.tabChangeFlag = false;
+        this.loaded = false;
         this.changeTabFlag = 0;
         this.activeTabIndex = this.jump;
         this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
@@ -180,6 +183,11 @@ export class WizardComponent implements OnInit, OnDestroy {
         } else {
           this.title = null;
         }
+
+        setTimeout(() => {
+          this.tabChangeFlag = true;
+          this.loaded = true;
+        });
       }
     }
     this.updateDisplayData();
@@ -216,20 +224,31 @@ export class WizardComponent implements OnInit, OnDestroy {
   submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
       this.isFormSubmitted = true;
-      const url = this.wizardData['url'];
+      let url = this.wizardData['url'];
       const data = sessionStorage.getItem('wizardProcessed');
       if (this.id) {
         // Pass ID as parameter in body
         let putFormData = JSON.parse(data);
         putFormData = { ...putFormData, id: parseInt(this.id, 0) };
+        
+        // include id in url
+        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
+          url = url + this.id;
+        }
 
+        if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
+          this.removeKeyValueFromPatchData(putFormData);
+        }
+        
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
-          putFormData[this.wizardData['meta']['changeParamForSubmit']['value']] = putFormData[this.wizardData['meta']['changeParamForSubmit']['key']]
-          delete putFormData[this.wizardData['meta']['changeParamForSubmit']['key']];
+          this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
+            putFormData[el['value']] = putFormData[el['key']]
+            delete putFormData[el['key']];
+          })
           this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Updated`,
+                msg: `${this.wizardTitle} Updated Successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -247,6 +266,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Updated`,
               timeout: 5000,
@@ -262,7 +282,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Updated`,
+                msg: `${this.wizardTitle} Updated Successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -280,6 +300,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Updated`,
               timeout: 5000,
@@ -295,12 +316,14 @@ export class WizardComponent implements OnInit, OnDestroy {
       } else {
         let postFormData = JSON.parse(data);
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
-          postFormData[this.wizardData['meta']['changeParamForSubmit']['value']] = postFormData[this.wizardData['meta']['changeParamForSubmit']['key']]
-          delete postFormData[this.wizardData['meta']['changeParamForSubmit']['key']];
+          this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
+            postFormData[el['value']] = postFormData[el['key']]
+            delete postFormData[el['key']];
+          })
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Created`,
+                msg: `${this.wizardTitle} Created Successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -318,6 +341,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Created`,
               timeout: 5000,
@@ -333,7 +357,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Created`,
+                msg: `${this.wizardTitle} Created Successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -351,6 +375,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} Could Not Be Created`,
               timeout: 5000,
@@ -365,6 +390,15 @@ export class WizardComponent implements OnInit, OnDestroy {
         }
       }
     }
+  }
+
+  removeKeyValueFromPatchData(putFormData) {
+    if (this.wizardData['meta']['params']) {
+      this.wizardData['meta']['params'].forEach(param => {
+        delete putFormData[param];
+      });
+    }
+    return putFormData;
   }
 
   @HostListener('contextmenu', ['$event'])

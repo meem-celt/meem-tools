@@ -84,4 +84,19 @@ export class Utility {
   static isPostiveNumber(value) {
       return /^\d+$/.test(value);
   }
+
+  static resolve(path, obj=self, separator='.') {
+    const properties = Array.isArray(path) ? path : path.split(separator)
+    return properties.reduce((prev, curr) => prev && prev[curr], obj)
+  }
+
+  static renameKeyWithNewName(keysConfig, data) {
+    let newData = {};
+    Object.keys(keysConfig).forEach(key => {
+      if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
+        newData[keysConfig[key]] = data[key];
+      }
+    });
+    return newData;
+  }
 }

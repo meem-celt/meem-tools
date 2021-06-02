@@ -170,7 +170,10 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
       this.fetchDropdOwnData = true;
       if (this.fields.key === 'midrollIndex') {
         if (this.options) {
-          let obj = this.options.find(o => o.index.toString() === this.form.controls[this.fields.key].value);
+          if (typeof this.form.controls[this.fields.key].value === "string") {
+            this.form.controls[this.fields.key].setValue(parseInt(this.form.controls[this.fields.key].value));
+          }
+          let obj = this.options.find(o => o.index === this.form.controls[this.fields.key].value);
           if (obj) {
             if (!this.valueDropDown) {
               this.valueDropDown = { 'name': obj.name };
