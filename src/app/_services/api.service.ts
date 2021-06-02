@@ -544,7 +544,7 @@ export class ApiService {
   }
 
   getDocumentsArray(url, id) {
-    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems';
+    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems,ro_brand';
     return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });
   }
 
