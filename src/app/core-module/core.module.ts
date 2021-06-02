@@ -41,8 +41,6 @@ import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-
 import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
-import { TopHalfButtonComponent } from './common/top-half-action/top-half-button/top-half-button.component';
-
 @NgModule({
   declarations: [
     InfoComponent,
@@ -73,8 +71,7 @@ import { TopHalfButtonComponent } from './common/top-half-action/top-half-button
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
-    ApprovalTabComponent,
-    TopHalfButtonComponent,
+    ApprovalTabComponent
   ],
   imports: [
     CommonModule,

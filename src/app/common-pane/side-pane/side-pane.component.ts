@@ -150,6 +150,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.checkForCustomFields();
       this.checkForAdditionalFields();
     });
+    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
+      this.hasUploadComponent = true;
+    }
     this.dynamicValueChangeListener(formData);
   }
 
@@ -354,21 +357,50 @@ export class SidePaneComponent implements OnInit, OnChanges {
     return false;
   }
 
-  closeNav(id = null) {
+  closeNav(id=null) {
     this.closed.emit(true);
     if (this.id) {
-      if (this.isActionItemPane) {
+      if(this.isActionItemPane) {
         this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
       } else {
         this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
       }
+      if (this.router.url === '/tickets/ticketSummary') {
+        if (this.isSavePressed) {
+          setTimeout(() => {
+            this.router.navigate(['/tickets/ticketDetail', this.id]);
+            this.id = null;
+          }, 2000);
+        }
+      } 
+      if (this.router.url.includes('ticketDetail')) {
+        if (this.isSavePressed) {
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        }
+      }
     } else {
-      if (this.isActionItemPane) {
-        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
-      } else {
-        this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
+      // If upload component is there, redirection has to happen after documents are uploaded.
+      if (this.hasUploadComponent) {
+        if (this.isSavePressed) {
+          if (this.formMeta && this.formMeta['redirectUrl']) {
+            this.dataShare.setUploadDocsAfterCreate({'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id});
+          } else {
+            this.dataShare.setUploadDocsAfterCreate({'activeURL': this.router.url, 'navigateId': id});
+          }
+        } else {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+        }
+      } else { 
+        if(this.isActionItemPane) {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
+        } else {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+        }
       }
     }
+    this.dataShare.setUploadModalReset(true);
   }
 
   dialogToClose() {
@@ -403,6 +435,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.hasAdditionalFields = false;
     this.isActionItemField = false;
     this.parentEntityData = [];
+    this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
   }
 
@@ -464,9 +497,13 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
+
         this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
+            if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+              localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+            }
             this.dataShare.toggleReloadDatatable(true);
             this.closeNav(result.id);
           } else {

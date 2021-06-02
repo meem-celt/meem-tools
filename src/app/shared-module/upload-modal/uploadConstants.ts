@@ -4,6 +4,7 @@ export const LEAD_UPLOAD_SUPPORTING = 'uploadSupportingDocsLeadForm';
 export const GENERIC_DOC_UPLOAD = {
     'uploadScreenshotCampaign' : 'uploadScreenshotCampaign'
 }
+export const TICKETS_UPLOAD = 'uploadTicketDocs';
 
 export const DOC_UPLOAD = {
     'LEAD_UPLOAD_RO': 'uploadROLeadForm',

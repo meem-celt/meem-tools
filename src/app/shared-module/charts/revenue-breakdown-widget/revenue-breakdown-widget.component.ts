@@ -95,19 +95,6 @@ export class RevenueBreakdownWidgetComponent {
     }
   }
 
-  convertToSnakeCase(str) {
-    let n = str.length;
-    let str1 = "";
-
-    for (let i = 0; i < n; i++) {
-        if (str[i] === ' ')
-          str1 = str1 + '_';
-        else
-          str1 = str1 + (str[i]).toLowerCase();
-    }
-    return str1;
-  }
-
   getData(summaryData) {
     this.getWidth(summaryData);
     this.resultEmpty = false;

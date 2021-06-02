@@ -133,10 +133,12 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
+import { RouterModule } from '@angular/router';
+import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
-
+import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -245,11 +247,16 @@ import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/dat
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
-    DatatableGenericFormComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
     CommonTextFormatComponent,
+    RevenueReconciledComponent,
+    LeadMetadataComponent,
+    DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
+    DatatableGenericFormComponent,
+    TopHalfButtonComponent,
+    ClientNameConventionPipe
   ],
   imports: [
     CommonModule,
@@ -311,8 +318,13 @@ import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/dat
     CommonDatatableComponent,
     TypeIconPipe,
     CommonTextFormatComponent,
+    RevenueReconciledComponent,
+    TypeIconPipe,
+    DictToArrayPipe,
+    LeadMetadataComponent,
+    TopHalfActionComponent,
     StatusHTMLPipe,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
   ],
   providers: [
     FormatNumberPipe,
