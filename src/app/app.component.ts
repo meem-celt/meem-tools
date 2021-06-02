@@ -123,7 +123,9 @@ export class AppComponent {
   getRightPane() {
     this.route.queryParams.subscribe(params => {
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
+       setTimeout(() => {
         this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
+       });
       }
     });
   }
