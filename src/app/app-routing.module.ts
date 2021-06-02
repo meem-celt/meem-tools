@@ -11,6 +11,7 @@ const routes: Routes = [
   { path: 'settings', loadChildren: () => import('./settings-module/settings.module'). then(m => m.SettingsModule), canActivate: [AuthGuard]},
   { path: 'revenueDrilldown', loadChildren: () => import('./revenue-drill-down/revenue-drill-down.module'). then(m => m.RevenueDrillDownModule), canActivate: [AuthGuard]},
   { path: 'login', component: LoginComponent },
+  { path: 'login/:uidb36/:key', component: LoginComponent },
   { path: '**', redirectTo: 'login'}
 ];
 

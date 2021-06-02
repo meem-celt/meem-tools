@@ -10,6 +10,7 @@ import { FieldControlService } from '../shared-module/custom-forms/_service/fiel
 import { environment } from '../../environments/environment';
 import { MessagingService } from '../_services/messaging.service';
 import { ApiService } from '../_services/api.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -21,8 +22,8 @@ export class LoginComponent implements OnInit {
   data: LoginModel;
   returnUrl: string;
   loginFields: any[];
-  showErrorMessage = false;
   errorMessage: string;
+  successMessage: string;
   client: {client_id: string, client_logo: string};
 
   forgotPassword: boolean;
@@ -31,17 +32,32 @@ export class LoginComponent implements OnInit {
   loader = false;
   forgotPasswordSuccess = false;
 
+  resetPassword = false;
+
+  uidb36: string;
+  key: string;
+
   constructor(private authService: AuthenticationService,
     private router: Router,
     private route: ActivatedRoute,
     private fieldCS: FieldControlService,
     private messagingService: MessagingService,
     private service: ApiService) {
-    this.createLoginForm();
   } 
 
   ngOnInit() {
-    // this.authService.logout();
+    this.route.firstChild.params.subscribe(
+      (params: any) => {
+        if (params.hasOwnProperty('uidb36') && params.hasOwnProperty('key')) {
+          this.uidb36 = params['uidb36'];
+          this.key = params['key'];
+          this.resetPassword = true;
+          console.log(this.uidb36, this.key)
+          this.createResetPasswordForm();
+        } else {
+          this.createLoginForm();
+        }
+    });
     this.getClientLogo();
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
     document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
@@ -49,21 +65,22 @@ export class LoginComponent implements OnInit {
 
   ngAfterViewInit() {
     let input = document.getElementById('username');
-    setTimeout(() => {
-      if (input.matches(':-internal-autofill-selected')) {
-        this.formAutofilled = true;
-      }
-    }, 250);
+    if (input) {
+      setTimeout(() => {
+        if (input.matches(':-internal-autofill-selected')) {
+          this.formAutofilled = true;
+        }
+      }, 250);
+    }
   }
 
   createLoginForm() {
-    this.showErrorMessage = false;
-    this.errorMessage = '';
+    this.errorMessage = null;
     this.forgotPassword = false;
+    this.resetPassword = false;
     this.forgotPasswordSuccess = false;
     this.buttonText = 'Login';
     let login: BaseInputField<any>[] = [
-
       new TextboxField({
         key: 'username',
         label: 'USERNAME',
@@ -85,9 +102,9 @@ export class LoginComponent implements OnInit {
   }
 
   createForgotForm() {
-    this.showErrorMessage = false;
-    this.errorMessage = '';
+    this.errorMessage = null;
     this.forgotPassword = true;
+    this.resetPassword = false;
     this.buttonText = 'Send reset link';
     let forgot: BaseInputField<any>[] = [
 
@@ -102,22 +119,87 @@ export class LoginComponent implements OnInit {
     this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
   }
 
-  login() {
-    this.showErrorMessage = false;
-    this.errorMessage = '';
+  createResetPasswordForm() {
+    this.errorMessage = null;
+    this.resetPassword = true;
+    this.buttonText = 'Reset Password';
+    let forgot: BaseInputField<any>[] = [
+
+      new TextboxField({
+        key: 'password',
+        label: 'new password',
+        type: 'password',
+        order: 1,
+        required: true
+      }),
+      new TextboxField({
+        key: 're_password',
+        label: 're-enter new password',
+        type: 'password',
+        order: 2,
+        required: true
+      })
+    ];
+    this.loginFields = forgot;
+    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
+  }
+
+  submit() {
+    this.errorMessage = null;
     this.loader= true;
+    if (this.forgotPassword) {
+      this.submitForgotPassword();
+    } else if (this.resetPassword) {
+      this.submitResetPassword();
+    } else {
+      this.login();
+    }
+  }
+
+  submitResetPassword() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
-      if (this.forgotPassword) {
+      if (data['password'] === data['re_password']) {
+        data = {
+          uidb36: this.uidb36,
+          key: this.key,
+          password: data['password']
+        };
         this.service.postRestPassword(data).subscribe(result => {
-          this.forgotPasswordSuccess = true;
           this.loader = false;
-        }, error => {
-          console.log(error);
-          this.showErrorMessage = true;
+            if (result) {
+              this.successMessage = result['message'];
+              this.errorMessage = "";
+            }
+        }, (error) => {
+          this.loader = false;
           this.errorMessage = error.toString();
-        })
+        });
       } else {
+        this.loader = false;
+        this.errorMessage = "Password Doesn't Match";
+      }
+    }
+  }
+
+  submitForgotPassword() {
+    if (this.loginForm.valid) {
+      let data = this.loginForm.value;
+      this.service.postRequestRestPassword(data).subscribe(result => {
+        this.forgotPasswordSuccess = true;
+        this.loader = false;
+        this.successMessage = result['message'];
+      }, error => {
+        console.log(error);
+        this.loader = false;
+        this.errorMessage = error.toString();
+      })
+    }
+  }
+
+  login() {
+    if (this.loginForm.valid) {
+      let data = this.loginForm.value;
         data = Object.assign({}, data, environment.test_user);
         this.authService.login(data).subscribe((result) => {
           this.messagingService.requestPermission();
@@ -128,14 +210,11 @@ export class LoginComponent implements OnInit {
           this.loader = false;
           console.log(error, 'err');
           if ('error_description' in error.error) {
-            this.showErrorMessage = true;
             this.errorMessage = error.error['error_description'];
           }
         })
-      }
     } else {
       this.router.navigate(['/login']);
-      // console.log('error');
     }
   }
 
@@ -144,7 +223,6 @@ export class LoginComponent implements OnInit {
       if (result && result.hasOwnProperty('client_logo') && result.hasOwnProperty('client_id')) {
         this.client = result;
       }
-    })
-  ;
+    });
   }
 }
