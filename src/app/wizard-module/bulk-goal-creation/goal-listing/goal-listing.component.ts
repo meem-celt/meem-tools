@@ -173,10 +173,17 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return this.getGoals(adserver).length;
   }
 
+  get goalName() {
+    let count = 1;
+    if (this.getGoals().length > 0) {
+      count = Math.max(...this.getGoals().map(el => Number(el['name'].slice(-1)))) + 1;
+    }
+    return this.data['name'] + "_" + count;
+  }
+
   getRawPushGoalData(server, default_data) {
-    const name = "Goal ".concat((this.getCount(server) + 1).toString());
     let data = {
-      'name': name,
+      'name': this.goalName,
       'server': server,
       'targetingJSON': {}
     };
@@ -224,9 +231,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   addProcessGoal(adserver, default_data) {
-    const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
     let data = {
-      'name': name,
+      'name': this.goalName,
       'server': adserver.id,
       'targetingJSON': {}
     };
