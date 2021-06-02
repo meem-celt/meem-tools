@@ -125,7 +125,7 @@ export class AppComponent {
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
        setTimeout(() => {
         this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
-       });
+       },500);
       }
     });
   }
