@@ -95,8 +95,6 @@ export class FilePreviewComponent {
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
-      case 'uploadTicketDocs':
-        this.title = 'Document';
         break;
       case 'uploadTicketDocs':
         this.title = 'Ticket Attachment';
@@ -127,9 +125,7 @@ export class FilePreviewComponent {
       timeout: 2000
     });
     this.closeModal();
-    setTimeout(() => {
-      window.location.reload();
-    }, 2500)
+    this.dataShare.setDocumentsTab(true);
   }
 
   showDeleteFailureToast() {
@@ -203,9 +199,7 @@ export class FilePreviewComponent {
           break;
         case 'uploadTicketDocs':
           this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
               this.showDeleteSuccessToast();
-            }
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
