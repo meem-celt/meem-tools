@@ -1,6 +1,7 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpErrorResponse } from '@angular/common/http';
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
@@ -30,6 +31,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   dropDownOpen = false;
   fetchDropdOwnData = false;
+  fetchSearchData = false;
   @ViewChild('scrollBottom') private scrollBottom: ElementRef;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -254,14 +256,21 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             this.valueChange.emit(this.data);
           }
           this.fetchDropdOwnData = true;
+          this.fetchSearchData = true;
         } else {
           this.fetchDropdOwnData = true;
+          this.fetchSearchData = true;
         }
         if (result['next'] !== null) {
           this.next += 10;
         } else {
           this.next = null;
         }
+      }, (error: HttpErrorResponse) => {
+        this.options = [];
+        this.next = null;
+        this.fetchDropdOwnData = true;
+        this.fetchSearchData = true;
       });
     }
   }
@@ -292,6 +301,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.options = [];
     this.next = 0;
     if (this.options.length === 0) {
+      this.fetchSearchData = false;
       this.getData();
     }
   }

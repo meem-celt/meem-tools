@@ -510,6 +510,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
 
     this.fields.url = url;
+    this.fetchDropdOwnData = false;
 
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe(result => {
       if (result['previous'] == null) {
