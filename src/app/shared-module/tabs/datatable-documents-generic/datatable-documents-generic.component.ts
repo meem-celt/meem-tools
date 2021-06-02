@@ -93,7 +93,6 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   }
 
   openUploadModal(col) {
-    console.log(col, 'abcd');
     if (col.isGenericComponent) {
       this.isGenericComponent = true;
       this.isScreenShotComponent = true;
