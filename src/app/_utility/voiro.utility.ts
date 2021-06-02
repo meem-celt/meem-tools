@@ -3,6 +3,9 @@ import { DateRange } from "./DateRange";
 export class VorioUtility {
     public static rateCalcForGoal(data) {
         let original_value, startDate, endDate;
+        if (!data.hasOwnProperty('revenueType')) {
+            return 0;
+        }
         let revenueType = data.revenueType.name;
         let calculated_rate = data.rate;
         let quantity = data.quantity;

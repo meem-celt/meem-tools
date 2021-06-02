@@ -1,0 +1,27 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+
+@Component({
+  selector: 'wizard-goal-name',
+  templateUrl: './goal-name.component.html',
+  styleUrls: ['./goal-name.component.scss']
+})
+export class GoalNameComponent {
+  @Input() goal: any;
+  @Input() goalName: any;
+  @Input() isSelected = false;
+  
+  @Output() public valueChanges = new EventEmitter<any>();
+  @Output() public tiggerDelete = new EventEmitter<boolean>();
+  editMode = false;
+
+
+  constructor() { }
+
+  updateName(event) {
+    this.valueChanges.emit(event);
+  }
+
+  delete() {
+    this.tiggerDelete.emit(true);
+  }
+}
