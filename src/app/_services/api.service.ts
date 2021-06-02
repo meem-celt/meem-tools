@@ -648,7 +648,11 @@ export class ApiService {
     return this.http.get(this.config.lead + id.toString() + '/download_bulk_upload_template/?'.concat(this.toQueryParams(params)), { responseType: 'blob' });
   }
 
+  postRequestRestPassword(data) {
+    return this.http.post(this.config.requestResetPassword, data, {headers: new HttpHeaders()});
+  }
+
   postRestPassword(data) {
-    return this.http.post(this.config.resetPassword, data, {headers: new HttpHeaders()});
+    return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
   }
 }
