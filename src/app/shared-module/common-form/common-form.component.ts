@@ -246,19 +246,21 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
 
               this.getFormConfigurations(additionalFormName);
             }
-            if(value && !value.hasOwnProperty('name'))  {
+            if (value && !value.hasOwnProperty('name') && field && field['controlType'] === InputFieldConfig.radio) {
               this.api.getBaseURL(field['url']).subscribe(result => {
-                 const name = result.results.filter(data => data.id === value)[0].name;
-                 if(name) {
-                  const additionalFormName = field['key'].toString().concat('_', name.split(' ')[0].toString());
-                  const previousValue = this.previousValues[field['key']];
-                  if(!this.checkIsPreviousSame(field['key'], additionalFormName)) {
-                    this.removeDynamicFields(previousValue);
-                    setTimeout(() => {
-                      this.addDynamicFields(additionalFormName);
-                    },500);
+                const name = result.results.filter(data => data.id === value)[0].name;
+                if (name) {
+                  let additionalFormName = "";
+                  if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
+                    additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
                   }
-                 } 
+                  additionalFormName += field['key'].toString().concat('_', name.toString());
+                  const previousValue = this.previousValues[field['key']];
+                  if (!this.checkIsPreviousSame(field['key'], additionalFormName)) {
+                    this.removeDynamicFields(previousValue);
+                    this.addDynamicFields(additionalFormName);
+                  }
+                }
               });
             } 
           });
