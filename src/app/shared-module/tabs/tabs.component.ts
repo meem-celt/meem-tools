@@ -128,7 +128,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   getTeamId() {
     return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
-      return result.results[0]['team'] ? result.results[0]['team'] : '';
+      return (result.results[0].length > 0 && result.results[0]['team']) ? result.results[0]['team'] : '';
     })
   }
 
@@ -146,17 +146,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets')) {
-          switch (activeTab['metaFilters']['type']) {
-            case 'tickets':
-              if (activeTab['metaFilters']['param'] === 'userId') {
-                  this.activeConfig = activeTab.dataConfig;
-                  this.customConfig = {
-                    ...this.customConfig,
-                    url: activeTab.countEndPoint + this.userId,
-                    name: activeTab.name
-                  }
-              }
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['appendUserId']) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = {
+            ...this.customConfig,
+            url: activeTab.countEndPoint + this.userId,
+            name: activeTab.name
           }
         } else {
           this.activeConfig = activeTab.dataConfig;
