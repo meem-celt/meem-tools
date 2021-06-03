@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 
 @Component({
@@ -7,26 +7,31 @@ import { NavigationEnd, Router } from '@angular/router';
   styleUrls: ['./footer.component.scss']
 })
 export class FooterComponent {
-  darkDarkBackgroundPage = ['/dashboard'];
+  darkDarkBackgroundPage = ['/dashboard', '/login'];
   fullDarkPage = 'shadow-blue-color';
   isLoginPage = false;
 
 
   constructor(private router: Router) {
-    this.router.events.forEach((event:any) => {
+    this.checkURL(router.url);
+    router.events.subscribe((event:any) => {
       if (event instanceof NavigationEnd) {
-        if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
-          this.isLoginPage = true;
-        } else {
-          this.isLoginPage = false;
-        }
-        if (this.darkDarkBackgroundPage.includes(event.url)) {
-          this.fullDarkPage = 'l-color';
-        } else {
-          this.fullDarkPage = 'shadow-blue-color';
-        }
+        this.checkURL(event.url, event.urlAfterRedirects);
       }
     });
+  }
+
+  checkURL(url, urlAfterRedirects="") {
+    if (url.includes('/login') || urlAfterRedirects.includes('/login')) {
+      this.isLoginPage = true;
+    } else {
+      this.isLoginPage = false;
+    }
+    if (this.darkDarkBackgroundPage.some(el => url.includes(el))) {
+      this.fullDarkPage = 'shadow-blue-color';
+    } else {
+      this.fullDarkPage = 'd-color';
+    }
   }
 
 }
