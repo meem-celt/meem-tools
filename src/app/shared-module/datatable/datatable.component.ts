@@ -960,7 +960,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               break;
             case 'lineItemWizard':
               localStorage.removeItem(config.sessionStorage);
-              this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
+              this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
               break;
             default:
               break;
