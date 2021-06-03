@@ -1,17 +1,18 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 
 @Component({
   selector: 'app-top-half-button',
   templateUrl: './top-half-button.component.html',
   styleUrls: ['./top-half-button.component.scss']
 })
-export class TopHalfButtonComponent implements OnInit, OnDestroy {
+export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy {
   isNotifyMSI = false;
   isPushToPTP = false;
   pageId;
@@ -22,6 +23,8 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
   confirmModalText;
   isSubmit = false;
   buttonText;
+  clientNameConventions = [];
+  typeName = 'lead';
   private routeSub: Subscription;
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -29,6 +32,7 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private snackbarService: SnackbarService,
     private pageConfig: PageComponentActionsService,
+    private clientNameConventionService: ClientNameConventionService
      ) {
   }
 
@@ -56,6 +60,10 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
         });
       }
     });
+  }
+
+  ngAfterViewInit() {
+    this.checkForClientNameConvention();
   }
 
   confirmModalDiscard() {
@@ -107,17 +115,13 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
         if(res){
           this.modalService.hide(22);
           this.isSubmit = false;
-          if(res.flag && res.message) {
-            this.setToast(res.message); 
-          }
-          if(!res.flag && res.message) {
-            this.setToast(res.message); 
-          }
+          if(res.flag && res.message) { this.setToast(res.message); }
+          if(!res.flag && res.message) { this.setToast(res.message); }
         }
       }, () => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast(`There was an error in creating the Brief`);   
+        this.setToast(`There was an error in creating the ` + this.typeName);   
       });
     }
   }
@@ -138,5 +142,19 @@ export class TopHalfButtonComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.routeSub.unsubscribe();
+  }
+
+  checkForClientNameConvention() {
+    this.clientNameConventionService.getClientNameConventions().subscribe(result => {
+      if (result && Array.isArray(result)) {
+        let clientNameConventions = result;
+        if(clientNameConventions && clientNameConventions.length > 0) {
+          const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === this.typeName.toLowerCase());
+          if (index >= 0) {
+            this.typeName = clientNameConventions[index]['value'].toString();
+          }  
+        }
+      }
+    });
   }
 }

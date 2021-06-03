@@ -248,7 +248,10 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
             }
             if (value && !value.hasOwnProperty('name') && field && field['controlType'] === InputFieldConfig.radio) {
               this.api.getBaseURL(field['url']).subscribe(result => {
-                const name = result.results.filter(data => data.id === value)[0].name;
+                let name;
+                if(result && Array.isArray(result.results) && result.results.length > 0) {
+                  name = result.results.filter(data => data.id === value)[0].name;
+                }
                 if (name) {
                   let additionalFormName = "";
                   if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
@@ -256,7 +259,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
                   }
                   additionalFormName += field['key'].toString().concat('_', name.toString());
                   const previousValue = this.previousValues[field['key']];
-                  if (!this.checkIsPreviousSame(field['key'], additionalFormName)) {
+                  if (additionalFormName && !this.checkIsPreviousSame(field['key'], additionalFormName)) {
                     this.removeDynamicFields(previousValue);
                     this.addDynamicFields(additionalFormName);
                   }
