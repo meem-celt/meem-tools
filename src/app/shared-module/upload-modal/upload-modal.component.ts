@@ -252,6 +252,7 @@ export class UploadModalComponent {
           form = new FormData();
           const values = this.fieldCS.toValues(this.formFields, doc)
           form = this.fieldCS.toFormDataFromJSON(values);
+          form.append('document', this.files[index], this.files[index]['name']);
           this.checkForMetaParams(form,doc);
         } else {
           if (this.isGenericComponent) {

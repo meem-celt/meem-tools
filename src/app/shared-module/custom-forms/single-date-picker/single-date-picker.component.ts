@@ -57,14 +57,16 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     });
 
-    if(this.fields.metaData && this.fields.metaData.defaultValue) {
-      if(!this.fields.value) {
-        const defaultValue = new Date();
-        // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
-        // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
-        this.onValueChange(defaultValue);
-      }
-    }   
+    setTimeout(res => {
+      if(this.fields.metaData && this.fields.metaData.defaultValue) {
+        if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+           const defaultValue = new Date();
+           // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
+          // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
+          this.onValueChange(defaultValue);
+        }
+      }   
+    }, 500)
 
      if (this.fields.metaData && this.fields.metaData['minDate']) {
        this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
