@@ -9,9 +9,9 @@ export class VorioUtility {
         let revenueType = data.revenueType.name;
         let calculated_rate = data.rate;
         let quantity = data.quantity;
-        let local_divider = data.revenueType.unitCostDivider;
+        let local_divider = data.revenueType.hasOwnProperty('unitCostDivider') ? data.revenueType.unitCostDivider : 1;
 
-        if (data.hasOwnProperty('id')) {
+        if (data.hasOwnProperty('booked_revenue')) {
             return data['booked_revenue'] ? data['booked_revenue'] : 0;
         }
 
