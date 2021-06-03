@@ -250,20 +250,15 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
-        if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('tickets')) {
-          switch(element['metaFilters']['param']) {
-            case 'userId':
-              if (this.userId) {
-                element.countEndPoint = element.countEndPoint;
-              } else {
-                this.getUserId().then(result => {
-                  this.userId = result;
-                  element.countEndPoint = element.countEndPoint + this.userId + '&';
-                });
-              }
-              break;
-
-          }
+        if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['appendUserId']) {
+          if (this.userId) {
+            element.countEndPoint = element.countEndPoint;
+          } else {
+            this.getUserId().then(result => {
+              this.userId = result;
+              element.countEndPoint = element.countEndPoint + this.userId + '&';
+            });
+          }          
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isScreenShotComponent')) {
@@ -296,23 +291,37 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       } else if (this.externalDatatableFilterParams && element['metaFilters']) {
         if (element['metaFilters']['useCustomDataConfig']) {
           this.getCountForMetricsTabs(element, totalTabs, index);
-        } else if (element['metaFilters']['type'].includes('tickets')) {
-          switch (element['metaFilters']['param']) {
-            case 'userId':
-              if (!this.userId) {
-                this.getUserId().then(result => {
-                  this.userId = result;
-                  url = url + this.userId + '&';
-                  if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-                    url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-                      return el[0] + '=' + el[1];;
-                    }).join('&');
-                    this.getTotalCount(element, url, totalTabs, index);
-                  } else {
-                    this.getTotalCount(element, url, totalTabs, index);
-                  }
-                })
+        } else if (element['metaFilters']['appendUserId']) {
+          if (!this.userId) {
+            this.getUserId().then(result => {
+              this.userId = result;
+              url = url + this.userId + '&';
+              if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+                url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                  return el[0] + '=' + el[1];;
+                }).join('&');
+                this.getTotalCount(element, url, totalTabs, index);
               } else {
+                this.getTotalCount(element, url, totalTabs, index);
+              }
+            })
+          } else {
+            if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+              url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                return el[0] + '=' + el[1];;
+              }).join('&');
+              this.getTotalCount(element, url, totalTabs, index);
+            } else {
+              this.getTotalCount(element, url, totalTabs, index);
+            }
+          }
+        } else if (element['metaFilters']['appendTeamId']) {
+          if (!this.teamId) {
+            this.getUserId().then(result => {
+              this.userId = result;
+              this.getTeamId().then(result => {
+                this.teamId = result;
+                url = url + this.teamId + '&';
                 if (Object.keys(this.externalDatatableFilterParams).length > 0) {
                   url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
                     return el[0] + '=' + el[1];;
@@ -321,36 +330,17 @@ export class TabsComponent implements AfterViewInit, OnChanges {
                 } else {
                   this.getTotalCount(element, url, totalTabs, index);
                 }
-              }
-              break;
-            case 'teams':
-              if (!this.teamId) {
-                this.getUserId().then(result => {
-                  this.userId = result;
-                  this.getTeamId().then(result => {
-                    this.teamId = result;
-                    url = url + this.teamId + '&';
-                    if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-                      url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-                        return el[0] + '=' + el[1];;
-                      }).join('&');
-                      this.getTotalCount(element, url, totalTabs, index);
-                    } else {
-                      this.getTotalCount(element, url, totalTabs, index);
-                    }
-                  })
-                })
-              } else {
-                if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-                  url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-                    return el[0] + '=' + el[1];;
-                  }).join('&');
-                  this.getTotalCount(element, url, totalTabs, index);
-                } else {
-                  this.getTotalCount(element, url, totalTabs, index);
-                }
-              }
-              break;
+              })
+            })
+          } else {
+            if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+              url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+                return el[0] + '=' + el[1];;
+              }).join('&');
+              this.getTotalCount(element, url, totalTabs, index);
+            } else {
+              this.getTotalCount(element, url, totalTabs, index);
+            }
           }
         }
       } else {
