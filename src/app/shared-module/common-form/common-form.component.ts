@@ -173,7 +173,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       keys = keys.filter(el => !(el in dynamicFieldsKey));
       const params = {
         "fields": keys.join(","),
-        "depth": 1
+        "depth": 2
       };
 
       this.loader = false;

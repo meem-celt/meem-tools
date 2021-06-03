@@ -119,7 +119,7 @@ export class TargetingUtlity {
                 }
             }
         } else {
-            if (formArrayName == "keyValueTargeting" && values) {
+            if (formArrayName == "keyValueTargeting" && Array.isArray(values) && values.length > 0) {
                 values.forEach(val => {
                     let section = [];
                     val.forEach(element => {
@@ -397,7 +397,7 @@ export class TargetingUtlity {
                                 }
                             });
                         } else {
-                            if (currentFormValues["keyValueTargeting"]) {
+                            if (currentFormValues["keyValueTargeting"] && Array.isArray(currentFormValues["keyValueTargeting"])) {
                                 currentFormValues["keyValueTargeting"].forEach(element => {
                                     let sectionKeyValue = [];
                                     element.forEach(data => {

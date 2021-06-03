@@ -175,38 +175,153 @@ export class WizardComponent implements OnInit, OnDestroy {
         let putFormData = JSON.parse(data);
         putFormData = { ...putFormData, id: this.id };
 
-        this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-          if (result) {
-            this.snackBarService.add({
-              msg: `${this.wizardTitle} Updated`,
-              timeout: 5000,
-              action: [{
-                text: "Close",
-                onClick: (snack) => {
-                  this.snackBarService.remove(snack);
-                }
-              }]
-            });
-            setTimeout(() => {
-              this.ngOnDestroy();
-              this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                window.location.reload();
-              });
-            }, 5000);
-          }
-        }, (error) => {
-          console.log(error);
-          this.snackBarService.add({
-            msg: `${this.wizardTitle} Could Not Be Updated`,
-            timeout: 5000,
-            action: [{
-              text: "Close",
-              onClick: (snack) => {
-                this.snackBarService.remove(snack);
+        if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
+          this.removeKeyValueFromPatchData(putFormData);
+        }
+        
+        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
+          this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
+            putFormData[el['value']] = putFormData[el['key']]
+            delete putFormData[el['key']];
+          })
+
+          // If you need to use patch API for update, pass this in meta.
+          if (this.wizardData['meta']['usePatchForEdit']) {
+            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} Updated Successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
+                });
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
               }
-            }]
-          });
-        });
+            }, (error) => {
+              console.log(error);
+              this.snackBarService.add({
+                msg: `${this.wizardTitle} Could Not Be Updated`,
+                timeout: 5000,
+                action: [{
+                  text: "Close",
+                  onClick: (snack) => {
+                    this.snackBarService.remove(snack);
+                  }
+                }]
+              });
+            });
+          } else {
+            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} Updated Successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
+                });
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              console.log(error);
+              this.snackBarService.add({
+                msg: `${this.wizardTitle} Could Not Be Updated`,
+                timeout: 5000,
+                action: [{
+                  text: "Close",
+                  onClick: (snack) => {
+                    this.snackBarService.remove(snack);
+                  }
+                }]
+              });
+            });
+          }
+        } else {
+          if (this.wizardData['meta']['usePatchForEdit']) {
+            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} Updated Successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
+                });
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              console.log(error);
+              this.snackBarService.add({
+                msg: `${this.wizardTitle} Could Not Be Updated`,
+                timeout: 5000,
+                action: [{
+                  text: "Close",
+                  onClick: (snack) => {
+                    this.snackBarService.remove(snack);
+                  }
+                }]
+              });
+            });
+          } else {
+            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} Updated Successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
+                });
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              console.log(error);
+              this.snackBarService.add({
+                msg: `${this.wizardTitle} Could Not Be Updated`,
+                timeout: 5000,
+                action: [{
+                  text: "Close",
+                  onClick: (snack) => {
+                    this.snackBarService.remove(snack);
+                  }
+                }]
+              });
+            });
+          }
+        }
       } else {
         this.service.postBaseURL(url, data).subscribe(result => {
           if (result) {
