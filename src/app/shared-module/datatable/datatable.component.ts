@@ -318,13 +318,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     })
   }
 
-  getTeamId() {
-    return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
-      return result.results[0].team ? result.results[0].team : '';
-    })
-  }
-
-
   tableConfig() {
     // let page_name = this.route.url['_value'][0].path;
     if (this.tableConfigAPI) {

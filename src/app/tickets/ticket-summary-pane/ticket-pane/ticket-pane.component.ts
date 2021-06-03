@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { format } from 'date-fns';
+import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 
@@ -41,14 +41,7 @@ export class TicketPaneComponent implements OnInit {
   }
 
   getTitleCase(string) {
-    return string
-               .replace(/([a-z])([A-Z])/g, function (allMatches, firstMatch, secondMatch) {
-                     return firstMatch + " " + secondMatch;
-               })
-               .toLowerCase()
-               .replace(/([ -_]|^)(.)/g, function (allMatches, firstMatch, secondMatch) {
-                     return (firstMatch ? " " : "") + secondMatch.toUpperCase();
-               });
+    return Utility.getTitleCase(string);
   }
 
   closeNav() {

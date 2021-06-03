@@ -8,8 +8,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { MultiSelectTypeheadDropdownField } from '../../shared-module/custom-forms/multi-select-typehead-drop-down/multi-select-typehead-dropdown-field';
-import { TypeheadDropdownField } from '../../shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
+import { Utility } from 'src/app/_helper/utils';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Subscription } from 'rxjs';
 @Component({
@@ -81,25 +80,10 @@ export class TicketDetailComponent implements OnInit {
   }
 
   getForm() {
-    this.dropdownField = [
-      new MultiSelectTypeheadDropdownField({
-        key: 'assignees-page-dropdown',
-        showLabel: true,
-        label: 'ASSIGNEES',
-        url: 'core/users/get_org_display_names/?',
-        placeHolder: 'Select Assignee',
-        metaData: {"width": {"max-width": "100%", "width": "450px"}, "dark": true}
-      }),
-      new TypeheadDropdownField({
-        key: 'status-page-dropdown',
-        showLabel: true,
-        label: 'STATUS',
-        url: 'core/ticketStatus/?fields=id,name&',
-        placeHolder: 'Select Status',
-        metaData: {"dark": true}
-      }),
-    ];
-    this.ticketDetailForm = this.fieldCS.toFormGroup(this.dropdownField);
+    this.service.getFormGroupConfiguration(this.page).subscribe(result => {
+      this.dropdownField = result.results[0].fields;
+      this.ticketDetailForm = this.fieldCS.toFormGroup(this.dropdownField);
+    })
   }
 
   formChangeListener() {
@@ -205,14 +189,7 @@ export class TicketDetailComponent implements OnInit {
   }
 
   getTitleCase(string) {
-    return string
-      .replace(/([a-z])([A-Z])/g, function (allMatches, firstMatch, secondMatch) {
-        return firstMatch + " " + secondMatch;
-      })
-      .toLowerCase()
-      .replace(/([ -_]|^)(.)/g, function (allMatches, firstMatch, secondMatch) {
-        return (firstMatch ? " " : "") + secondMatch.toUpperCase();
-      });
+    return Utility.getTitleCase(string);
   }
 
   ngOnDestroy() {

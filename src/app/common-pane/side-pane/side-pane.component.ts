@@ -365,18 +365,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
       } else {
         this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
       }
-      if (this.router.url === '/tickets/ticketSummary') {
-        if (this.isSavePressed) {
+      if (this.isSavePressed) {
+        if (this.formMeta && this.formMeta['redirectUrl']) {
           setTimeout(() => {
-            this.router.navigate(['/tickets/ticketDetail', this.id]);
-            this.id = null;
-          }, 2000);
-        }
-      } 
-      if (this.router.url.includes('ticketDetail')) {
-        if (this.isSavePressed) {
-          setTimeout(() => {
-            window.location.reload();
+            this.router.navigate([this.formMeta['redirectUrl'], this.id]);
           }, 2000);
         }
       }

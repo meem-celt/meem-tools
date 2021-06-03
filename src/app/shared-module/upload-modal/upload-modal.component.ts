@@ -64,7 +64,6 @@ export class UploadModalComponent {
     private router: Router
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
-      console.log(result, 'aaa');
       if (result['isOpened'] === true && !this.closedFromPane) {
         if (result['insidePane'] === true) {
           this.insidePane = true;
