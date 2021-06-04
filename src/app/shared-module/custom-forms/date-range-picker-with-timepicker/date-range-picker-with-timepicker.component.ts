@@ -100,6 +100,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       this.preselect = event;
       if (this.preselect && this.preselect[0] && this.preselect[1]) {
         if ((!opt && !this.form.controls[this.fields.key].value) || onDateChange) {
+          this.setByDefaultTime();
           this.form.controls[this.fields.key].setValue(this.preselect);
         } else {
           this.form.controls[this.fields.key].setValue(this.preselect);
