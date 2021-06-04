@@ -70,6 +70,7 @@
         </div>
     </div>
     <div class="footer d-flex text-nowrap">
+        <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="!createAnother">Edit & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="createAnother">Save & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(false)"
             class="btn btn-primary">{{ wizardTitle }}</button>
