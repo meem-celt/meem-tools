@@ -23,6 +23,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() form: FormGroup;
   @Input() submit: number;
   @Input() externalData: any;
+  @Input() acceptExternalData: boolean;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -75,14 +76,19 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
-      if (!changes.externalData.firstChange && this.formName) {
+      if (!changes.externalData.isFirstChange && this.formName) {
         this.externalData = changes.externalData.currentValue;
         this.setDataToExistingForm(this.externalData, true);
+      } else {
+        this.externalData = changes.externalData.currentValue;
+        if (this.acceptExternalData) {
+          this.setDataToExistingForm(this.externalData);
+        } 
       }
     }
     if (changes.formName && changes.formName.currentValue) {
       this.initialLoad = false;
-      this.loader = false;
+      this.loader = true;
       this.formName = changes.formName.currentValue;
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
@@ -105,7 +111,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       if(!this.initialLoad) {
         this.initialLoad = true;
         if (this.id === undefined || this.id === null) {
-          this.loader = true;
+          this.loader = false;
         }
         this.title = fields.title;
       }
@@ -130,12 +136,13 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
 
   setDataToExistingForm(data, callExternalData = false) {
     if (this.formAPI) {
+      this.loader = true;
       setTimeout(() => {
         this.externalData = null;
       }, 5000);
       this.fields = this.fieldCS.toFormFieldObjects(this.fields);
       if (data) {
-        const combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)), data, this.id ? this.defaultValuesOnEdit : {});
+        const combineData = Object.assign({},data, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)));
         this.fieldCS.populateValuesToFormFields(this.fields, combineData);
         this.fields.forEach(el => {
           if (data.hasOwnProperty(el) 
@@ -145,24 +152,30 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
           }
         });
         setTimeout(() => {
+          setTimeout(() => {
+            this.loader = false;
+          }, 500);
           this.fieldCS.setValueToFormControl(this.form, this.fields, combineData);
-        }, callExternalData ? 200 : 100);
+        }, callExternalData ? 500 : 200);
       } else {
+        this.loader = false;
         this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       }
       this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
     } else {
       setTimeout(() => {
+        this.loader = false;
         this.setDataToExistingForm(data, callExternalData);
-      }, 300);
+      }, 500);
     }
   }
+
 
   getEditData() {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
       this.setDataToExistingForm(this.externalData);
-    } else if (this.formSubmitUrl && this.id && !this.isFormReset) {
+    } else if (this.formSubmitUrl && this.id && !this.isFormReset && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
         if (this.previousValues.hasOwnProperty(keys[i])) {
@@ -175,16 +188,20 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
         "fields": keys.join(","),
         "depth": 1
       };
-
-      this.loader = false;
+      this.loader = true;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         this.setDataToExistingForm(result);
         setTimeout(() => {
-          this.loader = true;
+          this.loader = false;
         }, 1200);
       });
+    } else if (this.id) {
+      if (this.acceptExternalData) {
+        this.setDataToExistingForm(this.externalData);
+      }
+      this.form['isEditForm'] = true;
     }
   }
 

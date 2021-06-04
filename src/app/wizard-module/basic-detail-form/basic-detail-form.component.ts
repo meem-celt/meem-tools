@@ -15,17 +15,19 @@ export class BasicDetailFormComponent implements OnChanges {
   @Input() formName: string;
   @Input() submit: number;
   @Input() tabID: number;
+  @Input() sessionStorageUpdate: boolean;
   form: FormGroup;
   externalData: any;
   formSubscription: any;
 
-  constructor(private service: ApiService) {
-    this.loadForm();
-  }
+  constructor() { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.submit && changes.submit.currentValue > 0) {
       this.submit = changes.submit.currentValue;
+    }
+    if (changes.sessionStorageUpdate && changes.sessionStorageUpdate.currentValue) {
+      this.loadForm();
     }
   }
 

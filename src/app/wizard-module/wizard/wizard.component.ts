@@ -39,6 +39,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   isFormSubmitted = false;
   tabChangeFlag  = true;
   changeTabFlag = 0;
+  sessionStorageUpdate = false;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
@@ -85,19 +86,22 @@ export class WizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
+          this.sessionStorageUpdate = true;
         })
       } else {
-        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
+          this.sessionStorageUpdate = true;
         })
       }
     } else {
       sessionStorage.setItem("wizard", JSON.stringify({}));
       sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+      this.sessionStorageUpdate = true;
     }
     this.updateDisplayData();
     setTimeout(() => {
