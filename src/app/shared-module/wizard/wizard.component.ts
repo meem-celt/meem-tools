@@ -140,7 +140,11 @@ export class WizardComponent implements OnInit {
     localStorage.removeItem('lineItem');
 
     if (this.dataObj['createAnother']) {
-      this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
+      if(this.createAnother) {
+        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
+      } else {
+        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': 'Create Line Item', 'createAnother': true, 'customDisplayData': false });
+      }
     }
   } 
 
