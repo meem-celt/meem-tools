@@ -62,3 +62,7 @@
         margin: 16px 24px;
     }
 }
+
+button:disabled, button[disabled]{
+    cursor:not-allowed !important;
+}

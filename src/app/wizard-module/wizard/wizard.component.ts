@@ -248,7 +248,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Updated Successfully`,
+                msg: `${this.wizardTitle} updated successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -268,7 +268,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             console.log(error);
             this.isFormSubmitted = false;
             this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Updated`,
+              msg: `${this.wizardTitle} could not be updated`,
               timeout: 5000,
               action: [{
                 text: "Close",
@@ -282,7 +282,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Updated Successfully`,
+                msg: `${this.wizardTitle} updated successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -302,7 +302,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             console.log(error);
             this.isFormSubmitted = false;
             this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Updated`,
+              msg: `${this.wizardTitle} could not be updated`,
               timeout: 5000,
               action: [{
                 text: "Close",
@@ -323,7 +323,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Created Successfully`,
+                msg: `${this.wizardTitle} created successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -343,7 +343,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             console.log(error);
             this.isFormSubmitted = false;
             this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Created`,
+              msg: `${this.wizardTitle} could not be created`,
               timeout: 5000,
               action: [{
                 text: "Close",
@@ -357,7 +357,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Created Successfully`,
+                msg: `${this.wizardTitle} created successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -377,7 +377,7 @@ export class WizardComponent implements OnInit, OnDestroy {
             console.log(error);
             this.isFormSubmitted = false;
             this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Created`,
+              msg: `${this.wizardTitle} could not be created`,
               timeout: 5000,
               action: [{
                 text: "Close",

@@ -22,11 +22,29 @@
             border-radius: 6px;
             border: 1px solid $primary-blue;
             color: $primary-blue;
+            &:hover {
+                background-color: $primary-blue;
+                color: $white-color;
+                .btn-icon {
+                    color: $white-color;
+                }
+            }
         }
         .prev-btn {
             padding: 0;
             color: $cove-gray;
             border: 1px solid $cove-gray;
+            &:hover {
+                background-color: $cove-gray;
+                color: $white-color;
+                .btn-icon {
+                    color: $white-color;
+                }
+            }
         }
     }
+}
+
+button:disabled, button[disabled]{
+    cursor:not-allowed !important;
 }
