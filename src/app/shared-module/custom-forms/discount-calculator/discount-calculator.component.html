@@ -4,10 +4,14 @@
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <div class="input-group">
-        <input class="form-control input-field" [type]="fields.metaData['type']" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
-        <input [ngClass]="!fields.metaData['discountMode'] ? 'discount-mode-styles' : ''" class="form-control input-field discount-field" [disabled]="!fields.metaData['discountMode']" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}" (input)="handleDiscountChange($event)" />
+        <input class="form-control input-field" [type]="fields.metaData['type']" [id]="fields.key"
+            [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off"
+            (input)="onInput($event)">
+        <input [ngClass]="!fields.metaData['discountMode'] ? 'discount-mode-styles' : ''"
+            class="form-control input-field discount-field" [disabled]="!fields.metaData['discountMode']"
+            [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}" (input)="handleDiscountChange($event)" />
         <div [ngClass]="!fields.metaData['discountMode'] ? 'pl-0' : ''" class="input-group-append h-40">
             %
-         </div>
+        </div>
     </div>
 </div>
