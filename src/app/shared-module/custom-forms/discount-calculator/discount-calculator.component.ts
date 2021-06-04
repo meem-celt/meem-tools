@@ -26,6 +26,7 @@ export class DiscountCalculatorComponent implements OnInit {
       let parentField = this.fields.metaData.parentField;
       if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
         this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
+        this.discount = Number(this.discount.toFixed(2));
       }
     }
     this.calculateDiscount();
