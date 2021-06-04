@@ -88,6 +88,7 @@ input::-webkit-inner-spin-button {
 }
 
 .discount-field {
+    flex-grow: 0.3;
     text-align: right;
     &::before {
         content: "%";

@@ -44,7 +44,7 @@ export class DiscountCalculatorComponent implements OnInit {
 
     let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
 
-    this.form.controls[this.fields.key].setValue(value.toFixed(0))
+    this.form.controls[this.fields.key].setValue(value.toFixed(2));
   }
 
   onInput(event) {
