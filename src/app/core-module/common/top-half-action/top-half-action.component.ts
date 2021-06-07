@@ -373,10 +373,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 } else {
                   this.isApproval = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
                 }
-                this.pushToMultipleGoals = pushData.adServers.count > 1 ? true : false;
+                pushData.adServers =  pushData.adServers.filter(el => el !== 'Fixed'); 
+                this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';
-                pushData.adServers =  pushData.adServers.filter(el => el !== 'Fixed'); 
                 this.confirmModalText =  pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
                 if(pushData.adServers.length > 1) {
                   pushData.adServers.forEach(adServer => {
