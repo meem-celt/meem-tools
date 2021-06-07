@@ -92,7 +92,7 @@ export class WizardComponent implements OnInit {
   
         // Set initial state for the wizard
         this.activeTab = this.wizardTabs[this.activeTabIndex];
-        this.activeTabFormName = this.activeTab['name'];
+        this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
       }
     });
   }
@@ -106,7 +106,7 @@ export class WizardComponent implements OnInit {
       this.activeTabIndex = this.activeTabIndex + 1;
     }
     this.activeTab = this.wizardTabs[this.activeTabIndex];
-    this.activeTabFormName = this.activeTab['name'];
+    this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
 
     if (this.activeTabFormName === 'Targeting') {
       if (this.id) {
