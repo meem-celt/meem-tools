@@ -157,12 +157,14 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   checkMetadataValueChange() {
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal")) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      if (this.initialValue !== (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'])) {
-        this.populated = false;
-      } else {
+      if (this.initialValue === (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'])) {
         this.populated = true;
+      } else if (this.initialValue === (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']])) {
+        this.populated = true;
+      } else {
+        this.populated = false;
       }
     }  
   }
@@ -247,7 +249,13 @@ export class WizardComponent implements OnInit, OnDestroy {
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
             if (el['matches']) {
-              if (el['matches']['value'] === putFormData[el['matches']['key']]) {
+              let id;
+              if (typeof putFormData[el['matches']['key']] === 'object') {
+                id = putFormData[el['matches']['key']]['id']
+              } else {
+                id = putFormData[el['matches']['key']]
+              }
+              if (el['matches']['value'] === id) {
                 if (el['value']) {
                   putFormData[el['value']] = putFormData[el['key']]
                   delete putFormData[el['key']];
@@ -260,10 +268,32 @@ export class WizardComponent implements OnInit, OnDestroy {
               delete putFormData[el['key']];
             }
           })
-          this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-            if (result) {
+
+          // If you need to use patch API for update, pass this in meta.
+          if (this.wizardData['meta']['usePatchForEdit']) {
+            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} updated successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
+                });
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              console.log(error);
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Updated Successfully`,
+                msg: `${this.wizardTitle} could not be updated`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -272,32 +302,66 @@ export class WizardComponent implements OnInit, OnDestroy {
                   }
                 }]
               });
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
+            });
+          } else {
+            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} updated successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
                 });
-              }, 5000);
-            }
-          }, (error) => {
-            console.log(error);
-            this.isFormSubmitted = false;
-            this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Updated`,
-              timeout: 5000,
-              action: [{
-                text: "Close",
-                onClick: (snack) => {
-                  this.snackBarService.remove(snack);
-                }
-              }]
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              console.log(error);
+              this.snackBarService.add({
+                msg: `${this.wizardTitle} could not be updated`,
+                timeout: 5000,
+                action: [{
+                  text: "Close",
+                  onClick: (snack) => {
+                    this.snackBarService.remove(snack);
+                  }
+                }]
+              });
             });
           });
         } else {
-          this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-            if (result) {
+          if (this.wizardData['meta']['usePatchForEdit']) {
+            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} updated successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
+                });
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              console.log(error);
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Updated Successfully`,
+                msg: `${this.wizardTitle} could not be updated`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -306,25 +370,39 @@ export class WizardComponent implements OnInit, OnDestroy {
                   }
                 }]
               });
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
+            });
+          } else {
+            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+                this.snackBarService.add({
+                  msg: `${this.wizardTitle} updated successfully`,
+                  timeout: 5000,
+                  action: [{
+                    text: "Close",
+                    onClick: (snack) => {
+                      this.snackBarService.remove(snack);
+                    }
+                  }]
                 });
-              }, 5000);
-            }
-          }, (error) => {
-            console.log(error);
-            this.isFormSubmitted = false;
-            this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Updated`,
-              timeout: 5000,
-              action: [{
-                text: "Close",
-                onClick: (snack) => {
-                  this.snackBarService.remove(snack);
-                }
-              }]
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              console.log(error);
+              this.snackBarService.add({
+                msg: `${this.wizardTitle} could not be updated`,
+                timeout: 5000,
+                action: [{
+                  text: "Close",
+                  onClick: (snack) => {
+                    this.snackBarService.remove(snack);
+                  }
+                }]
+              });
             });
           });
         }
@@ -333,6 +411,12 @@ export class WizardComponent implements OnInit, OnDestroy {
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
             if (el['matches']) {
+              let id;
+              if (typeof postFormData[el['matches']['key']] === 'object') {
+                id = postFormData[el['matches']['key']]['id']
+              } else {
+                id = postFormData[el['matches']['key']]
+              }
               if (el['matches']['value'] === postFormData[el['matches']['key']]) {
                 if (el['value']) {
                   postFormData[el['value']] = postFormData[el['key']]
