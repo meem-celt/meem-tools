@@ -246,8 +246,19 @@ export class WizardComponent implements OnInit, OnDestroy {
         
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
-            putFormData[el['value']] = putFormData[el['key']]
-            delete putFormData[el['key']];
+            if (el['matches']) {
+              if (el['matches']['key']['value'] === putFormData[el['matches']['key']['value']]) {
+                if (el['value']) {
+                  putFormData[el['value']] = putFormData[el['key']]
+                  delete putFormData[el['key']];
+                } else {
+                  delete putFormData[el['key']];
+                }
+              }
+            } else {
+              putFormData[el['value']] = putFormData[el['key']]
+              delete putFormData[el['key']];
+            }
           })
           this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
             if (result) {
@@ -321,8 +332,19 @@ export class WizardComponent implements OnInit, OnDestroy {
         let postFormData = JSON.parse(data);
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
-            postFormData[el['value']] = postFormData[el['key']]
-            delete postFormData[el['key']];
+            if (el['matches']) {
+              if (el['matches']['key']['value'] === postFormData[el['matches']['key']['value']]) {
+                if (el['value']) {
+                  postFormData[el['value']] = postFormData[el['key']]
+                  delete postFormData[el['key']];
+                } else {
+                  delete postFormData[el['key']];
+                }
+              }
+            } else {
+              postFormData[el['value']] = postFormData[el['key']]
+              delete postFormData[el['key']];
+            }
           })
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
