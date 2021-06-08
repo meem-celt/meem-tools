@@ -247,7 +247,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
             if (el['matches']) {
-              if (el['matches']['key']['value'] === putFormData[el['matches']['key']['value']]) {
+              if (el['matches']['value'] === putFormData[el['matches']['key']]) {
                 if (el['value']) {
                   putFormData[el['value']] = putFormData[el['key']]
                   delete putFormData[el['key']];
@@ -333,7 +333,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
             if (el['matches']) {
-              if (el['matches']['key']['value'] === postFormData[el['matches']['key']['value']]) {
+              if (el['matches']['value'] === postFormData[el['matches']['key']]) {
                 if (el['value']) {
                   postFormData[el['value']] = postFormData[el['key']]
                   delete postFormData[el['key']];
