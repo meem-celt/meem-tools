@@ -18,7 +18,7 @@ import { DTMeta, RowAction } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-// import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
 
 
@@ -106,6 +106,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   dataAPI: any;
   dataURL: any;
   isCreateFromDatatable: Boolean = false;
+  buttonConfig = [];
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -131,6 +132,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.searchValue = searchTextValue;
       this.searchFilter(searchTextValue);
     });
+    this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
     this.cdr.detectChanges();
   }
@@ -942,21 +944,47 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   createEntity() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
-      if(this.footerTitle) {
-        switch (this.footerTitle){
-          case('Line Item'): 
-          localStorage.removeItem('lineItem');
-          this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
-          break;
-          // case('Goal'):
-          //   this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
-          //             ignoreBackdropClick: true, keyboard: false, initialState: {name: 'goalWizard'}});  
-          //   break;
-          default:
-            break;            
+      if (this.footerTitle) {
+        const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
+        if (config && config.type) {
+          switch (config.type) {
+            case 'formWizard':
+              localStorage.removeItem(config.sessionStorage);
+              this.modalService.show(WizardComponent, {
+                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+              });
+              break;
+            case 'sidePane':
+              this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
+              break;
+            case 'lineItemWizard':
+              localStorage.removeItem(config.sessionStorage);
+              this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
+              break;
+            default:
+              break;
+          }
         }
       }
     }
+  }
+
+  getButtonConfigForDatatable() {
+    let url = this.router.url.split("?")[0];
+    const urls = url.split("/");
+    if (Number.isInteger(Number(urls[urls.length - 1]))) {
+      url = urls.splice(0, urls.length - 1).join("/");
+    }
+    this.pageConfig.getButtonConfig(url).subscribe(result => {
+      if (result) {
+        result.reverse().forEach(el => {
+          if (el['meta'] && el['meta']['isCreateFromDatatable']) {
+            this.buttonConfig.push(el);
+          }
+        });
+      }
+    });
   }
 
   checkCreateFromDataTable() {

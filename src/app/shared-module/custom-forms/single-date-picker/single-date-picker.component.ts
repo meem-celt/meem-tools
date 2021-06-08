@@ -21,6 +21,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   dateValue: any;
   disabledValue: string;
   setHeight: string = 'h40';
+  minDate: any;
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
@@ -30,7 +31,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this._bsDatePicker.showWeekNumbers = false;
       this._bsDatePicker.minMode = 'day';
       this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
-      this._bsDatePicker.customTodayClass = 'custom-today-class'
+      this._bsDatePicker.customTodayClass = 'custom-today-class';
   }
   ngAfterViewInit() {
     this.getHeight();
@@ -55,8 +56,25 @@ export class SingleDatePickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
     });
+
+    if(this.fields.metaData && this.fields.metaData.defaultValue) {
+      if(!this.fields.value) {
+        const defaultValue = new Date();
+        // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
+        // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
+        this.onValueChange(defaultValue);
+      }
+    }   
+
+     if (this.fields.metaData && this.fields.metaData['minDate']) {
+       this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
+         this.minDate = new Date(result);
+       })
+     }
+    this.checkForDisabledField();
     this.cdr.detectChanges();
   }
+
   ngOnChanges(changes) {
     let value = null;
     if (changes && changes.preselect && changes.preselect.currentValue !== null && changes.preselect.currentValue !== undefined) {
@@ -66,6 +84,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
     } else {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
+        this.checkForDisabledField();
       }
     }
     if (changes && changes.datepickerOpen && this.datepicker) {
@@ -77,6 +96,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     }
   }
+
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];
@@ -85,14 +105,16 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
   onValueChange(event) {
     let value = null
-    if(event){
+    if(event && !isNaN(event.getTime())){
       if (typeof event === 'string') {
         event = new Date(event);
       }
-      this.preselect = event;
-      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.preselect = value;
-      this.form.controls[this.fields.key].setValue(value);
+      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000);
+      setTimeout(() => {
+        this.preselect = event;
+        this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].markAsTouched();
+      }, 100);
     }
   }
   closeable(event) {
@@ -106,9 +128,18 @@ export class SingleDatePickerComponent implements AfterViewInit {
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+      this.form.controls[this.fields.key].setValue(this.disabledValue);
     }
   }
   get isSameComponent() {
     return this.fields.controlType === InputFieldConfig.singleDatePicker;
+  }
+
+  checkForDisabledField() {
+    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
+      this.form.controls[this.fields.key].disable();
+      this.fields.disabled = true;
+      this.setDisabledValue();
+    }
   }
 }

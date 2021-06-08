@@ -130,6 +130,7 @@ import { DoubleClickFieldComponent } from './double-click-field/double-click-fie
 import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
+import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 
 @NgModule({
   declarations: [
@@ -236,10 +237,11 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
     MultiSelectCheckboxDropdownTogglableComponent,
+    DatatableGenericFormComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
     CommonTextFormatComponent,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
   ],
   imports: [
     CommonModule,

@@ -4,7 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { EditButton } from './editButton';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
-// import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -37,7 +37,7 @@ export class EditButtonComponent implements AfterViewInit {
         result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
           if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
-          //  this.setFormType(buttonConfig);
+           this.setFormType(buttonConfig);
           }
           this.editConfig = buttonConfig[0];
         } else {
@@ -53,9 +53,9 @@ export class EditButtonComponent implements AfterViewInit {
     if (config && config.type) {
       switch (config.type) {
         case 'formWizard':
-          // localStorage.removeItem(config.sessionStorage);
-          // this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
-          //       ignoreBackdropClick: true, keyboard: false, initialState: {name: config.key, id: id}});  
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
+                ignoreBackdropClick: true, keyboard: false, initialState: {name: config.key, id: id}});  
           break;
         case 'lineItemWizard':
           this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });

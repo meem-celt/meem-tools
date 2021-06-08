@@ -62,6 +62,9 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["right30"]) {
       this.bsConfig.containerClass += ' datepicker-right-90';
+    } 
+    if (this.fields["metaData"]["left120"]) {
+      this.bsConfig.containerClass += ' datepicker-left-120';
     }
   }
 
@@ -136,6 +139,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (event) {
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
       this.form.controls[this.fields.key].setValue(value);
+    } else {
+      this.form.controls[this.fields.key].setValue(null);
     }
   }
 
