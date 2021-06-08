@@ -290,6 +290,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
       }
       this.fields.url = url;
+      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
+        let url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
+        this.service.getBaseURL(url).subscribe(result => {
+          if (result === 0) {
+            this.form.controls[this.fields.key].setValue(null);
+            this.valueDropDown = '';
+          }
+        });
+      }
     }
     this.getData();
   }
