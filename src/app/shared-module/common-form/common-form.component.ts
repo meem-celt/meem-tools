@@ -23,6 +23,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() form: FormGroup;
   @Input() submit: number;
   @Input() externalData: any;
+  @Input() dataMangedExternal: boolean = false;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -135,7 +136,12 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       }, 5000);
       this.fields = this.fieldCS.toFormFieldObjects(this.fields);
       if (typeof data === 'object' && Object.keys(data).length > 0) {
-        const combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)), data);
+        let combineData = {};
+        if (this.dataMangedExternal) {
+          combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)), data);
+        } else {
+          combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)));
+        }
         this.fieldCS.populateValuesToFormFields(this.fields, combineData);
         this.fields.forEach(el => {
           if (data.hasOwnProperty(el) 
