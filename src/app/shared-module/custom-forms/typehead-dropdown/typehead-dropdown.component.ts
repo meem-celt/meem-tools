@@ -34,9 +34,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   ngAfterViewInit() {
 
     // If lookup exists, URL is set by other fields. Do not make the initial call.
-    if (this.fields.metaData && !this.fields.metaData['lookUp']) {
-      this.search('');
-    }
+    // if (this.fields.metaData && !this.fields.metaData['lookUp']) {
+    //   this.search('');
+    // }
 
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
@@ -47,26 +47,24 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
     this.setValueByKey();
-    this.valueUpdateOnID();
+    // this.valueUpdateOnID();
     this.checkIfDisabled();
     this.setValueOrUrlByOtherFields();
     this.setValueOnRouteMatch();
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
-    this.form.controls[this.fields.key].valueChanges
-      .pipe(debounceTime(500), distinctUntilChanged())
-      .subscribe((result) => {
-        this.valueDropDown = result ? result : [];
+
+    this.form.controls[this.fields.key].valueChanges.subscribe(result => {
         this.setValueOnChange();
-      });
+    });
 
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
       this.options.push({ id: 0, name: 'All' });
     }
     if (this.form.controls[this.fields.key].value) {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
+      // this.valueDropDown = this.form.controls[this.fields.key].value;
       this.setValueOnChange();
     }
 
@@ -77,24 +75,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  // Update the value using listener when controler is updated with ID
-  valueUpdateOnID() {
-    this.form.controls[this.fields.key].valueChanges.subscribe(value => {
-      if (Number.isInteger(value)) {
-        this.setIDName({ "id": value });
-      }
-      if (value && value.hasOwnProperty('id') && value.hasOwnProperty('name')
-          && (this.fields.isDisabledOnUpdate || this.fields.isDisabled)) {
-            if (!this.form.controls[this.fields.key].disabled) {
-              this.form.controls[this.fields.key].disable();
-            }
-        } else {
-        if (!this.form.controls[this.fields.key].enabled) {
-          this.form.controls[this.fields.key].enable();
-        }
-      }
-    })
-  }
 
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
@@ -291,7 +271,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       }
       this.fields.url = url;
     }
-    this.getData();
   }
 
   setDefaultValue() {
@@ -373,7 +352,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       }
 
       this.fields.url = url;
-
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
         if (result.results && result.results.length > 0) {
           this.setValue(result.results[0], true);
@@ -412,7 +390,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setParamsWithGetData(params) {
     this.next = 0;
     Object.assign(this.params, params);
-    this.getData();
   }
 
   setValueByKey() {
@@ -561,11 +538,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(value);
     } else if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = '';
-      this.form.controls[this.fields.key].setValue('');
+      this.form.controls[this.fields.key].setValue(null);
     }
     if (!dynamic) {
       this.show = !this.show;
     }
+    this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
   }
 

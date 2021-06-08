@@ -89,11 +89,13 @@ export class Utility {
 
   static renameKeyWithNewName(keysConfig, data) {
     let newData = {};
-    Object.keys(keysConfig).forEach(key => {
-      if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
-        newData[keysConfig[key]] = data[key];
-      }
-    });
+    if (keysConfig && Object.keys(keysConfig).length > 0) {
+      Object.keys(keysConfig).forEach(key => {
+        if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
+          newData[keysConfig[key]] = data[key];
+        }
+      });
+    }
     return newData;
   }
 }

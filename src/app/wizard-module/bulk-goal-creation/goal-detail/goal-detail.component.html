@@ -12,6 +12,7 @@
                 [formName]="formName"
                 [externalData]="getDataAdserver()"
                 [submit]="submit"
+                [acceptExternalData]="true"
                 (outputFormGroup)="listen($event)"
                 (processedValues)="saveProcessedData($event)"
                 (values)="submitForm($event)">
