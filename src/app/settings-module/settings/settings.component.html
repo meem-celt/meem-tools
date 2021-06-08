@@ -23,7 +23,7 @@
             <div class="col-9 right-pane" *ngIf="activeMenu">
                 <div class="row m-0">
                     <div class="col t-14 p-0">
-                        {{ activeMenu.name }}
+                        {{ activeMenu.displayName ? activeMenu.displayName : activeMenu.name }}
                     </div>
                 </div>
                 <div class="row m-0">
