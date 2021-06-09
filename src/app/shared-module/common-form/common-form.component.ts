@@ -18,6 +18,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public successSnackbarMessage = new EventEmitter<boolean>();
   @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
+  @Output() public removeKeysFromStorage = new EventEmitter<Object>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -71,8 +72,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
         const value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-        this.processedValues.emit(this.fieldCS.toValues(this.fields, this.form.getRawValue()));
         this.values.emit(value);
+        const processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
+        this.processedValues.emit(processedValue);
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
@@ -253,6 +255,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
                 this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
+                this.removeKeysFromStorage.emit(keys);
               }
               this.addMore = "";
               let additionalFormName = "";

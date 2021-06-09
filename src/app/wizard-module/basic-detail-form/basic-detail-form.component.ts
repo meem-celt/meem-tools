@@ -50,10 +50,29 @@ export class BasicDetailFormComponent implements OnChanges {
 
   saveProcessedData(event) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
     if (!data) {
       data = {};
-    }    
+    }
+    if (!changedFieldsArr) {
+      changedFieldsArr = [];
+    }
+    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
+  }
+  
+  removeKeysFromStorage(event) {
+    let wizardProcessedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    // let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    if(event && Array.isArray(event)) {
+      event.forEach(key => {
+        if(wizardProcessedData.hasOwnProperty(key)) {
+          delete wizardProcessedData[key];
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessedData));
+        }
+      });
+    }
   }
 }

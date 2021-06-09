@@ -139,7 +139,17 @@ export class WizardComponent implements OnInit, OnDestroy {
     switch (value['key']) {
       case 'lineItem':
         this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
-          let formattedResult = {...result};
+          let formattedResult = {};
+          let obj = {};
+          Object.keys(result).forEach(key => {
+            if (result.hasOwnProperty(key) 
+                  && result[key] !== null 
+                  && result[key] !== undefined
+                  && key !== 'name') {
+              obj[key] = result[key];
+            }
+          });
+          formattedResult = {...formattedResult, ...obj};
           delete formattedResult['id'];
           wizard = { ...wizard, ...formattedResult };
           wizardProcessed = { ...wizardProcessed, ...formattedResult };
@@ -231,21 +241,32 @@ export class WizardComponent implements OnInit, OnDestroy {
     if (this.wizardData && this.wizardData['url']) {
       this.isFormSubmitted = true;
       let url = this.wizardData['url'];
-      const data = sessionStorage.getItem('wizardProcessed');
+      const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
       if (this.id) {
         // Pass ID as parameter in body
-        let putFormData = JSON.parse(data);
-        putFormData = { ...putFormData, id: parseInt(this.id, 0) };
+        let putFormData = {id: parseInt(this.id, 0)};
+
+        let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
+        fieldsProcessed.push('targetingJSON');
+        if(fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
+          fieldsProcessed.forEach(key => {
+              if(data.hasOwnProperty(key)) {
+                putFormData[key] = data[key];
+              }
+          });
+        }
+        // let putFormData = JSON.parse(data);
+        // putFormData = { ...putFormData, id: parseInt(this.id, 0) };
         
         // include id in url
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
           url = url + this.id;
         }
 
-        if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
-          this.removeKeyValueFromPatchData(putFormData);
-        }
-        
+        // if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
+        //   this.removeKeyValueFromPatchData(putFormData);
+        // }
+  
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
             if (el['matches']) {
@@ -407,7 +428,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           });
         }
       } else {
-        let postFormData = JSON.parse(data);
+        let postFormData = data;
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
             if (el['matches']) {
@@ -520,6 +541,7 @@ export class WizardComponent implements OnInit, OnDestroy {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
+    sessionStorage.removeItem("fieldsProcessed");
     this.dataShare.setTabChanged(true);
     this.modalService.hide(22);
     this.modalService.hide(12);
