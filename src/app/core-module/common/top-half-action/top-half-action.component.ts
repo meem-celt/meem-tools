@@ -96,8 +96,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                   this.buttonText = 'Submit For Approval';
                   this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
                 }
-              }, err => {
-                this.isApproval = false;
               });
             } else {
               this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
@@ -106,8 +104,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                   this.buttonText = 'Submit For Approval';
                   this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
                 }
-              }, err => {
-                this.isApproval = false;
               });
             }            
           } else {
@@ -120,23 +116,12 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                           this.buttonText = 'Approve';
                           this.confirmModalText = 'Are you sure you want to approve the lead and all the line items under it?';
                           this.approverId =  approvalData.approvals_dict.approver_id;
-                      } else {
-                        this.isToBeApprove = false;
                       }
                     }
-                }, err => {
-                  this.isToBeApprove = false;
                 });
-              } else {
-                this.isToBeApprove = false;
               }
-            }, err => {
-              this.isToBeApprove = false;
             });
           }
-       }, (error) => {
-        this.isApproval = false;
-        this.isToBeApprove = false;
        });
       }
     });
@@ -197,7 +182,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }, err => {
         if(err) {
           this.isSubmit = false;
-          this.isToBeApprove = false;
           this.modalService.hide(22);
           this.setToast('Lead has not been submitted for approvals');
         }
@@ -420,7 +404,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
             },err  => {
               if(err) {
                 this.loaded = true;
-                this.isApproval = false;
               }
             });
           }
