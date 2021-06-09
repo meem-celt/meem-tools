@@ -76,6 +76,7 @@ export class LoginComponent implements OnInit {
 
   createLoginForm() {
     this.errorMessage = null;
+    this.successMessage = null;
     this.forgotPassword = false;
     this.resetPassword = false;
     this.forgotPasswordSuccess = false;
@@ -103,6 +104,7 @@ export class LoginComponent implements OnInit {
 
   createForgotForm() {
     this.errorMessage = null;
+    this.successMessage = null;
     this.forgotPassword = true;
     this.resetPassword = false;
     this.buttonText = 'Send reset link';
@@ -121,6 +123,7 @@ export class LoginComponent implements OnInit {
 
   createResetPasswordForm() {
     this.errorMessage = null;
+    this.successMessage = null;
     this.resetPassword = true;
     this.buttonText = 'Reset Password';
     let forgot: BaseInputField<any>[] = [
@@ -146,6 +149,7 @@ export class LoginComponent implements OnInit {
 
   submit() {
     this.errorMessage = null;
+    this.successMessage = null;
     this.loader= true;
     if (this.forgotPassword) {
       this.submitForgotPassword();
