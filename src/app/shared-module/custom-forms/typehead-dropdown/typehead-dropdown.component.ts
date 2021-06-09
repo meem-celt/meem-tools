@@ -276,6 +276,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
       }
       this.fields.url = url;
+      if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
+        let url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
+        this.service.getBaseURL(url).subscribe(result => {
+          if (result === 0) {
+            this.form.controls[this.fields.key].setValue(null);
+            this.valueDropDown = '';
+          }
+        });
+      }
     }
   }
 
@@ -314,8 +323,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setDefaultValueSelf() {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
-      && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
-        this.form.controls[this.fields.key].value === "")) {
+      && !this.form['isEditForm']) {
       this.service.getBaseURL("core/users/me/?fields=id,name").subscribe(result => {
         if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
@@ -547,7 +555,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value, dynamic = false) {
     this.initial_state = false;
-    if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) {
+    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) 
+      || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
     } else if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
