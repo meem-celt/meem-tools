@@ -567,7 +567,7 @@ export class ApiService {
   submitApprovalForLead(leadId, data) {
     return this.http.post<any>(this.config.core + '/lead/' + leadId + '/validate_lead/', data, { headers: this.headers });
   }
-
+ 
   getWeekDays(cached = 5): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
