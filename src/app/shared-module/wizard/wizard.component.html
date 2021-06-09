@@ -43,7 +43,8 @@
                         [id]="id"
                         (lineItemCreated)="handleCreateSuccess($event)"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
-                        [wizardTitle]="wizardTitle">
+                        [wizardTitle]="wizardTitle"
+                        [createAnother]="createAnother">
                     </app-wizard-summary-pane>
                 </div>
             </div>

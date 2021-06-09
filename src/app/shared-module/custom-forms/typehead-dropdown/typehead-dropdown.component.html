@@ -37,7 +37,7 @@
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller"
                     (scroll)="scroll()"  *ngIf="fetchDropdOwnData">
                     <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
-                        {{ opt.name.charAt(0).toUpperCase() + opt.name.slice(1) }}</option>
+                        {{ opt.name.charAt(0).toUpperCase() + opt.name.slice(1) | clientNameConvention | async}}</option>
                 </div>
                 <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center"> No Results Found</div>
             </div>

@@ -25,6 +25,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
+  maxDate = null;
 
   bsConfig: Partial<BsDatepickerConfig>;
 
@@ -43,6 +44,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         rangeSeparator: ' - ',
         adaptivePosition: true,
         showWeekNumbers: false,
+        showPreviousMonth: false,
         customTodayClass: 'custom-today-class'
       });
   }
@@ -65,6 +67,16 @@ export class DateRangePickerComponent implements AfterViewInit {
     } 
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
+    }
+    if (this.fields["metaData"]["maxDate"]) {
+      switch(this.fields["metaData"]["maxDate"]) {
+        case "today":
+          this.maxDate = new Date();
+          break;
+      }
+    }
+    if (this.fields["metaData"]["showPreviousMonth"]) {
+      this.bsConfig.showPreviousMonth = true;
     }
   }
 

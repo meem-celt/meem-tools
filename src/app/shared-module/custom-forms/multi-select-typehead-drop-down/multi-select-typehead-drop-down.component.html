@@ -41,17 +41,22 @@
                     <!-- <option class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
                         [ngClass]="isSelect(opt.id) ? 'hb-color' : ''" [style.color]="isSelect(opt.id) ? '#228cff' : ''">
                         {{opt.name}}</option> -->
-
-                    <div class="custom-control custom-checkbox my-2 d-flex"
-                        *ngFor="let option of options; let i = index;">
-                        <input class="custom-control-input " type="checkbox" id="item{{option.id}}"
-                            [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'" (change)="setValue(option)"
-                            [checked]="isSelect(option.id)" [disabled]="fields.disabled">
-                        <label class="align-items-center d-flex  custom-control-label t-12 cursor"
-                            for="item{{option.id}}" [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
-                            [ngClass]="isSelect(option.id)? 'pb-color':'d-color'">
-                            {{option.name}}
-                        </label>
+                    <div class="col-12" style="min-height: 280px;" *ngIf="!fetchSearchData ">
+                        <div class="spinner text-center" style="padding-top: 70px;">
+                            <span class="spinner-border text-primary align-middle"></span>
+                        </div>
+                    </div>
+                    <div *ngIf="fetchSearchData">
+                        <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
+                            <input class="custom-control-input " type="checkbox" id="item{{option.id}}"
+                                [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'" (change)="setValue(option)"
+                                [checked]="isSelect(option.id)" [disabled]="fields.disabled">
+                            <label class="align-items-center d-flex  custom-control-label t-12 cursor" for="item{{option.id}}"
+                                [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
+                                [ngClass]="isSelect(option.id)? 'pb-color':'d-color'">
+                                {{option.name}}
+                            </label>
+                        </div>
                     </div>
                     <div *ngIf="options.length == 0" class="t-12 d-color text-center p-2"> No Results Found</div>
                 </div>

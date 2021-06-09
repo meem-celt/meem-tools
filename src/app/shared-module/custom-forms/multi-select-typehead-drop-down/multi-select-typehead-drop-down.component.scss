@@ -55,7 +55,7 @@
   height: 32px;
 }
 
-#textarea{
+#textarea {
   border:solid 1px #A2A7BE;
 }
 
@@ -69,6 +69,21 @@
     font-size: 12px;
     font-family: 'Roboto';
     color: $dark-gray;
+  }
+  .table-delete-btn:hover {
+    cursor: pointer;
+  }
+}
+
+.tag-dark {
+  background-color: $nav_menu_item_bg;
+  height: max-content;
+  padding: 5px 8px;
+  border-radius: 2px;
+  .text { 
+    font-size: 12px;
+    font-family: 'Roboto';
+    color: $white-color;
   }
   .table-delete-btn:hover {
     cursor: pointer;

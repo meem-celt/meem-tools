@@ -52,7 +52,7 @@
             <button (click)="handleTabChanged(1)" type="button" [disabled]="!isFormValid" class="btn wizard-btn ml-auto"
                 *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
                 Next
-                <span class="ml-1 icon2-chevron-right ic-10 btn-icon"></span>
+                <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
             <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">

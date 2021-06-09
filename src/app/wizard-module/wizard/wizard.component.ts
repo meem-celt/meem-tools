@@ -357,7 +357,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }]
               });
             });
-          });
+          }
         } else {
           if (this.wizardData['meta']['usePatchForEdit']) {
             this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
@@ -425,7 +425,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }]
               });
             });
-          });
+          }
         }
       } else {
         let postFormData = data;
@@ -454,7 +454,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Created Successfully`,
+                msg: `${this.wizardTitle} created successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -472,9 +472,8 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
-            this.isFormSubmitted = false;
             this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Created`,
+              msg: `${this.wizardTitle} could not be created`,
               timeout: 5000,
               action: [{
                 text: "Close",
@@ -488,7 +487,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.snackBarService.add({
-                msg: `${this.wizardTitle} Created Successfully`,
+                msg: `${this.wizardTitle} created successfully`,
                 timeout: 5000,
                 action: [{
                   text: "Close",
@@ -506,9 +505,8 @@ export class WizardComponent implements OnInit, OnDestroy {
             }
           }, (error) => {
             console.log(error);
-            this.isFormSubmitted = false;
             this.snackBarService.add({
-              msg: `${this.wizardTitle} Could Not Be Created`,
+              msg: `${this.wizardTitle} could not be created`,
               timeout: 5000,
               action: [{
                 text: "Close",
