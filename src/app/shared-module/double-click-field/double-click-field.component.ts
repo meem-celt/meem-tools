@@ -7,13 +7,18 @@ import { Component, ElementRef, HostListener, Input, EventEmitter, Output } from
 })
 export class DoubleClickFieldComponent {
   @Output() public valueChanges = new EventEmitter<any>();
+  @Output() public emitEditMode = new EventEmitter<boolean>();
 
   @Input() value: any;
-  editMode = false;
+  @Input() editMode;
 
   constructor() { }
 
   update() {
     this.valueChanges.emit(this.value);
+  }
+
+  updateEditMode(flag) {
+    this.emitEditMode.emit(flag);
   }
 }
