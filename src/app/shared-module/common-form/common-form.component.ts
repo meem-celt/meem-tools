@@ -78,7 +78,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
-      if (!changes.externalData.isFirstChange && this.formName) {
+      if (!changes.externalData.firstChange && this.formName) {
         this.externalData = changes.externalData.currentValue;
         this.setDataToExistingForm(this.externalData, true);
       } else {
