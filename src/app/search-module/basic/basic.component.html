@@ -7,8 +7,7 @@
                 <div class="d-flex mr-2 t-14 d-color">
                     <div *ngIf="isHTMLString(activeModel['icon_classes'])" [innerHTML]="activeModel['icon_classes']"></div>
                     <i *ngIf="!isHTMLString(activeModel['icon_classes'])" 
-                        [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"
-                        style="font-size: 16px !important;"></i>
+                        [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
                     <span class="text-nowrap">{{ activeModel['name'] }}</span>
                 </div>
                 <div>
@@ -21,8 +20,7 @@
                     (click)="activeModel=model;toggleView();showDropDown = !showDropDown;"
                     [ngClass]="model.model == activeModel.model ? 'active-item': ''">
                     <div *ngIf="isHTMLString(model.icon_classes)" [innerHTML]="model.icon_classes"></div>
-                    <i *ngIf="!isHTMLString(model.icon_classes)" [ngClass]="model.icon_classes" class="d-color mr-1 icon"
-                        style="font-size: 16px !important;"></i>
+                    <i *ngIf="!isHTMLString(model.icon_classes)" [ngClass]="model.icon_classes" class="d-color mr-1 icon"></i>
                     <span class="text-nowrap">{{ model.name }}</span>
                 </div>
             </div>
