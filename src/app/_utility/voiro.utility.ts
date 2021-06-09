@@ -1,6 +1,6 @@
 import { DateRange } from "./DateRange";
 
-export class VorioUtility {
+export class VoiroUtility {
     public static rateCalcForGoal(data) {
         let original_value, startDate, endDate;
         if (!data.hasOwnProperty('revenueType')) {
