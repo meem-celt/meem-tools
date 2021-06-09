@@ -53,12 +53,9 @@ export class RevenueFiltersComponent implements OnInit {
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
           this.formFields.forEach(el => {
-            console.log(el, 'abcd');
             if (el.key !== 'monthSelection' && el.key !== 'org') {
               if (el.metaData && el.metaData.defaultValue) {
-                console.log('here?');
                 this.form.controls[el.key].setValue(el.metaData.defaultValue);
-                console.log(this.form.controls[el.key]);
               }
             }
             if (el.key === 'programmaticPartner' && this.form_name === 'programmaticDrillDown') {
