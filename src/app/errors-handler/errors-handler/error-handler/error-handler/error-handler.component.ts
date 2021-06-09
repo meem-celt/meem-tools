@@ -4,6 +4,7 @@ import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeCon
 import { ErrorHandlingService } from '../../service/error-handling.service';
 import { debounceTime } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 @Component({
   selector: 'app-error-handler',
   templateUrl: './error-handler.component.html',
@@ -25,8 +26,10 @@ export class ErrorHandlerComponent implements OnInit {
   excludeApprovalRoutes = ['dashboard'];
   hide = false;
   @ViewChild('target') target: ElementRef;
+  clientNameConventions = [];
 
-  constructor(private errorHandling : ErrorHandlingService, private dataShare: DataShareService,private _elementRef: ElementRef, private renderer : Renderer2) {
+  constructor(private errorHandling : ErrorHandlingService, private dataShare: DataShareService,
+    private clientNameService: ClientNameConventionService) {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
           this.addError(error['data']);
@@ -50,6 +53,7 @@ export class ErrorHandlerComponent implements OnInit {
 
   ngOnInit(): void {
     this.initialLoad = true;
+    this.getClientNameConvention();
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
       if(errorsTable && errorsTable.length > 0) {
         errorsTable.forEach((error,index) => {
@@ -65,6 +69,7 @@ export class ErrorHandlerComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    this.getClientNameConvention();
     if(this.target) {
       let targetStyle =  window.getComputedStyle(this.target.nativeElement, null);
       let margin = targetStyle.getPropertyValue("margin-right");
@@ -92,13 +97,22 @@ export class ErrorHandlerComponent implements OnInit {
   isErrorAlreadyExists(err) {
     return this.errorTable.findIndex(el => el.id === err.id);
   }
-
+  
+  setClientNameConvention(err) {
+    if(err && err.errorDetails && Array.isArray(err.errorDetails) && err.errorDetails.length > 0) {
+      if(this.checkForClientNameConvention(err.errorDetails)) {
+        err.errorDetails = this.checkForClientNameConvention(err.errorDetails);
+      }
+    }
+  }
   appendErrorToArray(err) {
+    this.setClientNameConvention(err);
     this.errorTable.push(err);
     this.errorsData.push(err);
   }
 
   appendErrorToStartOfArray(err) {
+    this.setClientNameConvention(err);
     this.errorTable.unshift(err);
     this.errorsData.unshift(err);
   }
@@ -136,5 +150,46 @@ export class ErrorHandlerComponent implements OnInit {
       ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
     });
     localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+  }
+
+  getClientNameConvention() {
+    this.clientNameService.getClientNameConventions().subscribe(result => {
+      if (result && Array.isArray(result)) {
+        this.clientNameConventions = result;
+      }
+    });
+  }
+
+  checkForClientNameConvention(errorDetails) {
+    if (this.clientNameConventions && this.clientNameConventions.length > 0) {
+      errorDetails = errorDetails.map(error => {
+        if (error) {
+          let errArr = error.split(" ");
+          this.clientNameConventions.findIndex((el, index) => {
+            if (errArr.includes(el.identifiers.toLowerCase()) || errArr.includes(el.identifiers)
+              || errArr.includes(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1))) {
+
+              if (errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1) > -1)) {
+                let strIndex = errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1));
+                errArr[strIndex] = this.clientNameConventions[index]['value'].toString();
+              }
+
+              if (errArr.indexOf(el.identifiers.toLowerCase())) {
+                let strIndex = errArr.indexOf(el.identifiers.toLowerCase());
+                errArr[strIndex] = this.clientNameConventions[index]['value'].toString();
+              }
+
+              if (errArr.indexOf(el.identifiers)) {
+                let strIndex = errArr.indexOf(el.identifiers);
+                errArr[strIndex] = this.clientNameConventions[index]['value'].toString();
+              }
+            }
+          });
+          error = errArr.join(' ');
+          return error;
+        }
+      });
+      return errorDetails;
+    }
   }
 }
