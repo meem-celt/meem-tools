@@ -1,76 +1,90 @@
 import { format } from 'date-fns';
 
 export class Utility {
-    static validURL(str) {
-        const pattern = new RegExp('^(https?:\\/\\/)?'+ // protocol
-          '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+ // domain name
-          '((\\d{1,3}\\.){3}\\d{1,3}))'+ // OR ip (v4) address
-          '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ // port and path
-          '(\\?[;&a-z\\d%_.~+=-]*)?'+ // query string
-          '(\\#[-a-z\\d_]*)?$','i'); // fragment locator
-        return !!pattern.test(str);
-    }
+  static validURL(str) {
+    const pattern = new RegExp('^(https?:\\/\\/)?' + // protocol
+      '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|' + // domain name
+      '((\\d{1,3}\\.){3}\\d{1,3}))' + // OR ip (v4) address
+      '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' + // port and path
+      '(\\?[;&a-z\\d%_.~+=-]*)?' + // query string
+      '(\\#[-a-z\\d_]*)?$', 'i'); // fragment locator
+    return !!pattern.test(str);
+  }
 
-    static getRandomColor() {
-        let colors = ['#FF5252', '#FF9800', '#37DEFC'];
-        return colors[Math.floor(Math.random() * colors.length)];
-    }
+  static getRandomColor() {
+    let colors = ['#FF5252', '#FF9800', '#37DEFC'];
+    return colors[Math.floor(Math.random() * colors.length)];
+  }
 
-    static camelCaseToSentenceCase(str) {
-      let result = str.replace( /([A-Z])/g, " $1" );
-      let finalResult = result.charAt(0).toUpperCase() + result.slice(1);
-      return finalResult;
-    }
+  static camelCaseToSentenceCase(str) {
+    let result = str.replace(/([A-Z])/g, " $1");
+    let finalResult = result.charAt(0).toUpperCase() + result.slice(1);
+    return finalResult;
+  }
 
-    static toISOLocal(d) {
-      var z  = n =>  ('0' + n).slice(-2);
-      var zz = n => ('00' + n).slice(-3);
-      var off = d.getTimezoneOffset();
-      var sign = off < 0? '+' : '-';
-      off = Math.abs(off);
-    
-      return d.getFullYear() + '-'
-             + z(d.getMonth()+1) + '-' +
-             z(d.getDate()) + 'T' +
-             z(d.getHours()) + ':'  + 
-             z(d.getMinutes()) + ':' +
-             z(d.getSeconds()) + '.' +
-             zz(d.getMilliseconds()) +
-             sign + z(off/60|0) + ':' + z(off%60); 
-    }
+  static getTitleCase(string) {
+    return string
+      .replace(/([a-z])([A-Z])/g, function (allMatches, firstMatch, secondMatch) {
+        return firstMatch + " " + secondMatch;
+      })
+      .toLowerCase()
+      .replace(/([ -_]|^)(.)/g, function (allMatches, firstMatch, secondMatch) {
+        return (firstMatch ? " " : "") + secondMatch.toUpperCase();
+      });
+  }
 
-    static dateFormatting(date) {
-        if (date) {
-            let dates = [];
-            date = date.split(',');
-            if (date.length == 2 || date.length == 1) {
-              date.forEach(date => {
-                if (new Date(date)) {
-                  dates.push(format(new Date(date), "dd MMM").concat(" '", format(new Date(date), "yy")));
-                }
-              });
-              return dates.join(" - ")
-            } else {
-              return null;
-            }
+  static toISOLocal(d) {
+    var z = n => ('0' + n).slice(-2);
+    var zz = n => ('00' + n).slice(-3);
+    var off = d.getTimezoneOffset();
+    var sign = off < 0 ? '+' : '-';
+    off = Math.abs(off);
+
+    return d.getFullYear() + '-'
+      + z(d.getMonth() + 1) + '-' +
+      z(d.getDate()) + 'T' +
+      z(d.getHours()) + ':' +
+      z(d.getMinutes()) + ':' +
+      z(d.getSeconds()) + '.' +
+      zz(d.getMilliseconds()) +
+      sign + z(off / 60 | 0) + ':' + z(off % 60);
+  }
+
+  static dateFormatting(date) {
+    if (date) {
+      let dates = [];
+      if (typeof (date) === 'object') {
+        date = format(date, 'yyyy-MM-dd')
+      }
+      date = date.split(',');
+      if (date.length == 2 || date.length == 1) {
+        date.forEach(date => {
+          if (new Date(date)) {
+            dates.push(format(new Date(date), "dd MMM").concat(" '", format(new Date(date), "yy")));
           }
+        });
+        return dates.join(" - ")
+      } else {
+        return null;
+      }
     }
+  }
 
-    static monthFormatting(date) {
-      if (date) {
-          let dates = [];
-          date = date.split(',');
-          if (date.length == 2 || date.length == 1) {
-            date.forEach(date => {
-              if (new Date(date)) {
-                dates.push(format(new Date(date), "MMM").concat(" '", format(new Date(date), "yy")));
-              }
-            });
-            return dates.join(" - ")
-          } else {
-            return null;
+  static monthFormatting(date) {
+    if (date) {
+      let dates = [];
+      date = date.split(',');
+      if (date.length == 2 || date.length == 1) {
+        date.forEach(date => {
+          if (new Date(date)) {
+            dates.push(format(new Date(date), "MMM").concat(" '", format(new Date(date), "yy")));
           }
-        }
+        });
+        return dates.join(" - ")
+      } else {
+        return null;
+      }
+    }
   }
 
 
@@ -79,10 +93,10 @@ export class Utility {
   }
 
   static isPostiveNumber(value) {
-      return /^\d+$/.test(value);
+    return /^\d+$/.test(value);
   }
 
-  static resolve(path, obj=self, separator='.') {
+  static resolve(path, obj = self, separator = '.') {
     const properties = Array.isArray(path) ? path : path.split(separator)
     return properties.reduce((prev, curr) => prev && prev[curr], obj)
   }

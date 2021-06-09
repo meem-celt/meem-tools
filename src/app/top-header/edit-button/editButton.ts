@@ -21,6 +21,14 @@ export namespace EditButton {
         '/channels/brand': {
             "name": "Edit Brand",
             "key": "editBrand"
+        },
+        '/tickets/ticketDetail': {
+            "name": "Edit Ticket",
+            "key": "editTicket"
+        },
+        '/tickets/ticketSummary': {
+            "name": "Edit Ticket",
+            "key": "editTicket"
         }
     };
 }
