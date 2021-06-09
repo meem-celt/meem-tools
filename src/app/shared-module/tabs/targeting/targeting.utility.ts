@@ -382,16 +382,30 @@ export class TargetingUtlity {
                     allFormConfigurations[preset.form__name][0].fields.forEach(form => {
                         const key = form.key;
                         let values = [];
-                        if (currentForm.value[key]) {
-                            currentForm.value[key].filter(val => {
-                                if (formWizard) {
-                                    values.push(val);
-                                } else {
-                                    if (val.hasOwnProperty('id')) {
-                                        values.push(val['id']);
+                        if(key === 'allowedCities' || key === 'deniedCities' || key === 'allowedRegions' || key === 'deniedRegions') {
+                            if (currentForm.value[key]) {
+                                currentForm.value[key].filter(val => {
+                                    if (formWizard) {
+                                        values.push(val);
+                                    } else {
+                                        if (val.hasOwnProperty('location')) {
+                                            values.push(val['location']);
+                                        }
                                     }
-                                }
-                            });
+                                });
+                            }
+                        } else {
+                            if (currentForm.value[key]) {
+                                currentForm.value[key].filter(val => {
+                                    if (formWizard) {
+                                        values.push(val);
+                                    } else {
+                                        if (val.hasOwnProperty('id')) {
+                                            values.push(val['id']);
+                                        }
+                                    }
+                                });
+                            }
                         }
                         submissionData['targetingJSON'][preset.form__name][key] = values;
                     });
@@ -504,5 +518,19 @@ export class TargetingUtlity {
         });
 
         return submissionData;
+    }
+
+    setData(currentForm,key,param,formWizard,values) {
+        if (currentForm.value[key]) {
+            currentForm.value[key].filter(val => {
+                if (formWizard) {
+                    values.push(val);
+                } else {
+                    if (val.hasOwnProperty(param)) {
+                        values.push(val[param]);
+                    }
+                }
+            });
+        }
     }
 }

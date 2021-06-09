@@ -76,8 +76,22 @@ export class GoalSummaryComponent implements AfterViewInit {
       let videoPositions;
       let keyValue;
       let dayPart;
+      let tagPart = {};
+      let geoTargeting = {};
       for (let key in presetDetails) {
-        if (key.includes('included')) {
+        if (key.includes('allowedCountries')) {
+          geoTargeting['allowedCountries'] = presetDetails.allowedCountries;
+        } else if (key.includes('allowedRegions')) {
+          geoTargeting['allowedRegions'] = presetDetails.allowedRegions;
+        } else if (key.includes('allowedCities')) {
+          geoTargeting['allowedCities'] = presetDetails.allowedCities;
+        } else if (key.includes('deniedCountries')) {
+          geoTargeting['deniedCountries'] = presetDetails.deniedCountries;
+        } else if (key.includes('deniedRegions')) {
+          geoTargeting['deniedRegions'] = presetDetails.deniedRegions;
+        } else if (key.includes('deniedCities')) {
+          geoTargeting['deniedCities'] = presetDetails.deniedCities;
+        } else if (key.includes('included')) {
           includedPreset = presetDetails[key];
         } else if (key.includes('excluded')) {
           excludedPreset = presetDetails[key];
@@ -99,6 +113,14 @@ export class GoalSummaryComponent implements AfterViewInit {
           }
         } else if (key.includes('timeZone')) {
           dayPart = presetDetails.dayParts;
+        } else if (key.includes('timeZone')) {
+          dayPart = presetDetails.dayParts;
+        } else if (key.includes('allOf')) {
+          tagPart['allOf'] = presetDetails.allOf;
+        } else if (key.includes('atleastOneOf')) {
+          tagPart['atleastOneOf'] = presetDetails.atleastOneOf;
+        } else if (key.includes('noneOf')) {
+          tagPart['noneOf'] = presetDetails.noneOf;
         }
       }
       if (includedPreset) {
@@ -279,6 +301,44 @@ export class GoalSummaryComponent implements AfterViewInit {
           });
         }
       }
+      if (tagPart) {
+        Object.keys(tagPart).forEach(key => {
+          let presetList = [];
+          tagPart[key].forEach(element => {
+              presetList.push(element.name)
+          });
+          if (presetList && presetList.length > 0) {
+            tableContructBody += `
+            <div class="d-flex my-3">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace( /([A-Z])/g, " $1" )).toUpperCase())}</div>
+              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+          }
+        });
+      }
+      if(geoTargeting) {
+        Object.keys(geoTargeting).forEach(key => {
+          let presetList = [];
+          geoTargeting[key].forEach(element => {
+              presetList.push(element.name)
+          });
+          const filteredArr = presetList.reduce((acc, current) => {
+            const x = acc.find(item => item.id === current.id);
+            if (!x) {
+              return acc.concat([current]);
+            } else {
+              return acc;
+            }
+          }, []);
+          if (filteredArr && filteredArr.length > 0) {
+            tableContructBody += `
+            <div class="d-flex my-3">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace( /([A-Z])/g, " $1" )).toUpperCase())}</div>
+              <div class="t-12 d-color op8 overflow-auto">${filteredArr.join(', ')} </div>
+            </div>`;
+          }
+        });
+      }
     }
     else if (included && (excluded == false)) {
       let includedPreset = presetDetails.included;
@@ -312,7 +372,7 @@ export class GoalSummaryComponent implements AfterViewInit {
   getSummaryPaneData(goalDetails) {
     this.table = [];
     for (let key in goalDetails) {
-      if (key == "frequencyCapping") {
+      if (key == "frequencyCapping" || key === 'frequencyTargeting') {
         let frequencyTable = this.getFrequencyTable(goalDetails[key]);
         if (frequencyTable) {
           this.table.push({

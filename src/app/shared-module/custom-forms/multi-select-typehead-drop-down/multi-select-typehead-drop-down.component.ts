@@ -66,6 +66,19 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
     this.overrideWidth();
     this.setSearchFilterByLocalStorageKey();
+    // remove multiple objects with same ids
+    if(this.form.controls[this.fields.key].value.length > 0) {
+      const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
+        const x = acc.find(item => item.id === current.id);
+        if (!x) {
+          return acc.concat([current]);
+        } else {
+          return acc;
+        }
+      }, []);
+      this.form.controls[this.fields.key].setValue(filteredArr);
+      this.valueDropDown = filteredArr;
+    }
     this.cdr.detectChanges();
   }
   

@@ -89,11 +89,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.setIDName({ "id": value });
       }
       if (value && value.hasOwnProperty('id') && value.hasOwnProperty('name')
-          && (this.fields.isDisabledOnUpdate || this.fields.isDisabled)) {
-            if (!this.form.controls[this.fields.key].disabled) {
-              this.form.controls[this.fields.key].disable();
-            }
-        } else {
+        && this.fields.isDisabled) {
+        if (!this.form.controls[this.fields.key].disabled) {
+          this.form.controls[this.fields.key].disable();
+        }
+      } else {
         if (!this.form.controls[this.fields.key].enabled) {
           this.form.controls[this.fields.key].enable();
         }
@@ -254,6 +254,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setUrlByOtherField(lookUp, id) {
     if (lookUp['setUrl']) {
+      // this.form.controls[this.fields.key].setValue('');
       let url = this.fields.metaData['lookUp']['fieldUrl'];
       if (lookUp['setUrlByName']) {
         let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
@@ -424,7 +425,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValueByKey() {
     if (this.fields.metaData && this.fields.metaData['valueByKey'] && this.fields.metaData['valueFieldURL']
-          && this.form.controls.hasOwnProperty(this.fields.metaData['valueByKey'])) {
+      && this.form.controls.hasOwnProperty(this.fields.metaData['valueByKey'])) {
       this.form.controls[this.fields.metaData['valueByKey']].valueChanges.subscribe((value) => {
         if (value && value.hasOwnProperty("id")) {
           if ((this.fields.metaData.hasOwnProperty('allowValueChangeAfterValueSet') && this.fields.metaData['allowValueChangeAfterValueSet'])

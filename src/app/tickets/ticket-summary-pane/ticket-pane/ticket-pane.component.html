@@ -1,0 +1,37 @@
+<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!ticketFormLoaded">
+  <div class="d-flex text-center align-items-center">
+    <span class="spinner-border text-primary align-middle"></span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching Ticket Details</span>
+  </div>
+</div>
+<div class="mx-4" *ngIf="ticketFormLoaded">
+  <div class="row m-0 mt-1 d-flex justify-content-end">
+    <span class="status-badge">{{ status }}</span>
+  </div>
+  <div class="grid-container mt-3">
+    <div class="grid-item" *ngFor="let data of data_dict;let i=index"
+      [ngClass]="data.name ? '' : 'p-0'">
+      <div *ngIf="data.name">
+        <div style="max-width: 150px" class="t-12 d-color text-nowrap" *ngIf="data.value && data.formatting !== 'array'" appEllipses>{{ data.value }}</div>
+        <div style="max-width: 150px" class="t-12 d-color text-nowrap" *ngIf="data.value && data.formatting === 'array'" arrayExpand>{{ data.value }}</div>
+        <div class="t-12 d-color" *ngIf="!data.value">-</div>
+        <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
+      </div>
+      <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
+    </div>
+  </div>
+  <div class="pane-tabs">
+    <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
+      <span class="cursor active " (click)="subTab=0">Timeline</span>
+    </div>
+  </div>
+  <div *ngIf="subTab === 0" style="height: calc(100vh - 450px);padding: 4px 0;">
+    <app-ticket-timeline [id]="ticketId" [showHeader]="false"></app-ticket-timeline>
+  </div>
+  <footer>
+    <a [routerLink]="['/tickets/ticketDetail/', ticketId]">
+      <button type="button" class="btn btn-block btn-link" (click)="closeNav();">View in
+        Detail</button>
+    </a>
+  </footer>
+</div>

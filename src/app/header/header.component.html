@@ -31,9 +31,10 @@
       <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" (mouseleave)="isScrollabled=false"
         [ngClass]="isScrollabled ? 'scroller': ''">
         <ul class="main-navigation">
-          <li *appPageComponentAction="'createNew'" class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownNew="bs-dropdown">
-            <a dropdownToggle [tooltip]="dropdownNew.isOpen ? '' : 'Create New'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
-                      container="body" [adaptivePosition]="false" delay="500">
+          <li *appPageComponentAction="'createNew'" class="dropdown" dropdown container="body" [isAnimated]="false"
+            #dropdownNew="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownNew.isOpen ? '' : 'Create New'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
               <span class="icon2-add cg-color"></span>
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
@@ -47,27 +48,31 @@
             </ul>
           </li>
           <li *appPageComponentAction="'channels'">
-            <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right" triggers="hover"
-              (click)="openSearch()">
+            <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right"
+              triggers="hover" (click)="openSearch()">
               <span class="icon2-search cg-color"></span>
             </a>
           </li>
           <li *appPageComponentAction="'globalSearch'">
-            <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
-              [adaptivePosition]="false" delay="500">
+            <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body"
+              triggers="hover" [adaptivePosition]="false" delay="500">
               <span class="badge-round p-0"></span>
               <span class="icon2-mention cg-color "></span>
             </a>
           </li>
           <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
-            <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"  triggers="mouseenter:mouseleave mouseenter:click" 
-                      container="body" [adaptivePosition]="false" delay="500">
+            <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
               <span class="icon2-tool cg-color"></span>
             </a>
-            <ul *dropdownMenu class="dropdown-menu menu-right top" >
+            <ul *dropdownMenu class="dropdown-menu menu-right top">
               <div class="sbh-14 d-color p-3">Tools</div>
               <li role="menuitem" *appPageComponentAction="'revenueDrillDown'">
-                <a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue Drill-down</a>
+                <a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue
+                  Drill-down</a>
+              </li>
+              <li role="menuitem" *appPageComponentAction="'tickets'">
+                <a class="dropdown-item" href="#" routerLink='/tickets/ticketSummary' routerLinkActive="active">Tickets</a>
               </li>
             </ul>
           </li>
@@ -87,7 +92,8 @@
             </a>
           </li>
           <li *appPageComponentAction="'support'">
-            <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500" triggers="hover">
+            <a tooltip="Support" placement="right" container="body" [adaptivePosition]="false" delay="500"
+              triggers="hover">
               <span class="icon2-support cg-color"></span>
             </a>
           </li>
@@ -101,8 +107,7 @@
                 <span class="profile-img rounded-circle">
                   <img *ngIf="displayPicture" class="rounded-circle" [src]="displayPicture" alt="Display Picture"
                     width="70px" />
-                  <span class="default-img rounded-circle text-uppercase text-center"
-                    *ngIf="!displayPicture"
+                  <span class="default-img rounded-circle text-uppercase text-center" *ngIf="!displayPicture"
                     [style.background-color]="ovalBgColor">{{ name | slice: 0:1 }}</span>
                   <span (click)="openChangeModal()" class="icon2-edit ic-10 pencil-icon"></span>
                 </span>
@@ -124,6 +129,5 @@
     <img src="./assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px" />
   </div>
 </header>
-
 <app-wizard></app-wizard>
 <app-change-profile-modal #changeProfileModal (imageChanged)="getUserDetails()"></app-change-profile-modal>
