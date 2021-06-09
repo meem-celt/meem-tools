@@ -68,11 +68,11 @@ export class KeyPartComponent {
         if (this.form.controls[this.fields.key]['metaData']) {
           const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
           let params = {};
-          if (excludedKey) {
+          if (excludedKey && excludedKey.length > 0) {
             params['id__in!'] = excludedKey.join(', ');
 
           }
-          this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
+          this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=id,name')).subscribe((result) => {
             this.fetchDropdOwnData = true;
             if(this.options) {
               this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
@@ -113,7 +113,7 @@ export class KeyPartComponent {
     if (this.form.controls[this.fields.key]['metaData']) {
       const excludedKey = this.form.controls[this.fields.key]['metaData'].excludedKey;
       let params = {};
-      if (excludedKey) {
+      if (excludedKey && excludedKey.length) {
         params['id__in!'] = excludedKey.join(', ');
 
       }

@@ -1,0 +1,58 @@
+@import 'voiro-color';
+
+.ticket-timeline {
+    height: 100%;
+    .ticket-timeline-wrapper {
+        background: $white-color;
+        height: 100%;
+        .header {
+            padding: 24px 20px 16px 24px;
+            border-bottom: 1px solid #e2e3eb;
+        }
+        .timeline {
+            height: 100%;
+            overflow-y: auto;
+            .timeline-node {
+                padding: 0 24px 0 60px;
+                position: relative;
+                width:100%;
+                box-sizing: border-box;
+                margin: 22px 0;
+                &:not(:last-of-type)::before{
+                    content: "";
+                    position: absolute;
+                    width: 2px;
+                    background-color: #d8d8d8;
+                    top: 12px;
+                    bottom: 0;
+                    left: 15px;
+                    margin: 16px;
+                    height: 90%;
+                }
+            }
+            .error::after{
+                content: url('../../../assets/icons/SLA\ alert.svg');
+                padding: 0 6px;
+                position: absolute;
+                width: 28px;
+                height: 28px;
+                left: 10px;
+                top: -2px;
+                z-index: 1;
+                transform: scale(1.15);
+            }
+            .success::after{
+                content: url('../../../assets/icons/Tick.svg');
+                padding: 2px 6px;
+                position: absolute;
+                width: 28px;
+                height: 28px;
+                left: 18px;
+                border: 2px solid $live-green;
+                top: 0;
+                border-radius: 50%;
+                z-index: 1;
+            }
+        }
+    }
+}

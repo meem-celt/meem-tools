@@ -2,6 +2,7 @@
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ? cellValue.toFixed(2) : 0 }}%</span>
     <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat }}</span>
+    <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{ getArrayCellValue(cellValue) }}</span>
     <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: '' }}</span>
     <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: 'USD' }}</span>
     <span *ngIf="cellColumn.columnType==='revenueTrend'" tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top" container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
@@ -30,10 +31,10 @@
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
             <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
             <span class="meta-column-text" *ngIf="icon.text && !icon.type">{{ icon.text }}</span>
-            <!-- <span class="meta-column-text" *ngIf="icon.text && icon.type && icon.type === 'button' ? !endAction : ''">
+            <span class="meta-column-text" *ngIf="icon.text && icon.type && icon.type === 'button' ? !endAction : ''">
                 <button (click)="actionEmitter($event, icon.action)"
                  class="hover-button px-3 py-1 ml-3 rounded sbh-14 title-case">{{icon.text}}</button>
-            </span> -->
+            </span>
         </div>
     </span>
     <div class="end-action-buttons" *ngIf="endAction">

@@ -69,9 +69,13 @@
             </app-line-item-targeting-summary>
         </div>
     </div>
-    <div class="footer">
-        <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn">Save & Create Another</button>
+    <div class="footer d-flex text-nowrap">
+        <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="!createAnother"
+        [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Edit & Create Another</button>
+        <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="createAnother"
+        [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(false)"
-            class="btn btn-primary">{{ id ? 'Update Line Item' : 'Create Line Item'}}</button>
+            class="btn btn-primary"
+            [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">{{ wizardTitle }}</button>
     </div>
 </div>

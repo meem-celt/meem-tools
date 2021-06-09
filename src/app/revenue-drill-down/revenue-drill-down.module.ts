@@ -11,10 +11,9 @@ import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
 import { RevenueFiltersComponent } from './revenue-drill-down/revenue-filters/revenue-filters.component';
 import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-org/select-org.component';
-import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 
 @NgModule({
-  declarations: [RevenueDrillDownComponent, RevenueFiltersComponent, SelectOrgComponent, RevenueReconciledComponent],
+  declarations: [RevenueDrillDownComponent, RevenueFiltersComponent, SelectOrgComponent],
   imports: [
     CommonModule,
     RevenueDrillDownRoutingModule,

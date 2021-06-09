@@ -33,7 +33,7 @@
             <metadata class="" [data_dict]="metaData" *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event)
                 (expandEvent)="expandMetaData = $event;" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54 mr-2'">
             </metadata>
-            <delivery-status  *ngIf="!expandMetaData" [id]="id" [param]="'campaignID'" (expandEvent)="expandDeliveryStatus = $event;"
+            <delivery-status  *ngIf="!expandMetaData" [id]="id" [param]="'campaign'" (expandEvent)="expandDeliveryStatus = $event;"
                 [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
         </div>
     </div>
@@ -45,3 +45,6 @@
 <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle" ></app-lead-goal-pane>
 </div>
+
+<!-- Upload Modal -->
+<app-upload-modal></app-upload-modal>

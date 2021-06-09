@@ -7,9 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
-import { of } from 'rxjs';
-
-
+import { format } from 'date-fns';
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -19,6 +17,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Output() public closed = new EventEmitter<boolean>();
   @Input() formName: string;
   @Input() id: number;
+  @Input() isActionItemPane;
+  @Input() name;
+  @Input() parentEntityId;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -30,6 +31,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   form: FormGroup;
   isSave = false;
   isUpdate = false;
+  formMeta = {};
   addMore: string = "";
   successSnackbarMessage?: SnackBarMessage;
   errorSnackbarMessage?: SnackBarMessage;
@@ -40,7 +42,19 @@ export class SidePaneComponent implements OnInit, OnChanges {
   fieldsData;
   customFields;
   addFieldsBasedOnValues;
-  // addButtonToggle: boolean;
+  hasUploadComponent: boolean = false;
+  hasAdditionalFields = false;
+  addActionItemMetaData;
+  isActionItemField = false;
+  isStateOpen = true;
+  isDetailsStateOpen = true;
+  isAnotherTab = false;
+  parentEntityData = [];
+  tabs = [];
+  tab;
+  isAnotherButton = false;
+  buttonTitle;
+  editEntityName;
 
   formFieldOrderingState: OrderingState[] = [];
 
@@ -60,14 +74,17 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   ngAfterViewChecked() {
     this.checkForAddingNewField();
+    this.checkForActionItemData();
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.formName && changes.formName.currentValue) {
-      this.initialLoad = false;
-      this.loader = false;
-      this.formName = changes.formName.currentValue;
-      this.getFormConfigurations(this.formName);
+      if (!this.form) {
+        this.initialLoad = false;
+        this.loader = false;
+        this.formName = changes.formName.currentValue;
+        this.getFormConfigurations(this.formName);
+      }
     }
     if (changes.id && changes.id.currentValue) {
       this.id = changes.id.currentValue;
@@ -95,18 +112,47 @@ export class SidePaneComponent implements OnInit, OnChanges {
         this.formSubmitUrl = fields.url;
         this.isSave = fields.isSave;
         this.isUpdate = fields.isUpdate;
+        this.formMeta = fields.meta;
         this.successSnackbarMessage = fields.success_snackbar;
         this.errorSnackbarMessage = fields.error_snackbar;
       }
       if (fields.showAddMore) {
         this.addMore = fields.showAddMore;
       }
+
+      // Check if edit
+      if (this.formSubmitUrl && this.id && !this.isFormReset) {
+        fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
+      }
+
+      if(fields.meta && fields.meta['isAnotherTab']) {
+        this.isAnotherTab = true;
+        this.tab = "mainTab";
+        this.tabs = fields.meta['tabs'];
+         if(this.isUpdate) {
+             if(fields.meta['setTitle'] && fields.meta['getTitleUrl']) {
+                this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe(res => {
+                  if(res && res['name']) {
+                    this.editEntityName = res.name;
+                  }
+                });
+             }
+         }
+      }
+      if(fields.meta && fields.meta['isAnotherButton']) {
+        this.isAnotherButton = true;
+        this.buttonTitle = fields.meta['buttonTitle'];
+      }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
-      this.checkForCusomFields();
+      this.checkForCustomFields();
+      this.checkForAdditionalFields();
     });
+    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
+      this.hasUploadComponent = true;
+    }
     this.dynamicValueChangeListener(formData);
   }
 
@@ -121,6 +167,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
         }
       }
       keys = keys.filter(el => !(el in dynamicFieldsKey));
+      if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
+        keys.push('customFields');
+      }
       const params = {
         "fields": keys.join(","),
         "depth": 1
@@ -128,10 +177,15 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.loader = false;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        if (result.hasOwnProperty('customFields')) {
+          Object.assign(result, result['customFields']);
+          delete result['customFields'];
+        }
         this.fieldsData = result;
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
+        this.checkForAdditionalFields();
         setTimeout(() => {
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         }, 500);
@@ -141,26 +195,43 @@ export class SidePaneComponent implements OnInit, OnChanges {
       });
     }
   }
-  checkForCusomFields() {
-    this.customFields = this.fields.filter(field => {if(field.metaData && field.metaData['isCustomField']){ return field;}});
-    this.addFieldsBasedOnValues = this.fields.filter(field => {if(field.metaData && field.metaData['checkValueToAddOtherField']){ return field;}});
-    if(this.customFields && this.customFields.length > 0) {
-     const param = {
-       "fields": 'customFields',
-       "depth": 1
-     };
-     if(this.id) {
-      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
-        if(result && result['customFields']){
-          this.customFields.forEach(field => {
-              if(result['customFields'].hasOwnProperty(field.key)){
-                this.form.controls[field.key].setValue(result['customFields'][field.key]);
-              }
-          });
-        }
-      });
-     }
+  checkForCustomFields() {
+    this.customFields = this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
+    this.addFieldsBasedOnValues = this.fields.filter(field => { if (field.metaData && field.metaData['checkValueToAddOtherField']) { return field; } });
+    this.addActionItemMetaData = this.fields.filter(field => { if (field.metaData && field.metaData['hasActionItemMetaData']) { return field; } });
+    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
+      this.isActionItemField = true;
     }
+    if (this.parentEntityId) {
+      this.setActionItemFieldData();
+    }
+
+    // if(this.customFields && this.customFields.length > 0) {
+    //  const param = {
+    //    "fields": 'customFields',
+    //    "depth": 1
+    //  };
+    //  if(this.id) {
+    //   this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
+    //     if(result && result['customFields']){
+    //       this.customFields.forEach(field => {
+    //           if(result['customFields'].hasOwnProperty(field.key)){
+    //             this.form.controls[field.key].setValue(result['customFields'][field.key]);
+    //           }
+    //       });
+    //     }
+    //   });
+    //  }
+    // }
+  }
+
+  checkForAdditionalFields() {
+    this.fields.filter(field => {
+      if (field.metaData && field.metaData['isAdditionalField']) {
+        this.hasAdditionalFields = true;
+        field['isAdditionalField'] = true;
+      }
+    });
   }
 
   checkForAddingNewField() {
@@ -254,10 +325,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, { [field['key']]: value });
-            if (value && !this.checkIsPreviousSame(field['key'], value)) {
+            if (value && !this.checkIsPreviousSame(field['key'], value) && value.hasOwnProperty('name')) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
-                const keys = this.formFieldOrderingState.filter(el => el.formOrder !== currentLevel[0].formOrder).map(el => el.key);
+                const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
                 this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
@@ -286,13 +357,42 @@ export class SidePaneComponent implements OnInit, OnChanges {
     return false;
   }
 
-  closeNav() {
+  closeNav(id=null) {
     this.closed.emit(true);
     if (this.id) {
-      this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
+      if(this.isActionItemPane) {
+        this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
+      } else {
+        this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
+      }
+      if (this.isSavePressed) {
+        if (this.formMeta && this.formMeta['redirectUrl']) {
+          setTimeout(() => {
+            this.router.navigate([this.formMeta['redirectUrl'], this.id]);
+          }, 2000);
+        }
+      }
     } else {
-      this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
+      // If upload component is there, redirection has to happen after documents are uploaded.
+      if (this.hasUploadComponent) {
+        if (this.isSavePressed) {
+          if (this.formMeta && this.formMeta['redirectUrl']) {
+            this.dataShare.setUploadDocsAfterCreate({'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id});
+          } else {
+            this.dataShare.setUploadDocsAfterCreate({'activeURL': this.router.url, 'navigateId': id});
+          }
+        } else {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+        }
+      } else { 
+        if(this.isActionItemPane) {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
+        } else {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+        }
+      }
     }
+    this.dataShare.setUploadModalReset(true);
   }
 
   dialogToClose() {
@@ -324,22 +424,58 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.isFormReset = true;
     this.formFieldOrderingState = [];
     this.previousValues = {};
+    this.hasAdditionalFields = false;
+    this.isActionItemField = false;
+    this.parentEntityData = [];
+    this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
   }
 
   onSubmit() {
     if (this.form.valid) {
       this.disabled = true;
-      // getRawValue function return  values for disabled field too
-      const values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-      let patchData =  this.fieldCS.toFormDataFromJSON(values);
+      let values;
+      let patchData;
+      if(this.id) {
+        let changedFields= [];
+        Object.keys(this.form.controls).forEach(element => {
+          if(this.form.controls[element].touched || this.form.controls[element].dirty) {
+            changedFields.push(this.fields.filter(el => el.key === element)[0])
+          }
+        });
+        values = this.fieldCS.toValues(changedFields, this.form.getRawValue());
+        patchData =  this.fieldCS.toFormDataFromJSON(values);
+      } else {
+        values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+        patchData =  this.fieldCS.toFormDataFromJSON(values);
+      }
       
       if(this.customFields){
         this.setCustomFieldsData(patchData,values);
       }
+
+      if (this.formMeta && this.formMeta['isExtraParams']) {
+        if(!this.formMeta['isSavePressed']) {
+          if (!this.isSavePressed) {
+            if (this.formMeta['params']) {
+              this.formMeta['params'].forEach(param => {
+                patchData.append(param.key, param.value);
+              });
+            }
+          }
+        } else {
+          if (this.isSavePressed) {
+            if (this.formMeta['params']) {
+              this.formMeta['params'].forEach(param => {
+                patchData.append(param.key, param.value);
+              });
+            }
+          }
+        }
+      } 
     
       if (this.id) {
-        this.api.putFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
+        this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
@@ -353,12 +489,22 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
+
         this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
+            if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+              localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+            }
             this.dataShare.toggleReloadDatatable(true);
-            this.closeNav();
+            this.closeNav(result.id);
+          } else {
+            if (this.isAnotherButton) {
+              this.dataShare.toggleReloadDatatable(true);
+              this.closeNav(result.id);
+            }
           }
+          this.dataShare.toggleReloadDatatable(true);
           this.reset();
           this.disabled = false;
           this.cdr.detectChanges();
@@ -372,7 +518,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   setCustomFieldsData(patchData, values) {
     let customFields = {};
-    if(this.customFields && this.customFields.length > 0) {
+    if (this.customFields && this.customFields.length > 0) {
       this.customFields.forEach(field => {
         if (field.key) {
           if (patchData.get(field.key))
@@ -427,4 +573,86 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
     return isValid;
   }
+
+    
+  getEntityData(id) {
+    this.form['editEntityId'] =  id;
+    this.parentEntityData = [];
+    this.api.getBaseURL('core/dsrmeeting/?id=' + id + '&fields=salesPerson,advertiser__name,brand__name,meetingType__name,meetingDateTime,responseType__name&depth=2').subscribe(res => {
+      if (res && res.results && res.results[0]) {
+        Object.keys(res.results[0]).forEach(el => {
+          let data;
+          if (res.results[0][el]) {
+            if (typeof (res.results[0][el]) === 'object') {
+              if (res.results[0][el].hasOwnProperty('name')) {
+                data = { "name": el.replace(/([A-Z])/g, " $1"), "value": res.results[0][el].name };
+              } else if (res.results[0][el].hasOwnProperty('user')) {
+                data = { "name": el.replace(/([A-Z])/g, " $1"), "value": res.results[0][el].user['username'] };
+              }
+            } else {
+              if (res.results[0][el].includes('T')) {
+                res.results[0][el] = res.results[0][el].split('T')[0];
+                data = { "name": el.replace(/([A-Z])/g, " $1"), "value": format(new Date(res.results[0][el]), "dd MMM' 'yy'") };
+              }
+            }
+          }
+          this.parentEntityData.push(data);
+        });
+      }
+    });
+  }
+
+  checkForActionItemData() {
+    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
+      this.addActionItemMetaData.forEach(res => {
+        res['isActionItemField'] = true;
+        if (res && res['key']) {
+          if (this.form && this.form.controls[res['key']]) {
+            this.form.controls[res['key']].valueChanges.subscribe(value => {
+              if (value) {
+                if (value['id']) {
+                  if (res['prevValue'] !== value['id']) {
+                    this.getEntityData(value['id']);
+                    res['prevValue'] = value['id'];
+                  } else {
+                    res['prevValue'] = value['id'];
+                  }
+                } else {
+                  res['prevValue'] = value['id'];
+                  this.parentEntityData = [];
+                }
+              }
+            });
+          }
+        }
+      });
+    }
+  }
+
+  setActionItemFieldData() {
+    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
+      this.addActionItemMetaData.forEach(res => {
+        if (this.form && this.form.controls[res['key']]) {
+          if (!this.form.controls[res['key']].value) {
+            this.api.getBaseURL(res['url'] + '&id=' + this.parentEntityId).subscribe(data => {
+              if (data && data.results) {
+                if (data.results.length > 0) {
+                  this.form.controls[res['key']].setValue(data.results[0]);
+                  this.form.controls[res['key']].disable();
+                }
+              }
+            });
+          }
+        }
+      });
+    }
+  }
+
+  toggleChevron($event) {
+    this.isStateOpen = $event;
+  }
+
+  toggleDetailsChevron($event) {
+    this.isDetailsStateOpen = $event;
+  } 
 }

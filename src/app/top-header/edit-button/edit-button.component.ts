@@ -2,6 +2,10 @@ import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { EditButton } from './editButton';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -12,7 +16,10 @@ export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
 
   constructor(private router: Router,
-    private dataShare: DataShareService) { }
+    private modalService: BsModalService,
+    private dataShare: DataShareService,
+    private pageConfig: PageComponentActionsService,
+    private service : ApiService) { }
 
   ngAfterViewInit(): void {
     this.config(this.router.url.split("/").splice(0, this.router.url.split("/").length - 1).join("/"));
@@ -24,21 +31,61 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   config(url) {
-    if (url in EditButton.editButtons) {
-      this.editConfig = EditButton.editButtons[url];
-    } else {
-      this.editConfig = null;
+    this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+      if (result) {
+        let buttonConfig = [];
+        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
+        if (buttonConfig.length > 0) {
+          if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
+           this.setFormType(buttonConfig);
+          }
+          this.editConfig = buttonConfig[0];
+        } else {
+          this.editConfig = null;
+        }
+      }
+    });
+  }
+
+  toggleEdit(config) {
+    let routes = this.router.url.split('/');
+    let id = routes[routes.length - 1];
+    if (config && config.type) {
+      switch (config.type) {
+        case 'formWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardComponent, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', 
+                ignoreBackdropClick: true, keyboard: false, initialState: {name: config.key, id: id}});  
+          break;
+        case 'lineItemWizard':
+          this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
+          break;
+        case 'sidePane':
+          this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
+          break;
+        default:
+          break; 
+      }
     }
   }
 
-  toggleEdit() {
-    if (this.router.url.includes('lineItem')) {
-      let routes = this.router.url.split('/');
-      let id = routes[routes.length - 1];
-      this.dataShare.toggleWizardState({'open': true, 'id': id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
-    } else {
-      this.dataShare.toggleEditPaneState({'isOpened': true, 'activeURL': this.router.url});
-    }
+  setFormType(buttonConfig) {
+    const route = this.router.url.split('/');
+    const id = route[route.length - 1];
+    const param = buttonConfig[0]['meta']['param'].join(',');
+    const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&'; 
+    this.service.getBaseURL(url).subscribe(result => {
+        if(result && result.results) {
+           const type = result.results[0].lineitem_type;
+           let config = buttonConfig[0]['meta']['formTypeMapping'].filter(el => el.value === type);
+           if(config.length > 0) {
+            buttonConfig[0].type = config[0].type;
+            buttonConfig[0].key = config[0].key;
+            buttonConfig[0].name = config[0].name;
+            buttonConfig[0].formName = config[0].formName;
+            this.editConfig = buttonConfig[0];
+           }
+        }
+    });
   }
-
 }

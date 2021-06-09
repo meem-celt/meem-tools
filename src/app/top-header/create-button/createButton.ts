@@ -9,6 +9,8 @@ export namespace CreateButton {
     export const uploadRODocuments = "uploadRODocuments";
     export const uploadDealGrid = "uploadDealGrid";
     export const uploadSupportingDocs = "uploadSupportingDocs";
+    export const createGoalTemplate = "createGoalTemplate";
+
     export const createButtons: {} = {
         '/core': [
             {
@@ -55,6 +57,19 @@ export namespace CreateButton {
                 "name": "Upload Supporting Documents",
                 "key": uploadSupportingDocs
             }
+        ],
+        '/settings': [
+            {
+                "name": "Goal Template",
+                "key": createGoalTemplate
+            }
         ]
     };
+
+    export const navigationUrl:{} = {
+        'createLead' : 'core/leadDetail/',
+        'createAdvertiser' : 'channels/advertiser/',
+        'createAgency' : 'channels/agency/',
+        'createBrand' : 'channels/brand/'
+    }   
 }
