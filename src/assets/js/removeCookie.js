@@ -4,9 +4,7 @@ function eraseCookie(name) {
 
 function removeCookie() {
     var cookies = ['sessionid', 'csrftoken'];
-    console.log(document.cookie);
     cookies.forEach((name) => {
         eraseCookie(name);
     });
-    console.log(document.cookie);
 }
