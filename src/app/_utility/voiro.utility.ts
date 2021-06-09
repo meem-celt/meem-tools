@@ -3,7 +3,7 @@ import { DateRange } from "./DateRange";
 export class VoiroUtility {
     public static rateCalcForGoal(data) {
         let original_value, startDate, endDate;
-        if (!data.hasOwnProperty('revenueType')) {
+        if (!data.hasOwnProperty('revenueType') || !data['revenueType']) {
             return 0;
         }
         let revenueType = data.revenueType.name;
