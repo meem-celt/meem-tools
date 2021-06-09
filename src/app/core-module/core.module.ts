@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -10,9 +11,7 @@ import { InfoComponent } from './lead-summary/info/info.component';
 import { TodayComponent } from './lead-summary/today/today.component';
 import { RevenueComponent } from './lead-summary/revenue/revenue.component';
 import { LeadDetailComponent } from './lead-detail/lead-detail.component';
-import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component';
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
-import { DictToArrayPipe } from '../_pipes/dictToArray/dict-to-array.pipe';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
@@ -34,7 +33,6 @@ import { RevenueReconComponent } from './lead-detail/revenue-reconcilation-pane/
 import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
 import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
-import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
@@ -43,9 +41,6 @@ import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-
 import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
-import { TopHalfButtonComponent } from './common/top-half-action/top-half-button/top-half-button.component';
-
-
 @NgModule({
   declarations: [
     InfoComponent,
@@ -53,8 +48,6 @@ import { TopHalfButtonComponent } from './common/top-half-action/top-half-button
     RevenueComponent,
     LeadSummaryComponent,
     LeadDetailComponent,
-    LeadMetadataComponent,
-    DictToArrayPipe,
     DeliveryStatusComponent,
     DeliveryCardsComponent,
     CampaignSummaryPaneComponent,
@@ -74,13 +67,11 @@ import { TopHalfButtonComponent } from './common/top-half-action/top-half-button
     RevenueReconInfoComponent,
     ReconHistoryComponent,
     RevenueChartToggleComponent,
-    TopHalfActionComponent,
     RevenueGraphComponent,
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
-    ApprovalTabComponent,
-    TopHalfButtonComponent,
+    ApprovalTabComponent
   ],
   imports: [
     CommonModule,
@@ -91,6 +82,7 @@ import { TopHalfButtonComponent } from './common/top-half-action/top-half-button
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
     SnackbarModule,
+    RouterModule,
     CommonPaneModule
   ],
   exports: [

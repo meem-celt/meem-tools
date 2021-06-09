@@ -47,7 +47,7 @@ export class ErrorHandlerComponent implements OnInit {
   ngOnInit(): void {
     this.initialLoad = true;
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-      if(errorsTable.length > 0) {
+      if(errorsTable && errorsTable.length > 0) {
         errorsTable.forEach((error,index) => {
           this.isErrorStateOpen[index] = true;
           let timeStamp = ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);

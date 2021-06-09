@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  host: 'http://localhost:8500/',
+  host: 'http://testing.voiro.com/',
   test_user: {
     'grant_type': 'password',
     'client_id': 'voiro'

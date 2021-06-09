@@ -13,8 +13,8 @@
             <span class="revenue-number">{{ deliveredRevenue }}</span>
         </div>
         <div class="loadingAnim footer-row rounded row m-0 l-color t-12">
-            <!-- <span class="w-color">{{ pipelineRevenue }} &nbsp;</span>in pipeline -->
-            <span> Updated at {{ lastUpdatedValue | date:'shortTime' }} </span>
+            <span *ngIf="footer"><span class="w-color">{{footer.value}}</span> {{footer.text}}</span>
+            <span *ngIf="!footer"> Updated at {{ lastUpdatedValue | date:'shortTime' }} </span>
         </div>
     </div>
 </div>
