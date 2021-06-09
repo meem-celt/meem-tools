@@ -210,7 +210,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
           if (res) {
             this.isSubmit = false;
             this.modalService.hide(22);
-            this.setToast('Lead has not been approved succesfully');
+            this.setToast('Lead has been approved succesfully');
           }
         }, err => {
           this.isSubmit = false;
