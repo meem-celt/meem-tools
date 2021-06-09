@@ -6,6 +6,7 @@
 
 @import 'icomoon';
 @import 'icomoon-2';
+@import 'icomoon-3';
 @import 'voiro';
 @import 'bootstrap-overide';
 // Fonts
@@ -2906,6 +2907,11 @@ td > .btn-default {
 	border-radius: 50%;
 }
 
+.goal-progress {
+	background-color: $live-green;
+	height: 4px;
+}
+	
 .modal-custom-width {
 	max-width: 720px !important;
 }

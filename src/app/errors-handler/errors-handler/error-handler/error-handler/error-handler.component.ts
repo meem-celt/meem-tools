@@ -34,7 +34,11 @@ export class ErrorHandlerComponent implements OnInit {
           this.removeAllErrors();
       } else if(error['action'] === 'remove') {
         this.removeError(error['id']);
-      }
+      } else if(error['action'] === 'open') {
+        if(!this.show) {
+          this.show = true;
+        }
+      } 
     });
 
     this.dataShare.getErrorHandlingVisible().subscribe(res => {

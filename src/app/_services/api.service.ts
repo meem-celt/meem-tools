@@ -592,12 +592,16 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }
 
-  pushCampaignToAdServer(campaignId, adServer_ids) {
-    return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+  pushCampaignORProposalToAdServer(context, campaignId, adServer_ids) {
+    return this.http.get<any>(this.config.core + `/${context}/` + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
   }
 
-  getCampaignPushStatus(campaignId) {
-    return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/getCampaignPushStatus/', { headers: this.headers });
+  getCampaignORProposalPushStatus(context, campaignId) {
+    let detailRoute = '/getCampaignPushStatus/';
+    if (context === 'proposal') {
+      detailRoute = '/get_proposal_push_status/';
+    }
+    return this.http.get<any>(this.config.core + `/${context}/` + campaignId + detailRoute, { headers: this.headers });
   }
 
   uploadBulkGoalExcel(data) {
