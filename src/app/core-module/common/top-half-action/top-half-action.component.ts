@@ -142,6 +142,13 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     });
   }
 
+  ngAfterViewInit() {
+    this.preferences.getPreferences().subscribe(result => {
+      this.adServerConfig = result[result.findIndex(x => x['name'] ==="adserver_details_config")]['value'];
+    });
+    this.cdr.detectChanges();
+  }
+
   toggleRevenueReconcilation() {
     //open recon side pane in lead and goal detail page
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
@@ -420,10 +427,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         }
       });
     }
-  }
-
-  ngAfterViewInit() {
-    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {
