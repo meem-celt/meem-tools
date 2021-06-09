@@ -62,6 +62,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         this.hideIcon = true;
       }
     });
+
+    this.preferences.getPreferences().subscribe(result => {
+      this.adServerConfig = result[result.findIndex(x => x['name'] ==="adserver_details_config")]['value'];
+    });
   }
 
   ngOnInit(): void {
@@ -124,9 +128,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngAfterViewInit() {
-    this.preferences.getPreferences().subscribe(result => {
-      this.adServerConfig = result[result.findIndex(x => x['name'] ==="adserver_details_config")]['value'];
-    });
     this.cdr.detectChanges();
   }
 
