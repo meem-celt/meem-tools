@@ -57,7 +57,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     });
 
-    setTimeout(res => {
+    setTimeout(() => {
       if(this.fields.metaData && this.fields.metaData.defaultValue) {
         if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
            const defaultValue = new Date();
