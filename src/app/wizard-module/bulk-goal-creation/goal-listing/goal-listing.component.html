@@ -27,7 +27,7 @@
                 <wizard-goal-name [goal]="goals" [isSelected]="i===getSelectedGoal(adServer.id)"
                         [goalName]="goals.name"
                         (valueChanges)="updateGoalName(adServer, i, $event);" 
-                        (tiggerDelete)="deleteTrigger(adServer.id, i)"></wizard-goal-name>
+                        (triggerDelete)="deleteTrigger(adServer.id, i)"></wizard-goal-name>
             </div>
             <div class="t-12 pb-color cursor ts-6 p-3" [ngClass]="existing ? 'd-none' : ''"
                 (click)="addGoal(adServer);">+ Add Goal</div>

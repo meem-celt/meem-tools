@@ -11,7 +11,7 @@ export class GoalNameComponent {
   @Input() isSelected = false;
   
   @Output() public valueChanges = new EventEmitter<any>();
-  @Output() public tiggerDelete = new EventEmitter<boolean>();
+  @Output() public triggerDelete = new EventEmitter<boolean>();
   editMode = false;
 
 
@@ -22,6 +22,6 @@ export class GoalNameComponent {
   }
 
   delete() {
-    this.tiggerDelete.emit(true);
+    this.triggerDelete.emit(true);
   }
 }
