@@ -196,9 +196,11 @@ export class RevenueFiltersComponent implements OnInit {
             this.selectedPartners.emit(this.programmaticPartners);
           }
         }
-        if (field.key === 'inventoryType') {
+        if (field.key === 'inventory_type') {
           if (this.form.controls[field.key].value !== 'All') {
-            submissionData['inventoryType'] = this.form.controls[field.key].value;
+            submissionData['inventory_type'] = this.form.controls[field.key].value;
+          } else {
+            delete submissionData['inventory_type'];
           }
         }
         if (field.key === 'monthSelection') {

@@ -420,6 +420,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         break;
     }
 
+    if(this.externalDatatableFilterParams['inventory_type']) {
+      filters = {...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type']};
+    } else {
+      filters = {...filters};
+    }
+
     this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
       if (totalTabs === index + 1) {
         this.loaded = true;
