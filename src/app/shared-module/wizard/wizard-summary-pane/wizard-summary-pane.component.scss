@@ -62,3 +62,7 @@
         display: inline-block;
         transform: rotate(180deg);       
 }
+
+button:disabled, button[disabled]{
+    cursor:not-allowed !important;
+}

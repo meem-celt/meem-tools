@@ -117,9 +117,10 @@ export class RateCardTreeComponent implements OnInit {
   }
 
   getNodes() {
-    let params = `?level=0&fields=id,name,level,has_children,rates`;
+    let params = `?level=0&fields=id,name,level,has_children,rates,isHidden`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
+      this.nodes = this.nodes.filter(node => !node.isHidden);
     })
   }
 

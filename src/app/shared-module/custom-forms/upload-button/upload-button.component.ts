@@ -1,7 +1,7 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { UploadModalComponent } from '../../upload-modal/upload-modal.component';
-import { LEAD_UPLOAD_RO } from '../../upload-modal/uploadConstants';
+import { Component, Input, OnInit } from '@angular/core';
+import { LEAD_UPLOAD_RO, TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 import { FormGroup } from '@angular/forms';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-upload-button',
@@ -11,16 +11,22 @@ import { FormGroup } from '@angular/forms';
 export class UploadButtonComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() formName: string;
 
-  @ViewChild('uploadModal', {static: false}) uploadModal: UploadModalComponent;
-
-  constructor() { }
+  constructor(private dataShare: DataShareService) { }
 
   ngOnInit(): void {
   }
 
   openUploadModal() {
-    this.uploadModal.openModal(LEAD_UPLOAD_RO);
+    switch(this.formName) {
+      case 'createLead':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO, 'insidePane': this.fields.metaData['insidePane'] ? true : false});
+      break;
+      case 'createTicket':
+        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': TICKETS_UPLOAD, 'insidePane': this.fields.metaData['insidePane'] ? true : false});
+        break;
+    }
   }
 
 }

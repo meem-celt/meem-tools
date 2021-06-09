@@ -95,10 +95,17 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     }
   }
 
-  onValueChange(event) {
-    if(event){
+  onValueChange(event, opt?: string, onDateChange = false) {
+    if (event) {
       this.preselect = event;
-      this.form.controls[this.fields.key].setValue(this.preselect);
+      if (this.preselect && this.preselect[0] && this.preselect[1]) {
+        if ((onDateChange && !this.form.controls[this.fields.key].value)) {
+          this.setByDefaultTime();
+          this.form.controls[this.fields.key].setValue(this.preselect);
+        } else {
+          this.form.controls[this.fields.key].setValue(this.preselect);
+        }
+      }
       this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       this.cdr.detectChanges();
     }
@@ -120,5 +127,12 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   get isSameComponent() {
     return this.fields.controlType === InputFieldConfig.datepickerRangeWithTimepicker;
+  }
+
+  setByDefaultTime() {
+    this.preselect[0].setHours('00');
+    this.preselect[0].setMinutes('00');
+    this.preselect[1].setHours('23');
+    this.preselect[1].setMinutes('59');
   }
 }

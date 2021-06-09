@@ -82,6 +82,22 @@ input::-webkit-inner-spin-button {
   margin: 0;
 }
 
+.discount-mode-styles {
+    border-right: 0;
+    padding-right: 0;
+}
+
+.discount-field {
+    flex-grow: 0.3;
+    text-align: right;
+    &::before {
+        content: "%";
+        position: absolute;
+        right: 18px;
+        top: 7px;
+    }
+}
+
 /* Firefox */
 input[type=number] {
   -moz-appearance: textfield;

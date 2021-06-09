@@ -14,11 +14,13 @@ export class DataShareService {
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
+    private toggleDialogFormModal = new BehaviorSubject<{}>({'isOpened': false, 'editObject': null, 'formGroupName': null});
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
+    private resetUploadModal = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
@@ -28,6 +30,7 @@ export class DataShareService {
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
+    private togglePopulateMetadataModal = new BehaviorSubject<{}>({'isOpened': false, 'id': null, 'key': null});
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
@@ -38,6 +41,7 @@ export class DataShareService {
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
+    private reloadData = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -62,6 +66,30 @@ export class DataShareService {
     }
     setUploadModal(state) {
         this.toggleUploadModal.next(state);
+    }
+    setDocumentsTab(state) {
+        this.reloadData.next(state);
+    }
+    getDocumentsTab() {
+        return this.reloadData.asObservable();
+    }
+    getUploadModalReset() {
+        return this.resetUploadModal.asObservable();
+    }
+    setUploadModalReset(state) {
+        this.resetUploadModal.next(state);
+    }
+    getPopulateMetadataModal() {
+        return this.togglePopulateMetadataModal.asObservable();
+    }
+    setPopulateMetadataModal(state) {
+        this.togglePopulateMetadataModal.next(state);
+    }
+    getDialogFormModal() {
+        return this.toggleDialogFormModal.asObservable();
+    }
+    setDialogFormModal(state) {
+        this.toggleDialogFormModal.next(state);
     }
     getWizardRightClick() {
         return this.wizardRightClick.asObservable();

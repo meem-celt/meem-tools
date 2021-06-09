@@ -1,0 +1,22 @@
+<div class="mx-3">
+    <div class="grid-container mt-3">
+        <div class="grid-item" *ngFor="let key of keys | slice:0:metaCountDisplay;let i=index"
+            [ngClass]="key.name ? '' : 'p-0'">
+                <div class="d-flex">
+                    <div class="t-12 d-color" *ngFor="let k of key['keys'];let j=index;">
+                        <app-common-text-format *ngIf="data[k['key']]" 
+                            [value]="data[k['key']]"
+                            [type]="k['type']">
+                        </app-common-text-format>
+                        <span *ngIf="(key['keys'].length - 1) !== j"> {{ key['separator'] }} </span>
+                        <span *ngIf="!data[k['key']]">-</span>
+                    </div>
+                </div>
+                <div class="sbh-10 pt-1 l-color ts6 text-uppercase" >{{ key.name }}</div>
+        </div>
+    </div>
+    <div class="pb-color sbh-12 pt-2 position-absolute mx-4 pr-2 cursor" style="right: 0;" *ngIf="keys.length > 6 "
+        (click)="metaCountDisplay <= 6 ? metaCountDisplay = keys.length : metaCountDisplay = 6">
+        {{ metaCountDisplay <= 6 ? 'View More' : 'View Less' }}
+    </div>
+</div>

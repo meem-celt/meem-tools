@@ -147,6 +147,7 @@ export class DayPartComponent implements OnInit {
       } else {
         this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': null });
         this.timeZoneForm.controls['timeZone'].setValue(dayPartform[index].value.timeZone);
+        this.timeZoneValues.emit(dayPartform[index].value.timeZone);
       }
     });
     this.dayTimeValues.emit(this.dayPartValues);

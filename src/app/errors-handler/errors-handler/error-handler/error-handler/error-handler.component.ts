@@ -34,7 +34,11 @@ export class ErrorHandlerComponent implements OnInit {
           this.removeAllErrors();
       } else if(error['action'] === 'remove') {
         this.removeError(error['id']);
-      }
+      } else if(error['action'] === 'open') {
+        if(!this.show) {
+          this.show = true;
+        }
+      } 
     });
 
     this.dataShare.getErrorHandlingVisible().subscribe(res => {
@@ -47,7 +51,7 @@ export class ErrorHandlerComponent implements OnInit {
   ngOnInit(): void {
     this.initialLoad = true;
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-      if(errorsTable.length > 0) {
+      if(errorsTable && errorsTable.length > 0) {
         errorsTable.forEach((error,index) => {
           this.isErrorStateOpen[index] = true;
           let timeStamp = ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
