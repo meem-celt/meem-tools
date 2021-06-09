@@ -1,6 +1,7 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpErrorResponse } from '@angular/common/http';
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
@@ -30,6 +31,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   dropDownOpen = false;
   fetchDropdOwnData = false;
+  fetchSearchData = false;
   @ViewChild('scrollBottom') private scrollBottom: ElementRef;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -110,7 +112,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   checkIfUrlChangedByOtherFields() {
-    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'])
+    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']
+      && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']])
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
         if (value && value.hasOwnProperty('id') && value.id) {
           this.form.controls[this.fields.key].setValue('');
@@ -248,7 +251,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
-          this.fetchDropdOwnData = true;
           //  this.options = [];
           if (this.searchText) {
             this.options = [];
@@ -266,14 +268,22 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             this.isMetaDataId = false;
             this.valueChange.emit(this.data);
           }
+          this.fetchDropdOwnData = true;
+          this.fetchSearchData = true;
         } else {
           this.fetchDropdOwnData = true;
+          this.fetchSearchData = true;
         }
         if (result['next'] !== null) {
           this.next += 10;
         } else {
           this.next = null;
         }
+      }, (error: HttpErrorResponse) => {
+        this.options = [];
+        this.next = null;
+        this.fetchDropdOwnData = true;
+        this.fetchSearchData = true;
       });
     }
   }
@@ -304,6 +314,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.options = [];
     this.next = 0;
     if (this.options.length === 0) {
+      this.fetchSearchData = false;
       this.getData();
     }
   }
