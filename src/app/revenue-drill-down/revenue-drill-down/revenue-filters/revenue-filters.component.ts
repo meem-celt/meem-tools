@@ -5,7 +5,6 @@ import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-
 @Component({
   selector: 'app-revenue-filters',
   templateUrl: './revenue-filters.component.html',
@@ -54,9 +53,12 @@ export class RevenueFiltersComponent implements OnInit {
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
           this.formFields.forEach(el => {
+            console.log(el, 'abcd');
             if (el.key !== 'monthSelection' && el.key !== 'org') {
               if (el.metaData && el.metaData.defaultValue) {
+                console.log('here?');
                 this.form.controls[el.key].setValue(el.metaData.defaultValue);
+                console.log(this.form.controls[el.key]);
               }
             }
             if (el.key === 'programmaticPartner' && this.form_name === 'programmaticDrillDown') {
@@ -192,6 +194,11 @@ export class RevenueFiltersComponent implements OnInit {
             this.selectedPartners.emit(this.form.controls[field.key].value);
           } else {
             this.selectedPartners.emit(this.programmaticPartners);
+          }
+        }
+        if (field.key === 'inventoryType') {
+          if (this.form.controls[field.key].value !== 'All') {
+            submissionData['inventoryType'] = this.form.controls[field.key].value;
           }
         }
         if (field.key === 'monthSelection') {
