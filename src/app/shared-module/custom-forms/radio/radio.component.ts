@@ -26,14 +26,24 @@ export class RadioComponent implements AfterViewInit {
       if (this.fields.metaData['defaultValue'] && !this.form.controls[this.fields.key].value) {
         const option = this.options.filter(el => el.name === this.fields.metaData['defaultValue']);
         if (option.length > 0) {
-          this.form.controls[this.fields.key].setValue(option[0].name);
+          /* If you want to emit name and not id for options, set useName in metadata */
+          if (this.fields.metaData['useName']) {
+            this.form.controls[this.fields.key].setValue(option[0].name);
+          } else {
+            this.form.controls[this.fields.key].setValue(option[0].id); 
+          }
         }
       } 
     });
   }
 
   setValue(option) {
-    this.form.controls[this.fields.key].setValue(option.name);
+    /* If you want to emit name and not id for options, set useName in metadata */
+    if (this.fields.metaData['useName']) {
+      this.form.controls[this.fields.key].setValue(option[0].name);
+    } else {
+      this.form.controls[this.fields.key].setValue(option[0].id); 
+    }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
   }
