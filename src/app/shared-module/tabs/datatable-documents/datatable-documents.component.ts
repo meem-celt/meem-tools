@@ -45,13 +45,6 @@ export class DatatableDocumentsComponent implements OnInit {
     this.loaded = true;
   }
 
-  ngOnChanges(changes) {
-    if (changes.roDocUrl && changes.roDocUrl.currentValue !== '') {
-      this.roDocUrl = changes.roDocUrl.currentValue;
-      this.getDocuments();
-    }
-  }
-
   getDocuments() {
     this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
       this.roDocuments = [...result.results];

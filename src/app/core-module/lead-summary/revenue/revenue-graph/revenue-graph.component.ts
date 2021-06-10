@@ -27,7 +27,7 @@ export class RevenueGraphComponent implements OnChanges {
 
 
   data: RevenueGraphData[];
-  currentMonth = false;
+  currentMonth = true;
   currentMidDate: Date | number = new Date();
   previousMidDate: Date | number = subMonths(new Date(), 7);
   nextMidDate: Date | number = addMonths(this.currentMidDate, this.expand ? 14 : 7);;

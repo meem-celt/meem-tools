@@ -15,6 +15,18 @@
     background-color: $white-color;
 }
 
+.status-badge {
+    font-size: 10px;
+    font-weight: 500;
+    color: $dark-gray;
+    line-height: 12px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #E3E7F5;
+    height: 20px;
+}
+
 hr {
     margin-left: -10px;
     margin-right: -10px;

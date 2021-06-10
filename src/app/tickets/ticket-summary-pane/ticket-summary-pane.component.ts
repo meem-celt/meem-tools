@@ -15,6 +15,7 @@ export class TicketSummaryPaneComponent implements OnInit {
   contextName = '';
   loaded = false;
   name: string = '';
+  status: string = '';
 
   constructor(
     private dataShare:DataShareService, 
@@ -24,10 +25,14 @@ export class TicketSummaryPaneComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.service.getTicket(this.ticketId, { fields:'content_type__name,object_id' }).subscribe(res => {
+    this.service.getTicket(this.ticketId, { fields:'content_type__model,object_id,status__name' }).subscribe(res => {
       if (res) {
-        this.service.getBaseURL(`core/${res.content_type.name}/${res.object_id}?fields=name`).subscribe(rslt => {
+        if (res.content_type.model === 'lineitem') {
+          res.content_type.model = 'lineItem'
+        }
+        this.service.getBaseURL(`core/${res.content_type.model}/${res.object_id}/?fields=name`).subscribe(rslt => {
           this.name = rslt.name;
+          this.status = res.status.name;
           this.contextName = res.content_type.name;
           this.loaded = true;
         })

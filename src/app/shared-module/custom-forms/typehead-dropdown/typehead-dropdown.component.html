@@ -11,7 +11,7 @@
                 [placeholder]="fields.placeHolder"
                 readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
-                <button class="btn btn-default h-100">
+                <button type="button" class="btn btn-default h-100">
                     <span [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark']}" class=" ic-20"></span>
                 </button>
             </div>
@@ -37,10 +37,11 @@
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller"
                     (scroll)="scroll()"  *ngIf="fetchDropdOwnData">
                     <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
-                        {{opt.name}}</option>
+                        {{ opt.name.charAt(0).toUpperCase() + opt.name.slice(1) | clientNameConvention | async}}</option>
                 </div>
                 <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center"> No Results Found</div>
             </div>
         </div>
     </div>
+    <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
 </div>

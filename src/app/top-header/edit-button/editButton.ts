@@ -30,7 +30,7 @@ export namespace EditButton {
             "name": "Edit Ticket",
             "key": "editTicket"
         },
-        '/tickets': {
+        '/tickets/ticketSummary': {
             "name": "Edit Ticket",
             "key": "editTicket"
         }

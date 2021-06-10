@@ -53,6 +53,7 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
+import { ArrayExpandDirective } from './_directive/array-expand.directive';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -136,7 +137,8 @@ import { RouterModule } from '@angular/router';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
-
+import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
+import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -168,6 +170,7 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     NonAjaxSearchPipe,
     LineItemTargetingSummaryComponent,
     EllipsesDirective,
+    ArrayExpandDirective,
     SimpleDropdownComponent,
     KeyValueComponent,
     RadioComponent,
@@ -250,6 +253,9 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     RevenueReconciledComponent,
     LeadMetadataComponent,
     DatatableDocumentsGenericComponent,
+    ClientNameConventionPipe,
+    DatatableGenericFormComponent,
+    TopHalfButtonComponent,
     ClientNameConventionPipe
   ],
   imports: [
@@ -281,6 +287,7 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
+    ArrayExpandDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
@@ -318,8 +325,6 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
     TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    StatusHTMLPipe,
-    ClientNameConventionPipe
   ],
   providers: [
     FormatNumberPipe,

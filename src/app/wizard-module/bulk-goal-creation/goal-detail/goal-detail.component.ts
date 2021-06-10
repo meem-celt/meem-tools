@@ -2,7 +2,6 @@ import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, Simpl
 import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
-import { BulkUpload } from '../../_service/bulkUpload.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -19,6 +18,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() selectedGoalDelete: boolean;
   @Input() data;
   @Input() processedData;
+  @Input() tabConfig;
+
+  bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
   goalData: any = {};
   tab = 1;
@@ -46,13 +48,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       event.controls['goalTemplate'].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
-            if ((prevValue === 1) || (prevValue.id !== selectedValue.id)) {
-              const values = Object.assign({}, event.value);
-              Object.keys(values).forEach( key => {
-                if (values[key]) {
-                  values[key] = null;
-                }
-              })
+            if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
+                          && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)
+                          ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
+              let values = Object.assign({}, event.value);
+              // Object.keys(values).forEach( key => {
+              //   if (values[key]) {
+              //     values[key] = null;
+              //   }
+              // })
               this.savePresetDataToCurrentGoal(selectedValue, values);
             }
           }
@@ -95,6 +99,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         this.hide = true;
         setTimeout(() => {
           this.hide = false;
+          this.selectGoal = false;
         }, 500);
       } else {
         if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex
@@ -128,7 +133,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   submitForm(event) {
     let flag = true;
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(), event, { 'formValidationStatus': this.form ? this.form.valid ? 'completed' : 'pending completion' : 'pending completion' });
+      if (this.tab === 1) {
+        Object.assign(event, { 'formValidationStatus': this.form ? this.form.valid ? 'completed' : 'pending completion' : 'pending completion' });
+      }
+      Object.assign(this.getDataAdserver(), event);
     } else {
       setTimeout(() => {
         flag = false;
@@ -157,20 +165,29 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   }
 
   savePresetDataToCurrentGoal(data, values) {
-    const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
-    this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
-      Object.assign(result, {'goalTemplate': data});
-      result = Object.assign({}, values, result);
-      if (result.hasOwnProperty('id')) {
-        delete result['id'];
-      }
-      if (result.hasOwnProperty('name')) {
-        delete result['name'];
-      }
-      Object.assign(this.getDataAdserver(), result);
-      this.goalData = this.getDataAdserver();
-      this.valueUpdated.emit(false);
-    });
+    let params = { 'depth': 1 };
+    const adServer = this.adServerList.find(el => el['id'] === this.goalSelection.adserver);
+    if (this.tabConfig['meta'].hasOwnProperty('goalTemplateFields') && adServer) {
+      params['fields'] = this.tabConfig['meta']['goalTemplateFields'][adServer['name']];
+    } else {
+      console.error("goal Template fields are not configured.")
+    }
+    // const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
+    if (data && data.hasOwnProperty('id')) {
+      this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
+        Object.assign(result, {'goalTemplate': data});
+        result = Object.assign({}, values, result);
+        if (result.hasOwnProperty('id')) {
+          delete result['id'];
+        }
+        if (result.hasOwnProperty('name')) {
+          delete result['name'];
+        }
+        Object.assign(this.getDataAdserver(), result);
+        this.goalData = this.getDataAdserver();
+        this.valueUpdated.emit(false);
+      });
+    }
   }
 
   saveProcessedData(event) {
@@ -204,27 +221,27 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   getFilteredGoalExistingORNot() {
     if (this.goalSelection.existing) {
-      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.data[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.data[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getFilteredProcessedGoalExistingORNot() {
     if (this.goalSelection.existing) {
-      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.processedData[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.processedData[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getGoals(index, processedGoal = false) {
     if (processedGoal) {
-      if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+      if (this.processedData && this.processedData.hasOwnProperty(this.bulkNode)) {
         return this.getFilteredProcessedGoalExistingORNot().filter(id => id.server === index);
       } else {
         return [];
       }
     } else {
-      if (this.data && this.data.hasOwnProperty('goals')) {
+      if (this.data && this.data.hasOwnProperty(this.bulkNode)) {
         return this.getFilteredGoalExistingORNot().filter(id => id.server.id === index);
       } else {
         return [];

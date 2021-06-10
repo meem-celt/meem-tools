@@ -88,6 +88,10 @@
 .harbour-color, .hrb-color {
     color: $harbour-light !important;
 }
+
+.grayish-navy-color, .gnc-color {
+    color: $grayish-navy !important;
+}
  
 // background-color
 .background-dark-gray, .bd-color {
@@ -362,9 +366,18 @@
     max-width: 54%;
 }
 
+.w-80 {
+    min-width: 80%;
+    max-width: 80%;
+}
+
 .w-46 {
     min-width: 46%;
     max-width: 46%;
+}
+
+.mw-720 {
+    max-width: 720px;
 }
 
 .mw-75 {

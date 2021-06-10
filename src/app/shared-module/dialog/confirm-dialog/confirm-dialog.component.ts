@@ -3,6 +3,7 @@ import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { ConfirmDialog } from './dialog.model';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 
 @Component({
   selector: 'app-confirm-dialog',
@@ -16,6 +17,7 @@ export class ConfirmDialogComponent {
   modalRef: BsModalRef;
   
   constructor(private service: ApiService,
+    private snackbar: SnackbarService,
     private modalService: BsModalService) { }
 
   public openDialog() {
@@ -64,7 +66,21 @@ export class ConfirmDialogComponent {
       this.modalRef.hide();
     }, error => {
       this.modalRef.hide();
-      alert("Either Configurations missing or check for error");
+      if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
+        this.snackbar.add({
+          msg: error["error"]['message'],
+          action: [
+            {
+              text: "Close",
+              onClick: () => {
+                this.snackbar.clear();
+              }
+            }],
+          timeout: 2000
+        });
+      } else {
+        alert("Either Configurations missing or check for error");
+      }
     });
   }
 

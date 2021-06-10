@@ -53,7 +53,7 @@
 }
 
 ::placeholder {
-  color: $cove-gray !important;
+  color: $cove-gray;
 }
 
 .inside .form-control {
@@ -79,7 +79,7 @@ label {
 }
 
 .placeholder-color {
-color: $cove-gray !important;
+color: $cove-gray;
 }
 
 .input-group-prepend {
@@ -93,7 +93,7 @@ color: $cove-gray !important;
 }
 
 input:not(:placeholder-shown) {
-  color:  $dark-gray !important;
+  color:  $dark-gray;
 }
 
 .dropdown-scroller {

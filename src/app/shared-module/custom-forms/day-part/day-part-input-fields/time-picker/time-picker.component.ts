@@ -14,7 +14,7 @@ export class TimePickerComponent implements OnInit {
   @Output() timeChange = new EventEmitter();
   allowMouseWheel = false;
   options = [{'name': 'AM'},{'name': 'PM'}];
-  minuteOptions = [{'name': '00'},{'name': '15'},{'name': '45'},{'name': '60'}];
+  minuteOptions = [{'name': '00'},{'name': '15'},{'name': '30'},{'name': '45'}];
   show = false;
   showMinDropdown = false;
   period = 'AM';

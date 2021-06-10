@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { format } from 'date-fns';
+import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 
@@ -13,6 +13,7 @@ export class TicketPaneComponent implements OnInit {
 
   @Input() ticketName;
   @Input() ticketId;
+  @Input() status;
   
   data_dict = [];
   count = 0;
@@ -31,6 +32,7 @@ export class TicketPaneComponent implements OnInit {
     this.service.getTicketMetadata(this.ticketId).subscribe(result => {
       this.ticketFormLoaded = true;
       this.data_dict = result.filter(el => el.name !== 'Associations');
+      this.data_dict.push({});
       this.count = Object.keys(this.data_dict).length;
       this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
     },
@@ -39,14 +41,7 @@ export class TicketPaneComponent implements OnInit {
   }
 
   getTitleCase(string) {
-    return string
-               .replace(/([a-z])([A-Z])/g, function (allMatches, firstMatch, secondMatch) {
-                     return firstMatch + " " + secondMatch;
-               })
-               .toLowerCase()
-               .replace(/([ -_]|^)(.)/g, function (allMatches, firstMatch, secondMatch) {
-                     return (firstMatch ? " " : "") + secondMatch.toUpperCase();
-               });
+    return Utility.getTitleCase(string);
   }
 
   closeNav() {

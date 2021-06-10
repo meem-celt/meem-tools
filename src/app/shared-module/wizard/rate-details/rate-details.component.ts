@@ -5,7 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { WizardService } from '../_service/wizard.service';
-import { Subscription } from 'rxjs';
+import { Subscription, combineLatest } from 'rxjs';
 
 @Component({
   selector: 'app-rate-details',
@@ -18,6 +18,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
+  @Input() control;
 
   fields: any[] = [];
   params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
@@ -84,6 +85,9 @@ export class RateDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if(this.control && this.control === 'rateDetailsComponentDSTVDigital') {
+      this.title = 'rateDetailsComponentDSTVDigital';
+    }
     this.getFormValues(this.title);
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
@@ -179,20 +183,29 @@ export class RateDetailsComponent implements OnInit {
     });
 
     // Subscribe to form changes to set rates.
-    this.form
-      .valueChanges
+    combineLatest(
+      [this.form.controls['rate'].valueChanges,
+      this.form.controls['quantity'].valueChanges
+      ])
       .pipe(debounceTime(500))
-      .subscribe(val => {
-        if (val.rate && val.quantity) {
+      .subscribe(change => {
+        let val = {rate: change[0], quantity: change[1]};
+        if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
             this.selectedRateCard['divider'] = result['divider'];
             if (this.selectedRateCard['divider']) {
-              this.form.get('original_value').setValue((this.form.get('originalRate').value * val.quantity) / this.selectedRateCard['divider']);
-              this.form.get('value').setValue((val.rate * val.quantity) / this.selectedRateCard['divider']);
+              if (val['quantity'] || val['quantity'] === 0) {
+                this.form.get('original_value').setValue((this.form.get('originalRate').value * val['quantity']) / this.selectedRateCard['divider']);
+              }
+              if (val['rate']) {
+                this.form.get('value').setValue((val['rate'] * val['quantity']) / this.selectedRateCard['divider']);
+              } else {
+                this.form.get('value').setValue((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']);
+              }
             } 
           })
         }
-      })
+    })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
@@ -205,7 +218,7 @@ export class RateDetailsComponent implements OnInit {
       })
 
       if (values['rateCard'] && values['rate']) {
-        this.selectedRateCardId = values['rateCard']['id'];
+        this.selectedRateCardId = values['rateCard'];
         this.selectedRateCardJourney = values['rateCardJourney'];
       }
     }
@@ -219,5 +232,4 @@ export class RateDetailsComponent implements OnInit {
     this.rightClickSubscription.unsubscribe();
     this.rateCardSubscription.unsubscribe();
   }
-
 }

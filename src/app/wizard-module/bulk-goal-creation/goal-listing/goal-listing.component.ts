@@ -2,6 +2,7 @@ import { Component, Input, OnInit, EventEmitter, Output, OnChanges, SimpleChange
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -17,6 +18,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() processedData: any;
   @Input() adServerFilters: string;
   @Input() operationTitle: string;
+  @Input() bulkOperationType: string;
+  @Input() tabConfig: string;
   
   existing = true;
   submit = true;
@@ -28,11 +31,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
   goalTemplateData: any = {};
   goalSelected = {};
 
+  bulkNode = 'goals';
+
   constructor(private fieldCS: FieldControlService,
     private api: ApiService) { }
 
   ngOnInit(): void {
-    this.createNewForm();
+    // this.createNewForm();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -42,9 +47,16 @@ export class GoalListingComponent implements OnInit, OnChanges {
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
+      // this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
+    }
+  }
+
+  setFirstExistingGoalPreselected() {
+    if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function(k) { return this.goalSelected[k] === undefined })) {
+      this.setGoalSelected(this.getGoals()[0].server.id, 0)
     }
   }
 
@@ -63,16 +75,24 @@ export class GoalListingComponent implements OnInit, OnChanges {
   setFormGroupTemplate(form: FormGroup, adserver) {
     Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
     setTimeout(() => {
-      this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
-        if (result) {
-          this.savePresetDataToCurrentGoal(result, adserver);
-        }
-      });
+      if (this.goalTemplateFormGroup[adserver].controls.hasOwnProperty('goalTemplate')) {
+        this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
+          if (result) {
+            this.savePresetDataToCurrentGoal(result, adserver);
+          }
+        });
+      }
     }, 500);
   }
 
   savePresetDataToCurrentGoal(data, server) {
-    const params = {'fields': 'targetingJSON,environmentType,isRORevenueValueLocked'};
+    let params = { 'depth': 1 };
+    const adServer = this.adServerList.find(el => el['id'] === server);
+    if (this.tabConfig['meta'].hasOwnProperty('goalTemplateFields') && adServer) {
+      params['fields'] = this.tabConfig['meta']['goalTemplateFields'][adServer['name']];
+    } else {
+      console.error("goal Template fields are not configured.")
+    }
     this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
       if (result.hasOwnProperty('id')) {
         delete result['id'];
@@ -87,22 +107,22 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   getFilteredGoalExistingORNot() {
     if (this.existing) {
-      return this.data['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.data[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.data['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.data[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getFilteredProcessedGoalExistingORNot() {
     if (this.existing) {
-      return this.processedData['goals'].filter(el => el.hasOwnProperty('id'));
+      return this.processedData[this.bulkNode].filter(el => el.hasOwnProperty('id'));
     }
-    return this.processedData['goals'].filter(el => !el.hasOwnProperty('id'));
+    return this.processedData[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
   getGoals(server = null) {
-    if (this.data && this.data.hasOwnProperty('goals')) {
+    if (this.data && this.data.hasOwnProperty(this.bulkNode)) {
       if (server === null) {
-        return this.data['goals'];
+        return this.data[this.bulkNode];
       } else {
         if (server && server.hasOwnProperty('id')) {
           return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server.id);
@@ -116,9 +136,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   getProcessGoal(server = null) {
-    if (this.processedData && this.processedData.hasOwnProperty('goals')) {
+    if (this.processedData && this.processedData.hasOwnProperty(this.bulkNode)) {
       if (server === null) {
-        return this.processedData['goals'];
+        return this.processedData[this.bulkNode];
       } else {
         if (server && server.hasOwnProperty('id')) {
           return this.getFilteredProcessedGoalExistingORNot().filter(el => el.server === server.id);
@@ -131,19 +151,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  createNewForm() {
-    this.api.getFormGroupConfiguration('goalTemplate').subscribe(result => {
-      if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
-        this.fields = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
-        this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-        this.form.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
-          if (result) {
-            console.log(result);
-          }
-        });
-      }
-    });
-  }
+  // createNewForm() {
+  //   this.api.getFormGroupConfiguration('goalTemplate').subscribe(result => {
+  //     if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
+  //       this.fields = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
+  //       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+  //       this.form.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
+  //         if (result) {
+  //           console.log(result);
+  //         }
+  //       });
+  //     }
+  //   });
+  // }
 
   submitForm(event) {
 
@@ -153,31 +173,74 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return this.getGoals(adserver).length;
   }
 
-  getRawPushGoalData(server) {
-    const name = "Goal ".concat((this.getCount(server) + 1).toString());
+  get goalName() {
+    let count = 1;
+    if (this.getGoals().length > 0) {
+      count = Math.max(...this.getGoals().map(el => Number(el['name'].slice(-1)))) + 1;
+    }
+    return this.data['name'] + "_" + count;
+  }
+
+  getRawPushGoalData(server, default_data) {
     let data = {
-      'name': name,
+      'name': this.goalName,
       'server': server,
       'targetingJSON': {}
     };
+    if (default_data.hasOwnProperty('id')) {
+      delete default_data['id'];
+    }
+    Object.assign(data, default_data);
     if (this.goalTemplateData.hasOwnProperty(server.id)) {
       Object.assign(data, this.goalTemplateData[server.id]);
     }
     return data;
   }
 
-  addGoal(adserver) {
-    this.getGoals().push(this.getRawPushGoalData(adserver));
-    this.addProcessGoal(adserver);
+  getProcessedData(data) {
+    Object.keys(data).forEach(key => {
+      if (data[key] && data[key].hasOwnProperty("id") && data[key].hasOwnProperty("name")) {
+        data[key] = data[key]['id'];
+      } else if (data[key] && Array.isArray(data[key]) && data[key].length > 0 && data[key][0].hasOwnProperty("id")) {
+        data[key] = data[key].map(el => el.id);
+      }
+    })
+    return data;
   }
 
-  addProcessGoal(adserver) {
-    const name = "Goal ".concat((this.getCount(adserver) + 1).toString());
-    this.processedData['goals'].push({
-      'name': name,
+  addGoal(adserver) {
+    let params = {
+      'server_id': adserver.id,
+      'fields': 'ad_server_defaults,ad_server_defaults_processed'
+    }
+    let extraFields;
+    if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(adserver.name)) {
+      extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
+      params['fields'] = params.fields + "," + Object.keys(extraFields);
+    }
+    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
+    .subscribe((result) => {
+      if (result) {
+        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result));
+        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)));
+        this.getGoals().push(this.getRawPushGoalData(adserver, rawData));
+        this.addProcessGoal(adserver, processedData);
+      }
+    });
+    
+  }
+
+  addProcessGoal(adserver, default_data) {
+    let data = {
+      'name': this.goalName,
       'server': adserver.id,
       'targetingJSON': {}
-    });
+    };
+    if (default_data.hasOwnProperty('id')) {
+      delete default_data['id'];
+    }
+    Object.assign(data, default_data);
+    this.processedData[this.bulkNode].push(data);
   }
 
   getSelectedGoal(adserver) {
@@ -196,7 +259,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setGoalSelected(adserver, index) { 
-    this.goalSelected = {};   
+    this.goalSelected = {};
+    sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
   }
@@ -204,19 +268,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
   getDeleteData(processed, server) {
     if (processed) {
       if (this.existing) {
-        return this.processedData['goals'].filter(el => el.server !== server).concat(
-            this.processedData['goals'].filter(el => el.server === server && !el.hasOwnProperty("id")))
+        return this.processedData[this.bulkNode].filter(el => el.server !== server).concat(
+            this.processedData[this.bulkNode].filter(el => el.server === server && !el.hasOwnProperty("id")))
       } else {
-        return this.processedData['goals'].filter(el => el.server !== server).concat(
-          this.processedData['goals'].filter(el => el.server === server && el.hasOwnProperty("id")))
+        return this.processedData[this.bulkNode].filter(el => el.server !== server).concat(
+          this.processedData[this.bulkNode].filter(el => el.server === server && el.hasOwnProperty("id")))
       }
     } else {
       if (this.existing) {
-        return this.data['goals'].filter(el => el.server.id !== server).concat(
-            this.data['goals'].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
+        return this.data[this.bulkNode].filter(el => el.server.id !== server).concat(
+            this.data[this.bulkNode].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
       } else {
-        return this.data['goals'].filter(el => el.server.id !== server).concat(
-          this.data['goals'].filter(el => el.server.id === server && el.hasOwnProperty("id")))
+        return this.data[this.bulkNode].filter(el => el.server.id !== server).concat(
+          this.data[this.bulkNode].filter(el => el.server.id === server && el.hasOwnProperty("id")))
       }
     }
   }
@@ -227,19 +291,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
       this.selectedGoalDelete.emit(true);
       this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
     } else {
-      if (index < this.goalSelected[server]['index']) {
+      if (index && this.goalSelected[server] && index < this.goalSelected[server]['index']) {
         this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
       }
     }
-    if (this.data && this.data.hasOwnProperty('goals') && this.data.goals.length > 0) {
+    if (this.data && this.data.hasOwnProperty(this.bulkNode) && this.data.goals.length > 0) {
       let data = this.getGoals(server);
       data.splice(index, 1);
-      this.data['goals'] = this.getDeleteData(false, server).concat(data);
+      this.data[this.bulkNode] = this.getDeleteData(false, server).concat(data);
     }
-    if (this.processedData && this.processedData.hasOwnProperty('goals') && this.processedData.goals.length > 0) {
+    if (this.processedData && this.processedData.hasOwnProperty(this.bulkNode) && this.processedData.goals.length > 0) {
       let processedData = this.getProcessGoal(server);
       processedData.splice(index, 1);
-      this.processedData['goals'] = this.getDeleteData(true, server).concat(processedData);
+      this.processedData[this.bulkNode] = this.getDeleteData(true, server).concat(processedData);
     }
     this.valueUpdate.emit(true);
   }
@@ -249,5 +313,10 @@ export class GoalListingComponent implements OnInit, OnChanges {
       return Object.keys(this.goalTemplateFormGroup[adserver].controls).length > 0;
     }
     return false;
+  }
+
+  updateGoalName(server, index, newName) {
+    this.getGoals(server)[index]['name'] = newName;
+    this.getProcessGoal(server)[index]['name'] = newName;
   }
 }

@@ -1,12 +1,12 @@
 <app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half
     style="max-height: 50vh;">
-    <div class="loadingAnim left-col w-100" style="height: 50vh; overflow-y: scroll">
+    <div class="loadingAnim left-col w-100" style="overflow-y: auto">
         <ng-container *ngFor="let col of documents;let j=index">
             <div class="{{col.type}}">
                 <div class="row m-0">
                     <span class="sbh-14 d-color">{{col.name}} ({{col.docs.length}})</span>
-                    <div class="position-relative" dropdown>
+                    <div *ngIf="documents.length > 1" class="position-relative" dropdown>
                         <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                             <span class="icon2-add ic-10 p-2 rounded-circle"></span>
                         </a>
@@ -20,9 +20,15 @@
                             </ng-container>
                         </span>
                     </div>
+                    <!-- If only one type of document, show just button -->
+                    <div *ngIf="documents.length === 1" class="position-relative">
+                        <a (click)="openUploadModal(documents[0])" placement="bottom" class="mr-0 pr-0 cursor">
+                            <span class="icon2-add ic-10 p-2 rounded-circle"></span>
+                        </a>
+                    </div>
                 </div>
                 <div *ngIf="col.docs.length === 0" class="row m-0 mt-2">
-                    <div class="col text-center my-4 blue-haze-color">No {{col.name}}</div>
+                    <div class="col text-uppercase text-center my-4 blue-haze-color">No {{col.name}}</div>
                 </div>
                 <div *ngIf="col.docs.length > 0" class="row m-0 mt-2">
                     <div (click)="openFilePreviewModal(i,j,col)" *ngFor="let doc of col.docs; let i=index"
@@ -33,6 +39,11 @@
                         <div class="row mt-2">
                             <div appEllipses class="col-12 sbh-10 d-color text-nowrap">
                                 {{ doc['name'] }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div appEllipses class="col-12 sbh-10 d-color text-nowrap">
+                                {{ doc['title'] }}
                             </div>
                         </div>
                         <div class="row mt-2">
@@ -47,4 +58,5 @@
     </div>
 </div>
 
-<app-file-preview [docs]="currentDocArray" [formGroup]="currentFormGroup" [isGenericComponent] = "isGenericComponent" [title] = "docTitle"></app-file-preview>
+<app-file-preview [docs]="currentDocArray" [docFormGroup]="currentFormGroup" [isGenericComponent]="isGenericComponent"
+    [title]="docTitle" [isScreenShotComponent]="isScreenShotComponent"></app-file-preview>

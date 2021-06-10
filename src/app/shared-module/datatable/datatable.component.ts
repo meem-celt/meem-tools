@@ -17,7 +17,9 @@ import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimat
 import { DTMeta, RowAction } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
-
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Component({
   selector: 'app-datatable',
@@ -92,6 +94,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   extraMetaFilters;
   rowAction: RowAction;
   userId: number;
+  teamId: number;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -103,11 +106,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   tableConfigAPI: any;
   dataAPI: any;
   dataURL: any;
+  isCreateFromDatatable: boolean = false;
+  buttonConfig = [];
+
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
     private router: Router,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private pageConfig: PageComponentActionsService,
+    private modalService: BsModalService,
+    ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
     // };
@@ -125,6 +134,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.searchValue = searchTextValue;
       this.searchFilter(searchTextValue);
     });
+    this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
     this.cdr.detectChanges();
   }
@@ -138,7 +148,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.resetTable();
       }
     });
-    this.getUserId();
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -303,8 +313,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   getUserId() {
-    this.service.getUserProfileDetails().subscribe(result => {
-      this.userId = result.id;
+    return this.service.getUserProfileDetails().toPromise().then(result => {
+      return result.id;
     })
   }
 
@@ -320,9 +330,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
             this.dataURL = result.dataURL + this.urlId;
           } else if (this.customConfig) {
-            if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
-              this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-              this.dataURL = result.dataURL + this.userId + '&';
+            if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
+              this.getUserId().then(userId => {
+                this.userId = userId;
+                this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                this.dataURL = result.dataURL + this.userId + '&';
+                this.fetch(this.offset);
+              })
             } else {
               this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
               this.dataURL = this.customConfig['url'];
@@ -543,6 +557,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.outputRowCount();
             this.getExpandSwapData();
             this.toggleMinHeight();
+            this.checkCreateFromDataTable();
           });
       }
     } else {
@@ -936,7 +951,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle);
+        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable);
       } else if (this.filters['partner__name']) {
         return DatatableState.getEmptyState(this.footerTitle);
       } else {
@@ -944,16 +959,62 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     }
   }
-
+  
   createEntity() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
-      if(this.footerTitle) {
-        switch (this.footerTitle){
-          case('Line Item'): 
-          localStorage.removeItem('lineItem');
-          this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});      
+      if (this.footerTitle) {
+        const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
+        if (config && config.type) {
+          switch (config.type) {
+            case 'formWizard':
+              localStorage.removeItem(config.sessionStorage);
+              this.modalService.show(WizardComponent, {
+                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+              });
+              break;
+            case 'sidePane':
+              this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
+              break;
+            case 'lineItemWizard':
+              localStorage.removeItem(config.sessionStorage);
+              this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
+              break;
+            default:
+              break;
+          }
         }
       }
+    }
+  }
+
+  getButtonConfigForDatatable() {
+    let url = this.router.url.split("?")[0];
+    const urls = url.split("/");
+    if (Number.isInteger(Number(urls[urls.length - 1]))) {
+      url = urls.splice(0, urls.length - 1).join("/");
+    }
+    this.pageConfig.getButtonConfig(url).subscribe(result => {
+      if (result) {
+        result.reverse().forEach(el => {
+          if (el['meta'] && el['meta']['isCreateFromDatatable']) {
+            this.buttonConfig.push(el);
+          }
+        });
+      }
+    });
+  }
+
+  checkCreateFromDataTable() {
+    if(this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
+      this.isCreateFromDatatable = false;
+      const config = 'create' + this.footerTitle.replace(/\s/g, "") + 'FromDatatable';
+      this.pageConfig.getPageComponentActions().subscribe(result => {
+        const isCreateEntityFromDatatable = result.findIndex(el => el.name === config);
+        if(isCreateEntityFromDatatable > -1) {
+          this.isCreateFromDatatable = true;
+        }
+       });
     }
   }
 }
