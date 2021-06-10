@@ -26,10 +26,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   fetchDropdOwnData = false;
   params = {};
   clientNameConventions = [];
-  changed = false;
 
   constructor(private service: ApiService,
-    private dataShare: DataShareService,
     private route: Router,
     private cdr: ChangeDetectorRef,
     private clientNameConventionService: ClientNameConventionService) {
@@ -57,11 +55,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
-
-    this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500), distinctUntilChanged()).subscribe(result => {
-      if (result && !this.changed && typeof result === 'number') {
+    this.setSearchFilterByLocalStorageKey();
+    this.checkForClientNameConvention();
+    this.form.controls[this.fields.key]
+      .valueChanges
+      .pipe(debounceTime(500), distinctUntilChanged())
+      .subscribe(result => {
+        if (result) {
           this.setValueOnChange();
-          this.changed = true;
         }
     });
 
