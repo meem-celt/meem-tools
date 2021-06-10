@@ -64,7 +64,7 @@
                     <span *ngTemplateOutlet="actionItemDetails"></span>
                 </div>             
                 <div *ngIf="!isActionItemField">
-                    <div *ngFor="let field of fields">
+                    <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
                         <app-input-fields [fields]="field" [form]="form" [formName]="formName" *ngIf="!field['isAdditionalField']"></app-input-fields>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                         <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">Additional Details</div>
                         <hr class="my-0 ml-2 line">
                     </div>
-                    <div *ngFor="let field of fields">
+                    <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
                         <app-input-fields [fields]="field" [form]="form" [formName]="formName" *ngIf="field['isAdditionalField']"></app-input-fields>
                     </div>
                 </div>
@@ -116,7 +116,7 @@
             </span>
    
           </div>
-              <div *ngFor="let field of fields">
+              <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
                   <div *ngIf="field && field['isActionItemField']">
                       <app-input-fields [fields]="field" [form]="form"></app-input-fields>
                   </div>
@@ -142,7 +142,7 @@
                     <span [ngClass]="isDetailsStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
                 </span>
              </div>
-            <div *ngFor="let field of fields" class="my-3">
+            <div *ngFor="let field of fields;let i = index; trackBy: trackByFn" class="my-3">
                 <div *ngIf="field && !field['isActionItemField']">
                     <app-input-fields [fields]="field" [form]="form"></app-input-fields>
                 </div>

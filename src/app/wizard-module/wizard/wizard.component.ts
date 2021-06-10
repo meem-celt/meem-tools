@@ -155,13 +155,17 @@ export class WizardComponent implements OnInit, OnDestroy {
           wizardProcessed = { ...wizardProcessed, ...formattedResult };
           sessionStorage.setItem("wizard", JSON.stringify(wizard));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+
+          // move tabs
+          this.changeTab(true);
+          this.jump = this.jump - 1;
+          this.handleTabChanged(1);
         })
         break;
       default:
+        this.jump = this.jump - 1;
         break;
     }
-    this.submit = this.submit - 1;
-    this.jump = this.jump - 1;
     this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
     this.updateDisplayData();
   }

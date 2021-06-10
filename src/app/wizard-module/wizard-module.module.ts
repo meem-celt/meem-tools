@@ -19,9 +19,9 @@ import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.compo
 import { DeliveryDetailsFormComponent } from './delivery-details-form/delivery-details-form.component';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-status/goal-status.component';
+import { TargetingComponent } from './targeting/targeting.component';
+import { PopulateMetadataModalComponent } from './populate-metadata-modal/populate-metadata-modal.component';
 import { GoalNameComponent } from './bulk-goal-creation/goal-listing/goal-name/goal-name.component';
-
-
 
 @NgModule({
   declarations: [
@@ -38,6 +38,8 @@ import { GoalNameComponent } from './bulk-goal-creation/goal-listing/goal-name/g
     MetaGridComponent,
     DeliveryDetailsFormComponent,
     GoalStatusComponent,
+    TargetingComponent,
+    PopulateMetadataModalComponent,
     GoalNameComponent
   ],
   imports: [
