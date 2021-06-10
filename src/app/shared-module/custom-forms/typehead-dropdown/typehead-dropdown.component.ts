@@ -53,7 +53,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueByKey();
     // this.valueUpdateOnID();
     this.checkIfDisabled();
-    this.setValueOrUrlByOtherFields();
     this.setValueOnRouteMatch();
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
@@ -142,16 +141,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.fields.disabled = true;
       }
     });
-  }
-
-  setValueOrUrlByOtherFields() {
-    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
-      const lookUp = this.fields.metaData['lookUp'];
-
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
-        this.setValuesForLookUp(value, lookUp);
-      });
-    }
   }
 
   setValueIfFieldHasLookUp() {
@@ -335,7 +324,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
             if (data && data.results.length > 0 && data.results[0]) {
-              this.form.controls[this.fields.key].setValue(data.results[0]);
+              this.setValue(data.results[0], true);
               if (this.fields.metaData['disable']) {
                 this.form.controls[this.fields.key].disable();
               }
