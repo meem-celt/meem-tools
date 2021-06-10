@@ -654,5 +654,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   toggleDetailsChevron($event) {
     this.isDetailsStateOpen = $event;
-  } 
+  }
+  
+  trackByFn(index, field) {
+    return field.key;
+  }
 }

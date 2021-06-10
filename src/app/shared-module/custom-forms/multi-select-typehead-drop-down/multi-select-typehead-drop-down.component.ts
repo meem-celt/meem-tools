@@ -38,14 +38,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.getData();
-    setTimeout(() => {
-      if (this.form.controls[this.fields.key].value) {
-        this.valueDropDown = this.form.controls[this.fields.key].value;
-        this.calculateTagsShowAble();
-        this.updateControllerValueIfOnlyIDExists();
-      }
-    }, 100);
+    // this.getData();
+    if (this.form.controls[this.fields.key].value) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.calculateTagsShowAble();
+      this.updateControllerValueIfOnlyIDExists();
+    }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.updateControllerValueIfOnlyIDExists();
       this.valueDropDown = result ? result : [];
