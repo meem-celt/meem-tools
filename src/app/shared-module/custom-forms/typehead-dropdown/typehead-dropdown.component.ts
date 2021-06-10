@@ -113,9 +113,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.initial_state = false;
-      if (this.fields.metaData['showPopulatePopup']) {
-        this.dataShare.setPopulateMetadataModal({'isOpened': true, 'id': this.form.controls[this.fields.key].value['id'], 'key': this.fields.key});
-      }
     } else {
       if (this.form.controls && this.form.controls[this.fields.key]) {
         if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
