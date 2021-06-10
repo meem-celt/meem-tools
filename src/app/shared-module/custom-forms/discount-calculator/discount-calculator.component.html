@@ -1,4 +1,4 @@
-<div *ngIf="discount" [formGroup]="form" class="form-group">
+<div [formGroup]="form" class="form-group">
     <label [attr.for]="fields.key" class="text-uppercase ts6">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
