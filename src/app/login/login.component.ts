@@ -52,7 +52,6 @@ export class LoginComponent implements OnInit {
           this.uidb36 = params['uidb36'];
           this.key = params['key'];
           this.resetPassword = true;
-          console.log(this.uidb36, this.key)
           this.createResetPasswordForm();
         } else {
           this.createLoginForm();
@@ -177,7 +176,15 @@ export class LoginComponent implements OnInit {
             }
         }, (error) => {
           this.loader = false;
-          this.errorMessage = error.toString();
+          if (error.hasOwnProperty('error')) {
+            if (typeof error.error === "object") {
+              if (error.error.hasOwnProperty('non_field_errors') && Array.isArray(error.error.non_field_errors)) {
+                this.errorMessage = error.error.non_field_errors.join("\r\n");
+              }
+            } else {
+              this.errorMessage = error.error.toString();
+            }
+          }
         });
       } else {
         this.loader = false;
