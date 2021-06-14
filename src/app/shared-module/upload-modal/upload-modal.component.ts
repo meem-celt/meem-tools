@@ -207,19 +207,9 @@ export class UploadModalComponent {
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();
-          if (doc['lineItems']) {
-            form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
-          } else {
-            form.append('lineItems', '[]');
-          }
-          form.append('roStartDate', doc['roDateRange'].split(',')[0]);
-          form.append('roEndDate', doc['roDateRange'].split(',')[1]);
-          form.append('lead', lead);
-          form.append('roDate', format(new Date(doc['roDate']), 'yyyy-MM-dd'));
-          form.append('roValue', doc['roValue']);
-          form.append('roNumber', doc['roNumber']);
-          form.append('name', doc['name']);
-          form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
+          const values = this.fieldCS.toValues(this.formFields, doc)
+          form = this.fieldCS.toFormDataFromJSON(values);
+          this.checkForMetaParams(form,doc);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -269,10 +259,10 @@ export class UploadModalComponent {
         } else {
           this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe(result => {
             if (result) {
-              this.setToast('Document metadata has been edited.');
+            this.setToast('Document metadata has been edited.');
             }
           }, error => {
-            this.setToast('Document metadata could not be edited.');
+           this.setToast('Document metadata could not be edited.');
           });
         }
       })
@@ -298,7 +288,7 @@ export class UploadModalComponent {
     let lead;
     let form;
     this.successUpload = 0;
-    this.overallForm.setErrors({'invalid': true});
+    this.overallForm.setErrors({ 'invalid': true });
 
     if (this.insidePane) {
       lead = this.navigateId;
@@ -311,20 +301,10 @@ export class UploadModalComponent {
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();
-          if (doc['lineItems']) {
-            form.append('lineItems', '[' + doc['lineItems'].map(item => item.id).join(',') + ']');
-          } else {
-            form.append('lineItems', '[]');
-          }
-          form.append('roStartDate', doc['roDateRange'].split(',')[0]);
-          form.append('roEndDate', doc['roDateRange'].split(',')[1]);
-          form.append('lead', lead);
+          const values = this.fieldCS.toValues(this.formFields, doc)
+          form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
-          form.append('roDate', format(new Date(doc['roDate']), 'yyyy-MM-dd'));
-          form.append('roValue', doc['roValue']);
-          form.append('roNumber', doc['roNumber']);
-          form.append('name', doc['name']);
-          form.append('roBrandName', doc['roBrandName'] ? doc['roBrandName'] : '');
+          this.checkForMetaParams(form,doc);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -458,6 +438,30 @@ export class UploadModalComponent {
       this.hide = false;
     }, 500);
     this.cdr.detectChanges();
+  }
+
+  checkForMetaParams(form,doc) {
+    if(this.meta) {
+      if(this.meta['isExtraParams']) {
+        if(this.meta['params']) {
+          this.meta['params'].forEach(param => {
+             if(param && param['checkFromDoc'] && param['key']) {
+               form.delete(param['key']);
+               if (doc[param['key']]) {
+                 form.append(param['key'], '[' + doc[param['key']].map(item => item.id).join(',') + ']');
+               } else {
+                 form.append(param['key'], '[]');
+               }
+             }
+             if(param && param['checkFromUrlParam']) {
+              let routes = this.router.url.split('/');
+              this.pageId = routes[routes.length - 1];
+              form.append(param['key'], this.pageId);
+            }
+          });
+        }
+      }
+    }
   }
 
 

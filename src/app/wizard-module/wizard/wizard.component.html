@@ -11,7 +11,7 @@
         </div>
         <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
             <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
-                <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.name"
+                <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
                     [order]="wizardTab.orderingNumber">
                 </wizard-tab>
             </div>
@@ -26,7 +26,8 @@
             <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
                 <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
                     <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
-                        (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup" [submit]="submit"
+                        (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
+                        [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
                     <wizard-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
@@ -39,6 +40,15 @@
                  <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
+                    <wizard-targeting 
+                        *ngSwitchCase="'targetingComponent'" 
+                        (valueUpdated)="changeTab($event)"
+                        [submit]="submit"
+                        [id]="id"
+                        [targetingData]="displayData" 
+                        [targetingType]="targetingType"
+                        [tabMeta]="activeWizardTab.meta">
+                    </wizard-targeting>
                 </div>
             </div>
         </div>
@@ -51,7 +61,7 @@
             <button (click)="handleTabChanged(1)" type="button" [disabled]="!isFormValid" class="btn wizard-btn ml-auto"
                 *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
                 Next
-                <span class="ml-1 icon2-chevron-right ic-10 btn-icon"></span>
+                <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
             <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
@@ -81,3 +91,6 @@
         </div>
     </div>
 </ng-template>
+
+<!-- Populate Metadata Modal-->
+<populate-metadata-modal (populateFromMetadata)="populateFromMetadataHandler($event)"></populate-metadata-modal>

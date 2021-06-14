@@ -96,7 +96,7 @@ export class EllipsesDirective implements AfterViewInit {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
     //topPosition
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop;
+    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
     let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2 + 50;
 
     // bottom position    

@@ -99,7 +99,8 @@ export class BasicComponent implements AfterViewInit {
        const t = {
          name: result['name'],
          url: result['url'] + 'search=',
-         model: result['content_type']['model']
+         model: result['content_type']['model'],
+         icon_classes: result['icon_classes']
        };
        this.searchModels.push(t);
      });
@@ -309,10 +310,6 @@ export class BasicComponent implements AfterViewInit {
    this.toggleView();
  }
  
- getContentIcon(content_type) {
-   return SearchConfig.CONTENT_ICONS[content_type];
- }
- 
  closeDialog() {
    this.dataShare.toggleGlobalSearch(false);
  }
@@ -392,6 +389,17 @@ export class BasicComponent implements AfterViewInit {
    this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
    this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
    this.renderer.setStyle(this.tooltip, `z-index`, 10000);
+ }
+
+ getContentIcon(model) {
+  return this.searchModels.find(el => el.model === model)['icon_classes'];
+ }
+
+ isHTMLString(value) {
+   if (value.includes("<div") || value.includes("<span")) {
+     return true;
+   }
+   return false;
  }
  
 }

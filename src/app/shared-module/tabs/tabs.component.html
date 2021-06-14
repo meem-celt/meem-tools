@@ -7,20 +7,20 @@
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
         id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
         aria-selected="true" (click)="loadTab(d)">
-        {{ d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
+        {{ d.displayName ? d.displayName : d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
     <div dropdown class="dropdown" *ngIf="dynamicTabData.length > 0">
-        <a class="nav-link loadingAnim"
-            [ngClass]="active == selectedTabOption.name ? 'active' : ''" 
-            (click)="isDynamicTabExpanded = !isDynamicTabExpanded" dropdownToggle
-            (clickOutside)="isDynamicTabExpanded = false">
+        <a (click)="loadDynamicTab(selectedTabOption)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
             {{selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
-            <span class="ic-12" [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+            <span class="ic-12 cursor" (clickOutside)="isDynamicTabExpanded = false"
+                (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
+                [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
-            <ng-container *ngFor="let option of dynamicTabData">
+            <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
                 <li role="menuitem" (click)="loadDynamicTab(option)">
-                    <a class="dropdown-item t-12 py-2">{{ option.name }} {{ getRowCount(option.name, option.countEndPoint) }}</a>
+                    <a class="dropdown-item t-12 py-2">{{ option.name }} {{ getRowCount(option.name,
+                        option.countEndPoint) }}</a>
                 </li>
             </ng-container>
         </ul>
@@ -45,7 +45,8 @@
     <!-- targeting's footer-->
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
+        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')"
+            [disabled]="isTargetingButtonDisabled">Update</button>
     </div>
     <div *ngSwitchCase="'datatableGenericFormComponent'">
         <span *ngTemplateOutlet="datatable_footer"></span>

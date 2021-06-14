@@ -1,6 +1,9 @@
 <div [formGroup]="form" class="form-group">
   <!-- <label [attr.for]="fields.key" *ngIf="fields.showLabel && fields.key !== 'lineItemOption'" class="ts6">{{fields.label}}</label> -->
-  <label [attr.for]="fields.key" class="text-uppercase ts6">{{fields.label}}</label>
+  <label [attr.for]="fields.key" class="text-uppercase ts6">
+    <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+    <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+  </label> 
   <br>
   <div class="d-flex justify-content-start">
       <div class="radio m-0 mr-3" *ngFor="let option of options;let i=index;">

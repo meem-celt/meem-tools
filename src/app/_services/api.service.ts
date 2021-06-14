@@ -548,7 +548,7 @@ export class ApiService {
   }
 
   getDocumentsArray(url, id) {
-    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems';
+    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems,ro_brand';
     return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });
   }
 
@@ -567,7 +567,7 @@ export class ApiService {
   submitApprovalForLead(leadId, data) {
     return this.http.post<any>(this.config.core + '/lead/' + leadId + '/validate_lead/', data, { headers: this.headers });
   }
-
+ 
   getWeekDays(cached = 5): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
@@ -592,12 +592,16 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }
 
-  pushCampaignToAdServer(campaignId, adServer_ids) {
-    return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+  pushCampaignORProposalToAdServer(context, campaignId, adServer_ids) {
+    return this.http.get<any>(this.config.core + `/${context}/` + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
   }
 
-  getCampaignPushStatus(campaignId) {
-    return this.http.get<any>(this.config.core + '/campaign/' + campaignId + '/getCampaignPushStatus/', { headers: this.headers });
+  getCampaignORProposalPushStatus(context, campaignId) {
+    let detailRoute = '/getCampaignPushStatus/';
+    if (context === 'proposal') {
+      detailRoute = '/get_proposal_push_status/';
+    }
+    return this.http.get<any>(this.config.core + `/${context}/` + campaignId + detailRoute, { headers: this.headers });
   }
 
   uploadBulkGoalExcel(data) {

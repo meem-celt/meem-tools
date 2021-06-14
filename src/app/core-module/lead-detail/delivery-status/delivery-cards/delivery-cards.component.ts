@@ -1,6 +1,7 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 
 @Component({
   selector: 'app-delivery-cards',
@@ -13,6 +14,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
   midLength: number = 0;
 
   @Input() public deliveryData: any;
+  @Input() public goalPushComponent;
   @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
   rightScrollEnds = true;
@@ -21,7 +23,8 @@ export class DeliveryCardsComponent implements AfterViewInit {
   bottomData = [];
   constructor(private router:Router,
     private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private errorsHandling : ErrorHandlingService) {
   }
   ngAfterViewInit() {
     //Called after ngAfterContentInit when the component's view has been initialized. Applies to components only.
@@ -78,5 +81,9 @@ export class DeliveryCardsComponent implements AfterViewInit {
     // this.router.navigate(['core/goalDetail/'+goal.id]);
 
     this.dataShare.toggleGoalPane({'isOpened': true, 'id': goal.id, 'activeURL': this.router.url});
+  }
+
+  openErrorState() {
+    this.errorsHandling.open();
   }
 }

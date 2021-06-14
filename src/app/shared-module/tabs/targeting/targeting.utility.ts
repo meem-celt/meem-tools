@@ -119,7 +119,7 @@ export class TargetingUtlity {
                 }
             }
         } else {
-            if (formArrayName == "keyValueTargeting" && values) {
+            if (formArrayName == "keyValueTargeting" && Array.isArray(values) && values.length > 0) {
                 values.forEach(val => {
                     let section = [];
                     val.forEach(element => {
@@ -242,6 +242,19 @@ export class TargetingUtlity {
                                 });
                             };
                         }
+                    } else {
+                        allFormConfigurations[result][0].fields.forEach(field => {
+                            if(data.hasOwnProperty(field.key)) {
+                                if(formWizard) {
+                                    if(!localStorageData[result]) {
+                                        localStorageData[result] = {};
+                                    }
+                                    localStorageData[result][field.key] = data[field.key];
+                                } else {
+                                  submissionData[field.key] = data[field.key];
+                                }
+                            }
+                        });
                     }
                 });
             }
@@ -369,16 +382,30 @@ export class TargetingUtlity {
                     allFormConfigurations[preset.form__name][0].fields.forEach(form => {
                         const key = form.key;
                         let values = [];
-                        if (currentForm.value[key]) {
-                            currentForm.value[key].filter(val => {
-                                if (formWizard) {
-                                    values.push(val);
-                                } else {
-                                    if (val.hasOwnProperty('id')) {
-                                        values.push(val['id']);
+                        if(key === 'allowedCities' || key === 'deniedCities' || key === 'allowedRegions' || key === 'deniedRegions') {
+                            if (currentForm.value[key]) {
+                                currentForm.value[key].filter(val => {
+                                    if (formWizard) {
+                                        values.push(val);
+                                    } else {
+                                        if (val.hasOwnProperty('location')) {
+                                            values.push(val['location']);
+                                        }
                                     }
-                                }
-                            });
+                                });
+                            }
+                        } else {
+                            if (currentForm.value[key]) {
+                                currentForm.value[key].filter(val => {
+                                    if (formWizard) {
+                                        values.push(val);
+                                    } else {
+                                        if (val.hasOwnProperty('id')) {
+                                            values.push(val['id']);
+                                        }
+                                    }
+                                });
+                            }
                         }
                         submissionData['targetingJSON'][preset.form__name][key] = values;
                     });
@@ -397,7 +424,7 @@ export class TargetingUtlity {
                                 }
                             });
                         } else {
-                            if (currentFormValues["keyValueTargeting"]) {
+                            if (currentFormValues["keyValueTargeting"] && Array.isArray(currentFormValues["keyValueTargeting"])) {
                                 currentFormValues["keyValueTargeting"].forEach(element => {
                                     let sectionKeyValue = [];
                                     element.forEach(data => {
@@ -452,6 +479,7 @@ export class TargetingUtlity {
                                     });
                                 } else {
                                     dayPartTargetingValues.forEach(value => {
+                                        this.checkIfArrayOfObject(value);
                                         dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
                                     });
                                 }
@@ -466,9 +494,11 @@ export class TargetingUtlity {
                                 }
                             }
                         } else {
-                            if (currentFormValues['dayPartTargeting']) {
+                            if (currentFormValues['dayPartTargeting'] && currentFormValues['dayPartTargeting']['dayParts'] && currentFormValues['dayPartTargeting']['dayParts'].length > 0) {
                                 currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
+                                    this.checkIfArrayOfObject(value);
                                     dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                    currentFormValues['dayPartTargeting']['timeZone'];
                                 });
                             } 
                         }
@@ -491,5 +521,27 @@ export class TargetingUtlity {
         });
 
         return submissionData;
+    }
+
+    setData(currentForm,key,param,formWizard,values) {
+        if (currentForm.value[key]) {
+            currentForm.value[key].filter(val => {
+                if (formWizard) {
+                    values.push(val);
+                } else {
+                    if (val.hasOwnProperty(param)) {
+                        values.push(val[param]);
+                    }
+                }
+            });
+        }
+    }
+        
+    public static checkIfArrayOfObject(value) {
+        let isArray = value.days.some(el => typeof(el) === 'object');
+        if(isArray) {
+            value.days = value.days.map(el => { return el.name });
+        }
+        return value;
     }
 }

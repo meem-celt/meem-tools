@@ -276,7 +276,7 @@ export class FieldControlService {
             if (field.metaData['range_keys']) {
               const startKey = field.metaData['range_keys']['start_date'];
               const endKey = field.metaData['range_keys']['end_date'];
-              if (value[startKey] && value[endKey]) {
+              if (value && value[startKey] && value[endKey]) {
                 formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
               }
             }
@@ -435,7 +435,11 @@ export class FieldControlService {
           }
           break;
           default:
-            values[field['key']] = formValue[field['key']];
+            if (field['metaData']['forAPI']) {
+              values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
             break;
       }
     });
@@ -457,7 +461,6 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
-        case (InputFieldConfig.datepickerRangeWithTimepicker):
         case (InputFieldConfig.comboFormDatepicker):
         case (InputFieldConfig.datepickerRangeWithTimepicker):
           if (formValue[field['key']]) {
@@ -586,11 +589,23 @@ export class FieldControlService {
               keys.push(field.metaData['range_keys']['start_dateTime']);
             }
           }
+        case (InputFieldConfig.datepickerRangeWithTimepicker):
+          if ('metaData' in field && 'range_keys' in field.metaData) {
+            keys.push(field.metaData['range_keys']['start_date'])
+            keys.push(field.metaData['range_keys']['end_date'])
+            keys.push(field.metaData['range_keys']['start_time'])
+            keys.push(field.metaData['range_keys']['end_time'])
+          }
           break;
         case (InputFieldConfig.typeheadDropdown):
           if ('metaData' in field && 'additional_keys' in field.metaData) {
             field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
           }         
+          break;
+        case (InputFieldConfig.simpleDropDown):
+          if ('metaData' in field && 'additional_keys' in field.metaData) {
+            field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
+          }          
           break;
       }
     });
