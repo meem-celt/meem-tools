@@ -114,6 +114,8 @@ export class LoginComponent implements OnInit {
         label: 'EMAIL',
         required: true,
         order: 1,
+        regex: "^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$",
+        errorLabel: "Email"
       }),
     ];
     this.loginFields = forgot;

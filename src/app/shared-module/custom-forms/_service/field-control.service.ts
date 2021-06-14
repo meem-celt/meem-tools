@@ -50,7 +50,7 @@ export class FieldControlService {
 
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
-      group[field.key] = field.required ? new FormControl(value || '', Validators.required)
+      group[field.key] = field.required ? new FormControl(value || '', this.getValidatorList(field))
         : new FormControl(value || '');
     });
     return new FormGroup(group);
