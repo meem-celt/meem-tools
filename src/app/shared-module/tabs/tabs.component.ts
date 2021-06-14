@@ -200,6 +200,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             let loopTab = { ...result[0].tab[1] };
             loopTab['countEndPoint'] = loopTab['countEndPoint'];
             loopTab['name'] = value.name;
+            loopTab['displayName'] = value.name;
             loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
             if (index < result[0].tab[1]['metaFilters']['showMax']) {
               this.data.push(loopTab);
