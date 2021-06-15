@@ -88,7 +88,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
         lead = lead['id'];
       }
       this.service.getLead(lead.toString(), {'fields': 'display_currency_exchange'}).subscribe(result => {
-        if (result && result.hasOwnProperty('display_currency_exchange')) {
+        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
           this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
         }
       })

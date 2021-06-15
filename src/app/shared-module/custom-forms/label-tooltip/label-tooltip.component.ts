@@ -54,6 +54,8 @@ export class LabelTooltipComponent implements AfterViewInit {
     if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
             && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
       return this.fields.metaData.labelTooltip;
+    } else if(!this.fields.metaData.hasOwnProperty('appendText')) {
+      return this.fields.metaData.labelTooltip;
     }
     return null;
   }

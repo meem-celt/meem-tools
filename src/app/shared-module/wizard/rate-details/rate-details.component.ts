@@ -158,9 +158,18 @@ export class RateDetailsComponent implements OnInit {
           if (!field['metaData']) {
             field['meta'] = {};
           }
-          field['metaData']['labelTooltip'] = "1 " + result['baseCurrencySymbol'] + " = " + result['exchangeRate'] + " " + result['baseCurrencyShortForm'];
+          field['metaData']['labelTooltip'] = "1 " + result['baseCurrencyShortForm'] + " = " + result['exchangeRate'] + " " + result['targetCurrencyShortForm'];
         }
-      })
+      });
+    }, (error) => {
+      this.fields.forEach(field => {
+        if (field.key === "originalRate") {
+          if (!field['metaData']) {
+            field['meta'] = {};
+          }
+          field['metaData']['labelTooltip'] = null;
+        }
+      });
     });
   }
 
