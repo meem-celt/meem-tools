@@ -70,7 +70,7 @@
               <div class="sbh-12 ml-3 mt-4 d-color"> {{ overrideRevenueIdsArr[j].month }}
                 {{ overrideRevenueIdsArr[j].monthName | date: "MMMM 'yyyy" }} </div>
               <div *ngFor="let field of reconFormFields;let fieldIndex = index;" class="mt-3"
-                [ngClass]="{'flex-grow-1' : field.key === 'reconDateRange',
+                [ngClass]="{'flex-grow-1' : field.key === 'reconDateRange', 'd-none' : field.controlType === 'multiSelectCheckboxDropdown',
                  'col-12' : field.key === 'reconDateRange', 'col-4-5' : fieldIndex%2 !== 0 && field.key !== 'reconDateRange',
                  'col-7-5' : fieldIndex%2 === 0 && field.key !== 'reconDateRange'}">
                 <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'reconDateRange'">
