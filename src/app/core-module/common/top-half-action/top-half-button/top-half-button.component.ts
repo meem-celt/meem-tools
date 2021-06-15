@@ -24,6 +24,8 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   confirmModalText;
   isSubmit = false;
   buttonText;
+  selectedTeam: string = '';
+  show: boolean = false;
   clientNameConventions = [];
   teams = [];
   typeName = 'lead';
@@ -51,6 +53,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         el[key[0]]['name'] = key[0]; 
         this.teams.push(el[key[0]]);
       })
+      this.selectedTeam = this.teams[0]['name'];
     })
 
     this.includeIconRoutes.forEach(route => {
@@ -83,8 +86,13 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   openConfirmModal(text, team = null) {
+    if (text  === 'isNotifyTeam') {
+      this.selectedTeam = team;
+      this.confirmModalText = `Are you sure you want to notify the ${team} team?`;
+    } else {
+      this.confirmModalText = 'Are you sure you want brief to push to PTP?';
+    }
     this.buttonText = text;
-    this.confirmModalText = text === 'isNotifyTeam' ? 'Are you sure you want to notify the MSI team?' : 'Are you sure you want brief to push to PTP?';
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
 

@@ -1,7 +1,15 @@
 <div class="d-flex flex-row">
-    <div class="positon-absolute dropdown-content" *ngIf="show">
-        <option class="dropdown-options cursor" *ngFor="let team of teams"
-            (click)="openConfirmModal('notifyTeam', team)">Notify {{team.name}}</option>
+    <div class="mx-2" *ngIf="isNotifyTeam">
+        <button (clickOutside)="show=false"
+            class="btn btn-primary btn-md t-12 align-middle" style="display: block !important">
+            <div class="d-flex flex-row">
+                <span class="text-nowrap">Notify {{ selectedTeam }}</span>
+                <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-16 pl-2" (click)="show = !show"></span>
+            </div>
+        </button>
+        <div class="positon-absolute dropdown-content" *ngIf="show">
+            <option class="dropdown-options cursor" *ngFor="let opt of teams" (click)="openConfirmModal('isNotifyTeam', opt.name);show=false">{{opt.name}}</option>
+        </div>
     </div>
     <button *ngIf="isPushToPTP" (click)="openConfirmModal('pushToPTP')"
         class="btn btn-primary btn-md t-12 text-nowrap mr-n4 ml-2">Push To
@@ -27,10 +35,10 @@
                 [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'">{{ cancelText }}</button>
             <button *ngIf="isNotifyTeam" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap"
                 [disabled]="isSubmit" [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'"
-                [hidden]="buttonText !== 'notifyTeam'">Notify MSI</button>
+                [hidden]="buttonText !== 'isNotifyTeam'">Notify {{selectedTeam}}</button>
             <button *ngIf="isPushToPTP" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap"
                 [disabled]="isSubmit" [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'"
-                [hidden]="buttonText === 'notifyTeam'">Push To PTP</button>
+                [hidden]="buttonText === 'isNotifyTeam'">Push To PTP</button>
         </div>
     </div>
 </ng-template>
