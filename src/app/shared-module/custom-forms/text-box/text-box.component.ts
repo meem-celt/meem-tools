@@ -50,6 +50,7 @@ export class TextBoxComponent implements AfterViewInit {
       }
     });
     this.addFilterParams();
+    this.changeLableBasedOnLeadCurrency();
     this.cdr.detectChanges();
   }
 
@@ -180,5 +181,30 @@ export class TextBoxComponent implements AfterViewInit {
          }
        }
     }
-  } 
+  }
+  
+  changeLableBasedOnLeadCurrency() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty('appendCurrency')) {
+      let lead;
+      switch (this.fields.metaData['appendCurrency']['type']) {
+        case "localStorage":
+          lead = JSON.parse(localStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']))[this.fields.metaData['appendCurrency']['key']];
+          break;
+        case "sessionStorage":
+          lead = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']))[this.fields.metaData['appendCurrency']['key']];
+          break;
+        case "form":
+          lead =this.form.controls[this.fields.metaData['appendCurrency']['key']].value;
+          break;
+      }
+      if (lead.hasOwnProperty("id")) {
+        lead = lead['id'];
+      }
+      this.service.getLead(lead.toString(), {'fields': 'display_currency_exchange'}).subscribe(result => {
+        if (result && result.hasOwnProperty('display_currency_exchange')) {
+          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
+        }
+      })
+    }
+  }
 }

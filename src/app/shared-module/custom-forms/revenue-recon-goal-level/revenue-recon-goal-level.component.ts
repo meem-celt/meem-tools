@@ -57,6 +57,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
     });
     this.form = this.fieldCS.toFormGroup([]);
     this.reconForm = this.fieldCS.toFormGroup([]);
+    sessionStorage.setItem("recon", JSON.stringify({"lead": this.leadId}));
   }
 
   ngOnInit(): void {
@@ -130,6 +131,11 @@ export class RevenueReconGoalLevelComponent implements OnInit {
             this.formArr[i].data[0].controls["reconciledDeliveredRevenue"].setValue(this.subCampaignData[i].overriddenDeliveredRevenue);
             this.formArr[i].data[0].controls["actualBookedRevenue"].setValue(this.subCampaignData[i].actual_booked_revenue);
             this.formArr[i].data[0].controls["actualDeliveredRevenue"].setValue(this.subCampaignData[i].actual_delivered_revenue);
+            if (this.subCampaignData[i].exchangeRate > 1) {
+              this.formArr[i].data[0].controls["exchangeRate"].setValue(this.subCampaignData[i].exchangeRate);
+            } else {
+              this.formArr[i].data[0].controls["exchangeRate"].disable();
+            }
             this.overrideRevenueIdsArr[i].overrideBookedRevenue = this.subCampaignData[i].overrideBookedRevenue;
             this.overrideRevenueIdsArr[i].overrideDeliveredRevenue = this.subCampaignData[i].overrideDeliveredRevenue;
             this.overrideRevenueIdsArr[i]['month'] = `Month ${i + 1} - `;
@@ -197,6 +203,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
 
       campaign['overriddenDeliveredRevenue'] = formData.controls['reconciledDeliveredRevenue'].value;
       campaign['overrideDeliveredRevenue'] = this.overrideRevenueIdsArr[index].overrideDeliveredRevenue;
+      campaign['exchangeRate'] = formData.controls['exchangeRate'].value;
       submissionData['subCampaign'].push(campaign);
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {

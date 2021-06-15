@@ -139,6 +139,7 @@ import { ClientNameConventionService } from '../_services/clientNameConvention.s
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
+import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -256,7 +257,8 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     ClientNameConventionPipe,
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
+    LabelTooltipComponent
   ],
   imports: [
     CommonModule,

@@ -1,5 +1,6 @@
 import { AfterContentInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-discount-calculator',
@@ -12,7 +13,8 @@ export class DiscountCalculatorComponent implements AfterContentInit {
 
   discount = 0;
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef,
+    private service: ApiService) { }
 
   ngAfterContentInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -30,6 +32,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
       }
     }
     this.calculateDiscount();
+    this.changeLableBasedOnLeadCurrency()
   }
 
   calculateDiscount() {
@@ -65,5 +68,30 @@ export class DiscountCalculatorComponent implements AfterContentInit {
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
     this.calculateDiscount();
+  }
+
+  changeLableBasedOnLeadCurrency() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty('appendCurrency')) {
+      let lead;
+      switch (this.fields.metaData['appendCurrency']['type']) {
+        case "localStorage":
+          lead = JSON.parse(localStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']))[this.fields.metaData['appendCurrency']['key']];
+          break;
+        case "sessionStorage":
+          lead = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']))[this.fields.metaData['appendCurrency']['key']];
+          break;
+        case "form":
+          lead =this.form.controls[this.fields.metaData['appendCurrency']['key']].value;
+          break;
+      }
+      if (lead.hasOwnProperty("id")) {
+        lead = lead['id'];
+      }
+      this.service.getLead(lead.toString(), {'fields': 'display_currency_exchange'}).subscribe(result => {
+        if (result && result.hasOwnProperty('display_currency_exchange')) {
+          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
+        }
+      })
+    }
   }
 }
