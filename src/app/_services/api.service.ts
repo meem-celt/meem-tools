@@ -620,8 +620,8 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/' + type + '/bulk_upload_preview/', data, { headers: new HttpHeaders() });
   }
 
-  notifyMSIteam(data) {
-    return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyMSITeam/', data, {headers: new HttpHeaders()});
+  notifyTeam(data) {
+    return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyTeams/', data, {headers: new HttpHeaders()});
   }
 
   pushToPTP(data) {

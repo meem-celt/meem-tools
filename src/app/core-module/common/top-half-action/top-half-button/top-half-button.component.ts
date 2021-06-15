@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 
 @Component({
@@ -13,7 +14,7 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
   styleUrls: ['./top-half-button.component.scss']
 })
 export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy {
-  isNotifyMSI = false;
+  isNotifyTeam = false;
   isPushToPTP = false;
   pageId;
   includeIconRoutes = ['leadDetail'];
@@ -24,11 +25,13 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   isSubmit = false;
   buttonText;
   clientNameConventions = [];
+  teams = [];
   typeName = 'lead';
   private routeSub: Subscription;
   constructor(private router: Router,
     private modalService: BsModalService,
     private api: ApiService,
+    private preferences: PrefrencesService,
     private route: ActivatedRoute,
     private snackbarService: SnackbarService,
     private pageConfig: PageComponentActionsService,
@@ -41,15 +44,24 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.pageId = params['id'];
     });
 
+    this.preferences.getPreferences().subscribe(result => {
+      let teams_mapping = JSON.parse(result[result.findIndex(x => x['name'] ==="team_and_notification_types_mapping")]['value']);
+      teams_mapping.forEach(el => {
+        let key = Object.keys(el); 
+        el[key[0]]['name'] = key[0]; 
+        this.teams.push(el[key[0]]);
+      })
+    })
+
     this.includeIconRoutes.forEach(route => {
       if (route === 'leadDetail' && this.router.url.includes(route)) {
         this.pageConfig.getPageComponentActions().subscribe(result => {
-          const isNotifyMSI = result.findIndex(el => el.name === "notifyMSI");
+          const isNotifyTeam = result.findIndex(el => el.name === "notifyMSI");
           const pushToPTP = result.findIndex(el => el.name === "pushToPTP");
-          if (isNotifyMSI > -1) {
-            this.isNotifyMSI = true;
+          if (isNotifyTeam > -1) {
+            this.isNotifyTeam = true;
           } else {
-            this.isNotifyMSI = false;
+            this.isNotifyTeam = false;
           }  
 
           if (pushToPTP > -1) {
@@ -70,30 +82,29 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     this.modalService.hide(22);
   }
 
-  openConfirmModal(text) {
+  openConfirmModal(text, team = null) {
     this.buttonText = text;
-    this.confirmModalText = text === 'notifyMSI' ? 'Are you sure you want to notify the MSI team?' : 'Are you sure you want brief to push to PTP?';
+    this.confirmModalText = text === 'isNotifyTeam' ? 'Are you sure you want to notify the MSI team?' : 'Are you sure you want brief to push to PTP?';
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
 
   checkForSumbit() {
     switch (this.buttonText) {
-      case ('notifyMSI'):
-        this.notifyMSITeam();
+      case ('isNotifyTeam'):
+        this.notifyTeam();
         break;
-      case ('pushToPTP'):
+      case ('isNotifyTeam'):
         this.pushToPTP();
         break;
     }
   }
 
-  notifyMSITeam() {
+  notifyTeam() {
     if(this.pageId) {
       let data = {'lead_id' : this.pageId};
       this.isSubmit = true;
-      this.api.notifyMSIteam(data).subscribe(res => {
+      this.api.notifyTeam(data).subscribe(res => {
         if(res){
-         // window.open('tickets/ticketDetail/' + res.id, '_blank');
           this.modalService.hide(22);
           this.isSubmit = false;
           this.setToast('Ticket successfully created');    
@@ -101,7 +112,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       }, () => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast('Notify to MSI team failed');   
+        this.setToast('Notify to team failed');   
       });
     }
   }

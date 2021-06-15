@@ -1,7 +1,10 @@
 <div class="d-flex flex-row">
-    <button class="btn btn-primary btn-md t-12 text-nowrap mr-2 ml-4" *ngIf="isNotifyMSI" (click)="openConfirmModal('notifyMSI')">Notify
-        MSI</button>
-    <button *ngIf="isPushToPTP" (click)="openConfirmModal('pushToPTP')" class="btn btn-primary btn-md t-12 text-nowrap mr-n4 ml-2">Push To
+    <div class="positon-absolute dropdown-content" *ngIf="show">
+        <option class="dropdown-options cursor" *ngFor="let team of teams"
+            (click)="openConfirmModal('notifyTeam', team)">Notify {{team.name}}</option>
+    </div>
+    <button *ngIf="isPushToPTP" (click)="openConfirmModal('pushToPTP')"
+        class="btn btn-primary btn-md t-12 text-nowrap mr-n4 ml-2">Push To
         PTP</button>
 </div>
 
@@ -9,9 +12,9 @@
     <div class="close-confirm-modal bw-color">
         <div class="position-absolute w-100 h-100 spinner" *ngIf="isSubmit">
             <div class="d-flex text-center align-items-center">
-              <span class="spinner-border text-primary align-middle"></span>
+                <span class="spinner-border text-primary align-middle"></span>
             </div>
-          </div>
+        </div>
         <div class="modal-body p-4">
             <div class="row">
                 <div class="col">
@@ -21,11 +24,13 @@
         </div>
         <div class="footer row m-0">
             <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isSubmit"
-            [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'">{{ cancelText }}</button>
-            <button *ngIf="isNotifyMSI" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap" [disabled]="isSubmit"
-            [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'" [hidden]="buttonText !== 'notifyMSI'">Notify MSI</button>
-            <button *ngIf="isPushToPTP" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap" [disabled]="isSubmit"
-            [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'" [hidden]="buttonText === 'notifyMSI'">Push To PTP</button>
+                [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'">{{ cancelText }}</button>
+            <button *ngIf="isNotifyTeam" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap"
+                [disabled]="isSubmit" [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'"
+                [hidden]="buttonText !== 'notifyTeam'">Notify MSI</button>
+            <button *ngIf="isPushToPTP" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap"
+                [disabled]="isSubmit" [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'"
+                [hidden]="buttonText === 'notifyTeam'">Push To PTP</button>
         </div>
     </div>
 </ng-template>
