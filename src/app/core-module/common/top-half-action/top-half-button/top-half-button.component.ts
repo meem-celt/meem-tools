@@ -109,7 +109,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
 
   notifyTeam() {
     if(this.pageId) {
-      let data = {'lead_id' : this.pageId};
+      let data = {'lead_id' : this.pageId, 'team_name': this.selectedTeam};
       this.isSubmit = true;
       this.api.notifyTeam(data).subscribe(res => {
         if(res){
