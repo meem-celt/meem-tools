@@ -81,7 +81,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       })
       this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
-        console.log(result, 'abcd');
         if (result) {
           this.loaded = false;
           let tab = this.data.find(item => item.displayName === result);

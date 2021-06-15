@@ -166,31 +166,25 @@ export class FilePreviewComponent {
       switch (this.docFormGroup) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            }
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
             }
-          })
+          });
           break;
         case 'uploadDealGridLeadForm':
           this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            }
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
             }
-          })
+          });
           break;
         case 'uploadSupportingDocsLeadForm':
           this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            }
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();

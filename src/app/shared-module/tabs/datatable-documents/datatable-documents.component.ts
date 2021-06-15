@@ -15,6 +15,8 @@ export class DatatableDocumentsComponent implements OnInit {
   public loaded: boolean = false;
   public urlId: string;
 
+  public reloadSubscription;
+
   // Document Arrays
   public roDocuments = [];
   public dealGridDocuments = [];
@@ -30,7 +32,16 @@ export class DatatableDocumentsComponent implements OnInit {
 
   public uploadFormGroup: string = '';
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) { }
+  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) {
+    this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+      if (result) {
+        this.roDocuments = [];
+        this.dealGridDocuments = [];
+        this.supportingDocuments = [];
+        this.getDocuments();
+      }
+    })
+  }
 
   ngAfterViewInit() {
     this.route.params.subscribe(params => {
