@@ -41,14 +41,6 @@ export class EditButtonComponent implements AfterViewInit {
             this.setFormType(buttonConfig);
           }
           this.editConfig = buttonConfig[0];
-          this.clientNameService.getClientNameConventions().subscribe(result => {
-            if (result && Array.isArray(result)) {
-              const index = result.findIndex(el => el.identifiers.toLowerCase() === buttonConfig[0].name.toLowerCase());
-              if (index >= 0) {
-                buttonConfig[0]['name'] = result[index]['value'].toString();
-              }
-            }
-          })
         } else {
           this.editConfig = null;
         }
