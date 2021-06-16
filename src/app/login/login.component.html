@@ -5,7 +5,8 @@
         </div>
         <div class="col-4 bw-color p-5 rounded">
             <div *ngIf="client" class="d-flex align-items-center justify-content-between">
-                <span class="d-color t-28"> {{ forgotPassword || forgotPasswordSuccess ? 'Forgot password' :  'Login to ' + client.client_id }}</span>
+                <span class="d-color t-28" *ngIf="!resetPassword"> {{ forgotPassword || forgotPasswordSuccess ? 'Forgot password' :  'Login to ' + client.client_id }}</span>
+                <span class="d-color t-28" *ngIf="resetPassword">Reset Password</span>
                 <img [src]="client.client_logo" width="60" height="60" *ngIf="client.client_logo">
                 <img src="./assets/images/voiro_logo.svg" alt="" width="60" height="60" *ngIf="!client.client_logo">
             </div>
@@ -13,12 +14,12 @@
                 Forgotten your password? Enter your e-mail address below, and we’ll send you an e-mail with a link allowing you to reset it.
             </div>
 
-            <div class="cg-color mt-5" [ngClass]="forgotPasswordSuccess ? 'd-block' : 'd-none'">
+            <div class="cg-color mt-5" [ngClass]="forgotPasswordSuccess && !resetPasswordSuccess ? 'd-block' : 'd-none'">
                 <div class="sbh-16">
-                    Please check your email! 
+                    {{ resetPasswordSuccess ? '' : 'Please check your email!' }} 
                 </div>
                 <div>
-                    We just sent you an email with a link to reset your password.
+                    {{ resetPasswordSuccess ? '' : 'We just sent you an email with a link to reset your password.' }} 
                 </div>
             </div>
 
@@ -34,7 +35,7 @@
                     <button class="btn btn-link" (click)="createForgotForm()">Forgot your password?</button>
                 </div>
                 <div class="d-flex justify-content-center links" *ngIf="(forgotPassword || resetPassword)">
-                    <button class="btn btn-link" (click)="createLoginForm()">Back to Sign In?</button>
+                    <button class="btn btn-link" (click)="createLoginForm()">Back to Login?</button>
                 </div>
             </div>
 

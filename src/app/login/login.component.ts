@@ -31,6 +31,7 @@ export class LoginComponent implements OnInit {
   formAutofilled: boolean = false;
   loader = false;
   forgotPasswordSuccess = false;
+  resetPasswordSuccess = false;
 
   resetPassword = false;
 
@@ -79,6 +80,7 @@ export class LoginComponent implements OnInit {
     this.forgotPassword = false;
     this.resetPassword = false;
     this.forgotPasswordSuccess = false;
+    this.resetPasswordSuccess = false;
     this.buttonText = 'Login';
     let login: BaseInputField<any>[] = [
       new TextboxField({
@@ -106,6 +108,7 @@ export class LoginComponent implements OnInit {
     this.successMessage = null;
     this.forgotPassword = true;
     this.resetPassword = false;
+    this.resetPasswordSuccess = false;
     this.buttonText = 'Send reset link';
     let forgot: BaseInputField<any>[] = [
 
@@ -114,7 +117,7 @@ export class LoginComponent implements OnInit {
         label: 'EMAIL',
         required: true,
         order: 1,
-        regex: "^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$",
+        regex: "[a-zA-Z0-9.-_]{1,}@[a-zA-Z.-]{2,}[.]{1}[a-zA-Z]{2,}",
         errorLabel: "Email"
       }),
     ];
@@ -126,6 +129,7 @@ export class LoginComponent implements OnInit {
     this.errorMessage = null;
     this.successMessage = null;
     this.resetPassword = true;
+    this.resetPasswordSuccess = false;
     this.buttonText = 'Reset Password';
     let forgot: BaseInputField<any>[] = [
 
@@ -173,8 +177,10 @@ export class LoginComponent implements OnInit {
         this.service.postRestPassword(data).subscribe(result => {
           this.loader = false;
             if (result) {
+              this.forgotPasswordSuccess = true;
               this.successMessage = result['message'];
               this.errorMessage = "";
+              this.resetPasswordSuccess = true;
             }
         }, (error) => {
           this.loader = false;
@@ -201,7 +207,7 @@ export class LoginComponent implements OnInit {
       this.service.postRequestRestPassword(data).subscribe(result => {
         this.forgotPasswordSuccess = true;
         this.loader = false;
-        this.successMessage = result['message'];
+        // this.successMessage = result['message'];
       }, error => {
         console.log(error);
         this.loader = false;
