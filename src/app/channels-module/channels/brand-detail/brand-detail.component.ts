@@ -31,7 +31,7 @@ export class BrandDetailComponent implements OnInit {
   revenueLoaded = false;
   summaryLoaded = false;
   metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
-  channelsMetaParams = { 'fields': 'advertiser,vertical,salesPerson', 'depth': '1' };
+  channelsMetaParams = { 'fields': 'advertiser,salesPerson', 'depth': '1' };
 
   dataSubscription: any;
   editButtonToggle = false;

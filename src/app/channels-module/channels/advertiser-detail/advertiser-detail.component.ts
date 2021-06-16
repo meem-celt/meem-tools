@@ -84,7 +84,7 @@ export class AdvertiserDetailComponent implements OnInit {
           if (res.hasOwnProperty(key) && res[key].length > 0 && res[key][0].hasOwnProperty('user')) {
             name = res[key].map(el => el.user.first_name).join(", ");
           }
-          this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: {'name' : name } });
+          this.advertiserMetaData.push({ name: 'Account Managers', value: {'name' : name } });
         } else {
           this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
         }
