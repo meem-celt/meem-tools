@@ -123,7 +123,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setIDName({ "id": this.form.controls[this.fields.key].value });
         }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
-          this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+          this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
         }
       }
       if (!this.dropDown) {
