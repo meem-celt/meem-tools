@@ -9,8 +9,11 @@
             padding: 24px 20px 16px 24px;
             border-bottom: 1px solid #e2e3eb;
         }
+        .calc-height {
+            height: calc(100% - 60px);
+            padding: 5px 0;
+        }
         .timeline {
-            height: 100%;
             overflow-y: auto;
             .timeline-node {
                 padding: 0 24px 0 60px;
