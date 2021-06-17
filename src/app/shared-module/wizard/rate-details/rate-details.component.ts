@@ -183,13 +183,14 @@ export class RateDetailsComponent implements OnInit {
     });
 
     // Subscribe to form changes to set rates.
-    combineLatest(
-      [this.form.controls['rate'].valueChanges,
-      this.form.controls['quantity'].valueChanges
-      ])
+    combineLatest([
+      this.form.get('rate').valueChanges.pipe(),
+      this.form.get('quantity').valueChanges.pipe(),
+      this.form.get('originalRate').valueChanges.pipe(),
+    ])
       .pipe(debounceTime(500))
       .subscribe(change => {
-        let val = {rate: change[0], quantity: change[1]};
+        let val = {rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value};
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
             this.selectedRateCard['divider'] = result['divider'];
