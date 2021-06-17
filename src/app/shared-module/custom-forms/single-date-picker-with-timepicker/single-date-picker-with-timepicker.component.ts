@@ -78,15 +78,17 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    if(event){
+    if(event && !isNaN(event.getTime())){
       if (typeof event === 'string') {
         event = new Date(event);
       }
-      this.preselect = event;
-      this.form.controls[this.fields.key].setValue(this.preselect);
+      setTimeout(() => {
+        this.preselect = event;
+        this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].markAsTouched();
+      }, 100);
     }
   }
-
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
