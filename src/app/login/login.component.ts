@@ -196,7 +196,8 @@ export class LoginComponent implements OnInit {
         });
       } else {
         this.loader = false;
-        this.errorMessage = "Password Doesn't Match";
+        // this.loginForm.controls['password'].setErrors({"customError": "Password doesn't match"});
+        this.loginForm.controls['re_password'].setErrors({"customError": "Password doesn't match"});
       }
     }
   }

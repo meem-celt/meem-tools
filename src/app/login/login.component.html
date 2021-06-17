@@ -14,9 +14,9 @@
                 Forgotten your password? Enter your e-mail address below, and we’ll send you an e-mail with a link allowing you to reset it.
             </div>
 
-            <div class="cg-color mt-5" [ngClass]="forgotPasswordSuccess && !resetPasswordSuccess ? 'd-block' : 'd-none'">
+            <div class="cg-color mt-5" [ngClass]="forgotPasswordSuccess ? 'd-block' : 'd-none'">
                 <div class="sbh-16">
-                    {{ resetPasswordSuccess ? '' : 'Please check your email!' }} 
+                    {{ resetPasswordSuccess ? 'Password reset successfully' : 'Please check your email!' }} 
                 </div>
                 <div>
                     {{ resetPasswordSuccess ? '' : 'We just sent you an email with a link to reset your password.' }} 
@@ -35,7 +35,7 @@
                     <button class="btn btn-link" (click)="createForgotForm()">Forgot your password?</button>
                 </div>
                 <div class="d-flex justify-content-center links" *ngIf="(forgotPassword || resetPassword)">
-                    <button class="btn btn-link" (click)="createLoginForm()">Back to Login?</button>
+                    <button class="btn btn-link" (click)="createLoginForm()">Go to Login</button>
                 </div>
             </div>
 
@@ -43,9 +43,9 @@
                 {{ errorMessage }}
             </div>
 
-            <div *ngIf="successMessage" class="mt-2 alert alert-success text-center">
+            <!-- <div *ngIf="successMessage" class="mt-2 alert alert-success text-center">
                 {{ successMessage }}
-            </div>
+            </div> -->
         </div>
     </div>
 </div>
