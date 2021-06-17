@@ -133,9 +133,18 @@ export class BasicComponent implements AfterViewInit {
      this.basicSearchFetch = false;
      if (this.searchInput.value) {
        this.getModelWiseResult();
+       this.getFeatures();
      } else {
        this.getSearchHistory();
      }
+   }
+ }
+
+ getFeatures() {
+   if (this.searchInput.value) {
+    this.api.getBaseURL('cosmetix/globalFeatureSearch/?search=' + this.searchInput.value).subscribe(result => {
+
+    });
    }
  }
  

@@ -90,6 +90,7 @@
         <div class="bpw-color py-3 pt-4 pl-3 pr-1 rounded-right rounded-left"
             *ngIf="!toggle && this.searchInput.value && basicSearchFetch">
             <div *ngIf="isSearchEmpty" class="t-12 ts6 d-color text-center">No Results To Be Displayed</div>
+            <search-result-object></search-result-object>
             <div *ngIf="!isSearchEmpty" class="results-box">
                 <div *ngFor="let model of searchModels">
                     <div class="d-flex justify-content-between"
