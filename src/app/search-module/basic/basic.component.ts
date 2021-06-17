@@ -396,7 +396,7 @@ export class BasicComponent implements AfterViewInit {
  }
 
  isHTMLString(value) {
-   if (value.includes("<div") || value.includes("<span")) {
+   if (value && (value.includes("<div") || value.includes("<span"))) {
      return true;
    }
    return false;
