@@ -164,7 +164,7 @@ export class TargetingComponent {
         this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
         this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
-        this.firstTabToLoadInfo['name'] = this.activePresetType[0].name;
+        this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
         let lastItem = presets.length;
         for (let i = 0; i < presets.length; i++) {
           const preset = presets[i];
