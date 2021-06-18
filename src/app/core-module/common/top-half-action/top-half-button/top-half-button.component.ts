@@ -16,8 +16,9 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
 export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy {
   isNotifyTeam = false;
   isPushToPTP = false;
+  isInitiateVerification = false;
   pageId;
-  includeIconRoutes = ['leadDetail'];
+  includeIconRoutes = ['leadDetail', 'advertiser'];
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   cancelText = 'Cancel';
   submitText = 'Submit';
@@ -38,7 +39,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     private snackbarService: SnackbarService,
     private pageConfig: PageComponentActionsService,
     private clientNameConventionService: ClientNameConventionService
-     ) {
+  ) {
   }
 
   ngOnInit(): void {
@@ -47,10 +48,10 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     });
 
     this.preferences.getPreferences().subscribe(result => {
-      let teams_mapping = JSON.parse(result[result.findIndex(x => x['name'] ==="team_and_notification_types_mapping")]['value']);
+      let teams_mapping = JSON.parse(result[result.findIndex(x => x['name'] === "team_and_notification_types_mapping")]['value']);
       teams_mapping.forEach(el => {
-        let key = Object.keys(el); 
-        el[key[0]]['name'] = key[0]; 
+        let key = Object.keys(el);
+        el[key[0]]['name'] = key[0];
         this.teams.push(el[key[0]]);
       })
       this.selectedTeam = this.teams[0]['name'];
@@ -65,12 +66,22 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.isNotifyTeam = true;
           } else {
             this.isNotifyTeam = false;
-          }  
+          }
 
           if (pushToPTP > -1) {
             this.isPushToPTP = true;
           } else {
             this.isPushToPTP = false;
+          }
+        });
+      }
+      if (route === 'advertiser' && this.router.url.includes(route)) {
+        this.pageConfig.getPageComponentActions().subscribe(result => {
+          const initiateVerification = result.findIndex(el => el.name === "initiateVerification");
+          if (initiateVerification > -1) {
+            this.isInitiateVerification = true;
+          } else {
+            this.isInitiateVerification = false;
           }
         });
       }
@@ -86,11 +97,17 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   openConfirmModal(text, team = null) {
-    if (text  === 'isNotifyTeam') {
-      this.selectedTeam = team;
-      this.confirmModalText = `Are you sure you want to notify the ${team} team?`;
-    } else {
-      this.confirmModalText = 'Are you sure you want brief to push to PTP?';
+    switch (text) {
+      case 'isNotifyTeam':
+        this.selectedTeam = team;
+        this.confirmModalText = `Are you sure you want to notify the ${team} team?`;
+        break;
+      case 'pushToPTP':
+        this.confirmModalText = 'Are you sure you want brief to push to PTP?';
+        break;
+      case 'initiateVerification':
+        this.confirmModalText = 'Are you sure you want to initiate verification?'
+        break;
     }
     this.buttonText = text;
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
@@ -98,49 +115,70 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
 
   checkForSumbit() {
     switch (this.buttonText) {
-      case ('isNotifyTeam'):
+      case 'isNotifyTeam':
         this.notifyTeam();
         break;
-      case ('isNotifyTeam'):
+      case 'pushToPTP':
         this.pushToPTP();
+        break;
+      case 'initiateVerification':
+        this.initiateVerification();
         break;
     }
   }
 
-  notifyTeam() {
-    if(this.pageId) {
-      let data = {'lead_id' : this.pageId, 'team_name': this.selectedTeam};
+  initiateVerification() {
+    if (this.pageId) {
+      let data = { 'advertiser_id': this.pageId };
       this.isSubmit = true;
-      this.api.notifyTeam(data).subscribe(res => {
-        if(res){
+      this.api.initiateVerification(data).subscribe(res => {
+        if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast('Ticket successfully created');    
+          this.setToast('Ticket successfully created');
         }
       }, () => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast('Notify to team failed');   
+        this.setToast('Notify to team failed');
+      });
+    }
+  }
+
+  notifyTeam() {
+    if (this.pageId) {
+      let data = { 'lead_id': this.pageId, 'team_name': this.selectedTeam };
+      this.isSubmit = true;
+      this.api.notifyTeam(data).subscribe(res => {
+        if (res) {
+          this.modalService.hide(22);
+          this.isSubmit = false;
+          this.setToast('Ticket successfully created');
+        }
+      }, () => {
+        this.modalService.hide(22);
+        this.isSubmit = false;
+        this.setToast('Notify to team failed');
       });
     }
   }
 
   pushToPTP() {
-    if(this.pageId) {
+    if (this.pageId) {
       let data = new FormData();
       data.append('lead_id', this.pageId);
       this.isSubmit = true;
       this.api.pushToPTP(data).subscribe(res => {
-        if(res){
+        if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          if(res.flag && res.message) { this.setToast(res.message); }
-          if(!res.flag && res.message) { this.setToast(res.message); }
+          if (res.flag && res.message) { this.setToast(res.message); }
+          if (!res.flag && res.message) { this.setToast(res.message); }
         }
       }, () => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast(`There was an error in creating the ` + this.typeName);   
+        this.setToast(`There was an error in creating the ` + this.typeName);
       });
     }
   }
@@ -167,11 +205,11 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     this.clientNameConventionService.getClientNameConventions().subscribe(result => {
       if (result && Array.isArray(result)) {
         let clientNameConventions = result;
-        if(clientNameConventions && clientNameConventions.length > 0) {
+        if (clientNameConventions && clientNameConventions.length > 0) {
           const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === this.typeName.toLowerCase());
           if (index >= 0) {
             this.typeName = clientNameConventions[index]['value'].toString();
-          }  
+          }
         }
       }
     });
