@@ -43,6 +43,11 @@ export class BasicComponent implements AfterViewInit {
  placeholder = 'anything';
  tooltip: HTMLElement;
  offset = 10;
+
+ featureSearchFlag = false;
+ featureSearch = [];
+
+
   constructor(private api: ApiService,
    private router: Router,
    private dataShare: DataShareService,
@@ -95,15 +100,7 @@ export class BasicComponent implements AfterViewInit {
  
  getActiveSearchModels() {
    this.api.getActiveSearchModel().subscribe(results => {
-     results.forEach(result => {
-       const t = {
-         name: result['name'],
-         url: result['url'] + 'search=',
-         model: result['content_type']['model'],
-         icon_classes: result['icon_classes']
-       };
-       this.searchModels.push(t);
-     });
+     this.searchModels = results;
      this.activeModel = this.searchModels[0];
    });
  }
@@ -133,28 +130,19 @@ export class BasicComponent implements AfterViewInit {
      this.basicSearchFetch = false;
      if (this.searchInput.value) {
        this.getModelWiseResult();
-       this.getFeatures();
      } else {
        this.getSearchHistory();
      }
    }
  }
 
- getFeatures() {
-   if (this.searchInput.value) {
-    this.api.getBaseURL('cosmetix/globalFeatureSearch/?search=' + this.searchInput.value).subscribe(result => {
-
-    });
-   }
- }
- 
  getModelWiseResult() {
    if (this.searchInput.value) {
      this.isSearchEmpty = true;
      let count = 0;
      this.searchModels.forEach(model => {
        model['SearchResultLength'] = 3;
-       const searchTerm = model.url + this.searchInput.value;
+       const searchTerm = model.url + this.searchInput.value + "&length=3";
        this.api.getBaseURL(searchTerm).subscribe(result => {
          this.modelSearchResult[model.model] = result['results'];
          this.modelSearchCount[model.model] = result['recordsTotal'];
@@ -262,18 +250,21 @@ export class BasicComponent implements AfterViewInit {
    if(data.value && data.value.name && data.value.id) {
      this.api.postSearchHistory(data).subscribe();
    }
-   this.navigations(data['content_type'], data.value.id);
+   this.navigations(data, data.value.id);
  }
  
- navigations(model, id) {
-   const action = SearchConfig.SEARCH_ACTION[model];
+ navigations(data, id) {
+   const action = this.searchModels.find(el => el.model === data['content_type']);
    if (action) {
-     switch(action.type) {
+     switch(action.controlType) {
        case (SearchConfig.LINK):
-         if (typeof action.url  === 'string' || action.url  instanceof String) {
-           window.open(action.url + id, '_blank');
+         if (typeof action.actionPoint  === 'string' || action.actionPoint  instanceof String) {
+           window.open(action.actionPoint + id, '_blank');
          }
          break;
+      case(SearchConfig.SEARCH_FEATURES):
+        console.log(data);
+        break;
      }
      this.closeDialog();
    }
@@ -410,5 +401,4 @@ export class BasicComponent implements AfterViewInit {
    }
    return false;
  }
- 
 }
