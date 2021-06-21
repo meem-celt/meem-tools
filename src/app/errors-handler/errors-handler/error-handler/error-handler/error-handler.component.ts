@@ -4,7 +4,7 @@ import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeCon
 import { ErrorHandlingService } from '../../service/error-handling.service';
 import { debounceTime } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'app-error-handler',
   templateUrl: './error-handler.component.html',
@@ -29,7 +29,7 @@ export class ErrorHandlerComponent implements OnInit {
   clientNameConventions = [];
 
   constructor(private errorHandling : ErrorHandlingService, private dataShare: DataShareService,
-    private clientNameService: ClientNameConventionService) {
+    private utilService: UtilsService) {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
           this.addError(error['data']);
@@ -53,7 +53,7 @@ export class ErrorHandlerComponent implements OnInit {
 
   ngOnInit(): void {
     this.initialLoad = true;
-    this.getClientNameConvention();
+    this.clientNameConventions = this.utilService.checkForClientNameConvention();
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
       if(errorsTable && errorsTable.length > 0) {
         errorsTable.forEach((error,index) => {
@@ -69,7 +69,7 @@ export class ErrorHandlerComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    this.getClientNameConvention();
+    this.clientNameConventions = this.utilService.checkForClientNameConvention();
     if(this.target) {
       let targetStyle =  window.getComputedStyle(this.target.nativeElement, null);
       let margin = targetStyle.getPropertyValue("margin-right");
@@ -150,14 +150,6 @@ export class ErrorHandlerComponent implements OnInit {
       ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
     });
     localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
-  }
-
-  getClientNameConvention() {
-    this.clientNameService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        this.clientNameConventions = result;
-      }
-    });
   }
 
   checkForClientNameConvention(errorDetails) {
