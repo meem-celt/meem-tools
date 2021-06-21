@@ -12,7 +12,7 @@
                 <div class="row d-flex flex-column">
                     <div *ngFor="let m of menu;let i=index;" class="col t-12 option-col" (click)="activeMenu=m"
                             [ngClass]="m.id===activeMenu.id ? 'active' : 'cursor'">
-                        {{ m.name }}
+                        {{ m.displayName ? m.displayName : m.name }}
                         <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
                                 [ngClass]="m.id===activeMenu.id ? 'd-block' : 'd-none'"></span>
                     </div>
@@ -23,7 +23,7 @@
             <div class="col-9 right-pane" *ngIf="activeMenu">
                 <div class="row m-0">
                     <div class="col t-14 p-0">
-                        {{ activeMenu.name }}
+                        {{ activeMenu.displayName ? activeMenu.displayName : activeMenu.name }}
                     </div>
                 </div>
                 <div class="row m-0">

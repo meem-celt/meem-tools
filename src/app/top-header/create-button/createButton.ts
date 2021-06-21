@@ -10,7 +10,6 @@ export namespace CreateButton {
     export const uploadDealGrid = "uploadDealGrid";
     export const uploadSupportingDocs = "uploadSupportingDocs";
     export const createGoalTemplate = "createGoalTemplate";
-
     export const createButtons: {} = {
         '/core': [
             {

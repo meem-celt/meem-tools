@@ -124,9 +124,8 @@ export class FilePreviewComponent {
         }],
       timeout: 2000
     });
-    setTimeout(() => {
-      window.location.reload();
-    }, 2500)
+    this.closeModal();
+    this.dataShare.setDocumentsTab(true);
   }
 
   showDeleteFailureToast() {
@@ -200,9 +199,7 @@ export class FilePreviewComponent {
           break;
         case 'uploadTicketDocs':
           this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
               this.showDeleteSuccessToast();
-            }
           }, error => {
             if (error) {
               this.showDeleteFailureToast();

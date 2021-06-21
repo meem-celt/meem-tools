@@ -27,4 +27,8 @@ export class ErrorHandlingService {
   clear() {
     this.errorHandlinService.next({ action: 'clear' });
   }
+
+  open() {
+    this.errorHandlinService.next({ action: 'open' });
+  }
 }  

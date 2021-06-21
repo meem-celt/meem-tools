@@ -52,10 +52,10 @@ export class RevenueBreakdownWidgetComponent {
         this.mappings.forEach(item => {
           this.resultData[item.value] = '';
           if (!item.isMain) {
-            this.barData[item.label.toLowerCase()] = 0;
+            this.barData[this.convertToSnakeCase(item.label)] = 0;
           }
           if (item.isBar) {
-            this.barKey = item.label.toLowerCase();
+            this.barKey = this.convertToSnakeCase(item.label);
           }
         })
         this.labelMappings = this.mappings.filter(item => !item.isMain);

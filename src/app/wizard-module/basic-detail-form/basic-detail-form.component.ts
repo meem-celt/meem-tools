@@ -15,17 +15,19 @@ export class BasicDetailFormComponent implements OnChanges {
   @Input() formName: string;
   @Input() submit: number;
   @Input() tabID: number;
+  @Input() sessionStorageUpdate: boolean;
   form: FormGroup;
   externalData: any;
   formSubscription: any;
 
-  constructor(private service: ApiService) {
-    this.loadForm();
-  }
+  constructor() { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.submit && changes.submit.currentValue > 0) {
       this.submit = changes.submit.currentValue;
+    }
+    if (changes.sessionStorageUpdate && changes.sessionStorageUpdate.currentValue) {
+      this.loadForm();
     }
   }
 
@@ -48,10 +50,29 @@ export class BasicDetailFormComponent implements OnChanges {
 
   saveProcessedData(event) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
     if (!data) {
       data = {};
-    }    
+    }
+    if (!changedFieldsArr) {
+      changedFieldsArr = [];
+    }
+    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
+  }
+  
+  removeKeysFromStorage(event) {
+    let wizardProcessedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    // let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    if(event && Array.isArray(event)) {
+      event.forEach(key => {
+        if(wizardProcessedData.hasOwnProperty(key)) {
+          delete wizardProcessedData[key];
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessedData));
+        }
+      });
+    }
   }
 }
