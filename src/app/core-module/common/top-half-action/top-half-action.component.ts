@@ -188,10 +188,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               this.setToast(this.typeName + ' has been submitted for approvals successfully');
             }   
           }
-          if(res['errors'].length === 0 && res['warnings'].length === 0) {
-            this.checkIfLeadHasError();
-            this.setToast(this.typeName + ' has been submitted for approvals successfully');
-          }
         }
       }, err => {
         if(err) {
