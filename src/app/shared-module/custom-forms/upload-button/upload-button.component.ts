@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { LEAD_UPLOAD_RO, TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
+import { LEAD_UPLOAD_RO, TICKETS_UPLOAD, CHANNELS_UPLOAD } from '../../upload-modal/uploadConstants';
 import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -19,12 +19,17 @@ export class UploadButtonComponent implements OnInit {
   }
 
   openUploadModal() {
-    switch(this.formName) {
+    switch (this.formName) {
       case 'createLead':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO, 'insidePane': this.fields.metaData['insidePane'] ? true : false});
-      break;
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO, 'insidePane': this.fields.metaData['insidePane'] ? true : false });
+        break;
       case 'createTicket':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': TICKETS_UPLOAD, 'insidePane': this.fields.metaData['insidePane'] ? true : false});
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': TICKETS_UPLOAD, 'insidePane': this.fields.metaData['insidePane'] ? true : false });
+        break;
+      case 'createBrand':
+      case 'createAdvertiser':
+      case 'createAgency':
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': CHANNELS_UPLOAD, 'insidePane': this.fields.metaData['insidePane'] ? true : false, 'isChannelsComponent': true });
         break;
     }
   }

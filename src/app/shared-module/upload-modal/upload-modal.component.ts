@@ -44,6 +44,7 @@ export class UploadModalComponent {
   pageId;
   isGenericComponent;
   isScreenshotComponent;
+  isChannelsComponent;
 
   // Copy for maintaining state of modal.
   copiedFiles = [];
@@ -70,6 +71,7 @@ export class UploadModalComponent {
         }
         this.formGroupName = result['formGroupName'];
         this.isGenericComponent = result['isGenericComponent'];
+        this.isChannelsComponent = result['isChannelsComponent'];
         this.isScreenshotComponent = result['isScreenShotComponent'];
         this.openModal(this.formGroupName);
         if (Array.isArray(result['docs'])) {
@@ -224,6 +226,11 @@ export class UploadModalComponent {
               form = new FormData();
               form.append('name', doc['name']);
             }
+          } else if (this.isChannelsComponent) {
+            form = new FormData();
+            const values = this.fieldCS.toValues(this.formFields, doc)
+            form = this.fieldCS.toFormDataFromJSON(values);
+            form.append('file', this.files[index], this.files[index]['name']);          
           } else {
             if (this.meta) {
               form = new FormData();
@@ -256,6 +263,14 @@ export class UploadModalComponent {
               });
             }
           }
+        } else if (this.isChannelsComponent) {
+          this.service.updateChannelsDocuments(this.url, this.documentIds[index], form).subscribe(result => {
+            if (result) {
+              this.setToast('Document metadata has been edited.');
+            }
+          }, error => {
+            this.setToast('Document metadata could not be edited.');
+          });
         } else {
           this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe(result => {
             if (result) {
@@ -317,6 +332,11 @@ export class UploadModalComponent {
               form.append('file', this.files[index], this.files[index]['name']);
               form.append('name', doc['name']);
             }
+          } else if (this.isChannelsComponent) {
+            form = new FormData();
+            const values = this.fieldCS.toValues(this.formFields, doc)
+            form = this.fieldCS.toFormDataFromJSON(values);
+            form.append('file', this.files[index], this.files[index]['name']);          
           } else {
             if (this.meta) {
               form = new FormData();
@@ -370,6 +390,17 @@ export class UploadModalComponent {
               this.checkIfAllDocsUploaded();
             });
           }
+        } else if (this.isChannelsComponent) {
+          if ((this.insidePane && this.navigateId) || !this.insidePane) {
+            this.service.uploadChannelsDocuments(this.url, localStorage.getItem(this.meta['storeKeyInLocalStorage']), form).subscribe(result => {
+              if (result) {
+                this.successUpload = this.successUpload + 1;
+              }
+              this.checkIfAllDocsUploaded();
+            });
+          } else {
+            this.closeModalForUpload();
+          }         
         } else {
           if ((this.insidePane && this.navigateId) || !this.insidePane) {
             this.service.uploadDocuments(this.url, form).subscribe(result => {

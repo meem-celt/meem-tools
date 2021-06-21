@@ -560,6 +560,10 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, params, { headers: new HttpHeaders() });
   }
 
+  uploadChannelsDocuments(url, id, params) {
+    return this.http.post<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
+  }
+
   getAssociationsCount(model, params) {
     return this.http.get<any>(this.config.core + '/' + model + '/count/?'+ this.toQueryParams(params), { headers: this.headers });
   } 
@@ -654,5 +658,9 @@ export class ApiService {
   
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
+  }
+
+  updateChannelsDocuments(url, id, params) {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
   }
 }

@@ -489,29 +489,45 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
-
-        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
-          this.showSnackBar(this.successSnackbarMessage);
-          if (this.isSavePressed) {
-            if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
-              localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
-            }
-            this.dataShare.toggleReloadDatatable(true);
-            this.closeNav(result.id);
-          } else {
-            if (this.isAnotherButton) {
-              this.dataShare.toggleReloadDatatable(true);
-              this.closeNav(result.id);
-            }
+        this.showSnackBar(this.successSnackbarMessage);
+        if (this.isSavePressed) {
+          if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+            localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], '823');
           }
           this.dataShare.toggleReloadDatatable(true);
-          this.reset();
-          this.disabled = false;
-          this.cdr.detectChanges();
-        }, (error) => {
-          this.disabled = false;
-          this.showSnackBar(this.errorSnackbarMessage);
-        });
+          this.closeNav('823');
+        } else {
+          if (this.isAnotherButton) {
+            this.dataShare.toggleReloadDatatable(true);
+            this.closeNav('823');
+          }
+        }
+        this.dataShare.toggleReloadDatatable(true);
+        this.reset();
+        this.disabled = false;
+        this.cdr.detectChanges();
+        // this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
+        //   this.showSnackBar(this.successSnackbarMessage);
+        //   if (this.isSavePressed) {
+        //     if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+        //       localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+        //     }
+        //     this.dataShare.toggleReloadDatatable(true);
+        //     this.closeNav(result.id);
+        //   } else {
+        //     if (this.isAnotherButton) {
+        //       this.dataShare.toggleReloadDatatable(true);
+        //       this.closeNav(result.id);
+        //     }
+        //   }
+        //   this.dataShare.toggleReloadDatatable(true);
+        //   this.reset();
+        //   this.disabled = false;
+        //   this.cdr.detectChanges();
+        // }, (error) => {
+        //   this.disabled = false;
+        //   this.showSnackBar(this.errorSnackbarMessage);
+        // });
       }
     }
   }
