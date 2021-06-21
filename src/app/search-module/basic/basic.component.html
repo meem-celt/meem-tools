@@ -74,8 +74,13 @@
                         <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
                     </div>
                     <div *ngIf="result.value && !result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-middle align-items-center">
-                        <i [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2 align-middle"></i>
-                        <div class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</div>
+                        <div *ngIf="result.content_type === 'addbuttonconfig'">
+                            <div *ngIf="result['value']['icon_class_html']" [innerHTML]="result['value']['icon_class_html']"></div>
+                            <i *ngIf="result['value']['icon_class']" [ngClass]="result['value']['icon_classes']" class="d-color mr-1 icon"></i>
+                            <i *ngIf="!result['value']['icon_class'] && !result['value']['icon_class_html']" class="icon2-search d-color mr-1 icon"></i>
+                        </div>
+                        <i *ngIf="result.content_type !== 'addbuttonconfig'" [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2 align-middle"></i>
+                        <div *ngIf="result.content_type !== 'addbuttonconfig'" class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</div>
                         <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
                     </div>
                 </div>
@@ -106,9 +111,9 @@
                         *ngFor="let result of modelSearchResult[model.model] | slice:0: model['SearchResultLength'];let i =  index"
                         (click)="action(result, model.model)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
                         <div *ngIf="model.name.toLowerCase() === 'features'">
-                            <div *ngIf="result['icon_class_html']" [innerHTML]="activeModel['icon_classes']"></div>
-                            <i *ngIf="result['icon_class']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
-                            <i *ngIf="!result['icon_class'] && !result['icon_class_html']" class="icon2-leads d-color mr-1 icon"></i>
+                            <div *ngIf="result['icon_class_html']" [innerHTML]="result['icon_class_html']"></div>
+                            <i *ngIf="result['icon_class']" [ngClass]="result['icon_classes']" class="d-color mr-1 icon"></i>
+                            <i *ngIf="!result['icon_class'] && !result['icon_class_html']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
                         </div>
                         <div *ngIf="model.name.toLowerCase() !== 'features'" class="box t-10 d-color p-1 align-middle">{{ result.id }}</div>
                         <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
@@ -162,9 +167,9 @@
                         </div>
                         <div *ngIf="result.value && !result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-items-center">
                             <div *ngIf="activeModel.name.toLowerCase() === 'features'">
-                                <div *ngIf="result['icon_class_html']" [innerHTML]="activeModel['icon_classes']"></div>
-                                <i *ngIf="result['icon_class']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
-                                <i *ngIf="!result['icon_class'] && !result['icon_class_html']" class="icon2-leads d-color mr-1 icon"></i>
+                                <div *ngIf="result['icon_class_html']" [innerHTML]="result['icon_class_html']"></div>
+                                <i *ngIf="result['icon_class']" [ngClass]="result['icon_classes']" class="d-color mr-1 icon"></i>
+                                <i *ngIf="!result['icon_class'] && !result['icon_class_html']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
                             </div>
                             <i *ngIf="activeModel.name.toLowerCase() !== 'features'" [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2 align-middle"></i>
                             <div *ngIf="activeModel.name.toLowerCase() !== 'features'" class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</div>
@@ -188,9 +193,9 @@
                 <div class="search-item p-2 my-1 cursor d-flex flex-row cursor" *ngFor="let result of advancedSearchResult;let i =  index"
                     (click)="actionOnSearch(result)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
                     <div *ngIf="activeModel.name.toLowerCase() === 'features'">
-                        <div *ngIf="result['icon_class_html']" [innerHTML]="activeModel['icon_classes']"></div>
-                        <i *ngIf="result['icon_class']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
-                        <i *ngIf="!result['icon_class'] && !result['icon_class_html']" class="icon2-leads d-color mr-1 icon"></i>
+                        <div *ngIf="result['icon_class_html']" [innerHTML]="result['icon_class_html']"></div>
+                        <i *ngIf="result['icon_class']" [ngClass]="result['icon_classes']" class="d-color mr-1 icon"></i>
+                        <i *ngIf="!result['icon_class'] && !result['icon_class_html']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
                     </div>
                     <div *ngIf="activeModel.name.toLowerCase() !== 'features'" class="box t-10 d-color p-1 align-middle">{{ result.id }}</div>
                     <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>

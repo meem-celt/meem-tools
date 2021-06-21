@@ -145,7 +145,7 @@ export class BasicComponent implements AfterViewInit {
 			let count = 0;
 			this.searchModels.forEach(model => {
 				model['SearchResultLength'] = 3;
-				const searchTerm = model.url + this.searchInput.value + "&length=3";
+				const searchTerm = model.url + "search=" + this.searchInput.value + "&length=3";
 				this.api.getBaseURL(searchTerm).subscribe(result => {
 					this.modelSearchResult[model.model] = result['results'];
 					this.modelSearchCount[model.model] = result['recordsTotal'];
