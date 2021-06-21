@@ -23,10 +23,7 @@ export class DeliveryDetailsFormComponent implements OnChanges {
   }
 
   ngOnInit() {
-    this.service.getRadioButtonOptions().subscribe(result => {
-      let adServerName = result.results.find(item => item.id === this.externalData['adserver']).name;
-      this.formName = `delivery_form_${adServerName}`;
-    })
+    this.formName = `delivery_form_${this.externalData['server']['name']}`;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -41,6 +38,9 @@ export class DeliveryDetailsFormComponent implements OnChanges {
 
   submitForm(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (!data) {
+      data = {};
+    }
     Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
     setTimeout(() => {

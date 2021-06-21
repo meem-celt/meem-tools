@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -6,7 +6,7 @@ import { FormGroup } from '@angular/forms';
   templateUrl: './simple-dropdown.component.html',
   styleUrls: ['./simple-dropdown.component.scss']
 })
-export class SimpleDropdownComponent implements OnInit {
+export class SimpleDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   operatorValue;
@@ -14,10 +14,12 @@ export class SimpleDropdownComponent implements OnInit {
   show = false;
   constructor() { }
 
-  ngOnInit() {
+  ngAfterViewInit() {
     if (this.fields.metaData['hasCustomOptions']) {
       this.options = this.fields.metaData['customOptions'];
-      this.form.controls[this.fields.key].setValue('');
+      if (this.form['isEditForm'] && !this.form.controls[this.fields.key].value) {
+        this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
+      }
     }
     if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');

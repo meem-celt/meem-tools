@@ -40,6 +40,15 @@
                  <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
+                    <wizard-targeting 
+                        *ngSwitchCase="'targetingComponent'" 
+                        (valueUpdated)="changeTab($event)"
+                        [submit]="submit"
+                        [id]="id"
+                        [targetingData]="displayData" 
+                        [targetingType]="targetingType"
+                        [tabMeta]="activeWizardTab.meta">
+                    </wizard-targeting>
                 </div>
             </div>
         </div>
@@ -82,3 +91,6 @@
         </div>
     </div>
 </ng-template>
+
+<!-- Populate Metadata Modal-->
+<populate-metadata-modal (populateFromMetadata)="populateFromMetadataHandler($event)"></populate-metadata-modal>

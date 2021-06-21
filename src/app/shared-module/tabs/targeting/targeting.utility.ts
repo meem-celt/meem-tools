@@ -119,7 +119,7 @@ export class TargetingUtlity {
                 }
             }
         } else {
-            if (formArrayName == "keyValueTargeting" && values) {
+            if (formArrayName == "keyValueTargeting" && Array.isArray(values) && values.length > 0) {
                 values.forEach(val => {
                     let section = [];
                     val.forEach(element => {
@@ -424,7 +424,7 @@ export class TargetingUtlity {
                                 }
                             });
                         } else {
-                            if (currentFormValues["keyValueTargeting"]) {
+                            if (currentFormValues["keyValueTargeting"] && Array.isArray(currentFormValues["keyValueTargeting"])) {
                                 currentFormValues["keyValueTargeting"].forEach(element => {
                                     let sectionKeyValue = [];
                                     element.forEach(data => {
@@ -479,6 +479,7 @@ export class TargetingUtlity {
                                     });
                                 } else {
                                     dayPartTargetingValues.forEach(value => {
+                                        this.checkIfArrayOfObject(value);
                                         dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
                                     });
                                 }
@@ -493,9 +494,11 @@ export class TargetingUtlity {
                                 }
                             }
                         } else {
-                            if (currentFormValues['dayPartTargeting']) {
+                            if (currentFormValues['dayPartTargeting'] && currentFormValues['dayPartTargeting']['dayParts'] && currentFormValues['dayPartTargeting']['dayParts'].length > 0) {
                                 currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
+                                    this.checkIfArrayOfObject(value);
                                     dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
+                                    currentFormValues['dayPartTargeting']['timeZone'];
                                 });
                             } 
                         }
@@ -532,5 +535,13 @@ export class TargetingUtlity {
                 }
             });
         }
+    }
+        
+    public static checkIfArrayOfObject(value) {
+        let isArray = value.days.some(el => typeof(el) === 'object');
+        if(isArray) {
+            value.days = value.days.map(el => { return el.name });
+        }
+        return value;
     }
 }

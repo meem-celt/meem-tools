@@ -38,14 +38,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.getData();
-    setTimeout(() => {
-      if (this.form.controls[this.fields.key].value) {
-        this.valueDropDown = this.form.controls[this.fields.key].value;
-        this.calculateTagsShowAble();
-        this.updateControllerValueIfOnlyIDExists();
-      }
-    }, 100);
+    // this.getData();
+    if (this.form.controls[this.fields.key].value) {
+      this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.calculateTagsShowAble();
+      this.updateControllerValueIfOnlyIDExists();
+    }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.updateControllerValueIfOnlyIDExists();
       this.valueDropDown = result ? result : [];
@@ -67,7 +65,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.overrideWidth();
     this.setSearchFilterByLocalStorageKey();
     // remove multiple objects with same ids
-    if(this.form.controls[this.fields.key].value.length > 0) {
+    if(this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
         const x = acc.find(item => item.id === current.id);
         if (!x) {

@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -28,7 +28,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   clientNameConventions = [];
 
   constructor(private service: ApiService,
-    private dataShare: DataShareService,
     private route: Router,
     private cdr: ChangeDetectorRef,
     private clientNameConventionService: ClientNameConventionService) {
@@ -52,14 +51,19 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueByKey();
     // this.valueUpdateOnID();
     this.checkIfDisabled();
-    this.setValueOrUrlByOtherFields();
     this.setValueOnRouteMatch();
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
-
-    this.form.controls[this.fields.key].valueChanges.subscribe(result => {
-        this.setValueOnChange();
+    this.setSearchFilterByLocalStorageKey();
+    this.checkForClientNameConvention();
+    this.form.controls[this.fields.key]
+      .valueChanges
+      .pipe(debounceTime(500), distinctUntilChanged())
+      .subscribe(result => {
+        if (result) {
+          this.setValueOnChange();
+        }
     });
 
     // Add the All option if selected in metadata
@@ -119,7 +123,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setIDName({ "id": this.form.controls[this.fields.key].value });
         }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
-          this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+          this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
         }
       }
       if (!this.dropDown) {
@@ -135,16 +139,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.fields.disabled = true;
       }
     });
-  }
-
-  setValueOrUrlByOtherFields() {
-    if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
-      const lookUp = this.fields.metaData['lookUp'];
-
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
-        this.setValuesForLookUp(value, lookUp);
-      });
-    }
   }
 
   setValueIfFieldHasLookUp() {
@@ -203,10 +197,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
       } else {
         // set meeting type and customer type
-        if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
-          this.form.controls[this.fields.key].setValue('');
-        } else {
-          this.form.controls[this.fields.key].markAsTouched();
+        if (!this.form['isEditForm']) {
+          if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
+            this.form.controls[this.fields.key].setValue('');
+          } else {
+            this.form.controls[this.fields.key].markAsTouched();
+          }
         }
         if (lookUp['url']) {
           this.service.getBaseURL(lookUp['url']).subscribe(data => {
@@ -251,7 +247,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
             if (id) {
               url = url + el['value'] + '=' + id + '&';
             }
-          })
+          });
         } else {
           url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';
         }
@@ -302,8 +298,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setDisableUntilEntered() {
     if (this.fields.metaData['disableUntilEnteredField']) {
       this.fields.disabled = true;
-      this.valueDropDown = '';
-      this.form.controls[this.fields.key].setValue('');
       this.form.controls[this.fields.metaData['disableUntilEnteredField']].valueChanges.subscribe(value => {
         if (value) {
           this.fields.disabled = false;
@@ -317,7 +311,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.form.controls[this.fields.key].setValue('');
         }
       })
-      return;
     }
   }
 
@@ -329,7 +322,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
             if (data && data.results.length > 0 && data.results[0]) {
-              this.form.controls[this.fields.key].setValue(data.results[0]);
+              this.setValue(data.results[0], true);
               if (this.fields.metaData['disable']) {
                 this.form.controls[this.fields.key].disable();
               }
@@ -527,11 +520,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);
       }
-      this.options.filter(el => {
-        if (this.valueDropDown && el.id === this.valueDropDown['id']) {
-          this.valueDropDown = el;
-        }
-      });
       if (result['next'] !== null) {
         this.next += 10;
       } else {
