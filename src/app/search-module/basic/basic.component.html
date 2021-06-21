@@ -105,7 +105,7 @@
                     <div class="search-item p-2 my-1 cursor d-flex flex-row"
                         *ngFor="let result of modelSearchResult[model.model] | slice:0: model['SearchResultLength'];let i =  index"
                         (click)="action(result, model.model)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
-                        <div *ngIf="model.name.toLowerCase() === 'features'" (click)="out(result)">
+                        <div *ngIf="model.name.toLowerCase() === 'features'">
                             <div *ngIf="result['icon_class_html']" [innerHTML]="activeModel['icon_classes']"></div>
                             <i *ngIf="result['icon_class']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
                             <i *ngIf="!result['icon_class'] && !result['icon_class_html']" class="icon2-leads d-color mr-1 icon"></i>
@@ -134,19 +134,19 @@
                 class="text-center rounded-right rounded-left bpw-color">
                 <div *ngTemplateOutlet="spinner"></div>
             </div>
-            <div *ngIf="!this.searchInput.value && modelWiseSeacrHistory.length === 0 && basicSearchFetch"
+            <div *ngIf="!this.searchInput.value && modelWiseSearchHistory.length === 0 && basicSearchFetch"
                 class="p-3 t-12 ts6 d-color text-center bpw-color rounded-right rounded-left">No Recent History</div>
   
             <!-- Recently visited History Start-->   
             <div class="bpw-color rounded-right rounded-left mt-3"
-                *ngIf="!this.searchInput.value && modelWiseSeacrHistory.length > 0 && basicSearchFetch">
+                *ngIf="!this.searchInput.value && modelWiseSearchHistory.length > 0 && basicSearchFetch">
                 <div class="d-flex justify-content-between">
                     <span class="text-uppercase sbh-10 l-color pt-2 ts6">Recently Visited
-                        ({{modelWiseSeacrHistory.length}})</span>
+                        ({{modelWiseSearchHistory.length}})</span>
                 </div>
                 <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
                     <div class="search-item d-flex align-items-center p-2 my-1"
-                        *ngFor="let result of modelWiseSeacrHistory;let i = index" (click)="actionOnSearch(result)"
+                        *ngFor="let result of modelWiseSearchHistory;let i = index" (click)="actionOnSearch(result)"
                         (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
                         <div *ngIf="result.value && result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-middle align-items-center">
                             <div *ngIf="result.value.logoImage && result.value.logoImage.startsWith('#')" class="oval rounded-circle sbh-10
@@ -161,7 +161,7 @@
                            
                         </div>
                         <div *ngIf="result.value && !result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-items-center">
-                            <div *ngIf="activeModel.name.toLowerCase() === 'features'" (click)="out(result)">
+                            <div *ngIf="activeModel.name.toLowerCase() === 'features'">
                                 <div *ngIf="result['icon_class_html']" [innerHTML]="activeModel['icon_classes']"></div>
                                 <i *ngIf="result['icon_class']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
                                 <i *ngIf="!result['icon_class'] && !result['icon_class_html']" class="icon2-leads d-color mr-1 icon"></i>
@@ -187,7 +187,7 @@
                 </div>
                 <div class="search-item p-2 my-1 cursor d-flex flex-row cursor" *ngFor="let result of advancedSearchResult;let i =  index"
                     (click)="actionOnSearch(result)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
-                    <div *ngIf="activeModel.name.toLowerCase() === 'features'" (click)="out(result)">
+                    <div *ngIf="activeModel.name.toLowerCase() === 'features'">
                         <div *ngIf="result['icon_class_html']" [innerHTML]="activeModel['icon_classes']"></div>
                         <i *ngIf="result['icon_class']" [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
                         <i *ngIf="!result['icon_class'] && !result['icon_class_html']" class="icon2-leads d-color mr-1 icon"></i>

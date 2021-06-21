@@ -114,7 +114,7 @@ export class HeaderComponent implements OnInit {
   }
 
   openSearch() {
-    this.modalService.show(BasicComponent, { class: 'modal-lg modal-dialog-centered rounded' });
+    this.modalService.show(BasicComponent, { id: 32, class: 'modal-lg modal-dialog-centered rounded' });
   }
 
   isScrollAbled() {
