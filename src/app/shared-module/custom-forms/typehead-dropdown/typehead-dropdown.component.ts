@@ -23,6 +23,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   searchText: string = '';
   next = 0;
   initial_state = true;
+  useCustomNameField = false;
   fetchDropdOwnData = false;
   params = {};
   clientNameConventions = [];
@@ -57,6 +58,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
     this.checkForClientNameConvention();
+    this.checkForCustomNameField();
     this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())
@@ -603,5 +605,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.clientNameConventions = result;
       }
     });
+  }
+
+  checkForCustomNameField() {
+    if (this.fields.metaData && this.fields.metaData['customNameField']) {
+      this.useCustomNameField = true;
+    }
   }
 }
