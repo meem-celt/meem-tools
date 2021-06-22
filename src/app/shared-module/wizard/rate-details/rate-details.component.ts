@@ -192,8 +192,8 @@ export class RateDetailsComponent implements OnInit {
         let val = {rate: change[0], quantity: change[1]};
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
-            this.selectedRateCard['divider'] = result['divider'];
-            if (this.selectedRateCard['divider']) {
+            if (this.selectedRateCard && this.selectedRateCard['divider']) {
+              this.selectedRateCard['divider'] = result['divider'];
               if (val['quantity'] || val['quantity'] === 0) {
                 this.form.get('original_value').setValue((this.form.get('originalRate').value * val['quantity']) / this.selectedRateCard['divider']);
               }
