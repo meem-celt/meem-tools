@@ -13,7 +13,9 @@ export class TitleComponent implements OnInit {
   @Input() sticky;
   excludedRoutes = ['campaignDetail'];
   includeChannelLoader = ['advertiser','brand','agency'];
+  includeStatusRoutes = ['leadDetail'];
   channelLoader = false;
+  isLeadStatus = false
 
   // Options for Revenue Drilldown Dropdown 
   drilldownOptions = [
@@ -56,6 +58,11 @@ export class TitleComponent implements OnInit {
         this.channelLoader = true;
       }
     });
-  }
 
+    this.includeStatusRoutes.forEach(route => {
+      if (this.router.url.includes(route)) {
+        this.isLeadStatus = true;
+      }
+    });
+  }
 }
