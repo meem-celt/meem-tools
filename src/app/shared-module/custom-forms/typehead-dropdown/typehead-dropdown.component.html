@@ -31,13 +31,13 @@
                     autocomplete="off" appFieldFocus>
             </div>
             <div class="dropdown-scroller">
-                <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
-                    <span class="spinner-border text-primary align-middle"></span>
-                </div>
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller"
                     (scroll)="scroll()"  *ngIf="options.length > 0 && fetchDropdOwnData">
                     <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                         {{ opt.name.charAt(0).toUpperCase() + opt.name.slice(1) | clientNameConvention | async}}</option>
+                </div>
+                <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
+                    <span class="spinner-border text-primary align-middle"></span>
                 </div>
                 <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center"> No Results Found</div>
             </div>
