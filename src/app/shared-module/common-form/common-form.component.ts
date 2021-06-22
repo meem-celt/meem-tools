@@ -21,6 +21,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public removeKeysFromStorage = new EventEmitter<Object>();
   @Input() formName: string;
   @Input() id: number;
+  @Input() parentEntityId;
   @Input() form: FormGroup;
   @Input() submit: number;
   @Input() externalData: any;
@@ -37,6 +38,13 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   fields: any[] = [];
   isSave = false;
   isUpdate = false;
+  customFields;
+  hasAdditionalFields = false;
+  addActionItemMetaData;
+  isActionItemField = false;
+  parentEntityData = [];
+  addFieldsBasedOnValues;
+
   addMore: string = "";
   isSavePressed: boolean;
   previousValues: {} = {};
@@ -72,9 +80,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
-        const value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        this.setCustomFieldsData(value, this.form.getRawValue());
         this.values.emit(value);
-        const processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
+        let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
+        this.setCustomFieldsData(processedValue, this.form.getRawValue());
         this.processedValues.emit(processedValue);
       }
     }
@@ -108,6 +118,25 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     });
   }
 
+  setCustomFieldsData(patchData, values) {
+    let customFields = {};
+    if (this.customFields && this.customFields.length > 0) {
+      this.customFields.forEach(field => {
+        if (field.key) {
+          if (patchData[field.key]) {
+            if (Array.isArray(values[field.key])) {
+              customFields[field.key] = values[field.key].map(item => item.id);
+            } else {
+              customFields[field.key] = values[field.key];
+            }
+            delete patchData[field.key];
+          }
+        }
+      });
+      patchData['customFields'] = customFields;
+    }
+  }
+
   loadForm(formData) {
     formData.forEach(fields => {
       if(!this.initialLoad) {
@@ -132,6 +161,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
+      this.checkForCustomFields();
     });
     this.dynamicValueChangeListener(formData);
   }
@@ -181,6 +211,37 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
+  checkForCustomFields() {
+    this.customFields = this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
+    this.addFieldsBasedOnValues = this.fields.filter(field => { if (field.metaData && field.metaData['checkValueToAddOtherField']) { return field; } });
+    this.addActionItemMetaData = this.fields.filter(field => { if (field.metaData && field.metaData['hasActionItemMetaData']) { return field; } });
+    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
+      this.isActionItemField = true;
+    }
+    if (this.parentEntityId) {
+      this.setActionItemFieldData();
+    }
+  }
+
+  setActionItemFieldData() {
+    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
+      this.addActionItemMetaData.forEach(res => {
+        if (this.form && this.form.controls[res['key']]) {
+          if (!this.form.controls[res['key']].value) {
+            this.api.getBaseURL(res['url'] + '&id=' + this.parentEntityId).subscribe(data => {
+              if (data && data.results) {
+                if (data.results.length > 0) {
+                  this.form.controls[res['key']].setValue(data.results[0]);
+                  this.form.controls[res['key']].disable();
+                }
+              }
+            });
+          }
+        }
+      });
+    }
+  }
+
 
   getEditData(keys) {
     let dynamicFieldsKey = [];
@@ -195,6 +256,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
         }
       }
       keys = keys.filter(el => !(el in dynamicFieldsKey));
+      if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
+        keys.push('customFields');
+      }
       const params = {
         "fields": keys.join(","),
         "depth": 1
@@ -202,6 +266,10 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.loader = true;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        if (result.hasOwnProperty('customFields')) {
+          Object.assign(result, result['customFields']);
+          delete result['customFields'];
+        }
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         this.setDataToExistingForm(result);
         setTimeout(() => {
