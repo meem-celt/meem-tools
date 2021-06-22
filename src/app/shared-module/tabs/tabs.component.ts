@@ -70,15 +70,15 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute) {
-      this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-        if (result) {
-          this.loaded = false;
-          this.getTabCount();
-          setTimeout(() => {
-            this.loaded = true;
-          }, 1500);
-        }
-      })
+    this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+      if (result) {
+        this.loaded = false;
+        this.getTabCount();
+        setTimeout(() => {
+          this.loaded = true;
+        }, 1500);
+      }
+    })
   }
 
   ngAfterViewInit() {
@@ -140,6 +140,13 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     switch (activeTab.controlType) {
       case 'datatable':
         if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('programmatic')) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = {
+            ...this.customConfig,
+            url: activeTab.countEndPoint,
+            name: activeTab.name
+          }
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets-lead')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
@@ -210,6 +217,38 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           if (this.dynamicTabData.length > 0) {
             this.selectedTabOption = this.dynamicTabData[0];
           }
+        } else if (result[0]['meta'] && result[0]['meta']['dynamicTabNames']) {
+          // Load the other tabs 
+          this.data = [result[0].tab];
+          this.data.pop();
+
+          // Loop through the loop value and generate tabs
+          result[0]['meta']['dynamicTabNames'].forEach((value, index) => {
+            let loopTab = { ...result[0].tab[result[0]['tab'].length - 1] };
+            
+            switch(value['type']) {
+              case 'appendUserId':
+                this.getUserId().then(result => {
+                  this.userId = result;
+                  loopTab['countEndPoint']= `${value['countEndPoint']}${this.userId}&${value['appendParam']}=${this.urlId}`;
+                });
+                break;
+              default:
+                loopTab['countEndPoint']= `${value['countEndPoint']}&${value['appendParam']}=${this.urlId}`;
+                break;
+            }
+
+            loopTab['name'] = value.name;
+            loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
+            if (index < result[0].tab[result[0]['tab'].length - 1]['metaFilters']['showMax']) {
+              this.data.push(loopTab);
+            } else {
+              this.dynamicTabData.push(loopTab);
+            }
+          })
+          if (this.dynamicTabData.length > 0) {
+            this.selectedTabOption = this.dynamicTabData[0];
+          }
         } else {
           this.data = result[0].tab;
         }
@@ -253,12 +292,15 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               this.userId = result;
               element.countEndPoint = element.countEndPoint + this.userId + '&';
             });
-          }          
+          }
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isScreenShotComponent')) {
           element.countEndPoint = element.countEndPoint + 'campaign=';
-        }  else {
+        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('tickets-lead')) {
+          element.countEndPoint = element.countEndPoint;
+          console.log(element, element.countEndPoint, 'abcd');
+        } else {
           element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
         }
       }
@@ -271,10 +313,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         url += this.urlId;
       }
 
-      if(element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')
-      && element['metaFilters']['isGenericDocument']) {
-        url = url.slice(0,url.length - this.urlId.length);
-      } 
+      if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')
+        && element['metaFilters']['isGenericDocument']) {
+        url = url.slice(0, url.length - this.urlId.length);
+      }
 
       if (this.externalDatatableFilterParams && !element['metaFilters']) {
         if (Object.keys(this.externalDatatableFilterParams).length > 0) {
