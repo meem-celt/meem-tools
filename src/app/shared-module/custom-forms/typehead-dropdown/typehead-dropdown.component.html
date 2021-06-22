@@ -33,13 +33,13 @@
             </div>
             <div class="dropdown-scroller">
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
-                    <ng-container *ngIf="!useCustomNameField">
+                    <ng-container *ngIf="!checkForCustomNameField">
                         <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)"
                             [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                             {{ opt.name.charAt(0).toUpperCase() + opt.name.slice(1) | clientNameConvention | async}}
                         </option>
                     </ng-container>
-                    <ng-container *ngIf="useCustomNameField">
+                    <ng-container *ngIf="checkForCustomNameField">
                         <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)"
                             [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                             {{ opt[fields.metaData['customNameField']].charAt(0).toUpperCase() +
