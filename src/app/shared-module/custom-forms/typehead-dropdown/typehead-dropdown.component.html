@@ -32,7 +32,7 @@
             </div>
             <div class="dropdown-scroller">
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller"
-                    (scroll)="scroll()"  *ngIf="options.length > 0 && fetchDropdOwnData">
+                    (scroll)="scroll()">
                     <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                         {{ opt.name.charAt(0).toUpperCase() + opt.name.slice(1) | clientNameConvention | async}}</option>
                 </div>
