@@ -293,6 +293,12 @@ export class BasicComponent implements AfterViewInit {
 						window.open(config.redirectionURL, '_blank');
 					}
 					break;
+				case 'routeLink':
+					if (config.hasOwnProperty('redirectionURL')) {
+						this.modalService.hide(32);
+						this.router.navigateByUrl(config.redirectionURL);
+					}
+					break;
 				default:
 					break;
 			}
