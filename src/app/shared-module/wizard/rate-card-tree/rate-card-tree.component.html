@@ -5,9 +5,9 @@
                 <input *ngIf="node.data.rates && node.data.rates.length > 0"
                     (click)="handleRadioChange($event, node.data)" id="radio-{{node.data.id}}" name="radio"
                     type="radio">
-                <label *ngIf="searchString" [innerHTML]="getInnerHTML(node.data,index)" id="data-search-{{index}}" for="radio-{{node.data.id}}"
+                <label *ngIf="searchString.length > 0" [innerHTML]="getInnerHTML(node.data,index)" id="data-search-{{index}}" for="radio-{{node.data.id}}"
                     style="color: #2f325a;" class="radio-label cursor t-12">{{ node.data.journeyPathString }}</label>
-                <label *ngIf="!searchString" for="radio-{{node.data.id}}" 
+                <label *ngIf="searchString.length === 0" for="radio-{{node.data.id}}" 
                     style="color: #2f325a;" class="radio-label cursor t-12">{{ node.data.name }}</label>
             </div>
         </ng-template>
