@@ -107,7 +107,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   setActiveTabOnload() {
     setTimeout(() => {
-      this.onTabSelect(this.firstTabToLoadInfo['preset'], this.firstTabToLoadInfo['name']);
+      this.onTabSelect(this.firstTabToLoadInfo['preset'], this.firstTabToLoadInfo['displayName'] ? this.firstTabToLoadInfo['displayName']: this.firstTabToLoadInfo['name']);
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
