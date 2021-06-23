@@ -188,14 +188,17 @@ export class TextBoxComponent implements AfterViewInit {
       let lead;
       switch (this.fields.metaData['appendCurrency']['type']) {
         case "localStorage":
-          lead = JSON.parse(localStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']))[this.fields.metaData['appendCurrency']['key']];
+          lead = JSON.parse(localStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']));
           break;
         case "sessionStorage":
-          lead = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']))[this.fields.metaData['appendCurrency']['key']];
+          lead = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']));
           break;
         case "form":
           lead =this.form.controls[this.fields.metaData['appendCurrency']['key']].value;
           break;
+      }
+      if (this.fields.metaData['appendCurrency'].hasOwnProperty('key') && this.fields.metaData['appendCurrency']['key']) {
+        lead = lead[this.fields.metaData['appendCurrency']['key']];
       }
       if (lead.hasOwnProperty("id")) {
         lead = lead['id'];

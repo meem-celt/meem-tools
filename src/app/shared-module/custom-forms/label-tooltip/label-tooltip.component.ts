@@ -23,14 +23,17 @@ export class LabelTooltipComponent implements AfterViewInit {
       let value;
       switch (this.fields.metaData['appendText']['type']) {
         case "localStorage":
-          value = JSON.parse(localStorage.getItem(this.fields.metaData['appendText']['storageKey']))[this.fields.metaData['appendText']['key']];
+          value = JSON.parse(localStorage.getItem(this.fields.metaData['appendText']['storageKey']));
           break;
         case "sessionStorage":
-          value = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendText']['storageKey']))[this.fields.metaData['appendText']['key']];
+          value = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendText']['storageKey']));
           break;
         case "form":
           value =this.form.controls[this.fields.metaData['appendText']['key']].value;
           break;
+      }
+      if (this.fields.metaData['appendText'].hasOwnProperty('key') && this.fields.metaData['appendText']['key']) {
+        value = value[this.fields.metaData['appendText']['key']];
       }
       if (value.hasOwnProperty("id")) {
         value = value['id'];
