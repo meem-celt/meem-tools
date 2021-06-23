@@ -37,6 +37,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   fields: any[] = [];
   isSave = false;
   isUpdate = false;
+
   addMore: string = "";
   isSavePressed: boolean;
   previousValues: {} = {};
@@ -72,9 +73,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
-        const value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);
-        const processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
+        let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
         this.processedValues.emit(processedValue);
       }
     }
@@ -107,6 +110,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.setFormOrderingState(result.results);
     });
   }
+
 
   loadForm(formData) {
     formData.forEach(fields => {
@@ -181,6 +185,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
+  get customFields() {
+    return this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
+  }
 
   getEditData(keys) {
     let dynamicFieldsKey = [];
@@ -195,6 +202,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
         }
       }
       keys = keys.filter(el => !(el in dynamicFieldsKey));
+      if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
+        keys.push('customFields');
+      }
       const params = {
         "fields": keys.join(","),
         "depth": 1
@@ -202,6 +212,10 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.loader = true;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        if (result.hasOwnProperty('customFields')) {
+          Object.assign(result, result['customFields']);
+          delete result['customFields'];
+        }
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         this.setDataToExistingForm(result);
         setTimeout(() => {
