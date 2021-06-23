@@ -9,7 +9,6 @@ import { SnackbarService } from './snackbar/service/snackbar.service';
 import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
-import { PageComponentActionsService } from './_services/pageConfig.service';
 import { PrefrencesService } from './_services/preferences.service';
 
 @Component({

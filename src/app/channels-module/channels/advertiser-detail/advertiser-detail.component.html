@@ -1,8 +1,8 @@
 <div class="container-fluid">
   <div class="row col flex-column p-0 mx-0">
     <div class="top-half w-100 p-0">
-      <div class="caption row" @title>
-        <div class="col-6">
+      <div class="caption d-flex w-100" @title>
+        <div class="col-6 pl-0 h-100">
           <app-skelton-loader *ngIf="!advertiserLoaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
             backgroundAnimationColor="#22263C">
           </app-skelton-loader>
@@ -24,16 +24,8 @@
             </div>
           </div>
         </div>
-        <!-- <div class="col-6 hover-options loadingAnim">
-          <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-            <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
-                  class="icon2-duplicate duplicate-icon icon-size-16 mr-2 align-middle"></span>
-                <span class="align-middle">Duplicate</span></a></div>
-            <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
-                  class="icon2-delete delete-icon icon-size-16 mr-2 align-middle"></span>
-                <span class="align-middle">Delete</span></a></div>
-          </div>
-        </div> -->
+        <!-- top half hover icons -->
+        <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
       </div>
       <div class="row mx-0 channels-top-half" *ngIf="!expandTableView">
         <div class="col-5 p-0" *ngIf="advertiserMetaData && !expandRevenue">
@@ -46,12 +38,13 @@
           <div class="col p-0 mx-0 outer-rectangle d-flex flex-wrap" *ngIf="advertiserLoaded" @top-half>
             <span class="rectangle d-flex flex-column justify-content-center p-3 loadingAnim"
               *ngFor="let data of advertiserMetaData">
-              <div class="d-flex pw-color text-nowrap text-12 mb-2" *ngIf="data.value && data.value!='0' && data.value.name" appEllipses>
+              <div class="d-flex pw-color text-nowrap text-12 mb-2"
+                *ngIf="data.value && data.value!='0' && data.value.name" appEllipses>
                 {{data.value.name}}</div>
               <div class="d-flex pw-color text-nowrap text-12 mb-2"
-                *ngIf="!data.value||data.value=='0'||data.value==' ' || !data.value.name" >
+                *ngIf="!data.value||data.value=='0'||data.value==' ' || !data.value.name">
                 -</div>
-              <div class="d-flex sbh-10 text-uppercase l-color ts6">{{data.name}}</div>
+              <div class="d-flex sbh-10 text-uppercase l-color ts6">{{data.name | clientNameConvention | async }}</div>
             </span>
             <span class="rectangle meta-empty-box d-flex justify-content-around loadingAnim"
               *ngFor="let item of [].constructor(count <= end? end-count + 1:0); let i = index">
@@ -61,7 +54,8 @@
           <div class="row mx-0" *ngIf="advertiserLoaded" @top-half>
             <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim"
               [style.height.px]="end > 3 ? '65' : '164'">
-              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto" [ngClass]="end > 3 ? 'h-50' : 'h-25'">
+              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto"
+                [ngClass]="end > 3 ? 'h-50' : 'h-25'">
                 <span class="icon2-performance m-auto"></span>
                 <span class="sbh-14 pl-2 text-white m-auto"> Performance Record</span>
               </button>
@@ -69,7 +63,7 @@
           </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
-          <app-channels-revenue [id]='id' [field]="field" [channelDimension] = 'field'
+          <app-channels-revenue [id]='id' [field]="field" [channelDimension]='field'
             (expandGraph)="expandRevenue = $event"></app-channels-revenue>
         </div>
       </div>
@@ -79,7 +73,8 @@
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 p-0" *ngIf="!expandTableView">
-        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF" class="summary-pane"></app-skelton-loader>
+        <app-skelton-loader *ngIf="!summaryLoaded" height="465" backgroundAnimationColor="#E5E7EF" class="summary-pane">
+        </app-skelton-loader>
         <app-channels-campaign-summary-pane *ngIf="summaryLoaded" setRelativeHeight [data]="advertiserSummaryData"
           [filters]="filters" class="summary-pane">
         </app-channels-campaign-summary-pane>
@@ -89,5 +84,6 @@
 </div>
 
 <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-  <app-side-pane [formName]="'editAdvertiser'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
+  <app-side-pane [formName]="'editAdvertiser'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)"
+    appPaneClose></app-side-pane>
 </div>

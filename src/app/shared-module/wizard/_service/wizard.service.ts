@@ -33,6 +33,7 @@ export class WizardService {
         let value = {};
         Object.keys(formValue).forEach(key => {
             switch (key) {
+                case 'roDoc':
                 case 'billable_metric':
                 case 'brand':
                     if(formValue[key]) {
