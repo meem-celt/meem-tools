@@ -242,7 +242,7 @@ export class UploadModalComponent {
               if (result) {
                 this.successUpload = this.successUpload + 1;
               }
-              this.checkIfAllDocsUploaded();
+              this.checkIfAllDocsUploaded(true);
             });
           } else {
             if (this.documentIds[this.activeFileIndex]) {
@@ -250,7 +250,7 @@ export class UploadModalComponent {
                 if (result) {
                   this.successUpload = this.successUpload + 1;
                 }
-                this.checkIfAllDocsUploaded();
+                this.checkIfAllDocsUploaded(true);
               });
             }
           }
@@ -259,7 +259,7 @@ export class UploadModalComponent {
             if (result) {
               this.successUpload = this.successUpload + 1;
             }
-            this.checkIfAllDocsUploaded();
+            this.checkIfAllDocsUploaded(true);
           });
         }
       })
