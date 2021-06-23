@@ -597,4 +597,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       }
     });
   }
+
+  get checkForCustomNameField() {
+    if (this.fields.metaData && this.fields.metaData['customNameField']) {
+      return true;
+    } else {
+      return false;
+    }
+  }
 }
