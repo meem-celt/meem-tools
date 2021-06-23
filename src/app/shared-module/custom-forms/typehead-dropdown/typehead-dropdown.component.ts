@@ -505,17 +505,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe(result => {
       if (result['previous'] == null) {
         this.options = [];
-        if (this.fields.metaData['dataKey']) {
-          this.options = this.options.concat(result['results'][0][this.fields.metaData['dataKey']]);
-        } else {
-          this.options = this.options.concat(result['results']);
-        }
+        this.options = this.options.concat(result['results']);
       } else {
-        if (this.fields.metaData['dataKey']) {
-          this.options = this.options.concat(result['results'][0][this.fields.metaData['dataKey']]);
-        } else {
-          this.options = this.options.concat(result['results']);
-        }
+        this.options = this.options.concat(result['results']);
       }
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
@@ -593,21 +585,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.next = 0;
       this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
-        if (this.fields.metaData['dataKey']) {
-          const dataKey = this.fields.metaData['dataKey'];
-          this.fetchDropdOwnData = false;
-          this.service.getBaseURL(this.fields.url.concat(this.service.toQueryParams(this.params))).subscribe(data => {
-            if (data && data.results && data.results[0] && data.results[0][dataKey]) {
-              if (data.results[0][dataKey].hasOwnProperty('id')) {
-                this.options.push(data.results[0][dataKey]);
-                this.fetchDropdOwnData = true;
-                this.setValue(data.results[0][dataKey], true);
-              }
-            }
-          })
-        } else {
-          this.getData();
-        }
+        this.getData();
       }
     }
   }
