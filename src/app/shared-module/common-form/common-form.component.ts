@@ -21,7 +21,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() public removeKeysFromStorage = new EventEmitter<Object>();
   @Input() formName: string;
   @Input() id: number;
-  @Input() parentEntityId;
   @Input() form: FormGroup;
   @Input() submit: number;
   @Input() externalData: any;
@@ -38,11 +37,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   fields: any[] = [];
   isSave = false;
   isUpdate = false;
-  hasAdditionalFields = false;
-  addActionItemMetaData;
-  isActionItemField = false;
-  parentEntityData = [];
-  addFieldsBasedOnValues;
 
   addMore: string = "";
   isSavePressed: boolean;
