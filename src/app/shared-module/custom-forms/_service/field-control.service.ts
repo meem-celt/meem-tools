@@ -224,6 +224,26 @@ export class FieldControlService {
     return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
   }
 
+  setCustomFieldsData(patchData, values, customFields) {
+    let formattedCustomFields = {};
+    if (customFields && customFields.length > 0) {
+      customFields.forEach(field => {
+        if (field.key) {
+          if (patchData[field.key]) {
+            if (Array.isArray(values[field.key])) {
+              formattedCustomFields[field.key] = values[field.key].map(item => item.id);
+            } else {
+              formattedCustomFields[field.key] = values[field.key];
+            }
+            delete patchData[field.key];
+          }
+        }
+      });
+      patchData['customFields'] = formattedCustomFields;
+    }
+    return patchData;
+  }
+
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
