@@ -143,6 +143,7 @@ export class RevenueLineChartComponent implements OnInit {
       if (data.type === 'point') {
         var group;
         group = new Chartist.Svg('g', {
+          style: (data.series.data.filter(el => el >= 0).length > 1 ? 'visibility:hidden' : '')
         }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
 
         var circle = new Chartist.Svg('circle', {
@@ -152,7 +153,7 @@ export class RevenueLineChartComponent implements OnInit {
           'ct:index': data.index,
           'ct:value': data.value.y,
           'ct:meta': data.seriesIndex,
-          style: 'pointer-events: all !important;' + (data.series.data.filter(el => el >= 0).length > 1 ? 'visibility:hidden' : 'visibility: visible !important'),
+          style: 'pointer-events: all !important;' + (data.series.data.filter(el => el >= 0).length > 1 ? '' : 'visibility: visible !important'),
           class: 'ct-custom-point',
         }, 'ct-area');
 
@@ -163,7 +164,7 @@ export class RevenueLineChartComponent implements OnInit {
           y1: data.y + 7,
           y2: data.axisY.chartRect.y1,
           'ct:index': data.index,
-          style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1;visibility:hidden'
+          style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1;',
         }, 'ct-area')
 
         group.append(circle);
