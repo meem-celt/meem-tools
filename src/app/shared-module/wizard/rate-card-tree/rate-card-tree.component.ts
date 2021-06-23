@@ -121,7 +121,7 @@ export class RateCardTreeComponent implements OnInit {
 
   getNodesWithSearch(search) {
     this.search = true;
-    let params = `?search=${search}&noPagination=true&&fields=id,name,level,has_children,rates,isHidden,journeyPathString`;
+    let params = `?search=${search}&noPagination=true&ordering=level&fields=id,name,level,has_children,rates,isHidden,journeyPathString`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
     })
@@ -129,7 +129,7 @@ export class RateCardTreeComponent implements OnInit {
 
   getNodes() {
     this.search = false;
-    let params = `?noPagination=true&level=0&fields=id,name,level,has_children,rates,isHidden`;
+    let params = `?noPagination=true&ordering=level&level=0&fields=id,name,level,has_children,rates,isHidden`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
       this.nodes = this.nodes.filter(node => !node.isHidden);
@@ -140,7 +140,7 @@ export class RateCardTreeComponent implements OnInit {
 
   getChildNodes(level, id) {
     this.search = false;
-    let params = `?noPagination=true&level=${level}&fields=id,name,level,has_children,rates${id === 0 ? '' : `&parent=${id}`}`;
+    let params = `?noPagination=true&ordering=level&level=${level}&fields=id,name,level,has_children,rates${id === 0 ? '' : `&parent=${id}`}`;
     return this.service.getRateCardElements(params).then(cards => {
       return cards;
     })
