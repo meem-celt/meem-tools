@@ -464,16 +464,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   getValue() {
     if (this.valueDropDown && this.fields.custome_display_key) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
-    }
+    } 
     if (this.valueDropDown && this.valueDropDown['name']) {
-      let title = this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
-      if (this.clientNameConventions && this.clientNameConventions.length > 0) {
-        const index = this.clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === title.toLowerCase());
-        if (index >= 0) {
-          title = this.clientNameConventions[index]['value'].toString();
-        }
-      }
-      return title;
+      return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
       return null;
     }
