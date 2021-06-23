@@ -115,7 +115,7 @@ export class RateCardTreeComponent implements OnInit {
 
   getInnerHTML(data, index) {
     var elmnt = document.getElementById("data-search-" + index);
-    data.name = data.journeyPathString;
+    data.name = data.journeyPathString ? data.journeyPathString : data.name;
     return this.highlight.transform(data, this.searchString, elmnt.offsetWidth, false);
   }
 
