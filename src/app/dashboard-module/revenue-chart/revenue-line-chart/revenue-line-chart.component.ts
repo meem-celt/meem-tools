@@ -88,11 +88,14 @@ export class RevenueLineChartComponent implements OnInit {
   revenueGraphOptions: ILineChartOptions = {
     height: '298px',
     width: '100%',
-    lineSmooth: false,
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
     },
+    lineSmooth: Chartist.Interpolation.cardinal({
+      fillHoles: true,
+      tension: 0
+    }),
     plugins: [ChartistTooltip({
       class: 'db-tooltip',
       anchorToPoint: true,
@@ -138,9 +141,16 @@ export class RevenueLineChartComponent implements OnInit {
         lower_line.style.opacity = '1'
       }
       if (data.type === 'point') {
-        var group = new Chartist.Svg('g', {
-          style: 'visibility:hidden'
-        }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
+        var group;
+        if (data.series.data.filter(el => el).length > 1) {
+          group = new Chartist.Svg('g', {
+            style: 'visibility:hidden'
+          }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
+        } else {
+          group = new Chartist.Svg('g', {
+            style: 'visibility: visible !important'
+          });
+        }
 
         var circle = new Chartist.Svg('circle', {
           cx: [data.x],
