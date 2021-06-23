@@ -142,15 +142,8 @@ export class RevenueLineChartComponent implements OnInit {
       }
       if (data.type === 'point') {
         var group;
-        if (data.series.data.filter(el => el).length > 1) {
-          group = new Chartist.Svg('g', {
-            style: 'visibility:hidden'
-          }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
-        } else {
-          group = new Chartist.Svg('g', {
-            style: 'visibility: visible !important'
-          });
-        }
+        group = new Chartist.Svg('g', {
+        }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
 
         var circle = new Chartist.Svg('circle', {
           cx: [data.x],
@@ -159,7 +152,7 @@ export class RevenueLineChartComponent implements OnInit {
           'ct:index': data.index,
           'ct:value': data.value.y,
           'ct:meta': data.seriesIndex,
-          style: 'pointer-events: all !important',
+          style: 'pointer-events: all !important;' + (data.series.data.filter(el => el >= 0).length > 1 ? 'visibility:hidden' : 'visibility: visible !important'),
           class: 'ct-custom-point',
         }, 'ct-area');
 
@@ -170,7 +163,7 @@ export class RevenueLineChartComponent implements OnInit {
           y1: data.y + 7,
           y2: data.axisY.chartRect.y1,
           'ct:index': data.index,
-          style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1'
+          style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1;visibility:hidden'
         }, 'ct-area')
 
         group.append(circle);
