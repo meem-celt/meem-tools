@@ -120,10 +120,11 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
         this.pageId = params['id'];
       }
     });
-    if(this.pageId) {
+    if (this.pageId) {
       this.form['isEditForm'] = true;
     }
-    let feild = this.allFormConfigurations[form_name][0].fields.map(el => el.key).join(',');
+    let feild = this.allFormConfigurations[form_name][0].fields.filter(el => !el.metaData['isCustomField']).map(el => el.key).join(',');
+
     const datepickerRangeField = this.allFormConfigurations[form_name][0].fields.filter(el => el.controlType === 'datepickerRange');
     if (datepickerRangeField.length > 0) {
       if (datepickerRangeField[0] && datepickerRangeField[0].metaData) {
@@ -132,6 +133,13 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
         }
       }
     }
+
+    // Check for Custom Fields
+    if (this.allFormConfigurations[form_name][0].fields.some(el => el.metaData['isCustomField'])) {
+      feild = feild.concat(',' + 'customFields');
+    }
+
+
     this.allFormConfigurations[form_name][0].fields.forEach(element => {
       this.overAllFormFields.push(element);
     });
@@ -177,6 +185,11 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       // load edit data on initial load
       let formFields = this.fieldCS.populateValuesToFormFields(fields, this.formValues[preset_code]);
       fields = this.fieldCS.toFormFieldObjects(formFields);
+      // Append custom fields to results
+      if (this.formValues[preset_code].hasOwnProperty('customFields')) {
+        Object.assign(this.formValues[preset_code], this.formValues[preset_code]['customFields']);
+        delete this.formValues[preset_code]['customFields'];
+      }
       setTimeout(() => {
         this.fieldCS.setValueToFormControl(this.form, fields, this.formValues[preset_code]);
       }, 200);
@@ -291,10 +304,30 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     });
   }
 
+  setCustomFieldsData(patchData, values) {
+    let customFields = {};
+    if (this.overAllFormFields && this.overAllFormFields.length > 0) {
+      this.overAllFormFields.forEach(field => {
+        if (field.key && field.metaData['isCustomField']) {
+          if (patchData.get(field.key)) {
+            customFields[field.key] = values[field.key];
+          }
+          patchData.delete(field.key);
+        }
+      });
+      patchData.append('customFields', JSON.stringify(customFields));
+    }
+  }
+
   onSubmit() {
     this.disableUpdate.emit(true);
     const values = this.fieldCS.toValues(this.overAllFormFields, this.form.getRawValue());
     let patchData = this.fieldCS.toFormDataFromJSON(values);
+
+    if (this.overAllFormFields.some(el => el.metaData['isCustomField'])) {
+      this.setCustomFieldsData(patchData, values);
+    }
+
     if (this.customTabs.length > 0) {
       this.submitCustomFormData();
     }
