@@ -177,7 +177,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       }, (error) => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast(error.message);
+        this.setToast(error.error.message);
       });
     }
   }
