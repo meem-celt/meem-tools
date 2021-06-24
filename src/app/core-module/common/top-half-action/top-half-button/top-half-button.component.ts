@@ -165,20 +165,19 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
 
   pushToPTP() {
     if (this.pageId) {
-      let data = new FormData();
-      data.append('lead_id', this.pageId);
+      let data = {};
+      data['lead_id'] = this.pageId;
       this.isSubmit = true;
       this.api.pushToPTP(data).subscribe(res => {
         if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          if (res.flag && res.message) { this.setToast(res.message); }
-          if (!res.flag && res.message) { this.setToast(res.message); }
+          this.setToast(res.message);
         }
-      }, () => {
+      }, (error) => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast(`There was an error in creating the ` + this.typeName);
+        this.setToast(error.message);
       });
     }
   }

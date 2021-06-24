@@ -629,7 +629,7 @@ export class ApiService {
   }
 
   pushToPTP(data) {
-    return this.http.post<any>(this.config.adservers + 'pushToPTP/', data, { headers: new HttpHeaders() });
+    return this.http.post<any>(this.config.lead + 'push_brief_to_ptp/', data, { headers: new HttpHeaders() });
   }
 
   getBulkOperationTemplate(id, params = {}) {
