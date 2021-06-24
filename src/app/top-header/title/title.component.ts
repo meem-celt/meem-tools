@@ -36,15 +36,22 @@ export class TitleComponent implements OnInit {
         this.changeDrilldown(this.drilldownOptions[0]);
       }
     });
+
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.pageDetailsLoaded = false;
+      setTimeout(() => {
+        this.setPageDetailsData(result);
+      },500);
+    });
   }
 
-  ngOnInit(): void {
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      this.pageDetails = result;
-      if(this.pageDetails.page || this.pageDetails.title) {
-        this.pageDetailsLoaded = true;
-      }
-    });
+  ngOnInit(): void {}
+
+  setPageDetailsData(data) {
+    this.pageDetails = data;
+    if(this.pageDetails.page || this.pageDetails.title) {
+      this.pageDetailsLoaded = true;
+    }
   }
 
   changeDrilldown(event) {
