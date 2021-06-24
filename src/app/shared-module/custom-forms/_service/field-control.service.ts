@@ -251,7 +251,7 @@ export class FieldControlService {
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
-        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]].hasOwnProperty(split_field[1])) {
+        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
           field['value'] = values[split_field[0]][split_field[1]];
         }
       }
