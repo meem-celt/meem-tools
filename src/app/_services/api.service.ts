@@ -658,4 +658,12 @@ export class ApiService {
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
+
+  postRequestRestPassword(data) {
+    return this.http.post(this.config.requestResetPassword, data, {headers: new HttpHeaders()});
+  }
+
+  postRestPassword(data) {
+    return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
+  }
 }
