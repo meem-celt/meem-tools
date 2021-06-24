@@ -6,13 +6,14 @@
     <div (clickOutside)="show = false;">
         <input type="hidden" [formControlName]="fields.key">
         <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
-            <input class="form-control cursor" [id]="fields.key" [value]="getValue()"
+            <input class="form-control cursor" [id]="fields.key" [value]="getValue() | clientNameConvention | async "
                 [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state}"
-                [placeholder]="fields.placeHolder"
-                readonly="readonly" appFieldFocus>
+                [placeholder]="fields.placeHolder" readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
                 <button type="button" class="btn btn-default h-100">
-                    <span [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark']}" class=" ic-20"></span>
+                    <span
+                        [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark']}"
+                        class=" ic-20"></span>
                 </button>
             </div>
         </div>
@@ -31,15 +32,19 @@
                     autocomplete="off" appFieldFocus>
             </div>
             <div class="dropdown-scroller">
+                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
+                    <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)"
+                        [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">
+                        {{ checkForCustomNameField ? (opt[fields.metaData['customNameField']].charAt(0).toUpperCase() +
+                        opt[fields.metaData['customNameField']].slice(1) | clientNameConvention | async) : (opt.name.charAt(0).toUpperCase() + opt.name.slice(1) |
+                        clientNameConvention | async) }}
+                    </option>
+                </div>
                 <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
                     <span class="spinner-border text-primary align-middle"></span>
                 </div>
-                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller"
-                    (scroll)="scroll()"  *ngIf="fetchDropdOwnData">
-                    <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
-                        {{ opt.name.charAt(0).toUpperCase() + opt.name.slice(1) }}</option>
+                <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center"> No Results Found
                 </div>
-                <div *ngIf="options.length == 0 && fetchDropdOwnData" class="t-12 d-color text-center"> No Results Found</div>
             </div>
         </div>
     </div>

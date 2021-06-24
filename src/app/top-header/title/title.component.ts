@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 
 @Component({
   selector: 'app-title',
@@ -13,7 +13,9 @@ export class TitleComponent implements OnInit {
   @Input() sticky;
   excludedRoutes = ['campaignDetail'];
   includeChannelLoader = ['advertiser','brand','agency'];
+  includeStatusRoutes = ['leadDetail'];
   channelLoader = false;
+  isLeadStatus = false
 
   // Options for Revenue Drilldown Dropdown 
   drilldownOptions = [
@@ -56,6 +58,11 @@ export class TitleComponent implements OnInit {
         this.channelLoader = true;
       }
     });
-  }
 
+    this.includeStatusRoutes.forEach(route => {
+      if (this.router.url.includes(route)) {
+        this.isLeadStatus = true;
+      }
+    });
+  }
 }

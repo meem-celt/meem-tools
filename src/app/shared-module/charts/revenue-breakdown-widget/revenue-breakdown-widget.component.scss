@@ -42,6 +42,7 @@
             position: relative;
             background-color: $dashboard-progress-widget-border;
             cursor: pointer;
+            .completed,
             .delivered {
                 position: absolute;
                 height: 100%;
@@ -49,6 +50,7 @@
                 border-radius: 1px;
                 background-color: $info_color;
             }
+            .completed-bar,
             .delivered-bar {
                 position: absolute;
                 height: 100%;
@@ -64,6 +66,7 @@
                 border-radius: 1px;
                 background-color: $live-green;
             }
+            .in_progress,
             .impressions,
             .booked {
                 position: absolute;
@@ -96,6 +99,7 @@
         
                 }
             }
+            .not_started,
             .inventory,
             .projection {
                 position: absolute;
@@ -113,6 +117,7 @@
         
                 }
             }
+            .arrow-not_started,
             .arrow-inventory,
             .arrow-projection {
                 position: absolute;
@@ -123,6 +128,7 @@
                 border-right: 5px solid transparent;            
                 border-top: 5px solid $orange-peel;
             }
+            .to_do,
             .target {
                 position: absolute;
                 height: 100%;
@@ -138,6 +144,7 @@
                     background-color: $gainsboro;
                 }
             }
+            .arrow-to_do,
             .arrow-target {
                 position: absolute;
                 top: -10px;
@@ -147,6 +154,7 @@
                 border-right: 5px solid transparent;            
                 border-top: 5px solid $gainsboro;
             }
+            .arrow-in_progress,
             .arrow-booked {
                 position: absolute;
                 bottom: -10px;
@@ -202,6 +210,7 @@
                         );
                 }
             }       
+            .completed-after,
             .delivered-after {
                 position: absolute;
                 height: 100%;
@@ -233,20 +242,24 @@
                 border-radius: 2px;
                 margin: 2px 4px;
             }
+            .completed,
             .delivered {
                 background-color: $info_color;
             }
             .pipeline {
                 background-color: $purpley;
             }
+            .not_started,
             .inventory,
             .projection {
                 background-color: $orange-peel;
             }
+            .in_progress,
             .impressions,
             .booked {
                 background-color: $live-green;
             }
+            .to_do,
             .target {
                 background-color: $gainsboro;
             }

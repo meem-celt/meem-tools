@@ -28,10 +28,12 @@ export class AuthenticationService {
         return this.http.post<any>(this.config.login, data)
             .pipe(map(user => {
                 // store user details and jwt token in local storage to keep user logged in between page refreshes
+                localStorage.clear();
+                sessionStorage.clear();
                 localStorage.setItem('currentUser', JSON.stringify(user));
                 this.currentUserSubject.next(user);
-                this.pageConfig.getPagePermissions(0).subscribe();
-                this.pageConfig.getPageComponentActions(0).subscribe();
+                this.pageConfig.getPagePermissions().subscribe();
+                this.pageConfig.getPageComponentActions().subscribe();
                 return user;
         }));
     }

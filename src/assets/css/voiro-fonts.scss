@@ -89,6 +89,14 @@
     color: $spindle-color  !important;
 }
 
+.harbour-color, .hrb-color {
+    color: $harbour-light !important;
+}
+
+.grayish-navy-color, .gnc-color {
+    color: $grayish-navy !important;
+}
+ 
 // background-color
 .background-dark-gray, .bd-color {
     background-color: $dark-gray;
@@ -107,7 +115,7 @@
 }
 
 .background-pale-white-color, .bpw-color {
-    background-color: $pale-white-background-color;
+    background-color: $pale-white-background-color !important;
 }
 
 .background-slate-gray-color, .bsg-color {
@@ -369,6 +377,11 @@
 .w-54 {
     min-width: 54%;
     max-width: 54%;
+}
+
+.w-80 {
+    min-width: 80%;
+    max-width: 80%;
 }
 
 .w-46 {

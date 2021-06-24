@@ -10,6 +10,7 @@ const routes: Routes = [
   { path: 'dashboard', loadChildren: () => import('./dashboard-module/dashboard.module'). then(m => m.DashboardModule), canActivate: [AuthGuard]},
   { path: 'settings', loadChildren: () => import('./settings-module/settings.module'). then(m => m.SettingsModule), canActivate: [AuthGuard]},
   { path: 'revenueDrilldown', loadChildren: () => import('./revenue-drill-down/revenue-drill-down.module'). then(m => m.RevenueDrillDownModule), canActivate: [AuthGuard]},
+  { path: 'tickets', loadChildren: () => import('./tickets/tickets.module'). then(m => m.TicketsModule), canActivate: [AuthGuard]},
   { path: 'login', component: LoginComponent },
   { path: 'login/:uidb36/:key', component: LoginComponent },
   { path: '**', redirectTo: 'login'}

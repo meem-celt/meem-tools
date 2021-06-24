@@ -124,9 +124,8 @@ export class FilePreviewComponent {
         }],
       timeout: 2000
     });
-    setTimeout(() => {
-      window.location.reload();
-    }, 2500)
+    this.closeModal();
+    this.dataShare.setDocumentsTab(true);
   }
 
   showDeleteFailureToast() {
@@ -167,31 +166,25 @@ export class FilePreviewComponent {
       switch (this.docFormGroup) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            }
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
             }
-          })
+          });
           break;
         case 'uploadDealGridLeadForm':
           this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            }
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
             }
-          })
+          });
           break;
         case 'uploadSupportingDocsLeadForm':
           this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            }
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
@@ -200,9 +193,7 @@ export class FilePreviewComponent {
           break;
         case 'uploadTicketDocs':
           this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
               this.showDeleteSuccessToast();
-            }
           }, error => {
             if (error) {
               this.showDeleteFailureToast();

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { AfterContentInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -6,18 +6,28 @@ import { FormGroup } from '@angular/forms';
   templateUrl: './discount-calculator.component.html',
   styleUrls: ['./discount-calculator.component.scss']
 })
-export class DiscountCalculatorComponent implements OnInit {
+export class DiscountCalculatorComponent implements AfterContentInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  discount:number = 0;
+  discount = 0;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
-  ngOnInit() {
+  ngAfterContentInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
+    }
+    if (this.fields.metaData && this.fields.metaData['discountMode']) {
+      this.form.controls[this.fields.key].disable();
+    }
+    if (this.fields.metaData && this.fields.metaData.parentField) {
+      let parentField = this.fields.metaData.parentField;
+      if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
+        this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
+        this.discount = Number(this.discount.toFixed(2));
+      }
     }
     this.calculateDiscount();
   }
@@ -25,13 +35,30 @@ export class DiscountCalculatorComponent implements OnInit {
   calculateDiscount() {
     if (this.fields.metaData && this.fields.metaData.parentField) {
       let parentField = this.fields.metaData.parentField;
-      this.form.valueChanges.subscribe(()  => {
-        if(this.form.getRawValue()[parentField]) {
-          this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
+      this.form.valueChanges.subscribe((value) => {
+        if (this.form.getRawValue()[parentField]) {
+          if (!this.fields.metaData['discountMode']) {
+            this.discount = Number(((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100);
+          } else {
+            let multiplier = (100 - this.discount);
+            multiplier = multiplier / 100;
+        
+            let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
+            this.form.controls[this.fields.key].setValue(value.toFixed(2), {emitEvent: false});
+          }
         }
       })
-      this.cdr.detectChanges();
     }
+  }
+
+  handleDiscountChange(event) {
+    this.discount = Number(event.target.value);
+    let multiplier = (100 - event.target.value);
+    multiplier = multiplier / 100;
+
+    let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
+
+    this.form.controls[this.fields.key].setValue(value.toFixed(2));
   }
 
   onInput(event) {

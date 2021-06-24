@@ -107,6 +107,8 @@ export class ImageUploadComponent implements AfterViewInit {
     this.displayPicture = this.image64;
     // form.append('file', file, this.fileName);
     this.modalRef.hide();
+    this.form.controls[this.fields.key].markAsDirty();
+    this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(file);
     // this.apiService.postGenericAttachments(form).subscribe(result => {
     //   if (result) {

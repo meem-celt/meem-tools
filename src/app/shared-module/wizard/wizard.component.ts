@@ -33,6 +33,8 @@ export class WizardComponent implements OnInit {
   activeTab = {};
   activeTabIndex = 0;
   activeTabFormName: string = '';
+  pageName;
+  createAnother: Boolean = false;
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
@@ -55,6 +57,8 @@ export class WizardComponent implements OnInit {
         this.openModal();
         this.getTabs(state['type'])
         this.wizardTitle = state['title'];
+        this.pageName = state['type']
+        this.createAnother = state['createAnother']
       }
     })
     
@@ -92,7 +96,7 @@ export class WizardComponent implements OnInit {
   
         // Set initial state for the wizard
         this.activeTab = this.wizardTabs[this.activeTabIndex];
-        this.activeTabFormName = this.activeTab['name'];
+        this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
       }
     });
   }
@@ -106,7 +110,7 @@ export class WizardComponent implements OnInit {
       this.activeTabIndex = this.activeTabIndex + 1;
     }
     this.activeTab = this.wizardTabs[this.activeTabIndex];
-    this.activeTabFormName = this.activeTab['name'];
+    this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
 
     if (this.activeTabFormName === 'Targeting') {
       if (this.id) {
@@ -136,13 +140,18 @@ export class WizardComponent implements OnInit {
     localStorage.removeItem('lineItem');
 
     if (this.dataObj['createAnother']) {
-      this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
+      if(this.createAnother) {
+        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
+      } else {
+        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': 'Create Line Item', 'createAnother': true, 'customDisplayData': false });
+      }
     }
   } 
 
   resetData() {
     this.wizardTabs = [];
     this.wizardTitle = '';
+    this.createAnother = false;
   
     // Active Tab Fields & Name
     this.activeTab = {};

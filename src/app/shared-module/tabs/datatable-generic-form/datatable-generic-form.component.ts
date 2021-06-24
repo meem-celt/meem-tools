@@ -5,6 +5,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, FormArray } from '@angular/forms';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { TargetingUtlity } from '../targeting/targeting.utility';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-datatable-generic-form',
@@ -38,6 +39,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   failureToast;
   customTabs = [];
   orignalCustomTabDataLength = 0;
+  private routeSub: Subscription;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -77,7 +79,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
           this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
           const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
           this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
-          this.firstTabToLoadInfo['name'] = this.activePresetType[0].name;
+          this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
+          this.firstTabToLoadInfo['displayName'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
           let lastItem = presets.length;
           for (let i = 0; i < presets.length; i++) {
             const preset = presets[i];
@@ -105,7 +108,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   setActiveTabOnload() {
     setTimeout(() => {
-      this.onTabSelect(this.firstTabToLoadInfo['preset'], this.firstTabToLoadInfo['name']);
+      this.onTabSelect(this.firstTabToLoadInfo['preset'], this.firstTabToLoadInfo['displayName']);
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
@@ -113,8 +116,11 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   getFormValues(form_name, form_config) {
-    let routes = this.router.url.split('/');
-    this.pageId = routes[routes.length - 1];
+    this.routeSub = this.route.params.subscribe(params => {
+      if (params['id']) {
+        this.pageId = params['id'];
+      }
+    });
     if(this.pageId) {
       this.form['isEditForm'] = true;
     }
@@ -381,6 +387,9 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   ngOnDestroy() {
     this.snackbarService.clear();
+    if (this.routeSub) {
+      this.routeSub.unsubscribe();
+    }
   }
 
 

@@ -106,6 +106,7 @@ export class LeadDetailComponent implements OnInit {
         });
         document.documentElement.style.setProperty('--cards-columns-count', '4');
     }
+
     getMetaData(){
       this.service.getLeadMetadata(this.id).subscribe(result => {
         this.metaDataLoaded = true;
@@ -142,6 +143,7 @@ export class LeadDetailComponent implements OnInit {
       this.getData();
       this.getMetaData();
     }
+    
     onExpandMetadata(event) {
         this.expandMetaData = event;
 
