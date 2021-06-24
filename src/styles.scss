@@ -1697,11 +1697,11 @@ a#all_table_next {
 	}
 
 	input[type="radio"]+label {
-		color: $slate-gray;
+		color: $dark-gray;
 	}
 
 	input[type="radio"]:checked+label {
-		color: $pale-white-color;
+		color: $dark-gray;
 	}
 }
 

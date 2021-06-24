@@ -6,6 +6,9 @@
         {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
     </div>
     <div *ngIf="fieldControl.errors.pattern">
-        {{ fields.errorLabel }} is not matching the pattern required.
+        Please enter a valid {{ fields.errorLabel }}.
+    </div>
+    <div *ngIf="fieldControl.errors.customError">
+        {{ fieldControl.errors.customError }}.
     </div>
 </div>

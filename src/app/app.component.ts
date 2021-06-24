@@ -26,8 +26,6 @@ export class AppComponent {
   paneKey: string;
   editID: number;
   navigationUrl;
-  fullDarkPage = 'd-color';
-  darkDarkBackgroundPage = ['/dashboard'];
   editName;
   addActionButtonToggle = false;
   editActionButtonToggle = false;
@@ -61,11 +59,7 @@ export class AppComponent {
           this.fullStoryUser();
         }
 
-        if (this.darkDarkBackgroundPage.includes(event.url)) {
-          this.fullDarkPage = 'l-color';
-        } else {
-          this.fullDarkPage = 'd-color';
-        }
+        
         setTimeout(() => {
           this.loaded = true;
         }, 200);

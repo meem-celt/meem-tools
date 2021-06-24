@@ -50,7 +50,7 @@ export class FieldControlService {
 
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
-      group[field.key] = field.required ? new FormControl(value || '', Validators.required)
+      group[field.key] = field.required ? new FormControl(value || '', this.getValidatorList(field))
         : new FormControl(value || '');
     });
     return new FormGroup(group);
@@ -251,7 +251,7 @@ export class FieldControlService {
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
-        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]].hasOwnProperty(split_field[1])) {
+        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
           field['value'] = values[split_field[0]][split_field[1]];
         }
       }

@@ -2,7 +2,7 @@ import { Component, ViewChild, OnInit, Input, Output, EventEmitter } from '@angu
 import { ApiService } from '../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal.component';
-
+import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -15,6 +15,7 @@ export class RateCardTreeComponent implements OnInit {
 
   level = 0;
   parent = 0;
+  search: boolean = false;
   executed: boolean = false;
   rateCardResult = null;
 
@@ -27,7 +28,10 @@ export class RateCardTreeComponent implements OnInit {
   @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
   @ViewChild('tree', { static: false }) treeComponent: TreeComponent
   @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
-  constructor(private service: ApiService) { }
+  constructor(
+    private service: ApiService,
+    private highlight:  TexthighlightPipe
+  ) { }
 
   nodes;
   options: ITreeOptions = {
@@ -109,23 +113,34 @@ export class RateCardTreeComponent implements OnInit {
     }, 1500);
   }
 
+  getInnerHTML(data, index) {
+    var elmnt = document.getElementById("data-search-" + index);
+    data.name = data.journeyPathString ? data.journeyPathString : data.name;
+    return this.highlight.transform(data, this.searchString, elmnt.offsetWidth, false);
+  }
+
   getNodesWithSearch(search) {
-    let params = `?search=${search}`;
+    this.search = true;
+    let params = `?search=${search}&noPagination=true&ordering=level&fields=id,name,level,has_children,rates,isHidden,journeyPathString`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
     })
   }
 
   getNodes() {
-    let params = `?level=0&fields=id,name,level,has_children,rates,isHidden`;
+    this.search = false;
+    let params = `?noPagination=true&ordering=level&level=0&fields=id,name,level,has_children,rates,isHidden`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
       this.nodes = this.nodes.filter(node => !node.isHidden);
-    })
+    });
+    this.executed = false;
+    this.preselectRateCard(this.rateCardJourney);
   }
 
   getChildNodes(level, id) {
-    let params = `?level=${level}&fields=id,name,level,has_children,rates${id === 0 ? '' : `&parent=${id}`}`;
+    this.search = false;
+    let params = `?noPagination=true&ordering=level&level=${level}&fields=id,name,level,has_children,rates${id === 0 ? '' : `&parent=${id}`}`;
     return this.service.getRateCardElements(params).then(cards => {
       return cards;
     })

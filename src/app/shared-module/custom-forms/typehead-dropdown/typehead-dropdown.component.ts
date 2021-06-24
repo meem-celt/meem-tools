@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef} from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -55,8 +55,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
-    this.setSearchFilterByLocalStorageKey();
     this.checkForClientNameConvention();
+    this.setSearchFilterByLocalStorageKey();
     this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())
@@ -64,7 +64,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         if (result) {
           this.setValueOnChange();
         }
-    });
+      });
 
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
@@ -123,7 +123,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setIDName({ "id": this.form.controls[this.fields.key].value });
         }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
-          this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+          this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
         }
       }
       if (!this.dropDown) {
@@ -380,13 +380,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' &&  prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
+              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
                 this.form.controls[this.fields.key].setValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
-              && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
-              this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
-            }
+                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
+                this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+              }
             }
           }
         );
@@ -465,15 +465,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.valueDropDown && this.fields.custome_display_key) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } 
-    if (this.valueDropDown && this.valueDropDown['name']) {   
-      let title = this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1); 
-      if(this.clientNameConventions && this.clientNameConventions.length > 0) {
-        const index = this.clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === title.toLowerCase());
-        if (index >= 0) {
-           title = this.clientNameConventions[index]['value'].toString();
-        }  
-      }
-      return title;
+    if (this.valueDropDown && this.valueDropDown['name']) {
+      return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
       return null;
     }
@@ -543,7 +536,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value, dynamic = false) {
     this.initial_state = false;
-    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) 
+    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
@@ -603,5 +596,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.clientNameConventions = result;
       }
     });
+  }
+
+  get checkForCustomNameField() {
+    if (this.fields.metaData && this.fields.metaData['customNameField']) {
+      return true;
+    } else {
+      return false;
+    }
   }
 }

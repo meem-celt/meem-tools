@@ -262,8 +262,7 @@ export class ApiService {
         .get(this.config.rateCardJourney + params, { headers: this.headers })
         .toPromise()
         .then(res => {
-          res['results'].forEach(it => it['hasChildren'] = true);
-          resolve(res['results'])
+          resolve(res)
         })
         .catch(err => {
           reject(err)
@@ -658,5 +657,13 @@ export class ApiService {
 
   updateDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
+  }
+
+  postRequestRestPassword(data) {
+    return this.http.post(this.config.requestResetPassword, data, {headers: new HttpHeaders()});
+  }
+
+  postRestPassword(data) {
+    return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
   }
 }
