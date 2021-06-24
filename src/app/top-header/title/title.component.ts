@@ -7,7 +7,7 @@ import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
   templateUrl: './title.component.html',
   styleUrls: ['./title.component.scss']
 })
-export class TitleComponent implements OnInit {
+export class TitleComponent {
   pageDetailsLoaded = false;
   pageDetails;
   @Input() sticky;
@@ -44,8 +44,6 @@ export class TitleComponent implements OnInit {
       },500);
     });
   }
-
-  ngOnInit(): void {}
 
   setPageDetailsData(data) {
     this.pageDetails = data;
