@@ -125,6 +125,8 @@ export class UploadModalComponent {
 
   closeModalWithoutReload(isReset = false) {
     if (this.modalRef && !this.insidePane) {
+      this.activeFileIndex = 0;
+      this.initFileIndexOnEdit = 0;
       this.modalService.hide(1);
       this.formFields = [];
       this.files = [];
