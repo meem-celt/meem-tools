@@ -139,8 +139,13 @@ export class AppComponent {
 
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.keyCode == 83 && (event.shiftKey) && !this.isLoginPage) {
-      this.modalService.show(BasicComponent, { class: 'search-modal rounded' });
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0) {
+        this.modalService.hide(55);
+      }
+      setTimeout(() => {
+        this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
     }
   }
 
