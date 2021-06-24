@@ -149,11 +149,16 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.fields = this.fieldCS.toFormFieldObjects(this.fields);
       if (data && typeof data === 'object' && Object.keys(data).length > 0) {
         let combineData = {};
+        // Append custom fields to data
+        if (data.hasOwnProperty('customFields')) {
+          Object.assign(data, data['customFields']);
+          delete data['customFields'];
+        } 
         if (this.dataManagedExternal) {
           combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)), data);
         } else {
           combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)));
-        }
+        }       
         this.fieldCS.populateValuesToFormFields(this.fields, combineData);
         this.fields.forEach(el => {
           if (data.hasOwnProperty(el) 
