@@ -177,6 +177,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.loader = false;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+        // Append custom fields to results
         if (result.hasOwnProperty('customFields')) {
           Object.assign(result, result['customFields']);
           delete result['customFields'];

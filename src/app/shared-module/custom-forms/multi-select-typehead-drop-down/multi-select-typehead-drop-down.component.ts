@@ -45,8 +45,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.updateControllerValueIfOnlyIDExists();
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.updateControllerValueIfOnlyIDExists();
       this.valueDropDown = result ? result : [];
+      this.updateControllerValueIfOnlyIDExists();
       this.calculateTagsShowAble();
       if (!result) {
         this.textareaTags = [];
@@ -89,6 +89,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   updateControllerValueIfOnlyIDExists() {
     let params = {};
+
     if (this.valueDropDown && typeof this.valueDropDown === "object" && !this.valueDropDown.some(isNaN)) {
       if (this.valueDropDown.length > 0) {
         params = { "id__in": this.valueDropDown.join(",") };
