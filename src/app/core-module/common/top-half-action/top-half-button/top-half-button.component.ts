@@ -135,7 +135,10 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast('Ticket successfully created');
+          this.setToast('Ticket created successfully');
+          setTimeout(() => {
+            this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+          }, 2500);
         }
       }, () => {
         this.modalService.hide(22);
@@ -153,7 +156,10 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast('Ticket successfully created');
+          this.setToast('Ticket created successfully');
+          setTimeout(() => {
+            this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+          }, 2500);
         }
       }, () => {
         this.modalService.hide(22);
