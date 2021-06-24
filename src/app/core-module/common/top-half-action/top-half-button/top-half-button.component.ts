@@ -53,9 +53,11 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         let key = Object.keys(el);
         el[key[0]]['name'] = key[0];
         this.teams.push(el[key[0]]);
-      })
-      this.selectedTeam = this.teams[0]['name'];
-    })
+      });
+      if(this.teams && this.teams[0] && this.teams[0]['name']) {
+        this.selectedTeam = this.teams[0]['name'];
+      }
+    });
 
     this.includeIconRoutes.forEach(route => {
       if (route === 'leadDetail' && this.router.url.includes(route)) {
