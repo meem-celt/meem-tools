@@ -207,7 +207,7 @@ export class UploadModalComponent {
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();
-          const values = this.fieldCS.toValues(this.formFields, doc)
+          const values = this.fieldCS.toValues(this.formFields, doc);
           form = this.fieldCS.toFormDataFromJSON(values);
           this.checkForMetaParams(form, doc);
         } else {
