@@ -81,9 +81,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       })
       this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
-        if (result) {
+        if (result && this.data) {
           this.loaded = false;
-          let tab = this.data.find(item => item.displayName === result);
+          let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
           this.loadTab(tab);
           setTimeout(() => {
             this.loaded = true;
@@ -144,6 +144,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   loadTab(activeTab) {
+    console.log(activeTab, 'abcd');
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
