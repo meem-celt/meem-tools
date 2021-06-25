@@ -277,16 +277,16 @@ export class BasicComponent implements AfterViewInit {
 						id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
 						ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
 					});
-					this.modalService.hide(32);
+					this.modalService.hide(55);
 					break;
 				case 'sidePane':
 					this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
-					this.modalService.hide(32);
+					this.modalService.hide(55);
 					break;
 				case 'lineItemWizard':
 					localStorage.removeItem(config.sessionStorage);
 					this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
-					this.modalService.hide(32);
+					this.modalService.hide(55);
 					break;
 				case 'link':
 					if (config.hasOwnProperty('redirectionURL')) {
@@ -295,7 +295,7 @@ export class BasicComponent implements AfterViewInit {
 					break;
 				case 'routeLink':
 					if (config.hasOwnProperty('redirectionURL')) {
-						this.modalService.hide(32);
+						this.modalService.hide(55);
 						this.router.navigateByUrl(config.redirectionURL);
 					}
 					break;
