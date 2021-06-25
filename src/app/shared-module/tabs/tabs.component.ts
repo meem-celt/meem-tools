@@ -144,7 +144,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   loadTab(activeTab) {
-    console.log(activeTab, 'abcd');
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
