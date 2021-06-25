@@ -7,13 +7,15 @@ import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
   templateUrl: './title.component.html',
   styleUrls: ['./title.component.scss']
 })
-export class TitleComponent implements OnInit {
+export class TitleComponent {
   pageDetailsLoaded = false;
   pageDetails;
   @Input() sticky;
   excludedRoutes = ['campaignDetail'];
   includeChannelLoader = ['advertiser','brand','agency'];
+  includeStatusRoutes = ['leadDetail'];
   channelLoader = false;
+  isLeadStatus = false
 
   // Options for Revenue Drilldown Dropdown 
   drilldownOptions = [
@@ -34,15 +36,20 @@ export class TitleComponent implements OnInit {
         this.changeDrilldown(this.drilldownOptions[0]);
       }
     });
+
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.pageDetailsLoaded = false;
+      setTimeout(() => {
+        this.setPageDetailsData(result);
+      },500);
+    });
   }
 
-  ngOnInit(): void {
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      this.pageDetails = result;
-      if(this.pageDetails.page || this.pageDetails.title) {
-        this.pageDetailsLoaded = true;
-      }
-    });
+  setPageDetailsData(data) {
+    this.pageDetails = data;
+    if(this.pageDetails.page || this.pageDetails.title) {
+      this.pageDetailsLoaded = true;
+    }
   }
 
   changeDrilldown(event) {
@@ -56,6 +63,11 @@ export class TitleComponent implements OnInit {
         this.channelLoader = true;
       }
     });
-  }
 
+    this.includeStatusRoutes.forEach(route => {
+      if (this.router.url.includes(route)) {
+        this.isLeadStatus = true;
+      }
+    });
+  }
 }

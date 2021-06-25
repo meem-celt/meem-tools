@@ -9,7 +9,6 @@ import { SnackbarService } from './snackbar/service/snackbar.service';
 import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
-import { PageComponentActionsService } from './_services/pageConfig.service';
 import { PrefrencesService } from './_services/preferences.service';
 
 @Component({
@@ -27,8 +26,6 @@ export class AppComponent {
   paneKey: string;
   editID: number;
   navigationUrl;
-  fullDarkPage = 'd-color';
-  darkDarkBackgroundPage = ['/dashboard'];
   editName;
   addActionButtonToggle = false;
   editActionButtonToggle = false;
@@ -62,11 +59,7 @@ export class AppComponent {
           this.fullStoryUser();
         }
 
-        if (this.darkDarkBackgroundPage.includes(event.url)) {
-          this.fullDarkPage = 'l-color';
-        } else {
-          this.fullDarkPage = 'd-color';
-        }
+        
         setTimeout(() => {
           this.loaded = true;
         }, 200);

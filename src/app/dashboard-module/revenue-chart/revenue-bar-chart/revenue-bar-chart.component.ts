@@ -68,7 +68,6 @@ export class RevenueBarChartComponent implements OnInit {
   yAxisDiff;
   defaultParams = {
     'report_parameters': {
-      'time_dimension': 'year',
       'date_range': {
         'start_date': '',
         'end_date': ''

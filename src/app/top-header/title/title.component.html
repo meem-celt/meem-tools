@@ -51,7 +51,7 @@
             </div> 
         </div>
     
-        <app-object-status [filterKey]="pageDetails.filterKey" [id]="pageDetails.id" [hidden]="sticky">
+        <app-object-status [filterKey]="pageDetails.filterKey" [id]="pageDetails.id" [hidden]="sticky" *ngIf="isLeadStatus">
         </app-object-status>
     </div>
 </ng-template>

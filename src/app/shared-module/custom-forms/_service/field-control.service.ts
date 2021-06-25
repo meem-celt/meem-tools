@@ -50,7 +50,7 @@ export class FieldControlService {
 
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
-      group[field.key] = field.required ? new FormControl(value || '', Validators.required)
+      group[field.key] = field.required ? new FormControl(value || '', this.getValidatorList(field))
         : new FormControl(value || '');
     });
     return new FormGroup(group);
@@ -224,6 +224,26 @@ export class FieldControlService {
     return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
   }
 
+  setCustomFieldsData(patchData, values, customFields) {
+    let formattedCustomFields = {};
+    if (customFields && customFields.length > 0) {
+      customFields.forEach(field => {
+        if (field.key) {
+          if (patchData[field.key]) {
+            if (Array.isArray(values[field.key])) {
+              formattedCustomFields[field.key] = values[field.key].map(item => item.id);
+            } else {
+              formattedCustomFields[field.key] = values[field.key];
+            }
+            delete patchData[field.key];
+          }
+        }
+      });
+      patchData['customFields'] = formattedCustomFields;
+    }
+    return patchData;
+  }
+
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
@@ -231,7 +251,7 @@ export class FieldControlService {
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
-        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]].hasOwnProperty(split_field[1])) {
+        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
           field['value'] = values[split_field[0]][split_field[1]];
         }
       }
