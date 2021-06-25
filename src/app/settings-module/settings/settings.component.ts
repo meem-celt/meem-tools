@@ -20,6 +20,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
   limit = 14;
   menu = [];
   activeMenu: any;
+  navTabReloadSubscription: any;
 
   constructor(
     private dataShare: DataShareService,
@@ -34,6 +35,11 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+    this.navTabReloadSubscription = this.dataShare.getNavTabReload().subscribe(result => {
+      if (result) {
+        this.loadTabFromSubscription(result);
+      }
+    });
   }
 
   getSettingsList() {
@@ -43,6 +49,16 @@ export class SettingsComponent implements OnInit, AfterViewInit {
         this.activeMenu = result[0].tab[0];
       }
     });
+  }
+
+  loadTabFromSubscription(result) {
+    if (this.menu) {
+      this.activeMenu = this.menu.find(item => item.displayName === result);
+    } else {
+      setTimeout(() => {
+        this.loadTabFromSubscription(result);
+      }, 100);
+    }
   }
 
   ngAfterViewInit() {

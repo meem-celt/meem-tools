@@ -132,6 +132,13 @@ export class AppComponent {
        },500);
       }
     });
+    this.route.queryParams.subscribe(params => {
+      if (params.hasOwnProperty('navTabName') && params['navTabName'] !== null) {
+       setTimeout(() => {
+        this.dataShare.setNavTabReload( params['navTabName'] );
+       },500);
+      }
+    });
   }
 
   callFCMService() {
