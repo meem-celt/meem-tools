@@ -111,6 +111,7 @@ export class AppComponent {
     });
     this.showSnackBar();
     this.getRightPane();
+    this.openTabUsingQueryParams();
   }
 
   getRightPane() {
@@ -118,6 +119,16 @@ export class AppComponent {
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
        setTimeout(() => {
         this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
+       },500);
+      }
+    });
+  }
+
+  openTabUsingQueryParams() {
+    this.route.queryParams.subscribe(params => {
+      if (params.hasOwnProperty('dtTabName') && params['dtTabName'] !== null) {
+       setTimeout(() => {
+        this.dataShare.setTabReload( params['dtTabName'] );
        },500);
       }
     });

@@ -82,14 +82,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       })
       this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
         if (result) {
-          this.loaded = false;
-          let tab = this.data.find(item => item.displayName === result);
-          this.loadTab(tab);
-          setTimeout(() => {
-            this.loaded = true;
-          }, 500);
+          this.loadTabFromSubscription(result);
         }
-      })
+      });
   }
 
   ngAfterViewInit() {
@@ -108,6 +103,22 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.loaded = false;
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
+    }
+  }
+
+
+  loadTabFromSubscription(result) {
+    if (this.data) {
+      this.loaded = false;
+      let tab = this.data.find(item => item.displayName === result);
+      this.loadTab(tab);
+      setTimeout(() => {
+        this.loaded = true;
+      }, 500);
+    } else {
+      setTimeout(() => {
+        this.loadTabFromSubscription(result);
+      }, 100);
     }
   }
 
