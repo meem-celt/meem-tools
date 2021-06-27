@@ -548,7 +548,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           });
       } else {
         this.isMetrics = false;
-        console.log(this.limit, 'abcd');
         this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
           .subscribe((result) => {
             this.count = result['recordsTotal'];
