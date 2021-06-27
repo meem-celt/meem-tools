@@ -53,7 +53,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
 
   loadTabFromSubscription(result) {
     if (this.menu) {
-      this.activeMenu = this.menu.find(item => item.displayName === result);
+      this.activeMenu = this.menu.find(item => item.displayName ? item.displayName === result : item.name === result);
     } else {
       setTimeout(() => {
         this.loadTabFromSubscription(result);
