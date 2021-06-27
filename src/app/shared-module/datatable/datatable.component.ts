@@ -182,7 +182,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.limit && changes.limit.currentValue) {
       this.limit = changes.limit.currentValue
     } else {
-      this.limit = 10;
+      this.limit = this.expand ? 20 : 10;
     }
   }
 
@@ -548,6 +548,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           });
       } else {
         this.isMetrics = false;
+        console.log(this.limit, 'abcd');
         this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
           .subscribe((result) => {
             this.count = result['recordsTotal'];
