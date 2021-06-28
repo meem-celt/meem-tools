@@ -290,7 +290,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.form.controls[this.fields.key].value === "")) {
       this.valueDropDown = this.fields.metaData['initialDefaultValue'];
       setTimeout(() => {
-        this.setValue(this.fields.metaData['initialDefaultValue'], false);
+        this.setValue(this.fields.metaData['initialDefaultValue'], true);
       }, 500);
     }
   }
@@ -443,7 +443,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       });
       this.service.getBaseURL(dynamicSetValueMeta['url'].concat(this.service.toQueryParams(filters))).subscribe(result => {
         if (result && result.results && result.results[0]) {
-          this.setValue(result.results[0]);
+          this.setValue(result.results[0], true);
         }
       });
     }
