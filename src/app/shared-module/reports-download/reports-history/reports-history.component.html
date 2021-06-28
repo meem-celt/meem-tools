@@ -75,7 +75,7 @@
                 <div class="align-items-center" [ngClass]="history.id===shareWithOpenID? 'd-flex' : 'action-icon'" *ngIf="checked.length === 0">
                     <span *ngIf="history.author == 'You'" class="icon2-delete ic-16 cursor" (click)="$event.stopPropagation();alertConfirmDelete(history.id);"></span>
                     <span *ngIf="history.report_status === 'completed'" class="icon2-download ic-16 cursor ml-3" (click)="$event.stopPropagation();downloadReport(history.id);"></span>
-                    <span *ngIf="history.author == 'You' && history.report_status === 'completed'" class="ml-2 icon2-share ic-20 cursor" (click)="$event.stopPropagation();shareWithOpenID=history.id"></span>
+                    <!-- <span *ngIf="history.author == 'You' && history.report_status === 'completed'" class="ml-2 icon2-share ic-20 cursor" (click)="$event.stopPropagation();shareWithOpenID=history.id"></span> -->
                 </div>
                 <app-share-with *ngIf="history.id===shareWithOpenID" [id]="history.id" 
                         [persons]="history.share_with" style="position: relative;" clickOutside (clickOutside)="shareWithOpenID=null"></app-share-with>
