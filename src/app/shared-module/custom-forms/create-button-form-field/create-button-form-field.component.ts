@@ -37,8 +37,9 @@ export class CreateButtonFormFieldComponent implements AfterViewInit {
       } else {
         url = window.location.host + '/phoenix/' + this.config['url']; 
       }
+    } else {
+      url += "?" + this.config.paramsName + "=" + this.config.key;
     }
-    url += "?" + this.config.paramsName + "=" + this.config.key;
     window.open(url, '_blank');
   }
 
