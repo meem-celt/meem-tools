@@ -139,10 +139,14 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
             // }, err => {
             //   this.isToBeApprove = false;
             // });
-            this.isApproval = true;
-            this.isSubmitToCreateDeal = true;
-            this.buttonText = 'Submit';
-            this.confirmModalText = 'Are you sure you want to submit the' + this.typeName + ' and all the line items under it for approval?';
+            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+              if (result) {
+                this.isApproval = result > 0 ? true : false;
+                this.isSubmitToCreateDeal = true;
+                this.buttonText = 'Submit';
+                this.confirmModalText = 'Are you sure you want to submit the ' + this.typeName + ' and line items under it ?';
+              }
+            });
           }
        });
       }
@@ -185,7 +189,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
             }
             if(res['errors'].length === 0 && res['warnings'].length === 0) {
               this.checkIfLeadHasError();
-              this.setToast(this.typeName + ' has been submitted for approvals successfully');
+              this.setToast(!this.isSubmitToCreateDeal ? this.typeName + ' has been submitted for approvals successfully' : this.typeName + ' submitted successfully');
             }   
           }
         }
@@ -193,7 +197,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         if(err) {
           this.isSubmit = false;
           this.modalService.hide(22);
-          this.setToast(this.typeName + ' has not been submitted for approvals');
+          this.setToast(!this.isSubmitToCreateDeal ? this.typeName + ' has not been submitted for approvals' : this.typeName + ' has not been submitted');
         }
       });
     }
@@ -351,6 +355,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   checkForSumbit() {
     switch (this.buttonText) {
       case ('Submit For Approval'):
+      case ('Submit'):  
         this.submitApprovalForLead();
         break;
       case ('Approve'):
