@@ -45,6 +45,8 @@ export class LineItemDetailComponent {
   dataSubscription: any;
   summaryData;
   isTargeting;
+  goalPaneToggle: boolean;
+  goalClickId: number;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -63,6 +65,12 @@ export class LineItemDetailComponent {
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
+      }
+    });
+    this.dataShare.getGoalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.goalPaneToggle = result['isOpened'];
+        this.goalClickId = result['id'];
       }
     });
     this.dataShare.getTabChanged().subscribe(result => {
