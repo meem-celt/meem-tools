@@ -55,14 +55,10 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       }
     });
 
-    // if the field is shown in right pane system, wait for 1.5 sec
-    if (this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
-      setTimeout(() => {
-        this.calculateTagsShowAble();
-      }, 1500);
-    } else {
+    // Recall the tags
+    setTimeout(() => {
       this.calculateTagsShowAble();
-    }
+    }, 2500);
 
     this.overrideWidth();
     this.setSearchFilterByLocalStorageKey();
