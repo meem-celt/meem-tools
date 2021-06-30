@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Tab } from 'src/app/shared-module/_model/tab.model';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -18,7 +19,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
   tabType = "organizationLogo";
   height = '600px';
   limit = 14;
-  menu = [];
+  menu: Tab[];
   activeMenu: any;
   navTabReloadSubscription: any;
 
@@ -67,6 +68,9 @@ export class SettingsComponent implements OnInit, AfterViewInit {
 
   ngOnDestroy() {
     document.getElementsByTagName('body')[0].style.removeProperty('background');
+    if (this.navTabReloadSubscription) {
+      this.navTabReloadSubscription.unsubscribe();
+    }
   }
 
   setDataTableDisplayMeta() {
