@@ -19,7 +19,7 @@ export class UtilsService {
   }
 
   setClientNameConvention(name) {
-    let conventionName;
+    let conventionName = name;
     this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
         const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === name.toLowerCase());
