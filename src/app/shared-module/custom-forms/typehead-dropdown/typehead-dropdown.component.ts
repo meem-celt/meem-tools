@@ -95,6 +95,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       urlToMatch = urlToMatch.join('/')
       if (urls.includes(urlToMatch)) {
         let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        if (this.fields.metaData[urlToMatch]['id']) {
+          url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
+        } 
         this.service.getBaseURL(url).subscribe(data => {
           if (data && data.results && data.results[0] && data.results[0]) {
             if (data.results[0].hasOwnProperty('id')) {
