@@ -32,11 +32,7 @@ export class CreateButtonFormFieldComponent implements AfterViewInit {
   onClickNavigate() {
     let url = window.location.href.split("?")[0];
     if (this.config['url']) {
-      if (window.location.host.includes('localhost')) {
-        url = window.location.host + this.config['url'] + "?" + this.config.paramsName + "=" + this.config.key;
-      } else {
-        url = window.location.host + '/phoenix/' + this.config['url'] + "?" + this.config.paramsName + "=" + this.config.key; 
-      }
+      url = '/' + this.config['url'] + "?" + this.config.paramsName + "=" + this.config.key;
     } else {
       url += "?" + this.config.paramsName + "=" + this.config.key;
     }
