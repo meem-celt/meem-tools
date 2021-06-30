@@ -42,18 +42,6 @@ export class LeadSummaryPaneComponent implements OnInit {
     }
   }
 
-  checksubmitLeadPermission() {
-    let isSubmitLeadForApprovals = false;
-    this.pageConfig.getPageComponentActions().subscribe(result => {
-      const isApproval = result.findIndex(el => el.name === "submitForApprovals");
-      isSubmitLeadForApprovals =  isApproval > -1 ? true : false;
-    }, () => {
-      isSubmitLeadForApprovals = false;
-    });
-
-    return isSubmitLeadForApprovals;
-  }
-
   closeNav() {
     this.dataShare.toggleApprovalPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
   }
