@@ -1,5 +1,5 @@
 <div class="d-flex flex-row align-items-center">
-    <div class="px-0 d-flex flex-row justify-content-end" [ngClass] = "isApproval ? 'col-9' : isToBeApprove ? 'col-10  ml-2' : 'col-12'">
+    <div class="px-0 d-flex flex-row justify-content-end" [ngClass] = "isApproval && !isSubmitToCreateDeal ? 'col-9' : isToBeApprove || isSubmitToCreateDeal  ? 'col-10  ml-3' : 'col-12'">
         <div class="hover-options loadingAnim">
             <div class="d-flex flex-row justify-content-end align-items-center">
                 <!-- <div *ngIf="!hideIcon" class="mr-24 action">
@@ -45,9 +45,9 @@
         </div>
         <app-top-half-button [ngClass]="!isApproval ? 'mr-4' : ''"></app-top-half-button>
     </div>
-    <div [ngClass]="isApproval ? 'col-3 ml-4' : 'col-2 ml-4'" *ngIf="!pushToMultipleGoals && loaded">
+    <div [ngClass]="isApproval ? 'col-3 ml-4' : 'col-2 ml-4'" class="top-half-button" *ngIf="!pushToMultipleGoals && loaded">
         <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()"
-            class="btn btn-primary btn-md t-12 align-middle" style="display: block !important"> <span
+            class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important"> <span
                 class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>{{ buttonText }}</button>
     </div>
     <div *ngIf="pushToMultipleGoals && loaded" [ngClass]="isApproval ? 'col-3 ml-2' : 'col-2 ml-2'">

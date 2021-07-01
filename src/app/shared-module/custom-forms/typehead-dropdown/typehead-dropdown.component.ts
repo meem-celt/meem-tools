@@ -25,12 +25,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
-  clientNameConventions = [];
 
   constructor(private service: ApiService,
     private route: Router,
-    private cdr: ChangeDetectorRef,
-    private clientNameConventionService: ClientNameConventionService) {
+    private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -55,7 +53,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
-    this.checkForClientNameConvention();
     this.setSearchFilterByLocalStorageKey();
     this.form.controls[this.fields.key]
       .valueChanges
@@ -586,14 +583,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.getData();
       }
     }
-  }
-
-  checkForClientNameConvention() {
-    this.clientNameConventionService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        this.clientNameConventions = result;
-      }
-    });
   }
 
   get checkForCustomNameField() {

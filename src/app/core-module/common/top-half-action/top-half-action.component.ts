@@ -9,6 +9,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
 import { Utility } from '../../../_helper/utils';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-top-half-action',
@@ -31,6 +32,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   buttonText;
   confirmModalText;
   approverId;
+  isSubmitToCreateDeal = false;
   cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
@@ -42,6 +44,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   loaded = false;
   adServerConfig;
   isLeadApprovalSubmit = false;
+  typeName = 'lead';
   
   private routeSub: Subscription;
 
@@ -55,7 +58,8 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
-    private cdr :ChangeDetectorRef
+    private cdr :ChangeDetectorRef,
+    private utilService: UtilsService
   ) {
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
@@ -84,6 +88,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
           if(isApproval > -1) {
+            this.isSubmitToCreateDeal = false;
             const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
             if (isCheckTypeForApprovals > -1) {
               let params = {};
@@ -94,7 +99,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
                   this.buttonText = 'Submit For Approval';
-                  this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
+                  this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
                 }
               });
             } else {
@@ -102,23 +107,17 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
                   this.buttonText = 'Submit For Approval';
-                  this.confirmModalText = 'Are you sure you want to submit the lead and all the line items under it for approval?';
+                  this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
                 }
               });
             }            
           } else {
             this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-              if(result > 0) {
-                this.api.getApprovalByLead(this.pageId).subscribe(approvalData => {
-                    if(approvalData && approvalData.approvals_dict) {
-                      if(!approvalData.approvals_dict.hasApproved && approvalData.approvals_dict.canApprove) {
-                          this.isToBeApprove = true;
-                          this.buttonText = 'Approve';
-                          this.confirmModalText = 'Are you sure you want to approve the lead and all the line items under it?';
-                          this.approverId =  approvalData.approvals_dict.approver_id;
-                      }
-                    }
-                });
+              if (result) {
+                this.isApproval = result > 0 ? true : false;
+                this.isSubmitToCreateDeal = true;
+                this.buttonText = 'Submit';
+                this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?';
               }
             });
           }
@@ -163,7 +162,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
             }
             if(res['errors'].length === 0 && res['warnings'].length === 0) {
               this.checkIfLeadHasError();
-              this.setToast('Lead has been submitted for approvals successfully');
+              this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully');
             }   
           }
         }
@@ -171,7 +170,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         if(err) {
           this.isSubmit = false;
           this.modalService.hide(22);
-          this.setToast('Lead has not been submitted for approvals');
+          this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
         }
       });
     }
@@ -189,12 +188,12 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
           if (res) {
             this.isSubmit = false;
             this.modalService.hide(22);
-            this.setToast('Lead has been approved succesfully');
+            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved succesfully');
           }
         }, err => {
           this.isSubmit = false;
           this.modalService.hide(22);
-          this.setToast('Lead has not been approved');
+          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
         });
       }
     }
@@ -329,6 +328,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   checkForSumbit() {
     switch (this.buttonText) {
       case ('Submit For Approval'):
+      case ('Submit'):  
         this.submitApprovalForLead();
         break;
       case ('Approve'):
