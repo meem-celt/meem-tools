@@ -52,6 +52,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     // this.valueUpdateOnID();
     this.checkIfDisabled();
     this.setValueOnRouteMatch();
+    this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.checkForClientNameConvention();
