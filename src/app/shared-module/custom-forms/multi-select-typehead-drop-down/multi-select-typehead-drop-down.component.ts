@@ -63,6 +63,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
 
     this.overrideWidth();
+    this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
     // remove multiple objects with same ids
     if(this.form.controls[this.fields.key].value.length > 0) {
@@ -183,6 +184,37 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
   }
 
+  setValueIfFieldHasLookUp() {
+    if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+        if (value) {
+          this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
+        }
+      });
+    }
+  }
+
+  setValuesForLookUp(value, lookUp) {
+    if (value && value.hasOwnProperty('id') && value.id) {
+      this.next = 0;
+      let param = {};
+      param[lookUp['param']] = value.id;
+      this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(result => {
+        if (result && result.hasOwnProperty('results') && result['results'].length > 0) {
+          const lookupKey = lookUp.hasOwnProperty('lookUpKeyValueField') ? lookUp['lookUpKeyValueField'] : this.fields.key;
+          const value = result['results'][0][lookupKey];
+          if (Array.isArray(value)) {
+            this.form.controls[this.fields.key].setValue(value);
+          } else {
+            this.form.controls[this.fields.key].setValue([value]);
+          }
+          this.valueDropDown = this.form.controls[this.fields.key].value;
+          this.calculateTagsShowAble();
+        }
+      });
+    }
+  }
+
   getValue() {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       if (!this.valueDropDown) {
@@ -237,9 +269,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   getData() {
-    const ids = this.valueDropDown.map((element) => {
-      return element['id'];
-    })
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
