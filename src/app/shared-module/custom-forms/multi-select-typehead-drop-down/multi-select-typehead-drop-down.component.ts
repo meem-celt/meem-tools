@@ -210,6 +210,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
             this.form.controls[this.fields.key].setValue([value]);
           }
           this.valueDropDown = this.form.controls[this.fields.key].value;
+          this.textareaTags = [];
           this.calculateTagsShowAble();
         }
       });

@@ -43,7 +43,6 @@ import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pa
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
 import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
 import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
-import { TopHalfButtonComponent } from './common/top-half-action/top-half-button/top-half-button.component';
 
 
 @NgModule({
@@ -79,7 +78,6 @@ import { TopHalfButtonComponent } from './common/top-half-action/top-half-button
     ApprovalTabComponent,
     ProposalDetailComponent,
     ProposalLineItemDetailComponent,
-    TopHalfButtonComponent,
     ApprovalTabComponent
   ],
   imports: [
