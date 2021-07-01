@@ -26,7 +26,7 @@
         </button>
         <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto" [disabled]="!formValid" >
             Next
-            <span class="ml-1 icon2-chevron-right ic-10"></span>
+            <span class="ml-1 icon2-chevron-right ic-10"  [ngClass]="!formValid ? 'op5 cursor-disabled' : 'op1'"></span>
         </button>
     </div>
 </div>

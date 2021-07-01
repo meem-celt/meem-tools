@@ -19,6 +19,7 @@ export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
   @Input() wizardTitle: string;
+  @Input() createAnother:boolean
 
   @Output() public lineItemCreated = new EventEmitter<{}>();
 
@@ -167,6 +168,7 @@ export class WizardSummaryPaneComponent {
         }
       }, error => {
         console.log(error);
+        this.disabled = false;
         this.snackbarService.add({
           msg: `${title} could not be created`,
           action: [
@@ -201,6 +203,7 @@ export class WizardSummaryPaneComponent {
         }
       }, error => {
         console.log(error);
+        this.disabled = false;
         this.snackbarService.add({
           msg: `${title} could not be updated`,
           action: [

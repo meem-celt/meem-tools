@@ -5,8 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { WizardService } from '../_service/wizard.service';
-import { Subscription } from 'rxjs';
-
+import { Subscription, combineLatest } from 'rxjs';
 
 @Component({
   selector: 'app-rate-details',
@@ -184,20 +183,30 @@ export class RateDetailsComponent implements OnInit {
     });
 
     // Subscribe to form changes to set rates.
-    this.form
-      .valueChanges
+    combineLatest([
+      this.form.get('rate').valueChanges.pipe(),
+      this.form.get('quantity').valueChanges.pipe(),
+      this.form.get('originalRate').valueChanges.pipe(),
+    ])
       .pipe(debounceTime(500))
-      .subscribe(val => {
-        if (val.rate && val.quantity) {
+      .subscribe(change => {
+        let val = {rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value};
+        if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
-            this.selectedRateCard['divider'] = result['divider'];
-            if (this.selectedRateCard['divider']) {
-              this.form.get('original_value').setValue((this.form.get('originalRate').value * val.quantity) / this.selectedRateCard['divider']);
-              this.form.get('value').setValue((val.rate * val.quantity) / this.selectedRateCard['divider']);
+            if (this.selectedRateCard && this.selectedRateCard['divider']) {
+              this.selectedRateCard['divider'] = result['divider'];
+              if (val['quantity'] || val['quantity'] === 0) {
+                this.form.get('original_value').setValue((this.form.get('originalRate').value * val['quantity']) / this.selectedRateCard['divider']);
+              }
+              if (val['rate']) {
+                this.form.get('value').setValue((val['rate'] * val['quantity']) / this.selectedRateCard['divider']);
+              } else {
+                this.form.get('value').setValue((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']);
+              }
             } 
           })
         }
-      })
+    })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));

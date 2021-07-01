@@ -5,6 +5,7 @@ import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -46,7 +47,9 @@ export class GoalDetailComponent implements OnInit {
 
   dataSubscription: any;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe, private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) {
+  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
+    private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,
+    private pageConfig : PageComponentActionsService ) {
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.revenueReconcilationToggle = result['isOpened'];
@@ -124,7 +127,20 @@ export class GoalDetailComponent implements OnInit {
     this.service.getgoalMetadata(id).subscribe(result => {
       if(result) {
         this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value);
-        this.isTargeting = this.adServer === 'Fixed' || this.adServer === 'NEO' ||  this.adServer === 'VMax' ||  this.adServer === ''? false : true;
+        this.pageConfig.getPageComponentActions().subscribe(result => {
+          if (this.adServer) {
+            const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
+            if (isDisableTargeting > -1) {
+              this.isTargeting = false;
+            } else {
+              this.isTargeting = true;
+            }
+          } else {
+            this.isTargeting = true;
+          }
+        }, () => {
+          this.isTargeting = false;
+        });
         this.metaData = result;
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;

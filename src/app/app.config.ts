@@ -43,7 +43,7 @@ export class AppConfig {
     public readonly channelsAgency = this.gethost() + 'core/channels-agency/';
     public readonly channelsBrands = this.gethost() + 'core/channels-brand/';
     public readonly advanceSearchFilters = this.gethost() + 'cosmetix/advanceFilters/?fields=fields,url&noPagination=true&content_type__model=';
-    public readonly activeSearchModel = this.gethost() + 'cosmetix/advanceFilters/?fields=name,content_type,url&noPagination=true&ordering=orderingNumber';
+    public readonly activeSearchModel = this.gethost() + 'cosmetix/advanceFilters/?fields=name,content_type,url,icon_classes&noPagination=true&ordering=orderingNumber';
     public readonly searchHistory = this.gethost() + 'cosmetix/searchHistory/';
     public readonly advertiser = this.gethost() + 'core/advertiser/';
     public readonly agency = this.gethost() + 'core/agency/';
@@ -76,4 +76,6 @@ export class AppConfig {
     public readonly proposal = this.gethost() + 'core/proposal/';
     public readonly proposalLineItem = this.gethost() + 'core/proposal_lineitem/';
     public readonly adservers = this.gethost() + 'adservers/';
+    public readonly requestResetPassword = this.gethost() + 'accounts/password/reset-password/';
+    public readonly submitResetPasswordKey = this.gethost() + 'accounts/password/reset-password-key/';
 }

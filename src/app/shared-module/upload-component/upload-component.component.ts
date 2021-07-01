@@ -11,13 +11,16 @@ export class UploadComponent implements OnChanges {
   public filesArray = [];
   public activeIndex = -1;
 
+  @Input() editMode: boolean; 
   @Input() form: any;
+  @Input() initFileIndex: number;
   @Input() inputFilesArray: any;
 
   // Emitter is called whenever there is a change in the files array.
   @Output() public fileUploaded = new EventEmitter<any>();
   @Output() public currentFileIndex = new EventEmitter<number>();
   @Output() public fileRemoved = new EventEmitter<number>();
+  @Output() public deleteFile = new EventEmitter<number>();
 
   constructor() { }
 
@@ -48,6 +51,20 @@ export class UploadComponent implements OnChanges {
     }
   }
 
+  checkIfImage(filename) {
+    if(filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  deleteFileInEditMode(i) {
+    this.deleteFile.emit(i);
+  }
+
   removeFile(i) {
     this.filesArray.splice(i, 1);
     this.fileRemoved.emit(i);
@@ -70,9 +87,9 @@ export class UploadComponent implements OnChanges {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
-      this.filesArray = [...changes.inputFilesArray.currentValue];
-      this.setActiveTab(this.filesArray.length - 1);
-    } 
+      if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
+        this.filesArray = [...changes.inputFilesArray.currentValue];
+        this.setActiveTab(this.initFileIndex);
+      } 
   }
 }

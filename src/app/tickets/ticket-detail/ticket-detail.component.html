@@ -1,0 +1,56 @@
+<div class="container-fluid row col mx-0 p-0 ticket-detail">
+    <div class="w-100 main">
+        <div class="row mx-0 col-12 p-0">
+            <div class="col-8 p-0">
+                <div class="caption d-flex w-100" @title>
+                    <div class="col-6 pl-0 h-100">
+                        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
+                            backgroundAnimationColor="#22263C">
+                        </app-skelton-loader>
+                        <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim"
+                            *ngIf="entityData && ticketDetails && loaded">
+                            <div class="t-14 ship-clove-color" *ngIf="entityData.advertiser ">
+                                {{ entityData.advertiser.name }}
+                            </div>
+                            <div class="t-14 ship-clove-color pl-1" *ngIf="entityData.brand && entityData.brand.name"> -
+                                {{ entityData.brand.name }}</div>
+                            <div class="d-flex align-items-center" *ngIf="entityData.leadOptions">
+                                <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
+                                    *ngFor="let option of entityData.leadOptions | slice:0:end">{{ option.name }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex col flex-column p-0" id="ticket-detail">
+                    <div class="top-half">
+                        <div class="d-flex row mx-0">
+                            <form [formGroup]="ticketDetailForm" class="mt-4 d-inline-flex ticket-form">
+                                <app-input-fields *ngFor="let field of dropdownField" class="mr-4" [fields]="field"
+                                    [form]="ticketDetailForm"></app-input-fields>
+                            </form>
+                        </div>
+                        <div class="d-flex row mx-0">
+                            <app-skelton-loader *ngIf="!metaDataLoaded" width="1024" height="240" backgroundColor="#2E3146" bottom="0"
+                            backgroundAnimationColor="#22263C">
+                            </app-skelton-loader>
+                            <!-- metadata -->
+                            <metadata [data_dict]="metaData" class="w-80 mr-2" *ngIf="metaDataLoaded && metaData">
+                            </metadata>
+                        </div>
+                    </div>
+                    <div class="mx-0 p-0 mt-3" appBottomHalf>
+                        <app-tabs [pageName]="page"></app-tabs>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4 pr-0">
+                <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true"></app-ticket-timeline>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Edit Tickets Pane -->
+<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [id]="id" [formName]="'editTicket'" *ngIf="editButtonToggle" appPaneClose></app-side-pane>
+</div>

@@ -53,6 +53,9 @@ export class ProgressChipsComponent implements AfterViewInit {
     } else {
       this.hoverIndex = this.options.length - 1;
       this.active = this.options.length - 1;
+      if(this.active && this.options[this.active] && this.options[this.active].hasOwnProperty('id')) {
+        this.form.controls[this.fields.key].setValue(this.options[this.active].id);
+      }
     }
   }
 
