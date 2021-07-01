@@ -2,7 +2,6 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-lead-summary-pane',
@@ -18,7 +17,7 @@ export class LeadSummaryPaneComponent implements OnInit {
   loaded = false;
   isApprovalTab = false;
   constructor(private dataShare:DataShareService, private router: Router,
-     private service:ApiService,  private pageConfig: PageComponentActionsService) { }
+     private service:ApiService) { }
 
   ngOnInit(): void {
     this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
