@@ -53,6 +53,10 @@
     color: $slate-gray !important;
 }
 
+.shadow-blue-color {
+    color: $shadow-blue-color !important;
+}
+
 .danger-color {
     color: $danger_color !important;
 }
@@ -303,6 +307,15 @@
 }
 .text, .text-16, .t-16 {
     font-size: 16px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+
+.text-28, .t-28 {
+    font-size: 28px;
     font-weight: normal;
     font-stretch: normal;
     font-style: normal;

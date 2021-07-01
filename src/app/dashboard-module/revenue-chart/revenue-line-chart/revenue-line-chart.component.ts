@@ -88,11 +88,14 @@ export class RevenueLineChartComponent implements OnInit {
   revenueGraphOptions: ILineChartOptions = {
     height: '298px',
     width: '100%',
-    lineSmooth: false,
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
     },
+    lineSmooth: Chartist.Interpolation.cardinal({
+      fillHoles: true,
+      tension: 0
+    }),
     plugins: [ChartistTooltip({
       class: 'db-tooltip',
       anchorToPoint: true,
@@ -138,8 +141,9 @@ export class RevenueLineChartComponent implements OnInit {
         lower_line.style.opacity = '1'
       }
       if (data.type === 'point') {
-        var group = new Chartist.Svg('g', {
-          style: 'visibility:hidden'
+        var group;
+        group = new Chartist.Svg('g', {
+          style: (data.series.data.filter(el => el >= 0).length > 1 ? 'visibility:hidden' : '')
         }, 'svg-tooltip-revenue' + data.seriesIndex + '-'+ data.index + ' ' + 'revenue-line' + data.seriesIndex);
 
         var circle = new Chartist.Svg('circle', {
@@ -149,7 +153,7 @@ export class RevenueLineChartComponent implements OnInit {
           'ct:index': data.index,
           'ct:value': data.value.y,
           'ct:meta': data.seriesIndex,
-          style: 'pointer-events: all !important',
+          style: 'pointer-events: all !important;' + (data.series.data.filter(el => el >= 0).length > 1 ? '' : 'visibility: visible !important'),
           class: 'ct-custom-point',
         }, 'ct-area');
 
@@ -160,7 +164,7 @@ export class RevenueLineChartComponent implements OnInit {
           y1: data.y + 7,
           y2: data.axisY.chartRect.y1,
           'ct:index': data.index,
-          style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1'
+          style: 'pointer-events:all !important;stroke: #228cff;stroke-width:1;',
         }, 'ct-area')
 
         group.append(circle);

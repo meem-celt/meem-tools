@@ -1,6 +1,7 @@
 export const environment = {
   production: true,
   host: '/',
+  base_url: 'phoenix/',
   test_user: {
     'grant_type':  'password',
     'client_id':  'voiro',
