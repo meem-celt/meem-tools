@@ -5,7 +5,9 @@ export const GENERIC_DOC_UPLOAD = {
     'uploadScreenshotCampaign' : 'uploadScreenshotCampaign'
 }
 export const TICKETS_UPLOAD = 'uploadTicketDocs';
-export const CHANNELS_UPLOAD = 'uploadChannelsDocs';
+export const ADVERTISER_UPLOAD = 'uploadAdvertiserDocs';
+export const AGENCY_UPLOAD = 'uploadAgencyDocs';
+export const BRAND_UPLOAD = 'uploadBrandDocs';
 
 export const DOC_UPLOAD = {
     'LEAD_UPLOAD_RO': 'uploadROLeadForm',

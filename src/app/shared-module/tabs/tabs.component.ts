@@ -242,7 +242,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getTabCountFuncs(element, totalTabs, index) {
-    if (this.id) {
+    if (this.id && !element.countEndPoint.includes(this.id)) {
       element.id = this.id;
       element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
     }
@@ -269,7 +269,14 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isScreenShotComponent')) {
           element.countEndPoint = element.countEndPoint + 'campaign=';
-        }  else {
+        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isChannelsComponent')) {
+          if (element.countEndPoint.includes('/documentsCount/')) {
+            element.countEndPoint = element.countEndPoint;
+          } else {
+            element.countEndPoint = element.countEndPoint + '/documentsCount/';
+          }
+        }
+        else {
           element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
         }
       }

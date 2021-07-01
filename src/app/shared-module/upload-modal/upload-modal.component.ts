@@ -187,8 +187,6 @@ export class UploadModalComponent {
       }
       this.editMode = false;
     }
-
-    this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
   }
 
   closeModalForUpload() {
@@ -224,15 +222,14 @@ export class UploadModalComponent {
               }
               form.append('title', doc['title']);
               form.append('campaign', this.pageId);
+            } else if (this.isChannelsComponent) {
+              form = new FormData();
+              const values = this.fieldCS.toValues(this.formFields, doc);
+              form = this.fieldCS.toFormDataFromJSON(values);
             } else {
               form = new FormData();
               form.append('name', doc['name']);
             }
-          } else if (this.isChannelsComponent) {
-            form = new FormData();
-            const values = this.fieldCS.toValues(this.formFields, doc)
-            form = this.fieldCS.toFormDataFromJSON(values);
-            form.append('file', this.files[index], this.files[index]['name']);          
           } else {
             if (this.meta) {
               form = new FormData();
@@ -263,14 +260,6 @@ export class UploadModalComponent {
               });
             }
           }
-        } else if (this.isChannelsComponent) {
-          this.service.updateChannelsDocuments(this.url, this.documentIds[index], form).subscribe(result => {
-            if (result) {
-              this.setToast('Document metadata has been edited.');
-            }
-          }, error => {
-            this.setToast('Document metadata could not be edited.');
-          });
         } else {
           this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe(result => {
             if (result) {
@@ -335,7 +324,7 @@ export class UploadModalComponent {
             form = new FormData();
             const values = this.fieldCS.toValues(this.formFields, doc)
             form = this.fieldCS.toFormDataFromJSON(values);
-            form.append('file', this.files[index], this.files[index]['name']);          
+            form.append('file', this.files[index], this.files[index]['name']);
           } else {
             if (this.meta) {
               form = new FormData();
@@ -391,7 +380,11 @@ export class UploadModalComponent {
           }
         } else if (this.isChannelsComponent) {
           if ((this.insidePane && this.navigateId) || !this.insidePane) {
-            this.service.uploadChannelsDocuments(this.url, localStorage.getItem(this.meta['storeKeyInLocalStorage']), form).subscribe(result => {
+            if (!this.pageId) {
+              let routes = this.router.url.split('/');
+              this.pageId = routes[routes.length - 1];
+            }
+            this.service.uploadChannelsDocuments(this.url, this.insidePane ? localStorage.getItem(this.meta['storeKeyInLocalStorage']) : this.pageId, form).subscribe(result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
               }
@@ -399,7 +392,7 @@ export class UploadModalComponent {
             });
           } else {
             this.closeModalForUpload();
-          }         
+          }
         } else {
           if ((this.insidePane && this.navigateId) || !this.insidePane) {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
@@ -421,7 +414,7 @@ export class UploadModalComponent {
   checkIfAllDocsUploaded(edit = false) {
     if (this.successUpload === this.overallForm.value.length) {
       this.snackbarService.add({
-        msg: edit ? 'Document successfully uploaded.' : 'Document metadata has been edited.',
+        msg: edit ? 'Document metadata has been edited.' : 'Document successfully uploaded.',
         action: [
           {
             text: "Close",
@@ -431,6 +424,7 @@ export class UploadModalComponent {
           }],
         timeout: 2000
       });
+      this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
       this.closeModal();
     }
   }
