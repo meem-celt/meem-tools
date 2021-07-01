@@ -26,7 +26,7 @@
             </div>
         </div>
         <div *ngIf="roDocuments.length === 0" class="row m-0 mt-2">
-            <div class="col text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention | async }} Documents</div>
+            <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention | async }} Documents</div>
         </div>
         <div *ngIf="roDocuments.length > 0" class="row m-0 mt-2">
             <div (click)="openFilePreviewModal(i, 'uploadRODocuments')" *ngFor="let doc of roDocuments; let i=index" class="doc-preview-wrapper">

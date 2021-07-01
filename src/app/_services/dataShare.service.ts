@@ -36,6 +36,7 @@ export class DataShareService {
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
+    private tabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
@@ -66,6 +67,12 @@ export class DataShareService {
     }
     setUploadModal(state) {
         this.toggleUploadModal.next(state);
+    }
+    getTabReload() {
+        return this.tabReload.asObservable();
+    }
+    setTabReload(state) {
+        this.tabReload.next(state);
     }
     setDocumentsTab(state) {
         this.reloadData.next(state);

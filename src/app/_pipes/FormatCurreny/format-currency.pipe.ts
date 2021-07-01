@@ -5,8 +5,8 @@ import { PrefrencesService } from '../../_services/preferences.service';
   name: 'formatCurrency'
 })
 export class FormatCurrencyPipe implements PipeTransform {
-  currencyPrefix: string = 'INR';
-  currencyLocale: string = 'en-IN';
+  currencyPrefix: string;
+  currencyLocale: string;
   constructor(private preferences: PrefrencesService) {
       this.preferences.getPreferences().subscribe(result => {
         const currency_index = result.findIndex(x => x['name'] ==="currency");
@@ -20,27 +20,33 @@ export class FormatCurrencyPipe implements PipeTransform {
 
 
   transform(number: any, args = null): any {
-    if (number) {
-      if (typeof number === "number") {
-        number = number.toString();
-      }
-      const num = number.replace(/[^0-9\.]+/g,"");
-      const suffix = number.split(num);
-      number = num.toLocaleString(this.currencyLocale, {
-        maximumFractionDigits: 2,
-        currency: this.currencyPrefix
-      });
-      if (args) {
-        return args.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
+    if (this.currencyLocale && this.currencyPrefix) {
+      if (number) {
+        if (typeof number === "number") {
+          number = number.toString();
+        }
+        const num = number.replace(/[^0-9\.]+/g,"");
+        const suffix = number.split(num);
+        number = num.toLocaleString(this.currencyLocale, {
+          maximumFractionDigits: 2,
+          currency: this.currencyPrefix
+        });
+        if (args) {
+          return args.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
+        } else {
+          return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
+        }
       } else {
-        return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
+        if (number == '' && number !== 0) {
+          return this.currencyPrefix.concat(' ', "");
+        } else {
+          return this.currencyPrefix.concat(' ', "0");
+        }
       }
     } else {
-      if (number == '' && number !== 0) {
-        return this.currencyPrefix.concat(' ', "");
-      } else {
-        return this.currencyPrefix.concat(' ', "0");
-      }
+      setTimeout(() => {
+        this.transform(number, args);
+      }, 500);
     }
   }
 

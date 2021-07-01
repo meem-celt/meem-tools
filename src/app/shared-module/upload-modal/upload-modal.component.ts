@@ -49,7 +49,7 @@ export class UploadModalComponent {
   // Copy for maintaining state of modal.
   copiedFiles = [];
   copiedDocumentIds = [];
-  copiedFormValue = []; 
+  copiedFormValue = [];
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
   @ViewChild('deleteModal', { static: true }) deleteModal;
@@ -127,6 +127,8 @@ export class UploadModalComponent {
 
   closeModalWithoutReload(isReset = false) {
     if (this.modalRef && !this.insidePane) {
+      this.activeFileIndex = 0;
+      this.initFileIndexOnEdit = 0;
       this.modalService.hide(1);
       this.formFields = [];
       this.files = [];
@@ -142,7 +144,7 @@ export class UploadModalComponent {
       this.files = [...this.copiedFiles];
       this.documentIds = [...this.copiedDocumentIds];
       this.overallForm = new FormArray([]);
-      
+
       this.copiedFormValue.forEach(el => {
         let newForm: FormGroup = this.fieldCS.toFormGroup([]);
         newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
@@ -203,15 +205,15 @@ export class UploadModalComponent {
     let form;
 
     this.successUpload = 0;
-    this.overallForm.setErrors({'invalid': true});
+    this.overallForm.setErrors({ 'invalid': true });
 
     if (this.overallForm.value.length > 0) {
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();
-          const values = this.fieldCS.toValues(this.formFields, doc)
+          const values = this.fieldCS.toValues(this.formFields, doc);
           form = this.fieldCS.toFormDataFromJSON(values);
-          this.checkForMetaParams(form,doc);
+          this.checkForMetaParams(form, doc);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -247,19 +249,17 @@ export class UploadModalComponent {
           if (this.isScreenshotComponent) {
             this.service.updateDocuments(this.url, this.documentIds[index], form).subscribe(result => {
               if (result) {
-                this.setToast('Document metadata has been edited.');
+                this.successUpload = this.successUpload + 1;
               }
-            }, error => {
-              this.setToast('Document metadata could not be edited.');
+              this.checkIfAllDocsUploaded(true);
             });
           } else {
             if (this.documentIds[this.activeFileIndex]) {
               this.service.updateGenericDocs(this.documentIds[index], form).subscribe(result => {
                 if (result) {
-                  this.setToast('Document metadata has been edited.');
+                  this.successUpload = this.successUpload + 1;
                 }
-              }, error => {
-                this.setToast('Document metadata could not be edited.');
+                this.checkIfAllDocsUploaded(true);
               });
             }
           }
@@ -274,10 +274,9 @@ export class UploadModalComponent {
         } else {
           this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe(result => {
             if (result) {
-            this.setToast('Document metadata has been edited.');
+              this.successUpload = this.successUpload + 1;
             }
-          }, error => {
-           this.setToast('Document metadata could not be edited.');
+            this.checkIfAllDocsUploaded(true);
           });
         }
       })
@@ -319,7 +318,7 @@ export class UploadModalComponent {
           const values = this.fieldCS.toValues(this.formFields, doc)
           form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
-          this.checkForMetaParams(form,doc);
+          this.checkForMetaParams(form, doc);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -363,8 +362,8 @@ export class UploadModalComponent {
                 this.successUpload = this.successUpload + 1;
               }
               this.checkIfAllDocsUploaded();
-            },err => {
-              if(err && err['error'] && err['error']['screenshot']) {       
+            }, err => {
+              if (err && err['error'] && err['error']['screenshot']) {
                 this.snackbarService.add({
                   msg: err.error.screenshot[0],
                   action: [
@@ -377,7 +376,7 @@ export class UploadModalComponent {
                   timeout: 2000
                 });
               }
-          });
+            });
           } else {
             if (!this.pageId) {
               let routes = this.router.url.split('/');
@@ -419,10 +418,10 @@ export class UploadModalComponent {
     }
   }
 
-  checkIfAllDocsUploaded() {
+  checkIfAllDocsUploaded(edit = false) {
     if (this.successUpload === this.overallForm.value.length) {
       this.snackbarService.add({
-        msg: 'Document successfully uploaded.',
+        msg: edit ? 'Document successfully uploaded.' : 'Document metadata has been edited.',
         action: [
           {
             text: "Close",
@@ -471,20 +470,20 @@ export class UploadModalComponent {
     this.cdr.detectChanges();
   }
 
-  checkForMetaParams(form,doc) {
-    if(this.meta) {
-      if(this.meta['isExtraParams']) {
-        if(this.meta['params']) {
+  checkForMetaParams(form, doc) {
+    if (this.meta) {
+      if (this.meta['isExtraParams']) {
+        if (this.meta['params']) {
           this.meta['params'].forEach(param => {
-             if(param && param['checkFromDoc'] && param['key']) {
-               form.delete(param['key']);
-               if (doc[param['key']]) {
-                 form.append(param['key'], '[' + doc[param['key']].map(item => item.id).join(',') + ']');
-               } else {
-                 form.append(param['key'], '[]');
-               }
-             }
-             if(param && param['checkFromUrlParam']) {
+            if (param && param['checkFromDoc'] && param['key']) {
+              form.delete(param['key']);
+              if (doc[param['key']]) {
+                form.append(param['key'], '[' + doc[param['key']].map(item => item.id).join(',') + ']');
+              } else {
+                form.append(param['key'], '[]');
+              }
+            }
+            if (param && param['checkFromUrlParam']) {
               let routes = this.router.url.split('/');
               this.pageId = routes[routes.length - 1];
               form.append(param['key'], this.pageId);
@@ -545,7 +544,7 @@ export class UploadModalComponent {
       switch (this.formGroupName) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
-              this.showDeleteSuccessToast();
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
@@ -554,7 +553,7 @@ export class UploadModalComponent {
           break;
         case 'uploadDealGridLeadForm':
           this.service.deleteLeadDealGridDoc(this.files[this.deleteId]['id']).subscribe(result => {
-              this.showDeleteSuccessToast();
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
@@ -563,7 +562,7 @@ export class UploadModalComponent {
           break;
         case 'uploadSupportingDocsLeadForm':
           this.service.deleteLeadSupportingDoc(this.files[this.deleteId]['id']).subscribe(result => {
-              this.showDeleteSuccessToast();
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
@@ -572,7 +571,7 @@ export class UploadModalComponent {
           break;
         case 'uploadTicketDocs':
           this.service.deleteTicketDoc(this.files[this.deleteId]['id']).subscribe(result => {
-              this.showDeleteSuccessToast();
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
@@ -585,7 +584,7 @@ export class UploadModalComponent {
 
   openDeleteModal(event) {
     this.deleteId = event;
-    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal' , keyboard: false, ignoreBackdropClick: true  })
+    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal', keyboard: false, ignoreBackdropClick: true })
   }
 
   closeDeleteModal() {
