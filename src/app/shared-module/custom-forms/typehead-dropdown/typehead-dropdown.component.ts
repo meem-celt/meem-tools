@@ -279,8 +279,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         let url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
         this.service.getBaseURL(url).subscribe(result => {
           if (result === 0) {
-            this.form.controls[this.fields.key].setValue(null);
-            this.valueDropDown = '';
+            this.setValue(null, true);
           }
         });
       }
@@ -291,10 +290,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
       && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
         this.form.controls[this.fields.key].value === "")) {
-      this.valueDropDown = this.fields.metaData['initialDefaultValue'];
-      setTimeout(() => {
-        this.setValue(this.fields.metaData['initialDefaultValue'], true);
-      }, 500);
+          this.setValue(this.fields.metaData['initialDefaultValue'], true);
     }
   }
 
