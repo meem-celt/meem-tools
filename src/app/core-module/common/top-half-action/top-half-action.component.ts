@@ -19,7 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy {
   reconIcon: boolean = false;
   excludedRoutes = ['campaignDetail'];
-  includeReconIconRoutes = ['leadDetail','goalDetail'];
+  includeReconIconRoutes = ['leadDetail', 'goalDetail'];
   includePushAdServerCampaign = ['campaignDetail'];
   includePushAdServerProposal = ['proposalDetail'];
   hideIcon = false;
@@ -45,7 +45,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   adServerConfig;
   isLeadApprovalSubmit = false;
   typeName = 'lead';
-  
+
   private routeSub: Subscription;
 
   constructor(
@@ -55,10 +55,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private api: ApiService,
     private route: ActivatedRoute,
     private snackbarService: SnackbarService,
-    private errorsHandling : ErrorHandlingService,
+    private errorsHandling: ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
-    private cdr :ChangeDetectorRef,
+    private cdr: ChangeDetectorRef,
     private utilService: UtilsService
   ) {
     this.excludedRoutes.forEach(route => {
@@ -68,7 +68,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     });
 
     this.preferences.getPreferences().subscribe(result => {
-      this.adServerConfig = result[result.findIndex(x => x['name'] ==="adserver_details_config")]['value'];
+      this.adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
     });
   }
 
@@ -83,45 +83,8 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       if (this.router.url.includes(route)) {
         this.reconIcon = true;
       }
-      if(route === 'leadDetail' && this.router.url.includes(route) && this.pageId) {
-        this.loaded = true;
-        this.pageConfig.getPageComponentActions().subscribe(result => {
-          const isApproval = result.findIndex(el => el.name === "submitForApprovals");
-          if(isApproval > -1) {
-            this.isSubmitToCreateDeal = false;
-            const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
-            if (isCheckTypeForApprovals > -1) {
-              let params = {};
-              if(result[isCheckTypeForApprovals] && result[isCheckTypeForApprovals].name) {
-                params = {"lineitem_type__in" : result[isCheckTypeForApprovals].name.split('=')[1]};
-              }
-              this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
-                if (result) {
-                  this.isApproval = result > 0 ? true : false;
-                  this.buttonText = 'Submit For Approval';
-                  this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
-                }
-              });
-            } else {
-              this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-                if (result) {
-                  this.isApproval = result > 0 ? true : false;
-                  this.buttonText = 'Submit For Approval';
-                  this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
-                }
-              });
-            }            
-          } else {
-            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-              if (result) {
-                this.isApproval = result > 0 ? true : false;
-                this.isSubmitToCreateDeal = true;
-                this.buttonText = 'Submit';
-                this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?';
-              }
-            });
-          }
-       });
+      if (route === 'leadDetail' && this.router.url.includes(route) && this.pageId) {
+        this.checkForLeadApproval();
       }
     });
   }
@@ -135,52 +98,116 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
+  checkForLeadApproval() {
+    this.loaded = true;
+    let isApprovalRequired = this.checkForApprovalStatus();
+    if (isApprovalRequired) {
+      this.pageConfig.getPageComponentActions().subscribe(result => {
+        const isApproval = result.findIndex(el => el.name === "submitForApprovals");
+        if (isApproval > -1) {
+          this.isSubmitToCreateDeal = false;
+          const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
+          if (isCheckTypeForApprovals > -1) {
+            let params = {};
+            if (result[isCheckTypeForApprovals] && result[isCheckTypeForApprovals].name) {
+              params = { "lineitem_type__in": result[isCheckTypeForApprovals].name.split('=')[1] };
+            }
+            this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
+              if (result) {
+                this.isApproval = result > 0 ? true : false;
+                this.buttonText = 'Submit For Approval';
+                this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+              }
+            });
+          } else {
+            let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+            this.setApprovalButton(false, 'Submit For Approval', confirmModalText);
+          }
+        } else {
+          let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?'
+          this.setApprovalButton(true, 'Submit', confirmModalText);
+        }
+      });
+    } else {
+      this.isApproval = true;
+      this.buttonText = 'Revoke Approvals';
+      this.cancelText = 'No';
+      this.submitText = 'Yes';
+      this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+    }
+  }
+
+  setApprovalButton(isSubmitToCreateDeal, buttonText, confirmModalText) {
+    this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+      if (result) {
+        this.isApproval = result > 0 ? true : false;
+        this.isSubmitToCreateDeal = isSubmitToCreateDeal;
+        this.buttonText = buttonText;
+        this.confirmModalText = confirmModalText;
+      }
+    });
+  }
+
+  checkForApprovalStatus() {
+    let isApprovalRequired = false;
+    let params = { 'fields': 'id,approvalRequired' };
+    this.api.getLeadApprovalStatus(this.pageId, this.api.toQueryParams(params)).subscribe(res => {
+      if (res) {
+        if (res['approvalRequired']) {
+          isApprovalRequired = res['approvalRequired'];
+        }
+      }
+    });
+    return isApprovalRequired;
+  }
 
   submitApprovalForLead() {
     this.isSubmit = true;
-    if(this.pageId) {
-      this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
-        if(res) {
+    if (this.pageId) {
+      this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe(res => {
+        if (res) {
           this.isSubmit = false;
           this.modalService.hide(22);
-          if(res['errors'] && res['warnings']) {
-            if(res['errors'].length > 0) {
-              this.setErrors(res,'errors');
-              if(res['errors'].length === 1) {
+          if (res['errors'] && res['warnings']) {
+            if (res['errors'].length > 0) {
+              this.setErrors(res, 'errors');
+              if (res['errors'].length === 1) {
                 this.setToast('There is one error in this workflow');
               } else {
                 this.setToast('There are multiple errors in this workflow');
               }
             }
-            if(res['warnings'].length > 0) {
-              this.setErrors(res,'warnings');
-              if(res['warnings'].length === 1) {
+            if (res['warnings'].length > 0) {
+              this.setErrors(res, 'warnings');
+              if (res['warnings'].length === 1) {
                 this.setToast('There is one warning in this workflow');
               } else {
                 this.setToast('There are multiple warnings in this workflow');
               }
             }
-            if(res['errors'].length === 0 && res['warnings'].length === 0) {
+            if (res['errors'].length === 0 && res['warnings'].length === 0) {
               this.checkIfLeadHasError();
               this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully');
-            }   
+            }
           }
         }
       }, err => {
-        if(err) {
+        if (err) {
           this.isSubmit = false;
           this.modalService.hide(22);
           this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
+          this.loaded = false;
+          this.checkForLeadApproval();
         }
       });
     }
   }
 
   approveLead() {
-    if(this.approverId) {
+    if (this.approverId) {
       this.isSubmit = true;
       let data = {
-        "approver_id":  this.approverId,
+        "approver_id": this.approverId,
         "approve": true
       }
       if (this.pageId) {
@@ -198,17 +225,17 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }
     }
   }
-   
 
-  setErrors(res,type) {
-    if(this.pageId) {
+
+  setErrors(res, type) {
+    if (this.pageId) {
       this.api.getLeadCaptionData(this.pageId).subscribe(result => {
-        if(result) {
-          let data ={
-            "name": result.name, 
-            "type": 'lead', 
-             "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
-             "url" : "core/leadDetail/" + result.id
+        if (result) {
+          let data = {
+            "name": result.name,
+            "type": 'lead',
+            "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
+            "url": "core/leadDetail/" + result.id
           }
           this.errorsHandling.add(data);
         }
@@ -218,10 +245,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
 
   checkIfLeadHasError() {
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-    if(errorsTable) {
-      let isFound = errorsTable.findIndex( el => (el.id).toString() === this.pageId.toString());
-      if(isFound > -1) {
-         this.errorsHandling.remove(this.pageId);
+    if (errorsTable) {
+      let isFound = errorsTable.findIndex(el => (el.id).toString() === this.pageId.toString());
+      if (isFound > -1) {
+        this.errorsHandling.remove(this.pageId);
       }
     }
   }
@@ -233,7 +260,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   openConfirmModal() {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
- 
+
   setToast(msg) {
     this.snackbarService.add({
       msg: msg,
@@ -267,14 +294,14 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }
     } else {
       let server = (this.campaignData.adServers[0].replace(/\s/g, "")).toLowerCase();
-      if(this.adServerConfig[server]) {
+      if (this.adServerConfig[server]) {
         adServerIds = this.adServerConfig[server].id;
       } else {
         this.setConfigurationError();
       }
     }
 
-    if(adServerIds && this.pageId) {
+    if (adServerIds && this.pageId) {
       let context;
       if (this.includePushAdServerProposal.some(el => this.router.url.includes(el))) {
         context = 'proposal';
@@ -288,7 +315,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
           this.isSubmit = false;
           this.modalService.hide(22);
           if (result.flag) {
-            this.setToast( Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
+            this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
           }
           result.forEach(serverData => {
@@ -298,7 +325,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               if (serverData['errorMessage']) {
                 this.setToast(serverData['errorMessage']);
               }
-            }  
+            }
             if (serverData.errorList) {
               isError = true;
               let data = {
@@ -325,10 +352,25 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     }
   }
 
+  revokeApprovals() {
+    this.isSubmit = true;
+    this.api.revokeLeadApprovals(this.pageId).subscribe(res => {
+      if(res) {
+        this.isSubmit = false;
+        this.checkForLeadApproval();
+      }
+    }, err => {
+      if(err) {
+        this.isSubmit = false;
+        this.modalService.hide(22);
+      }
+    });
+  }
+
   checkForSumbit() {
     switch (this.buttonText) {
       case ('Submit For Approval'):
-      case ('Submit'):  
+      case ('Submit'):
         this.submitApprovalForLead();
         break;
       case ('Approve'):
@@ -337,9 +379,12 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       case ('Push To Adserver'):
         this.pushToAdServer(this.adServer);
         break;
+      case ('Revoke Approvals'):
+        this.revokeApprovals();
+        break;
     }
   }
-  
+
   setConfirmationText(server) {
     this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(this.adServerPush.map(el => el.type).join(', '))} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
     this.adServer = server.type;
@@ -362,35 +407,35 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       this.pageConfig.getPageComponentActions().subscribe(result => {
         const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
         if (isPushToAdServer > -1) {
-          if(this.pageId) {
+          if (this.pageId) {
             this.api.getCampaignORProposalPushStatus(context, this.pageId).subscribe(pushData => {
-              if(pushData && pushData.details) {
+              if (pushData && pushData.details) {
                 this.campaignData = pushData;
                 if (context === 'campaign') {
                   this.isApproval = pushData.goalsCount > 0 ? true : false;
                 } else {
                   this.isApproval = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
                 }
-                pushData.adServers =  pushData.adServers.filter(el => el !== 'Fixed'); 
+                pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
                 this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';
-                this.confirmModalText =  pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
-                if(pushData.adServers.length > 1) {
+                this.confirmModalText = pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                if (pushData.adServers.length > 1) {
                   pushData.adServers.forEach(adServer => {
-                    const server = {type: adServer, name : `Push to ${adServer}`};
+                    const server = { type: adServer, name: `Push to ${adServer}` };
                     this.adServerPush.push(server);
                   });
                 }
-                if(pushData.adServers.length === 1) {
-                  this.adServer = {type: pushData.adServers[0], 'name' : `Push to ${pushData.adServers[0]}`}
+                if (pushData.adServers.length === 1) {
+                  this.adServer = { type: pushData.adServers[0], 'name': `Push to ${pushData.adServers[0]}` }
                 }
                 this.cancelText = 'No';
                 this.submitText = 'Yes';
                 this.icon = 'icon2-pushed';
               }
-            },err  => {
-              if(err) {
+            }, err => {
+              if (err) {
                 this.loaded = true;
               }
             });

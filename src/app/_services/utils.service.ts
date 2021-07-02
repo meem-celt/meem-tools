@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { ClientNameConventionService } from './clientNameConvention.service';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilsService {
 
-  constructor(private clientNameService: ClientNameConventionService) { }
+  constructor(private clientNameService : ClientNameConventionService,
+    private snackbarService : SnackbarService) { }
 
   checkForClientNameConvention() {
     let clientNameConvention = [];
@@ -29,5 +31,19 @@ export class UtilsService {
       }
     });
     return conventionName;
+  }
+
+  setToast(msg) {
+    this.snackbarService.add({
+      msg: msg,
+      action: [
+        {
+          text: "Close",
+          onClick: () => {
+            this.snackbarService.clear();
+          }
+        }],
+      timeout: 2000
+    });
   }
 }

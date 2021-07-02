@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -14,13 +15,15 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
+  isConfigDisabled = false;
 
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
-    private service: ApiService) { }
+    private service: ApiService,
+    private utilService: UtilsService) { }
 
   ngAfterViewInit(): void {
     this.config(this.router.url.split("/").splice(0, this.router.url.split("/").length - 1).join("/"));
@@ -48,26 +51,40 @@ export class EditButtonComponent implements AfterViewInit {
     });
   }
 
-  toggleEdit(config) {
+  async toggleEdit(config) {
     let routes = this.router.url.split('/');
     let id = routes[routes.length - 1];
     if (config && config.type) {
-      switch (config.type) {
-        case 'formWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.modalService.show(WizardComponent, {
-            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id }
-          });
-          break;
-        case 'lineItemWizard':
-          this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
-          break;
-        case 'sidePane':
-          this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url });
-          break;
-        default:
-          break;
+      if (config['meta'] && config['meta']['checkForApproval']) {
+        await this.checkForApproval(config).then(isDisabled => {
+          if (isDisabled) {
+            this.isConfigDisabled = isDisabled;
+            if(config['snackbarMessage']) {
+              this.utilService.setToast(config['snackbarMessage']);
+            }
+            return;
+          }
+        });
+     }
+
+      if (!this.isConfigDisabled) {
+        switch (config.type) {
+          case 'formWizard':
+            localStorage.removeItem(config.sessionStorage);
+            this.modalService.show(WizardComponent, {
+              id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+              ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id }
+            });
+            break;
+          case 'lineItemWizard':
+            this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false });
+            break;
+          case 'sidePane':
+            this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url });
+            break;
+          default:
+            break;
+        }
       }
     }
   }
@@ -90,5 +107,28 @@ export class EditButtonComponent implements AfterViewInit {
         }
       }
     });
+  }
+
+  async checkForApproval(buttonConfig) {
+    let isDisabled = false;
+    const route = this.router.url.split('/');
+    const id = route[route.length - 1];
+    let meta = buttonConfig['meta']['checkForApproval'];
+    await this.service.getBaseURL(meta['url'] + id).toPromise().then(res => {
+      if (res && res.results && res.results[0]) {
+        if (!res.results[0][meta['checkField']]) {
+          isDisabled = true;
+          if (meta['snackbarMessage']) {
+            buttonConfig['snackbarMessage'] = meta['snackbarMessage'];
+          }
+        }
+        return isDisabled;
+      }
+    }, err => {
+      if (err) {
+        isDisabled = false;
+      }
+    });
+    return isDisabled;
   }
 }

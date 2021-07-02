@@ -22,6 +22,10 @@ export class ApprovalTabComponent implements OnInit {
   is_no_approval_required = false;
   currentUserUsername;
   typeName = 'lead';
+  confirmModalText;
+  cancelText = 'Cancel';
+  submitText = 'Approve';
+  approverAction;
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   constructor(private apiService: ApiService,
@@ -55,6 +59,7 @@ export class ApprovalTabComponent implements OnInit {
         Object.keys(res.groups).forEach((data, index) => {
           let group = {};
           group['isApproved'] = res.groups[data]['approvalStatusForGroup'] ? true : false;
+          group['isRejected'] = res.groups[data]['rejectionStatusForGroup'] ? true : false;
           group['name'] = data;
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
@@ -81,14 +86,19 @@ export class ApprovalTabComponent implements OnInit {
     this.isApprovalStateOpen[i] = $event;
   }
 
-  approveLead() {
+  approveOrRejectLead() {
     if (this.approverGroup) {
       const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
       if (approver && approver[0].approver_id) {
         let data = {
           "approver_id": approver[0].approver_id,
-          "approve": true
         }
+        if (this.approverAction === 'Approve') {
+          data['approve'] = true;
+        } else if (this.approverAction === 'Reject') {
+          data['reject'] = true;
+        }
+
         this.isLeadApproving = true;
         this.apiService.setApprovalStatus(this.leadId, data).subscribe(res => {
           if (res) {
@@ -98,12 +108,12 @@ export class ApprovalTabComponent implements OnInit {
             this.modalService.hide(22);
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
-            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully');
+            this.setToast(`${this.utilService.setClientNameConvention(this.typeName)} has been ${this.approverAction === 'Approve' ? 'approved' : 'rejected'} successfully`);
           }
         }, err => {
           this.isLeadApproving = false;
           this.modalService.hide(22);
-          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
+          this.setToast(`{this.utilService.setClientNameConvention(this.typeName)} has not been ${this.approverAction === 'Approve' ? 'approved' : 'rejected'}`);
         });
       } else {
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id');
@@ -115,7 +125,19 @@ export class ApprovalTabComponent implements OnInit {
     this.modalService.hide(22);
   }
 
-  openConfirmModal(group) {
+  openConfirmModal(group, buttonName) {
+    switch (buttonName) {
+      case ('Approve'):
+        this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it?';
+        this.submitText = 'Approve';
+        this.approverAction = 'Approve';
+        break;
+      case ('Reject'):
+        this.confirmModalText = 'Are you sure you want to reject ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it?';
+        this.submitText = 'Reject';
+        this.approverAction = 'Reject';
+        break;
+    }
     this.approverGroup = group;
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
