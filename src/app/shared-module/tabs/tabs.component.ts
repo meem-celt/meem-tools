@@ -487,7 +487,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       if (totalTabs === index + 1) {
         this.loaded = true;
       }
-      this.rowCount[element.name] = (this.externalDatatableFilterParams || (element.metaFilters && element.metaFilters['type'].includes('tickets-lead'))) ? parseInt(result.recordsTotal) : parseInt(result);
+      this.rowCount[element.name] = (this.externalDatatableFilterParams || (element.metaFilters && element.metaFilters['type'] && element.metaFilters['type'].includes('tickets-lead'))) ? parseInt(result.recordsTotal) : parseInt(result);
       this.getRowCount(element.name, element.countEndPoint);
     });
   }
