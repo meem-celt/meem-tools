@@ -1,7 +1,7 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';

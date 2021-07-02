@@ -326,7 +326,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if (result && result.columns) {
         if (result.dataURL) {
-          if (this.urlId) {
+          if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
             this.dataURL = result.dataURL + this.urlId;
           } else if (this.customConfig) {
