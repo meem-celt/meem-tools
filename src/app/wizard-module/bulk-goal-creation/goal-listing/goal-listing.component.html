@@ -30,7 +30,7 @@
                         (triggerDelete)="deleteTrigger(adServer.id, i)"></wizard-goal-name>
             </div>
             <div class="t-12 pb-color cursor ts-6 p-3" [ngClass]="existing ? 'd-none' : ''"
-                (click)="addGoal(adServer);">+ Add Goal</div>
+                (click)="addGoal(adServer);">+ Add {{ operationTitle }}</div>
         </div>
     </div>
 </div>
