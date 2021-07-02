@@ -41,7 +41,7 @@ export class LabelTooltipComponent implements AfterViewInit {
       switch (this.fields.metaData['appendText']['appendType']) {
         case "baseURL":
           const url = eval(this.fields.metaData['appendText']['url']);
-          const hasKeys = this.fields.metaData['appendText']['responseKeyCheck']
+          const hasKeys = this.fields.metaData['appendText']['responseKeyCheck'];
           this.service.getBaseURL(url).subscribe(result => {
             if (result && Object.keys(result).every(el => hasKeys.includes(el))) {
               this.data = result;

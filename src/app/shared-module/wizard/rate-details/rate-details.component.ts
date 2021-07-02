@@ -118,6 +118,7 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardJourney = result['rateJourney'];
         this.selectedRateCardId = result['rateCard'];
         this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
+        this.addActualRateExchangeInformation({"rateCard": {"id": this.selectedRateCardId}});
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
@@ -156,7 +157,7 @@ export class RateDetailsComponent implements OnInit {
       this.fields.forEach(field => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
-            field['meta'] = {};
+            field['metaData'] = {};
           }
           field['metaData']['labelTooltip'] = "1 " + result['baseCurrencyShortForm'] + " = " + result['exchangeRate'] + " " + result['targetCurrencyShortForm'];
         }
