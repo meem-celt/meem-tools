@@ -668,10 +668,10 @@ export class ApiService {
   }
 
   getLeadApprovalStatus(id,fields) {
-    return this.http.get<any>(this.config.core + '/lead/' + id + '/?' + fields, { headers: new HttpHeaders() });
+    return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
   }
 
   revokeLeadApprovals(id) {
-    return this.http.get<any>(this.config.core + '/lead/' + id + '/revoke_all_approvals/', { headers: new HttpHeaders() });
+    return this.http.get<any>(this.config.lead + id + '/revoke_all_approvals/', { headers: new HttpHeaders() });
   }
 }

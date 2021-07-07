@@ -16,6 +16,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
   isConfigDisabled = false;
+  activeUrl;
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -35,6 +36,7 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   config(url) {
+    this.activeUrl = url;
     this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
       if (result) {
         let buttonConfig = [];
@@ -55,17 +57,15 @@ export class EditButtonComponent implements AfterViewInit {
     let routes = this.router.url.split('/');
     let id = routes[routes.length - 1];
     if (config && config.type) {
-      if (config['meta'] && config['meta']['checkForApproval']) {
-        await this.checkForApproval(config).then(isDisabled => {
-          if (isDisabled) {
-            this.isConfigDisabled = isDisabled;
-            if(config['snackbarMessage']) {
-              this.utilService.setToast(config['snackbarMessage']);
-            }
-            return;
+      await this.utilService.disableCreateorEditButton(config,this.activeUrl).then(isDisabled => {
+        if (isDisabled) {
+          this.isConfigDisabled = isDisabled;
+          if (config['snackbarMessage']) {
+            this.utilService.setToast(config['snackbarMessage']);
           }
-        });
-     }
+          return;
+        }
+      });
 
       if (!this.isConfigDisabled) {
         switch (config.type) {
@@ -85,6 +85,8 @@ export class EditButtonComponent implements AfterViewInit {
           default:
             break;
         }
+      } else {
+        this.isConfigDisabled = false;
       }
     }
   }
@@ -107,28 +109,5 @@ export class EditButtonComponent implements AfterViewInit {
         }
       }
     });
-  }
-
-  async checkForApproval(buttonConfig) {
-    let isDisabled = false;
-    const route = this.router.url.split('/');
-    const id = route[route.length - 1];
-    let meta = buttonConfig['meta']['checkForApproval'];
-    await this.service.getBaseURL(meta['url'] + id).toPromise().then(res => {
-      if (res && res.results && res.results[0]) {
-        if (!res.results[0][meta['checkField']]) {
-          isDisabled = true;
-          if (meta['snackbarMessage']) {
-            buttonConfig['snackbarMessage'] = meta['snackbarMessage'];
-          }
-        }
-        return isDisabled;
-      }
-    }, err => {
-      if (err) {
-        isDisabled = false;
-      }
-    });
-    return isDisabled;
   }
 }
