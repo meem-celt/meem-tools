@@ -20,6 +20,7 @@ import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-datatable',
@@ -108,6 +109,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   dataURL: any;
   isCreateFromDatatable: boolean = false;
   buttonConfig = [];
+  isConfigDisabled = false;
+  activeUrl;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -116,6 +119,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private modalService: BsModalService,
+    private utilService: UtilsService
     ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
@@ -960,28 +964,41 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
   }
   
-  createEntity() {
+  async createEntity() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
         if (config && config.type) {
-          switch (config.type) {
-            case 'formWizard':
-              localStorage.removeItem(config.sessionStorage);
-              this.modalService.show(WizardComponent, {
-                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-              });
-              break;
-            case 'sidePane':
-              this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
-              break;
-            case 'lineItemWizard':
-              localStorage.removeItem(config.sessionStorage);
-              this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
-              break;
-            default:
-              break;
+          await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
+            if (isDisabled) {
+              this.isConfigDisabled = isDisabled;
+              if (config['snackbarMessage']) {
+                this.utilService.setToast(config['snackbarMessage']);
+              }
+              return;
+            }
+          });
+          if (!this.isConfigDisabled) {
+            switch (config.type) {
+              case 'formWizard':
+                localStorage.removeItem(config.sessionStorage);
+                this.modalService.show(WizardComponent, {
+                  id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                  ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+                });
+                break;
+              case 'sidePane':
+                this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
+                break;
+              case 'lineItemWizard':
+                localStorage.removeItem(config.sessionStorage);
+                this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
+                break;
+              default:
+                break;
+            }
+          } else {
+            this.isConfigDisabled = false;
           }
         }
       }
@@ -994,6 +1011,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (Number.isInteger(Number(urls[urls.length - 1]))) {
       url = urls.splice(0, urls.length - 1).join("/");
     }
+    this.activeUrl = url;
     this.pageConfig.getButtonConfig(url).subscribe(result => {
       if (result) {
         result.reverse().forEach(el => {
