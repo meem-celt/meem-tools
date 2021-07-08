@@ -61,12 +61,14 @@ export class UtilsService {
       if (routerlist) {
         let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
         if (matchRoute && matchRoute.length > 0) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(res => {
+          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
             if (res && res.results && res.results[0]) {
               if (!res.results[0][meta['checkField']]) {
                 isDisabled = true;
                 if (meta['snackbarMessage']) {
-                  buttonConfig['snackbarMessage'] = meta['snackbarMessage'];
+                  await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
+                    buttonConfig['snackbarMessage'] = msg ? msg : meta['snackbarMessage'];
+                  });
                 }
               }
               return isDisabled;
@@ -80,5 +82,42 @@ export class UtilsService {
       }
     }
     return isDisabled;
+  }
+
+  async setClientNameConventionForSentence(error) {
+    if (error) {
+      let clientNameConvention = [];
+      await this.clientNameService.getClientNameConventions().toPromise().then(result => {
+        if (result && Array.isArray(result)) {
+          clientNameConvention = result;
+          let errArr = error.split(" ");
+          clientNameConvention.findIndex((el, index) => {
+            if (errArr.includes(el.identifiers.toLowerCase()) || errArr.includes(el.identifiers)
+              || errArr.includes(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1))) {
+    
+              if (errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1) > -1)) {
+                let strIndex = errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1));
+                errArr[strIndex] = clientNameConvention[index]['value'].toString();
+              }
+    
+              if (errArr.indexOf(el.identifiers.toLowerCase())) {
+                let strIndex = errArr.indexOf(el.identifiers.toLowerCase());
+                errArr[strIndex] = clientNameConvention[index]['value'].toString();
+              }
+    
+              if (errArr.indexOf(el.identifiers)) {
+                let strIndex = errArr.indexOf(el.identifiers);
+                errArr[strIndex] = clientNameConvention[index]['value'].toString();
+              }
+            }
+          });
+          error = errArr.join(' ');
+          return error;
+        }
+      }, err => {
+        return error;
+      });
+    }
+    return error;
   }
 }
