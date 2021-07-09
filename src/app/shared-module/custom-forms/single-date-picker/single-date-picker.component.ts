@@ -106,20 +106,22 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.cdr.detectChanges();
     }
   }
+  
   onValueChange(event) {
     let value = null
     if(event && !isNaN(event.getTime())){
       if (typeof event === 'string') {
         event = new Date(event);
       }
-      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000);
+      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       setTimeout(() => {
         this.preselect = event;
-        this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].setValue(value);
         this.form.controls[this.fields.key].markAsTouched();
       }, 100);
     }
   }
+  
   closeable(event) {
     this.datepickerOpen = false;
     if (!event) {
