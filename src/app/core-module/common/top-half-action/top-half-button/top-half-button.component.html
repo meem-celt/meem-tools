@@ -9,8 +9,8 @@
             </div>
         </button>
         <div class="positon-absolute dropdown-content" *ngIf="show">
-            <option class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of teams"
-                (click)="openConfirmModal('isNotifyTeam', opt.name);show=false">{{opt.name}}</option>
+            <div class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of teams"
+                (click)="openConfirmModal('isNotifyTeam', opt.name);show=false">{{opt.name}}</div>
         </div>
     </div>
     <button *ngIf="isPushToPTP" (click)="openConfirmModal('pushToPTP')"

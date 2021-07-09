@@ -38,9 +38,9 @@
                 </div>
                 <div class="mb-2 pl-1" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll"
                     (scroll)="scroll()">
-                    <!-- <option class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
+                    <!-- <div class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
                         [ngClass]="isSelect(opt.id) ? 'hb-color' : ''" [style.color]="isSelect(opt.id) ? '#228cff' : ''">
-                        {{opt.name}}</option> -->
+                        {{opt.name}}</div> -->
                     <div class="col-12" style="min-height: 280px;" *ngIf="!fetchSearchData ">
                         <div class="spinner text-center" style="padding-top: 70px;">
                             <span class="spinner-border text-primary align-middle"></span>
