@@ -149,6 +149,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     });
 
+    this.route.queryParams.subscribe(params => {
+      if (params.hasOwnProperty('dtTabName') && params.hasOwnProperty('editId')) {
+        this.searchInput = true;
+        this.searchValue = params['editId'];
+        this.onValueChanges(this.searchValue);
+      }
+    });
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -561,7 +569,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           });
       }
     } else {
-      this.count = this.externalData.length;
+      this.count = this.externalData ? this.externalData.length : 0;
       this.rows = DtExtraFilterUtils.paginate(this.externalData, this.limit, this.page);
       this.loadingIndicator = false;
     }

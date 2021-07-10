@@ -256,7 +256,8 @@ export class BasicComponent implements AfterViewInit {
 			switch (action.controlType) {
 				case (SearchConfig.LINK):
 					if (typeof action.actionPoint === 'string' || action.actionPoint instanceof String) {
-						window.open(action.actionPoint + id, '_blank');
+						const url = action.actionPoint.toString().concat(id.toString());
+						window.open(url, '_blank');
 					}
 					break;
 				case (SearchConfig.SEARCH_FEATURES):			
