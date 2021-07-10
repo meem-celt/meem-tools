@@ -160,7 +160,7 @@ export class RateDetailsComponent implements OnInit {
             field['metaData'] = {};
           }
           field['metaData']['labelTooltip'] = "1 " + result['baseCurrencyShortForm'] + " = " + result['exchangeRate'] + " " + result['targetCurrencyShortForm'];
-          this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']/result['exchangeRate']);
+          this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value'] * result['exchangeRate']);
         }
       });
     }, (error) => {
