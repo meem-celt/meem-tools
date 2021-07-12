@@ -40,9 +40,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
-      } else {
-        this.preselect = val;
       }
+      this.preselect = val;
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
