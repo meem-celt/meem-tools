@@ -19,7 +19,7 @@
                   class="path1"></span><span class="path2"></span></span>
               <span *ngIf="!element.isApproved && !element.isRejected" class="icon2-pending pr-1 align-middle"
                 style="font-size: 14px;"></span>
-              <span *ngIf="element.isRejected" class="icon2-cross pr-1 align-middle" style="font-size: 14px;"></span>
+              <span *ngIf="element.isRejected" class="icon2-cross mr-1 p-1 align-middle rounded-circle reject failed-color" style="font-size: 8px;"></span>
               {{ element.isApproved ? 'Approved' : element.isRejected ? 'Rejected' : 'Pending Approval' }}</div>
           </div>
           <div class="col-4 px-0 d-flex flex-row justify-content-end pr-2 align-items-center">
