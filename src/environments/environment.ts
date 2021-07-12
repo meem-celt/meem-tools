@@ -5,11 +5,12 @@
 export const environment = {
   production: false,
   base_url: '',
-  host: 'http://localhost:8000/',
+  host: 'http://localhost:8000/proxy/',
   test_user: {
     'grant_type': 'password',
     'client_id': 'voiro'
   },
+  base_url: '',
   firebase: {
     apiKey: "AIzaSyDHUlTJIMI6FbklAzBuIBY9TWA_pI1Q6io",
     authDomain: "phoenix-30fa6.firebaseapp.com",
