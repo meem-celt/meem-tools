@@ -200,6 +200,7 @@ export class ApprovalButtonComponent implements OnInit {
             if (res['errors'].length === 0 && res['warnings'].length === 0) {
               this.checkIfLeadHasError();
               this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully');
+              this.checkForLeadApproval();
             }
           }
         }
