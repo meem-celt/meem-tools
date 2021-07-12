@@ -18,7 +18,7 @@ import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
-
+ 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -30,6 +30,10 @@ import { LoginComponent } from './login/login.component';
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
+
+//userpilot
+import { Userpilot } from 'userpilot'
+Userpilot.initialize(environment.userPilot);
 
 // Shared Modules link - (Datatable)
 import { SharedModuleModule } from './shared-module/shared-module.module';

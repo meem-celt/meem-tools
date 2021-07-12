@@ -10,7 +10,7 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
-
+import { Userpilot } from 'userpilot'
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -57,6 +57,8 @@ export class AppComponent {
           this.isLoginPage = false;
           this.callFCMService();
           this.fullStoryUser();
+          this.UserPilot();
+          Userpilot.reload();
         }
 
         
@@ -161,4 +163,18 @@ export class AppComponent {
       }
     });
   }
+
+  UserPilot(){
+    this.preferences.getPreferences().subscribe(result => {
+      console.log(result);
+      const userPiloKey = result[result.findIndex(x => x['name'] ==="userPilotKey")]['value'];
+      const UserPilotEnabled = result[result.findIndex(x => x['name'] ==="userPilotEnabled")]['value'];
+      if(userPiloKey && UserPilotEnabled){
+        this.service.getUserProfileDetails().subscribe(result => {
+          Userpilot.identify(result.id, {name: result.first_name, email: result.email,created_at: result.last_login});
+        });
+      }
+    });
+  }
+  
 }

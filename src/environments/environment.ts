@@ -4,7 +4,8 @@
 
 export const environment = {
   production: false,
-  host: 'http://localhost:8500/',
+  base_url: '',
+  host: 'http://localhost:8000/',
   test_user: {
     'grant_type': 'password',
     'client_id': 'voiro'
@@ -18,7 +19,9 @@ export const environment = {
     messagingSenderId: "129485828959",
     appId: "1:129485828959:web:c20d39c442944adcdffcea",
     measurementId: "G-VVT5E4T695"
-  }
+  },
+
+  userPilot: 'NX-6lp37s5' //Userpilot Id for Voiro.com
 };
 
 /*
