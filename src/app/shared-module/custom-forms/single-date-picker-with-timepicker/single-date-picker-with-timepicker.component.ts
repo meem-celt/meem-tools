@@ -77,6 +77,10 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     }
   }
 
+  onInput() {
+    return false;
+  }
+
   onValueChange(event) {
     if(event && !isNaN(event.getTime())){
       if (typeof event === 'string') {
