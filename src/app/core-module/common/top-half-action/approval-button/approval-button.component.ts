@@ -132,12 +132,16 @@ export class ApprovalButtonComponent implements OnInit {
           }
         });
       } else {
-        this.isApproval = true;
-        this.ifExist.emit({'type': "isApproval", value : this.isApproval});       
-        this.buttonText = 'Revoke Approvals';
-        this.cancelText = 'No';
-        this.submitText = 'Yes';
-        this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+        this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+          if (result) {
+            this.isApproval = result > 0 ? true : false;
+            this.ifExist.emit({'type': "isApproval", value : this.isApproval});       
+            this.buttonText = 'Revoke Approvals';
+            this.cancelText = 'No';
+            this.submitText = 'Yes';
+            this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+          }
+        });
       }
     });
   }
@@ -365,6 +369,8 @@ export class ApprovalButtonComponent implements OnInit {
     this.api.revokeLeadApprovals(this.pageId).subscribe(res => {
       if(res) {
         this.isSubmit = false;
+        this.modalService.hide(22);
+        this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
         this.checkForLeadApproval();
       }
     }, err => {
