@@ -95,10 +95,6 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     }
   }
 
-  onInput(event) {
-    return event.preventDefault();
-  }
-
   onValueChange(event, opt?: string, onDateChange = false) {
     if (event && event[0].getTime() && event[1].getTime()) {
       this.preselect = event;

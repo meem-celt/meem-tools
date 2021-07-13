@@ -143,10 +143,6 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
   }
 
-  onInput(event) {
-    return event.preventDefault();
-  }
-
   onValueChange(event) {
     if(this.datepickerOpen) {
       this.form.controls[this.fields.key].markAsTouched();
