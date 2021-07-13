@@ -139,6 +139,9 @@ import { ClientNameConventionService } from '../_services/clientNameConvention.s
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
+import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
+import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -256,7 +259,10 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     ClientNameConventionPipe,
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   imports: [
     CommonModule,
@@ -325,6 +331,9 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   providers: [
     FormatNumberPipe,
