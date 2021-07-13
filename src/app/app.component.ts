@@ -177,5 +177,4 @@ export class AppComponent {
       }
     });
   }
-
 }
