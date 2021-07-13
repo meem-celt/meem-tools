@@ -10,6 +10,8 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
+import  '/app/src/assets/js/userpilot.js'
+declare var userpilotInitiator: any;
 
 @Component({
   selector: 'app-root',
@@ -32,7 +34,7 @@ export class AppComponent {
   isActionItemPane = false;
   parentEntityId;
 
-
+  
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
@@ -57,6 +59,8 @@ export class AppComponent {
           this.isLoginPage = false;
           this.callFCMService();
           this.fullStoryUser();
+          this.UserPilot();
+          userpilotInitiator().reload();
         }
 
         
@@ -161,4 +165,17 @@ export class AppComponent {
       }
     });
   }
+
+  UserPilot(){
+    this.preferences.getPreferences().subscribe(result => {
+      const userPiloKey = result[result.findIndex(x => x['name'] ==="userPilotKey")]['value'];
+      const UserPilotEnabled = result[result.findIndex(x => x['name'] ==="userPilotEnabled")]['value'];
+      if(userPiloKey && UserPilotEnabled){
+        this.service.getUserProfileDetails().subscribe(result => {
+          userpilotInitiator().identify(result.id, {name: result.first_name, email: result.email,created_at: result.last_login});
+        });
+      }
+    });
+  }
+
 }
