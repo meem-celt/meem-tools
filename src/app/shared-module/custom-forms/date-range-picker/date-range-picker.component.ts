@@ -143,8 +143,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
   }
 
-  onInput() {
-    return false;
+  onInput(event) {
+    return event.preventDefault();
   }
 
   onValueChange(event) {
@@ -152,7 +152,6 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.form.controls[this.fields.key].markAsTouched();
     }
     let value = null
-    console.log(event, 'aaa');
     if (event && Array.isArray(event)) {
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
       this.form.controls[this.fields.key].setValue(value);

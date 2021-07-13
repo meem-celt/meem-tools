@@ -77,8 +77,8 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     }
   }
 
-  onInput() {
-    return false;
+  onInput(event) {
+    return event.preventDefault();
   }
 
   onValueChange(event) {

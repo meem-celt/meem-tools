@@ -121,8 +121,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
     }
   }
 
-  onInput() {
-    return false;
+  onInput(event) {
+    return event.preventDefault();
   }
 
   closeable(event) {
