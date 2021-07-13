@@ -3,7 +3,7 @@ import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { format } from 'date-fns';
+import { addMinutes } from 'date-fns';
 import { InputFieldConfig } from '../../_config/input-field.config';
 @Component({
   selector: 'app-single-date-picker',
