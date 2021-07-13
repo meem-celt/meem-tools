@@ -1,9 +1,9 @@
-import { Directive, ElementRef, Renderer2, HostListener, AfterViewInit } from '@angular/core';
+import { Directive, ElementRef, Renderer2, HostListener } from '@angular/core';
 
 @Directive({
   selector: '[appFieldFocus]'
 })
-export class FieldFocusDirective implements AfterViewInit {
+export class FieldFocusDirective {
   primary_blue_color = '#228cff';
   className = 'field-focus';
   tooltip: HTMLElement;
@@ -31,9 +31,5 @@ export class FieldFocusDirective implements AfterViewInit {
     if (this.cell.nativeElement.previousElementSibling && this.cell.nativeElement.previousElementSibling.children) {
       this.renderer.removeClass(this.cell.nativeElement.previousElementSibling.children[0], this.className)
     }
-  }
-
-  ngAfterViewInit() {
-    this.cell.nativeElement.focus();
   }
 }
