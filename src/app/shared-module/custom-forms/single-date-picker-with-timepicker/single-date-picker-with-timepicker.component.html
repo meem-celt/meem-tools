@@ -5,8 +5,8 @@
     <span *ngIf="fields.showIsOptional">OPTIONAL</span>
   </label>
   <div class="input-group mb-3" (click)="showDropDown=!showDropDown">
-    <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder" appFieldFocus>
-    <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [value]="preselect | dateRangeTimeFormat" style="background: white;" appFieldFocus disabled>
+    <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder" appFieldFocus (keypress)="$event.preventDefault()">
+    <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [value]="preselect | dateRangeTimeFormat" style="background: white;" appFieldFocus disabled (keypress)="$event.preventDefault()">
     <div class="input-group-append input-group-btn">
       <button type="button" class="btn btn-default">
         <span class="icon2-calendar icon-size-16 d-color"></span>
