@@ -79,11 +79,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  testFunc() {
-    console.log('here', this.fields.key);
-  }
-
-
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
       let urls = Object.keys(this.fields.metaData)
