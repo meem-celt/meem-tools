@@ -536,6 +536,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           delete this.filters['programmaticPartner'];
         }
 
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
+        } else {
+          delete this.filters['inventory_type'];
+        }
+
         this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
           .subscribe((result) => {
             this.count = result['recordsTotal'];

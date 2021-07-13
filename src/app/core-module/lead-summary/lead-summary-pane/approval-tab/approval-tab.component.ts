@@ -4,6 +4,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -20,21 +21,25 @@ export class ApprovalTabComponent implements OnInit {
   initialLoad = false;
   is_no_approval_required = false;
   currentUserUsername;
+  typeName = 'lead';
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  constructor(private apiService: ApiService, private modalService: BsModalService, private snackbarService: SnackbarService,
-    private dataShare: DataShareService) { }
+  constructor(private apiService: ApiService,
+    private modalService: BsModalService,
+    private snackbarService: SnackbarService,
+    private dataShare: DataShareService,
+    private utilService: UtilsService) { }
 
   isLeadApproving = false;
 
   ngOnInit(): void {
     this.approvalTable = [];
     this.apiService.getUserProfileDetails().subscribe(result => {
-      if(result && result.username) {
+      if (result && result.username) {
         this.currentUserUsername = result.username;
         this.getApprovalStatus(this.leadId);
       }
-    }, () =>{
+    }, () => {
       this.getApprovalStatus(this.leadId);
     });
   }
@@ -53,7 +58,7 @@ export class ApprovalTabComponent implements OnInit {
           group['name'] = data;
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
-            if(res['user__username'] === this.currentUserUsername) {
+            if (res['user__username'] === this.currentUserUsername) {
               group['isCurrentUser'] = true;
             }
             if (res['timestampOfAction']) {
@@ -93,15 +98,15 @@ export class ApprovalTabComponent implements OnInit {
             this.modalService.hide(22);
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
-            this.setToast('Lead has been approved succesfully');
+            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully');
           }
         }, err => {
           this.isLeadApproving = false;
           this.modalService.hide(22);
-          this.setToast('Lead has not been approved');
+          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
         });
       } else {
-        this.setToast('Lead does not have approver id');
+        this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id');
       }
     }
   }
