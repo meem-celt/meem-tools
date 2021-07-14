@@ -107,7 +107,7 @@ import { FooterComponent } from './footer/footer.component';
     DialogBoxModule,
     CommonPaneModule,
     WizardModule,
-    ErrorsHandlerModule,
+    ErrorsHandlerModule
   ],
   providers: [
     ApiService,
