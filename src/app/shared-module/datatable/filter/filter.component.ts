@@ -205,7 +205,7 @@ export class FilterComponent implements OnChanges {
 
       // Loop through all the form controls, and reset only the ones which have not been applied.
       for (let key of Object.keys(this.form.controls)) {
-        if (appliedFilterKeys.includes(key) === false) {
+        if (appliedFilterKeys.some(el => key.includes(el)) === false) {
           this.form.controls[key].reset();
         }
       }
