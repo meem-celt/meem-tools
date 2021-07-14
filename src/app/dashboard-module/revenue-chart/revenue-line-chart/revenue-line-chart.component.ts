@@ -199,7 +199,7 @@ export class RevenueLineChartComponent implements OnInit {
     // Get Dimension Filter Options
     let params = 'label,value,filter_value,plural_form,url_field';
     this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
-      this.dimensionFilterOptions = result['results'];
+      this.dimensionFilterOptions = result;
       this.selectedDimension = this.dimensionFilterOptions[0];
       this.dimensionsLoaded = true;
       this.changeDimension(this.dimensionFilterOptions[0]);
