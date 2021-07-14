@@ -33,7 +33,6 @@ export class AppComponent {
   isActionItemPane = false;
   parentEntityId;
 
-  
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,

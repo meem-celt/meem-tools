@@ -9,7 +9,7 @@ export const environment = {
     'grant_type': 'password',
     'client_id': 'voiro'
   },
-  base_url:'',
+  base_url: '',
   firebase: {
     apiKey: "AIzaSyDHUlTJIMI6FbklAzBuIBY9TWA_pI1Q6io",
     authDomain: "phoenix-30fa6.firebaseapp.com",

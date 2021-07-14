@@ -459,7 +459,6 @@ export class UploadModalComponent {
               if (this.pageId && !isNaN(this.pageId)) {
                 form.append(param['key'], this.pageId);
               }
-              form.append(param['key'], this.pageId);
             }
           });
         }
