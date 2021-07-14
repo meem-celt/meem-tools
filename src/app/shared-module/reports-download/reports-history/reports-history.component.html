@@ -49,9 +49,9 @@
                     </span>
                     <span class="t-10 d-color mt-2" style="opacity: 0.5;">
                         <span *ngIf="history.start_date && history.end_date"> Date Range | </span>
-                        <span *ngIf="history.start_date">{{ history.start_date | date: "dd MMM '''yy" }}</span>
+                        <span *ngIf="history.start_date">{{ history.start_date | date: "dd MMM '''yy" : "GMT" }}</span>
                         <span *ngIf="history.start_date && history.end_date"> - </span>
-                        <span *ngIf="history.end_date">{{ history.end_date | date: "dd MMM '''yy" }}</span>
+                        <span *ngIf="history.end_date">{{ history.end_date | date: "dd MMM '''yy" : "GMT" }}</span>
                     </span>
                 </div>
             </div>

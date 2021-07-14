@@ -3,7 +3,7 @@ import { FormGroup }        from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { format } from 'date-fns';
+import { addMinutes } from 'date-fns';
 import { InputFieldConfig } from '../../_config/input-field.config';
 @Component({
   selector: 'app-single-date-picker',
@@ -40,9 +40,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
-      } else {
-        this.preselect = val;
       }
+      this.preselect = val;
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
@@ -58,16 +57,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     });
 
-    setTimeout(() => {
-      if(this.fields.metaData && this.fields.metaData.defaultValue) {
-        if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
-           const defaultValue = new Date();
-           // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
-          // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
-          this.onValueChange(defaultValue);
-        }
-      }   
-    }, 500)
+    this.setDefaultValue();
 
      if (this.fields.metaData && this.fields.metaData['minDate']) {
        this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
@@ -100,26 +90,40 @@ export class SingleDatePickerComponent implements AfterViewInit {
     }
   }
 
+  setDefaultValue() {
+    if(this.fields.metaData && this.fields.metaData.defaultValue && !this.form['isEditForm']) {
+      if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+         const defaultValue = new Date();
+         // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
+        // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
+        this.onValueChange(defaultValue);
+      }
+    }
+  }
+
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];
       this.cdr.detectChanges();
     }
   }
+  
   onValueChange(event) {
     let value = null
     if(event && !isNaN(event.getTime())){
       if (typeof event === 'string') {
         event = new Date(event);
       }
-      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000);
+      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       setTimeout(() => {
         this.preselect = event;
-        this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].setValue(value);
         this.form.controls[this.fields.key].markAsTouched();
       }, 100);
     }
   }
+  
+
   closeable(event) {
     this.datepickerOpen = false;
     if (!event) {
