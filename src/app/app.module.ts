@@ -31,13 +31,6 @@ import { LoginComponent } from './login/login.component';
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
 
-//userpilot
-import { Userpilot } from 'userpilot'
-Userpilot.initialize(environment.userPilot);
-
-//hotjar
-import { NgxHotjarModule } from 'ngx-hotjar';
-
 // Shared Modules link - (Datatable)
 import { SharedModuleModule } from './shared-module/shared-module.module';
 import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
@@ -115,7 +108,6 @@ import { FooterComponent } from './footer/footer.component';
     CommonPaneModule,
     WizardModule,
     ErrorsHandlerModule,
-    NgxHotjarModule.forRoot(environment.hotjar)
   ],
   providers: [
     ApiService,
