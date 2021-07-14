@@ -18,7 +18,7 @@ import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
- 
+
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
