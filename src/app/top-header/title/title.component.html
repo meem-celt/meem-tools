@@ -32,7 +32,7 @@
 
         <!-- For Lead page -->
         <div *ngIf="pageDetails.data && pageDetails.data.leadType && pageDetails.data.leadType.name"
-            [innerHTML]="pageDetails.data.leadType.name | typeIcon : 'ml-3 vhl-color lg-color'"
+            [innerHTML]="pageDetails.data.leadType.name | typeIcon : 'pl-1 ml-3 vhl-color lg-color'"
             tooltip="{{pageDetails.data.leadType.name}}" placement="top" container="body">
         </div>
 
