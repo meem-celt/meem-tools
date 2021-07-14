@@ -25,6 +25,7 @@ export class DownloadJSONComponent implements OnChanges {
   showDropDown: boolean = false;
   allowDownload = false;
   isOpen = false;
+  datatableURLFilters = '';
   pageHeader: String;
 
   downloadForm: FormGroup;
@@ -148,12 +149,15 @@ export class DownloadJSONComponent implements OnChanges {
             this.filters[param] = this.urlId;
           }
         }
-          this.downloadUrl = this.downloadUrl.split('?')[0];
+        if (this.downloadUrl.split('?')[1]){
+          this.datatableURLFilters = "&" + this.downloadUrl.split('?')[1];
+        }
+        this.downloadUrl = this.downloadUrl.split('?')[0];
 
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
           this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)).subscribe((result) => {
+            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)+ this.datatableURLFilters).subscribe((result) => {
               this.downloadFile(result);
             }, error => {
               console.error(error);
