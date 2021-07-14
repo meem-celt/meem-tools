@@ -42,7 +42,7 @@
             {{ pageDetails.data.leadData.campaign.lead.leadType.name | slice:0:1 }}
         </div>
 
-        <!-- For Campaign page  -->
+         <!-- For Campaign page  -->
         <div *ngIf="pageDetails && pageDetails.data && pageDetails.data.adServer" class="d-flex" [style.visibility]="!sticky ? 'visible' : 'hidden'">
             <div *ngFor="let adServer of pageDetails.data.adServer">
                 <div class="p-1 ml-3 id-box t-10" *ngIf="adServer">{{ adServer }}</div>
@@ -52,7 +52,7 @@
                 <div class="px-1 t-12 live font-weight-bold" *ngIf="state.name ===  'Live'">LIVE</div>
             </div> 
         </div>
-
+    
         <app-object-status [filterKey]="pageDetails.filterKey" [id]="pageDetails.id" [hidden]="sticky" *ngIf="isLeadStatus">
         </app-object-status>
     </div>

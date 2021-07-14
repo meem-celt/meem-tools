@@ -198,4 +198,4 @@ export class DownloadJSONComponent implements OnChanges {
     this.dataShare.setSnackbarShow(snackMsg);
   }
 
-} 
+}
