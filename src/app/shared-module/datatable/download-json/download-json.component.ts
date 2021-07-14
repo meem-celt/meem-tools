@@ -153,7 +153,6 @@ export class DownloadJSONComponent implements OnChanges {
           this.datatableURLFilters = "&" + this.downloadUrl.split('?')[1];
         }
         this.downloadUrl = this.downloadUrl.split('?')[0];
-
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
           this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
