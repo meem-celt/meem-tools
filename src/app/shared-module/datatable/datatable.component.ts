@@ -979,24 +979,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             }
           });
           if (!this.isConfigDisabled) {
-            switch (config.type) {
-              case 'formWizard':
-                localStorage.removeItem(config.sessionStorage);
-                this.modalService.show(WizardComponent, {
-                  id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                  ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-                });
-                break;
-              case 'sidePane':
-                this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
-                break;
-              case 'lineItemWizard':
-                localStorage.removeItem(config.sessionStorage);
-                this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
-                break;
-              default:
-                break;
-            }
+            this.utilService.setCreateEntityForm(config);
           } else {
             this.isConfigDisabled = false;
           }
