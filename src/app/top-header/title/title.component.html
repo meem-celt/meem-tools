@@ -41,7 +41,7 @@
             && pageDetails.data.leadData.campaign.lead && pageDetails.data.leadData.campaign.lead.leadType && pageDetails.data.leadData.campaign.lead.leadType.name">
             {{ pageDetails.data.leadData.campaign.lead.leadType.name | slice:0:1 }}
         </div>
-
+        
          <!-- For Campaign page  -->
         <div *ngIf="pageDetails && pageDetails.data && pageDetails.data.adServer" class="d-flex" [style.visibility]="!sticky ? 'visible' : 'hidden'">
             <div *ngFor="let adServer of pageDetails.data.adServer">
