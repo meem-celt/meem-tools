@@ -304,6 +304,7 @@ export class UploadModalComponent {
           form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
           this.checkForMetaParams(form, doc);
+          form.append('lead', lead);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -452,10 +453,12 @@ export class UploadModalComponent {
                 form.append(param['key'], '[]');
               }
             }
-            if (param && param['checkFromUrlParam']) {
+            if (param && param['checkFromUrlParam'] && param['allowedURLs'].some(el => this.router.url.includes(el))) {
               let routes = this.router.url.split('/');
               this.pageId = routes[routes.length - 1];
-              form.append(param['key'], this.pageId);
+              if (this.pageId && !isNaN(this.pageId)) {
+                form.append(param['key'], this.pageId);
+              }
             }
           });
         }

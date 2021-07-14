@@ -11,8 +11,8 @@
             [value]='minutes' [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }"
             (click)="showMinDropdown = !showMinDropdown" clickOutside (clickOutside)="showMinDropdown = false" readonly>
         <div class="col-9 dropdown-contents" *ngIf="showMinDropdown && !disable">
-            <option class="dropdown-options t-12 d-color" *ngFor="let opt of minuteOptions" (click)="setMinValue(opt)"
-                [style.color]="isMinSelect(opt.name) ? '#228cff' : ''">{{opt.name}}</option>
+            <div class="dropdown-options t-12 d-color" *ngFor="let opt of minuteOptions" (click)="setMinValue(opt)"
+                [style.color]="isMinSelect(opt.name) ? '#228cff' : ''">{{opt.name}}</div>
         </div>
     </div>
 </div>

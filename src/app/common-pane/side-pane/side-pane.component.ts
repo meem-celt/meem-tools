@@ -443,9 +443,21 @@ export class SidePaneComponent implements OnInit, OnChanges {
       let patchData;
       if (this.id) {
         let changedFields = [];
-        Object.keys(this.form.controls).forEach(element => {
+        let disabledfields = [];
+        Object.keys(this.form.getRawValue()).forEach(element => {
           if (this.form.controls[element].touched || this.form.controls[element].dirty) {
-            changedFields.push(this.fields.filter(el => el.key === element)[0])
+            changedFields.push(this.fields.find(el => el.key === element));
+          } else if (this.form.controls[element].disabled) {
+            disabledfields.push(element);
+            changedFields.push(this.fields.find(el => el.key === element));
+          }
+        });
+        disabledfields.forEach((element, index) => {
+          const findIndex = changedFields.findIndex(el => el.key === element);
+          const meta = changedFields[findIndex]['metaData'];
+          const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
+          if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
+            changedFields.splice(findIndex, 1);
           }
         });
         values = this.fieldCS.toValues(changedFields, this.form.getRawValue());
