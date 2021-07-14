@@ -31,6 +31,9 @@ export class RevenueLineChartComponent implements OnInit {
   @Input() overallParams;
   @Output() public isResultArrived = new EventEmitter<{}>();
 
+  @Input() selectedDimensionMetric;
+  @Output() public changedDimensionMetric = new EventEmitter<any>();
+
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
@@ -195,18 +198,21 @@ export class RevenueLineChartComponent implements OnInit {
     // Set start and end dates
     this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
     this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-
     // Get Dimension Filter Options
     let params = 'label,value,filter_value,plural_form,url_field';
     this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
       this.dimensionFilterOptions = result;
-      this.selectedDimension = this.dimensionFilterOptions[0];
+      if (!this.selectedDimension) {
+        this.selectedDimension = this.dimensionFilterOptions[0];
+      }
       this.dimensionsLoaded = true;
-      this.changeDimension(this.dimensionFilterOptions[0]);
-    })
+      this.changeDimension(this.selectedDimension);
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    console.log(changes.selectedMetrics)
+
     if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined && this.dimensionsLoaded) {
       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
       // retain selected filters
@@ -216,13 +222,13 @@ export class RevenueLineChartComponent implements OnInit {
         this.retained_dimension_filters = changes.overallParams.currentValue.dimension_filters;
         this.selectedMetric = changes.selectedMetrics.currentValue;
         if (changes.overallParams.currentValue.dimensions && !changes.overallParams.currentValue.dimensions['value']) {
-          this.changeDimension(this.dimensionFilterOptions[0]);
+          this.changeDimension(this.selectedDimension);
         } else {
           this.changeDimension(changes.overallParams.currentValue.dimensions);
         }
       } else {
         this.selectedMetric = changes.selectedMetrics.currentValue;
-        this.changeDimension(this.dimensionFilterOptions[0]);
+        this.changeDimension(this.selectedDimension);
       }
     }
     if (changes.graphHeight && changes.graphHeight.currentValue !== undefined) {
@@ -232,6 +238,11 @@ export class RevenueLineChartComponent implements OnInit {
       } else {
         this.revenueGraphOptions.height = changes.graphHeight.currentValue;
       }
+    }
+
+    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue) {
+      this.selectedDimension = changes.selectedDimensionMetric.currentValue;
+      this.changeDimension(changes.selectedDimensionMetric.currentValue);
     }
   }
 
@@ -329,8 +340,11 @@ export class RevenueLineChartComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  changeDimension(value) {
+  changeDimension(value, emit=false) {
     this.selectedDimension = value;
+    if (emit) {
+      this.changedDimensionMetric.emit(value);
+    }
     this.defaultParams.report_parameters.dimension_filters = [];
 
     if (this.selectedDimension.value) {
