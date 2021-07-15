@@ -349,18 +349,9 @@ export class RevenueBarChartComponent implements OnInit {
     for (let i = 0; i < selectedYears.length; i++) {
       let params = JSON.parse(JSON.stringify(this.defaultParams));
 
-      /* Check if the year is prior to current year */
-      let currentYear = new Date().getFullYear();
-
-      if (selectedYears[i].value < currentYear) {
-        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
-      } else {
-        let today = new Date();
-        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      }
-
+      params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+      params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
+      
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
       }
