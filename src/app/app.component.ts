@@ -11,6 +11,7 @@ import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
 declare var userpilotInitiator: any;
+declare var userpilotSettings: any;
 
 @Component({
   selector: 'app-root',
@@ -170,6 +171,7 @@ export class AppComponent {
       const UserPilotEnabled = result[result.findIndex(x => x['name'] ==="userPilotEnabled")]['value'];
       if(userPiloKey && UserPilotEnabled){
         this.service.getUserProfileDetails().subscribe(result => {
+          userpilotSettings.token = userPiloKey;
           userpilotInitiator().identify(result.id, {name: result.first_name, email: result.email,created_at: result.last_login});
         });
       }
