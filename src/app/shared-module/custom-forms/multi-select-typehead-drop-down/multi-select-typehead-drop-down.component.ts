@@ -426,6 +426,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     val.splice(index, 1);
     this.updateValue(val);
     this.calculateTagsShowAble();
+    this.form.controls[this.fields.key].markAsTouched();
   }
 
   refreshDropdownData() {
