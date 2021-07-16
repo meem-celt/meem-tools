@@ -119,6 +119,7 @@ import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatabl
 import { UploadComponent } from './upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
@@ -237,6 +238,7 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     TargetingComponent,
     ImageUploadComponent,
     ToggleFieldComponent,
@@ -307,6 +309,7 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
     UploadModalComponent,

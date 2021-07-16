@@ -1,5 +1,6 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EmbeddedViewRef, EventEmitter, Output, ComponentFactoryResolver, Renderer2, Injector, ApplicationRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { addMinutes } from 'date-fns';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
@@ -65,7 +66,8 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(value);
     } else {
       if (this.form.controls[this.fields.key].value) {
-        this.preselect = new Date(this.form.controls[this.fields.key].value);
+        const _date = new Date(this.form.controls[this.fields.key].value);
+        this.preselect = addMinutes(_date, _date.getTimezoneOffset());
       }
     }
   }

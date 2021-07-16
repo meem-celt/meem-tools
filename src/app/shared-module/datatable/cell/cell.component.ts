@@ -66,6 +66,15 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getArrayCellValue(value) {
+     if(this.cellColumn && this.cellColumn['override_data_key']) {
+       if(this.cellColumn['override_data_key'].includes('.')) {
+        if(value && value.length >= 1) {
+          let overrideKey = this.cellColumn['override_data_key'].split('.').filter((el,index) => {if(index !== 0) {return el}}).join('.');
+          value  = value.map( el => el[overrideKey]);
+        }
+       }
+     }
+
       if (value.length > 1) {
         return value[0].name + ' + ' + (value.length - 1) + ' others';
       } else if (value.length === 1) {
