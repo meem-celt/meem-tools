@@ -48,7 +48,7 @@ export class RevenueLineChartComponent implements OnInit {
   selectedDimension;
   dimensionsLoaded: boolean = false;
 
-  selectedMetric = this.dropdownMetrics[1];
+  selectedMetric = this.dropdownMetrics[2];
   currentYear = new Date().getFullYear();
   selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
