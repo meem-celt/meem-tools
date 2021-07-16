@@ -114,6 +114,9 @@ export class FilterComponent implements OnChanges {
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
+    if (typeof value === "object") {
+      value = value.toISOString().split('T')[0];
+    }
     if (value && datatable_filter['field_config'].metaData && datatable_filter['field_config'].metaData.date_time_filter
       && value.indexOf(',') > -1) {
       value = value.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(',');
