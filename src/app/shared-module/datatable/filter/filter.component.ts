@@ -3,6 +3,7 @@ import { ApiService } from '../../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { InputFieldConfig } from '../../_config/input-field.config';
 
 @Component({
   selector: 'app-filter',
@@ -114,7 +115,7 @@ export class FilterComponent implements OnChanges {
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
-    if (typeof value === "object") {
+    if (typeof value === "object" && datatable_filter['controlType'] === InputFieldConfig.singleDatePicker) {
       value = value.toISOString().split('T')[0];
     }
     if (value && datatable_filter['field_config'].metaData && datatable_filter['field_config'].metaData.date_time_filter
