@@ -182,7 +182,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.limit && changes.limit.currentValue) {
       this.limit = changes.limit.currentValue
     } else {
-      this.limit = 10;
+      this.limit = this.expand ? 20 : 10;
     }
   }
 
@@ -534,6 +534,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else if (this.filters['programmaticPartner']) {
           this.filters['partner__name'] = this.filters['programmaticPartner'];
           delete this.filters['programmaticPartner'];
+        }
+
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
+        } else {
+          delete this.filters['inventory_type'];
         }
 
         this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)

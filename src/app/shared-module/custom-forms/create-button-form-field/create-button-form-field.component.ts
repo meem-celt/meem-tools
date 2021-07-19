@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-create-button-form-field',
@@ -31,12 +32,18 @@ export class CreateButtonFormFieldComponent implements AfterViewInit {
 
   onClickNavigate() {
     let url = window.location.href.split("?")[0];
-    url += "?" + this.config.paramsName + "=" + this.config.key;
+    if (this.config['url']) {
+      if (window.location.host.includes('localhost') || window.location.host.includes('127.0.0.1')) {
+        url = '/' + this.config['url'] + "?" + this.config.paramsName + "=" + this.config.key;
+      } else {
+        url = window.location.protocol + "//" + window.location.host + '/' + environment.base_url + this.config['url'] + "?" + this.config.paramsName + "=" + this.config.key; 
+      }
+    } else {
+      url += "?" + this.config.paramsName + "=" + this.config.key;
+    }
     window.open(url, '_blank');
   }
-
 }
-
 
 export class createButtonFieldInterface {
   name: string;

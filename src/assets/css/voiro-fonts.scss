@@ -53,6 +53,10 @@
     color: $slate-gray !important;
 }
 
+.shadow-blue-color {
+    color: $shadow-blue-color !important;
+}
+
 .danger-color {
     color: $danger_color !important;
 }
@@ -91,6 +95,10 @@
 
 .grayish-navy-color, .gnc-color {
     color: $grayish-navy !important;
+}
+
+.logan-color, .lg-color {
+    color: $logan !important;
 }
  
 // background-color
@@ -152,6 +160,10 @@
 
 .background-danger_color , .bdc-color {
     background-color: $danger_color  !important;
+}
+
+.background-valhalla-light , .vhl-color {
+    background-color: $valhalla-light  !important;
 }
 
 .submit-button, .sb-button {
@@ -303,6 +315,15 @@
 }
 .text, .text-16, .t-16 {
     font-size: 16px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+
+.text-28, .t-28 {
+    font-size: 28px;
     font-weight: normal;
     font-stretch: normal;
     font-style: normal;

@@ -316,7 +316,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
-              console.log(error);
+              this.isFormSubmitted = false;
               this.snackBarService.add({
                 msg: `${this.wizardTitle} could not be updated`,
                 timeout: 5000,
@@ -349,7 +349,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
-              console.log(error);
+              this.isFormSubmitted = false;
               this.snackBarService.add({
                 msg: `${this.wizardTitle} could not be updated`,
                 timeout: 5000,
@@ -384,7 +384,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
-              console.log(error);
+              this.isFormSubmitted = false;
               this.snackBarService.add({
                 msg: `${this.wizardTitle} could not be updated`,
                 timeout: 5000,
@@ -417,7 +417,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
-              console.log(error);
+              this.isFormSubmitted = false;
               this.snackBarService.add({
                 msg: `${this.wizardTitle} could not be updated`,
                 timeout: 5000,
@@ -475,7 +475,7 @@ export class WizardComponent implements OnInit, OnDestroy {
               }, 5000);
             }
           }, (error) => {
-            console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} could not be created`,
               timeout: 5000,
@@ -508,7 +508,7 @@ export class WizardComponent implements OnInit, OnDestroy {
               }, 5000);
             }
           }, (error) => {
-            console.log(error);
+            this.isFormSubmitted = false;
             this.snackBarService.add({
               msg: `${this.wizardTitle} could not be created`,
               timeout: 5000,

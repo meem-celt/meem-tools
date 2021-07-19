@@ -57,7 +57,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   /* Generic Doc Tab Meta */
   documentsGenericMeta;
-  reloadSubscription;
+  documentReloadSubscription;
+  
+  tabReloadSubscription;
 
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -68,15 +70,24 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
-    private router: Router,
     private route: ActivatedRoute) {
-      this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
         if (result) {
           this.loaded = false;
           this.getTabCount();
           setTimeout(() => {
             this.loaded = true;
           }, 1500);
+        }
+      })
+      this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
+        if (result && this.data) {
+          this.loaded = false;
+          let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
+          tab ? this.loadTab(tab) : null;
+          setTimeout(() => {
+            this.loaded = true;
+          }, 500);
         }
       })
   }
@@ -200,6 +211,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             let loopTab = { ...result[0].tab[1] };
             loopTab['countEndPoint'] = loopTab['countEndPoint'];
             loopTab['name'] = value.name;
+            loopTab['displayName'] = value.name;
             loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
             if (index < result[0].tab[1]['metaFilters']['showMax']) {
               this.data.push(loopTab);
@@ -420,6 +432,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         break;
     }
 
+    if(this.externalDatatableFilterParams['inventory_type']) {
+      filters = {...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type']};
+    } else {
+      filters = {...filters};
+    }
+
     this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
       if (totalTabs === index + 1) {
         this.loaded = true;
@@ -474,6 +492,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   ngOnDestroy() {
-    this.reloadSubscription.unsubscribe();
+    this.documentReloadSubscription.unsubscribe();
+    this.tabReloadSubscription.unsubscribe();
   }
 }

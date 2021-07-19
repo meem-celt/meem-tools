@@ -164,7 +164,7 @@ export class TargetingComponent {
         this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
         this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
-        this.firstTabToLoadInfo['name'] = this.activePresetType[0].name;
+        this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
         let lastItem = presets.length;
         for (let i = 0; i < presets.length; i++) {
           const preset = presets[i];
@@ -186,7 +186,7 @@ export class TargetingComponent {
           if (this.targetingData.includedTargetingPresets && this.targetingData.excludedTargetingPresets) {
             let include = this.targetingData.includedTargetingPresets.filter(el => el.type.code === form_name);
             let exclude = this.targetingData.excludedTargetingPresets.filter(el => el.type.code === form_name);
-            result.results[0].fields.forEach(key => {
+            result.results[0] && result.results[0].fields.forEach(key => {
               if (key.metaData && key.metaData.type) {
                 if (!this.targetingData[form_name]) {
                   this.targetingData[form_name] = {}
@@ -207,7 +207,7 @@ export class TargetingComponent {
           }
           this.getFormValues(form_name);
           if(!this.targetingData.hasOwnProperty(form_name)) {
-            let fields = this.allFormConfigurations[form_name][0].fields.map(el => el.key);
+            let fields = this.allFormConfigurations[form_name][0] ? this.allFormConfigurations[form_name][0].fields.map(el => el.key) : [];
             if(!this.formValues[form_name]) {
               this.formValues[form_name] = {};
             }
@@ -376,7 +376,7 @@ export class TargetingComponent {
 
   showFormMarker(formName) {
     let isFormValid = false;
-    if (this.allFormConfigurations[formName][0].isArray) {
+    if (this.allFormConfigurations[formName][0] && this.allFormConfigurations[formName][0].isArray) {
       let length;
       if (this.allFormConfigurations[formName][0].view_name === 'isArrayTargeting') {
         let isFormControlValid = false;
@@ -440,7 +440,7 @@ export class TargetingComponent {
           || Boolean(this.form.value['clickThroughURL'] ? this.form.value['clickThroughURL'].length : false)
           || Boolean(this.form.value['trackerOption'] ? this.form.value['trackerOption'].length : false);
       } else {
-        return this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
+        return this.isFormEmpty(this.allFormConfigurations[formName][0] ?this.allFormConfigurations[formName][0].fields: []);
       }
     }
   }
