@@ -326,6 +326,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if (result && result.columns) {
         if (result.dataURL) {
+          // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
           if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
             this.dataURL = result.dataURL + this.urlId;
@@ -407,7 +408,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           "report_parameters": {
             "date_range": {
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+              "end_date": this.externalDatatableFilterParams['datef'].split(',')[1]
             },
             "format_currency": true,
             "format_currency_configs": [
@@ -516,6 +517,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (this.externalDatatableFilterParams) {
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
+      // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
       let fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
       fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
       if (this.dataAPI) {
@@ -609,6 +611,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
+    // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. Refer fetch function above.
     const fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join('__')).join();
     this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
