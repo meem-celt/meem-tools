@@ -32,6 +32,7 @@ export class UploadModalComponent {
   successUpload = 0;
   closedFromPane: boolean = false;
   deleteId = null;
+  uploadOverallFormLength : number;
 
   overallForm = new FormArray([]);
 
@@ -180,6 +181,7 @@ export class UploadModalComponent {
       this.documentIds = [];
       this.overallForm = new FormArray([]);
       this.closedFromPane = false;
+      this.uploadOverallFormLength = 0;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
 
       if (this.insidePane === false) {
@@ -187,6 +189,7 @@ export class UploadModalComponent {
       }
       this.editMode = false;
     }
+    this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId }); 
   }
 
   closeModalForUpload() {
@@ -206,6 +209,7 @@ export class UploadModalComponent {
     this.overallForm.setErrors({ 'invalid': true });
 
     if (this.overallForm.value.length > 0) {
+      this.uploadOverallFormLength = this.overallForm.value.length; 
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();
@@ -301,6 +305,7 @@ export class UploadModalComponent {
 
     // Upload each of the files.
     if (this.overallForm.value.length > 0) {
+      this.uploadOverallFormLength = this.overallForm.value.length; 
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();
@@ -308,6 +313,7 @@ export class UploadModalComponent {
           form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
           this.checkForMetaParams(form, doc);
+          form.append('lead', lead);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -397,7 +403,7 @@ export class UploadModalComponent {
               if (result) {
                 this.successUpload = this.successUpload + 1;
               }
-              this.checkIfAllDocsUploaded();
+                this.checkIfAllDocsUploaded();
             });
           } else {
             this.closeModalForUpload();
@@ -410,7 +416,7 @@ export class UploadModalComponent {
   }
 
   checkIfAllDocsUploaded(edit = false) {
-    if (this.successUpload === this.overallForm.value.length) {
+     if (this.uploadOverallFormLength && this.successUpload && (this.successUpload === this.uploadOverallFormLength)) {
       this.snackbarService.add({
         msg: edit ? 'Document metadata has been edited.' : 'Document successfully uploaded.',
         action: [
@@ -422,7 +428,7 @@ export class UploadModalComponent {
           }],
         timeout: 2000
       });
-      this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
+      this.uploadOverallFormLength = 0;
       this.closeModal();
     }
   }
@@ -475,10 +481,12 @@ export class UploadModalComponent {
                 form.append(param['key'], '[]');
               }
             }
-            if (param && param['checkFromUrlParam']) {
+            if (param && param['checkFromUrlParam'] && param['allowedURLs'].some(el => this.router.url.includes(el))) {
               let routes = this.router.url.split('/');
               this.pageId = routes[routes.length - 1];
-              form.append(param['key'], this.pageId);
+              if (this.pageId && !isNaN(this.pageId)) {
+                form.append(param['key'], this.pageId);
+              }
             }
           });
         }

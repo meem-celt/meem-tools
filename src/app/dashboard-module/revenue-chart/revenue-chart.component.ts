@@ -22,6 +22,7 @@ export class RevenueChartComponent implements OnInit {
   ]
 
   selectedMetric = this.dropdownMetrics[2];
+  selectedDimensionMetric: any;
   expand: boolean = false;
 
   lineGraph = true;

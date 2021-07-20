@@ -5,9 +5,9 @@
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
         (click)="showDropDown = !showDropDown">
         <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"
-            appFieldFocus autocomplete="off">
+            appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
         <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
-            [value]="formattedValue" appFieldFocus autocomplete="off">
+            [value]="formattedValue" appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
         <div class="input-group-append input-group-btn">
             <button type="button" class="btn btn-default">
                 <span class="icon2-calendar icon-size-16 d-color"></span>

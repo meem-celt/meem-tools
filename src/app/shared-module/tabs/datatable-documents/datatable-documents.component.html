@@ -42,7 +42,7 @@
                 </div>
                 <div class="row mt-1">
                     <div class="col-12 t-10 l-color">
-                        {{ doc['roDate'] | date: 'MMM d, y'}} | {{ doc['roNumber'] }}
+                        {{ doc['roDate'] | date: 'MMM d, y': "GMT"}} | {{ doc['roNumber'] }}
                     </div>
                 </div>
                 <div class="row mt-3">
@@ -78,7 +78,7 @@
                     </div>
                     <div class="col-8 mt-2">
                         <div class="text-nowrap sbh-10" appEllipses>{{doc['name']}}</div>
-                        <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy"}}</div>
+                        <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy": "GMT"}}</div>
                     </div>
                 </div>
             </div>
@@ -97,7 +97,7 @@
                     </div>
                     <div class="col-8 mt-2">
                         <div class="text-nowrap sbh-10" appEllipses>{{doc['name']}}</div>
-                        <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy" }}</div>
+                        <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy": "GMT" }}</div>
                     </div>
                 </div>
             </div>

@@ -197,7 +197,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   getEditData(keys) {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
-      this.setDataToExistingForm(this.externalData);
+      setTimeout(() => {
+        this.setDataToExistingForm(this.externalData);
+      }, 300);
     } else if (this.formSubmitUrl && this.id && !this.isFormReset && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
