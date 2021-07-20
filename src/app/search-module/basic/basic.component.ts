@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -6,10 +6,11 @@ import { SearchConfig } from '../_config/search.config';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { SearchHistory, SerachValue } from './searchHistory.model';
+import { SearchHistory } from './searchHistory.model';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { DOCUMENT } from '@angular/common';
 
 @Component({
 	selector: 'app-basic',
@@ -57,8 +58,10 @@ export class BasicComponent implements AfterViewInit {
 		private renderer: Renderer2,
 		private cell: ElementRef,
 		private modalService: BsModalService,
-		private cdr: ChangeDetectorRef) {
+		private cdr: ChangeDetectorRef,
+		@Inject(DOCUMENT) private document: Document) {
 		this.getActiveSearchModels();
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'hidden');
 	}
 
 	ngAfterViewInit() {
@@ -436,5 +439,9 @@ export class BasicComponent implements AfterViewInit {
 			return true;
 		}
 		return false;
+	}
+
+	ngOnDestroy(){
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'scroll');
 	}
 }

@@ -78,7 +78,12 @@ export class AppComponent {
           this.editID = result['id'];
           this.parentEntityId = result['parentEntityId'];
         } else {
-          this.addButtonToggle = result['isOpened'];
+          if (result.hasOwnProperty('id') && result['id']) {
+            this.editID = result['id'];
+            this.editButtonToggle = result['isOpened'];
+          } else {
+            this.addButtonToggle = result['isOpened'];
+          }
         }
         this.paneKey = result['key'];
         if(result['navigationUrl']) {
