@@ -367,10 +367,8 @@ export class UploadModalComponent {
               }
             });
           } else {
-            if (!this.pageId) {
-              let routes = this.router.url.split('/');
-              this.pageId = routes[routes.length - 1];
-            }
+            let routes = this.router.url.split('/');
+            this.pageId = routes[routes.length - 1];
             this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
