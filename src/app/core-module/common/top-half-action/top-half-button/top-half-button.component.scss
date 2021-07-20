@@ -20,15 +20,19 @@
       color: $option-white !important;
       background-color: $primary-blue;
     } 
-  }
+}
   
-  .dropdown-content {
-    z-index: 100;
-    position: absolute;
-    border-radius: 4px;
-    box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
-    background-color: $white-color;
-    z-index: 10;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-  }
+.dropdown-content {
+  z-index: 100;
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
+  background-color: $white-color;
+  z-index: 10;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.top-half-button {
+  max-height: 27.5px;
+}

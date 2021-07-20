@@ -16,13 +16,16 @@ export class LeadSummaryPaneComponent implements OnInit {
   tab='leadSummary';
   loaded = false;
   isApprovalTab = false;
-  constructor(private dataShare:DataShareService, private router: Router, private service:ApiService) { }
+  constructor(private dataShare:DataShareService, private router: Router,
+     private service:ApiService) { }
 
   ngOnInit(): void {
     this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
       if(res) {
-        this.name = res.name;
-        this.loaded = true;
+        setTimeout(() => {
+          this.name = res.name;
+          this.loaded = true;
+        }, 100);
       }
     });
   }

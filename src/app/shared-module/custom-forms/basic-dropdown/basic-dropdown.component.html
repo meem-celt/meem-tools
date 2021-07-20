@@ -17,7 +17,7 @@
     </div>
     <div class="col-12 dropdown-content" *ngIf="show">
         <div id="typehead-dropdown-scroller" class="" style="max-height: 200px; overflow-y: auto;margin-top: 6px;">
-            <option class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</option>
+            <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)">{{opt.name}}</div>
         </div>
     </div>
 </div>
