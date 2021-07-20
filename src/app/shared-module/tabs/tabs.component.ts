@@ -17,6 +17,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() id;
   @Input() public pageName;
   @Input() public displayData: any;
+  @Input() public leadType: any;
   @Input() public datatableFilterParams;
   @Input() public preset;
   @Input() public minHeight;
@@ -204,8 +205,13 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getData(page_name) {
-
     this.service.getTabConfiguration(page_name).subscribe((result) => {
+      if (this.leadType) {
+        let customConfigTypes = result[0]['meta'] && result[0]['meta']['customConfigTypes'] ? result[0]['meta']['customConfigTypes'] : [];
+        if (customConfigTypes.includes(this.leadType)) {
+          this.getData(result[0]['meta']['customTabConfigName']);
+        }
+      }
       this.rowCount = {};
       this.dynamicTabData = [];
       if (result && result[0]) {
