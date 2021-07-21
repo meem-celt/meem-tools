@@ -25,9 +25,9 @@
         <span class="spinner-border text-primary align-middle"></span>
       </div>
       <div *ngIf="fetchDropdOwnData">
-        <option class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText"
+        <div class="dropdown-options cursor t-12 d-color" *ngFor="let opt of options | filter:searchText"
           (click)="setValue(opt)" [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray'">{{opt.name}}
-        </option>
+        </div>
         <div *ngIf="options.length == 0" class="t-12 d-color text-center p-2"> No Results Found</div>
       </div>
     </div>

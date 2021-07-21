@@ -95,13 +95,12 @@ export class TicketsComponent implements OnInit {
       }
     });
 
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
+    this.dataShare.getToggleEditTicketPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
         this.ticketClickId = result['id'];
       }
     });
-
 
     this.dataShare.getTicketsPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -120,7 +119,7 @@ export class TicketsComponent implements OnInit {
   openEditPane() {
     let id = this.ticketClickId;
     this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
+    this.dataShare.toggleEditTicketPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
   }
 
   ngOnInit(): void {

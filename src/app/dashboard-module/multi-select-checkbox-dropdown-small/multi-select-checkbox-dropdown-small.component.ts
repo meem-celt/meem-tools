@@ -47,8 +47,11 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       this.options = [];
       for (let i = 1; i <= 5; i++) {
         this.options.push({ 'id': i, 'name': String(currentYear - i), 'value': currentYear - i });
+        if(i === 5) {
+          this.options.unshift({ 'id': i + 1, 'name': String(currentYear + 1), 'value': currentYear + 1 });
+        }
       }
-      this.options.splice(0, 0, this.firstOption);
+      this.options.splice(1, 0, this.firstOption);
     } else if (this.fields.key.includes('dimension')) {
       /* Dimension Filter Options */
       let dimensionFilterOptions = [
