@@ -246,7 +246,7 @@ export class RevenueBarChartComponent implements OnInit {
       }
     }
 
-    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue) {
+    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue && !changes.selectedDimensionMetric.previousValue) {
       this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(changes.selectedDimensionMetric.currentValue);
       this.changeDimension(this.selectedDimension);
     }
@@ -335,6 +335,9 @@ export class RevenueBarChartComponent implements OnInit {
     this.isRightIconHidden = false;
     this.isLeftIconHidden = false;
     this.allDimensionsCount = 0;
+    if (!this.filterForm.controls['year-bar'].value) {
+      return
+    }
 
     if (this.filterForm.controls['year-bar'].value && this.filterForm.controls['year-bar'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years';

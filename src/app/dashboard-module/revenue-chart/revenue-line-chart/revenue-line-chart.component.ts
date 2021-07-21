@@ -178,6 +178,8 @@ export class RevenueLineChartComponent implements OnInit {
   totalDataFecth = 0;
   selectedYears;
 
+  firstRun = false;
+
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
@@ -206,13 +208,14 @@ export class RevenueLineChartComponent implements OnInit {
         this.selectedDimension = this.dimensionFilterOptions[0];
       }
       this.dimensionsLoaded = true;
-      this.changeDimension(this.selectedDimension);
+      if (!this.firstRun) {
+        this.firstRun = true;
+        this.changeDimension(this.selectedDimension);
+      }
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    console.log(changes.selectedMetrics)
-
     if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined && this.dimensionsLoaded) {
       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
       // retain selected filters
@@ -240,9 +243,10 @@ export class RevenueLineChartComponent implements OnInit {
       }
     }
 
-    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue) {
+    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue && !changes.selectedDimensionMetric.previousValue && !this.firstRun) {
+      this.firstRun = true;
       this.selectedDimension = changes.selectedDimensionMetric.currentValue;
-      this.changeDimension(changes.selectedDimensionMetric.currentValue);
+      this.changeDimension(this.selectedDimension);
     }
   }
 
