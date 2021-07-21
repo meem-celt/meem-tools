@@ -520,7 +520,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
             let date = new Date(this.endDateRange);
             let label = sub(new Date(date), { days: i });
             this.revenueGraphLabels.push(format(label, 'yyyy-MM-dd'));
-            newGraphLabels.push(format(label, "dd MMM' ''").concat(format(label, "yy")));
+            newGraphLabels.push(format(label, 'yyyy-MM-dd'));
           }
           this.revenueGraphData.labels = newGraphLabels.reverse();
           this.revenueGraphLabels = this.revenueGraphLabels.reverse();
