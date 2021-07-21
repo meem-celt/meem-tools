@@ -547,7 +547,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       let date_range_value;
       if (this.selectedDateRange.value === 'MTD') {
         let startRange = new Date(new Date(this.startDateRange).setMonth(new Date(this.startDateRange).getMonth() + 1));
-        let endRange = startRange.getMonth() === new Date().getMonth() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
+        let endRange = startRange.getMonth() === new Date().getMonth() && startRange.getFullYear() === new Date().getFullYear() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
         date_range_value = [startRange, endRange];
       } else {
         date_range_value = [toDate(new Date(this.endDateRange)), addDays(toDate(new Date(this.endDateRange)), Number(this.selectedDateRange.value) - 1)];
