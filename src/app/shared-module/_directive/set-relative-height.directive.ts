@@ -56,6 +56,8 @@ export class SetRelativeHeightDirective {
             this._elementRef.nativeElement.style.height = document.getElementById('tickets').clientHeight - height + 'px';
           }
         }
+      } else if (document.getElementById('ticket-detail')) {
+        this._elementRef.nativeElement.style.height = (document.getElementById('ticket-detail').clientHeight) + 'px';
       }
       // Run the loop for 10 seconds.
       if (loop_counter >= 20) {
