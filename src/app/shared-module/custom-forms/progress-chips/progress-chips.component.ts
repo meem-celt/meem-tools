@@ -53,6 +53,17 @@ export class ProgressChipsComponent implements AfterViewInit {
     } else {
       this.hoverIndex = this.options.length;
       this.active = this.options.length;
+      if(this.fields && this.fields.metaData && this.fields.metaData['setByDefaultStatus']) {
+        const status = this.fields.metaData['setByDefaultStatus']['status'];
+        if(status && this.options) {
+          const statusIndex = this.options.findIndex(el => el.name === status);
+          if(statusIndex > -1) {
+            this.hoverIndex = statusIndex;
+            this.active = statusIndex;
+            this.form.controls[this.fields.key].setValue(this.options[statusIndex].id);
+          }
+        }
+      }
     }
   }
 
