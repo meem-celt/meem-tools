@@ -180,7 +180,7 @@ export class RevenueChartLineComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name': "last_year", 'value': 'last_year' }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
@@ -239,7 +239,7 @@ export class RevenueChartLineComponent implements OnInit {
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
     this.totalDataFecth = 0;
-
+    
     if (this.filterForm.controls['year'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year'].value.length + ' years';
     } else {

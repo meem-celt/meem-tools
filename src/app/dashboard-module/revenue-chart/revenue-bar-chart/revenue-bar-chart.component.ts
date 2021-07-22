@@ -50,7 +50,7 @@ export class RevenueBarChartComponent implements OnInit {
   currentYear = new Date().getFullYear();
   selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
-
+  lastYear = new Date();
   /* Filter Form */
   dateRangeBarOpen = false;
   drilldownOpen = false;
@@ -91,7 +91,7 @@ export class RevenueBarChartComponent implements OnInit {
   revenueGraphOptions: IBarChartOptions = {
     height: '298px',
     width: '100%',
-    seriesBarDistance: 25,
+    seriesBarDistance: 30,
     axisX: {
       showGrid: true,
       labelInterpolationFnc: function (value) {
@@ -177,6 +177,7 @@ export class RevenueBarChartComponent implements OnInit {
   allDimensionsCount = 0;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+    this.lastYear = this.addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-bar',
@@ -184,7 +185,7 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 10, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 10, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
@@ -239,7 +240,7 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
       }),
       new MultiSelectCheckboxDropdownSmallField({
         key: 'dimension-bar',
@@ -250,7 +251,7 @@ export class RevenueBarChartComponent implements OnInit {
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
+    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.changeDimension(this.selectedDimension);
   }
 
@@ -322,8 +323,14 @@ export class RevenueBarChartComponent implements OnInit {
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
-
-      if (selectedYears[i].value < currentYear) {
+      if(selectedYears[i].name === "Last 1 Year"){
+        let today = new Date();
+        let year = selectedYears[i].value;
+        let month = this.lastYear.getMonth()+2;
+        params.report_parameters.date_range.start_date = year +'-'+month +'-01';
+        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      }
+      else if (selectedYears[i].value < currentYear) {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
       } else {
@@ -386,7 +393,7 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
       })
     ];
 
@@ -514,14 +521,49 @@ export class RevenueBarChartComponent implements OnInit {
         this.currentMax = max_now;
       }
       this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
-      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList });
+
+      if (passedYear.name === "Last 1 Year") {
+        let year = passedYear.value.toString().substr(-2);
+        year = parseInt(year) + 1;
+        let currDate = new Date();
+        let m = currDate.getMonth();
+        let yearname;
+        if (m === 11) {
+          yearname = passedYear.value;
+        } else {
+          yearname = passedYear.value + '-' + year;
+        }
+        this.revenueGraphData.series.push({ "name": yearname, "actualData": revenueGraphList});
+      } else {
+        this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList});
+      }
 
       if (this.revenueGraphData.series.length === this.filterForm.controls['year-bar'].value.length) {
         this.revenueGraphData.series.forEach(item => {
           item["data"] = item["actualData"].map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) });
         });
 
+      // Sorting Bar graph data in Descending Order
+        if(this.revenueGraphData.series.length === 1){
+          let labels = this.revenueGraphData.labels;
+          let data = this.revenueGraphData.series[0].data;
+          let arr = [], r = {};
+          for (let i = 0; i < labels.length; i++) {
+            r[labels[i]] = data[i];
+          }
+          arr.push(r);
+          arr = this.sortProperties(arr[0]);
+          labels = [];
+          data = [];
+          arr.forEach(item=>{
+            labels.push(item[0]);
+            data.push(item[1]);
+          })
+          this.revenueGraphData.labels = labels;
+          this.revenueGraphData.series[0].data = data;
+        }
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
+        // Sorting Bar graph data in Descending Order
         this.revenueGraphOptions.axisY = {
           labelInterpolationFnc: (value) => {
             let str_value = value.toString();
@@ -571,8 +613,28 @@ export class RevenueBarChartComponent implements OnInit {
       }
     });
   }
+  addMonths(date, months) {
+    date.setMonth(date.getMonth() + months);
+    return date;
+  }
 
   ngOnInit() {
 
+  }
+
+  sortProperties(obj)
+  {
+    // convert object into array
+    var sortable=[];
+    for(var key in obj)
+      if(obj.hasOwnProperty(key))
+        sortable.push([key, obj[key]]); // each item is an array in format [key, value]
+    
+    // sort items by value
+    sortable.sort(function(a, b)
+    {
+      return b[1]-a[1]; // compare numbers
+    });
+    return sortable; // array in format [ [ key1, val1 ], [ key2, val2 ], ... ]
   }
 }

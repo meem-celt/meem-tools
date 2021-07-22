@@ -462,7 +462,27 @@ export class ProgrammaticBarChartComponent implements OnInit {
         item["data"] = item["actualData"].map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) });
       });
 
-
+      // Sorting Bar graph data in Descending Order
+      if(this.revenueGraphData.series.length === 1){
+        let labels = this.revenueGraphData.labels;
+        let data = this.revenueGraphData.series[0].data;
+        let arr = [], r = {};
+        for (let i = 0; i < labels.length; i++) {
+          r[labels[i]] = data[i];
+        }
+        arr.push(r);
+        arr = this.sortProperties(arr[0]);
+        labels = [];
+        data = [];
+        arr.forEach(item=>{
+          labels.push(item[0]);
+          data.push(item[1]);
+        })
+        this.revenueGraphData.labels = labels;
+        this.revenueGraphData.series[0].data = data;
+      }
+      // Sorting Bar graph data in Descending Order
+      console.log(this.revenueGraphData);
       this.revenueGraphData.series.sort((a, b) => b.name - a.name);
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value) => {
@@ -577,5 +597,20 @@ export class ProgrammaticBarChartComponent implements OnInit {
         return false;
       }
     }
+  }
+  sortProperties(obj)
+  {
+    // convert object into array
+    var sortable=[];
+    for(var key in obj)
+      if(obj.hasOwnProperty(key))
+        sortable.push([key, obj[key]]); // each item is an array in format [key, value]
+    
+    // sort items by value
+    sortable.sort(function(a, b)
+    {
+      return b[1]-a[1]; // compare numbers
+    });
+    return sortable; // array in format [ [ key1, val1 ], [ key2, val2 ], ... ]
   }
 }
