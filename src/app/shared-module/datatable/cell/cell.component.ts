@@ -79,6 +79,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       if (value.length > 1) {
         this.truncatedText = value[0].name + ' + ' + (value.length - 1) + ' others';
         this.text = value.map(el => el.name).toString();
+        this.text = this.text.replace(/,/g, ", ");
         return value[0].name + ' + ' + (value.length - 1) + ' others';
       } else if (value.length === 1) {
         return value[0].name;
