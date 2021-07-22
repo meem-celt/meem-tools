@@ -165,15 +165,17 @@ export class AppComponent {
     });
   }
 
-  userPilot(){
+  userPilot() {
     this.preferences.getPreferences().subscribe(result => {
-      const userPiloKey = result[result.findIndex(x => x['name'] ==="userPilotKey")]['value'];
-      const UserPilotEnabled = result[result.findIndex(x => x['name'] ==="userPilotEnabled")]['value'];
-      if(userPiloKey && UserPilotEnabled){
+      const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
+      const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && UserPilotEnabled) {
         this.service.getUserProfileDetails().subscribe(result => {
           userpilotSettings.token = userPiloKey;
-          userpilotInitiator().identify(result.id, {name: result.first_name, email: result.email,created_at: result.last_login});
+          userpilotInitiator().identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
         });
+      } else {
+        userpilotSettings.token = undefined;
       }
     });
   }
