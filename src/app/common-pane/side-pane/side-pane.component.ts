@@ -43,6 +43,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   customFields;
   addFieldsBasedOnValues;
   hasUploadComponent: boolean = false;
+  uploadFormGroup: string = '';
   hasAdditionalFields = false;
   addActionItemMetaData;
   isActionItemField = false;
@@ -152,6 +153,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
     if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
       this.hasUploadComponent = true;
+    }
+    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['uploadFormGroup']) {
+      this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
     }
     this.dynamicValueChangeListener(formData);
   }
