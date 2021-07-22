@@ -91,6 +91,10 @@ import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-
     RevenueReconcilationEditPaneComponent,
     RevenueReconcilationPaneComponent,
     GoalSummaryComponent,
+    LeadSummaryPaneComponent,
+    LeadPaneComponent,
+    LineItemsListComponent,
+    ApprovalTabComponent
   ],
   providers: [
     SnackbarService
