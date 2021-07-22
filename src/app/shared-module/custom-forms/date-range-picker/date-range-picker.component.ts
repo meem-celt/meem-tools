@@ -83,10 +83,15 @@ export class DateRangePickerComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getHeight();
     this.checkIsDatePickerRange();
-    this.fields["queryOperator"] = "__range";
+    if (this.fields.key === "dateRange") {
+      this.fields["queryOperator"] = "";
+    } else {
+      this.fields["queryOperator"] = "__range";
+    }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null){
         this.datePickerRangeRef.nativeElement.value = null;
+        this.preselect = null;
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
