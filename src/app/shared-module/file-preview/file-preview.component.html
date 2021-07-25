@@ -130,7 +130,7 @@
 </ng-template>
 
 <!-- Delete Modal -->
-<ng-template #deleteModal>
+<!-- <ng-template #deleteModal>
     <div class="delete-modal bw-color">
         <div class="header">
             <h4 class="sbh-14 d-color pull-left m-0">Delete {{title}}</h4>
@@ -157,4 +157,6 @@
             </div>
         </div>
     </div>
-</ng-template>
+</ng-template> -->
+
+<app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>
