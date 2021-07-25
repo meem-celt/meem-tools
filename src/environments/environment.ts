@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  host: 'http://localhost:8000/',
+  host: 'http://localhost:8000/proxy/',
   test_user: {
     'grant_type': 'password',
     'client_id': 'voiro'
