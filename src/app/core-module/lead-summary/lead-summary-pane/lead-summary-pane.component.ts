@@ -16,8 +16,8 @@ export class LeadSummaryPaneComponent implements OnInit {
   tab='leadSummary';
   loaded = false;
   isApprovalTab = false;
-  constructor(private dataShare:DataShareService, private router: Router,
-     private service:ApiService) { }
+
+  constructor(private dataShare:DataShareService, private router: Router, private service:ApiService) { }
 
   ngOnInit(): void {
     this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
@@ -45,5 +45,11 @@ export class LeadSummaryPaneComponent implements OnInit {
 
   closeNav() {
     this.dataShare.toggleApprovalPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
+  }
+
+  openEditPaneTrigger() {
+    this.closeNav();
+    this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: this.leadId });
+    // this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url });
   }
 }
