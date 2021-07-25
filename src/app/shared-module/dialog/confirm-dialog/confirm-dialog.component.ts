@@ -100,17 +100,23 @@ export class ConfirmDialogComponent {
     if (this.data.id[0] == 'true') {
       if (this.data.id[1] == 'true') {
         this.service.deleteScreenshotDoc(this.data.id[3]).subscribe(result => {
+          this.actionPerformed.emit(true);
+          this.modalRef.hide();
           this.toast('Document deleted successfully.');
         }, error => {
           if (error) {
+            this.modalRef.hide();
             this.toast('Document could not be deleted.');
           }
         });
       } else {
         this.service.deleteGenericDoc(this.data.id[3]).subscribe(result => {
+          this.actionPerformed.emit(true);
+          this.modalRef.hide();
           this.toast('Document deleted successfully.');
         }, error => {
           if (error) {
+            this.modalRef.hide();
             this.toast('Document could not be deleted.');
           }
         });
@@ -119,45 +125,54 @@ export class ConfirmDialogComponent {
       switch (this.data.id[2]) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.data.id[3]).subscribe(result => {
+            this.actionPerformed.emit(true);
+            this.modalRef.hide();
             this.toast('Document deleted successfully.');
           }, error => {
             if (error) {
+              this.modalRef.hide();
               this.toast('Document could not be deleted.');
             }
           });
           break;
         case 'uploadDealGridLeadForm':
           this.service.deleteLeadDealGridDoc(this.data.id[3]).subscribe(result => {
+            this.actionPerformed.emit(true);
+            this.modalRef.hide();
             this.toast('Document deleted successfully.');
           }, error => {
             if (error) {
+              this.modalRef.hide();
               this.toast('Document could not be deleted.');
             }
           });
           break;
         case 'uploadSupportingDocsLeadForm':
           this.service.deleteLeadSupportingDoc(this.data.id[3]).subscribe(result => {
+            this.actionPerformed.emit(true);
+            this.modalRef.hide();
             this.toast('Document deleted successfully.');
           }, error => {
             if (error) {
+              this.modalRef.hide();
               this.toast('Document could not be deleted.');
             }
           });
           break;
         case 'uploadTicketDocs':
           this.service.deleteTicketDoc(this.data.id[3]).subscribe(result => {
+            this.actionPerformed.emit(true);
+            this.modalRef.hide();
             this.toast('Document deleted successfully.');
           }, error => {
             if (error) {
+              this.modalRef.hide();
               this.toast('Document could not be deleted.');
             }
           });
           break;
       }
     }
-
-    this.actionPerformed.emit(true);
-    this.modalRef.hide();
   }
 
   toast(message) {
