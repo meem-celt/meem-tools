@@ -50,6 +50,5 @@ export class LeadSummaryPaneComponent implements OnInit {
   openEditPaneTrigger() {
     this.closeNav();
     this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: this.leadId });
-    // this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url });
   }
 }
