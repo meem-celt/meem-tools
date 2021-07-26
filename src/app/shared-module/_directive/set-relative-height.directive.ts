@@ -32,6 +32,8 @@ export class SetRelativeHeightDirective {
         }
       } else if (document.getElementById('line-item-targeting-wrapper')) {
         this._elementRef.nativeElement.style.height = document.getElementById('line-item-targeting-wrapper').clientHeight + 'px';
+      } else if (document.getElementById('datatable-documents-wrapper')) {
+        this._elementRef.nativeElement.style.height = document.getElementById('datatable-documents-wrapper').clientHeight + 'px';
       } else if (document.getElementById('goal-targeting-wrapper')) {
         this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
       } else if (document.getElementById('revenue-drilldown')) {
