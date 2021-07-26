@@ -97,6 +97,7 @@ export class UploadModalComponent {
         }
       } else if (result['isOpened'] === true && this.closedFromPane) {
         // Modal was closed without uploading anything
+        this.formGroupName = result['formGroupName'];
         if (this.overallForm.length === 0) {
           this.openModal(this.formGroupName);
         } else {
@@ -190,6 +191,7 @@ export class UploadModalComponent {
       this.editMode = false;
     }
     this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId }); 
+    this.navigateId = '';
   }
 
   closeModalForUpload() {
