@@ -345,9 +345,6 @@ input[type=number]::-webkit-outer-spin-button {
       height: 50px;
       border-top: 1px solid $section-border;
       justify-content: flex-end;
-      .btn {
-          width: 85px;
-      }
   }
 }
 
@@ -362,8 +359,18 @@ input[type=number]::-webkit-outer-spin-button {
 .meta-delivery-comp {
   height: 258px;
 }
-
+ 
 .overflow-y {
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  top: 40%;
+  left: 0px;
+  filter: alpha(opacity=50);
 }

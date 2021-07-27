@@ -75,9 +75,8 @@ export class RevenueBreakdownWidgetComponent {
 
   getWidth(summaryData) {
     let data = {};
-    Object.keys(summaryData).forEach(key => {
-      let item = this.mappings.find(item => item['value'] === key);
-      if (item.isMain === false) {
+    this.mappings.forEach(item => {
+      if (item && item.hasOwnProperty('isMain') && item.isMain === false) {
         data[this.convertToSnakeCase(item.label)] = summaryData[item.value];
       }
     });

@@ -17,7 +17,10 @@ import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimat
 import { DTMeta, RowAction } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
-
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-datatable',
@@ -92,6 +95,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   extraMetaFilters;
   rowAction: RowAction;
   userId: number;
+  teamId: number;
 
   // temp1: any;
   dialogData = new ConfirmDialog();
@@ -103,11 +107,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   tableConfigAPI: any;
   dataAPI: any;
   dataURL: any;
+  isCreateFromDatatable: boolean = false;
+  buttonConfig = [];
+  isConfigDisabled = false;
+  activeUrl;
+
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
     private router: Router,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private pageConfig: PageComponentActionsService,
+    private modalService: BsModalService,
+    private utilService: UtilsService
+    ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
     // };
@@ -125,6 +138,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.searchValue = searchTextValue;
       this.searchFilter(searchTextValue);
     });
+    this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
     this.cdr.detectChanges();
   }
@@ -138,7 +152,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.resetTable();
       }
     });
-    this.getUserId();
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -172,7 +186,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (changes.limit && changes.limit.currentValue) {
       this.limit = changes.limit.currentValue
     } else {
-      this.limit = 10;
+      this.limit = this.expand ? 20 : 10;
     }
   }
 
@@ -303,8 +317,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   getUserId() {
-    this.service.getUserProfileDetails().subscribe(result => {
-      this.userId = result.id;
+    return this.service.getUserProfileDetails().toPromise().then(result => {
+      return result.id;
     })
   }
 
@@ -316,13 +330,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if (result && result.columns) {
         if (result.dataURL) {
-          if (this.urlId) {
+          // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
+          if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
             this.dataURL = result.dataURL + this.urlId;
           } else if (this.customConfig) {
-            if (result['meta']['type'] && result['meta']['type'].includes('tickets')) {
-              this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-              this.dataURL = result.dataURL + this.userId + '&';
+            if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
+              this.getUserId().then(userId => {
+                this.userId = userId;
+                this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                this.dataURL = result.dataURL + this.userId + '&';
+                this.fetch(this.offset);
+              })
             } else {
               this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
               this.dataURL = this.customConfig['url'];
@@ -502,7 +521,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (this.externalDatatableFilterParams) {
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
-      let fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
+      // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
+      let fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
       fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
       if (this.dataAPI) {
         this.dataAPI.unsubscribe();
@@ -520,6 +540,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else if (this.filters['programmaticPartner']) {
           this.filters['partner__name'] = this.filters['programmaticPartner'];
           delete this.filters['programmaticPartner'];
+        }
+
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
+        } else {
+          delete this.filters['inventory_type'];
         }
 
         this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
@@ -543,6 +569,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.outputRowCount();
             this.getExpandSwapData();
             this.toggleMinHeight();
+            this.checkCreateFromDataTable();
           });
       }
     } else {
@@ -588,7 +615,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    const fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join('__')).join();
+    // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. Refer fetch function above.
+    const fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join('__')).join();
     this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
@@ -936,7 +964,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle);
+        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable);
       } else if (this.filters['partner__name']) {
         return DatatableState.getEmptyState(this.footerTitle);
       } else {
@@ -944,16 +972,59 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     }
   }
-
-  createEntity() {
+  
+  async createEntity() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
-      if(this.footerTitle) {
-        switch (this.footerTitle){
-          case('Line Item'): 
-          localStorage.removeItem('lineItem');
-          this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});      
+      if (this.footerTitle) {
+        const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
+        if (config && config.type) {
+          await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
+            if (isDisabled) {
+              this.isConfigDisabled = isDisabled;
+              if (config['snackbarMessage']) {
+                this.utilService.setToast(config['snackbarMessage']);
+              }
+              return;
+            }
+          });
+          if (!this.isConfigDisabled) {
+            this.utilService.setCreateEntityForm(config);
+          } else {
+            this.isConfigDisabled = false;
+          }
         }
       }
+    }
+  }
+
+  getButtonConfigForDatatable() {
+    let url = this.router.url.split("?")[0];
+    const urls = url.split("/");
+    if (Number.isInteger(Number(urls[urls.length - 1]))) {
+      url = urls.splice(0, urls.length - 1).join("/");
+    }
+    this.activeUrl = url;
+    this.pageConfig.getButtonConfig(url).subscribe(result => {
+      if (result) {
+        result.reverse().forEach(el => {
+          if (el['meta'] && el['meta']['isCreateFromDatatable']) {
+            this.buttonConfig.push(el);
+          }
+        });
+      }
+    });
+  }
+
+  checkCreateFromDataTable() {
+    if(this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
+      this.isCreateFromDatatable = false;
+      const config = 'create' + this.footerTitle.replace(/\s/g, "") + 'FromDatatable';
+      this.pageConfig.getPageComponentActions().subscribe(result => {
+        const isCreateEntityFromDatatable = result.findIndex(el => el.name === config);
+        if(isCreateEntityFromDatatable > -1) {
+          this.isCreateFromDatatable = true;
+        }
+       });
     }
   }
 }

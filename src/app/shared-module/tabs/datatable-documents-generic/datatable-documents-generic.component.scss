@@ -1,9 +1,11 @@
 @import 'voiro-color';
 
 #datatable-documents-wrapper { 
+    padding: 5px;
+    height: 50vh;
     .left-col {
         padding: 24px;
-        border-right: 1px solid $gainsboro;
+        height: 100%;
         .position-relative {
             position: relative;
             top: -2px;

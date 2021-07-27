@@ -1,7 +1,8 @@
 <div [formGroup]="form" class="form-group mb-5">
-    <div>
-        <label [attr.for]="fields.key">{{fields.label}} <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
-    </div>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+    </label>
     <div>
         <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of badges">
             <span class="text">{{ val.name }}</span>
@@ -20,7 +21,7 @@
                     </button>
                 </div>
             </div>
-            <option class="dropdown-options t-12 d-color cursor py-2" [ngClass]="isSelected(opt) ? 'active': ''" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</option>
+            <div class="dropdown-options t-12 d-color cursor py-2" [ngClass]="isSelected(opt) ? 'active': ''" *ngFor="let opt of options" (click)="addValue(opt)">{{opt.name}}</div>
         </div>
     </div>
 </div>

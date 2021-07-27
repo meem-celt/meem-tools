@@ -1,0 +1,22 @@
+<app-skelton-loader *ngIf="!loaded" height="870" class="col-3 pr-0" backgroundAnimationColor='#E5E7EF'>
+</app-skelton-loader>
+<div *ngIf="loaded" class="ticket-timeline">
+    <div class="ticket-timeline-wrapper rounded">
+        <div *ngIf="showHeader" class="header sbh-14 d-color">
+            Ticket Timeline
+        </div>
+        <div [ngClass]="showHeader ? 'calc-height' : 'h-100'" class="timeline">
+            <div *ngFor="let node of timeline" class="timeline-node {{node.type}}">
+                <div class="timeline-node-content">
+                    <div class="row m-0 d-flex justify-content-between">
+                        <div class="col-10 p-0 t-14 d-color" appEllipses>{{node.leadText}} <span class="sbh-14">{{node.valueText}}</span></div>
+                        <div class="col-2 p-0 text-right t-10 l-color">{{node.timestamp}}</div>
+                    </div>
+                    <div class="row m-0 mt-2 t-10 l-color">
+                        {{node.byline ? 'By ' + node.byline : ''}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

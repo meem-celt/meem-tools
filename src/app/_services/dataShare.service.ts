@@ -6,6 +6,7 @@ import { Injectable } from "@angular/core";
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
+    private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({'isOpened': false, 'formGroupName': null});
@@ -14,11 +15,13 @@ export class DataShareService {
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
+    private toggleDialogFormModal = new BehaviorSubject<{}>({'isOpened': false, 'editObject': null, 'formGroupName': null});
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
+    private resetUploadModal = new BehaviorSubject<boolean>(true);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
@@ -34,11 +37,13 @@ export class DataShareService {
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
+    private tabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
+    private reloadData = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -64,11 +69,35 @@ export class DataShareService {
     setUploadModal(state) {
         this.toggleUploadModal.next(state);
     }
+    getTabReload() {
+        return this.tabReload.asObservable();
+    }
+    setTabReload(state) {
+        this.tabReload.next(state);
+    }
+    setDocumentsTab(state) {
+        this.reloadData.next(state);
+    }
+    getDocumentsTab() {
+        return this.reloadData.asObservable();
+    }
+    getUploadModalReset() {
+        return this.resetUploadModal.asObservable();
+    }
+    setUploadModalReset(state) {
+        this.resetUploadModal.next(state);
+    }
     getPopulateMetadataModal() {
         return this.togglePopulateMetadataModal.asObservable();
     }
     setPopulateMetadataModal(state) {
         this.togglePopulateMetadataModal.next(state);
+    }
+    getDialogFormModal() {
+        return this.toggleDialogFormModal.asObservable();
+    }
+    setDialogFormModal(state) {
+        this.toggleDialogFormModal.next(state);
     }
     getWizardRightClick() {
         return this.wizardRightClick.asObservable();
@@ -99,6 +128,12 @@ export class DataShareService {
     }
     getToggleEditPaneState() {
         return this.toggleEditPane.asObservable();
+    }
+    toggleEditTicketPaneState(state) {
+        this.toggleEditTicketPane.next(state);
+    }
+    getToggleEditTicketPaneState() {
+        return this.toggleEditTicketPane.asObservable();
     }
     toggleEditPaneFromDTState(state) {
         this.toggleEditFromDTPane.next(state);

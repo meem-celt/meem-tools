@@ -10,8 +10,6 @@ export namespace CreateButton {
     export const uploadDealGrid = "uploadDealGrid";
     export const uploadSupportingDocs = "uploadSupportingDocs";
     export const createGoalTemplate = "createGoalTemplate";
-    export const createTicket = "createTicket";
-    export const uploadGenericDocs = 'uploadGenericDocs';
     export const createButtons: {} = {
         '/core': [
             {
@@ -64,19 +62,6 @@ export namespace CreateButton {
                 "name": "Goal Template",
                 "key": createGoalTemplate
             }
-        ],
-        '/core/campaignDetail': [
-            {
-                "name": "Upload Screenshots",
-                "key":  uploadGenericDocs,
-                "formName":  "uploadScreenshotCampaign"
-            }
-        ],
-        '/tickets' : [
-            {
-                "name": "Create Ticket",
-                "key": createTicket
-            }
         ]
     };
 
@@ -85,5 +70,5 @@ export namespace CreateButton {
         'createAdvertiser' : 'channels/advertiser/',
         'createAgency' : 'channels/agency/',
         'createBrand' : 'channels/brand/'
-    }
+    }   
 }

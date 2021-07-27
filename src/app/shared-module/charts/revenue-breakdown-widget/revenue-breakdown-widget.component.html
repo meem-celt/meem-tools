@@ -16,8 +16,7 @@
             <div class="pipeline-number-wrapper w-color d-flex"
                 [ngClass]="mainData['sum'].length <= 8 ? 'col-3' : 'col-4'">
                 <div class="flex-wrapper">
-                    <span *ngIf="mainData['isPercentage']" class="big-number w-color text-nowrap">{{ mainData['sum'] }}%</span>
-                    <span *ngIf="!mainData['isPercentage']" class="big-number w-color text-nowrap">{{ mainData['sum'] }}</span>
+                    <span class="big-number w-color text-nowrap">{{ mainData['sum'] }}{{mainData['isPercentage'] ? '%' : ''}}</span>
                     <span class="sbh-10 l-color text-uppercase ts6">{{ mainData['label'] }}</span>
                 </div>
             </div>

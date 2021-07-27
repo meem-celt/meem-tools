@@ -15,8 +15,9 @@ export class LineItemsComponent implements OnChanges {
   @Input() lineItems: any = [];
   @Input() itemSelected = 0;
   @Input() lead;
+  @Input() bulkOperationType;
   fileDropped = false;
-
+  bulkNode = 'goals';
   bulkUploadFile: NgxFileDropEntry[] = [];
 
   constructor(private api: ApiService) { }
@@ -52,7 +53,7 @@ export class LineItemsComponent implements OnChanges {
           formData.append('lead', data['lead']['id']);
           formData.append('leadType', data['leadType']['id']);
 
-          this.api.uploadBulkGoalExcel(formData).subscribe(result => {
+          this.api.uploadBulkPreviewExcel(this.bulkOperationType, formData).subscribe(result => {
             if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')) {
               const bulk_data = result['raw'];
               const bulk_processedData = result['processed'];
@@ -63,20 +64,20 @@ export class LineItemsComponent implements OnChanges {
                   raw_lineItems.forEach(lineItems => {
                     const index = data['lineItems'].findIndex(el => el.id === lineItems.id);
                     if (index >= 0) {
-                      if (lineItems.hasOwnProperty('goals') && data['lineItems'][index].hasOwnProperty('goals')) {
-                        lineItems['goals'] = lineItems['goals'].concat(data['lineItems'][index]['goals']);
-                      } else if (data[index].hasOwnProperty('goals')) {
-                        Object.assign(lineItems, {'goals': data['lineItems'][index]['goals']});
+                      if (lineItems.hasOwnProperty(this.bulkNode) && data['lineItems'][index].hasOwnProperty(this.bulkNode)) {
+                        lineItems[this.bulkNode] = lineItems[this.bulkNode].concat(data['lineItems'][index][this.bulkNode]);
+                      } else if (data[index].hasOwnProperty(this.bulkNode)) {
+                        Object.assign(lineItems, {[this.bulkNode]: data['lineItems'][index][this.bulkNode]});
                       }
                     }
                   });
                   processed_lineItems.forEach(lineItems => {
                     const index = processedData['lineItems'].findIndex(el => el.id === lineItems.id);
                     if (index >= 0) {
-                      if (lineItems.hasOwnProperty('goals') && processedData['lineItems'][index].hasOwnProperty('goals')) {
-                        lineItems['goals'] = lineItems['goals'].concat(processedData['lineItems'][index]['goals']);
-                      } else if (processedData['lineItems'][index].hasOwnProperty('goals')) {
-                        Object.assign(lineItems, {'goals': processedData['lineItems'][index]['goals']});
+                      if (lineItems.hasOwnProperty(this.bulkNode) && processedData['lineItems'][index].hasOwnProperty(this.bulkNode)) {
+                        lineItems[this.bulkNode] = lineItems[this.bulkNode].concat(processedData['lineItems'][index][this.bulkNode]);
+                      } else if (processedData['lineItems'][index].hasOwnProperty(this.bulkNode)) {
+                        Object.assign(lineItems, {[this.bulkNode]: processedData['lineItems'][index][this.bulkNode]});
                       }
                     }
                   });
@@ -92,4 +93,40 @@ export class LineItemsComponent implements OnChanges {
     }
   }
 
+  downloadTemplate() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data.hasOwnProperty('lead') && data['lead'].hasOwnProperty("id")) {
+      const params = {
+        'trafficker': data['trafficker']['id']
+      }
+      const url = data['lead']['id'].toString().concat("/download_bulk_upload_template");
+      this.api.getBulkOperationTemplate(data['lead']['id'].toString(), params).subscribe(result => {
+        this.downloadFile(result);
+      });
+    }
+  }
+
+  downloadFile(data: any) {
+    var newBlob = new Blob([data]);
+    if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+      window.navigator.msSaveOrOpenBlob(newBlob);
+      return;
+    }
+
+    // For other browsers: 
+    // Create a link pointing to the ObjectURL containing the blob.
+    const downloadData = window.URL.createObjectURL(newBlob);
+
+    var link = document.createElement('a');
+    link.href = downloadData;
+    link.download = "bulkUploadTemplate.xlsx";// `${value.file_name}.${value.format}`;
+    // this is necessary as link.click() does not work on the latest firefox
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+
+    setTimeout(function () {
+      // For Firefox it is necessary to delay revoking the ObjectURL
+      window.URL.revokeObjectURL(data);
+      link.remove();
+    }, 100)
+  }
 }

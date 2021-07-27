@@ -12,6 +12,7 @@ export class InputFieldsComponent {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() formName: string;
+  @Input() uploadFormGroup: string;
   @Output() valueChanges = new EventEmitter();
 
   constructor() {

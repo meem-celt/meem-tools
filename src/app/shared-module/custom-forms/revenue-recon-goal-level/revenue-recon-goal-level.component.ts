@@ -72,26 +72,15 @@ export class RevenueReconGoalLevelComponent implements OnInit {
       this.subCampaignLength = changes.goalReconData.currentValue.subCampaign.length;
       this.subCampaignData = changes.goalReconData.currentValue.subCampaign;
       this.cdr.detectChanges();
+      this.getReconForm();
       this.getReconOptionsForm();
-      if (changes.goalReconData.currentValue.roRevenueValue !== null) {
-        if (this.form && this.form.controls && this.form.controls['roValue']) {
-          this.form.controls['roValue'].setValue(changes.goalReconData.currentValue.roRevenueValue);
-        }
-      }
-
-      if (changes.goalReconData.currentValue.billableMetric !== null) {
-        if (this.form && this.form.controls && this.form.controls['metric']) {
-          this.form.controls['metric'].setValue(changes.goalReconData.currentValue.billableMetric.name);
-        }
-        this.billableMetric = changes.goalReconData.currentValue.billableMetric;
-      }
+      this.formJoin = new FormGroup({ form1: this.form, form2: this.reconForm });
+      this.goalReconData = changes.goalReconData.currentValue;
     }
   }
   ngAfterViewInit() {
     this.cdr.detectChanges();
-    this.getReconForm();
-    this.formJoin = new FormGroup({ form1: this.form, form2: this.reconForm });
-  }
+  } 
 
   getReconForm() {
     this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
@@ -99,6 +88,17 @@ export class RevenueReconGoalLevelComponent implements OnInit {
         const config = formConfig;
         this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
+        if (this.goalReconData.roRevenueValue !== null) {
+          if (this.form && this.form.controls && this.form.controls['roValue']) {
+            this.form.controls['roValue'].setValue(this.goalReconData.roRevenueValue);
+          }
+        }
+        if (this.goalReconData.billableMetric !== null) {
+          if (this.form && this.form.controls && this.form.controls['metric']) {
+            this.form.controls['metric'].setValue(this.goalReconData.billableMetric);
+          }
+          this.billableMetric = this.goalReconData.billableMetric;
+        }
       });
     });
   }

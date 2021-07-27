@@ -3,8 +3,10 @@ import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { LEAD_UPLOAD_RO, LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../shared-module/upload-modal/uploadConstants';
 import { CreateButton } from './createButton';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-create-button',
@@ -14,14 +16,19 @@ import { CreateButton } from './createButton';
 export class CreateButtonComponent implements OnInit {
   createConfig = [];
   adserverList = [];
+  isConfigDisabled = false;
+  activeUrl;
 
   constructor(private dataShare: DataShareService,
     private service: ApiService,
+    public router: Router,
+    private modalService: BsModalService,
     private clientNameService: ClientNameConventionService,
-    public router: Router) { }
+    private pageConfig: PageComponentActionsService,
+    private utilService: UtilsService) { }
 
   ngOnInit() {
-    // this.getAdServerList();
+    this.getAdServerList();
     this.config(this.router.url);
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
@@ -51,46 +58,53 @@ export class CreateButtonComponent implements OnInit {
     if (Number.isInteger(Number(urls[urls.length - 1]))) {
       url = urls.splice(0, urls.length - 1).join("/");
     }
-    if (url in CreateButton.createButtons) {
-      this.createConfig = CreateButton.createButtons[url];
-      this.createConfig.forEach(element => {
-        this.clientNameService.getClientNameConventions().subscribe(result => {
-          if (result && Array.isArray(result)) {
-            const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
-            if (index >= 0) {
-              element['name'] = result[index]['value'].toString();
-            }
+    this.activeUrl = url;
+    this.pageConfig.getButtonConfig(url).subscribe(result => {
+      if(result) {
+        let buttonConfig = [];
+        result.reverse().forEach(el => {
+          let isConfigEdit = el['identifier'].findIndex(config => config.name === 'isEdit');
+          if (isConfigEdit === -1) {
+            buttonConfig.push(el)
           }
-          return element;
-        })
-      });
-    } else {
-      this.createConfig = [];
-    }
+        });
+        if (buttonConfig.length > 0) {
+          this.createConfig = buttonConfig;
+          this.createConfig.forEach(element => {
+            this.clientNameService.getClientNameConventions().subscribe(result => {
+              if (result && Array.isArray(result)) {
+                const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
+                if (index >= 0) {
+                  element['name'] = result[index]['value'].toString();
+                }
+              }
+              return element;
+            })
+          });
+        } else {
+          this.createConfig = [];
+        }
+      }
+    });
   }
 
-  toggle(config) {
-    // this.addToggle = !this.addToggle;
-    switch(config.key) {
-      case 'createLineItem': 
-        localStorage.removeItem('lineItem');
-        this.dataShare.toggleWizardState({'open': true, 'id': null, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false});
-        break;
-      case 'uploadRODocuments':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO});
-        break;
-      case 'uploadDealGrid':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_DEAL_GRID});
-        break;
-      case 'uploadSupportingDocs':
-        this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': LEAD_UPLOAD_SUPPORTING});
-        break;
-      case 'uploadGenericDocs':
-          this.dataShare.setUploadModal({'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true});
-          break;  
-      default:
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key , 'navigationUrl' : CreateButton.navigationUrl[config.key]});
-        break;
+  async toggle(config) {
+    if (config && config.type) {
+      await this.utilService.disableCreateorEditButton(config,this.activeUrl).then(isDisabled => {
+        if (isDisabled) {
+          this.isConfigDisabled = isDisabled;
+          if (config['snackbarMessage']) {
+            this.utilService.setToast(config['snackbarMessage']);
+          }
+          return;
+        }
+      });
+
+      if (!this.isConfigDisabled) {
+        this.utilService.setCreateEntityForm(config);
+      } else {
+        this.isConfigDisabled = false;
+      }
     }
   }
-}
+} 

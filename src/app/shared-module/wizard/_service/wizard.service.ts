@@ -1,5 +1,6 @@
 import { BehaviorSubject } from "rxjs";
 import { Injectable } from '@angular/core';
+import { format } from 'date-fns';
 
 @Injectable()
 export class WizardService {
@@ -32,6 +33,7 @@ export class WizardService {
         let value = {};
         Object.keys(formValue).forEach(key => {
             switch (key) {
+                case 'roDoc':
                 case 'billable_metric':
                 case 'brand':
                     if(formValue[key]) {
@@ -45,16 +47,12 @@ export class WizardService {
                     break;
                 case 'lineItemDateRange':
                     let dates = formValue[key];
-                    let start = new Date(dates[0]).toISOString();
-                    value['startDate'] = start.split('T')[0];
-                    value['startTime'] = start.split('T')[1];
-                    value['startTime'] = value['startTime'].split('.')[0];
 
-                    let end = new Date(dates[1]).toISOString();
+                    value['startDate'] = format(new Date(dates[0]), 'yyyy-MM-dd');
+                    value['startTime'] = format(new Date(dates[0]), 'HH:mm:ss');
 
-                    value['endDate'] = end.split('T')[0];
-                    value['endTime'] = end.split('T')[1];
-                    value['endTime'] = value['endTime'].split('.')[0];
+                    value['endDate'] = format(new Date(dates[1]), 'yyyy-MM-dd');
+                    value['endTime'] = format(new Date(dates[1]), 'HH:mm:ss');
 
                     break;
                 case 'name':
@@ -65,6 +63,7 @@ export class WizardService {
                 case 'originalRate':
                 case 'quantity':
                 case 'rate':
+                case 'lineitem_type':
                     value[key] = formValue[key];
                     break;
                 default:

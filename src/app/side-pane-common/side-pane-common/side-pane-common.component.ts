@@ -1,0 +1,34 @@
+import { Component, OnInit } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Router, Event, NavigationEnd } from '@angular/router';
+
+@Component({
+  selector: 'app-side-pane-common',
+  templateUrl: './side-pane-common.component.html',
+  styleUrls: ['./side-pane-common.component.scss']
+})
+export class SidePaneCommonComponent {
+  leadApprovalToggle: boolean;
+  leadClickName: string;
+  leadClickId: string;
+  summaryPaneTab;
+
+  constructor(private dataShare: DataShareService,
+    private router: Router) {
+    this.dataShare.getApprovalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.leadApprovalToggle = result['isOpened'];
+        this.leadClickId = result['id'];
+        this.leadClickName = result['name'];
+        this.summaryPaneTab = result['tab'];
+      }
+    });
+
+    this.router.events.subscribe((event: Event) => {
+      if (event instanceof NavigationEnd) {
+        this.leadApprovalToggle = false;
+      }
+    });
+  }
+
+}

@@ -1,0 +1,112 @@
+<div class="position-absolute w-100 h-100 spinner" *ngIf="!initialLoad">
+    <div class="d-flex text-center align-items-center">
+        <span class="spinner-border text-primary align-middle"></span>
+        <span class="p-3 t-12 ts6 d-color ">Fetching Action Items</span>
+    </div>
+</div>
+<div class="ml-4" *ngIf="initialLoad">
+    <div class="row d-flex justify-content-between mx-0 loadingAnim">
+        <div class="d-flex flex-row align-items-center cursor" (click)="addActionItem()">
+            <div class="p-1 rounded-circle mr-1" style="border: solid 1px #228cff;">
+                <div class="icon2-add pb-color rounded-circle ic-12"></div>
+            </div>
+            <div class="pb-color sbh-12">
+                Add action item
+            </div>
+        </div>
+        <div class="col text-right" *ngIf="actionItemsArr.length > 0">
+            <div class="row">
+                <div class="col-11 float-right align-middle" [ngClass]="searchInput ? 'col-12' : 'col-2'">
+                    <span clickOutside
+                        (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
+                        class="d-inline-flex pl-0">
+                        <span>
+                            <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
+                                (keyup)="onKeyUp($event)">
+                        </span>
+                        <span *ngIf="searchShowable && searchText.length === 0">
+                            <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span
+                                    class="icon2-search pw-color cursor ic-16 pl-0"></span></a>
+                        </span>
+                        <span *ngIf="searchText.length > 0">
+                            <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span
+                                    class="icon2-cross pw-color ic-8 cursor pl-0"></span></a>
+                        </span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="getFilterCount(actionItemsArr | filter:searchText) === 0 && searchText.length > 0">
+        <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
+        </div>
+    </div>
+    <table class="col mt-0 mb-2 mr-4 loadingAnim"
+        *ngIf="actionItemsArr.length > 0 && getFilterCount(actionItemsArr | filter:searchText) > 0">
+        <thead class="mb">
+            <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">
+                <th scope="row" class="col-1 sbh-10 px-2 m-auto">
+                    <p class="m-0 p-0 text-uppercase ts6">ID</p>
+                </th>
+                <th scope="row" class="col-4 sbh-10 px-1 m-auto">
+                    <p class="m-0 p-0 text-uppercase ts6">ACTION</p>
+                </th>
+                <th scope="row" class="col-3 sbh-10 px-1 m-auto">
+                    <p class="m-0 p-0 text-uppercase ts6">ASSIGNEE</p>
+                </th>
+                <th scope="row" class="col-2 sbh-10 px-1 m-auto">
+                    <p class="m-0 p-0 text-uppercase ts6">DUE DATE</p>
+                </th>
+                <th scope="row" class="col-2 sbh-10 px-1 m-auto">
+                    <p class="m-0 p-0 text-uppercase ts6">STATUS</p>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <div class="mr-2 history">
+                <tr class="row ml-0 mr-3 report cursor"
+                    *ngFor="let data of actionItemsArr | filter:searchText; let i = index"
+                    (click)="editActionItem(data.id, data.action_summary)">
+                    <td class="col-1 t-12 px-0 d-color mt-2 flex-column d-flex">
+                        <p class="m-0 px-2 flex-column" *ngIf="data.id">{{ data.id}} </p>
+                        <p class="m-0 px-2 flex-column" *ngIf="!data.id"> - </p>
+                    </td>
+                    <td class="col-4 t-12 px-0 d-color mt-2 flex-column d-flex" appEllipses>
+                        <p class="m-0 p-0 flex-column" *ngIf="data.action_summary">{{ data.action_summary}} </p>
+                        <p class="m-0 p-0 flex-column" *ngIf="!data.action_summary"> - </p>
+                    </td>
+                    <td class="col-3 t-12 px-0 d-color mt-2 flex-column d-flex" appEllipses>
+                        <p class="m-0 p-0 flex-column" *ngIf="data.assignees_names">{{ data.assignees_names}} </p>
+                        <p class="m-0 p-0 flex-column" *ngIf="!data.assignees_names"> - </p>
+                    </td>
+                    <td class="col-2 t-12 px-0 d-color mt-2 flex-column d-flex">
+                        <p class="m-0 p-0 flex-column" *ngIf="data.due_date">{{ data.due_date | date: "dd MMM '''yy": "GMT"}}
+                        </p>
+                        <p class="m-0 p-0 flex-column" *ngIf="!data.due_date"> - </p>
+                    </td>
+                    <td class="col-2 t-12 px-0 d-color mt-2 flex-column d-flex">
+                        <p class="m-0 px-0 flex-column" *ngIf="data.status && data.status.name">
+                            <span *ngIf="data.status.name === 'Resolved'">
+                                <span class="icon2-ready pr-1 align-middle" style="font-size: 12px;">
+                                    <span class="path1"></span><span class="path2"></span>
+                                </span>
+                                <span class="pl-0">Resolved</span>
+                            </span>
+                            <span *ngIf="data.status.name === 'Pending'">
+                                <span class="icon2-pending pr-1 align-middle" style="font-size: 14px;">
+                                    <span class="path1"></span><span class="path2"></span>
+                                </span>
+                                <span class="pl-0">Pending</span>
+                            </span>
+                        </p>
+                        <p class="m-0 px-0 flex-column" *ngIf="!data.status"> - </p>
+                    </td>
+                </tr>
+            </div>
+        </tbody>
+    </table>
+    <div *ngIf="getFilterCount(actionItemsArr | filter:searchText) > 0"
+        class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+    <div *ngIf="actionItemsArr.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No Action
+        Items To Be Displayed</div>
+</div>

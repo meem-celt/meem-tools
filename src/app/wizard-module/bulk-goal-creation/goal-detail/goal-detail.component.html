@@ -12,6 +12,8 @@
                 [formName]="formName"
                 [externalData]="getDataAdserver()"
                 [submit]="submit"
+                [acceptExternalData]="true"
+                [dataManagedExternal]="true"
                 (outputFormGroup)="listen($event)"
                 (processedValues)="saveProcessedData($event)"
                 (values)="submitForm($event)">
@@ -30,11 +32,14 @@
             (processedTargetingDataChange)="saveProcessedData($event)">
         </app-targeting>
 </div>
-<div class="d-flex align-items-center justify-content-center h-100" *ngIf="hide">
-    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
-        <span class="sr-only">Loading...</span>
+<div class="overlay" *ngIf="hide">
+    <div class="d-flex justify-content-center" >
+        <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+            <span class="sr-only">Loading...</span>
+        </div>
     </div>
 </div>
+
 
 <div class="h-100 w-100 d-flex align-items-center justify-content-center sbh-14 l-color" *ngIf="selectGoal && !hide">
     Please Select a goal

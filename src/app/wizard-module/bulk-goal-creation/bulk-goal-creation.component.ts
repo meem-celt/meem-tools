@@ -12,6 +12,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   @Output() public isValid = new EventEmitter<boolean>();
   @Output() public tabNotmoved = new EventEmitter<number>();
   @Output() public emitOverrideTitle = new EventEmitter<string>();
+  @Output() public overrideSubmitURL = new EventEmitter<string>();
   @Input() submit: number;
   @Input() tabConfig: any;
   @Input() tabID: number;
@@ -25,6 +26,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   lineItemChanged = 0;
   selectedGoalDelete = false;
   overrideTitle = "Goal";
+  bulkOperationType: string;
+  existingBulkOperationURL: string;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
@@ -72,7 +75,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   loadExistingData(leadID) {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    this.api.getBaseURL("core/goal/populate_existing_goal_data/?campaign__lead=".concat(leadID.toString())).subscribe(result => {
+    
+    this.overridePageTitle(data['leadType']['name']);
+    this.overrideType(data['leadType']['name']);
+    this.overrideURL(data['leadType']['name'])
+    this.api.getBaseURL(this.existingBulkOperationURL.concat(leadID)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": result['raw'] })));
@@ -102,6 +109,22 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     }
   }
 
+  overrideType(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideType')
+      && this.tabConfig.meta['overrideType'].hasOwnProperty(leadType)) {
+      this.bulkOperationType = this.tabConfig.meta['overrideType'][leadType]['type'];
+      this.existingBulkOperationURL = this.tabConfig.meta['overrideType'][leadType]['existingURL'];
+    }
+  }
+
+  overrideURL(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideSubmitURL')
+      && this.tabConfig.meta['overrideSubmitURL'].hasOwnProperty(leadType)) {
+      const url = this.tabConfig.meta['overrideSubmitURL'][leadType];
+      this.overrideSubmitURL.emit(url);
+    }
+  }
+
   loadData() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
@@ -109,6 +132,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
+      this.overrideType(data['leadType']['name']);
     }
 
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {

@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -40,7 +41,6 @@ import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-
 import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
-import { RouterModule } from '@angular/router';
 import { AdDetailComponent } from './ad-detail/ad-detail.component';
 import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-delivery-status.component';
 
@@ -78,6 +78,7 @@ import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-del
     ApprovalTabComponent,
     AdDetailComponent,
     AdDeliveryStatusComponent,
+    ApprovalTabComponent
   ],
   imports: [
     CommonModule,
@@ -97,6 +98,10 @@ import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-del
     RevenueReconcilationEditPaneComponent,
     RevenueReconcilationPaneComponent,
     GoalSummaryComponent,
+    LeadSummaryPaneComponent,
+    LeadPaneComponent,
+    LineItemsListComponent,
+    ApprovalTabComponent
   ],
   providers: [
     SnackbarService

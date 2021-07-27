@@ -17,6 +17,7 @@ export class BasicDetailsComponent implements OnInit {
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
+  @Input() control;
 
   fields: any[] = [];
   form: FormGroup;
@@ -87,6 +88,9 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.control && this.control === 'basicDetailsComponentDSTVDigital') {
+      this.title = 'basicDetailsComponentDSTVDigital';
+    }
     this.getFormValues(this.title);
 
     this.form.valueChanges.subscribe(() => {
@@ -111,7 +115,9 @@ export class BasicDetailsComponent implements OnInit {
   populateLeadValues(id) {
     const param = {'fields': 'brand__name,brand__id', 'depth': 1}
     this.service.getLead(id, param).subscribe(result => {
+      if (this.form.controls['brand']) {
         this.form.controls['brand'].setValue(result.brand);
+      }
     });
   }
 
@@ -133,12 +139,17 @@ export class BasicDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
+    let leadAPI: any;
     if(localStorage.getItem('leadId')) {
-      const param = {'fields': 'id,name,brand', 'depth': 1};
+      const param = {'fields': 'id,name,brand__id,brand__name', 'depth': 1};
       this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
-        if(result && result['brand']) {
-          this.form.controls['lead'].setValue({'id': result.id, 'name': result.name});
-          this.form.controls['brand'].setValue({'id': result.brand.id, 'name': result.brand.name})
+        if (result && result['brand']) {
+          if (this.form.controls['lead']) {
+            this.form.controls['lead'].setValue({ 'id': result.id, 'name': result.name });
+          }
+          if (this.form.controls['brand']) {
+            this.form.controls['brand'].setValue({ 'id': result.brand.id, 'name': result.brand.name })
+          }
         }
       });
     }

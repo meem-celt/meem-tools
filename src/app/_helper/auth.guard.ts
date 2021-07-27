@@ -43,12 +43,13 @@ export class AuthGuard implements CanActivate {
                 this.router.navigate(['core']);
             }
             return true;
+        } else {
+            this.authenticationService.logout();
         }
 
         // not logged in so redirect to login page with the return url
         this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
-        window.location.reload();
-        // this.authenticationService.logout();
+        // window.location.reload();
         return false;
     }
 }

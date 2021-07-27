@@ -11,6 +11,7 @@ export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   isValueExist = false;
+  params = {};
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
@@ -18,6 +19,9 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
+      if(this.fields.metaData.defaultValue) {
+        this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
+      }
     }
     if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
@@ -42,8 +46,10 @@ export class TextBoxComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(res => {
       if (res) {
         this.checkIfAlreadyExist(res);
+        this.checkToSumUpValuesInOtherField(res);
       }
     });
+    this.addFilterParams();
     this.cdr.detectChanges();
   }
 
@@ -64,6 +70,20 @@ export class TextBoxComponent implements AfterViewInit {
     return this.form.get(this.fields.key);
   }
 
+  addFilterParams() {
+    if (this.fields.metaData.hasOwnProperty("filtersParams")) {
+      this.fields.metaData['filtersParams'].forEach(filters => {
+        this.form.controls[filters.dataKey].valueChanges.subscribe((value) => {
+          if (value && value.hasOwnProperty("id")) {
+            this.params[filters.filterKey] = value.id;
+          } else if (typeof value === "string") {
+            this.params[filters.filterKey] = value;
+          }
+        });
+      });
+    }
+  }
+
   checkIfAlreadyExist(value) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
@@ -79,7 +99,8 @@ export class TextBoxComponent implements AfterViewInit {
         // check for already saved value from API
         if (this.fields.metaData && this.fields.metaData['checkForExistingValue'] && this.fields.value) {
           if (this.fields.metaData['name']) {
-            this.service.getAssociationsCount(this.fields.metaData['name'], this.fields.value).subscribe(res => {
+            this.params['name'] = this.form.controls[this.fields.key].value;
+            this.service.getAssociationsCount(this.fields.metaData['name'], this.params).subscribe(res => {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
                 this.isValueExist = false;;
@@ -114,6 +135,9 @@ export class TextBoxComponent implements AfterViewInit {
             url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
           }
         }
+        if(this.fields.metaData.hasOwnProperty("filtersParams")) {
+          url += '&' + this.service.toQueryParams(this.params);
+        }
         this.service.getBaseURL(url).subscribe(result => {
           if (result.results) {
             if (result.results.length > 0) {
@@ -130,4 +154,31 @@ export class TextBoxComponent implements AfterViewInit {
       }
     }
   }
+
+  checkToSumUpValuesInOtherField(res) {
+    if(this.fields.metaData['checkForSum']) {
+       if(this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
+         if(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']]) {
+          let value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
+          this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(0);
+          if(value) {
+            if(this.fields.metaData['lookUp']['otherLookUpKeys']) {
+            let sum = 0;
+            this.fields.metaData['lookUp']['otherLookUpKeys'].forEach(el => {
+              if(this.form.controls[el] && this.form.controls[el].value) {
+                if(typeof(this.form.controls[el].value) === 'number') {
+                  sum = sum + Number(this.form.controls[el].value);
+                }
+              }
+             });
+             sum = sum + Number(res);
+             this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(sum);
+            }
+          } else {
+            this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(res);
+          }
+         }
+       }
+    }
+  } 
 }

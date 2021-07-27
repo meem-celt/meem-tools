@@ -1,5 +1,5 @@
 <div class="container-fluid row col mx-0 p-0">
-    <div class="top-half w-100 main">
+    <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
             <app-tickets-filters 
                 class="col-3 px-0 rounded" 
@@ -55,6 +55,3 @@
 <div class="side-pane" [ngClass]="ticketPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-ticket-summary-pane [ticketId]="ticketClickId" (openEditPane)="openEditPane()" *ngIf="ticketPaneToggle"></app-ticket-summary-pane>
 </div>
-
-<!-- Upload modal for tickets -->
-<app-upload-modal></app-upload-modal>

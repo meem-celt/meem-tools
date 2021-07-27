@@ -62,6 +62,9 @@ import { EditButtonComponent } from './top-header/edit-button/edit-button.compon
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
+import { FooterComponent } from './footer/footer.component';
+import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
+import { CoreModule } from './core-module/core.module';
 
 @NgModule({
   declarations: [
@@ -80,6 +83,8 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     ObjectStatusComponent,
     DrilldownToggleComponent,
     EditButtonComponent,
+    FooterComponent,
+    SidePaneCommonComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -105,7 +110,8 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     DialogBoxModule,
     CommonPaneModule,
     WizardModule,
-    ErrorsHandlerModule
+    ErrorsHandlerModule,
+    CoreModule
   ],
   providers: [
     ApiService,

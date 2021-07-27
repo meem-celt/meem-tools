@@ -1,5 +1,6 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EmbeddedViewRef, EventEmitter, Output, ComponentFactoryResolver, Renderer2, Injector, ApplicationRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { addMinutes } from 'date-fns';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
@@ -65,7 +66,8 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(value);
     } else {
       if (this.form.controls[this.fields.key].value) {
-        this.preselect = new Date(this.form.controls[this.fields.key].value);
+        const _date = new Date(this.form.controls[this.fields.key].value);
+        this.preselect = addMinutes(_date, _date.getTimezoneOffset());
       }
     }
   }
@@ -78,15 +80,17 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    if(event){
+    if(event && !isNaN(event.getTime())){
       if (typeof event === 'string') {
         event = new Date(event);
       }
-      this.preselect = event;
-      this.form.controls[this.fields.key].setValue(this.preselect);
+      setTimeout(() => {
+        this.preselect = event;
+        this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].markAsTouched();
+      }, 100);
     }
   }
-
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);

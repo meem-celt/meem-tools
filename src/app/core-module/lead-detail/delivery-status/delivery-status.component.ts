@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core'
+import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
@@ -10,7 +10,7 @@ import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/serv
 	styleUrls: ['./delivery-status.component.scss']
 })
 
-export class DeliveryStatusComponent implements OnChanges {
+export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	@Input() id: number;
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
@@ -26,16 +26,8 @@ export class DeliveryStatusComponent implements OnChanges {
 	goalPushComponent = false;
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
-	constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private errorsHandling : ErrorHandlingService) {
-		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
-            if(result && this.id) {
-				this.loaded = false;
-				setTimeout(() => {
-					this.getCampaignPushStatus(this.id);
-				},500);
-			}
-		});
-	}
+	constructor(private service: ApiService, private dataShare: DataShareService,
+		private router: Router, private errorsHandling : ErrorHandlingService) {}
     
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
@@ -49,6 +41,17 @@ export class DeliveryStatusComponent implements OnChanges {
 				}
 			});				
 		}
+	}
+
+	ngAfterViewInit() {
+		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
+            if(result && this.id) {
+				this.loaded = false;
+				setTimeout(() => {
+					this.getCampaignPushStatus(this.id);
+				},500);
+			}
+		});
 	}
 
 	getData(id) {
@@ -105,7 +108,8 @@ export class DeliveryStatusComponent implements OnChanges {
 	}
 
 	getCampaignPushStatus(id) {
-		this.service.getCampaignPushStatus(id).subscribe(campaignData => {
+		let context = 'campaign';
+		this.service.getCampaignORProposalPushStatus(context, id).subscribe(campaignData => {
               if(campaignData && campaignData.campaignPushStatus) {
 				   if(campaignData.campaignPushStatus === 'NOT PUSHED') {
 					this.getData(id)

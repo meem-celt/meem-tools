@@ -1697,11 +1697,11 @@ a#all_table_next {
 	}
 
 	input[type="radio"]+label {
-		color: $slate-gray;
+		color: $dark-gray;
 	}
 
 	input[type="radio"]:checked+label {
-		color: $pale-white-color;
+		color: $dark-gray;
 	}
 }
 
@@ -1869,6 +1869,10 @@ i.icon.negotiation {
 	left: 90px !important;
 }
 
+.datepicker-left-120 {
+	left: 120px !important;
+}
+
 .datepicker-right-90 {
 	right: 90px !important;
 }
@@ -1981,13 +1985,14 @@ i.icon.negotiation {
 
 .icon-type {
 	width: 29px;
-	height: 16px;
+	height: 18px;
 	text-align: center;
 	background-color: #e3e7f5;
 	border-radius: 25px;
 	font-weight: 500;
 	letter-spacing: 1px;
 	font-family: "Roboto", sans-serif !important;
+    padding: 1px 0 0 1px;
  }
  
 //   progressbar
@@ -2163,7 +2168,7 @@ label {
 
 .form-control {
 	font-size: 12px;
-	color: #2f325a !important;
+	color: #2f325a;
 	background-color: transparent;
     border-radius: 6px;
     border: solid 1px #838baa;
@@ -2479,10 +2484,14 @@ main::after {
 		}
 	}
 	.ct-chart-donut {
+		transform: scale(1.005,1.005);
 		.ct-series-a .ct-slice-donut-solid {
 			fill: $purpley;
 		}
 		.ct-series-b .ct-slice-donut-solid {
+			fill: $ash-gray;
+		}
+		.ct-series-c .ct-slice-donut-solid {
 			fill: $barbie-pink;
 		}
 	}
@@ -2903,11 +2912,11 @@ td > .btn-default {
 	border-radius: 50%;
 }
 
-.modal-custom-width {
-	max-width: 720px !important;
-}
-	
 .goal-progress {
 	background-color: $live-green;
 	height: 4px;
+}
+	
+.modal-custom-width {
+	max-width: 720px !important;
 }

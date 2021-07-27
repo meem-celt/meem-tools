@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+​
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -30,7 +31,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
 
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
-    private renderer: Renderer2) { }
+    private renderer: Renderer2,
+    private pageConfig :PageComponentActionsService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.changed) {
@@ -64,17 +66,29 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getArrayCellValue(value) {
-    if (value.length > 2) {
-      return value[0].name + ' + ' + (value.length - 1) + ' others';
-    } else if (value.length === 2) {
-      return value[0].name + ' + 1 other';
-    } else if (value.length === 1) {
-      return value[0].name;
-    } else {
-      return ''
+    if (value) {
+      if (this.cellColumn && this.cellColumn['override_data_key']) {
+        if (this.cellColumn['override_data_key'].includes('.')) {
+          if (value && value.length >= 1) {
+            let overrideKey = this.cellColumn['override_data_key'].split('.').filter((el, index) => { if (index !== 0) { return el } }).join('.');
+            value = value.map(el => el[overrideKey]);
+          }
+        }
+      }
+
+      if (value.length > 1) {
+        this.truncatedText = value[0].name + ' + ' + (value.length - 1) + ' others';
+        this.text = value.map(el => el.name).toString();
+        this.text = this.text.replace(/,/g, ", ");
+        return value[0].name + ' + ' + (value.length - 1) + ' others';
+      } else if (value.length === 1) {
+        return value[0].name;
+      } else {
+        return ''
+      }
     }
   }
-
+​
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
@@ -88,7 +102,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         if (this.cellColumn.columnType === 'meta' && typeof (this.cellValue) === 'object') {
           let buttonFound = this.cellValue.findIndex(el => el.type === 'button');
           if (buttonFound > -1) {
-            this.endAction = false;
+            this.checkForButtonPermission(buttonFound);
           } else {
             this.endAction = true;
           }
@@ -179,8 +193,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   create() {
-    this.tooltip = this.renderer.createElement('span');
-
+    this.tooltip = this.renderer.createElement('span');​
     this.renderer.appendChild(
       this.tooltip,
       this.renderer.createText(this.text) // textNode
@@ -250,6 +263,19 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
     if (data === 'On Track') {
       return '#979797';
+    }
+  }
+
+  checkForButtonPermission(buttonFound) {
+    if (this.cellValue && this.cellValue[buttonFound] && this.cellValue[buttonFound]['action'] && this.cellValue[buttonFound]['action'] === 'Approvals') {
+      this.pageConfig.getPageComponentActions().subscribe(result => {
+        const isApproval = result.findIndex(el => el.name === "submitForApprovals");
+        this.endAction = isApproval > -1 ? false : true;
+      }, () => {
+        this.endAction = true;
+      });
+    } else {
+      this.endAction = true;
     }
   }
 }

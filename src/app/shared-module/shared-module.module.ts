@@ -53,6 +53,7 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
+import { ArrayExpandDirective } from './_directive/array-expand.directive';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -118,6 +119,7 @@ import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatabl
 import { UploadComponent } from './upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
@@ -137,7 +139,11 @@ import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-g
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
-
+import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
+import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
+import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
+import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -169,6 +175,7 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
     NonAjaxSearchPipe,
     LineItemTargetingSummaryComponent,
     EllipsesDirective,
+    ArrayExpandDirective,
     SimpleDropdownComponent,
     KeyValueComponent,
     RadioComponent,
@@ -235,6 +242,7 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     TargetingComponent,
     ImageUploadComponent,
     ToggleFieldComponent,
@@ -252,7 +260,13 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
     LeadMetadataComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
-    DummyTabComponent
+    DummyTabComponent,
+    DatatableGenericFormComponent,
+    TopHalfButtonComponent,
+    ClientNameConventionPipe,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   imports: [
     CommonModule,
@@ -283,6 +297,7 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
+    ArrayExpandDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
@@ -302,6 +317,7 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
     RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
     UploadModalComponent,
@@ -320,8 +336,9 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
     TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    StatusHTMLPipe,
-    ClientNameConventionPipe
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   providers: [
     FormatNumberPipe,

@@ -9,6 +9,8 @@ import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { environment } from '../../environments/environment';
 import { MessagingService } from '../_services/messaging.service';
+import { ApiService } from '../_services/api.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -20,42 +22,67 @@ export class LoginComponent implements OnInit {
   data: LoginModel;
   returnUrl: string;
   loginFields: any[];
-  showErrorMessage = false;
   errorMessage: string;
+  successMessage: string;
+  client: {client_id: string, client_logo: string};
 
   forgotPassword: boolean;
   buttonText: string;
   formAutofilled: boolean = false;
+  loader = false;
+  forgotPasswordSuccess = false;
+  resetPasswordSuccess = false;
+
+  resetPassword = false;
+
+  uidb36: string;
+  key: string;
 
   constructor(private authService: AuthenticationService,
     private router: Router,
     private route: ActivatedRoute,
     private fieldCS: FieldControlService,
-    private messagingService: MessagingService) {
-    this.createLoginForm();
-  }
+    private messagingService: MessagingService,
+    private service: ApiService) {
+  } 
 
   ngOnInit() {
-    // this.authService.logout();
+    this.route.firstChild.params.subscribe(
+      (params: any) => {
+        if (params.hasOwnProperty('uidb36') && params.hasOwnProperty('key')) {
+          this.uidb36 = params['uidb36'];
+          this.key = params['key'];
+          this.resetPassword = true;
+          this.createResetPasswordForm();
+        } else {
+          this.createLoginForm();
+        }
+    });
+    this.getClientLogo();
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
+    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
 
   ngAfterViewInit() {
     let input = document.getElementById('username');
-    setTimeout(() => {
-      if (input.matches(':-internal-autofill-selected')) {
-        this.formAutofilled = true;
-      }
-    }, 250);
+    if (input) {
+      setTimeout(() => {
+        if (input.matches(':-internal-autofill-selected')) {
+          this.formAutofilled = true;
+        }
+      }, 250);
+    }
   }
 
   createLoginForm() {
-    this.showErrorMessage = false;
-    this.errorMessage = '';
+    this.errorMessage = null;
+    this.successMessage = null;
     this.forgotPassword = false;
+    this.resetPassword = false;
+    this.forgotPasswordSuccess = false;
+    this.resetPasswordSuccess = false;
     this.buttonText = 'Login';
     let login: BaseInputField<any>[] = [
-
       new TextboxField({
         key: 'username',
         label: 'USERNAME',
@@ -77,48 +104,145 @@ export class LoginComponent implements OnInit {
   }
 
   createForgotForm() {
-    this.showErrorMessage = false;
-    this.errorMessage = '';
+    this.errorMessage = null;
+    this.successMessage = null;
     this.forgotPassword = true;
-    this.buttonText = 'Send Instruction';
+    this.resetPassword = false;
+    this.resetPasswordSuccess = false;
+    this.buttonText = 'Send reset link';
     let forgot: BaseInputField<any>[] = [
 
       new TextboxField({
-        key: 'username',
-        label: 'USERNAME',
+        key: 'email',
+        label: 'EMAIL',
         required: true,
         order: 1,
+        regex: "[a-zA-Z0-9.-_]{1,}@[a-zA-Z.-]{2,}[.]{1}[a-zA-Z]{2,}",
+        errorLabel: "Email"
       }),
     ];
     this.loginFields = forgot;
     this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
   }
 
-  login() {
-    this.showErrorMessage = false;
-    this.errorMessage = '';
+  createResetPasswordForm() {
+    this.errorMessage = null;
+    this.successMessage = null;
+    this.resetPassword = true;
+    this.resetPasswordSuccess = false;
+    this.buttonText = 'Reset Password';
+    let forgot: BaseInputField<any>[] = [
+
+      new TextboxField({
+        key: 'password',
+        label: 'new password',
+        type: 'password',
+        order: 1,
+        required: true
+      }),
+      new TextboxField({
+        key: 're_password',
+        label: 're-enter new password',
+        type: 'password',
+        order: 2,
+        required: true
+      })
+    ];
+    this.loginFields = forgot;
+    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
+  }
+
+  submit() {
+    this.errorMessage = null;
+    this.successMessage = null;
+    this.loader= true;
+    if (this.forgotPassword) {
+      this.submitForgotPassword();
+    } else if (this.resetPassword) {
+      this.submitResetPassword();
+    } else {
+      this.login();
+    }
+  }
+
+  submitResetPassword() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
-      if (this.forgotPassword) {
-        this.showErrorMessage = true;
-        this.errorMessage = 'Coming Soon ... !'
+      if (data['password'] === data['re_password']) {
+        data = {
+          uidb36: this.uidb36,
+          key: this.key,
+          password: data['password']
+        };
+        this.service.postRestPassword(data).subscribe(result => {
+          this.loader = false;
+            if (result) {
+              this.forgotPasswordSuccess = true;
+              this.successMessage = result['message'];
+              this.errorMessage = "";
+              this.resetPasswordSuccess = true;
+            }
+        }, (error) => {
+          this.loader = false;
+          if (error.hasOwnProperty('error')) {
+            if (typeof error.error === "object") {
+              if (error.error.hasOwnProperty('non_field_errors') && Array.isArray(error.error.non_field_errors)) {
+                this.errorMessage = error.error.non_field_errors.join("\r\n");
+              }
+            } else {
+              this.errorMessage = error.error.toString();
+            }
+          }
+        });
       } else {
+        this.loader = false;
+        // this.loginForm.controls['password'].setErrors({"customError": "Password doesn't match"});
+        this.loginForm.controls['re_password'].setErrors({"customError": "Password doesn't match"});
+      }
+    }
+  }
+
+  submitForgotPassword() {
+    if (this.loginForm.valid) {
+      let data = this.loginForm.value;
+      this.service.postRequestRestPassword(data).subscribe(result => {
+        this.forgotPasswordSuccess = true;
+        this.loader = false;
+        // this.successMessage = result['message'];
+      }, error => {
+        console.log(error);
+        this.loader = false;
+        this.errorMessage = error.toString();
+      })
+    }
+  }
+
+  login() {
+    if (this.loginForm.valid) {
+      let data = this.loginForm.value;
         data = Object.assign({}, data, environment.test_user);
         this.authService.login(data).subscribe((result) => {
           this.messagingService.requestPermission();
           this.messagingService.receiveMessage();
           this.router.navigateByUrl(this.returnUrl);
+          this.loader = false;
         }, (error) => {
+          this.loader = false;
           console.log(error, 'err');
           if ('error_description' in error.error) {
-            this.showErrorMessage = true;
             this.errorMessage = error.error['error_description'];
           }
         })
-      }
     } else {
       this.router.navigate(['/login']);
-      // console.log('error');
     }
+  }
+
+  getClientLogo() {
+    this.service.getBaseURL('core/base/').subscribe(result => {
+      if (result && result.hasOwnProperty('client_logo') && result.hasOwnProperty('client_id')) {
+        this.client = result;
+      }
+    });
   }
 }

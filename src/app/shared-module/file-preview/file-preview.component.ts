@@ -2,6 +2,7 @@ import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -17,6 +18,7 @@ export class FilePreviewComponent {
   @Input() docs = [];
   @Input() docFormGroup = '';
   @Input() isGenericComponent;
+  @Input() isScreenShotComponent;
   @Input() title = '';
   currentDoc = 0;
 
@@ -27,7 +29,8 @@ export class FilePreviewComponent {
     private service: ApiService,
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private clientNameConventionService: ClientNameConventionService
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
       if (result['state'] === true) {
@@ -53,7 +56,14 @@ export class FilePreviewComponent {
 
   openEditModal() {
     this.closeModal();
-    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.docFormGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc, 'isGenericComponent': this.isGenericComponent });
+    this.dataShare.setUploadModal({ 
+      'isOpened': true, 
+      'formGroupName': this.docFormGroup, 
+      'docs': [...this.docs], 
+      'currentDoc': this.currentDoc, 
+      'isGenericComponent': this.isGenericComponent, 
+      'isScreenShotComponent': this.isScreenShotComponent
+    });
   }
 
   openDeleteModal() {
@@ -78,14 +88,20 @@ export class FilePreviewComponent {
     switch (form) {
       case 'uploadROLeadForm':
         this.title = 'RO Document';
+        this.clientNameConventionService.getClientNameConventions().subscribe(result => {
+          if (result && Array.isArray(result)) {
+            const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
+            if (index >= 0) {
+              this.title = result[index]['value'].toString();
+            }
+          }
+        });
         break;
       case 'uploadDealGridLeadForm':
         this.title = 'Deal Grid Document';
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
-      case 'uploadTicketDocs':
-        this.title = 'Document';
         break;
       case 'uploadTicketDocs':
         this.title = 'Ticket Attachment';
@@ -115,9 +131,8 @@ export class FilePreviewComponent {
         }],
       timeout: 2000
     });
-    setTimeout(() => {
-      window.location.reload();
-    }, 2500)
+    this.closeModal();
+    this.dataShare.setDocumentsTab(true);
   }
 
   showDeleteFailureToast() {
@@ -136,7 +151,16 @@ export class FilePreviewComponent {
   }
 
   deleteDoc() {
-    if(this.isGenericComponent) {
+    if (this.isGenericComponent) {
+      if (this.isScreenShotComponent) {
+        this.service.deleteScreenshotDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+          this.showDeleteSuccessToast();
+        }, error => {
+          if (error) {
+            this.showDeleteFailureToast();
+          }
+        });
+      } else {
         this.service.deleteGenericDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
           this.showDeleteSuccessToast();
         }, error => {
@@ -144,42 +168,46 @@ export class FilePreviewComponent {
             this.showDeleteFailureToast();
           }
         });
+      }
     } else {
       switch (this.docFormGroup) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            } 
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          })
-          break;
-        case 'uploadDealGridLeadForm':
-          this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            } 
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          })
-          break;
-        case 'uploadSupportingDocsLeadForm':
-          this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            if (result) {
-              this.showDeleteSuccessToast();
-            } 
+            this.showDeleteSuccessToast();
           }, error => {
             if (error) {
               this.showDeleteFailureToast();
             }
           });
           break;
-       }
+        case 'uploadDealGridLeadForm':
+          this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+            this.showDeleteSuccessToast();
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+          break;
+        case 'uploadSupportingDocsLeadForm':
+          this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+            this.showDeleteSuccessToast();
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+          break;
+        case 'uploadTicketDocs':
+          this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+              this.showDeleteSuccessToast();
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+          break;
+      }
     }
   }
 

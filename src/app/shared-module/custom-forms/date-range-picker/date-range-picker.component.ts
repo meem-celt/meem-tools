@@ -25,6 +25,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
+  maxDate = null;
 
   bsConfig: Partial<BsDatepickerConfig>;
 
@@ -43,6 +44,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         rangeSeparator: ' - ',
         adaptivePosition: true,
         showWeekNumbers: false,
+        showPreviousMonth: false,
         customTodayClass: 'custom-today-class'
       });
   }
@@ -62,16 +64,34 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["right30"]) {
       this.bsConfig.containerClass += ' datepicker-right-90';
+    } 
+    if (this.fields["metaData"]["left120"]) {
+      this.bsConfig.containerClass += ' datepicker-left-120';
+    }
+    if (this.fields["metaData"]["maxDate"]) {
+      switch(this.fields["metaData"]["maxDate"]) {
+        case "today":
+          this.maxDate = new Date();
+          break;
+      }
+    }
+    if (this.fields["metaData"]["showPreviousMonth"]) {
+      this.bsConfig.showPreviousMonth = true;
     }
   }
 
   ngAfterViewInit() {
     this.getHeight();
     this.checkIsDatePickerRange();
-    this.fields["queryOperator"] = "__range";
+    if (this.fields.key === "dateRange") {
+      this.fields["queryOperator"] = "";
+    } else {
+      this.fields["queryOperator"] = "__range";
+    }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null){
         this.datePickerRangeRef.nativeElement.value = null;
+        this.preselect = null;
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
@@ -133,9 +153,11 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.form.controls[this.fields.key].markAsTouched();
     }
     let value = null
-    if (event) {
+    if (event && Array.isArray(event)) {
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(event[1].getTime() - event[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
       this.form.controls[this.fields.key].setValue(value);
+    } else {
+      this.form.controls[this.fields.key].setValue(null);
     }
   }
 
