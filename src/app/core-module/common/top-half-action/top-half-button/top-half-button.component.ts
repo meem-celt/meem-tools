@@ -137,10 +137,15 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast('Ticket created successfully');
-          setTimeout(() => {
-            this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
-          }, 2500);
+          if (res.id){
+            setTimeout(() => {
+              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+            }, 2500);
+            this.setToast('Ticket created successfully');
+          }
+          if (res.is_notified){
+            this.setToast("Notified Successfully");
+          }
         }
       }, () => {
         this.modalService.hide(22);
@@ -158,10 +163,15 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast('Ticket created successfully');
-          setTimeout(() => {
-            this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
-          }, 2500);
+          if (res.id){
+            setTimeout(() => {
+              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+            }, 2500);
+            this.setToast('Ticket created successfully');
+          }
+          if (res.is_notified){
+            this.setToast("Notified Successfully");
+          }
         }
       }, () => {
         this.modalService.hide(22);
