@@ -1,7 +1,6 @@
 <app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half
-    style="max-height: 50vh;">
-    <div class="loadingAnim left-col" style="width: calc(100% - 250px); height: 50vh; overflow-y: scroll;">
+<div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
+    <div class="loadingAnim left-col" style="width: calc(100% - 250px);overflow-y: scroll;">
         <div class="row m-0">
             <span class="sbh-14 d-color">{{ 'RO' | clientNameConvention | async }} Documents ({{roDocuments.length}})</span>
             <div class="position-relative" dropdown>
