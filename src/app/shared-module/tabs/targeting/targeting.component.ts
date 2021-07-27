@@ -106,6 +106,9 @@ export class TargetingComponent {
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
+      } else if (this.targetingType === 'ad') {
+        this.preset = `targeting_${this.targetingType}_${this.adServer}`;
+        this.targetingData = changes.targetingData.currentValue ? JSON.parse(changes.targetingData.currentValue) : {};
       } else {
         // If navigated from another tab, make sure local changes are taken.
         if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
@@ -202,9 +205,9 @@ export class TargetingComponent {
               }
             });
           }
-          if ("lineItemFrequencyCaps" in this.targetingData) {
-            this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
-          }
+          // if ("lineItemFrequencyCaps" in this.targetingData) {
+          //   this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
+          // }
           this.getFormValues(form_name);
           if(!this.targetingData.hasOwnProperty(form_name)) {
             let fields = this.allFormConfigurations[form_name][0] ? this.allFormConfigurations[form_name][0].fields.map(el => el.key) : [];

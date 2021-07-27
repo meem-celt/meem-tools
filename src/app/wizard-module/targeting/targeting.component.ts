@@ -22,7 +22,7 @@ export class TargetingComponent implements OnInit {
   
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('wizard'));
-    if (this.data && this.data.hasOwnProperty('server')) {
+    if (this.data && this.data.hasOwnProperty('server') && this.data['server']) {
       if(this.data['server']['name'] === 'Fixed') {
          this.isTargeting = false;
          this.valueUpdated.emit(true);
@@ -30,6 +30,9 @@ export class TargetingComponent implements OnInit {
         this.isTargeting = true;
         this.server = this.data['server']['name'];
      }
+    } else if (this.targetingType === 'ad') {
+      this.isTargeting = true;
+      this.server = 'Invidi';
     }
   }
 

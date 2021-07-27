@@ -1,12 +1,10 @@
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { format } from 'date-fns';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
-import { format } from 'date-fns';
 import { ActivatedRoute, Router } from '@angular/router';
 @Component({
   selector: 'app-upload-modal',

@@ -233,6 +233,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.rowCount = {};
       this.dynamicTabData = [];
       if (result && result[0]) {
+        if (result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+          this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
+        }
         if (this.loopValue !== undefined && this.loopValue.length > 0) {
           // Load the overall tab 
           this.data = [result[0].tab[0]];
