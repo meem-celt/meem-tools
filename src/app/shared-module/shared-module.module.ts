@@ -336,7 +336,8 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
     ClientNameConventionPipe,
     TicketPaneComponent,
     TicketTimelineComponent,
-    TicketSummaryPaneComponent
+    TicketSummaryPaneComponent,
+    ConfirmDialogComponent
   ],
   providers: [
     FormatNumberPipe,

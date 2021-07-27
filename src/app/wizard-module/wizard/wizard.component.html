@@ -4,7 +4,7 @@
             <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
             <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
             <div class="col-1 p-0">
-                <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="openModal(false)">
                     <img src="./assets/icons/ModalCross.svg" />
                 </button>
             </div>
@@ -76,21 +76,6 @@
         <span class="sr-only">Loading...</span>
     </div>
 </div>
-<ng-template #closeConfirmModal>
-    <div class="close-confirm-modal bw-color p-2 rounded">
-        <div class="modal-body">
-            <div class="row">
-                <div class="col py-3">
-                    Are you sure you want to discard this {{ wizardTitle }}?
-                </div>
-            </div>
-        </div>
-        <div class="footer row m-0">
-            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3">Cancel</button>
-            <button (click)="confirmModalCloseFunc()" class="btn modal-btn btn-primary">Discard</button>
-        </div>
-    </div>
-</ng-template>
 
-<!-- Populate Metadata Modal-->
-<populate-metadata-modal (populateFromMetadata)="populateFromMetadataHandler($event)"></populate-metadata-modal>
+<!-- Confirm Modal-->
+<app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>

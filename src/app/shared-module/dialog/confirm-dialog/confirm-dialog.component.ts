@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { ConfirmDialog } from './dialog.model';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-confirm-dialog',
@@ -11,20 +12,32 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
   styleUrls: ['./confirm-dialog.component.scss']
 })
 export class ConfirmDialogComponent {
-  @Output() public actionPerformed = new EventEmitter<Boolean>();
+  @Output() public actionPerformed = new EventEmitter<any>();
   @ViewChild('confirmDialog', {static: true}) confirmDialog;
   @Input() public data: ConfirmDialog;
   modalRef: BsModalRef;
+  danger = false;
   
   constructor(private service: ApiService,
     private snackbar: SnackbarService,
+    private dataShare: DataShareService,
     private modalService: BsModalService) { }
 
   public openDialog() {
+    if (this.data.type == 'delete' || this.data.type == 'deleteDocument') {
+      this.danger = true;
+    } else {
+      this.danger = false;
+    }
+
     this.modalRef = this.modalService.show(this.confirmDialog, {class: 'modal-dialog-centered modal-md'});
   }
 
   action(event) {
+    if (this.data.type === DatatableConfig.POPULATE) {
+      this.populate(event);
+    }
+
     if(event) {
       if (this.data.type === DatatableConfig.DELETE) {
         this.delete()
@@ -34,8 +47,14 @@ export class ConfirmDialogComponent {
         this.unarchive();
       } else if (this.data.type === DatatableConfig.DELETE_DOCUMENT) {
         this.deleteDocument();
+      } else if (this.data.type === DatatableConfig.POPULATE) {
+
+      } else {
+        this.actionPerformed.emit(true);
+        this.modalRef.hide();
       }
     } else {
+      this.actionPerformed.emit(false);
       this.modalRef.hide();
     }
   }
@@ -173,6 +192,14 @@ export class ConfirmDialogComponent {
           break;
       }
     }
+  }
+
+  populate(event) {
+    if (event) {
+      this.actionPerformed.emit({'id': this.data.id, 'key': this.data.url});
+    }
+
+    this.dataShare.setPopulateMetadataModal({'isOpened': false, 'id': null, 'key': null});
   }
 
   toast(message) {

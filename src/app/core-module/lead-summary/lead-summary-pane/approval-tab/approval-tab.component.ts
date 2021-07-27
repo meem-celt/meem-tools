@@ -5,6 +5,9 @@ import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeCon
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
+import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-approval-tab',
@@ -22,8 +25,10 @@ export class ApprovalTabComponent implements OnInit {
   is_no_approval_required = false;
   currentUserUsername;
   typeName = 'lead';
+  dialogData = new ConfirmDialog();
+  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+
   constructor(private apiService: ApiService,
     private modalService: BsModalService,
     private snackbarService: SnackbarService,
@@ -81,43 +86,47 @@ export class ApprovalTabComponent implements OnInit {
     this.isApprovalStateOpen[i] = $event;
   }
 
-  approveLead() {
-    if (this.approverGroup) {
-      const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
-      if (approver && approver[0].approver_id) {
-        let data = {
-          "approver_id": approver[0].approver_id,
-          "approve": true
-        }
-        this.isLeadApproving = true;
-        this.apiService.setApprovalStatus(this.leadId, data).subscribe(res => {
-          if (res) {
-            this.approvalTable = [];
-            this.initialLoad = false;
-            this.isLeadApproving = false;
-            this.modalService.hide(22);
-            this.getApprovalStatus(this.leadId);
-            this.dataShare.toggleReloadDatatable(true);
-            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully');
+  dialogCallBack(event) {
+    if (event) {
+      if (this.approverGroup) {
+        const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
+        if (approver && approver[0].approver_id) {
+          let data = {
+            "approver_id": approver[0].approver_id,
+            "approve": true
           }
-        }, err => {
-          this.isLeadApproving = false;
-          this.modalService.hide(22);
-          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
-        });
-      } else {
-        this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id');
+          this.isLeadApproving = true;
+          this.apiService.setApprovalStatus(this.leadId, data).subscribe(res => {
+            if (res) {
+              this.approvalTable = [];
+              this.initialLoad = false;
+              this.isLeadApproving = false;
+              this.getApprovalStatus(this.leadId);
+              this.dataShare.toggleReloadDatatable(true);
+              this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully');
+            }
+          }, err => {
+            this.isLeadApproving = false;
+            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
+          });
+        } else {
+          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id');
+        }
       }
     }
   }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
   openConfirmModal(group) {
     this.approverGroup = group;
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+    this.dialogData.id = '';
+    this.dialogData.url = '';
+    this.dialogData.type = DatatableConfig.OTHERS;
+    this.dialogData.message = 'Are you sure you want to approve this lead and all the line items under it?';
+    this.dialogData.title = 'Approve Lead';
+    this.dialogData.icon = 'icon2-warning';
+    this.dialogData.cancel = 'Cancel';
+    this.dialogData.button = 'Approve';
+    this.confirmDialog.openDialog();
   }
 
   setToast(msg) {

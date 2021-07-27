@@ -2,8 +2,8 @@ import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ConfirmDialog } from '../dialog/confirm-dialog/dialog.model';
-import { ConfirmDialogComponent } from '../dialog/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
+import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
@@ -71,6 +71,8 @@ export class FilePreviewComponent {
     this.dialogData.title = 'Delete ' + this.title;
     this.dialogData.icon = 'icon2-warning';
     this.dialogData.message = 'Are you sure you want to delete this ' + this.title + '?';
+    this.dialogData.button = 'Delete';
+    this.dialogData.cancel = 'Cancel';
     this.dialogData.type = DatatableConfig.DELETE_DOCUMENT;
     this.confirmDialog.openDialog();
   }

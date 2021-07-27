@@ -10,6 +10,9 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
 import { Utility } from '../../../_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
+import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-top-half-action',
@@ -23,18 +26,14 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   includePushAdServerCampaign = ['campaignDetail'];
   includePushAdServerProposal = ['proposalDetail'];
   hideIcon = false;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
   isApproval = false;
   isToBeApprove = false;
   pageId;
   isSubmit = false;
   isPushAdServer = false;
-  buttonText;
-  confirmModalText;
   approverId;
   isSubmitToCreateDeal = false;
-  cancelText = 'Cancel';
-  submitText = 'Submit';
   icon;
   adServerPush = [];
   show = false;
@@ -45,6 +44,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   adServerConfig;
   isLeadApprovalSubmit = false;
   typeName = 'lead';
+  dialogData = new ConfirmDialog();
   
   private routeSub: Subscription;
 
@@ -61,6 +61,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private cdr :ChangeDetectorRef,
     private utilService: UtilsService
   ) {
+    this.dialogData.id = '';
+    this.dialogData.url = '';
+    this.dialogData.type = DatatableConfig.OTHERS;
+    
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
         this.hideIcon = true;
@@ -98,16 +102,22 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
-                  this.buttonText = 'Submit For Approval';
-                  this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+                  this.dialogData.message = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+                  this.dialogData.title = 'Submit For Approval';
+                  this.dialogData.icon = 'icon2-warning';
+                  this.dialogData.cancel = 'Cancel';
+                  this.dialogData.button = 'Submit';
                 }
               });
             } else {
               this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
-                  this.buttonText = 'Submit For Approval';
-                  this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+                  this.dialogData.message = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+                  this.dialogData.title = 'Submit For Approval';
+                  this.dialogData.icon = 'icon2-warning';
+                  this.dialogData.cancel = 'Cancel';
+                  this.dialogData.button = 'Submit';
                 }
               });
             }            
@@ -116,8 +126,11 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               if (result) {
                 this.isApproval = result > 0 ? true : false;
                 this.isSubmitToCreateDeal = true;
-                this.buttonText = 'Submit';
-                this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?';
+                this.dialogData.message = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?';
+                this.dialogData.title = 'Submit';
+                this.dialogData.icon = 'icon2-warning';
+                this.dialogData.cancel = 'Cancel';
+                this.dialogData.button = 'Submit';
               }
             });
           }
@@ -142,7 +155,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       this.api.submitApprovalForLead(this.pageId, {"lead_id":this.pageId}).subscribe(res => {
         if(res) {
           this.isSubmit = false;
-          this.modalService.hide(22);
           if(res['errors'] && res['warnings']) {
             if(res['errors'].length > 0) {
               this.setErrors(res,'errors');
@@ -169,7 +181,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }, err => {
         if(err) {
           this.isSubmit = false;
-          this.modalService.hide(22);
           this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
         }
       });
@@ -187,12 +198,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         this.api.setApprovalStatus(this.pageId, data).subscribe(res => {
           if (res) {
             this.isSubmit = false;
-            this.modalService.hide(22);
             this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved succesfully');
           }
         }, err => {
           this.isSubmit = false;
-          this.modalService.hide(22);
           this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
         });
       }
@@ -226,12 +235,8 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     }
   }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
   openConfirmModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+    this.confirmDialog.openDialog();
   }
  
   setToast(msg) {
@@ -286,7 +291,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
           let isGoalPushStarted = false;
           let isError = false;
           this.isSubmit = false;
-          this.modalService.hide(22);
           if (result.flag) {
             this.setToast( Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -318,36 +322,36 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
           }
         }
       }, () => {
-        this.modalService.hide(22);
         this.isSubmit = false;
         this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
       });
     }
   }
 
-  checkForSumbit() {
-    switch (this.buttonText) {
-      case ('Submit For Approval'):
-      case ('Submit'):  
-        this.submitApprovalForLead();
-        break;
-      case ('Approve'):
-        this.approveLead();
-        break;
-      case ('Push To Adserver'):
-        this.pushToAdServer(this.adServer);
-        break;
+  dialogCallBack(event) {
+    if (event) {
+      switch (this.dialogData.title) {
+        case ('Submit For Approval'):
+        case ('Submit'):  
+          this.submitApprovalForLead();
+          break;
+        case ('Approve'):
+          this.approveLead();
+          break;
+        case ('Push To Adserver'):
+          this.pushToAdServer(this.adServer);
+          break;
+      }
     }
   }
   
   setConfirmationText(server) {
-    this.confirmModalText = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(this.adServerPush.map(el => el.type).join(', '))} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
+    this.dialogData.message = server.type === 'all Ad' ? `Are you sure you want to push this campaign to ${(this.adServerPush.map(el => el.type).join(', '))} Servers?` : `Are you sure you want to push this campaign to ${(server.type)} Ad Server?`;
     this.adServer = server.type;
   }
 
   setConfigurationError() {
     this.isSubmit = false;
-    this.modalService.hide(22);
     this.setToast('There is some problem with configuration. Please Check configuration');
   }
 
@@ -374,8 +378,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 pushData.adServers =  pushData.adServers.filter(el => el !== 'Fixed'); 
                 this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.loaded = true;
-                this.buttonText = 'Push To Adserver';
-                this.confirmModalText =  pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                this.dialogData.message = pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
                 if(pushData.adServers.length > 1) {
                   pushData.adServers.forEach(adServer => {
                     const server = {type: adServer, name : `Push to ${adServer}`};
@@ -385,9 +388,12 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if(pushData.adServers.length === 1) {
                   this.adServer = {type: pushData.adServers[0], 'name' : `Push to ${pushData.adServers[0]}`}
                 }
-                this.cancelText = 'No';
-                this.submitText = 'Yes';
                 this.icon = 'icon2-pushed';
+                
+                this.dialogData.cancel = 'No';
+                this.dialogData.button = 'Yes';
+                this.dialogData.title = 'Push To Adserver';
+                this.dialogData.icon = 'icon2-pushed';
               }
             },err  => {
               if(err) {

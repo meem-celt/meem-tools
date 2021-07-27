@@ -8,8 +8,8 @@ import { Sorting } from './header-cell/header-cell.component';
 // import { ActivatedRoute } from '@angular/router';
 import { ColumnReorder } from './_models/column-reorder.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ConfirmDialog } from '../dialog/confirm-dialog/dialog.model';
-import { ConfirmDialogComponent } from '../dialog/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
+import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
@@ -742,6 +742,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.dialogData.icon = 'icon2-warning';
         this.dialogData.message = 'Are you sure you want to archive ?';
         this.dialogData.type = DatatableConfig.ARCHIVE;
+        this.dialogData.button = 'Archive';
+        this.dialogData.cancel = 'Cancel';
         this.confirmDialog.openDialog();
         break;
     }
@@ -771,6 +773,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.dialogData.title = 'Archive ' + this.footerTitle;
         this.dialogData.icon = 'icon2-warning';
         this.dialogData.message = 'Are you sure you want to archive this ' + this.footerTitle + '?';
+        this.dialogData.button = 'Archive';
+        this.dialogData.cancel = 'Cancel';
         this.dialogData.type = DatatableConfig.ARCHIVE;
         this.confirmDialog.openDialog();
         break;
@@ -778,6 +782,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.dialogData.title = 'Delete ' + this.footerTitle;
         this.dialogData.icon = 'icon2-warning';
         this.dialogData.message = 'Are you sure you want to delete this ' + this.footerTitle + '?';
+        this.dialogData.button = 'Delete';
+        this.dialogData.cancel = 'Cancel';
         this.dialogData.type = DatatableConfig.DELETE;
         this.confirmDialog.openDialog();
         break;
@@ -786,6 +792,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.dialogData.title = 'Unarchive ' + this.footerTitle;
         this.dialogData.icon = 'icon2-warning';
         this.dialogData.message = 'Are you sure you want to unarchive this ' + this.footerTitle + '?';
+        this.dialogData.button = 'Unarchive';
+        this.dialogData.cancel = 'Cancel';
         this.dialogData.type = DatatableConfig.UNARCHIVE;
         this.confirmDialog.openDialog();
 

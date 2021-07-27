@@ -4,6 +4,9 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
+import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'wizard',
@@ -16,7 +19,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class WizardComponent implements OnInit, OnDestroy {
   @Input() name: string;
   @Input() id;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+  // @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
   wizardTitle: string;
   wizardTabs: any;
@@ -40,12 +44,27 @@ export class WizardComponent implements OnInit, OnDestroy {
   tabChangeFlag  = true;
   changeTabFlag = 0;
   sessionStorageUpdate = false;
+  dialogData = new ConfirmDialog();
+  modalSubscription;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService) {
+      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
+        if (result['isOpened']) {
+          this.dialogData.id = result['id'];
+          this.dialogData.title = 'Populate from Line Item';
+          this.dialogData.url = result['key'];
+          this.dialogData.icon = 'icon2-warning';
+          this.dialogData.message = 'Would you like to populate the associated Line Item Metadata and Targeting?';
+          this.dialogData.button = 'Populate';
+          this.dialogData.cancel = 'Cancel';
+          this.dialogData.type = DatatableConfig.POPULATE;
+          this.openModal(true);
+        }
+      })
   }
 
   ngOnInit(): void {
@@ -53,20 +72,19 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
   }
 
-  closeModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
+  openModal(event) {
+    if (!event) {
+      this.dialogData.id = '';
+      this.dialogData.title = 'Discard ' + this.wizardTitle;
+      this.dialogData.url = '';
+      this.dialogData.icon = 'icon2-warning';
+      this.dialogData.message = 'Are you sure you want to discard this ' + this.wizardTitle + '?';
+      this.dialogData.button = 'Discard';
+      this.dialogData.cancel = 'Cancel';
+      this.dialogData.type = DatatableConfig.OTHERS;
+    }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
-  confirmModalCloseFunc() {
-    this.ngOnDestroy();
-  }
-
-  openModal() {
-    // this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
+    this.confirmDialog.openDialog();
   }
 
   getTabs(pageName) {
@@ -132,42 +150,48 @@ export class WizardComponent implements OnInit, OnDestroy {
     }
   }
 
-  populateFromMetadataHandler(value) {
-    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-
-    switch (value['key']) {
-      case 'lineItem':
-        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
-          let formattedResult = {};
-          let obj = {};
-          Object.keys(result).forEach(key => {
-            if (result.hasOwnProperty(key) 
-                  && result[key] !== null 
-                  && result[key] !== undefined
-                  && key !== 'name') {
-              obj[key] = result[key];
-            }
-          });
-          formattedResult = {...formattedResult, ...obj};
-          delete formattedResult['id'];
-          wizard = { ...wizard, ...formattedResult };
-          wizardProcessed = { ...wizardProcessed, ...formattedResult };
-          sessionStorage.setItem("wizard", JSON.stringify(wizard));
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-
-          // move tabs
-          this.changeTab(true);
+  dialogCallBack(value) {
+    if ('boolean' === typeof value) {
+      if (value) {
+        this.ngOnDestroy();
+      }
+    } else if (value) {
+      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+  
+      switch (value['key']) {
+        case 'lineItem':
+          this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
+            let formattedResult = {};
+            let obj = {};
+            Object.keys(result).forEach(key => {
+              if (result.hasOwnProperty(key) 
+                    && result[key] !== null 
+                    && result[key] !== undefined
+                    && key !== 'name') {
+                obj[key] = result[key];
+              }
+            });
+            formattedResult = {...formattedResult, ...obj};
+            delete formattedResult['id'];
+            wizard = { ...wizard, ...formattedResult };
+            wizardProcessed = { ...wizardProcessed, ...formattedResult };
+            sessionStorage.setItem("wizard", JSON.stringify(wizard));
+            sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+  
+            // move tabs
+            this.changeTab(true);
+            this.jump = this.jump - 1;
+            this.handleTabChanged(1);
+          })
+          break;
+        default:
           this.jump = this.jump - 1;
-          this.handleTabChanged(1);
-        })
-        break;
-      default:
-        this.jump = this.jump - 1;
-        break;
+          break;
+      }
+      this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
+      this.updateDisplayData();
     }
-    this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-    this.updateDisplayData();
   }
 
   checkMetadataValueChange() {
