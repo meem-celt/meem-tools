@@ -84,8 +84,4 @@ export class LeadSummaryComponent implements OnInit {
       this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
     });
   }
-
-  reloadPage(event) {
-
-  }
 }

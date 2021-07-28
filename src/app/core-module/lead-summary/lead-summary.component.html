@@ -16,8 +16,7 @@
 </div>
     
 <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="'editLead'" [id]="leadId" *ngIf="editButtonToggle" (closed)="reloadPage($event)"
-    appPaneClose></app-side-pane>
+    <app-side-pane [formName]="'editLead'" [id]="leadId" *ngIf="editButtonToggle" appPaneClose></app-side-pane>
 </div>
 
 <div class="side-pane"
