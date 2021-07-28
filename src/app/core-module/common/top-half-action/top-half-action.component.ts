@@ -61,9 +61,9 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private cdr :ChangeDetectorRef,
     private utilService: UtilsService
   ) {
-    this.dialogData.id = '';
-    this.dialogData.url = '';
-    this.dialogData.type = DatatableConfig.OTHERS;
+    // this.dialogData.id = '';
+    // this.dialogData.url = '';
+    // this.dialogData.type = DatatableConfig.OTHERS;
     
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {

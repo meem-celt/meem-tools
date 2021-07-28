@@ -34,10 +34,6 @@ export class ConfirmDialogComponent {
   }
 
   action(event) {
-    if (this.data.type === DatatableConfig.POPULATE) {
-      this.populate(event);
-    }
-
     if(event) {
       if (this.data.type === DatatableConfig.DELETE) {
         this.delete()
@@ -48,14 +44,18 @@ export class ConfirmDialogComponent {
       } else if (this.data.type === DatatableConfig.DELETE_DOCUMENT) {
         this.deleteDocument();
       } else if (this.data.type === DatatableConfig.POPULATE) {
-
+        this.populate(event);
       } else {
         this.actionPerformed.emit(true);
         this.modalRef.hide();
       }
     } else {
-      this.actionPerformed.emit(false);
-      this.modalRef.hide();
+      if (this.data.type === DatatableConfig.POPULATE) {
+        this.populate(event);
+      } else {
+        this.actionPerformed.emit(false);
+        this.modalRef.hide();
+      }
     }
   }
 
@@ -200,6 +200,7 @@ export class ConfirmDialogComponent {
     }
 
     this.dataShare.setPopulateMetadataModal({'isOpened': false, 'id': null, 'key': null});
+    this.modalRef.hide();
   }
 
   toast(message) {
