@@ -51,13 +51,6 @@ export class LeadSummaryComponent implements OnInit {
       }   
     });
 
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-        this.leadId = result['id'];
-      }
-    });
-
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
 
