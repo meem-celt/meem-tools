@@ -54,15 +54,24 @@ export class WizardComponent implements OnInit, OnDestroy {
     private dataShare: DataShareService) {
       this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
         if (result['isOpened']) {
-          this.dialogData.id = result['id'];
-          this.dialogData.title = 'Populate from Line Item';
-          this.dialogData.url = result['key'];
-          this.dialogData.icon = 'icon2-warning';
-          this.dialogData.message = 'Would you like to populate the associated Line Item Metadata and Targeting?';
-          this.dialogData.button = 'Populate';
-          this.dialogData.cancel = 'Cancel';
-          this.dialogData.type = DatatableConfig.POPULATE;
-          this.openModal(true);
+          this.dataShare.showDialogBox({
+            icon: "icon2-warning",
+            title: "Populate from Line Item",
+            message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+            actions: [
+              {
+                text: "Cancel",
+                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                onClick: () => {}
+              }, {
+                text: "Populate",
+                class: "btn btn-primary sbh-14 btn-lg",
+                onClick: () => {
+                  this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
+                }
+              }
+            ]
+          });
         }
       })
   }
@@ -72,19 +81,25 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
   }
 
-  openModal(event) {
-    if (!event) {
-      this.dialogData.id = '';
-      this.dialogData.title = 'Discard ' + this.wizardTitle;
-      this.dialogData.url = '';
-      this.dialogData.icon = 'icon2-warning';
-      this.dialogData.message = 'Are you sure you want to discard this ' + this.wizardTitle + '?';
-      this.dialogData.button = 'Discard';
-      this.dialogData.cancel = 'Cancel';
-      this.dialogData.type = DatatableConfig.OTHERS;
-    }
-
-    this.confirmDialog.openDialog();
+  openModal() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.ngOnDestroy();
+          }
+        }
+      ]
+    });
   }
 
   getTabs(pageName) {
@@ -150,48 +165,43 @@ export class WizardComponent implements OnInit, OnDestroy {
     }
   }
 
-  dialogCallBack(value) {
-    if ('boolean' === typeof value) {
-      if (value) {
-        this.ngOnDestroy();
-      }
-    } else if (value) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-  
-      switch (value['key']) {
-        case 'lineItem':
-          this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
-            let formattedResult = {};
-            let obj = {};
-            Object.keys(result).forEach(key => {
-              if (result.hasOwnProperty(key) 
-                    && result[key] !== null 
-                    && result[key] !== undefined
-                    && key !== 'name') {
-                obj[key] = result[key];
-              }
-            });
-            formattedResult = {...formattedResult, ...obj};
-            delete formattedResult['id'];
-            wizard = { ...wizard, ...formattedResult };
-            wizardProcessed = { ...wizardProcessed, ...formattedResult };
-            sessionStorage.setItem("wizard", JSON.stringify(wizard));
-            sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-  
-            // move tabs
-            this.changeTab(true);
-            this.jump = this.jump - 1;
-            this.handleTabChanged(1);
-          })
-          break;
-        default:
+  populateFromMetadataHandler(value) {
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+
+    switch (value['key']) {
+      case 'lineItem':
+        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
+          let formattedResult = {};
+          let obj = {};
+          Object.keys(result).forEach(key => {
+            if (result.hasOwnProperty(key) 
+                  && result[key] !== null 
+                  && result[key] !== undefined
+                  && key !== 'name') {
+              obj[key] = result[key];
+            }
+          });
+          formattedResult = {...formattedResult, ...obj};
+          delete formattedResult['id'];
+          wizard = { ...wizard, ...formattedResult };
+          wizardProcessed = { ...wizardProcessed, ...formattedResult };
+          sessionStorage.setItem("wizard", JSON.stringify(wizard));
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+
+          // move tabs
+          this.changeTab(true);
           this.jump = this.jump - 1;
-          break;
-      }
-      this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-      this.updateDisplayData();
+          this.handleTabChanged(1);
+        })
+        break;
+      default:
+        this.jump = this.jump - 1;
+        break;
     }
+
+    this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
+    this.updateDisplayData();
   }
 
   checkMetadataValueChange() {
@@ -569,7 +579,6 @@ export class WizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");
     this.dataShare.setTabChanged(true);
-    this.modalService.hide(22);
     this.modalService.hide(12);
   }
 }

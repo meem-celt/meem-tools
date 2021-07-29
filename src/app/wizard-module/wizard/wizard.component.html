@@ -4,7 +4,7 @@
             <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
             <div *ngIf="id" class="col-11 p-0 h-24">Edit {{ wizardTitle }}</div>
             <div class="col-1 p-0">
-                <button type="button" class="close ml-auto" aria-label="Close" (click)="openModal(false)">
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="openModal()">
                     <img src="./assets/icons/ModalCross.svg" />
                 </button>
             </div>
@@ -76,6 +76,3 @@
         <span class="sr-only">Loading...</span>
     </div>
 </div>
-
-<!-- Confirm Modal-->
-<app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>
