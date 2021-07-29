@@ -6,6 +6,7 @@ import { FormBuilder, FormGroup, FormArray } from '@angular/forms';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { TargetingUtlity } from '../targeting/targeting.utility';
 import { Subscription } from 'rxjs';
+import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 
 @Component({
   selector: 'app-datatable-generic-form',
@@ -40,6 +41,16 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   customTabs = [];
   orignalCustomTabDataLength = 0;
   private routeSub: Subscription;
+
+  addMore: string = "";
+  previousValues: {} = {};
+  currentValues: {} = {};
+
+  formFieldOrderingState: OrderingState[] = [];
+  dynamicFields = [];
+  fields: any[] = [];
+
+  formAPI: any;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -70,6 +81,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   ngAfterViewChecked() {
     this.checkForValidation();
+    this.dynamicValueChangeListener();
   }
 
   getActivePreset() {
@@ -164,7 +176,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.service.getFormGroupConfiguration(form_name).subscribe(result => {
         this.formLoaderCounter += 1;
         if (result && result.results) {
-          this.allFormConfigurations[form_name] = result.results;
+          this.allFormConfigurations[form_name] = result.results;    
           this.getFormValues(form_name, result.results);
         }
         if (this.formLoaderCounter % this.activePresetType.length === 0) {
@@ -460,5 +472,90 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     } else {
       this.disableUpdate.emit(true);
     }
+  }
+
+  deleteFormOrderingStateUsingFormOrder(formOrder) {
+    this.formFieldOrderingState = this.formFieldOrderingState.filter(el => el.formOrder <= formOrder);
+  }
+
+  checkIsPreviousSame(key, value) {
+    if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
+      if (this.previousValues[key] === value) {
+        return true;
+      } else {
+        this.previousValues[key] = value;
+        return false;
+      }
+    }
+    Object.assign(this.previousValues, { [key]: value });
+    return false;
+  }
+
+  dynamicValueChangeListener() {
+    if (this.activeTabName && this.allFormConfigurations && this.allFormConfigurations[this.activeTabName]) {
+      this.allFormConfigurations[this.activeTabName].forEach(fields => {
+        fields['fields'].forEach(field => {
+          if (field['isDynamic'] && this.form && this.form.controls && this.form.controls[field['key']]) {
+            this.form.controls[field['key']].valueChanges.subscribe(value => {
+              Object.assign(this.currentValues, { [field['key']]: value });
+              if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
+                || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value)))) {
+                this.fieldCS.removeExistingFormControlUsingKey(this.form, this.dynamicFields);
+                this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, this.dynamicFields);
+                this.addMore = "";
+                let additionalFormName = "";
+                if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
+                  additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
+                }
+                if (value.hasOwnProperty('name')) {
+                  additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+                } else {
+                  additionalFormName += field['key'].toString().concat('_', value.toString());
+                }
+                this.service.getFormGroupConfiguration(additionalFormName).subscribe((result) => {
+                  if (result.results.length > 0) {
+                    result.results.forEach(fields => {
+                      if (fields.fields[0]) {
+                        this.allFormConfigurations[this.activeTabName][0].fields = this.allFormConfigurations[this.activeTabName][0].fields.filter(el => fields.fields[0].key !== el.key);
+                      }
+                      if (!this.dynamicFields.includes(fields.fields[0].key)) {
+                        this.dynamicFields.push(fields.fields[0].key);
+                      }
+
+                      this.allFormConfigurations[this.activeTabName][0].fields.splice(1, fields.orderingNumber, fields.fields[0]);
+                    });
+                  } else {
+                    this.allFormConfigurations[this.activeTabName][0].fields = this.allFormConfigurations[this.activeTabName][0].fields.filter(el => !this.dynamicFields.includes(el.key));
+                    this.overAllFormFields = this.overAllFormFields.filter(el => !this.dynamicFields.includes(el.key));
+                    this.dynamicFields = [];
+                  }
+                  this.getFormValues(this.activeTabName, this.allFormConfigurations[this.activeTabName]);
+                  this.setFormOrderingState(this.allFormConfigurations[this.activeTabName]);
+                });
+              }
+            });
+          }
+        });
+      });
+    }
+  }
+
+  setFormOrderingState(formData) {
+    let maxFormNumber = 0, maxOrderingNumber = 0;
+    if (this.formFieldOrderingState.length > 0) {
+      maxFormNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.formOrder));
+      maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
+    }
+    formData.forEach(fields => {
+      fields['fields'].forEach(field => {
+        maxOrderingNumber += 1;
+        const t: OrderingState = {
+          key: field['key'],
+          formOrder: maxFormNumber + 1,
+          orderingNumber: maxOrderingNumber
+        }
+        this.formFieldOrderingState.push(t);
+      });
+    });
   }
 }
