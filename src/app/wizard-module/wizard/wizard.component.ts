@@ -4,9 +4,6 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
-import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'wizard',
@@ -19,8 +16,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 export class WizardComponent implements OnInit, OnDestroy {
   @Input() name: string;
   @Input() id;
-  // @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
   wizardTitle: string;
   wizardTabs: any;
@@ -44,7 +39,6 @@ export class WizardComponent implements OnInit, OnDestroy {
   tabChangeFlag  = true;
   changeTabFlag = 0;
   sessionStorageUpdate = false;
-  dialogData = new ConfirmDialog();
   modalSubscription;
 
   constructor(private modalService: BsModalService,

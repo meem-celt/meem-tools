@@ -37,7 +37,6 @@ export class WizardComponent implements OnInit {
   createAnother: Boolean = false;
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   constructor(
     private modalService: BsModalService,

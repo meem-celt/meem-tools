@@ -10,8 +10,6 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
 import { Utility } from '../../../_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
-import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
 import { DialogModel } from 'src/app/dialog-box/model/dialog.modal';
 
 @Component({
@@ -26,7 +24,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   includePushAdServerCampaign = ['campaignDetail'];
   includePushAdServerProposal = ['proposalDetail'];
   hideIcon = false;
-  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
   isApproval = false;
   isToBeApprove = false;
   pageId;
