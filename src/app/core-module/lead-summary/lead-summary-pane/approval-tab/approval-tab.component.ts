@@ -113,10 +113,30 @@ export class ApprovalTabComponent implements OnInit {
         }, err => {
           this.isLeadApproving = false;
           this.modalService.hide(22);
-          this.setToast(`{this.utilService.setClientNameConvention(this.typeName)} has not been ${this.approverAction === 'Approve' ? 'approved' : 'rejected'}`);
+          this.setToast(`${this.utilService.setClientNameConvention(this.typeName)} has not been ${this.approverAction === 'Approve' ? 'approved' : 'rejected'}`);
         });
       } else {
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id');
+      }
+    } else {
+      if(this.approverAction === 'Revoke') {
+        this.isLeadApproving = true;
+        this.apiService.revokeLeadApprovals(this.leadId).subscribe(res => {
+          if(res) {
+            this.initialLoad = false;
+            this.isLeadApproving = false;
+            this.approvalTable = [];
+            this.modalService.hide(22);
+            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
+            this.getApprovalStatus(this.leadId);
+          }
+        }, err => {
+          if(err) {
+            this.isLeadApproving = false;
+            this.modalService.hide(22);
+            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked');
+          }
+        });
       }
     }
   }
@@ -137,6 +157,11 @@ export class ApprovalTabComponent implements OnInit {
         this.submitText = 'Reject';
         this.approverAction = 'Reject';
         break;
+      case ('Revoke Approval'):
+          this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+          this.submitText = 'Yes';
+          this.approverAction = 'Revoke';
+          break;  
     }
     this.approverGroup = group;
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });

@@ -26,7 +26,7 @@
             <button class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5"
               (click)="openConfirmModal(element.name, 'Approve')"
               *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
-            <button class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-1"
+            <button class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1"
               (click)="openConfirmModal(element.name, 'Reject')" *ngIf="!element.isRejected && element.isCurrentUser"
               [disabled]="element.isRejected"
               [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>
@@ -48,6 +48,9 @@
     </accordion>
     <div class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
   </div>
+  <footer>
+    <button type="button" class="btn btn-block revoke-button mx-4"  (click)="openConfirmModal('', 'Revoke Approval')">Revoke Approvals</button>
+</footer>
 </div>
 <div *ngIf="is_no_approval_required">
   <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Approvals required for this
