@@ -159,7 +159,7 @@ export class ApprovalTabComponent implements OnInit {
         break;
       case ('Revoke Approval'):
           this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
-          this.submitText = 'Yes';
+          this.submitText = 'Revoke';
           this.approverAction = 'Revoke';
           break;  
     }
