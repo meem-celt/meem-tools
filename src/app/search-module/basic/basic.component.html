@@ -79,7 +79,7 @@
                             <i *ngIf="result['value']['icon_class']" [ngClass]="result['value']['icon_classes']" class="d-color mr-1 icon"></i>
                             <i *ngIf="!result['value']['icon_class'] && !result['value']['icon_class_html']" class="icon2-search d-color mr-1 icon"></i>
                         </div>
-                        <i *ngIf="result.content_type !== 'addbuttonconfig'" [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2 align-middle"></i>
+                        <i *ngIf="result.content_type !== 'addbuttonconfig' && getContentIcon(result.content_type)" [ngClass]="getContentIcon(result.content_type)" class="d-color mr-2 align-middle"></i>
                         <div *ngIf="result.content_type !== 'addbuttonconfig'" class="box t-10 d-color p-1 ml-1 align-middle">{{ result.value.id }}</div>
                         <div [innerHTML]="getInnerHTML(result,i)" class="align-middle w-100" id="data-search-{{i}}"></div>
                     </div>
