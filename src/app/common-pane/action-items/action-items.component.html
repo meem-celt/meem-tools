@@ -80,7 +80,7 @@
                         <p class="m-0 p-0 flex-column" *ngIf="!data.assignees_names"> - </p>
                     </td>
                     <td class="col-2 t-12 px-0 d-color mt-2 flex-column d-flex">
-                        <p class="m-0 p-0 flex-column" *ngIf="data.due_date">{{ data.due_date | date: "dd MMM '''yy": "GMT"}}
+                        <p class="m-0 p-0 flex-column" *ngIf="data.due_date">{{ data.due_date | date: "dd MMM '''yy" }}
                         </p>
                         <p class="m-0 p-0 flex-column" *ngIf="!data.due_date"> - </p>
                     </td>
