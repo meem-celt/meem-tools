@@ -17,7 +17,7 @@ export class DialogComponent {
       if (dialog) {
         this.dialog = dialog;
         setTimeout(() => {
-          this.modalRef = this.modalService.show(this.confirmDialog, {class: 'modal-dialog-centered modal-md'}); 
+          this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md'}); 
         }, 50);
       }
     });
