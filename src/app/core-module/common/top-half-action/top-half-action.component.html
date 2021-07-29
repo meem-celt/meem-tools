@@ -55,8 +55,6 @@
     </div>
 </div>
 
-<app-confirm-dialog [data]="dialogData" (actionPerformed)="dialogCallBack($event)" #dialog></app-confirm-dialog>
-
 <ng-template #pushMultipleGoals>
     <button *ngIf="isApproval && adServerPush.length >= 2" (clickOutside)="show=false"
         class="btn btn-primary btn-md t-12 align-middle" style="display: block !important">

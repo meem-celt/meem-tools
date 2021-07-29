@@ -7,9 +7,6 @@ export namespace DatatableConfig {
     export const ARCHIVE: string = 'archive';
     export const UNARCHIVE: string = 'unarchive';
     export const DELETE: string = 'delete';
-    export const DELETE_DOCUMENT: string = 'deleteDocument';
-    export const OTHERS: string = 'others';
-    export const POPULATE: string = 'populate';
     export const DUPLICATE: string = 'duplicate';
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';

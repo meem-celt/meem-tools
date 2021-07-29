@@ -12,7 +12,7 @@ import { Utility } from '../../../_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ConfirmDialog } from 'src/app/shared-module/dialog/confirm-dialog/dialog.model';
 import { ConfirmDialogComponent } from 'src/app/shared-module/dialog/confirm-dialog/confirm-dialog.component';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { DialogModel } from 'src/app/dialog-box/model/dialog.modal';
 
 @Component({
   selector: 'app-top-half-action',
@@ -44,7 +44,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   adServerConfig;
   isLeadApprovalSubmit = false;
   typeName = 'lead';
-  dialogData = new ConfirmDialog();
+  dialogData = new DialogModel();
   
   private routeSub: Subscription;
 
@@ -60,11 +60,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private preferences: PrefrencesService,
     private cdr :ChangeDetectorRef,
     private utilService: UtilsService
-  ) {
-    // this.dialogData.id = '';
-    // this.dialogData.url = '';
-    // this.dialogData.type = DatatableConfig.OTHERS;
-    
+  ) {    
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
         this.hideIcon = true;
@@ -102,22 +98,48 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
-                  this.dialogData.message = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
-                  this.dialogData.title = 'Submit For Approval';
-                  this.dialogData.icon = 'icon2-warning';
-                  this.dialogData.cancel = 'Cancel';
-                  this.dialogData.button = 'Submit';
+                  this.dialogData = {
+                    icon: "icon2-warning",
+                    title: "Submit For Approval",
+                    message: 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?',
+                    actions: [
+                      {
+                        text: "Cancel",
+                        class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                        onClick: () => {}
+                      }, {
+                        text: "Submit",
+                        class: "btn btn-primary sbh-14 btn-lg",
+                        onClick: () => {
+                          this.checkForSumbit();
+                        }
+                      }
+                    ]
+                  };
                 }
               });
             } else {
               this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
-                  this.dialogData.message = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
-                  this.dialogData.title = 'Submit For Approval';
-                  this.dialogData.icon = 'icon2-warning';
-                  this.dialogData.cancel = 'Cancel';
-                  this.dialogData.button = 'Submit';
+                  this.dialogData = {
+                    icon: "icon2-warning",
+                    title: "Submit For Approval",
+                    message: 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?',
+                    actions: [
+                      {
+                        text: "Cancel",
+                        class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                        onClick: () => {}
+                      }, {
+                        text: "Submit",
+                        class: "btn btn-primary sbh-14 btn-lg",
+                        onClick: () => {
+                          this.checkForSumbit();
+                        }
+                      }
+                    ]
+                  };
                 }
               });
             }            
@@ -126,11 +148,24 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               if (result) {
                 this.isApproval = result > 0 ? true : false;
                 this.isSubmitToCreateDeal = true;
-                this.dialogData.message = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?';
-                this.dialogData.title = 'Submit';
-                this.dialogData.icon = 'icon2-warning';
-                this.dialogData.cancel = 'Cancel';
-                this.dialogData.button = 'Submit';
+                this.dialogData = {
+                  icon: "icon2-warning",
+                  title: "Submit",
+                  message: 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?',
+                  actions: [
+                    {
+                      text: "Cancel",
+                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                      onClick: () => {}
+                    }, {
+                      text: "Submit",
+                      class: "btn btn-primary sbh-14 btn-lg",
+                      onClick: () => {
+                        this.checkForSumbit();
+                      }
+                    }
+                  ]
+                };
               }
             });
           }
@@ -236,7 +271,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   openConfirmModal() {
-    this.confirmDialog.openDialog();
+    this.dataShare.showDialogBox(this.dialogData);
   }
  
   setToast(msg) {
@@ -328,20 +363,18 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     }
   }
 
-  dialogCallBack(event) {
-    if (event) {
-      switch (this.dialogData.title) {
-        case ('Submit For Approval'):
-        case ('Submit'):  
-          this.submitApprovalForLead();
-          break;
-        case ('Approve'):
-          this.approveLead();
-          break;
-        case ('Push To Adserver'):
-          this.pushToAdServer(this.adServer);
-          break;
-      }
+  checkForSumbit() {
+    switch (this.dialogData.title) {
+      case ('Submit For Approval'):
+      case ('Submit'):  
+        this.submitApprovalForLead();
+        break;
+      case ('Approve'):
+        this.approveLead();
+        break;
+      case ('Push To Adserver'):
+        this.pushToAdServer(this.adServer);
+        break;
     }
   }
   
@@ -378,7 +411,24 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 pushData.adServers =  pushData.adServers.filter(el => el !== 'Fixed'); 
                 this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.loaded = true;
-                this.dialogData.message = pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
+                this.dialogData = {
+                  icon: "icon2-warning",
+                  title: "Push To Adserver",
+                  message: pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?',
+                  actions: [
+                    {
+                      text: "No",
+                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                      onClick: () => {}
+                    }, {
+                      text: "Yes",
+                      class: "btn btn-primary sbh-14 btn-lg",
+                      onClick: () => {
+                        this.checkForSumbit()
+                      }
+                    }
+                  ]
+                };
                 if(pushData.adServers.length > 1) {
                   pushData.adServers.forEach(adServer => {
                     const server = {type: adServer, name : `Push to ${adServer}`};
@@ -389,11 +439,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                   this.adServer = {type: pushData.adServers[0], 'name' : `Push to ${pushData.adServers[0]}`}
                 }
                 this.icon = 'icon2-pushed';
-                
-                this.dialogData.cancel = 'No';
-                this.dialogData.button = 'Yes';
-                this.dialogData.title = 'Push To Adserver';
-                this.dialogData.icon = 'icon2-pushed';
               }
             },err  => {
               if(err) {
