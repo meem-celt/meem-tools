@@ -65,7 +65,7 @@
 }
 
 .approval-button {
-    width: 85px;
+    min-width: 85px;
     height: 28px;
     color: $primary-blue;
     background-color: white;
@@ -73,7 +73,7 @@
 }
 
 .reject-button {
-  width: 85px;
+  min-width: 85px;
   height: 28px;
   color: $danger_color;
   background-color: white;
@@ -102,5 +102,5 @@ footer {
 .revoke-button{
   border-radius: 6px;
   border: solid 1px $primary-blue;
-  color: #007bff;
+  color: $cyan-blue;
 }
