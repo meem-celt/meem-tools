@@ -526,12 +526,12 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                     });
                   } else {
                     this.allFormConfigurations[this.activeTabName][0].fields = this.allFormConfigurations[this.activeTabName][0].fields.filter(el => !this.dynamicFields.includes(el.key));
+                    this.overAllFormFields = this.overAllFormFields.filter(el => !this.dynamicFields.includes(el.key));
                     this.dynamicFields = [];
                   }
                   this.getFormValues(this.activeTabName, this.allFormConfigurations[this.activeTabName]);
                   this.setFormOrderingState(this.allFormConfigurations[this.activeTabName]);
                 });
-                this.checkForValidation();
               }
             });
           }
