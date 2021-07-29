@@ -96,7 +96,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   onValueChange(event, opt?: string, onDateChange = false) {
-    if (event && event[0].getTime() && event[1].getTime()) {
+    if (event && event.length ===2 && event[0] && event[1] && event[0].getTime() && event[1].getTime()) {
       this.preselect = event;
       if (this.preselect && this.preselect[0] && this.preselect[1]) {
         if (onDateChange) {
@@ -108,6 +108,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       }
       this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       this.cdr.detectChanges();
+    } else {
+      console.error("daterange time picker error", event);
     }
   }
 
