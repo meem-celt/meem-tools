@@ -19,6 +19,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() data;
   @Input() processedData;
   @Input() tabConfig;
+  @Input() overrideTitle: string;
 
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };

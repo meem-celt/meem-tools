@@ -106,6 +106,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
       this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
       this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
+      sessionStorage.setItem("bulkOperationType", this.overrideTitle);
     }
   }
 
