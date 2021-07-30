@@ -69,9 +69,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isTargetingButtonDisabled = false;
   formGroup;
   result:any;
-  showMax:number=7;
-  isCalculating=false;
-  parentWidth=0;
+  showMax:number=2;
+  initialLoaded:boolean;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -103,6 +102,13 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   ngOnInit(){
    
+  }
+
+  ngAfterViewChecked(){
+    if(this.initialLoaded)
+    {
+      this.getTabContainerWidth();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -489,7 +495,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           loopTab['name'] = value.name;
           loopTab['displayName'] = value.displayName;
           loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
-        if(index<this.showMax-1)
+        if(index<this.showMax-2)
           {
             this.data.push(loopTab);
           } else {
@@ -504,16 +510,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
          this.data = [];
          // Loop through the loop value and generate tabs
         this.result[0].tab.forEach((value, index) => {
-          let loopTab = { ...this.result[0].tab[index] };
-          loopTab['countEndPoint'] = loopTab['countEndPoint'];
-          loopTab['name'] = value.name;
-          loopTab['displayName'] = value.displayName;
-          loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
-        if(index<this.showMax)
+        if(index<this.showMax-1)
           {
-            this.data.push(loopTab);
+            this.data.push(value);
           } else {
-            this.dynamicTabData.push(loopTab);
+            this.dynamicTabData.push(value);
           }
         })
         if (this.dynamicTabData.length > 0) {
@@ -534,8 +535,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     let tabLength=0;    
     let index=0;
     if (this.loopValue !== undefined && this.loopValue.length > 0) {
-        this.loopValue.forEach(element => {
         let spacer=document.getElementById("spacer");
+        spacer.innerText="Overall (0)";
+        tabLength=tabLength+spacer.offsetWidth;
+        index++;
+        this.loopValue.forEach(element => {        
         if(spacer){
         spacer.innerHTML=element.displayName;
         tabLength=tabLength+spacer.offsetWidth;
@@ -547,10 +551,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
      
      });
      this.showMax=index;
-     if(this.showMax!=this.data.length){
      this.getTabs(); 
-     }
-
     }
     else{
       if(this.result){
@@ -567,8 +568,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
      
      });
      this.showMax=index;
-     this.getTabs(); 
-     
+     this.getTabs();      
     }
     }
    
@@ -579,16 +579,16 @@ getTabContainerWidth()
   
   let tableOptions=document.getElementById("menus");
   if(tableOptions){
-  this.parentWidth=document.getElementById("tabs").offsetWidth;
-  let tabContainerWidth=this.parentWidth-tableOptions.offsetWidth;
-  if(tabContainerWidth){ 
-    this.isCalculating=true;   
-    this.calculateTabWidth(tabContainerWidth);
-    this.isCalculating=false;
+  let parentWidth=document.getElementById("tabs").offsetWidth;
+  let tabContainerWidth=parentWidth-tableOptions.offsetWidth;
+  if(tabContainerWidth){   
+    this.calculateTabWidth(tabContainerWidth*0.7);
+    this.initialLoaded=false;
     }    
    }
    else{
     this.getTabs();
+    this.initialLoaded=true;
   }
  
 }
