@@ -104,3 +104,7 @@ footer {
   border: solid 1px $primary-blue;
   color: $cyan-blue;
 }
+
+.hover-state:hover {
+  background-color: rgba(34, 140, 255, 0.1);
+}
