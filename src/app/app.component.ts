@@ -12,6 +12,7 @@ import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
 declare var userpilotInitiator: any;
 declare var userpilotSettings: any;
+declare var hotjar: any;
 
 @Component({
   selector: 'app-root',
@@ -60,6 +61,7 @@ export class AppComponent {
           this.fullStoryUser();
           this.userPilot();
           userpilotInitiator().reload();
+          this.loadHotjar();
         }
 
         
@@ -178,5 +180,15 @@ export class AppComponent {
         userpilotSettings.token = undefined;
       }
     });
+    
+  loadHotjar() {
+    this.preferences.getPreferences().subscribe(result => {
+      const hotjarId = result[result.findIndex(x => x['name'] === "hotjarId")]['value'];
+      const hotjarEnabled = result[result.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
+      const hotjarSV = result[result.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      if (hotjarId && hotjarEnabled && hotjarSV) {
+        hotjar(hotjarId, hotjarSV);
+      }
+    })
   }
 }

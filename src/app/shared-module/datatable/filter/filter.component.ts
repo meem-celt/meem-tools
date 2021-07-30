@@ -1,8 +1,9 @@
-import { Component, OnInit, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener } from '@angular/core';
+import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { InputFieldConfig } from '../../_config/input-field.config';
 
 @Component({
   selector: 'app-filter',
@@ -114,6 +115,14 @@ export class FilterComponent implements OnChanges {
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
+
+    if (typeof value === "object" && (datatable_filter['field_config']['controlType'] === InputFieldConfig.singleDatePicker ||
+                    datatable_filter['field_config']['controlType'] === InputFieldConfig.comboDatepicker)) {
+      if (value.getHours() !== new Date().getHours() && value.getHours() === 0 && value.getMinutes() === 0) {
+        value = new Date(new Date(value).setHours(new Date().getHours(), new Date().getMinutes(), 0, 0));
+      }
+      value = value.toISOString().split('T')[0];
+    }
     if (value && datatable_filter['field_config'].metaData && datatable_filter['field_config'].metaData.date_time_filter
       && value.indexOf(',') > -1) {
       value = value.split(',').map(el => { if (!el.includes('T00:00:00')) { el = el.concat("T00:00:00") }; return el }).join(',');
@@ -205,7 +214,7 @@ export class FilterComponent implements OnChanges {
 
       // Loop through all the form controls, and reset only the ones which have not been applied.
       for (let key of Object.keys(this.form.controls)) {
-        if (appliedFilterKeys.includes(key) === false) {
+        if (appliedFilterKeys.some(el => key.includes(el)) === false) {
           this.form.controls[key].reset();
         }
       }

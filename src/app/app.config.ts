@@ -36,6 +36,7 @@ export class AppConfig {
     public readonly ticket = this.gethost() + 'core/ticket/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly radioButtonOptions = this.gethost() + 'cosmetix/radioButtonOptions/';
+    public readonly dropdownOptions = this.gethost() + 'cosmetix/dropdownOptions/';
     public readonly formGroupConfiguration = this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
     public readonly lineItemPatch = this.gethost() + 'salesx/lineItemDetails/';

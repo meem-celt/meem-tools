@@ -6,6 +6,7 @@ import { toDate, sub, format, differenceInCalendarDays, addBusinessDays, addDays
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
@@ -55,11 +56,13 @@ export class ProgrammaticBarChartComponent implements OnInit {
     { label: 'MTD', value: 'MTD' }
   ]
 
+  formatCurrencyPipe = new FormatCurrencyPipe(this.preference);
+
   metrcicDropdown = [
     { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum' },
-    { label: 'Revenue (INR)', value: 'revenue', 'apiKey' : 'revenue__sum' },
+    { label: `Revenue (${this.formatCurrencyPipe.transform(" ")})`, value: 'revenue', 'apiKey' : 'revenue__sum' },
     { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars' },
-    { label: 'eCPM (INR)', value: 'ecpm', 'apiKey' : 'ecpm' },
+    { label: `eCPM (${this.formatCurrencyPipe.transform(" ")})`, value: 'ecpm', 'apiKey' : 'ecpm' },
     { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum' },
     { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum' },
     { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
@@ -547,7 +550,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       let date_range_value;
       if (this.selectedDateRange.value === 'MTD') {
         let startRange = new Date(new Date(this.startDateRange).setMonth(new Date(this.startDateRange).getMonth() + 1));
-        let endRange = startRange.getMonth() === new Date().getMonth() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
+        let endRange = startRange.getMonth() === new Date().getMonth() && startRange.getFullYear() === new Date().getFullYear() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
         date_range_value = [startRange, endRange];
       } else {
         date_range_value = [toDate(new Date(this.endDateRange)), addDays(toDate(new Date(this.endDateRange)), Number(this.selectedDateRange.value) - 1)];
