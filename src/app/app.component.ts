@@ -10,6 +10,8 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
+declare var userpilotInitiator: any;
+declare var userpilotSettings: any;
 declare var hotjar: any;
 
 @Component({
@@ -32,7 +34,6 @@ export class AppComponent {
   editActionButtonToggle = false;
   isActionItemPane = false;
   parentEntityId;
-
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -58,6 +59,8 @@ export class AppComponent {
           this.isLoginPage = false;
           this.callFCMService();
           this.fullStoryUser();
+          this.userPilot();
+          userpilotInitiator().reload();
           this.loadHotjar();
         }
 
@@ -164,6 +167,20 @@ export class AppComponent {
     });
   }
 
+  userPilot() {
+    this.preferences.getPreferences().subscribe(result => {
+      const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
+      const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && UserPilotEnabled) {
+        this.service.getUserProfileDetails().subscribe(result => {
+          userpilotSettings.token = userPiloKey;
+          userpilotInitiator().identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
+        });
+      } else {
+        userpilotSettings.token = undefined;
+      }
+    });
+    
   loadHotjar() {
     this.preferences.getPreferences().subscribe(result => {
       const hotjarId = result[result.findIndex(x => x['name'] === "hotjarId")]['value'];
