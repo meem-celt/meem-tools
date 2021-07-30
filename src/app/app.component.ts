@@ -10,6 +10,7 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
+declare var hotjar: any;
 
 @Component({
   selector: 'app-root',
@@ -57,6 +58,7 @@ export class AppComponent {
           this.isLoginPage = false;
           this.callFCMService();
           this.fullStoryUser();
+          this.loadHotjar();
         }
 
         
@@ -160,5 +162,16 @@ export class AppComponent {
         });
       }
     });
+  }
+
+  loadHotjar() {
+    this.preferences.getPreferences().subscribe(result => {
+      const hotjarId = result[result.findIndex(x => x['name'] === "hotjarId")]['value'];
+      const hotjarEnabled = result[result.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
+      const hotjarSV = result[result.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      if (hotjarId && hotjarEnabled && hotjarSV) {
+        hotjar(hotjarId, hotjarSV);
+      }
+    })
   }
 }
