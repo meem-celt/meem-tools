@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ViewChild, ElementRef,OnInit,AfterViewChecked } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,6 +6,7 @@ import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-tabs',
@@ -67,6 +68,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   selectedTabOption: any;
   isTargetingButtonDisabled = false;
   formGroup;
+  result:any;
+  showMax:number=7;
+  isCalculating=false;
+  parentWidth=0;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -93,22 +98,27 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   ngAfterViewInit() {
-    this.urlId = this.route.snapshot.paramMap.get("id");
+    this.urlId = this.route.snapshot.paramMap.get("id"); 
+  }
+
+  ngOnInit(){
+   
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageName && changes.pageName.currentValue !== undefined) {
-      this.getData(changes.pageName.currentValue);
+     this.getData(changes.pageName.currentValue);
     }
     if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
       this.loopValue = changes.loopValue.currentValue;
       this.getData(this.pageName);
     }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
-      this.loaded = false;
+      this.loaded = false;      
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
     }
+    
   }
 
 
@@ -197,41 +207,14 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getData(page_name) {
-
+    
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       this.rowCount = {};
-      this.dynamicTabData = [];
-      if (result && result[0]) {
-        if (this.loopValue !== undefined && this.loopValue.length > 0) {
-          // Load the overall tab 
-          this.data = [result[0].tab[0]];
-
-          // Loop through the loop value and generate tabs
-          this.loopValue.forEach((value, index) => {
-            let loopTab = { ...result[0].tab[1] };
-            loopTab['countEndPoint'] = loopTab['countEndPoint'];
-            loopTab['name'] = value.name;
-            loopTab['displayName'] = value.name;
-            loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
-            if (index < result[0].tab[1]['metaFilters']['showMax']) {
-              this.data.push(loopTab);
-            } else {
-              this.dynamicTabData.push(loopTab);
-            }
-          })
-          if (this.dynamicTabData.length > 0) {
-            this.selectedTabOption = this.dynamicTabData[0];
-          }
-        } else {
-          this.data = result[0].tab;
-        }
-        this.getTabCount();
-        if (this.data && this.data[0]) {
-          this.loadTab(this.data[0]);
-        }
-        this.isShowAble = result[0].isShowAble;
-      }
+      this.dynamicTabData = [];  
+      this.result=result;
+      this.getTabContainerWidth();
     });
+
   }
 
   toggleView(event) {
@@ -491,8 +474,127 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
   }
 
+  getTabs()
+  {
+    this.data=[];
+    this.dynamicTabData=[];
+    if (this.result && this.result[0]) {
+      if (this.loopValue !== undefined && this.loopValue.length > 0) {
+        // Load the overall tab 
+        this.data = [this.result[0].tab[0]];
+        // Loop through the loop value and generate tabs
+        this.loopValue.forEach((value, index) => {
+          let loopTab = { ...this.result[0].tab[1] };
+          loopTab['countEndPoint'] = loopTab['countEndPoint'];
+          loopTab['name'] = value.name;
+          loopTab['displayName'] = value.displayName;
+          loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
+        if(index<this.showMax-1)
+          {
+            this.data.push(loopTab);
+          } else {
+            this.dynamicTabData.push(loopTab);
+          }
+        })
+        if (this.dynamicTabData.length > 0) {
+          this.selectedTabOption = this.dynamicTabData[0];
+        }
+      } else {
+
+         this.data = [];
+         // Loop through the loop value and generate tabs
+        this.result[0].tab.forEach((value, index) => {
+          let loopTab = { ...this.result[0].tab[index] };
+          loopTab['countEndPoint'] = loopTab['countEndPoint'];
+          loopTab['name'] = value.name;
+          loopTab['displayName'] = value.displayName;
+          loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
+        if(index<this.showMax)
+          {
+            this.data.push(loopTab);
+          } else {
+            this.dynamicTabData.push(loopTab);
+          }
+        })
+        if (this.dynamicTabData.length > 0) {
+          this.selectedTabOption = this.dynamicTabData[0];
+        }
+      }
+      this.getTabCount();
+      if (this.data && this.data[0]) {
+        this.loadTab(this.data[0]);
+      }
+      this.isShowAble = this.result[0].isShowAble;
+    }
+  }
+
+  //Function to get Width of Tab Container
+  calculateTabWidth(tabContainerWidth:number)
+  {   
+    let tabLength=0;    
+    let index=0;
+    if (this.loopValue !== undefined && this.loopValue.length > 0) {
+        this.loopValue.forEach(element => {
+        let spacer=document.getElementById("spacer");
+        if(spacer){
+        spacer.innerHTML=element.displayName;
+        tabLength=tabLength+spacer.offsetWidth;
+        if(tabLength<tabContainerWidth)   
+           { 
+            index++;
+           }          
+        }
+     
+     });
+     this.showMax=index;
+     if(this.showMax!=this.data.length){
+     this.getTabs(); 
+     }
+
+    }
+    else{
+      if(this.result){
+        this.result[0].tab.forEach(element => {
+        let spacer=document.getElementById("spacer");
+        if(spacer){
+        spacer.innerHTML=element.displayName;
+        tabLength=tabLength+spacer.offsetWidth;
+        if(tabLength<tabContainerWidth)   
+           { 
+            index++;
+           }          
+        }
+     
+     });
+     this.showMax=index;
+     this.getTabs(); 
+     
+    }
+    }
+   
+}
+
+getTabContainerWidth()
+{
+  
+  let tableOptions=document.getElementById("menus");
+  if(tableOptions){
+  this.parentWidth=document.getElementById("tabs").offsetWidth;
+  let tabContainerWidth=this.parentWidth-tableOptions.offsetWidth;
+  if(tabContainerWidth){ 
+    this.isCalculating=true;   
+    this.calculateTabWidth(tabContainerWidth);
+    this.isCalculating=false;
+    }    
+   }
+   else{
+    this.getTabs();
+  }
+ 
+}
+
   ngOnDestroy() {
     this.documentReloadSubscription.unsubscribe();
     this.tabReloadSubscription.unsubscribe();
   }
-}
+}   

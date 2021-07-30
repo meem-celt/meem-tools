@@ -37,7 +37,7 @@
   </div>
 
   <div class="d-flex w-100 bottom-half" appBottomHalf>
-    <div class="mt-3 px-0" [ngClass]="expandTableView || summaryPaneHidden? 'col-12': 'col-9'">
+    <div id="tabs" class="mt-3 px-0" [ngClass]="expandTableView || summaryPaneHidden? 'col-12': 'col-9'">
       <app-tabs [pageName]="page" (expandTable)="toggleView($event)" (isSummaryPaneHidden)="hideSummaryPane($event)"></app-tabs>
     </div>
     <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView && !summaryPaneHidden">
