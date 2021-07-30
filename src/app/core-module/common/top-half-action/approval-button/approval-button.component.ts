@@ -137,8 +137,8 @@ export class ApprovalButtonComponent implements OnInit {
             this.isApproval = result > 0 ? true : false;
             this.ifExist.emit({'type': "isApproval", value : this.isApproval});       
             this.buttonText = 'Revoke Approvals';
-            this.cancelText = 'No';
-            this.submitText = 'Yes';
+            this.cancelText = 'Cancel';
+            this.submitText = 'Revoke';
             this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
           }
         });
