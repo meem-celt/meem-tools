@@ -730,8 +730,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   bulkAction(event) {
-    var id = this.getBulkSelectedIds();
-    var url = this.getEndActionUrl();
+    let id = this.getBulkSelectedIds();
+    let url = this.getEndActionUrl();
     switch (event) {
       case (DatatableConfig.ARCHIVE):
         this.dataShare.showDialogBox({
@@ -767,8 +767,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   endAction(event) {
-    var id = this.getRowId(event.id);
-    var url = this.getEndActionUrl();
+    let id = this.getRowId(event.id);
+    let url = this.getEndActionUrl();
     switch (event.type) {
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });

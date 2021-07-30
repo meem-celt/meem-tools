@@ -124,14 +124,14 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           text: title,
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
-            this.checkForSumbit();
+            this.checkForSubmit();
           }
         }
       ]
     });
   }
 
-  checkForSumbit() {
+  checkForSubmit() {
     switch (this.buttonText) {
       case 'isNotifyTeam':
         this.notifyTeam();

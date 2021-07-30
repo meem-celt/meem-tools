@@ -95,48 +95,14 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
-                  this.dialogData = {
-                    icon: "icon2-warning",
-                    title: "Submit For Approval",
-                    message: 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?',
-                    actions: [
-                      {
-                        text: "Cancel",
-                        class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                        onClick: () => {}
-                      }, {
-                        text: "Submit",
-                        class: "btn btn-primary sbh-14 btn-lg",
-                        onClick: () => {
-                          this.checkForSumbit();
-                        }
-                      }
-                    ]
-                  };
+                  this.showDialogBox("Submit For Approval", 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?');
                 }
               });
             } else {
               this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
-                  this.dialogData = {
-                    icon: "icon2-warning",
-                    title: "Submit For Approval",
-                    message: 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?',
-                    actions: [
-                      {
-                        text: "Cancel",
-                        class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                        onClick: () => {}
-                      }, {
-                        text: "Submit",
-                        class: "btn btn-primary sbh-14 btn-lg",
-                        onClick: () => {
-                          this.checkForSumbit();
-                        }
-                      }
-                    ]
-                  };
+                  this.showDialogBox("Submit For Approval", 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?');
                 }
               });
             }            
@@ -145,24 +111,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               if (result) {
                 this.isApproval = result > 0 ? true : false;
                 this.isSubmitToCreateDeal = true;
-                this.dialogData = {
-                  icon: "icon2-warning",
-                  title: "Submit",
-                  message: 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?',
-                  actions: [
-                    {
-                      text: "Cancel",
-                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                      onClick: () => {}
-                    }, {
-                      text: "Submit",
-                      class: "btn btn-primary sbh-14 btn-lg",
-                      onClick: () => {
-                        this.checkForSumbit();
-                      }
-                    }
-                  ]
-                };
+                this.showDialogBox("Submit", 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?');
               }
             });
           }
@@ -408,24 +357,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 pushData.adServers =  pushData.adServers.filter(el => el !== 'Fixed'); 
                 this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.loaded = true;
-                this.dialogData = {
-                  icon: "icon2-warning",
-                  title: "Push To Adserver",
-                  message: pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?',
-                  actions: [
-                    {
-                      text: "No",
-                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                      onClick: () => {}
-                    }, {
-                      text: "Yes",
-                      class: "btn btn-primary sbh-14 btn-lg",
-                      onClick: () => {
-                        this.checkForSumbit()
-                      }
-                    }
-                  ]
-                };
+                this.showDialogBox("Push To Adserver", pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?');
                 if(pushData.adServers.length > 1) {
                   pushData.adServers.forEach(adServer => {
                     const server = {type: adServer, name : `Push to ${adServer}`};
@@ -446,6 +378,27 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         }
       });
     }
+  }
+
+  showDialogBox(title: string, message: string) {
+    this.dialogData = {
+      icon: "icon2-warning",
+      title: title,
+      message: message,
+      actions: [
+        {
+          text: "No",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: "Yes",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.checkForSumbit()
+          }
+        }
+      ]
+    };
   }
 
   ngOnDestroy() {
