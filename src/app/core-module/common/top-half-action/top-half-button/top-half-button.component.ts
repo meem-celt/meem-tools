@@ -144,7 +144,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.setToast('Ticket created successfully');
           }
           if (res.is_notified){
-            this.setToast("Notified Successfully");
+            this.setToast("Notification email sent successfully");
           }
         }
       }, () => {
@@ -170,7 +170,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.setToast('Ticket created successfully');
           }
           if (res.is_notified){
-            this.setToast("Notified Successfully");
+            this.setToast("Notification email sent successfully");
           }
         }
       }, () => {
