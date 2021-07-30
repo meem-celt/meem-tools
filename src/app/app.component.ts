@@ -180,6 +180,7 @@ export class AppComponent {
         userpilotSettings.token = undefined;
       }
     });
+  }
     
   loadHotjar() {
     this.preferences.getPreferences().subscribe(result => {
