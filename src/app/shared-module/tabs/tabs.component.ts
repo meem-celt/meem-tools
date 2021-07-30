@@ -71,6 +71,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   result:any;
   showMax:number=2;
   initialLoaded:boolean;
+  initialTabLoaded:boolean=false;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -575,9 +576,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 }
 
 getTabContainerWidth()
-{
-  
+{  
   let tableOptions=document.getElementById("menus");
+
   if(tableOptions){
   let parentWidth=document.getElementById("tabs").offsetWidth;
   let tabContainerWidth=parentWidth-tableOptions.offsetWidth;
@@ -587,10 +588,19 @@ getTabContainerWidth()
     }    
    }
    else{
-    this.getTabs();
-    this.initialLoaded=true;
-  }
- 
+     
+      if(!this.initialLoaded)
+      { 
+        let tabs=document.getElementById('dynamicTabs');
+        if(!tabs){
+          this.getTabs();
+          this.initialLoaded=true;
+        }
+           
+       
+      }
+    }
+  
 }
 
   ngOnDestroy() {
