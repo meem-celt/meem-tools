@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { Utility } from 'src/app/_helper/utils';
 ​
 @Component({
   selector: 'app-cell',
@@ -69,20 +70,20 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (value) {
       if (this.cellColumn && this.cellColumn['override_data_key']) {
         if (this.cellColumn['override_data_key'].includes('.')) {
+          let override_data_key = this.cellColumn['override_data_key'].split('.');
+          override_data_key.shift();
           if (value && value.length >= 1) {
-            let overrideKey = this.cellColumn['override_data_key'].split('.').filter((el, index) => { if (index !== 0) { return el } }).join('.');
-            value = value.map(el => el[overrideKey]);
+            value = value.map(el => Utility.byString(el, override_data_key.join(".")));
           }
         }
       }
 
       if (value.length > 1) {
-        this.truncatedText = value[0].name + ' + ' + (value.length - 1) + ' others';
-        this.text = value.map(el => el.name).toString();
-        this.text = this.text.replace(/,/g, ", ");
-        return value[0].name + ' + ' + (value.length - 1) + ' others';
+        this.truncatedText = value[0] + ' + ' + (value.length - 1) + ' others';
+        this.text = value.join(', ');
+        return value[0] + ' + ' + (value.length - 1) + ' others';
       } else if (value.length === 1) {
-        return value[0].name;
+        return value[0];
       } else {
         return ''
       }
