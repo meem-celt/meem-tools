@@ -46,6 +46,8 @@ export class LeadDetailComponent implements OnInit {
     goalClickName :String;
     reconEditTab;
     reconTab;
+    approvalPaneToggle: boolean;
+    approvalPaneId: number;
 
     dataSubscription: any;
     
@@ -95,6 +97,15 @@ export class LeadDetailComponent implements OnInit {
             this.goalClickId = result['id'].toString();
           }
         });
+
+        //Approval Side Pane 
+        this.dataShare.getApprovalPane().subscribe(result =>{
+          if (this.router.url === result['activeURL']) {
+            this.approvalPaneToggle = result['isOpened'];
+            this.approvalPaneId = result['id'];
+          }
+        });
+
         this.page = DatatableConfig.LEAD_DETAILS;
     }
 

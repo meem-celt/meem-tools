@@ -20,6 +20,7 @@ export class LeadSummaryPaneComponent implements OnInit {
      private service:ApiService) { }
 
   ngOnInit(): void {
+    console.log(this.paneTab);
     this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
       if(res) {
         setTimeout(() => {

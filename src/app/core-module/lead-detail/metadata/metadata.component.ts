@@ -25,6 +25,8 @@ export class LeadMetadataComponent implements OnChanges{
     expandMetaData = false;
     end = 11;
     count: number;
+    isLeadDetail:boolean;
+
     constructor(private service: ApiService,
                 private datePipe: FormatDatePipe,
                 private numberPipe: FormatNumberPipe,
@@ -37,6 +39,13 @@ export class LeadMetadataComponent implements OnChanges{
       if(this.data_dict){
         this.count = Object.keys(this.data_dict).length;
         this.changeDetector.detectChanges();
+      }
+      if(this.router.url.includes('/core/leadDetail/'))
+      {
+        this.isLeadDetail=true;
+      }
+      else{
+        this.isLeadDetail=false;
       }
     }
 
