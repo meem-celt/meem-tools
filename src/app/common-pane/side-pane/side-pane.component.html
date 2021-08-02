@@ -65,7 +65,7 @@
                 </div>             
                 <div *ngIf="!isActionItemField">
                     <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
-                        <app-input-fields [fields]="field" [form]="form" [formName]="formName" *ngIf="!field['isAdditionalField']"></app-input-fields>
+                        <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="!field['isAdditionalField']"></app-input-fields>
                     </div>
                 </div>
                 <div *ngIf="hasAdditionalFields">
@@ -74,7 +74,7 @@
                         <hr class="my-0 ml-2 line">
                     </div>
                     <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
-                        <app-input-fields [fields]="field" [form]="form" [formName]="formName" *ngIf="field['isAdditionalField']"></app-input-fields>
+                        <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="field['isAdditionalField']"></app-input-fields>
                     </div>
                 </div>
                 <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">

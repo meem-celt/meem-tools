@@ -137,10 +137,15 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast('Ticket created successfully');
-          setTimeout(() => {
-            this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
-          }, 2500);
+          if (res.id){
+            setTimeout(() => {
+              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+            }, 2500);
+            this.setToast('Ticket created successfully');
+          }
+          if (res.is_notified){
+            this.setToast("Notification email sent successfully");
+          }
         }
       }, () => {
         this.modalService.hide(22);
@@ -158,10 +163,15 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.modalService.hide(22);
           this.isSubmit = false;
-          this.setToast('Ticket created successfully');
-          setTimeout(() => {
-            this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
-          }, 2500);
+          if (res.id){
+            setTimeout(() => {
+              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+            }, 2500);
+            this.setToast('Ticket created successfully');
+          }
+          if (res.is_notified){
+            this.setToast("Notification email sent successfully");
+          }
         }
       }, () => {
         this.modalService.hide(22);
@@ -185,12 +195,12 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       }, (error) => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast(error.error.message);
+        this.setToast(error.error.message, 5000);
       });
     }
   }
 
-  setToast(msg) {
+  setToast(msg,timeout = 2000) {
     this.snackbarService.add({
       msg: msg,
       action: [
@@ -200,7 +210,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.snackbarService.clear();
           }
         }],
-      timeout: 2000
+      timeout: timeout
     });
   }
 
