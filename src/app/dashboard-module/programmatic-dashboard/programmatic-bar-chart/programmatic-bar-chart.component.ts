@@ -485,7 +485,6 @@ export class ProgrammaticBarChartComponent implements OnInit {
         this.revenueGraphData.series[0].data = data;
       }
       // Sorting Bar graph data in Descending Order
-      console.log(this.revenueGraphData);
       this.revenueGraphData.series.sort((a, b) => b.name - a.name);
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value) => {

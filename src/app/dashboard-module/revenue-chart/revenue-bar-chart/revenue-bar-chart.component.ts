@@ -13,6 +13,7 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { topHalfLoadingAnimation } from '../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../../_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
+import { addMonths } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -178,7 +179,7 @@ export class RevenueBarChartComponent implements OnInit {
   allDimensionsCount = 0;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
-    this.lastYear = this.addMonths(this.lastYear, -12);
+    this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-bar',
@@ -186,7 +187,7 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 10, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
@@ -203,7 +204,7 @@ export class RevenueBarChartComponent implements OnInit {
       } else {
         this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(this.selectedDimension);
       }
-      this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
+      this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
       this.changeDimension(this.selectedDimension);
       this.dimensionsLoaded = true;
     });
@@ -561,10 +562,10 @@ export class RevenueBarChartComponent implements OnInit {
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
-        let currDate = new Date();
-        let m = currDate.getMonth();
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
         let yearname;
-        if (m === 11) {
+        if (currentMonth === 11) {
           yearname = passedYear.value;
         } else {
           yearname = passedYear.value + '-' + year;
@@ -648,10 +649,6 @@ export class RevenueBarChartComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
-  }
-  addMonths(date, months) {
-    date.setMonth(date.getMonth() + months);
-    return date;
   }
 
   ngOnInit() {

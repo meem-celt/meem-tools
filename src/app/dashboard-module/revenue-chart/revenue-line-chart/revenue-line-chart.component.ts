@@ -14,6 +14,7 @@ import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSma
 import { Utility } from 'src/app/_helper/utils';
 import { toDate, startOfYear, add, format } from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { addMonths } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-line-chart',
@@ -191,10 +192,10 @@ export class RevenueLineChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }
       })
     ];
-    this.lastYear = this.addMonths(this.lastYear, -12);
+    this.lastYear = addMonths(this.lastYear, -12);
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.preference.getPreferences().subscribe(result => {
@@ -281,7 +282,7 @@ export class RevenueLineChartComponent implements OnInit {
   actionPerformed(dir) {
     if (dir === 'prevDateRange' && !this.disablePrevRangeButton) {
       this.disableNextRangeButton = false;
-      this.lastYear = this.addMonths(this.lastYear, -12);
+      this.lastYear = addMonths(this.lastYear, -12);
       this.filterForm.controls['year'].value[0].value = this.lastYear.getFullYear();
       if (this.lastYear.getFullYear() <= 2017) {
         this.disablePrevRangeButton = true;
@@ -289,10 +290,10 @@ export class RevenueLineChartComponent implements OnInit {
       this.changeDateRange();
     } else if (dir === 'nextDateRange' && !this.disableNextRangeButton) {
       this.disablePrevRangeButton = false;
-      this.lastYear = this.addMonths(this.lastYear, 12);
+      this.lastYear = addMonths(this.lastYear, 12);
       this.filterForm.controls['year'].value[0].value = this.lastYear.getFullYear();
       this.changeDateRange();
-      let currentYear = this.addMonths(new Date(), -12);
+      let currentYear = addMonths(new Date(), -12);
       if (this.lastYear.getFullYear() === currentYear.getFullYear()) {
         this.disableNextRangeButton = true;
       }
@@ -650,14 +651,10 @@ export class RevenueLineChartComponent implements OnInit {
 
   }
 
-  addMonths(date, months) {
-    date.setMonth(date.getMonth() + months);
-    return date;
-  }
 
   resetDate() {
     this.lastYear = new Date();
-    this.lastYear = this.addMonths(this.lastYear, -12);
+    this.lastYear = addMonths(this.lastYear, -12);
     let ind = this.filterForm.controls['year'].value.findIndex(x => x.name === "Last 1 Year");
     if (ind > -1) {
       this.filterForm.controls['year'].value[ind].value = this.lastYear.getFullYear();
