@@ -496,7 +496,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           loopTab['name'] = value.name;
           loopTab['displayName'] = value.displayName;
           loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
-        if(index<this.showMax-2)
+        if(index<this.showMax-1)
           {
             this.data.push(loopTab);
           } else {
@@ -511,7 +511,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
          this.data = [];
          // Loop through the loop value and generate tabs
         this.result[0].tab.forEach((value, index) => {
-        if(index<this.showMax-1)
+        if(index<this.showMax)
           {
             this.data.push(value);
           } else {
