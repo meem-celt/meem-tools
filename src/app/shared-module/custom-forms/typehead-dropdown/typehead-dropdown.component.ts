@@ -79,7 +79,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
       let urls = Object.keys(this.fields.metaData)
@@ -123,7 +122,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setIDName({ "id": this.form.controls[this.fields.key].value });
         }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
-          this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
+          if (this.fields.url.includes('constants')) {
+            this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
+          } else {
+            this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+          }
         }
       }
       if (!this.dropDown) {

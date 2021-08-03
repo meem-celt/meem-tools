@@ -20,6 +20,7 @@ import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-datatable',
@@ -108,6 +109,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   dataURL: any;
   isCreateFromDatatable: boolean = false;
   buttonConfig = [];
+  isConfigDisabled = false;
+  activeUrl;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -116,6 +119,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private modalService: BsModalService,
+    private utilService: UtilsService
     ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
@@ -326,7 +330,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
       if (result && result.columns) {
         if (result.dataURL) {
-          if (this.urlId) {
+          // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
+          if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
             this.dataURL = result.dataURL + this.urlId;
           } else if (this.customConfig) {
@@ -516,7 +521,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       if (this.externalDatatableFilterParams) {
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
-      let fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
+      // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
+      let fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
       fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
       if (this.dataAPI) {
         this.dataAPI.unsubscribe();
@@ -534,6 +540,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         } else if (this.filters['programmaticPartner']) {
           this.filters['partner__name'] = this.filters['programmaticPartner'];
           delete this.filters['programmaticPartner'];
+        }
+
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
+        } else {
+          delete this.filters['inventory_type'];
         }
 
         this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
@@ -603,7 +615,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (this.limit === 20) {
       swapLimit = 10;
     }
-    const fields = this.externalDatatableFilterParams ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join('__')).join();
+    // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. Refer fetch function above.
+    const fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join('__')).join();
     this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
@@ -960,28 +973,24 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
   }
   
-  createEntity() {
+  async createEntity() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
         if (config && config.type) {
-          switch (config.type) {
-            case 'formWizard':
-              localStorage.removeItem(config.sessionStorage);
-              this.modalService.show(WizardComponent, {
-                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-              });
-              break;
-            case 'sidePane':
-              this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
-              break;
-            case 'lineItemWizard':
-              localStorage.removeItem(config.sessionStorage);
-              this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
-              break;
-            default:
-              break;
+          await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
+            if (isDisabled) {
+              this.isConfigDisabled = isDisabled;
+              if (config['snackbarMessage']) {
+                this.utilService.setToast(config['snackbarMessage']);
+              }
+              return;
+            }
+          });
+          if (!this.isConfigDisabled) {
+            this.utilService.setCreateEntityForm(config);
+          } else {
+            this.isConfigDisabled = false;
           }
         }
       }
@@ -994,6 +1003,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     if (Number.isInteger(Number(urls[urls.length - 1]))) {
       url = urls.splice(0, urls.length - 1).join("/");
     }
+    this.activeUrl = url;
     this.pageConfig.getButtonConfig(url).subscribe(result => {
       if (result) {
         result.reverse().forEach(el => {

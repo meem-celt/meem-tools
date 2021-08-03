@@ -86,6 +86,18 @@ export class ErrorHandlerComponent implements OnInit {
     if(this.errorTable) {
       if(this.isErrorAlreadyExists(err) === -1) {
         this.appendErrorToStartOfArray(err);
+      } else {
+        const data = this.errorTable[this.isErrorAlreadyExists(err)]
+        if (data['errorDetails'] && err['errorDetails']) {
+          this.setClientNameConvention(err);
+          const isErrArraySame = (data['errorDetails'].length == err['errorDetails'].length) && data['errorDetails'].every((element, index) => {
+            return element === err['errorDetails'][index];
+          });
+          if (!isErrArraySame) {
+            this.removeError(err['id'].toString());
+            this.appendErrorToStartOfArray(err);
+          }
+        }
       }
     } else {
       this.errorTable = [];

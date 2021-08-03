@@ -119,6 +119,7 @@ import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatabl
 import { UploadComponent } from './upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
@@ -140,6 +141,9 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
+import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
+import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -238,6 +242,7 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     TargetingComponent,
     ImageUploadComponent,
     ToggleFieldComponent,
@@ -258,7 +263,10 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
     ClientNameConventionPipe,
-    ApprovalButtonComponent
+    ApprovalButtonComponent,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   imports: [
     CommonModule,
@@ -309,6 +317,7 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
     RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
     UploadModalComponent,
@@ -327,7 +336,10 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
     TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    ApprovalButtonComponent
+    ApprovalButtonComponent,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   providers: [
     FormatNumberPipe,

@@ -56,7 +56,14 @@ export class FilePreviewComponent {
 
   openEditModal() {
     this.closeModal();
-    this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': this.docFormGroup, 'docs': [...this.docs], 'currentDoc': this.currentDoc, 'isGenericComponent': this.isGenericComponent, 'isScreenShotComponent': this.isScreenShotComponent });
+    this.dataShare.setUploadModal({ 
+      'isOpened': true, 
+      'formGroupName': this.docFormGroup, 
+      'docs': [...this.docs], 
+      'currentDoc': this.currentDoc, 
+      'isGenericComponent': this.isGenericComponent, 
+      'isScreenShotComponent': this.isScreenShotComponent
+    });
   }
 
   openDeleteModal() {
