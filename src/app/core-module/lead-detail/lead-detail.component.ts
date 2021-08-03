@@ -18,98 +18,6 @@ import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimat
 })
 
 export class LeadDetailComponent implements OnInit {
-<<<<<<< HEAD
-    @ViewChild('title') title: ElementRef;
-    private routeSub: Subscription;
-    id: number;
-    data: any;
-    data_dict: {};
-    end = 3;
-    count: number;
-    leadOptionsCount: number;
-    expand = false;
-    expandMetaData = false;
-    expandDeliveryStatus = false;
-    lineItemPaneToggle: boolean;
-    editButtonToggle: boolean;
-    goalPaneToggle: boolean;
-    summaryPaneHidden: boolean;
-    expandTableView=false;
-    page: string;
-    lineItemClickId: number;
-    goalClickId: number;
-    loaded = false;
-    metaDataLoaded = false;
-    revenueReconcilationToggle: boolean;
-    revenueReconcilationEditToggle: boolean;
-    leadDetailInfo: any;
-    contextualPageName: string;
-    goalClickName :String;
-    reconEditTab;
-    reconTab;
-    approvalPaneToggle: boolean;
-    approvalPaneId: number;
-
-    dataSubscription: any;
-    
-    @ViewChild('leadOptions') leadOptions: ElementRef;
-    constructor(private route: ActivatedRoute,
-        private router: Router,
-        private service: ApiService,
-        private dataShare: DataShareService,
-        private changeDetector : ChangeDetectorRef,
-        private breadcrumbService: BreadcrumbService) {
-        this.dataShare.toggleEditPencilTopHeaderState(true);
-
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-            }
-        });
-        this.dataShare.getLineItemPane().subscribe(result => {
-          if (this.router.url === result['activeURL']) {
-            this.lineItemPaneToggle = result['isOpened'];
-            this.lineItemClickId = result['id'];
-          }
-        });
-        this.dataShare.getGoalPane().subscribe(result => {
-          if (this.router.url === result['activeURL']) {
-            this.goalPaneToggle = result['isOpened'];
-            this.goalClickId = result['id'];
-          }
-        });
-
-        this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-          if (this.router.url === result['activeURL']) {
-            this.revenueReconcilationToggle = result['isOpened'];
-            this.reconTab = result['tab'];
-            this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };  
-          }
-        });
-        
-        this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
-          if (this.router.url === result['activeURL']) {
-             this.revenueReconcilationEditToggle = result['isOpened'];
-             this.goalClickName = result['name'];
-             this.reconEditTab = result['tab'];
-             this.leadDetailInfo = { 'name' : result['name'], 'id': result['id'] , 'leadName' : result['leadName'] , 'leadId' : result['leadId'] };
-          }
-          if(result['id']) {
-            this.goalClickId = result['id'].toString();
-          }
-        });
-
-        //Approval Side Pane 
-        this.dataShare.getApprovalPane().subscribe(result =>{
-          if (this.router.url === result['activeURL']) {
-            this.approvalPaneToggle = result['isOpened'];
-            this.approvalPaneId = result['id'];
-          }
-        });
-
-        this.page = DatatableConfig.LEAD_DETAILS;
-    }
-=======
   @ViewChild('title') title: ElementRef;
   private routeSub: Subscription;
   id: number;
@@ -138,12 +46,17 @@ export class LeadDetailComponent implements OnInit {
   goalClickName: String;
   reconEditTab;
   reconTab;
->>>>>>> 0dc2e154eed9bb8646fd2fc482f98c4ac3c90988
 
   /* Variables for Tickets Pane */
   ticketPaneToggle: boolean = false;
   ticketClickId: string;
   editTicketButtonToggle: boolean = false;
+
+  leadApprovalToggle: boolean;
+  paneKey: string;
+  leadClickName:string;
+  leadClickId:string;
+  summaryPaneTab;
 
   dataSubscription: any;
 
@@ -207,6 +120,16 @@ export class LeadDetailComponent implements OnInit {
         this.goalClickId = result['id'].toString();
       }
     });
+
+    this.dataShare.getApprovalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+           this.leadApprovalToggle = result['isOpened'];
+           this.leadClickId = result['id'];
+           this.leadClickName = result['name'];
+           this.summaryPaneTab = result['tab'];
+      }
+    });
+
     this.page = DatatableConfig.LEAD_DETAILS;
   }
 
@@ -292,16 +215,6 @@ export class LeadDetailComponent implements OnInit {
       width = 'col-12';
     }
 
-<<<<<<< HEAD
-    toggleApprovalPane() {
-      // open Approve side pane 
-      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': this.id });
-    }
-    ngOnDestroy() {
-      localStorage.removeItem('leadId');
-      this.dataSubscription.unsubscribe();
-    }
-=======
     return width;
   }
 
@@ -324,5 +237,4 @@ export class LeadDetailComponent implements OnInit {
     localStorage.removeItem('leadId');
     this.dataSubscription.unsubscribe();
   }
->>>>>>> 0dc2e154eed9bb8646fd2fc482f98c4ac3c90988
 }

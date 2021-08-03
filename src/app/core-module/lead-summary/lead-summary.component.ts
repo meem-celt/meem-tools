@@ -46,15 +46,13 @@ export class LeadSummaryComponent implements OnInit {
            this.leadClickId = result['id'];
            this.leadClickName = result['name'];
            this.summaryPaneTab = result['tab'];
-      }   
+      }
     });
 
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
 
-  ngOnInit() {
-    
-  }
+  ngOnInit() {  }
 
   toggleView(event) {
     this.hide = event;

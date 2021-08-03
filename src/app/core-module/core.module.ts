@@ -41,6 +41,7 @@ import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-
 import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
+import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component';
 @NgModule({
   declarations: [
     InfoComponent,
@@ -71,7 +72,7 @@ import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
-    ApprovalTabComponent
+    ApprovalTabComponent,
   ],
   imports: [
     CommonModule,
@@ -83,7 +84,8 @@ import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-
     TooltipModule.forRoot(),
     SnackbarModule,
     RouterModule,
-    CommonPaneModule
+    CommonPaneModule,
+    LeadMetadataComponent
   ],
   exports: [
     LeadGoalPaneComponent,
@@ -94,7 +96,8 @@ import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
-    ApprovalTabComponent
+    ApprovalTabComponent,
+    LeadMetadataComponent
   ],
   providers: [
     SnackbarService
