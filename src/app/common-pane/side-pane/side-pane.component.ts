@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
@@ -43,6 +43,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   customFields;
   addFieldsBasedOnValues;
   hasUploadComponent: boolean = false;
+  uploadFormGroup: string = '';
   hasAdditionalFields = false;
   addActionItemMetaData;
   isActionItemField = false;
@@ -152,6 +153,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
     if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
       this.hasUploadComponent = true;
+    }
+    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['uploadFormGroup']) {
+      this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
     }
     this.dynamicValueChangeListener(formData);
   }
@@ -392,12 +396,16 @@ export class SidePaneComponent implements OnInit, OnChanges {
         } else if (this.formMeta && this.formMeta['reloadTab']) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
+        } else if (this.formMeta && this.formMeta['redirectUrl']) {
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
         } else {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
       }
     }
-    this.dataShare.setUploadModalReset(true);
+    setTimeout(() => {
+      this.dataShare.setUploadModalReset(true);
+    }, 2000);
   }
 
   dialogToClose() {
@@ -432,7 +440,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.hasAdditionalFields = false;
     this.isActionItemField = false;
     this.parentEntityData = [];
-    this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
   }
 
@@ -506,7 +513,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
-
         this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {

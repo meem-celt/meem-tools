@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="form-group has-feedback">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
-  <label [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''" class="text-uppercase ts6 " [attr.for]="fields.key">
-    <span [ngClass]="fields.showLabel && isSameComponent ? 'd-block' : 'd-none'">{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+  <label *ngIf="fields.showLabel && isSameComponent" [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''" class="text-uppercase ts6 " [attr.for]="fields.key">
+    <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
     <span *ngIf="fields.showIsOptional">OPTIONAL</span>
 </label>
   <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">

@@ -12,9 +12,9 @@
     <div dropdown  class="dropdown" *ngIf="dynamicTabData.length > 0">
         <a (click)="loadDynamicTab(selectedTabOption)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
             {{selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
-            <span class="ic-12 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
+            <span class="ic-14 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
                 (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
-                [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                [ngClass]="isDynamicTabExpanded ? 'icon2-dropdown-up' : 'icon2-dropdown'"></span>
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
             <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
