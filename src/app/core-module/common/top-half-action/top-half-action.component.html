@@ -45,51 +45,5 @@
         </div>
         <app-top-half-button [ngClass]="!isApproval ? 'mr-4' : ''"></app-top-half-button>
     </div>
-    <div [ngClass]="isApproval ? 'col-3 ml-4' : 'col-2 ml-4'" class="top-half-button" *ngIf="!pushToMultipleGoals && loaded">
-        <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()"
-            class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important"> <span
-                class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>{{ buttonText }}</button>
-    </div>
-    <div *ngIf="pushToMultipleGoals && loaded" [ngClass]="isApproval ? 'col-3 ml-2' : 'col-2 ml-2'">
-        <div *ngTemplateOutlet="pushMultipleGoals"></div>        
-    </div>
+    <app-approval-button (ifExist)="checkIfExist($event)"></app-approval-button>
 </div>
-
-<ng-template #closeConfirmModal>
-    <div class="close-confirm-modal bw-color">
-        <div class="position-absolute w-100 h-100 spinner" *ngIf="isSubmit">
-            <div class="d-flex text-center align-items-center">
-              <span class="spinner-border text-primary align-middle"></span>
-            </div>
-          </div>
-        <div class="modal-body p-4">
-            <div class="row">
-                <div class="col">
-                    {{ confirmModalText }}
-                </div>
-            </div>
-        </div>
-        <div class="footer row m-0">
-            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isSubmit"
-            [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'">{{ cancelText }}</button>
-            <button (click)="checkForSumbit()" class="btn modal-btn btn-primary" [disabled]="isSubmit"
-            [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'">{{ submitText }}</button>
-        </div>
-    </div>
-</ng-template>
-
-<ng-template #pushMultipleGoals>
-    <button *ngIf="isApproval && adServerPush.length >= 2" (clickOutside)="show=false"
-        class="btn btn-primary btn-md t-12 align-middle" style="display: block !important">
-        <div class="d-flex flex-row">
-            <span (click) = "openConfirmModal();setConfirmationText({type: 'all Ad', name : 'Push to all Ad Servers'});show=false">
-            <span class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>
-            <span class="text-nowrap">{{ buttonText }}</span>
-            </span>
-            <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-16 pl-2" (click)="show = !show"></span>
-        </div>
-    </button>
-    <div class="positon-absolute dropdown-content" *ngIf="show">
-        <div class="dropdown-options cursor" *ngFor="let opt of adServerPush" (click)="openConfirmModal();setConfirmationText(opt); show=false">{{opt.name}}</div>
-    </div>
-</ng-template>

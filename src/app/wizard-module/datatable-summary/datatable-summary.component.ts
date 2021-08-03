@@ -17,8 +17,15 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   limit = 14;
   activeGoalData: any;
   activeDTTabData: any;
+  bulkOperationType: string;
 
-  constructor() { }
+  constructor() {
+    this.setBulkOperationType();
+  }
+
+  setBulkOperationType() {
+    this.bulkOperationType = sessionStorage.getItem("bulkOperationType");
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (!changes.submit.firstChange) {

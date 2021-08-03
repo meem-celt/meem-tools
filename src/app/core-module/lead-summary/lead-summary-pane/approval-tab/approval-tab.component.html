@@ -13,16 +13,23 @@
       <accordion-group [isOpen]="isApprovalStateOpen[i]" (isOpenChange)="toggleChevron(i,$event)">
         <div class="d-flex flex-row align-items-center" accordion-heading>
           <div class="d-flex flex-row align-items-center col-8 pl-0">
-            <div class="text-nowrap sbh-14 black-color fw-400">{{ element.name }}</div>
+            <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses placement="left">{{ element.name }}</div>
             <div class="text-nowrap pl-3 sbh-12 sg-color fw-400">
-              <span *ngIf="element.isApproved" class="icon2-ready pr-1" style="font-size: 14px;"><span
+              <span *ngIf="element.isApproved" class="icon2-ready pr-1 align-middle" style="font-size: 16px;"><span
                   class="path1"></span><span class="path2"></span></span>
-              <span *ngIf="!element.isApproved" class="icon2-pending pr-1 align-middle" style="font-size: 14px;"></span>
-              {{ element.isApproved ? 'Approved' : 'Pending Approval' }}</div>
+              <span *ngIf="!element.isApproved && !element.isRejected" class="icon2-pending pr-1 align-middle"
+                style="font-size: 18px;"></span>
+              <span *ngIf="element.isRejected" class="icon2-cross mr-1 p-1 align-middle rounded-circle reject failed-color" style="font-size: 8px;"></span>
+              <span>{{ element.isApproved ? 'Approved' : element.isRejected ? 'Rejected' : 'Pending Approval' }}</span></div>
           </div>
           <div class="col-4 px-0 d-flex flex-row justify-content-end pr-2 align-items-center">
-            <button class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5"
-              (click)="openConfirmModal(element.name)" *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
+            <button type="button" class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state"
+              (click)="openConfirmModal(element.name, 'Approve')"
+              *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
+            <button type="button" class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 hover-state"
+              (click)="openConfirmModal(element.name, 'Reject')" *ngIf="!element.isRejected && element.isCurrentUser"
+              [disabled]="element.isRejected"
+              [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>
             <span class="float-right pull-right mx-2">
               <span [ngClass]="isApprovalStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             </span>
@@ -33,7 +40,7 @@
           <div class="sbh-12 d-color mt-2 fw-400" [ngClass]="approver.hasApproved ? 'op1' : 'op8'">
             {{approver.user__username}} <span *ngIf="approver.history_time"> ( {{approver.history_time}} )</span></div>
         </div>
-        <div *ngIf ="element.approvers && element.approvers.length === 0" class="text-start t-12 blue-haze-color mt-3">
+        <div *ngIf="element.approvers && element.approvers.length === 0" class="text-start t-12 blue-haze-color mt-3">
           No Approvers Assigned
         </div>
       </accordion-group>
@@ -41,9 +48,13 @@
     </accordion>
     <div class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
   </div>
+  <footer>
+    <button type="button" class="btn btn-block revoke-button mx-4 hover-state"  (click)="openConfirmModal('', 'Revoke Approval')">Revoke Approvals</button>
+</footer>
 </div>
 <div *ngIf="is_no_approval_required">
-  <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Approvals required for this {{ 'lead' | clientNameConvention | async }}
+  <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Approvals required for this
+    {{ 'lead' | clientNameConvention | async }}
   </div>
 </div>
 
@@ -57,15 +68,15 @@
     <div class="modal-body p-4">
       <div class="row">
         <div class="col">
-          Are you sure you want to approve {{ 'lead' | clientNameConvention | async }} and all the line items under it?
+          {{ confirmModalText }}
         </div>
       </div>
     </div>
     <div class="footer row m-0">
       <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isLeadApproving"
-        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'">Cancel</button>
-      <button (click)="approveLead()" class="btn modal-btn btn-primary" [disabled]="isLeadApproving"
-        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'">Approve</button>
+        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'"> {{ cancelText }} </button>
+      <button (click)="approveOrRejectLead()" class="btn modal-btn btn-primary" [disabled]="isLeadApproving"
+        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'"> {{ submitText }} </button>
     </div>
   </div>
 </ng-template>
