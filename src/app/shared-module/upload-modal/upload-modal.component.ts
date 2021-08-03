@@ -606,6 +606,10 @@ export class UploadModalComponent {
     });
   }
 
+  closeDeleteModal() {
+    this.modalService.hide(2);
+  }
+
   showDeleteSuccessToast() {
     this.snackbarService.add({
       msg: 'Document deleted successfully.',

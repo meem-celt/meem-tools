@@ -138,6 +138,7 @@ import { ClientNameConventionService } from '../_services/clientNameConvention.s
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
+import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
@@ -259,6 +260,7 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
     ClientNameConventionPipe,
+    ApprovalButtonComponent,
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent
@@ -331,6 +333,7 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
     TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
+    ApprovalButtonComponent,
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent
