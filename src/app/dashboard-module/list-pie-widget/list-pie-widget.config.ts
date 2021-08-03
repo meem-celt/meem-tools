@@ -3,121 +3,117 @@ export const listPieWidgetcConfig = {
         "view": "list",
         "highlighter": true,
         "content_type": "dsrmeeting",
-        "dataurl": "core/dsrmeeting/?fields=id,name,advertiser__name,meetingDateTime&depth=1&meetingDateTime__range={0}&user_id={1}",
+        "dataUrl": "core/dsrmeeting/?fields=id,name,advertiser__name,meetingDateTime&depth=1&meetingDateTime__range={0}&user_id={1}",
         "dropdown_type": "date",
         "showIcon": false,
         "empty_state": "No meetings scheduled.",
         "data": {
             "highlighter": {
-                "datakey": "meetingDateTime",
+                "dataKey": "meetingDateTime",
                 "function_class": "meetingHighter"
             },
             "title": {
-                "datakey": "name",
-                "class": "t-12 w-color"
+                "dataKey": "name",
+                "class": "mb-2 t-12 w-color"
             },
             "sub-title": {
-                "datakey": "advertiser__name",
-                "class": "t-10 shadow-blue-color"
+                "dataKey": "advertiser__name",
+                "class": "sbh-10 l-color"
             },
             "right-title": {
-                "datakey": "meetingDateTime",
+                "dataKey": "meetingDateTime",
                 "function_view": "todayCheckTop",
-                "class": "t-10 w-color"
+                "class": "t-12 w-color"
             },
             "right-sub-title": {
-                "datakey": "meetingDateTime",
+                "dataKey": "meetingDateTime",
                 "function_view": "todayCheckBottom",
-                "class": "t-10 shadow-blue-color"
-            },
-            "onClick_parameter": "id"
+                "class": "sbh-10 l-color"
+            }
         }
     },
     "special_dates": {
         "view": "list",
         "highlighter": false,
         "content_type": "contact",
-        "dataurl": "core/contact/?fields=name,advertiser__name,primary_phone,primary_email,type&birthday__range={0}&marriage_anniversary__range={0}&ordering=-name",
+        "dataUrl": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,type&birthday__range={0}&marriage_anniversary__range={0}&ordering=-name",
         "dropdown_type": "date",
         "showIcon": false,
         "empty_state": "No events to show.",
         "data": {
             "icon": {
-                "datakey": "type",
+                "dataKey": "type",
                 "function_class": "specialDateIcon"
             },
             "title": {
-                "datakey": "name",
+                "dataKey": "name",
                 "class": "t-12 w-color"
             },
             "sub-title": {
-                "datakey": "advertiser__name",
+                "dataKey": "advertiser__name",
                 "class": "t-10 shadow-blue-color",
                 "hoverDataKey": ["primary_phone", "primary_email"]
-            },
-            "onClick_parameter": "" // need to ask
+            }
         }
     },
     "action_items": {
         "view": "both",
         "highlighter": false,
         "content_type": "actionItems",
-        "dataurl": "core/actionItems/?fields=id,name&daterange__range={0}&object_status={2}&user_id={1}",
+        "dataUrl": "core/actionItems/?fields=id,name,advertiser__name&daterange__range={0}&user_id={1}&object_status={2}&view={3}",
         "dropdown_type": "date",
         "showIcon": false,
-        "empty_state": "No action items {0}.",
+        "empty_state": "No action items {2}.",
         "data": {
             "title": {
-                "datakey": "name",
+                "dataKey": "name",
                 "class": "t-12 w-color"
             },
             "sub-title": {
-                "datakey": "", // need to ask
+                "dataKey": "advertiser__name",
                 "class": "t-10 shadow-blue-color",
             },
             "right-title": {
-                "datakey": "meetingDateTime",
+                "dataKey": "meetingDateTime",
                 "function_class": "statusColor",
                 "class": "t-10 w-color"
             },
             "right-sub-title": {
-                "datakey": "meetingDateTime",
+                "dataKey": "meetingDateTime",
                 "function_view": "todayCheckBottom",
                 "class": "t-10 shadow-blue-color"
-            },
-            "onClick_parameter": "id"
+            }
         },
         "data_pie_chart": {
-            "pie_chart": {
-                "dataURL": [
-                    { 
-                        "title": "overdue",
-                        "dataURL": "core/actionItems/count/?object_status=overdue&daterange__range={0}&user_id={1}",
-                    }, {
-                        "title": "Pending within SLA",
-                        "dataURL": "core/actionItems/count/?object_status=Pending within SLA&daterange__range={0}&user_id={1}",
-                    }, {
-                        "title": "resolved",
-                        "dataURL": "core/actionItems/count/?object_status=resolved&daterange__range={0}&user_id={1}",
-                    }
-                ]
-            },
+            "dataUrl": "core/actionItems/count/?daterange__range={0}&user_id={1}&object_status={2}&view={3}",
+            "pie_chart": [
+                { 
+                    "title": "overdue",
+                    "color": "failed"
+                }, {
+                    "title": "pending within SLA",
+                    "color": "orange-peel"
+                }, {
+                    "title": "resolved",
+                    "color": "live-green"
+                }
+            ],
             "bottom_data": [
                 {
                     "text": "Created Today",
-                    "dataURL": "core/actionItems/count/?object_status=created&daterange__range={0}&user_id={1}"
+                    "value": "created"
                 },
                 {
                     "text": "Resolved Today",
-                    "dataURL": "core/actionItems/count/?object_status=resolved&daterange__range={0}&user_id={1}"
+                    "value": "resolved"
                 },
                 {
                     "text": "SLA Ending Today",
-                    "dataURL": "core/actionItems/count/?object_status=SLA ending&daterange__range={0}&user_id={1}"
+                    "value": "SLA ending"
                 },
                 {
                     "text": "Re-opened Today",
-                    "dataURL": "core/actionItems/count/?object_status=reopened&daterange__range={0}&user_id={1}"
+                    "value": "reopened"
                 }
             ]
         }
@@ -126,62 +122,60 @@ export const listPieWidgetcConfig = {
         "view": "both",
         "highlighter": false,
         "content_type": "ticket",
-        "dataurl": "core/ticket/?fields=id,name,due_date&daterange__range={0}&user_id={1}&object_status={2}",
+        "dataUrl": "core/ticket/?fields=id,name,advertiser__name&daterange__range={0}&user_id={1}&object_status={2}&view={3}",
         "dropdown_type": "date",
         "showIcon": false,
-        "empty_state": "No action items {0}.",
+        "empty_state": "No tickets {2}.",
         "data": {
             "title": {
-                "datakey": "name",
+                "dataKey": "name",
                 "class": "t-12 w-color"
             },
             "sub-title": {
-                "datakey": "", // need to ask
+                "dataKey": "advertiser__name",
                 "class": "t-10 shadow-blue-color",
             },
             "right-title": {
-                "datakey": "due_date",
+                "dataKey": "meetingDateTime",
                 "function_class": "statusColor",
-                "function_view": "dateDifference",
-                "class": "t-10"
+                "class": "t-10 w-color"
             },
             "right-sub-title": {
-                "datakey": "due_date",
+                "dataKey": "meetingDateTime",
+                "function_view": "todayCheckBottom",
                 "class": "t-10 shadow-blue-color"
-            },
-            "onClick_parameter": "id"
+            }
         },
         "data_pie_chart": {
-            "pie_chart": {
-                "dataURL": [
-                    { 
-                        "title": "overdue",
-                        "dataURL": "core/ticket/count/?object_status=overdue&daterange__range={0}&user_id={1}",
-                    }, {
-                        "title": "Pending within SLA",
-                        "dataURL": "core/ticket/count/?object_status=Pending within SLA&daterange__range={0}&user_id={1}",
-                    }, {
-                        "title": "resolved",
-                        "dataURL": "core/ticket/count/?object_status=resolved&daterange__range={0}&user_id={1}",
-                    }
-                ]
-            },
+            "dataUrl": "core/ticket/count/?daterange__range={0}&user_id={1}&object_status={2}&view={3}",
+            "pie_chart": [
+                { 
+                    "title": "overdue",
+                    "color": "failed"
+                }, {
+                    "title": "pending within SLA",
+                    "color": "orange-peel"
+                }, {
+                    "title": "resolved",
+                    "color": "live-green"
+                }
+            ],
             "bottom_data": [
                 {
                     "text": "Created Today",
-                    "dataURL": "core/ticket/count/?object_status=created&daterange__range={0}&user_id={1}"
+                    "value": "created"
                 },
                 {
                     "text": "Resolved Today",
-                    "dataURL": "core/ticket/count/?object_status=resolved&daterange__range={0}&user_id={1}"
+                    "value": "resolved"
                 },
                 {
                     "text": "SLA Ending Today",
-                    "dataURL": "core/ticket/count/?object_status=SLA ending&daterange__range={0}&user_id={1}"
+                    "value": "SLA ending"
                 },
                 {
                     "text": "Re-opened Today",
-                    "dataURL": "core/ticket/count/?object_status=reopened&daterange__range={0}&user_id={1}"
+                    "value": "reopened"
                 }
             ]
         }
