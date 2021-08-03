@@ -2,7 +2,6 @@
     backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
-
 <div id="dynamicTabs" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
     <a [style.display]="!isShowAble? 'none': ''" *ngFor="let d of data" class="nav-link loadingAnim"
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
@@ -12,7 +11,7 @@
     </a>
     <div dropdown  class="dropdown" *ngIf="dynamicTabData.length > 0">
         <a (click)="loadDynamicTab(selectedTabOption)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
-            {{selectedTabOption.displayName?selectedTabOption.displayName: selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
+            {{selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
             <span class="ic-12 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
                 (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
                 [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
@@ -20,7 +19,7 @@
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
             <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
                 <li role="menuitem" (click)="loadDynamicTab(option)">
-                    <a class="dropdown-item t-12 py-2">{{ option.displayName ?option.displayName:option.name}} {{ getRowCount(option.name,
+                    <a class="dropdown-item t-12 py-2">{{ option.displayName ? option.displayName : option.name}} {{ getRowCount(option.name,
                         option.countEndPoint) }}</a>
                 </li>
             </ng-container>
@@ -67,4 +66,3 @@
         <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
     </div>
 </ng-template>
-<span id="spacer" style="visibility:hidden; white-space: nowrap;padding-left: 16px;padding-right: 16px;height:0px;"></span>

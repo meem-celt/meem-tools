@@ -101,10 +101,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     this.urlId = this.route.snapshot.paramMap.get("id"); 
   }
 
-  ngOnInit(){
-   
-  }
-
   ngAfterViewChecked(){
     if(this.initialLoaded)
     {
@@ -213,13 +209,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     return data.filter(item => item.name !== option.name);
   }
 
-  getData(page_name) {
-    
-    this.service.getTabConfiguration(page_name).subscribe((result) => {
-      this.rowCount = {};
-      this.dynamicTabData = [];  
-      this.result=result;
-      this.getTabContainerWidth();
+  getData(pageName) {
+        this.service.getTabConfiguration(pageName).subscribe((result) => {
+        this.rowCount = {};
+        this.dynamicTabData = [];
+        this.result = result;
+        this.getTabContainerWidth();
     });
 
   }
@@ -481,28 +476,27 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
   }
 
-  getTabs()
-  {
-    this.data=[];
-    this.dynamicTabData=[];
+  // Function to get Tabs
+  getTabs() {
+    this.data = [];
+    this.dynamicTabData = [];
     if (this.result && this.result[0]) {
       if (this.loopValue !== undefined && this.loopValue.length > 0) {
-        // Load the overall tab 
+        // Load the overall tab
         this.data = [this.result[0].tab[0]];
         // Loop through the loop value and generate tabs
         this.loopValue.forEach((value, index) => {
-          let loopTab = { ...this.result[0].tab[1] };
+          const loopTab = { ...this.result[0].tab[1] };
           loopTab['countEndPoint'] = loopTab['countEndPoint'];
           loopTab['name'] = value.name;
           loopTab['displayName'] = value.displayName;
           loopTab['orderingNumber'] = loopTab['orderingNumber'] + index;
-        if(index<this.showMax-1)
-          {
+          if (index < this.showMax - 2) {
             this.data.push(loopTab);
           } else {
             this.dynamicTabData.push(loopTab);
           }
-        })
+        });
         if (this.dynamicTabData.length > 0) {
           this.selectedTabOption = this.dynamicTabData[0];
         }
@@ -510,15 +504,14 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
          this.data = [];
          // Loop through the loop value and generate tabs
-        this.result[0].tab.forEach((value, index) => {
-        if(index<this.showMax)
-          {
+         this.result[0].tab.forEach((value, index) => {
+           if ( index < this.showMax) {
             this.data.push(value);
           } else {
             this.dynamicTabData.push(value);
           }
-        })
-        if (this.dynamicTabData.length > 0) {
+         });
+         if (this.dynamicTabData.length > 0) {
           this.selectedTabOption = this.dynamicTabData[0];
         }
       }
@@ -530,78 +523,58 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
   }
 
-  //Function to get Width of Tab Container
-  calculateTabWidth(tabContainerWidth:number)
-  {   
-    let tabLength=0;    
-    let index=0;
+  // Function to get Width of Tab Container
+  calculateTabWidth(tabContainerWidth: number) {
     if (this.loopValue !== undefined && this.loopValue.length > 0) {
-        let spacer=document.getElementById("spacer");
-        spacer.innerText="Overall (0)";
-        tabLength=tabLength+spacer.offsetWidth;
-        index++;
-        this.loopValue.forEach(element => {        
-        if(spacer){
-        spacer.innerHTML=element.displayName;
-        tabLength=tabLength+spacer.offsetWidth;
-        if(tabLength<tabContainerWidth)   
-           { 
-            index++;
-           }          
-        }
-     
-     });
-     this.showMax=index;
-     this.getTabs(); 
-    }
-    else{
-      if(this.result){
-        this.result[0].tab.forEach(element => {
-        let spacer=document.getElementById("spacer");
-        if(spacer){
-        spacer.innerHTML=element.displayName;
-        tabLength=tabLength+spacer.offsetWidth;
-        if(tabLength<tabContainerWidth)   
-           { 
-            index++;
-           }          
-        }
-     
-     });
-     this.showMax=index;
-     this.getTabs();      
-    }
-    }
-   
-}
-
-getTabContainerWidth()
-{  
-  let tableOptions=document.getElementById("menus");
-
-  if(tableOptions){
-  let parentWidth=document.getElementById("tabs").offsetWidth;
-  let tabContainerWidth=parentWidth-tableOptions.offsetWidth;
-  if(tabContainerWidth){   
-    this.calculateTabWidth(tabContainerWidth*0.7);
-    this.initialLoaded=false;
-    }    
-   }
-   else{
-     
-      if(!this.initialLoaded)
-      { 
-        let tabs=document.getElementById('dynamicTabs');
-        if(!tabs){
-          this.getTabs();
-          this.initialLoaded=true;
-        }
-           
-       
+        this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
+        this.getTabs();
+    } else {
+      if ( this.result ) {
+       this.showMax = this.getMaxIndex(this.result[0].tab, false, tabContainerWidth);
+       this.getTabs();
       }
     }
-  
-}
+  }
+
+// Function to get Container Width
+getTabContainerWidth() {
+  const tableOptions = document.getElementById('menus');
+  if (tableOptions) {
+    const parentWidth = document.getElementById('tabs').offsetWidth;
+    const tabContainerWidth = parentWidth - tableOptions.offsetWidth;
+    if (tabContainerWidth) {
+         this.calculateTabWidth(tabContainerWidth * 0.8);
+         this.initialLoaded = false;
+    }
+   } else {
+      if (!this.initialLoaded) {
+                const tabs = document.getElementById('dynamicTabs');
+                if (!tabs) {
+                            this.getTabs();
+                            this.initialLoaded = true;
+        }
+       }
+    }
+  }
+
+  // Function to Get Maximum Count of Tabs That can be Displayed
+    getMaxIndex(array: any, isIndirect: boolean, tabContainerWidth: number): number {
+    let tabLength = 0;
+    let index = 0;
+    array.forEach(element => {
+      if (isIndirect) {
+          tabLength = 100;
+          tabLength = tabLength + (element.name.length + 6) * 7 + 32;
+         } else {
+           tabLength = tabLength + (element.displayName.length + 6) * 7 + 32;
+         }
+      if (tabLength < tabContainerWidth) {
+          index++;
+         }
+    });
+    console.log(tabLength);
+    return index;
+  }
 
   ngOnDestroy() {
     this.documentReloadSubscription.unsubscribe();
