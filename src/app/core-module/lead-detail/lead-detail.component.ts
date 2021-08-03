@@ -202,6 +202,10 @@ export class LeadDetailComponent implements OnInit {
       this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
     }
 
+    toggleApprovalPane() {
+      // open Approve side pane 
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': this.id });
+    }
     ngOnDestroy() {
       localStorage.removeItem('leadId');
       this.dataSubscription.unsubscribe();

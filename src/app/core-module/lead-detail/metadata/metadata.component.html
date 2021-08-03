@@ -4,7 +4,9 @@
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
       *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting !='icons' && data.value.formatting !== 'array'" appEllipses>
        <span *ngIf="!isLeadDetail">{{ data.value.value }}</span>
-       <span *ngIf="isLeadDetail && data.value.name=='Approvers'"><button type="button" class="btn btn-link btn-md t-12 ts6">{{ data.value.value }}</button></span> 
+       <span *ngIf="isLeadDetail && data.value.name=='Approvers'">
+         <button type="button" (click)="toggleApprovalPane()" class="btn btn-link btn-md t-12 ts6">{{ data.value.value }}</button>
+        </span> 
     </div>
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
     *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting === 'array'" arrayExpand>{{ data.value.value
@@ -42,4 +44,7 @@
       <span class="icon2-chevron-left fs-8 align-middle"></span>
     </button>
   </span>
+</div>
+<div class="side-pane" [ngClass]="approvalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+  <app-lead-summary-pane [name]="data.name" [leadId]="id" appPaneClose *ngIf="approvalPaneToggle"></app-lead-summary-pane>
 </div>
