@@ -167,6 +167,7 @@ export class RevenueGraphComponent implements OnChanges {
     setTimeout(() => {
       this.loadSalesPerson();
       this.updateName();
+      this.loadPageNation();
     }, 300);
   }
 

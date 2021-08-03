@@ -1,4 +1,4 @@
-<div class="t-12 mx-4 my-3 p-2 font-italic note rounded" *ngIf="pageName === 'Lead'"> Revenue Displayed in INR</div>
+<div class="t-12 mx-4 my-3 p-2 font-italic note rounded" *ngIf="pageName === 'Lead'"> Revenue Displayed in {{ " " | formatCurrency }}</div>
 <div class="position-absolute w-100 h-100 spinner" *ngIf="(!revenueDataFetch || !goalDetailDataFetch) && pageName === 'Lead'">
   <div class="d-flex text-center align-items-center">
     <span class="spinner-border text-primary align-middle"></span>
@@ -41,7 +41,7 @@
       <tr *ngFor="let item of monthlyRevenueData;let i=index" class="row mx-2 ">
         <td class="revenue-months sbh-10 pt-2 pb-0 border-top-0 border-right-0 main-col"
           [ngClass]="{'table-border-bottom-left': i === monthlyRevenueData.length - 1 }" style="color: #838BAA">
-          <p class="pt-1 text-nowrap ts6 text-uppercase">{{ item.month | date: "MMM '''yy": "GMT" }}</p>
+          <p class="pt-1 text-nowrap ts6 text-uppercase">{{ item.month | date: "MMM '''yy" }}</p>
         </td>
         <td class="booked pt-2 pb-0 border-right bm-color echo-blue sbh-14 seperator">
           {{ item.bookedRevenue }}</td>

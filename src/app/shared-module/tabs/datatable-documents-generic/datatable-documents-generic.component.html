@@ -1,6 +1,5 @@
 <app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half
-    style="max-height: 50vh;">
+<div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="loadingAnim left-col w-100" style="overflow-y: auto">
         <ng-container *ngFor="let col of documents;let j=index">
             <div class="{{col.type}}">
@@ -48,7 +47,7 @@
                         </div>
                         <div class="row mt-2">
                             <div class="col-12 t-10 l-color">
-                                {{ doc['created_date'] | date: "dd MMM '''yy": "GMT" }}
+                                {{ doc['created_date'] | date: "dd MMM '''yy" }}
                             </div>
                         </div>
                     </div>

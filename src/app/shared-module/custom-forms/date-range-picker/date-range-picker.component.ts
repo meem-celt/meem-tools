@@ -91,6 +91,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null){
         this.datePickerRangeRef.nativeElement.value = null;
+        this.preselect = null;
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
