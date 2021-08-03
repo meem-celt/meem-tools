@@ -1,6 +1,7 @@
 import { BehaviorSubject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
+import { DialogModel } from "../dialog-box/model/dialog.modal";
 
 @Injectable()
 export class DataShareService {
@@ -44,6 +45,7 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private dialogBox = new BehaviorSubject<{}>(null);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -420,5 +422,13 @@ export class DataShareService {
 
     getCampaignPushAdServerStatus() {
         return this.isCampaignPushAdServer.asObservable();
+    }
+
+    showDialogBox(data: DialogModel) {
+        this.dialogBox.next(data);
+    }
+
+    getDialogBoxState() {
+        return this.dialogBox.asObservable();
     }
 }    

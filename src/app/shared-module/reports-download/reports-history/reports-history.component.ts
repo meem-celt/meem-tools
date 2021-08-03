@@ -1,10 +1,10 @@
 import { Component, HostListener, EventEmitter, Output, Input } from '@angular/core';
 import { Subject, timer, Observable } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
-import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpClient } from '@angular/common/http';
 import { share, retry, takeUntil } from 'rxjs/operators';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-reports-history',
@@ -37,7 +37,7 @@ export class ReportsHistoryComponent {
 
 
   constructor(private api: ApiService,
-    private dialogService: DialogBoxService, private http: HttpClient) {
+    private dataShare: DataShareService, private http: HttpClient) {
     this.getHistory();
     this.searchObserver();
   }
@@ -186,19 +186,18 @@ export class ReportsHistoryComponent {
 
   alertConfirmDelete(id = null) {
     if (id == null) {
-      this.dialogService.add({
-        icon: "icon2-delete",
-        title: "Delete?",
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title: "Delete",
+        irreversible: true,
         message: "Are you sure you want to delete the selected reports?",
         actions: [
           {
             text: "Cancel",
-            closeable: true,
-            class: "btn btn-link btn-lg sbh-14 mr-2",
-            onClick: () => { }
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {}
           }, {
             text: "Delete",
-            closeable: true,
             class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.bulkDelete();
@@ -207,19 +206,18 @@ export class ReportsHistoryComponent {
         ]
       });
     } else {
-      this.dialogService.add({
-        icon: "icon2-delete",
-        title: "Delete?",
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title: "Delete",
+        irreversible: true,
         message: "Are you sure you want to delete this report?",
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-link btn-lg sbh-14 mr-2",
-            closeable: true,
-            onClick: () => { }
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {}
           }, {
             text: "Delete",
-            closeable: true,
             class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.delete(id);

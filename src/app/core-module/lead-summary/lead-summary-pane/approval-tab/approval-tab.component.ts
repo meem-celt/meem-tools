@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -23,9 +22,8 @@ export class ApprovalTabComponent implements OnInit {
   currentUserUsername;
   typeName = 'lead';
 
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
+
   constructor(private apiService: ApiService,
-    private modalService: BsModalService,
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private utilService: UtilsService) { }
@@ -95,14 +93,12 @@ export class ApprovalTabComponent implements OnInit {
             this.approvalTable = [];
             this.initialLoad = false;
             this.isLeadApproving = false;
-            this.modalService.hide(22);
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
             this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully');
           }
         }, err => {
           this.isLeadApproving = false;
-          this.modalService.hide(22);
           this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
         });
       } else {
@@ -111,13 +107,26 @@ export class ApprovalTabComponent implements OnInit {
     }
   }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
   openConfirmModal(group) {
     this.approverGroup = group;
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Approve Lead",
+      message: "Are you sure you want to approve this lead and all the line items under it?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: "Approve",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.approveLead();
+          }
+        }
+      ]
+    });
   }
 
   setToast(msg) {
