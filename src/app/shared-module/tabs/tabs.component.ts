@@ -572,7 +572,6 @@ getTabContainerWidth() {
           index++;
          }
     });
-    console.log(tabLength);
     return index;
   }
 
