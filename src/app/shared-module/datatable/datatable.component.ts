@@ -8,8 +8,6 @@ import { Sorting } from './header-cell/header-cell.component';
 // import { ActivatedRoute } from '@angular/router';
 import { ColumnReorder } from './_models/column-reorder.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ConfirmDialog } from '../dialog/confirm-dialog/dialog.model';
-import { ConfirmDialogComponent } from '../dialog/confirm-dialog/confirm-dialog.component';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
@@ -44,7 +42,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Input() darkBackground = true;
 
   @ViewChild(DatatableComponent) table: DatatableComponent;
-  @ViewChild('dialog') confirmDialog: ConfirmDialogComponent;
 
   columns: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
@@ -98,7 +95,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   teamId: number;
 
   // temp1: any;
-  dialogData = new ConfirmDialog();
   private subject: Subject<any> = new Subject();
 
   urlId: string;
@@ -734,15 +730,28 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   bulkAction(event) {
-    this.dialogData.id = this.getBulkSelectedIds();
-    this.dialogData.url = this.getEndActionUrl();
+    let id = this.getBulkSelectedIds();
+    let url = this.getEndActionUrl();
     switch (event) {
       case (DatatableConfig.ARCHIVE):
-        this.dialogData.title = 'Archive';
-        this.dialogData.icon = '';
-        this.dialogData.message = 'Are you sure you want to archive ?';
-        this.dialogData.type = DatatableConfig.ARCHIVE;
-        this.confirmDialog.openDialog();
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Archive " + this.footerTitle,
+          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {}
+            }, {
+              text: "Archive",
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.archive(id, url);
+              }
+            }
+          ]
+        });
         break;
     }
   }
@@ -758,8 +767,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   endAction(event) {
-    this.dialogData.id = this.getRowId(event.id);
-    this.dialogData.url = this.getEndActionUrl();
+    let id = this.getRowId(event.id);
+    let url = this.getEndActionUrl();
     switch (event.type) {
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
@@ -768,27 +777,66 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       //   this.getEndActionUrl();
       //   break;
       case (DatatableConfig.ARCHIVE):
-        this.dialogData.title = 'Archive ' + this.footerTitle;
-        this.dialogData.icon = 'icon-table-archive';
-        this.dialogData.message = 'Are you sure you want to archive this ' + this.footerTitle + '?';
-        this.dialogData.type = DatatableConfig.ARCHIVE;
-        this.confirmDialog.openDialog();
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Archive " + this.footerTitle,
+          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {}
+            }, {
+              text: "Archive",
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.archive(id, url);
+              }
+            }
+          ]
+        });
         break;
       case (DatatableConfig.DELETE):
-        this.dialogData.title = 'Delete ' + this.footerTitle;
-        this.dialogData.icon = 'icon-delete';
-        this.dialogData.message = 'Are you sure you want to delete this ' + this.footerTitle + '?';
-        this.dialogData.type = DatatableConfig.DELETE;
-        this.confirmDialog.openDialog();
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Delete " + this.footerTitle,
+          irreversible: true,
+          message: 'Are you sure you want to delete this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {}
+            }, {
+              text: "Delete",
+              class: "btn btn-danger sbh-14 btn-lg",
+              onClick: () => {
+                this.delete(id, url);
+              }
+            }
+          ]
+        });
         break;
 
       case (DatatableConfig.UNARCHIVE):
-        this.dialogData.title = 'Unarchive ' + this.footerTitle;
-        this.dialogData.icon = 'icon-table-archive';
-        this.dialogData.message = 'Are you sure you want to unarchive this ' + this.footerTitle + '?';
-        this.dialogData.type = DatatableConfig.UNARCHIVE;
-        this.confirmDialog.openDialog();
-
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Unarchive " + this.footerTitle,
+          message: 'Are you sure you want to unarchive this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {}
+            }, {
+              text: "Unarchive",
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.unarchive(id, url);
+              }
+            }
+          ]
+        });
         break;
 
       case (DatatableConfig.LEADRECON):
@@ -808,17 +856,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         break;
 
       case(DatatableConfig.APPROVALPANE):
-         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.dialogData.id, 'name': this.rows[event.id].name, 'page': 'summary' , 'tab': 'approvalPane'});
+         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary' , 'tab': 'approvalPane'});
          
       // default:
       //   this.header="Default";
       //   this.instructions="Default";
       //   break;
     }
-  }
-
-  dialogCallBack(event) {
-    this.fetch(this.offset);
   }
 
   getIdFromMetadData(event, action) {
@@ -1026,5 +1070,44 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         }
        });
     }
+  }
+
+  archive(id: string | Array<string>, url: string) {
+    if (id instanceof Array) {
+      url += 'to_bulk_archive/';
+      id = id.join(',');
+      this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+        this.fetch(this.offset);
+      }, error => {
+        this.fetch(this.offset);
+        alert("Either Configurations missing or check for error");
+      });
+    } else {
+      this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
+        this.fetch(this.offset);
+      }, error => {
+        alert("Either Configurations missing or check for error");
+      });
+    }
+  }
+
+  delete(id: string, url: string) {
+    this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.fetch(this.offset);
+    }, error => {
+      if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
+        this.utilService.setToast(error["error"]['message']);
+      } else {
+        alert("Either Configurations missing or check for error");
+      }
+    });
+  }
+
+  unarchive(id: string, url: string) {
+    this.service.unArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.fetch(this.offset);
+    }, error => {
+      alert("Either Configurations missing or check for error");
+    });
   }
 }
