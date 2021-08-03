@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ViewChild, ElementRef,OnInit,AfterViewChecked } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -59,7 +59,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   /* Generic Doc Tab Meta */
   documentsGenericMeta;
   documentReloadSubscription;
-  
+
   tabReloadSubscription;
 
   /* For Dynamic Tab */
@@ -68,60 +68,59 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   selectedTabOption: any;
   isTargetingButtonDisabled = false;
   formGroup;
-  result:any;
-  showMax:number=2;
-  initialLoaded:boolean;
-  initialTabLoaded:boolean=false;
+  result: any;
+  showMax: number = 2;
+  initialLoaded: boolean;
+  initialTabLoaded: boolean = false;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private route: ActivatedRoute) {
-      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-        if (result) {
-          this.loaded = false;
-          this.getTabCount();
-          setTimeout(() => {
-            this.loaded = true;
-          }, 1500);
-        }
-      })
-      this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
-        if (result && this.data) {
-          this.loaded = false;
-          let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
-          tab ? this.loadTab(tab) : null;
-          setTimeout(() => {
-            this.loaded = true;
-          }, 500);
-        }
-      })
+    this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+      if (result) {
+        this.loaded = false;
+        this.getTabCount();
+        setTimeout(() => {
+          this.loaded = true;
+        }, 1500);
+      }
+    })
+    this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
+      if (result && this.data) {
+        this.loaded = false;
+        let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
+        tab ? this.loadTab(tab) : null;
+        setTimeout(() => {
+          this.loaded = true;
+        }, 500);
+      }
+    })
   }
 
   ngAfterViewInit() {
-    this.urlId = this.route.snapshot.paramMap.get("id"); 
+    this.urlId = this.route.snapshot.paramMap.get("id");
   }
 
-  ngAfterViewChecked(){
-    if(this.initialLoaded)
-    {
+  ngAfterViewChecked() {
+    if (this.initialLoaded) {
       this.getTabContainerWidth();
     }
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageName && changes.pageName.currentValue !== undefined) {
-     this.getData(changes.pageName.currentValue);
+      this.getData(changes.pageName.currentValue);
     }
     if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
       this.loopValue = changes.loopValue.currentValue;
       this.getData(this.pageName);
     }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
-      this.loaded = false;      
+      this.loaded = false;
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       this.getTabCount();
     }
-    
+
   }
 
 
@@ -210,11 +209,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getData(pageName) {
-        this.service.getTabConfiguration(pageName).subscribe((result) => {
-        this.rowCount = {};
-        this.dynamicTabData = [];
-        this.result = result;
-        this.getTabContainerWidth();
+    this.service.getTabConfiguration(pageName).subscribe((result) => {
+      this.rowCount = {};
+      this.dynamicTabData = [];
+      this.result = result;
+      this.getTabContainerWidth();
     });
 
   }
@@ -250,12 +249,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               this.userId = result;
               element.countEndPoint = element.countEndPoint + this.userId + '&';
             });
-          }          
+          }
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isScreenShotComponent')) {
           element.countEndPoint = element.countEndPoint + 'campaign=';
-        }  else {
+        } else {
           element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
         }
       }
@@ -268,10 +267,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         url += this.urlId;
       }
 
-      if(element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')
-      && element['metaFilters']['isGenericDocument']) {
-        url = url.slice(0,url.length - this.urlId.length);
-      } 
+      if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')
+        && element['metaFilters']['isGenericDocument']) {
+        url = url.slice(0, url.length - this.urlId.length);
+      }
 
       if (this.externalDatatableFilterParams && !element['metaFilters']) {
         if (Object.keys(this.externalDatatableFilterParams).length > 0) {
@@ -417,10 +416,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         break;
     }
 
-    if(this.externalDatatableFilterParams['inventory_type']) {
-      filters = {...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type']};
+    if (this.externalDatatableFilterParams['inventory_type']) {
+      filters = { ...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type'] };
     } else {
-      filters = {...filters};
+      filters = { ...filters };
     }
 
     this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
@@ -502,16 +501,16 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       } else {
 
-         this.data = [];
-         // Loop through the loop value and generate tabs
-         this.result[0].tab.forEach((value, index) => {
-           if ( index < this.showMax) {
+        this.data = [];
+        // Loop through the loop value and generate tabs
+        this.result[0].tab.forEach((value, index) => {
+          if (index < this.showMax) {
             this.data.push(value);
           } else {
             this.dynamicTabData.push(value);
           }
-         });
-         if (this.dynamicTabData.length > 0) {
+        });
+        if (this.dynamicTabData.length > 0) {
           this.selectedTabOption = this.dynamicTabData[0];
         }
       }
@@ -526,51 +525,51 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   // Function to get Width of Tab Container
   calculateTabWidth(tabContainerWidth: number) {
     if (this.loopValue !== undefined && this.loopValue.length > 0) {
-        this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
-        this.getTabs();
+      this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
+      this.getTabs();
     } else {
-      if ( this.result ) {
-       this.showMax = this.getMaxIndex(this.result[0].tab, false, tabContainerWidth);
-       this.getTabs();
+      if (this.result) {
+        this.showMax = this.getMaxIndex(this.result[0].tab, false, tabContainerWidth);
+        this.getTabs();
       }
     }
   }
 
-// Function to get Container Width
-getTabContainerWidth() {
-  const tableOptions = document.getElementById('menus');
-  if (tableOptions) {
-    const parentWidth = document.getElementById('tabs').offsetWidth;
-    const tabContainerWidth = parentWidth - tableOptions.offsetWidth;
-    if (tabContainerWidth) {
-         this.calculateTabWidth(tabContainerWidth * 0.8);
-         this.initialLoaded = false;
-    }
-   } else {
+  // Function to get Container Width
+  getTabContainerWidth() {
+    const tableOptions = document.getElementById('menus');
+    if (tableOptions) {
+      const parentWidth = document.getElementById('tabs').offsetWidth;
+      const tabContainerWidth = parentWidth - tableOptions.offsetWidth;
+      if (tabContainerWidth) {
+        this.calculateTabWidth(tabContainerWidth * 0.8);
+        this.initialLoaded = false;
+      }
+    } else {
       if (!this.initialLoaded) {
-                const tabs = document.getElementById('dynamicTabs');
-                if (!tabs) {
-                            this.getTabs();
-                            this.initialLoaded = true;
+        const tabs = document.getElementById('dynamicTabs');
+        if (!tabs) {
+          this.getTabs();
+          this.initialLoaded = true;
         }
-       }
+      }
     }
   }
 
   // Function to Get Maximum Count of Tabs That can be Displayed
-    getMaxIndex(array: any, isIndirect: boolean, tabContainerWidth: number): number {
+  getMaxIndex(array: any, isIndirect: boolean, tabContainerWidth: number): number {
     let tabLength = 0;
     let index = 0;
     array.forEach(element => {
       if (isIndirect) {
-          tabLength = 100;
-          tabLength = tabLength + (element.name.length + 6) * 7 + 32;
-         } else {
-           tabLength = tabLength + (element.displayName.length + 6) * 7 + 32;
-         }
+        tabLength = 100;
+        tabLength = tabLength + (element.name.length + 6) * 7 + 32;
+      } else {
+        tabLength = tabLength + (element.displayName.length + 6) * 7 + 32;
+      }
       if (tabLength < tabContainerWidth) {
-          index++;
-         }
+        index++;
+      }
     });
     return index;
   }
@@ -579,4 +578,4 @@ getTabContainerWidth() {
     this.documentReloadSubscription.unsubscribe();
     this.tabReloadSubscription.unsubscribe();
   }
-}   
+}
