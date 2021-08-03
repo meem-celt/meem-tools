@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 @Component({
   selector: 'app-revenue-drill-down',
@@ -100,7 +102,7 @@ export class RevenueDrillDownComponent implements OnInit {
   ]
 
 
-  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService) {
+  constructor(private preferences: PrefrencesService, private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService) {
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
@@ -206,8 +208,11 @@ export class RevenueDrillDownComponent implements OnInit {
     } else {
       this.useCurrencyFormat = false;
       this.widgetMappings = this.programmaticWidgetMappings;
+
+      const formatCurrencyPipe = new FormatCurrencyPipe(this.preferences);
+
       this.revenueReconciledHeader = {
-        title: 'Revenue (in INR) ',
+        title: `Revenue (in ${formatCurrencyPipe.transform(" ")}) `,
         subtitle: params['partner__name'] ? params['partner__name'].length > 1 ? `${params['partner__name'][0]} + ${params['partner__name'].length - 1} partners selected` : params['partner__name'] : 'Overall'
       }
 

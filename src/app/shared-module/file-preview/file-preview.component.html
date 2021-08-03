@@ -67,15 +67,15 @@
                         <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy": "GMT"}}
+                                    <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy" }}
                                     </div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ 'Ro' | clientNameConvention | async }} date</div>
                                 </span>
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-10 d-color">{{docs[currentDoc]['roStartDate'] | date: "dd MMM '''yy" : "GMT"}}
-                                        - {{docs[currentDoc]['roEndDate'] | date: "dd MMM '''yy": "GMT"}}</div>
+                                    <div class="t-10 d-color">{{docs[currentDoc]['roStartDate'] | date: "dd MMM '''yy" }}
+                                        - {{docs[currentDoc]['roEndDate'] | date: "dd MMM '''yy" }}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start - end</div>
                                 </span>
                             </div>
@@ -94,7 +94,7 @@
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['created_date'] | date: "dd MMM
-                                        '''yy" : "GMT"}}</div>
+                                        '''yy" }}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
                                 </span>
                             </div>
@@ -111,7 +111,7 @@
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['created_date'] | date: "dd MMM
-                                        '''yy" : "GMT"}}</div>
+                                        '''yy" }}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
                                 </span>
                             </div>

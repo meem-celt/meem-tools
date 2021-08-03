@@ -6,6 +6,7 @@ import { Injectable } from "@angular/core";
 export class DataShareService {
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
+    private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({'isOpened': false, 'formGroupName': null});
@@ -127,6 +128,12 @@ export class DataShareService {
     }
     getToggleEditPaneState() {
         return this.toggleEditPane.asObservable();
+    }
+    toggleEditTicketPaneState(state) {
+        this.toggleEditTicketPane.next(state);
+    }
+    getToggleEditTicketPaneState() {
+        return this.toggleEditTicketPane.asObservable();
     }
     toggleEditPaneFromDTState(state) {
         this.toggleEditFromDTPane.next(state);
