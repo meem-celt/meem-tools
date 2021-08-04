@@ -136,6 +136,10 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       }
     }
     this.form.controls[this.fields.key].setValue(values);
+
+    if(Array.isArray(values) && values.length === 0) {
+      this.form.controls[this.fields.key].reset();
+    }
   };
 
   // Lazyload Callback
