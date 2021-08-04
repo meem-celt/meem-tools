@@ -76,25 +76,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private route: ActivatedRoute) {
-    this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-      if (result) {
-        this.loaded = false;
-        this.getTabCount();
-        setTimeout(() => {
-          this.loaded = true;
-        }, 1500);
-      }
-    });
-    this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
-      if (result && this.data) {
-        this.loaded = false;
-        let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
-        tab ? this.loadTab(tab) : null;
-        setTimeout(() => {
-          this.loaded = true;
-        }, 500);
-      }
-    });
+      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+        if (result) {
+          this.loaded = false;
+          this.getTabCount();
+          setTimeout(() => {
+            this.loaded = true;
+          }, 1500);
+        }
+      })
+      this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
+        if (result) {
+          this.loadTabFromSubscription(result);
+        }
+      });
   }
 
   ngAfterViewInit() {
@@ -121,6 +116,22 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.getTabCount();
     }
 
+  }
+
+
+  loadTabFromSubscription(result) {
+    if (this.data) {
+      this.loaded = false;
+      let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
+      this.loadTab(tab);
+      setTimeout(() => {
+        this.loaded = true;
+      }, 500);
+    } else {
+      setTimeout(() => {
+        this.loadTabFromSubscription(result);
+      }, 100);
+    }
   }
 
 
