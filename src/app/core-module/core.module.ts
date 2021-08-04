@@ -85,7 +85,6 @@ import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component
     SnackbarModule,
     RouterModule,
     CommonPaneModule,
-    LeadMetadataComponent
   ],
   exports: [
     LeadGoalPaneComponent,
@@ -97,7 +96,6 @@ import { LeadMetadataComponent } from './lead-detail/metadata/metadata.component
     LeadPaneComponent,
     LineItemsListComponent,
     ApprovalTabComponent,
-    LeadMetadataComponent
   ],
   providers: [
     SnackbarService
