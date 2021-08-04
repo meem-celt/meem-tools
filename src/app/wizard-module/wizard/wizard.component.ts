@@ -16,7 +16,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class WizardComponent implements OnInit, OnDestroy {
   @Input() name: string;
   @Input() id;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   wizardTitle: string;
   wizardTabs: any;
@@ -40,12 +39,35 @@ export class WizardComponent implements OnInit, OnDestroy {
   tabChangeFlag  = true;
   changeTabFlag = 0;
   sessionStorageUpdate = false;
+  modalSubscription;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService) {
+      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
+        if (result['isOpened']) {
+          this.dataShare.showDialogBox({
+            icon: "icon2-warning",
+            title: "Populate from Line Item",
+            message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+            actions: [
+              {
+                text: "Cancel",
+                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                onClick: () => {}
+              }, {
+                text: "Populate",
+                class: "btn btn-primary sbh-14 btn-lg",
+                onClick: () => {
+                  this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
+                }
+              }
+            ]
+          });
+        }
+      })
   }
 
   ngOnInit(): void {
@@ -53,20 +75,25 @@ export class WizardComponent implements OnInit, OnDestroy {
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
   }
 
-  closeModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
-
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
-  confirmModalCloseFunc() {
-    this.ngOnDestroy();
-  }
-
   openModal() {
-    // this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard', ignoreBackdropClick: true, keyboard: false });
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.ngOnDestroy();
+          }
+        }
+      ]
+    });
   }
 
   getTabs(pageName) {
@@ -166,6 +193,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.jump = this.jump - 1;
         break;
     }
+
     this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
     this.updateDisplayData();
   }
@@ -545,7 +573,6 @@ export class WizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");
     this.dataShare.setTabChanged(true);
-    this.modalService.hide(22);
     this.modalService.hide(12);
   }
 }
