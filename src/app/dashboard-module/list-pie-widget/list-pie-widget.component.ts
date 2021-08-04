@@ -6,6 +6,7 @@ import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import { ChartistFillDonut } from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
+import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 
 @Component({
   selector: 'app-list-pie-widget',
@@ -59,6 +60,7 @@ export class ListPieWidgetComponent implements OnInit {
 
   constructor(
     private service: ApiService,
+    private formatDatePipe: FormatDatePipe,
     private http: HttpClient
   ) { 
   }
@@ -95,31 +97,86 @@ export class ListPieWidgetComponent implements OnInit {
     this.resultArrived = false;
     this.disabled = true;
 
+    let date1 = '';
+    let date2 = '';
     let dates = '';
     let status = '';
     let view = '';
+    let day = 24 * 60 * 60 * 1000;
+    this.data = [];
 
     if (this.config['view'] == 'both') {
       status = this.selectedOption1['value'];
       dates = this.selectedOption2['value'];
       view = this.selectedOption3['value'];
     } else {
-      dates = this.selectedOption1['value'];
+      switch (this.selectedOption1['value']) {
+        case 'today':
+          date1 = this.dateFormat(0);
+          date2 = this.dateFormat(day - 1);
+          break;
+        case 'tomorrow':
+          date1 = this.dateFormat(day);
+          date2 = this.dateFormat(2 * day - 1);
+          break;
+        case 'upcoming':
+          date1 = this.dateFormat(2 * day);
+          date2 = this.dateFormat(7 * day - 1);
+          break;
+        case 'past':
+          date1 = this.dateFormat(-7 * day);
+          date2 = this.dateFormat(-1);
+          break;
+      }
+
+      dates = date1 + ',' + date2;
     }
 
-    let url = this.config['dataurl'].replace("{0}", dates).replace("{1}", status).replace("{2}", this.user).replace("{3}", view);
+    if (Array.isArray(this.config['dataurl'])) {
+      for (let i = 0; i < this.config['dataurl'].length; i++) {
+        let url = this.config['dataurl'][i]['url'].replace("{0}", dates).replace("{1}", status).replace("{2}", this.user).replace("{3}", view);
+        let data = this.http.get(url, { headers: this.headers })['results'];
+
+        for (let j = 0; j < data.length; j++) {
+          data[j]['type'] = this.config['dataurl'][i]['name'];
+        }
+
+        this.data.concat(data);
+      }
+    } else {
+      let url = this.config['dataurl'].replace("{0}", dates).replace("{1}", status).replace("{2}", this.user).replace("{3}", view);
+      this.data = this.http.get(url, { headers: this.headers })['results'];
+    }
+
+    for (let i = 0; i < this.data.length; i++) {
+      this.data[i]['advertiser__name'] = this.data[i]['advertiser']['name'];
+      delete this.data[i]['advertiser'];
+    }
+
+    if (this.config['view'] == 'both') {
+      for (let i = 0; i < this.data.length; i++) {
+        this.data[i]['lead__name'] = this.data[i]['lead']['name'];
+        delete this.data[i]['lead'];
+      }
+    } else {
+      for (let i = 0; i < this.data.length; i++) {
+        this.data[i]['salesPerson__name'] = this.data[i]['salesPerson']['name'];
+        delete this.data[i]['salesPerson'];
+      }
+    }
+
     let pieData = [];
-    this.data = this.http.get(url, { headers: this.headers })['results'];
     let countTotal = 0;
 
     if (this.config['view'] == 'both') {
+      this.count = {};
       let countUrl = this.config['data_pie_chart']['dataUrl'].replace("{2}", this.user).replace("{3}", view);
-      let today = new Date().toString() + ',' + new Date().toString();
+      let today = new Date().toISOString() + ',' + new Date().toISOString();
       let data1 = this.config['data_pie_chart']['pie_chart'];
       let data2 = this.config['data_pie_chart']['bottom_data'];
 
       for (let i = 0; i < data1.length; i++) {
-        this.count[data1['title']] = this.http.get(countUrl.replace("{0}", dates).replace("{1}", data1['title']), { headers: this.headers })['results'];
+        this.count[data1['title']] = this.http.get(countUrl.replace("{0}", dates).replace("{1}", data1['value']), { headers: this.headers })['results'];
       }
 
       for (let i = 0; i < data1.length; i++) {
@@ -147,15 +204,27 @@ export class ListPieWidgetComponent implements OnInit {
   clickEvent(id: string) {
     if (this.type == 'tickets') {
       window.open(window.location.protocol + "//" + window.location.host + "/tickets/ticketDetail/" + id);
+    } else if (this.type == 'meetings') {
+
+    } else if (this.type == 'special_dates') {
+      
+    } else if (this.type == 'action_items') {
+      
     }
   }
 
-  dynamicFunction(functionName: string, arg1: any, arg2: any) {
-    switch (this[functionName].length) {
-      case 1:
-        return this[functionName](arg1);
-      case 2:
-        return this[functionName](arg1, arg2);
+  dynamicFunction(functionName: string, arg1: Array<string>, arg2: any) {
+    if (functionName) {
+      switch(this[functionName].length) {
+        case 1:
+          return this[functionName](arg1);
+        case 2:
+          return this[functionName](arg1, arg2);
+      }
+    } else if (arg2) {
+      return arg1[arg2];
+    } else {
+      return '';
     }
   }
 
@@ -175,6 +244,110 @@ export class ListPieWidgetComponent implements OnInit {
     return result;
   }
 
+  formatTime(value: Array<string>, args1: string) {
+    let date = new Date(value[args1]);
+    
+    let hours = date.getHours();
+    let mins = date.getMinutes().toString();
+    let ampm = hours >= 12 ? 'PM' : 'AM';
+
+    hours %= 12;
+    hours = hours || 12;
+    mins = parseInt(mins) < 10 ? '0' + mins : mins;
+
+    return hours + ':' + mins + ' ' + ampm;
+  }
+
+  todayCheckBottom(value: Array<string>, args1: string) {
+    let date = new Date(value[args1]);
+    let today = new Date();
+    let tomorrow = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
+
+    if (this.datesCheck(date, today)) {
+      if (date.getTime() <= today.getTime()) {
+        return 'complete';
+      } else {
+        let timeDifferenceHours = Math.round((((today.getTime() - date.getTime()) / 1000) / 60) / 60);
+        let timeDifferenceMins = Math.round(((today.getTime() - date.getTime()) / 1000) / 60);
+
+        if (timeDifferenceHours > 0) {
+          return 'in ' + timeDifferenceHours + (timeDifferenceHours > 1 ? ' hours' : ' hour');
+        } else {
+          return 'in ' + timeDifferenceMins + (timeDifferenceMins > 1 ? ' mins' : ' min');
+        }
+      }
+    } else if (this.datesCheck(date, tomorrow)) {
+      return '';
+    } else {
+      return this.formatDatePipe.transform(date.toString());
+    }
+  }
+
+  datesCheck(date1: Date, date2: Date): boolean {
+    return date1.getDate() == date2.getDate() && date1.getMonth() == date2.getMonth() && date1.getFullYear() == date2.getFullYear();
+  }
+
+  statusColor(value: Array<string>) {
+    switch(value['type']) {
+      case 'overdue':
+        return 'failed';
+      case 'pending within SLA':
+        return 'orange-peel';
+      case 'resolved':
+        return 'live-green';
+    }
+  }
+
+  statusIcon(value: Array<string>) {
+    switch(value['type']) {
+      case 'overdue':
+        return 'icon2-warning';
+      case 'pending within SLA':
+        return 'icon-notification';
+      case 'resolved':
+        return 'icon-checkmark';
+    }
+  }
+
+  countDown(value: Array<string>, args1: string) {
+    let date = new Date(value[args1]);
+    
+    switch(value['type']) {
+      case 'overdue':
+        return this.dateDiff(date.getTime() - new Date().getTime());
+      case 'pending within SLA':
+        return this.dateDiff(new Date().getTime() - date.getTime());
+      case 'resolved':
+        return '';
+    }
+  }
+
+  showDate(value: Array<string>, args1: string): string {
+    let date = new Date(value[args1]);
+    return this.formatDatePipe.transform(date.toString());
+  }
+
+  specialDateIcon(value: Array<string>, args1: string): string {
+    let name = value[args1].replace(' ', '-');
+    return name + '/' + name;
+  }
+
+  meetingHighlighter(value: Array<string>, args1: string): string {
+    let date = new Date(value[args1]).getTime();
+    let today = new Date().getTime();
+
+    if (date > today && Math.round((date - today) / 1000 / 60) <= 30) {
+      return 'row-Highlight';
+    } else {
+      return '';
+    }
+  }
+
+  dateDiff(sec: number): string {
+    let days = Math.round(sec / 1000 / 60 / 60 / 24);
+    return days == 0 ? '1' : days.toString();
+  }
+
   dropdownEvent1(event) {
     if (event && event.value !== this.selectedOption1['value']) {
       this.selectedOption1 = event;
@@ -191,5 +364,9 @@ export class ListPieWidgetComponent implements OnInit {
     if (event && event.value !== this.selectedOption3['value']) {
       this.selectedOption3 = event;
     }
+  }
+
+  dateFormat(sec: number): string {
+    return new Date(new Date(new Date().toDateString()).getTime() + sec).toISOString()
   }
 }

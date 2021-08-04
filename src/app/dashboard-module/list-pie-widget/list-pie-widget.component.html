@@ -8,10 +8,10 @@
         <div class="col-6 d-flex justify-content-end">
             <div class="date-toggler row mr-3" *ngIf="config['view'] == 'both'">
                 <a [ngClass]="PieGraph ? 'active' : ''" (click)="PieGraph = true" class="option t-10">
-                    <img src="./assets/images/icons/Pie-Chart/pie-chart.svg" class="op-5">
+                    <img src="./assets/images/icons/Pie-Chart/Pie-Chart.svg" class="op-5">
                 </a>
                 <a [ngClass]="PieGraph ? '' : 'active'" (click)="PieGraph = false" class="option t-10">
-                    <img src="./assets/images/icons/List-View/list-view.svg" class="op-5">
+                    <img src="./assets/images/icons/List-View/List-View.svg" class="op-5">
                 </a>
             </div>
         </div>
@@ -36,21 +36,38 @@
         <div class="row px-2 mt-2">
             <div class="dropdown d-flex align-items-center ml-4 t-12 mb-1">
                 <app-dashboard-dropdown [dropdownOptions]="dropdownOptions1" [defaultOption]="selectedOption1"
-                    (optionChanged)="dropdownEvent1($event)"></app-dashboard-dropdown>
+                    (optionChanged)="dropdownEvent1($event)" [count]="data.length"></app-dashboard-dropdown>
             </div>
         </div>
-        <ng-container *ngFor="let item of data; let i = index">
-            <div [class]="'px-2 py-3 row m-0' + (i % 2 == 0 ? ' even-row' : '')" (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
+        <ng-container *ngIf="data && data.length !== 0">
+            <div *ngFor="let item of data; let i = index" [class]="'px-2 py-3 row m-0' + (i % 2 == 0 ? ' even-row' : '') + (config['highlighter'] ? ' ' + dynamicFunction(config['data']['highlighter']['function_class'], item, '') : '')" (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
+                <div class="col-4 text-center" *ngIf="config['showIcon']">
+                    <img [src]="'./assets/images/icons/' + dynamicFunction(config['data']['icon']['function_class'], item, config['data']['icon']['dataKey']) + '.svg'" class="op-5">
+                </div>
                 <div class="col-8">
-                    <div [class]="config['data']['title']['class']">{{ item[config['data']['title']['dataKey']] }}</div>
-                    <div *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i]) || !config['data']['sub-title']['hoverDataKey']" [class]="config['data']['sub-title']['class']">{{ dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey']) }}</div>
-                    <div *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">{{ dynamicFunction('arrayToString', item, config['data']['sub-title']['hoverDataKey']) }}</div>
+                    <div [class]="config['data']['title']['class']">
+                        {{ item[config['data']['title']['dataKey']] }}
+                    </div>
+                    <div *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i]) || !config['data']['sub-title']['hoverDataKey']" [class]="config['data']['sub-title']['class']">
+                        {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey']) }}
+                    </div>
+                    <div *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
+                        {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['hoverDataKey']) }}
+                    </div>
                 </div>
                 <div class="col-4 text-right" *ngIf="config['data']['right-title']">
-                    <div [class]="config['data']['right-title']['class']">{{ item[config['data']['right-title']['dataKey']] }}</div>
-                    <div [class]="config['data']['right-sub-title']['class']">{{ item[config['data']['right-sub-title']['dataKey']] }}</div>
+                    <div [class]="config['data']['right-title']['class']" [ngClass]="dynamicFunction(config['data']['right-title']['function_class'], item, '')">
+                        <span *ngIf="config['data']['right-title']['prefix']" [class]="dynamicFunction(config['data']['right-title']['prefix'], item, '')"></span>
+                        {{ dynamicFunction(config['data']['right-title']['function_view'], item, config['data']['right-title']['dataKey']) }}
+                    </div>
+                    <div [class]="config['data']['right-sub-title']['class']">
+                        {{ dynamicFunction(config['data']['right-sub-title']['function_view'], item, config['data']['right-sub-title']['dataKey']) }}
+                    </div>
                 </div>
             </div>
+        </ng-container>
+        <ng-container *ngIf="data && data.length === 0">
+            <div class="row mt-4 text-center">{{ config['empty_state'].replace("{2}", selectedOption1['label']) }}</div>
         </ng-container>
     </div>
     <div class="loadingAnim dashboard-pie-wrapper d-flex" *ngIf="config['view'] == 'both' && PieGraph && resultArrived">
@@ -68,9 +85,9 @@
                     </div>
                 </ng-container>
             </div>
-            <div class="col-12 my-3">
-                <ng-container *ngFor="let item of config['data_pie_chart']['bottom_data']">
-                    <div class="my-3">
+            <div class="row my-3">
+                <ng-container *ngFor="let item of config['data_pie_chart']['bottom_data']; let i = index">
+                    <div class="my-3" [ngClass]="{ 'even-row': i % 2 == 0 }">
                         <div class="col-10 d-flex justify-content-start">
                             <span class="t-12 w-color">{{ item['title'] }}</span>
                         </div>
