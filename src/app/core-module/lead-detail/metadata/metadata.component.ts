@@ -122,10 +122,9 @@ export class LeadMetadataComponent implements OnChanges{
 
     goTo(url) {
       this.router.navigateByUrl(url);
-    } 
+    }
 
-    toggleApprovalPane()
-    {
-      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.id, 'name': this.name, 'page': 'leadDetails' , 'tab': 'approvalPane'});
+    toggleApprovalPane() {
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.id, 'page': 'leadDetails' , 'tab': 'approvalPane'});
     }
 }

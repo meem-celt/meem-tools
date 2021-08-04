@@ -22,13 +22,12 @@ export class LeadSummaryPaneComponent implements OnInit {
     private service: ApiService) {
     this.dataShare.getApprovalPane().subscribe(result => {
       if (result['page'] === 'leadDetails') {
-         this.showLeadSummary = false;
+        this.showLeadSummary = false;
       }
     });
   }
 
   ngOnInit(): void {
-    console.log(this.paneTab);
     this.service.getLead(this.leadId, { fields: 'name' }).subscribe(res => {
       if (res) {
         setTimeout(() => {
