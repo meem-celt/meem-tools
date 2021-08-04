@@ -1,5 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -184,30 +185,13 @@ export class TextBoxComponent implements AfterViewInit {
   }
   
   changeLabelBasedOnLeadCurrency() {
-    if (this.fields.metaData && this.fields.metaData.hasOwnProperty('appendCurrency')) {
-      let lead;
-      switch (this.fields.metaData['appendCurrency']['type']) {
-        case "localStorage":
-          lead = JSON.parse(localStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']));
-          break;
-        case "sessionStorage":
-          lead = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendCurrency']['storageKey']));
-          break;
-        case "form":
-          lead =this.form.controls[this.fields.metaData['appendCurrency']['key']].value;
-          break;
-      }
-      if (this.fields.metaData['appendCurrency'].hasOwnProperty('key') && this.fields.metaData['appendCurrency']['key']) {
-        lead = lead[this.fields.metaData['appendCurrency']['key']];
-      }
-      if (lead.hasOwnProperty("id")) {
-        lead = lead['id'];
-      }
+    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
+    if (lead) {
       this.service.getLead(lead.toString(), {'fields': 'display_currency_exchange'}).subscribe(result => {
         if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
           this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
         }
-      })
+      });
     }
   }
 }
