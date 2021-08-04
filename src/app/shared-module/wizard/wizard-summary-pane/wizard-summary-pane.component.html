@@ -37,7 +37,7 @@
                     <div class="t-12 w-color mb-1">
                         {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' + lineItemdata['quantity']) : '-'}}
                     </div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate (INR) / Qty</div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate ({{ " " | formatCurrency }}) / Qty</div>
                 </span>
             </div>
             <div class="grid-item">
@@ -53,7 +53,7 @@
                 <span>
                     <div class="t-12 w-color mb-1">
                         {{ lineItemdata && lineItemdata['value'] ? lineItemdata['value'] : '-' }}</div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Value (INR)</div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Value ({{ " " | formatCurrency }})</div>
                 </span>
             </div>
         </div>

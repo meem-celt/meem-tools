@@ -29,6 +29,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   ngAfterViewInit() {
     // this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
     this.firstOption = this.fields.options;
+    this.firstOption.disabled = false;
     this.maxCheckAble = this.fields.maxCheckAble;
     this.getData();
   }
@@ -46,7 +47,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       let currentYear = new Date().getFullYear();
       this.options = [];
       for (let i = 1; i <= 5; i++) {
-        this.options.push({ 'id': i, 'name': String(currentYear - i), 'value': currentYear - i });
+        this.options.push({ 'id': i, 'name': String(currentYear - i+1), 'value': currentYear - i+1, 'disabled': false });
       }
       this.options.splice(0, 0, this.firstOption);
     } else if (this.fields.key.includes('dimension')) {
@@ -76,6 +77,9 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       if (data.findIndex(x => x.id === id) !== -1) {
         output = true;
       }
+      if(data.findIndex(x => x.name==="Last 1 Year") == -1 && data.length>0) {
+        this.options[0].disabled = true;
+      }
     }
     return output;
   }
@@ -88,6 +92,15 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       }
       if (data.length < this.maxCheckAble) {
         data.push(opt);
+        if(data.length>0){
+          let ind = data.findIndex(x => x.name === "Last 1 Year");
+          if(opt.id!==0){
+            this.options[0].disabled= true;
+            if (ind > -1) {
+              data.splice(ind, 1);
+            }
+          }
+        }
         this.form.controls[this.fields.key].setValue(data);
       } else {
         data.splice(0, 1);
@@ -101,6 +114,9 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         if (index > -1) {
           data.splice(index, 1);
         }
+        if(data.length===0){
+          this.options[0].disabled= false;
+        }
         this.form.controls[this.fields.key].setValue(data);
       }
     }
@@ -110,4 +126,5 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 export class Options {
   id: number;
   name: string;
+  disabled: boolean;
 }

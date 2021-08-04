@@ -6,6 +6,7 @@ import { toDate, sub, format, differenceInCalendarDays, addBusinessDays, addDays
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
@@ -55,11 +56,13 @@ export class ProgrammaticBarChartComponent implements OnInit {
     { label: 'MTD', value: 'MTD' }
   ]
 
+  formatCurrencyPipe = new FormatCurrencyPipe(this.preference);
+
   metrcicDropdown = [
     { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum' },
-    { label: 'Revenue (INR)', value: 'revenue', 'apiKey' : 'revenue__sum' },
+    { label: `Revenue (${this.formatCurrencyPipe.transform(" ")})`, value: 'revenue', 'apiKey' : 'revenue__sum' },
     { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars' },
-    { label: 'eCPM (INR)', value: 'ecpm', 'apiKey' : 'ecpm' },
+    { label: `eCPM (${this.formatCurrencyPipe.transform(" ")})`, value: 'ecpm', 'apiKey' : 'ecpm' },
     { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum' },
     { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum' },
     { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
@@ -462,7 +465,26 @@ export class ProgrammaticBarChartComponent implements OnInit {
         item["data"] = item["actualData"].map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) });
       });
 
-
+      // Sorting Bar graph data in Descending Order
+      if(this.revenueGraphData.series.length === 1){
+        let labels = this.revenueGraphData.labels;
+        let data = this.revenueGraphData.series[0].data;
+        let arr = [], r = {};
+        for (let i = 0; i < labels.length; i++) {
+          r[labels[i]] = data[i];
+        }
+        arr.push(r);
+        arr = this.sortProperties(arr[0]);
+        labels = [];
+        data = [];
+        arr.forEach(item=>{
+          labels.push(item[0]);
+          data.push(item[1]);
+        })
+        this.revenueGraphData.labels = labels;
+        this.revenueGraphData.series[0].data = data;
+      }
+      // Sorting Bar graph data in Descending Order
       this.revenueGraphData.series.sort((a, b) => b.name - a.name);
       this.revenueGraphOptions.axisY = {
         labelInterpolationFnc: (value) => {
@@ -547,7 +569,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       let date_range_value;
       if (this.selectedDateRange.value === 'MTD') {
         let startRange = new Date(new Date(this.startDateRange).setMonth(new Date(this.startDateRange).getMonth() + 1));
-        let endRange = startRange.getMonth() === new Date().getMonth() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
+        let endRange = startRange.getMonth() === new Date().getMonth() && startRange.getFullYear() === new Date().getFullYear() ? new Date() : new Date(startRange.getFullYear(), startRange.getMonth() + 1, 0);
         date_range_value = [startRange, endRange];
       } else {
         date_range_value = [toDate(new Date(this.endDateRange)), addDays(toDate(new Date(this.endDateRange)), Number(this.selectedDateRange.value) - 1)];
@@ -577,5 +599,20 @@ export class ProgrammaticBarChartComponent implements OnInit {
         return false;
       }
     }
+  }
+  sortProperties(obj)
+  {
+    // convert object into array
+    var sortable=[];
+    for(var key in obj)
+      if(obj.hasOwnProperty(key))
+        sortable.push([key, obj[key]]); // each item is an array in format [key, value]
+    
+    // sort items by value
+    sortable.sort(function(a, b)
+    {
+      return b[1]-a[1]; // compare numbers
+    });
+    return sortable; // array in format [ [ key1, val1 ], [ key2, val2 ], ... ]
   }
 }

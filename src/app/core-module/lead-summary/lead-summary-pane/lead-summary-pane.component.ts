@@ -2,6 +2,7 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-lead-summary-pane',
@@ -16,13 +17,21 @@ export class LeadSummaryPaneComponent implements OnInit {
   tab='leadSummary';
   loaded = false;
   isApprovalTab = false;
-  constructor(private dataShare:DataShareService, private router: Router, private service:ApiService) { }
+  editConfig: {};
+
+  constructor(
+    private dataShare:DataShareService, 
+    private router: Router, 
+    private utilService: UtilsService,
+    private service:ApiService) { }
 
   ngOnInit(): void {
     this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
       if(res) {
-        this.name = res.name;
-        this.loaded = true;
+        setTimeout(() => {
+          this.name = res.name;
+          this.loaded = true;
+        }, 100);
       }
     });
   }
@@ -42,5 +51,10 @@ export class LeadSummaryPaneComponent implements OnInit {
 
   closeNav() {
     this.dataShare.toggleApprovalPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
+  }
+
+  openEditPaneTrigger() {
+    this.closeNav();
+    this.utilService.setCreateEditForm(this.leadId, '/core/leadDetail', 'editLead');
   }
 }

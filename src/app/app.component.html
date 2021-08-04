@@ -7,17 +7,7 @@
     <div *ngIf="isLoginPage">
         <app-login></app-login>
     </div>
-    <div class="d-flex col-12 p-0 justify-content-center align-items-center py-4" [ngClass]="isLoginPage ? 'bg-color-login' : ''">
-        <div id="footer-text" class="container-fluid d-flex  align-items-center justify-content-center" 
-                     style="clear: both;">
-                    <div class="t-12 {{ fullDarkPage }}">Powered by Voiro</div> 
-                    &nbsp;&nbsp;&nbsp;&nbsp;<div>|</div>&nbsp;&nbsp;&nbsp;&nbsp;
-                    <div class="t-12">
-                        <a class="{{ fullDarkPage }}" target="_blank" href="/legal/terms/">Privacy & Terms</a> &nbsp;&nbsp;&nbsp;&nbsp;
-                        <a class="{{ fullDarkPage }}" href="mailto:support@voiro.com">Contact Us</a>
-                    </div>
-        </div>
-    </div>
+    <app-footer></app-footer>
 </div>
 <app-snackbar></app-snackbar>
 <app-error-handler *ngIf="!isLoginPage"></app-error-handler>
@@ -40,3 +30,5 @@
 <div class="side-pane" [ngClass]="editActionButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [formName]="paneKey" [id]="editID" [name]="editName" [isActionItemPane]="isActionItemPane" *ngIf="editActionButtonToggle" (closed)="editActionButtonToggle=false;" appPaneClose></app-side-pane>
 </div>
+
+<app-side-pane-common></app-side-pane-common>

@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef} from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -25,12 +25,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
-  clientNameConventions = [];
 
   constructor(private service: ApiService,
     private route: Router,
-    private cdr: ChangeDetectorRef,
-    private clientNameConventionService: ClientNameConventionService) {
+    private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -56,7 +54,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
-    this.checkForClientNameConvention();
     this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())
@@ -64,7 +61,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         if (result) {
           this.setValueOnChange();
         }
-    });
+      });
 
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
@@ -82,7 +79,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
       let urls = Object.keys(this.fields.metaData)
@@ -95,6 +91,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       urlToMatch = urlToMatch.join('/')
       if (urls.includes(urlToMatch)) {
         let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        if (this.fields.metaData[urlToMatch]['id']) {
+          url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
+        } 
         this.service.getBaseURL(url).subscribe(data => {
           if (data && data.results && data.results[0] && data.results[0]) {
             if (data.results[0].hasOwnProperty('id')) {
@@ -123,7 +122,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setIDName({ "id": this.form.controls[this.fields.key].value });
         }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
-          this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+          if (this.fields.url.includes('constants')) {
+            this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
+          } else {
+            this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+          }
         }
       }
       if (!this.dropDown) {
@@ -276,8 +279,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         let url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
         this.service.getBaseURL(url).subscribe(result => {
           if (result === 0) {
-            this.form.controls[this.fields.key].setValue(null);
-            this.valueDropDown = '';
+            this.setValue(null, true);
           }
         });
       }
@@ -288,10 +290,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
       && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
         this.form.controls[this.fields.key].value === "")) {
-      this.valueDropDown = this.fields.metaData['initialDefaultValue'];
-      setTimeout(() => {
-        this.form.controls[this.fields.key].setValue(this.fields.metaData['initialDefaultValue']);
-      }, 500);
+          this.setValue(this.fields.metaData['initialDefaultValue'], true);
     }
   }
 
@@ -380,13 +379,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' &&  prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
+              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
                 this.form.controls[this.fields.key].setValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
-              && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
-              this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
-            }
+                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
+                this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+              }
             }
           }
         );
@@ -443,7 +442,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       });
       this.service.getBaseURL(dynamicSetValueMeta['url'].concat(this.service.toQueryParams(filters))).subscribe(result => {
         if (result && result.results && result.results[0]) {
-          this.setValue(result.results[0]);
+          this.setValue(result.results[0], true);
         }
       });
     }
@@ -462,18 +461,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   getValue() {
-    if (this.valueDropDown && this.fields.custome_display_key) {
+    if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty('this.fields.custome_display_key') && this.valueDropDown[this.fields.custome_display_key]) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
-    } 
-    if (this.valueDropDown && this.valueDropDown['name']) {   
-      let title = this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1); 
-      if(this.clientNameConventions && this.clientNameConventions.length > 0) {
-        const index = this.clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === title.toLowerCase());
-        if (index >= 0) {
-           title = this.clientNameConventions[index]['value'].toString();
-        }  
-      }
-      return title;
+    } else if (this.valueDropDown && this.valueDropDown['name']) {
+      return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
       return null;
     }
@@ -543,7 +534,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value, dynamic = false) {
     this.initial_state = false;
-    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) 
+    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
@@ -597,11 +588,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
-  checkForClientNameConvention() {
-    this.clientNameConventionService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        this.clientNameConventions = result;
-      }
-    });
+  get checkForCustomNameField() {
+    if (this.fields.metaData && this.fields.metaData['customNameField']) {
+      return true;
+    } else {
+      return false;
+    }
   }
 }

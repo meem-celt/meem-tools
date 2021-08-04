@@ -35,7 +35,6 @@ import { DownloadJSONComponent } from './datatable/download-json/download-json.c
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
-import { ConfirmDialogComponent } from './dialog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
@@ -94,7 +93,6 @@ import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goa
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
-import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
@@ -119,6 +117,7 @@ import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatabl
 import { UploadComponent } from './upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
+import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
@@ -140,6 +139,10 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
+import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
+import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
+import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -165,7 +168,6 @@ import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-toolti
     ColumnSelectionComponent,
     DownloadJSONComponent,
     TabsComponent,
-    ConfirmDialogComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     NonAjaxSearchPipe,
@@ -238,6 +240,7 @@ import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-toolti
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     TargetingComponent,
     ImageUploadComponent,
     ToggleFieldComponent,
@@ -258,7 +261,11 @@ import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-toolti
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
     ClientNameConventionPipe,
-    LabelTooltipComponent
+    LabelTooltipComponent,
+    ApprovalButtonComponent,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   imports: [
     CommonModule,
@@ -309,6 +316,7 @@ import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-toolti
     RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
+    SearchFocusDirective,
     LineItemTargetingSummaryComponent,
     WizardComponent,
     UploadModalComponent,
@@ -327,13 +335,16 @@ import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-toolti
     TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
+    ApprovalButtonComponent,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   providers: [
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
     SnackbarService,
-    DialogBoxService,
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe

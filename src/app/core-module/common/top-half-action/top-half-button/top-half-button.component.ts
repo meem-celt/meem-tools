@@ -5,7 +5,9 @@ import { ApiService } from 'src/app/_services/api.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-top-half-button',
@@ -13,27 +15,30 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
   styleUrls: ['./top-half-button.component.scss']
 })
 export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy {
-  isNotifyMSI = false;
+  isNotifyTeam = false;
   isPushToPTP = false;
+  isInitiateVerification = false;
   pageId;
-  includeIconRoutes = ['leadDetail'];
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  cancelText = 'Cancel';
-  submitText = 'Submit';
+  includeIconRoutes = ['leadDetail', 'advertiser'];
   confirmModalText;
   isSubmit = false;
   buttonText;
+  selectedTeam: string = '';
+  show: boolean = false;
   clientNameConventions = [];
+  teams = [];
   typeName = 'lead';
   private routeSub: Subscription;
   constructor(private router: Router,
     private modalService: BsModalService,
     private api: ApiService,
+    private preferences: PrefrencesService,
     private route: ActivatedRoute,
     private snackbarService: SnackbarService,
     private pageConfig: PageComponentActionsService,
+    private dataShare: DataShareService,
     private clientNameConventionService: ClientNameConventionService
-     ) {
+  ) {
   }
 
   ngOnInit(): void {
@@ -41,21 +46,43 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.pageId = params['id'];
     });
 
+    this.preferences.getPreferences().subscribe(result => {
+      let teams_mapping = JSON.parse(result[result.findIndex(x => x['name'] === "team_and_notification_types_mapping")]['value']);
+      teams_mapping.forEach(el => {
+        let key = Object.keys(el);
+        el[key[0]]['name'] = key[0];
+        this.teams.push(el[key[0]]);
+      });
+      if(this.teams && this.teams[0] && this.teams[0]['name']) {
+        this.selectedTeam = this.teams[0]['name'];
+      }
+    });
+
     this.includeIconRoutes.forEach(route => {
       if (route === 'leadDetail' && this.router.url.includes(route)) {
         this.pageConfig.getPageComponentActions().subscribe(result => {
-          const isNotifyMSI = result.findIndex(el => el.name === "notifyMSI");
+          const isNotifyTeam = result.findIndex(el => el.name === "notifyMSI");
           const pushToPTP = result.findIndex(el => el.name === "pushToPTP");
-          if (isNotifyMSI > -1) {
-            this.isNotifyMSI = true;
+          if (isNotifyTeam > -1) {
+            this.isNotifyTeam = true;
           } else {
-            this.isNotifyMSI = false;
-          }  
+            this.isNotifyTeam = false;
+          }
 
           if (pushToPTP > -1) {
             this.isPushToPTP = true;
           } else {
             this.isPushToPTP = false;
+          }
+        });
+      }
+      if (route === 'advertiser' && this.router.url.includes(route)) {
+        this.pageConfig.getPageComponentActions().subscribe(result => {
+          const initiateVerification = result.findIndex(el => el.name === "initiateVerification");
+          if (initiateVerification > -1) {
+            this.isInitiateVerification = true;
+          } else {
+            this.isInitiateVerification = false;
           }
         });
       }
@@ -66,67 +93,124 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     this.checkForClientNameConvention();
   }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
-  openConfirmModal(text) {
-    this.buttonText = text;
-    this.confirmModalText = text === 'notifyMSI' ? 'Are you sure you want to notify the MSI team?' : 'Are you sure you want brief to push to PTP?';
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
-
-  checkForSumbit() {
-    switch (this.buttonText) {
-      case ('notifyMSI'):
-        this.notifyMSITeam();
+  openConfirmModal(text, team = null) {
+    var title: string;
+    switch (text) {
+      case 'isNotifyTeam':
+        this.selectedTeam = team;
+        title = "Notify " + team;
+        this.confirmModalText = `Are you sure you want to notify the ${team} team?`;
         break;
-      case ('pushToPTP'):
+      case 'pushToPTP':
+        title = "Push To PTP";
+        this.confirmModalText = 'Are you sure you want brief to push to PTP?';
+        break;
+      case 'initiateVerification':
+        title = "Initiate Verification";
+        this.confirmModalText = 'Are you sure you want to initiate verification?'
+        break;
+    }
+    this.buttonText = text;
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: title,
+      message: this.confirmModalText,
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: title,
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.checkForSubmit();
+          }
+        }
+      ]
+    });
+  }
+
+  checkForSubmit() {
+    switch (this.buttonText) {
+      case 'isNotifyTeam':
+        this.notifyTeam();
+        break;
+      case 'pushToPTP':
         this.pushToPTP();
+        break;
+      case 'initiateVerification':
+        this.initiateVerification();
         break;
     }
   }
 
-  notifyMSITeam() {
-    if(this.pageId) {
-      let data = {'lead_id' : this.pageId};
+  initiateVerification() {
+    if (this.pageId) {
+      let data = { 'advertiser_id': this.pageId };
       this.isSubmit = true;
-      this.api.notifyMSIteam(data).subscribe(res => {
-        if(res){
-         // window.open('tickets/ticketDetail/' + res.id, '_blank');
-          this.modalService.hide(22);
+      this.api.initiateVerification(data).subscribe(res => {
+        if (res) {
           this.isSubmit = false;
-          this.setToast('Ticket successfully created');    
+          if (res.id){
+            setTimeout(() => {
+              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+            }, 2500);
+            this.setToast('Ticket created successfully');
+          }
+          if (res.is_notified){
+            this.setToast("Notification email sent successfully");
+          }
         }
       }, () => {
-        this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast('Notify to MSI team failed');   
+        this.setToast('Notify to team failed');
+      });
+    }
+  }
+
+  notifyTeam() {
+    if (this.pageId) {
+      let data = { 'lead_id': this.pageId, 'team_name': this.selectedTeam };
+      this.isSubmit = true;
+      this.api.notifyTeam(data).subscribe(res => {
+        if (res) {
+          this.isSubmit = false;
+          if (res.id){
+            setTimeout(() => {
+              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
+            }, 2500);
+            this.setToast('Ticket created successfully');
+          }
+          if (res.is_notified){
+            this.setToast("Notification email sent successfully");
+          }
+        }
+      }, () => {
+        this.isSubmit = false;
+        this.setToast('Notify to team failed');
       });
     }
   }
 
   pushToPTP() {
-    if(this.pageId) {
-      let data = new FormData();
-      data.append('lead_id', this.pageId);
+    if (this.pageId) {
+      let data = {};
+      data['lead_id'] = this.pageId;
       this.isSubmit = true;
       this.api.pushToPTP(data).subscribe(res => {
-        if(res){
-          this.modalService.hide(22);
+        if (res) {
           this.isSubmit = false;
-          if(res.flag && res.message) { this.setToast(res.message); }
-          if(!res.flag && res.message) { this.setToast(res.message); }
+          this.setToast(res.message);
         }
-      }, () => {
-        this.modalService.hide(22);
+      }, (error) => {
         this.isSubmit = false;
-        this.setToast(`There was an error in creating the ` + this.typeName);   
+        this.setToast(error.error.message, 5000);
       });
     }
   }
 
-  setToast(msg) {
+  setToast(msg,timeout = 2000) {
     this.snackbarService.add({
       msg: msg,
       action: [
@@ -136,7 +220,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.snackbarService.clear();
           }
         }],
-      timeout: 2000
+      timeout: timeout
     });
   }
 
@@ -148,11 +232,11 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     this.clientNameConventionService.getClientNameConventions().subscribe(result => {
       if (result && Array.isArray(result)) {
         let clientNameConventions = result;
-        if(clientNameConventions && clientNameConventions.length > 0) {
+        if (clientNameConventions && clientNameConventions.length > 0) {
           const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === this.typeName.toLowerCase());
           if (index >= 0) {
             this.typeName = clientNameConventions[index]['value'].toString();
-          }  
+          }
         }
       }
     });

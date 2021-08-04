@@ -180,7 +180,7 @@ export class RevenueChartLineComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name': "last_year", 'value': 'last_year' }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
@@ -239,7 +239,7 @@ export class RevenueChartLineComponent implements OnInit {
     this.revenueGraphData.series = [];
     this.revenueGraphData.labels = [];
     this.totalDataFecth = 0;
-
+    
     if (this.filterForm.controls['year'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year'].value.length + ' years';
     } else {
@@ -252,17 +252,9 @@ export class RevenueChartLineComponent implements OnInit {
     for (let i = 0; i < selectedYears.length; i++) {
       let params = Object.assign({}, this.defaultParams);
 
-      /* Check if the year is prior to current year */
-      let currentYear = new Date().getFullYear();
-
-      if (selectedYears[i].value < currentYear) {
-        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
-      } else {
-        let today = new Date();
-        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      }
+      params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+      params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
+      
       this.getData(params, selectedYears[i], selectedYears.length);
     }
   }

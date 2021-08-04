@@ -51,7 +51,6 @@ import { MessagingService } from './_services/messaging.service';
 import { NotiticationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
-import { DialogBoxService } from './dialog-box/service/dialog.service';
 import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
@@ -62,6 +61,9 @@ import { EditButtonComponent } from './top-header/edit-button/edit-button.compon
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
+import { FooterComponent } from './footer/footer.component';
+import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
+import { CoreModule } from './core-module/core.module';
 
 @NgModule({
   declarations: [
@@ -80,6 +82,8 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     ObjectStatusComponent,
     DrilldownToggleComponent,
     EditButtonComponent,
+    FooterComponent,
+    SidePaneCommonComponent,
     // FormatNumberPipe
   ],
   imports: [
@@ -105,7 +109,8 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     DialogBoxModule,
     CommonPaneModule,
     WizardModule,
-    ErrorsHandlerModule
+    ErrorsHandlerModule,
+    CoreModule
   ],
   providers: [
     ApiService,
@@ -123,7 +128,6 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
     TruncatePipe,
     MessagingService,
     NotiticationShare,
-    DialogBoxService,
     SnackbarService,
     PageComponentActionsService,
     WizardService

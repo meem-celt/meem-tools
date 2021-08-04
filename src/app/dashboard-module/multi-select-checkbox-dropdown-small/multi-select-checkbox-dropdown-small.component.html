@@ -15,7 +15,7 @@
       <div *ngIf="opt === -1" class="d-flex align-items-center justify-content-center d-color sbh-12">No Results Found
         !!</div>
       <input *ngIf="opt !== -1" type="checkbox" class="custom-control-input" [id]="opt.id+fields.key"
-        [checked]="isChecked(opt.id)">
+        [checked]="isChecked(opt.id)" [disabled]="opt.disabled">
       <label *ngIf="opt !== -1" class="custom-control-label t-12 d-color" [for]="opt.id+fields.key">{{opt.name}}</label>
     </div>
   </div>

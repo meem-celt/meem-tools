@@ -1,9 +1,9 @@
 <ngx-file-drop *ngIf="!editMode" dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)">
     <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
-        <div class="row mt-4 mb-4">
+        <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
           <img src="./assets/icons/Upload.svg" />
           <div class="ml-3 mt-2 t-12 d-color">
-              <span class="pb-color"><a style="cursor: pointer" (click)="openFileSelector()">Upload files </a></span>or just drag and drop.
+              <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
               <br>
           </div>
         </div>
@@ -11,7 +11,7 @@
 </ngx-file-drop>
 
 <!-- Preview Array -->
-<div *ngIf="filesArray.length > 0" style="height: 485px; overflow-y: auto;">
+<div *ngIf="filesArray.length > 0">
     <div
         (click)="setActiveTab(i)" 
         *ngFor="let file of filesArray; let i = index" 

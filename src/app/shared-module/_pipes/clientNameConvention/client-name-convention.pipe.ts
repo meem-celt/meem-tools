@@ -12,13 +12,15 @@ export class ClientNameConventionPipe implements PipeTransform {
   transform(value: string): Observable<string> {
     return this.service.getClientNameConventions().pipe(
       map((result) => {
-        if (result && Array.isArray(result)) {
+        if (result && value && Array.isArray(result)) {
           const index = result.findIndex(el => el.identifiers.toLowerCase() === value.toLowerCase());
           if (index >= 0) {
             return result[index]['value'].toString();
           } else {
             return value;
           }
+        } else {
+          return value;
         }
       })
     );
