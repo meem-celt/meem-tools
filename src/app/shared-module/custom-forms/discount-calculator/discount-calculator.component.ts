@@ -32,7 +32,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
       }
     }
     this.calculateDiscount();
-    this.changeLableBasedOnLeadCurrency()
+    this.changeLabelBasedOnLeadCurrency()
   }
 
   calculateDiscount() {
@@ -70,7 +70,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
     this.calculateDiscount();
   }
 
-  changeLableBasedOnLeadCurrency() {
+  changeLabelBasedOnLeadCurrency() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty('appendCurrency')) {
       let lead;
       switch (this.fields.metaData['appendCurrency']['type']) {

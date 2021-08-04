@@ -50,7 +50,7 @@ export class TextBoxComponent implements AfterViewInit {
       }
     });
     this.addFilterParams();
-    this.changeLableBasedOnLeadCurrency();
+    this.changeLabelBasedOnLeadCurrency();
     this.cdr.detectChanges();
   }
 
@@ -183,7 +183,7 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
   
-  changeLableBasedOnLeadCurrency() {
+  changeLabelBasedOnLeadCurrency() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty('appendCurrency')) {
       let lead;
       switch (this.fields.metaData['appendCurrency']['type']) {
