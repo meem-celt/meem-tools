@@ -1,9 +1,9 @@
-<!-- <app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
-    backgroundAnimationColor='#22263C'></app-skelton-loader>  *ngIf="initialLoad"-->
-<div @top-half class="top-horizontal-chart d-flex">
+<app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
+    backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div @top-half class="top-horizontal-chart d-flex" *ngIf="initialLoad">
     <div class="loadingAnim row options-row m-0">
         <div class="col-6">
-            <span class="pw-color sbh-14">{{ title }}</span>
+            <span class="pw-color sbh-14 text-capitalize">{{ title }}</span>
         </div>
         <div class="col-6 d-flex justify-content-end">
             <div class="date-toggler row mr-3" *ngIf="config['view'] == 'both'">
@@ -11,48 +11,75 @@
                     <img src="./assets/images/icons/Pie-Chart/pie-chart.svg" class="op-5">
                 </a>
                 <a [ngClass]="PieGraph ? '' : 'active'" (click)="PieGraph = false" class="option t-10">
-                    <img src="./assets/images/icons/List-View/list-view.svg" class="op-5" style="height: 11px;">
+                    <img src="./assets/images/icons/List-View/list-view.svg" class="op-5">
                 </a>
             </div>
         </div>
     </div>
-    <div class="col-12" *ngIf="false">
+    <div class="loadingAnim row options-row m-0" *ngIf="false">
         <div class="col-12">
-            <span class="pw-color sbh-14">Dropdown 1</span>
-            <span class="pw-color sbh-14">Dropdown 2</span>
+            <div class="dropdown d-flex align-items-center ml-4 t-12">
+                <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions2" [defaultOption]="selectedOption2"
+                    (optionChanged)="dropdownEvent2($event)"></app-dashboard-dropdown>
+            </div>
+            <div class="dropdown d-flex align-items-center ml-2 t-12">
+                <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions3" [defaultOption]="selectedOption3"
+                    (optionChanged)="dropdownEvent3($event)"></app-dashboard-dropdown>
+            </div>
         </div>
     </div>
-    <div class="col-12">
-        <span class="pw-color sbh-14">Dropdown</span>
+    <!-- Transitional Loader -->
+    <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
+        <app-dashboard-loader></app-dashboard-loader>
     </div>
-    <div class="col-12" [hidden]="config['view'] == 'both' && PieGraph">
+    <div class="loadingAnim text-capitalize" *ngIf="(config['view'] != 'both' || !PieGraph) && resultArrived">
+        <div class="row px-2 mt-2">
+            <div class="dropdown d-flex align-items-center ml-4 t-12 mb-1">
+                <app-dashboard-dropdown [dropdownOptions]="dropdownOptions1" [defaultOption]="selectedOption1"
+                    (optionChanged)="dropdownEvent1($event)"></app-dashboard-dropdown>
+            </div>
+        </div>
         <ng-container *ngFor="let item of data; let i = index">
-            <div class="px-2 py-2" (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
-                <div class="col-10 d-flex justify-content-start">
-                    <span [class]="config['data']['title']['class']">{{ item[config['data']['title']['dataKey']] }}</span>
-                    <span *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i])" [class]="config['data']['sub-title']['class']">{{ item | arrayToString: config['data']['sub-title']['dataKey'] }}</span>
-                    <span *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">{{ item | arrayToString: config['data']['sub-title']['hoverDataKey'] }}</span>
+            <div [class]="'px-2 py-3 row m-0' + (i % 2 == 0 ? ' even-row' : '')" (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
+                <div class="col-8">
+                    <div [class]="config['data']['title']['class']">{{ item[config['data']['title']['dataKey']] }}</div>
+                    <div *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i]) || !config['data']['sub-title']['hoverDataKey']" [class]="config['data']['sub-title']['class']">{{ dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey']) }}</div>
+                    <div *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">{{ dynamicFunction('arrayToString', item, config['data']['sub-title']['hoverDataKey']) }}</div>
                 </div>
-                <div class="col-2 d-flex justify-content-end">
-                    <span [class]="config['data']['right-title']['class']">{{ item[config['data']['right-title']['dataKey']] }}</span>
-                    <span [class]="config['data']['right-sub-title']['class']">{{ item[config['data']['right-sub-title']['dataKey']] }}</span>
+                <div class="col-4 text-right" *ngIf="config['data']['right-title']">
+                    <div [class]="config['data']['right-title']['class']">{{ item[config['data']['right-title']['dataKey']] }}</div>
+                    <div [class]="config['data']['right-sub-title']['class']">{{ item[config['data']['right-sub-title']['dataKey']] }}</div>
                 </div>
             </div>
         </ng-container>
     </div>
-    <div class="row m-0 w-100" *ngIf="config['view'] == 'both'" [hidden]="!PieGraph">
-        <div class="col-6 px-0">
-            <x-chartist [type]="charType" [data]="inventoryWidgetData" [options]="inventoryWidgetOptions"></x-chartist>
-        </div>
-        <div class="col-6 px-0 py-0">
-            <ng-container *ngFor="let item of config['data_pie_chart']['pie_chart']">
-                <div class="row m-0 t-14 w-color pt-3">
-                    <span class="ml-3">{{ count[item['title']] }}</span>
-                </div>
-                <div class="row m-0 sub-text t-9 l-color text-uppercase pt-1">
-                    <span [class]="'oval mr-2 ' + item['color']"></span>{{ item['title'] }}
-                </div>
-            </ng-container>
+    <div class="loadingAnim dashboard-pie-wrapper d-flex" *ngIf="config['view'] == 'both' && PieGraph && resultArrived">
+        <div class="row m-0 w-100">
+            <div class="col-6 px-0">
+                <x-chartist [type]="charType" [data]="inventoryWidgetData" [options]="inventoryWidgetOptions"></x-chartist>
+            </div>
+            <div class="col-6 px-0 py-0">
+                <ng-container *ngFor="let item of config['data_pie_chart']['pie_chart']">
+                    <div class="row m-0 t-14 w-color pt-3">
+                        <span class="ml-3">{{ count[item['title']] }}</span>
+                    </div>
+                    <div class="row m-0 sub-text t-9 l-color text-uppercase pt-1">
+                        <span [class]="'oval mr-2 ' + item['color']"></span>{{ item['title'] }}
+                    </div>
+                </ng-container>
+            </div>
+            <div class="col-12 my-3">
+                <ng-container *ngFor="let item of config['data_pie_chart']['bottom_data']">
+                    <div class="my-3">
+                        <div class="col-10 d-flex justify-content-start">
+                            <span class="t-12 w-color">{{ item['title'] }}</span>
+                        </div>
+                        <div class="col-2 d-flex justify-content-end">
+                            <span class="t-12 w-color">{{ count[item['title']] }}</span>
+                        </div>
+                    </div>
+                </ng-container>
+            </div>
         </div>
     </div>
 </div>

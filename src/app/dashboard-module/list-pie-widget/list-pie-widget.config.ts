@@ -1,9 +1,9 @@
-export const listPieWidgetcConfig = {
+export const listPieWidgetConfig = {
     "meetings": {
         "view": "list",
         "highlighter": true,
         "content_type": "dsrmeeting",
-        "dataUrl": "core/dsrmeeting/?fields=id,name,advertiser__name,meetingDateTime&depth=1&meetingDateTime__range={0}&user_id={1}",
+        "dataUrl": "core/dsrmeeting/?fields=id,name,advertiser__name,meetingDateTime&depth=1&meetingDateTime__range={0}&salesPerson__user__id={1}",
         "dropdown_type": "date",
         "showIcon": false,
         "empty_state": "No meetings scheduled.",
@@ -14,7 +14,7 @@ export const listPieWidgetcConfig = {
             },
             "title": {
                 "dataKey": "name",
-                "class": "mb-2 t-12 w-color"
+                "class": "t-12 w-color"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
@@ -51,7 +51,7 @@ export const listPieWidgetcConfig = {
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "t-10 shadow-blue-color",
+                "class": "sbh-10 l-color",
                 "hoverDataKey": ["primary_phone", "primary_email"]
             }
         }
@@ -60,7 +60,7 @@ export const listPieWidgetcConfig = {
         "view": "both",
         "highlighter": false,
         "content_type": "actionItems",
-        "dataUrl": "core/actionItems/?fields=id,name,advertiser__name&daterange__range={0}&user_id={1}&object_status={2}&view={3}",
+        "dataUrl": "core/actionItems/?fields=id,name,advertiser__name,due_date&daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
         "dropdown_type": "date",
         "showIcon": false,
         "empty_state": "No action items {2}.",
@@ -71,21 +71,21 @@ export const listPieWidgetcConfig = {
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "t-10 shadow-blue-color",
+                "class": "sbh-10 l-color",
             },
             "right-title": {
-                "dataKey": "meetingDateTime",
+                "dataKey": "due_date",
                 "function_class": "statusColor",
+                "function_view": "countdown",
                 "class": "t-10 w-color"
             },
             "right-sub-title": {
-                "dataKey": "meetingDateTime",
-                "function_view": "todayCheckBottom",
-                "class": "t-10 shadow-blue-color"
+                "dataKey": "due_date",
+                "class": "sbh-10 l-color"
             }
         },
         "data_pie_chart": {
-            "dataUrl": "core/actionItems/count/?daterange__range={0}&user_id={1}&object_status={2}&view={3}",
+            "dataUrl": "core/actionItems/count/?daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
             "pie_chart": [
                 { 
                     "title": "overdue",
@@ -122,7 +122,7 @@ export const listPieWidgetcConfig = {
         "view": "both",
         "highlighter": false,
         "content_type": "ticket",
-        "dataUrl": "core/ticket/?fields=id,name,advertiser__name&daterange__range={0}&user_id={1}&object_status={2}&view={3}",
+        "dataUrl": "core/ticket/?fields=id,name,advertiser__name,due_date&daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
         "dropdown_type": "date",
         "showIcon": false,
         "empty_state": "No tickets {2}.",
@@ -133,21 +133,21 @@ export const listPieWidgetcConfig = {
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "t-10 shadow-blue-color",
+                "class": "sbh-10 l-color",
             },
             "right-title": {
-                "dataKey": "meetingDateTime",
+                "dataKey": "due_date",
                 "function_class": "statusColor",
+                "function_view": "countdown",
                 "class": "t-10 w-color"
             },
             "right-sub-title": {
-                "dataKey": "meetingDateTime",
-                "function_view": "todayCheckBottom",
-                "class": "t-10 shadow-blue-color"
+                "dataKey": "due_date",
+                "class": "sbh-10 l-color"
             }
         },
         "data_pie_chart": {
-            "dataUrl": "core/ticket/count/?daterange__range={0}&user_id={1}&object_status={2}&view={3}",
+            "dataUrl": "core/ticket/count/?daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
             "pie_chart": [
                 { 
                     "title": "overdue",

@@ -63,7 +63,6 @@ import { CommonPaneModule } from './common-pane/common-pane.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
-// import { ArrayToStringPipe } from './_pipes/arrayToString/array-to-string.pipe';
 
 @NgModule({
   declarations: [
@@ -83,7 +82,6 @@ import { FooterComponent } from './footer/footer.component';
     DrilldownToggleComponent,
     EditButtonComponent,
     FooterComponent,
-    // ArrayToStringPipe,
     // FormatNumberPipe
   ],
   imports: [
