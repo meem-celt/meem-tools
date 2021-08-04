@@ -31,7 +31,7 @@
     <div class="d-flex w-100 meta-delivery-comp">
       <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146"
         backgroundAnimationColor="#22263C"></app-skelton-loader>
-      <metadata [data_dict]="data_dict" class="mr-2" *ngIf="!expandDeliveryStatus && metaDataLoaded"
+      <metadata [data_dict]="data_dict" [name]="data.name" [id]="id" class="mr-2" *ngIf="!expandDeliveryStatus && metaDataLoaded"
         (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
         [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54'"></metadata>
       <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem__lead'"

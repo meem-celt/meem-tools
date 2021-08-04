@@ -17,7 +17,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class LeadMetadataComponent implements OnChanges{
   @Input() id: number;
   @Input() data_dict;
-  @Input() leadUpdated=false;
+  @Input() leadUpdated = false;
+  @Input() name: string;
   @Output() public expandEvent = new EventEmitter<Boolean>();
   @Output() public elementCount = new EventEmitter<number>();
   @ViewChild('icon', { static: false }) icon: ElementRef;
@@ -29,8 +30,8 @@ export class LeadMetadataComponent implements OnChanges{
     isLeadDetail:boolean;
 
     paneKey: string;
-    leadClickName:string;
-    leadClickId:string;
+    leadClickName: string;
+    leadClickId: string;
     summaryPaneTab;
     leadApprovalToggle: boolean;
 
@@ -38,9 +39,9 @@ export class LeadMetadataComponent implements OnChanges{
                 private datePipe: FormatDatePipe,
                 private numberPipe: FormatNumberPipe,
                 private truncatePipe: TruncatePipe,
-                private changeDetector : ChangeDetectorRef,
+                private changeDetector: ChangeDetectorRef,
                 private router: Router,
-                private dataShare:DataShareService) {
+                private dataShare: DataShareService) {
                   document.documentElement.style.setProperty('--cards-columns-count', '4');
                   this.dataShare.getApprovalPane().subscribe(result => {
                     if (this.router.url === result['activeURL']) {
@@ -52,16 +53,14 @@ export class LeadMetadataComponent implements OnChanges{
                   });
     }
     ngOnChanges(changes: SimpleChanges) {
-      if(this.data_dict){
+      if (this.data_dict) {
         this.count = Object.keys(this.data_dict).length;
         this.changeDetector.detectChanges();
       }
-      if(this.router.url.includes('/core/leadDetail/'))
-      {
-        this.isLeadDetail=true;
-      }
-      else{
-        this.isLeadDetail=false;
+      if (this.router.url.includes('/core/leadDetail/')) {
+        this.isLeadDetail = true;
+      } else {
+        this.isLeadDetail = false;
       }
     }
 
@@ -127,7 +126,6 @@ export class LeadMetadataComponent implements OnChanges{
 
     toggleApprovalPane()
     {
-      //this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.id, 'name': this.data_dict.name , 'tab': 'approvalPane'});
-
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.id, 'name': this.name, 'page': 'leadDetails' , 'tab': 'approvalPane'});
     }
 }
