@@ -1,5 +1,5 @@
 <div class="d-flex flex-row top-half-button">
-    <div class="mx-2" *ngIf="isNotifyTeam">
+    <div class="mx-3" *ngIf="isNotifyTeam">
         <button (clickOutside)="show=false" class="btn btn-primary btn-md t-12 align-middle h-100"
             style="display: block !important">
             <div class="d-flex flex-row">
@@ -14,10 +14,10 @@
         </div>
     </div>
     <button *ngIf="isPushToPTP" (click)="openConfirmModal('pushToPTP')"
-        class="btn btn-primary btn-md t-12 text-nowrap mr-n4 ml-2">Push To
+        class="btn btn-primary btn-md t-12 text-nowrap mx-0">Push To
         PTP</button>
     <button *ngIf="isInitiateVerification" (click)="openConfirmModal('initiateVerification')"
-        class="btn btn-primary btn-md t-12 text-nowrap mr-n4 ml-2">Initiate Verification</button>
+        class="btn btn-primary btn-md t-12 text-nowrap ml-3">Initiate Verification</button>
 </div>
 
 <ng-template #closeConfirmModal>
