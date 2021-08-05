@@ -223,12 +223,22 @@ export class ListPieWidgetComponent implements OnInit {
   clickEvent(id: string) {
     if (this.type == 'tickets') {
       window.open(window.location.protocol + "//" + window.location.host + "/tickets/ticketDetail/" + id);
-    } else if (this.type == 'meetings') {
+    } else {
+      let formName = '';
 
-    } else if (this.type == 'special_dates') {
-      
-    } else if (this.type == 'action_items') {
-      
+      switch(this.type) {
+        case 'meetings':
+          formName = 'editMeeting';
+          break;
+        case 'special_dates':
+          formName = 'editContact';
+          break;
+        case 'action_items':
+          formName = 'editMeetingActionItems';
+          break;
+      }
+
+      this.service.setCreateEditForm(id, '/channels', formName);
     }
   }
 
