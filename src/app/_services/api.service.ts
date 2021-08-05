@@ -670,4 +670,8 @@ export class ApiService {
   postRestPassword(data) {
     return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
   }
+
+  getListPieWidgetData(url): Observable<any> {
+    return this.http.get<any>(this.config.baseUrl + url, { headers: this.headers });
+  }
 }

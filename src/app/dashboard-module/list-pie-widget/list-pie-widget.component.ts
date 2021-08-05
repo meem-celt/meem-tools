@@ -1,7 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { listPieWidgetConfig } from './list-pie-widget.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import { ChartistFillDonut } from 'chartist-plugin-fill-donut';
@@ -53,15 +52,9 @@ export class ListPieWidgetComponent implements OnInit {
   selectedOption3 = this.dropdownOptions3[0];
   initialLoad = false;
 
-  private headers = new HttpHeaders({
-    'Content-Type': 'application/json; charset=utf-8',
-    'Accept': 'application/json, text/plain'
-  });
-
   constructor(
     private service: ApiService,
-    private formatDatePipe: FormatDatePipe,
-    private http: HttpClient
+    private formatDatePipe: FormatDatePipe
   ) { 
   }
 
@@ -88,6 +81,10 @@ export class ListPieWidgetComponent implements OnInit {
     }
     this.selectedOption1 = this.dropdownOptions1[0];
     this.title = this.type.replace("_", " ");
+    this.service.getUserProfileDetails().toPromise().then((result) => {
+      this.user = result['id'];
+    });
+
     this.user = this.service.getUserProfileDetails()['id'];
     this.getData();
     this.initialLoad = true;
@@ -107,8 +104,23 @@ export class ListPieWidgetComponent implements OnInit {
 
     if (this.config['view'] == 'both') {
       status = this.selectedOption1['value'];
-      dates = this.selectedOption2['value'];
       view = this.selectedOption3['value'];
+      let date = new Date();
+      
+      switch (this.selectedOption2['value']) {
+        case 'today':
+          date1 = this.dateFormat(0);
+          date2 = this.dateFormat(day - 1);
+          break;
+        case 'mtd':
+          date1 = new Date(date.getFullYear(), date.getMonth(), 1).toISOString();
+          date2 = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59).toISOString();
+          break;
+        case 'ytd':
+          date1 = new Date(date.getFullYear(), 0, 1).toISOString();
+          date2 = new Date(date.getFullYear(), 11, 1, 23, 59, 59).toISOString();
+          break;
+      }
     } else {
       switch (this.selectedOption1['value']) {
         case 'today':
@@ -128,47 +140,35 @@ export class ListPieWidgetComponent implements OnInit {
           date2 = this.dateFormat(-1);
           break;
       }
-
-      dates = date1 + ',' + date2;
     }
 
-    if (Array.isArray(this.config['dataurl'])) {
-      for (let i = 0; i < this.config['dataurl'].length; i++) {
-        let url = this.config['dataurl'][i]['url'].replace("{0}", dates).replace("{1}", status).replace("{2}", this.user).replace("{3}", view);
-        let data = this.http.get(url, { headers: this.headers })['results'];
+    dates = date1 + ',' + date2;
+
+    if (Array.isArray(this.config['dataUrl'])) {
+      for (let i = 0; i < this.config['dataUrl'].length; i++) {
+        let url = this.config['dataUrl'][i]['url'].replace("{0}", dates).replace("{1}", status).replace("{2}", this.user).replace("{3}", view);
+        let data = [];
+        this.service.getListPieWidgetData(url).toPromise().then((result) => {
+          data = result;
+        });
 
         for (let j = 0; j < data.length; j++) {
-          data[j]['type'] = this.config['dataurl'][i]['name'];
+          data[j]['type'] = this.config['dataUrl'][i]['name'];
         }
 
         this.data.concat(data);
       }
     } else {
-      let url = this.config['dataurl'].replace("{0}", dates).replace("{1}", status).replace("{2}", this.user).replace("{3}", view);
-      this.data = this.http.get(url, { headers: this.headers })['results'];
+      let url = this.config['dataUrl'].replace("{0}", dates).replace("{1}", status).replace("{2}", this.user).replace("{3}", view);
+      this.service.getListPieWidgetData(url).toPromise().then((result) => {
+        this.data = result;
+      });
     }
 
-    for (let i = 0; i < this.data.length; i++) {
-      this.data[i]['advertiser__name'] = this.data[i]['advertiser']['name'];
-      delete this.data[i]['advertiser'];
-    }
 
     if (this.config['view'] == 'both') {
-      for (let i = 0; i < this.data.length; i++) {
-        this.data[i]['lead__name'] = this.data[i]['lead']['name'];
-        delete this.data[i]['lead'];
-      }
-    } else {
-      for (let i = 0; i < this.data.length; i++) {
-        this.data[i]['salesPerson__name'] = this.data[i]['salesPerson']['name'];
-        delete this.data[i]['salesPerson'];
-      }
-    }
-
-    let pieData = [];
-    let countTotal = 0;
-
-    if (this.config['view'] == 'both') {
+      let pieData = [];
+      let countTotal = 0;
       this.count = {};
       let countUrl = this.config['data_pie_chart']['dataUrl'].replace("{2}", this.user).replace("{3}", view);
       let today = new Date().toISOString() + ',' + new Date().toISOString();
@@ -176,7 +176,9 @@ export class ListPieWidgetComponent implements OnInit {
       let data2 = this.config['data_pie_chart']['bottom_data'];
 
       for (let i = 0; i < data1.length; i++) {
-        this.count[data1['title']] = this.http.get(countUrl.replace("{0}", dates).replace("{1}", data1['value']), { headers: this.headers })['results'];
+        this.service.getListPieWidgetData(countUrl.replace("{0}", dates).replace("{1}", data1['value'])).toPromise().then((result) => {
+          this.count[data1['title']] = result;
+        });
       }
 
       for (let i = 0; i < data1.length; i++) {
@@ -193,8 +195,25 @@ export class ListPieWidgetComponent implements OnInit {
       }));
 
       for (let i = 0; i < data2.length; i++) {
-        this.count[data2['title']] = this.http.get(countUrl.replace("{0}", today).replace("{1}", data2['value']), { headers: this.headers })['results'];
+        this.service.getListPieWidgetData(countUrl.replace("{0}", today).replace("{1}", data2['value'])).toPromise().then((result) => {
+          this.count[data1['title']] = result;
+        });
       }
+      
+      for (let i = 0; i < this.data.length; i++) {
+        this.data[i]['lead__name'] = this.data[i]['lead']['name'];
+        delete this.data[i]['lead'];
+      }
+    } else {
+      for (let i = 0; i < this.data.length; i++) {
+        this.data[i]['salesPerson__name'] = this.data[i]['salesPerson']['name'];
+        delete this.data[i]['salesPerson'];
+      }
+    }
+
+    for (let i = 0; i < this.data.length; i++) {
+      this.data[i]['advertiser__name'] = this.data[i]['advertiser']['name'];
+      delete this.data[i]['advertiser'];
     }
 
     this.resultArrived = true;
