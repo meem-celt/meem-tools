@@ -32,6 +32,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public reloadComponent = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -819,6 +820,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   dialogCallBack(event) {
     this.fetch(this.offset);
+    this.reloadComponent.emit(event)
   }
 
   getIdFromMetadData(event, action) {
