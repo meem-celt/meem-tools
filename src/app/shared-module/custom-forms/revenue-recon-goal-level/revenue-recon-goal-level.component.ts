@@ -67,6 +67,14 @@ export class RevenueReconGoalLevelComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageId && changes.pageId.currentValue) {
       this.getMetaData(this.pageId);
+      if (this.router.url.includes('core/goalDetail/')) {
+        this.service.getGoal(this.pageId, {'fields': 'lineItem__lead', 'depth': 1}).subscribe(result => {
+          if (result && result.hasOwnProperty('lineItem') && result['lineItem']['lead']) {
+            sessionStorage.setItem("recon", JSON.stringify({"lead": result['lineItem']['lead'] }));
+          }
+        });
+      }
+
     }
     if (changes.goalReconData && changes.goalReconData.currentValue) {
       this.locked = changes.goalReconData.currentValue.isRORevenueValueLocked;
@@ -131,7 +139,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
             this.formArr[i].data[0].controls["reconciledDeliveredRevenue"].setValue(this.subCampaignData[i].overriddenDeliveredRevenue);
             this.formArr[i].data[0].controls["actualBookedRevenue"].setValue(this.subCampaignData[i].actual_booked_revenue);
             this.formArr[i].data[0].controls["actualDeliveredRevenue"].setValue(this.subCampaignData[i].actual_delivered_revenue);
-            if (this.subCampaignData[i].exchangeRate > 1) {
+            if (this.subCampaignData[i].exchangeRate !== 1) {
               this.formArr[i].data[0].controls["exchangeRate"].setValue(this.subCampaignData[i].exchangeRate);
             } else {
               this.formArr[i].data[0].controls["exchangeRate"].disable();
