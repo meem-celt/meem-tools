@@ -99,7 +99,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
                   this.buttonText = this.utilService.setClientNameConvention('Submit For Approval');
-                  this.utilService.setClientNameConvention('ApprovalConfirmButtonText')
                   this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
                   this.setSubmitApprovalConfirmModalText();
                 }
