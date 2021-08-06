@@ -99,7 +99,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
                   this.buttonText = this.utilService.setClientNameConvention('Submit For Approval');
-                  this.submitText = this.utilService.setClientNameConvention('Submit For Approval') === 'Push To DAM' ? 'Push To DAM' : 'Submit';
+                  this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
                   this.setSubmitApprovalConfirmModalText();
                 }
               });
@@ -108,7 +108,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
                   this.buttonText = this.utilService.setClientNameConvention('Submit For Approval');
-                  this.submitText = this.utilService.setClientNameConvention('Submit For Approval') === 'Push To DAM' ? 'Push To DAM' : 'Submit';
+                  this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
                   this.setSubmitApprovalConfirmModalText();
                 }
               });
@@ -119,7 +119,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 this.isApproval = result > 0 ? true : false;
                 this.isSubmitToCreateDeal = true;
                 this.buttonText = this.utilService.setClientNameConvention('Submit For Approval') ? this.utilService.setClientNameConvention('Submit For Approval') : 'Submit';
-                this.submitText = this.utilService.setClientNameConvention('Submit For Approval') === 'Push To DAM' ? 'Push To DAM' : 'Submit';
+                this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
                 this.setSubmitApprovalConfirmModalText();
               }
             });
