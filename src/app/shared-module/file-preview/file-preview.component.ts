@@ -4,6 +4,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-file-preview',
@@ -30,7 +31,8 @@ export class FilePreviewComponent {
     private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private clientNameConventionService: ClientNameConventionService
+    private clientNameConventionService: ClientNameConventionService,
+    private utilService: UtilsService
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
       if (result['state'] === true) {
@@ -120,33 +122,13 @@ export class FilePreviewComponent {
   }
 
   showDeleteSuccessToast() {
-    this.snackbarService.add({
-      msg: 'Document deleted successfully.',
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
+    this.utilService.setToast('Document deleted successfully.','success');
     this.closeModal();
     this.dataShare.setDocumentsTab(true);
   }
 
   showDeleteFailureToast() {
-    this.snackbarService.add({
-      msg: 'Document could not be deleted.',
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
+    this.utilService.setToast('Document could not be deleted.','error');
     this.closeModal();
   }
 

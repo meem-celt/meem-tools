@@ -149,22 +149,22 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
             if(res['errors'].length > 0) {
               this.setErrors(res,'errors');
               if(res['errors'].length === 1) {
-                this.setToast('There is one error in this workflow');
+                this.utilService.setToast('There is one error in this workflow','error');
               } else {
-                this.setToast('There are multiple errors in this workflow');
+                this.utilService.setToast('There are multiple errors in this workflow','error');
               }
             }
             if(res['warnings'].length > 0) {
               this.setErrors(res,'warnings');
               if(res['warnings'].length === 1) {
-                this.setToast('There is one warning in this workflow');
+                this.utilService.setToast('There is one warning in this workflow','error');
               } else {
-                this.setToast('There are multiple warnings in this workflow');
+                this.utilService.setToast('There are multiple warnings in this workflow','error');
               }
             }
             if(res['errors'].length === 0 && res['warnings'].length === 0) {
               this.checkIfLeadHasError();
-              this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully');
+              this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully','success');
               this.setSubmitForApprovalToaster('success');
             }   
           }
@@ -173,7 +173,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         if(err) {
           this.isSubmit = false;
           this.modalService.hide(22);
-          this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
+          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted','error');
           this.setSubmitForApprovalToaster('error');
         }
       });
@@ -192,12 +192,12 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
           if (res) {
             this.isSubmit = false;
             this.modalService.hide(22);
-            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved succesfully');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved succesfully','success');
           }
         }, err => {
           this.isSubmit = false;
           this.modalService.hide(22);
-          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved','error');
         });
       }
     }
@@ -238,20 +238,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
  
-  setToast(msg) {
-    this.snackbarService.add({
-      msg: msg,
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
-  }
-
   pushToAdServer(opt) {
     this.isSubmit = true;
     let adServerIds = '';
@@ -292,7 +278,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
           this.isSubmit = false;
           this.modalService.hide(22);
           if (result.flag) {
-            this.setToast( Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
+            this.utilService.setToast( Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer','success');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
           }
           result.forEach(serverData => {
@@ -300,7 +286,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
               isGoalPushStarted = true;
             } else {
               if (serverData['errorMessage']) {
-                this.setToast(serverData['errorMessage']);
+                this.utilService.setToast(serverData['errorMessage'],'error');
               }
             }  
             if (serverData.errorList) {
@@ -315,7 +301,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
             }
           });
           if (isError) {
-            this.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors');
+            this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors','error');
           }
           if (isGoalPushStarted) {
             this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -324,7 +310,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }, () => {
         this.modalService.hide(22);
         this.isSubmit = false;
-        this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
+        this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer','error');
       });
     }
   }
@@ -352,7 +338,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   setConfigurationError() {
     this.isSubmit = false;
     this.modalService.hide(22);
-    this.setToast('There is some problem with configuration. Please Check configuration');
+    this.utilService.setToast('There is some problem with configuration. Please Check configuration','error');
   }
 
   checkPushToAdServer() {
@@ -422,19 +408,19 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     if (msg === 'success') {
       switch (this.buttonText) {
         case ('Push To DAM'):
-          this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully');
+          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully','success');
           break;
         default:
-          this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully');
+          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully','success');
           break;
       }
     } else {
       switch (this.buttonText) {
         case ('Push To DAM'):
-          this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
+          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted','error');
           break;
         default:
-          this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
+          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted','error');
           break;
       }
     }
