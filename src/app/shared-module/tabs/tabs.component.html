@@ -2,29 +2,30 @@
     backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
-<div class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half>
+<div id="dynamicTabs" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
     <a [style.display]="!isShowAble? 'none': ''" *ngFor="let d of data" class="nav-link loadingAnim"
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
         id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
         aria-selected="true" (click)="loadTab(d)">
         {{ d.displayName ? d.displayName : d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
-    <div dropdown class="dropdown" *ngIf="dynamicTabData.length > 0">
+    <div dropdown  class="dropdown" *ngIf="dynamicTabData.length > 0">
         <a (click)="loadDynamicTab(selectedTabOption)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
-            {{selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
-            <span class="ic-12 cursor" (clickOutside)="isDynamicTabExpanded = false"
+            {{selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
+            <span class="ic-14 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
                 (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
-                [ngClass]="isDynamicTabExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                [ngClass]="isDynamicTabExpanded ? 'icon2-dropdown-up' : 'icon2-dropdown'"></span>
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
             <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
                 <li role="menuitem" (click)="loadDynamicTab(option)">
-                    <a class="dropdown-item t-12 py-2">{{ option.name }} {{ getRowCount(option.name,
+                    <a class="dropdown-item t-12 py-2">{{ option.displayName ? option.displayName : option.name}} {{ getRowCount(option.name,
                         option.countEndPoint) }}</a>
                 </li>
             </ng-container>
         </ul>
     </div>
+   
 </div>
 
 <span [ngSwitch]="activeControlType">

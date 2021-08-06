@@ -1,11 +1,11 @@
 <div [formGroup]="form" class="form-group">
     <label [attr.for]="fields.key" class="text-uppercase ts6">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+        <div class="d-flex align-items-center">{{ fields.label }}<app-label-tooltip [fields]="fields" [form]="form"></app-label-tooltip><span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></div>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <div class="input-group">
-        <input class="form-control input-field" [type]="fields.metaData['type']" [id]="fields.key"
-            [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off"
+        <input class="form-control input-field" [type]="'text'" [id]="fields.key"
+            [placeholder]="fields.placeHolder" [formControlName]="fields.key" autocomplete="off" pattern="^\d*(\.\d{0,2})?$"
             (input)="onInput($event)">
         <input [ngClass]="!fields.metaData['discountMode'] ? 'discount-mode-styles' : ''" [type]="'number'"
             class="form-control input-field discount-field" [disabled]="!fields.metaData['discountMode']"

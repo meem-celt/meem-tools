@@ -107,13 +107,13 @@
                 wid = event.target.offsetParent.attributes.width.value;
               }
               else {
-                wid = (event.target.offsetParent.attributes.width.value / 3);
+                wid = 1;
               }
               hei = $grid.getBBox().height;
               position = setPosition(event, wid, hei+5);
               $verticalhintHighlight.style.width = wid + 'px';
               $verticalhintHighlight.style.height = hei + 10 + 'px';
-              $verticalhintHighlight.style.left = position.x + 22 + 'px';
+              $verticalhintHighlight.style.left = position.x + 24 + 'px';
               $verticalhintHighlight.style.top = position.y + 120 + 'px';
   
               $verticalhint.innerHTML = verticalhintText;
@@ -123,7 +123,7 @@
                 $verticalhint.style.left = position.x+wid/2 + padding + 'px';
               }
               else{
-                $verticalhint.style.left = position.x+width/2+wid/2 + padding + 18 + 'px';
+                $verticalhint.style.left = position.x+width/2+wid/2 + padding + 12 + 'px';
               }
 
               show($verticalhint);

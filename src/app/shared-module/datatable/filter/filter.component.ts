@@ -115,8 +115,12 @@ export class FilterComponent implements OnChanges {
   applyDataTableFilter($event, datatable_filter, i) {
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
+
     if (typeof value === "object" && (datatable_filter['field_config']['controlType'] === InputFieldConfig.singleDatePicker ||
                     datatable_filter['field_config']['controlType'] === InputFieldConfig.comboDatepicker)) {
+      if (value.getHours() !== new Date().getHours() && value.getHours() === 0 && value.getMinutes() === 0) {
+        value = new Date(new Date(value).setHours(new Date().getHours(), new Date().getMinutes(), 0, 0));
+      }
       value = value.toISOString().split('T')[0];
     }
     if (value && datatable_filter['field_config'].metaData && datatable_filter['field_config'].metaData.date_time_filter
