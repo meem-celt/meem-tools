@@ -17,6 +17,7 @@ export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
   isConfigDisabled = false;
   activeUrl;
+  isEditDisabled = false;
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -61,7 +62,11 @@ export class EditButtonComponent implements AfterViewInit {
         if (isDisabled) {
           this.isConfigDisabled = isDisabled;
           if (config['snackbarMessage']) {
+            this.isEditDisabled = true;
             this.utilService.setToast(config['snackbarMessage']);
+            setTimeout(() => {
+              this.isEditDisabled = false;
+            }, 2000);
           }
           return;
         }
