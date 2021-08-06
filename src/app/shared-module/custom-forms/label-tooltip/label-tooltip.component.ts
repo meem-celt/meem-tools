@@ -32,6 +32,11 @@ export class LabelTooltipComponent implements AfterViewInit {
           value =this.form.controls[this.fields.metaData['appendText']['key']].value;
           break;
       }
+      
+      if (!value) {
+        return;
+      }
+
       if (this.fields.metaData['appendText'].hasOwnProperty('key') && this.fields.metaData['appendText']['key']) {
         value = value[this.fields.metaData['appendText']['key']];
       }
