@@ -99,7 +99,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
                   this.buttonText = this.utilService.setClientNameConvention('Submit For Approval');
-                  this.submitText = this.utilService.setClientNameConvention('Submit For Approval') === 'Push To DAM' ? 'Push' : 'Submit';
+                  this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
                   this.setSubmitApprovalConfirmModalText();
                 }
               });
@@ -108,7 +108,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
                   this.buttonText = this.utilService.setClientNameConvention('Submit For Approval');
-                  this.submitText = this.utilService.setClientNameConvention('Submit For Approval') === 'Push To DAM' ? 'Push' : 'Submit';
+                  this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
                   this.setSubmitApprovalConfirmModalText();
                 }
               });
@@ -119,6 +119,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
                 this.isApproval = result > 0 ? true : false;
                 this.isSubmitToCreateDeal = true;
                 this.buttonText = this.utilService.setClientNameConvention('Submit For Approval') ? this.utilService.setClientNameConvention('Submit For Approval') : 'Submit';
+                this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
                 this.setSubmitApprovalConfirmModalText();
               }
             });
@@ -164,7 +165,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
             }
             if(res['errors'].length === 0 && res['warnings'].length === 0) {
               this.checkIfLeadHasError();
-              this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully','success');
               this.setSubmitForApprovalToaster('success');
             }   
           }
@@ -173,7 +173,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         if(err) {
           this.isSubmit = false;
           this.modalService.hide(22);
-          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted','error');
           this.setSubmitForApprovalToaster('error');
         }
       });
@@ -408,7 +407,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     if (msg === 'success') {
       switch (this.buttonText) {
         case ('Push To DAM'):
-          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully','success');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully','success');
           break;
         default:
           this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully','success');
@@ -417,7 +416,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     } else {
       switch (this.buttonText) {
         case ('Push To DAM'):
-          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted','error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM','error');
           break;
         default:
           this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted','error');
