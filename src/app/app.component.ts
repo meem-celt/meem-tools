@@ -10,6 +10,9 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
+declare var userpilotInitiator: any;
+declare var userpilotSettings: any;
+declare var hotjar: any;
 
 @Component({
   selector: 'app-root',
@@ -31,7 +34,6 @@ export class AppComponent {
   editActionButtonToggle = false;
   isActionItemPane = false;
   parentEntityId;
-
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -57,6 +59,9 @@ export class AppComponent {
           this.isLoginPage = false;
           this.callFCMService();
           this.fullStoryUser();
+          this.userPilot();
+          userpilotInitiator().reload();
+          this.loadHotjar();
         }
 
         
@@ -78,7 +83,12 @@ export class AppComponent {
           this.editID = result['id'];
           this.parentEntityId = result['parentEntityId'];
         } else {
-          this.addButtonToggle = result['isOpened'];
+          if (result.hasOwnProperty('id') && result['id']) {
+            this.editID = result['id'];
+            this.editButtonToggle = result['isOpened'];
+          } else {
+            this.addButtonToggle = result['isOpened'];
+          }
         }
         this.paneKey = result['key'];
         if(result['navigationUrl']) {
@@ -110,14 +120,34 @@ export class AppComponent {
       }
     });
     this.showSnackBar();
-    this.getRightPane();
+    this.openTabUsingQueryParams();
   }
 
-  getRightPane() {
+  openTabUsingQueryParams() {
     this.route.queryParams.subscribe(params => {
+      // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
+        setTimeout(() => {
+         this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
+        },500);
+      }
+      if (params.hasOwnProperty('editRightPane') && params['editRightPane'] !== null) {
+        setTimeout(() => {
+         this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
+        },500);
+      }
+      // open dt tab
+      if (params.hasOwnProperty('dtTabName') && params['dtTabName'] !== null) {
        setTimeout(() => {
-        this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
+        this.dataShare.setTabReload( params['dtTabName'] );
+       },500);
+      }
+    });
+    // set side nav active (Currently used in settings page)
+    this.route.queryParams.subscribe(params => {
+      if (params.hasOwnProperty('navTabName') && params['navTabName'] !== null) {
+       setTimeout(() => {
+        this.dataShare.setNavTabReload( params['navTabName'] );
        },500);
       }
     });
@@ -132,8 +162,13 @@ export class AppComponent {
 
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.keyCode == 83 && (event.shiftKey) && !this.isLoginPage) {
-      this.modalService.show(BasicComponent, { class: 'search-modal rounded' });
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0) {
+        this.modalService.hide(55);
+      }
+      setTimeout(() => {
+        this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
     }
   }
 
@@ -160,5 +195,31 @@ export class AppComponent {
         });
       }
     });
+  }
+
+  userPilot() {
+    this.preferences.getPreferences().subscribe(result => {
+      const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
+      const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && UserPilotEnabled) {
+        this.service.getUserProfileDetails().subscribe(result => {
+          userpilotSettings.token = userPiloKey;
+          userpilotInitiator().identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
+        });
+      } else {
+        userpilotSettings.token = undefined;
+      }
+    });
+  }
+    
+  loadHotjar() {
+    this.preferences.getPreferences().subscribe(result => {
+      const hotjarId = result[result.findIndex(x => x['name'] === "hotjarId")]['value'];
+      const hotjarEnabled = result[result.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
+      const hotjarSV = result[result.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      if (hotjarId && hotjarEnabled && hotjarSV) {
+        hotjar(hotjarId, hotjarSV);
+      }
+    })
   }
 }

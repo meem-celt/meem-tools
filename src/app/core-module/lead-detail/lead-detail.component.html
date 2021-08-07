@@ -1,9 +1,10 @@
 <div class="container-fluid row col mx-0 flex-column px-0">
   <div class="top-half p-0 w-100" *ngIf="!expandTableView">
     <div class="caption d-flex w-100" @title>
-      <div class="col-6 pl-0 h-100" >
-        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
-        </app-skelton-loader> 
+      <div class="col-6 pl-0 h-100">
+        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
+          backgroundAnimationColor="#22263C">
+        </app-skelton-loader>
         <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">
           <div class="t-14 ship-clove-color *ngIf = 'data.advertiser && data.advertiser.name' ">
             {{ data.advertiser.name }}</div>
@@ -13,9 +14,9 @@
               *ngFor="let option of data.leadOptions | slice:0:end">{{ option.name }}</div>
           </div>
           <div class="dropdown" *ngIf="data.leadOptions && data.leadOptions.length - end > 0">
-            <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = false">
+            <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)="expand = false">
               + {{data.leadOptions.length - end }} More
-            </div> 
+            </div>
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
               <div class="m-1 lead-options-2 py-1 px-2"
                 *ngFor="let option of data.leadOptions | slice: end:data.leadOptions.length">
@@ -28,29 +29,34 @@
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
     </div>
     <div class="d-flex w-100 meta-delivery-comp">
-      <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-      <metadata [data_dict]="data_dict" class="mr-2"  *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
-      [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54'"></metadata>
-      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem__lead'" (expandEvent)="onExpandDeliveryStatus($event)"
-      [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
+      <app-skelton-loader class="w-54 mr-2" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146"
+        backgroundAnimationColor="#22263C"></app-skelton-loader>
+      <metadata [data_dict]="data_dict" class="mr-2" *ngIf="!expandDeliveryStatus && metaDataLoaded"
+        (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
+        [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54'"></metadata>
+      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem__lead'"
+        (expandEvent)="onExpandDeliveryStatus($event)"
+        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
     </div>
   </div>
 
   <div class="d-flex w-100 bottom-half" appBottomHalf>
-    <div class="mt-3 px-0" [ngClass]="expandTableView || summaryPaneHidden? 'col-12': 'col-9'">
-      <app-tabs [pageName]="page" (expandTable)="toggleView($event)" (isSummaryPaneHidden)="hideSummaryPane($event)"></app-tabs>
+    <div  id="tabs" class="mt-3 px-0" *ngIf="data && data.leadType" [ngClass]="expandTableView || summaryPaneHidden? 'col-12': 'col-9'">
+      <app-tabs [pageName]="page" [leadType]="data['leadType'] ? data['leadType']['name'] : ''" (expandTable)="toggleView($event)" (isSummaryPaneHidden)="hideSummaryPane($event)"></app-tabs>
     </div>
     <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView && !summaryPaneHidden">
       <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'leadID'">
       </app-campaign-summary-pane>
     </div>
   </div>
+
   <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle" ></app-lead-li-pane>
+    <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle"></app-lead-li-pane>
   </div>
 
   <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="'editLead'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
+    <app-side-pane [formName]="'editLead'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)"
+      appPaneClose></app-side-pane>
   </div>
 
   <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
@@ -59,9 +65,21 @@
 
   <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
     <app-revenue-reconcilation-pane (name)="contextualPageName=$event;" [parameters]="leadDetailInfo"
-      [reconTab]="reconTab"  *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
+      [reconTab]="reconTab" *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
   </div>
-  
+
+  <!-- Edit Tickets Pane -->
+  <div class="side-pane" [ngClass]="editTicketButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [id]="ticketClickId" [formName]="'editTicket'" *ngIf="editTicketButtonToggle" appPaneClose>
+    </app-side-pane>
+  </div>
+
+  <!--- Tickets Summary Pane -->
+  <div class="side-pane" [ngClass]="ticketPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-ticket-summary-pane [ticketId]="ticketClickId" (openEditPane)="openTicketEditPane()" *ngIf="ticketPaneToggle">
+    </app-ticket-summary-pane>
+  </div>
+
   <div class="side-pane"
     [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
     <app-revenue-reconcilation-edit-pane [name]="goalClickName" [goalId]="goalClickId" [reconEditTab]="reconEditTab"

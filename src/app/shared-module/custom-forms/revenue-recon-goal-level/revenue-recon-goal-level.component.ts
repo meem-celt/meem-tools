@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
@@ -14,7 +14,7 @@ import { topHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimat
   styleUrls: ['./revenue-recon-goal-level.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class RevenueReconGoalLevelComponent implements OnInit {
+export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   @Output() public displayDataChange = new EventEmitter<any>();
   isGoalStateOpen = true;
   isReconOptionsStateOpen = true;
@@ -76,11 +76,23 @@ export class RevenueReconGoalLevelComponent implements OnInit {
       this.getReconOptionsForm();
       this.formJoin = new FormGroup({ form1: this.form, form2: this.reconForm });
       this.goalReconData = changes.goalReconData.currentValue;
+      this.setLeadIDtoSessionStorageForReconCurrency();
     }
   }
+
   ngAfterViewInit() {
     this.cdr.detectChanges();
-  } 
+  }
+  
+  setLeadIDtoSessionStorageForReconCurrency() {
+    if (this.goalReconData && this.goalReconData.hasOwnProperty('id') && this.goalReconData['id']) {
+      this.service.getGoal(this.goalReconData['id'], {'fields': 'lineItem__lead', 'depth': 1}).subscribe(result => {
+        if (result && result.hasOwnProperty('lineItem') && result['lineItem']['lead']) {
+          sessionStorage.setItem("recon", JSON.stringify({"lead": result['lineItem']['lead'] }));
+        }
+      });
+    }
+  }
 
   getReconForm() {
     this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
@@ -130,6 +142,11 @@ export class RevenueReconGoalLevelComponent implements OnInit {
             this.formArr[i].data[0].controls["reconciledDeliveredRevenue"].setValue(this.subCampaignData[i].overriddenDeliveredRevenue);
             this.formArr[i].data[0].controls["actualBookedRevenue"].setValue(this.subCampaignData[i].actual_booked_revenue);
             this.formArr[i].data[0].controls["actualDeliveredRevenue"].setValue(this.subCampaignData[i].actual_delivered_revenue);
+            if (this.subCampaignData[i].exchangeRate !== 1) {
+              this.formArr[i].data[0].controls["exchangeRate"].setValue(this.subCampaignData[i].exchangeRate);
+            } else {
+              this.formArr[i].data[0].controls["exchangeRate"].disable();
+            }
             this.overrideRevenueIdsArr[i].overrideBookedRevenue = this.subCampaignData[i].overrideBookedRevenue;
             this.overrideRevenueIdsArr[i].overrideDeliveredRevenue = this.subCampaignData[i].overrideDeliveredRevenue;
             this.overrideRevenueIdsArr[i]['month'] = `Month ${i + 1} - `;
@@ -197,6 +214,7 @@ export class RevenueReconGoalLevelComponent implements OnInit {
 
       campaign['overriddenDeliveredRevenue'] = formData.controls['reconciledDeliveredRevenue'].value;
       campaign['overrideDeliveredRevenue'] = this.overrideRevenueIdsArr[index].overrideDeliveredRevenue;
+      campaign['exchangeRate'] = formData.controls['exchangeRate'].value;
       submissionData['subCampaign'].push(campaign);
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
@@ -245,4 +263,8 @@ export class RevenueReconGoalLevelComponent implements OnInit {
       this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
     }
   }
+
+  ngOnDestroy() {
+    sessionStorage.removeItem("recon");
+  }  
 }

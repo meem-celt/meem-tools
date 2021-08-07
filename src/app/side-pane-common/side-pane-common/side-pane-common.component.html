@@ -1,0 +1,5 @@
+<div>
+    <app-lead-summary-pane class="side-pane" [ngClass]="leadApprovalToggle ? 'side-pane-open' : 'side-pane-close'"
+        [name]="leadClickName" [leadId]="leadClickId" [paneTab]="summaryPaneTab" *ngIf="leadApprovalToggle">
+    </app-lead-summary-pane>
+</div>

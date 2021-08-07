@@ -1,13 +1,14 @@
 class Action {
     text: string;
-    onClick?: Function;
-    class?: string;
+    onClick: Function;
+    class: string;
     closeable?: boolean;
 }
 
 export class DialogModel {
     icon: string;
-    title: string;
+    title?: string;
+    irreversible?: boolean;
     message: string;
     actions: Array<Action>;
 }

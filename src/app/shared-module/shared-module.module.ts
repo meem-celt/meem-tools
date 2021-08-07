@@ -35,7 +35,6 @@ import { DownloadJSONComponent } from './datatable/download-json/download-json.c
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
-import { ConfirmDialogComponent } from './dialog/confirm-dialog/confirm-dialog.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
@@ -94,7 +93,6 @@ import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goa
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
-import { DialogBoxService } from '../dialog-box/service/dialog.service';
 import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
@@ -140,6 +138,11 @@ import { ClientNameConventionService } from '../_services/clientNameConvention.s
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
+import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
+import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
+import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
+import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -165,7 +168,6 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     ColumnSelectionComponent,
     DownloadJSONComponent,
     TabsComponent,
-    ConfirmDialogComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     NonAjaxSearchPipe,
@@ -258,7 +260,12 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     ClientNameConventionPipe,
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
+    LabelTooltipComponent,
+    ApprovalButtonComponent,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   imports: [
     CommonModule,
@@ -328,13 +335,16 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
     TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
+    ApprovalButtonComponent,
+    TicketPaneComponent,
+    TicketTimelineComponent,
+    TicketSummaryPaneComponent
   ],
   providers: [
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
     SnackbarService,
-    DialogBoxService,
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe
