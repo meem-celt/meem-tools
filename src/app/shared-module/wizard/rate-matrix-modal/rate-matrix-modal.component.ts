@@ -29,9 +29,24 @@ export class RateMatrixModalComponent  {
     if (changes && changes.result) {
       this.result = changes.result.currentValue;
       this.loading = false;
+      this.setDefaultRateCard();
     }
     if (changes && changes.value) {
       this.value = changes.value.currentValue;
+    }
+  }
+
+  // If rate card is already selected
+  setDefaultRateCard() {
+    if (this.value && this.result) {
+      Object.keys(this.result['rateCards']).forEach(dimension => {
+        Object.keys(this.result['rateCards'][dimension]).forEach(rateCard => {
+          if (this.value === this.result['rateCards'][dimension][rateCard]['id']) {
+            let obj = {...this.result, rateCard: this.result['rateCards'][dimension][rateCard]}
+            this.dataShare.setRateCardJourney(obj);
+          }
+        })
+      })
     }
   }
 
