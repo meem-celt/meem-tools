@@ -20,7 +20,6 @@ export class AdDetailComponent implements OnInit {
   metaData = [];
   expandDeliveryStatus = false;
   adDetails;
-  goalId;
   count;
   counter;
   adTargetingData;
@@ -29,8 +28,9 @@ export class AdDetailComponent implements OnInit {
   expand = false;
   expandMetaData = false;
   adSummary;
-  adServer = 2; // only for invidi
-  page = 'adDetail';
+  adServer;
+  page = "adDetail";
+  targetingType = "ad";
 
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
@@ -55,7 +55,8 @@ export class AdDetailComponent implements OnInit {
     this.dataSubscription = this.service.getAdDetails(this.adId)
       .subscribe((result: any) => {
         this.adDetails = result;
-        this.goalId = result.campaignAdTarget.id;
+        this.adTargetingData = result['targetingJSON'];
+        this.adServer = result['campaignAdTarget']['server']['name'];
         this.breadcrumbService.addBreadcrumb({ type: 'Ad Detail', label: this.adDetails.name, url: this.router.url });
         this.dataShare.setStickyHeaderTitle({
           'page': 'summary', 'icon': 'icon3-ads', 'data': this.adDetails, 'id': this.adId,
@@ -64,24 +65,10 @@ export class AdDetailComponent implements OnInit {
         this.loaded = true;
         this.getMetaData(this.adId);
       });
-
-    this.getAdTargetingData();
   }
 
   expandView() {
     this.expand = !this.expand;
-  }
-
-  getAdTargetingData() {
-    if (this.goalId) {
-      this.service.getAdTargetingData(this.goalId).subscribe(result => {
-        this.adTargetingData = result;
-      }, err => {
-        if (err) {
-          this.adTargetingData = {};
-        }
-      });
-    }
   }
 
   onExpandDeliveryStatus(event) {
@@ -101,13 +88,28 @@ export class AdDetailComponent implements OnInit {
         this.count = 0;
       });
   }
-
+  
   setElementCount(count) {
     this.count = count;
   }
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
+  }
+
+  getSummaryData() {
+    this.service.getAdTargetingData(this.adId)
+      .subscribe((result: any) => {
+        if (result) {
+          this.adSummary = result;
+        }
+      });
+  }
+
+  valueChangeDetect(event) {
+    if (event) {
+      this.getSummaryData();
+    }
   }
 
   calculateMetadataTableWidth() {

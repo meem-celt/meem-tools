@@ -106,9 +106,11 @@ export class TargetingComponent {
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
-      } else if (this.targetingType === 'ad') {
+      } else if (this.targetingType === 'ad' && this.adServer) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
-        this.targetingData = changes.targetingData.currentValue ? JSON.parse(changes.targetingData.currentValue) : {};
+        this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
+        this.formLoaderCounter = 0;
+        this.form = this.fieldCS.toFormGroup([]);
       } else {
         // If navigated from another tab, make sure local changes are taken.
         if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
