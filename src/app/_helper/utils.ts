@@ -142,10 +142,10 @@ export class Utility {
           lead =form.controls[fields.metaData['appendCurrency']['key']].value;
           break;
       }
-      if (fields.metaData['appendCurrency'].hasOwnProperty('key') && fields.metaData['appendCurrency']['key']) {
+      if (lead && fields.metaData['appendCurrency'].hasOwnProperty('key') && fields.metaData['appendCurrency']['key']) {
         lead = lead[fields.metaData['appendCurrency']['key']];
       }
-      if (lead.hasOwnProperty("id")) {
+      if (lead && lead.hasOwnProperty("id") && lead['id']) {
         lead = lead['id'];
       }
       return lead;
