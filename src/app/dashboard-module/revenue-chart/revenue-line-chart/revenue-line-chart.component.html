@@ -66,7 +66,7 @@
     </div>
     <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
         <a *ngIf="lastYearGraph" class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')"
-            tooltip="Previous Year" placement="right" container="body" [class.graph-prev-lg]="graphHeight > '300px'"
+            tooltip="Previous Year" placement="right" container="body"
             [ngClass]="disablePrevRangeButton ? 'op5 cursor-disabled' : 'op1'">
             <span
                 class="icon2-chevron-left w-color chart-control-round p-2 d-flex align-items-center justify-content-center"></span>
@@ -75,7 +75,7 @@
         <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
             [events]="revenueGraphEvents"></x-chartist>
         <a *ngIf="lastYearGraph" class="graph-next-date-range" (click)="actionPerformed('nextDateRange')"
-            tooltip="Next Year" placement="right" container="body" [class.graph-next-lg]="graphHeight > '300px'"
+            tooltip="Next Year" placement="right" container="body"
             [ngClass]="disableNextRangeButton ? 'op5 cursor-disabled' : 'op1'">
             <span
                 class="icon2-chevron-right w-color chart-control-round p-2 d-flex align-items-center justify-content-center"></span>

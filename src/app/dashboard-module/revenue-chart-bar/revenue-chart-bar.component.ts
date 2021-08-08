@@ -190,18 +190,15 @@ export class RevenueChartBarComponent implements OnInit {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.defaultParams.report_parameters.pagination = { 'limit': 6, 'offset': 0 };
-      this.revenueGraphOptions.height = '298px';
-    } else {
-      this.expand = true;
-      this.defaultParams.report_parameters.pagination = { 'limit': 10, 'offset': 0 };
-      this.revenueGraphOptions.height = '598px';
-    }
+    this.expand = !this.expand;
+    this.defaultParams.report_parameters.pagination = { 'limit': this.expand ? 6 : 10, 'offset': 0 };
     this.resultArrived = false;
     this.changeDateRange();
-    this.expandDashboardGraph.emit({ component: 'revenue-bar-chart', expand: this.expand });
+    this.expandDashboardGraph.emit();
+    
+    setTimeout(() => {
+      this.revenueGraphOptions.height = this.expand ? '598px' : '298px';
+    }, this.expand ? 150 : 250);
   }
 
   // Reset All Filters

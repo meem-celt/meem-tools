@@ -74,30 +74,25 @@
         position: absolute;
         z-index: 999;
         opacity: 0.5;
-        bottom: 71%;
+        top: 50%;
         left: 0%;
-        margin-left: 12px;
+        margin-left: 5px;
+        transform: translate(0, -50%);
         &:hover {
             opacity: 1;  
         }
     }
-    .graph-prev-lg {
-        bottom: 48%;
-    }
     .graph-next-date-range {
         cursor: pointer;
         position: absolute;
-        bottom: 71%;
-        right: 51%;
         opacity: 0.5;
-        margin-right: 12px;
+        top: 50%;
+        right: 0%;
+        margin-right: 5px;
+        transform: translate(0, -50%);
         &:hover {
           opacity: 1;  
         }
-    }
-    .graph-next-lg {
-        bottom: 48%;
-        right:0;
     }
 }
 
