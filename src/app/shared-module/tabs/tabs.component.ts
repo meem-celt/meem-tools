@@ -118,7 +118,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   }
 
-
   loadTabFromSubscription(result) {
     if (this.data) {
       this.loaded = false;
@@ -134,27 +133,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
   }
 
-
-  loadDynamicTab(activeTab) {
-    this.active = activeTab.name;
-    this.activeControlType = activeTab.controlType;
-
-    if (activeTab['metaFilters']) {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = {
-        ...this.customConfig,
-        url: activeTab.countEndPoint,
-        name: activeTab.name
-      }
-    } else {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = null;
-    }
-    this.selectedTabOption = activeTab;
-    this.dataShare.setTabChanged(true);
-    this.isSummaryPaneHidden.emit(false);
-  }
-
   getUserId() {
     return this.service.getUserProfileDetails().toPromise().then(result => {
       return result.id;
@@ -167,7 +145,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  loadTab(activeTab) {
+  loadTab(activeTab, dynamicTab = false) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
@@ -218,6 +196,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.isSummaryPaneHidden.emit(true);
     } else {
       this.isSummaryPaneHidden.emit(false);
+    }
+
+    if (dynamicTab) {
+      this.selectedTabOption = activeTab;
     }
 
     this.dataShare.setTabChanged(true);
