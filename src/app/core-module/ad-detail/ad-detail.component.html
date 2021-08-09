@@ -38,10 +38,10 @@
     </div>
   </div>
   <div *ngIf="loaded" class="d-flex w-100 bottom-half" appBottomHalf>
-     <app-tabs [pageName]="page" class="pl-0 col-12" [displayData]="adTargetingData"
+    <app-tabs [pageName]="page" class="pl-0 col-9" [displayData]="adTargetingData"
       (displayDataChange)="valueChangeDetect($event)" [targetingType]="targetingType" [adServer]="adServer"></app-tabs>
-    <!-- <app-goal-summary setRelativeHeight [change]="counter" [header]="'Goal Targeting Summary'" [goalSummary]="goalSummary"
-    class="col-3 px-0 rounded scrollClass overflow-hidden" style="margin-top: 52px;" *ngIf="isTargeting">
-  </app-goal-summary> -->
+    <app-ad-summary setRelativeHeight [change]="counter" [header]="'Ad Targeting Summary'"
+      [adSummary]="adSummary" class="col-3 px-0 rounded scrollClass overflow-hidden" style="margin-top: 52px;">
+    </app-ad-summary>
   </div>
 </div>
