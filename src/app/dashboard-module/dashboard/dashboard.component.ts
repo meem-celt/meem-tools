@@ -24,6 +24,10 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   @ViewChild('Component_6') Component_6;
   @ViewChild('Component_7') Component_7;
   @ViewChild('Component_8') Component_8;
+  @ViewChild('Component_9') Component_9;
+  @ViewChild('Component_10') Component_10;
+  @ViewChild('Component_11') Component_11;
+  @ViewChild('Component_12') Component_12;
   expand: boolean = false;
   expandedComponent = '';
   title = 'Dashboard';
@@ -126,6 +130,14 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         return this.Component_7;
       case 'Component_8':
         return this.Component_8;
+      case 'Component_9':
+        return this.Component_9;
+      case 'Component_10':
+        return this.Component_10;
+      case 'Component_11':
+        return this.Component_11;
+      case 'Component_12':
+        return this.Component_12;
     }
   }
 
