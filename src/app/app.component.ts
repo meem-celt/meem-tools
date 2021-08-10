@@ -34,6 +34,8 @@ export class AppComponent {
   editActionButtonToggle = false;
   isActionItemPane = false;
   parentEntityId;
+  isConfigDisabled = false;
+  errorMessage;
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -105,6 +107,8 @@ export class AppComponent {
         this.editButtonToggle = result['isOpened'];
         this.editID = result['id'];
         this.paneKey = result['key'];
+        this.isConfigDisabled = result['isConfigDisabled'];
+        this.errorMessage = result['errorMessage'];
       }
     });
 

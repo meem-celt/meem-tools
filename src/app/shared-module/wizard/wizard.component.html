@@ -14,6 +14,11 @@
                 <span class="icon2-leads ic-5 cg-color"></span>
                 <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
             </div>
+            <div class="mt-2" *ngIf="errorMessage">
+                <span class="t-12 mx-0 mt-2 p-1 font-italic note rounded ts6">
+                    {{ errorMessage }}
+                </span>
+            </div>
             <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
                 <div class="col" *ngFor="let wizardTab of wizardTabs">
                     <app-wizard-tab 
@@ -44,7 +49,8 @@
                         (lineItemCreated)="handleCreateSuccess($event)"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
                         [wizardTitle]="wizardTitle"
-                        [createAnother]="createAnother">
+                        [createAnother]="createAnother"
+                        [isConfigDisabled]="isConfigDisabled">
                     </app-wizard-summary-pane>
                 </div>
             </div>
