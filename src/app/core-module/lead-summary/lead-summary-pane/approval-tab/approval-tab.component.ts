@@ -98,15 +98,15 @@ export class ApprovalTabComponent implements OnInit {
             this.modalService.hide(22);
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
-            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully','success');
           }
         }, err => {
           this.isLeadApproving = false;
           this.modalService.hide(22);
-          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved','error');
         });
       } else {
-        this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id');
+        this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
       }
     }
   }
@@ -120,17 +120,4 @@ export class ApprovalTabComponent implements OnInit {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
 
-  setToast(msg) {
-    this.snackbarService.add({
-      msg: msg,
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
-  }
 }
