@@ -1,13 +1,19 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Pipe({
   name: 'timeFormat'
 })
 export class FormatTimePipe implements PipeTransform {
-
+  timeZone = 'UTC';
+  constructor( private preferences: PrefrencesService) {
+    this.preferences.getPreferences().subscribe(result => {
+      const index = result.findIndex(x => x['name'] === "display_time_zone");
+      this.timeZone = index > -1 ? result[index]['value'] : 'UTC';
+    });
+  }
   transform(value: unknown, ...args: unknown[]): unknown {
-    console.log(args)
-    return value;
+    return new Date((typeof value === "string" ? new Date(value) : value).toLocaleString("en-US", {timeZone: this.timeZone}));
   }
 
 }
