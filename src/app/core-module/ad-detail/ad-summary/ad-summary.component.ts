@@ -42,10 +42,9 @@ export class AdSummaryComponent implements AfterViewInit {
   getTrackersTable(trackersTableDetails) {
     // Creates a display format for the trackers table
     let trackersTableHTML = "";
-    let trackersSelected = [];
     trackersTableDetails.forEach(element => {
       trackersTableHTML += `
-      <div class="d-flex my-3">
+      <div class="row m-0 my-3">
         <div class="sbh-10 ts6 l-color targeting-sub-title">${element.eventName}</div>
         <div class="t-12 d-color op8 overflow-auto">${element.url} </div>
       <div>
