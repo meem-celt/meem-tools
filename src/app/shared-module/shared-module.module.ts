@@ -143,6 +143,7 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -264,7 +265,8 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
     ClientNameConventionPipe,
     TicketPaneComponent,
     TicketTimelineComponent,
-    TicketSummaryPaneComponent
+    TicketSummaryPaneComponent,
+    FormatTimePipe
   ],
   imports: [
     CommonModule,
@@ -336,7 +338,8 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
     ClientNameConventionPipe,
     TicketPaneComponent,
     TicketTimelineComponent,
-    TicketSummaryPaneComponent
+    TicketSummaryPaneComponent,
+    FormatTimePipe
   ],
   providers: [
     FormatNumberPipe,
@@ -346,7 +349,8 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
     DialogBoxService,
     AlignValuesRightPipe,
     ClientNameConventionService,
-    ClientNameConventionPipe
+    ClientNameConventionPipe,
+    FormatTimePipe
   ],
 })
 export class SharedModuleModule { }
