@@ -19,7 +19,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Input() isActionItemPane;
   @Input() name;
   @Input() parentEntityId;
-  @Input() isConfigDisabled;
+  @Input() isConfigDisabled:Boolean;
   @Input() errorMessage;
   title: string = "";
   subTitle;

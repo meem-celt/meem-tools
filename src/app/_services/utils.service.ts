@@ -181,7 +181,7 @@ export class UtilsService {
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardComponent, {
                 id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id }
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': this.isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
               });
               break;
             case 'lineItemWizard':

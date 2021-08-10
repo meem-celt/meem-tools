@@ -9,6 +9,11 @@
                 </button>
             </div>
         </div>
+        <div class="mt-2" *ngIf="errorMessage">
+            <span class="t-12 mx-0 mt-2 p-1 font-italic note rounded ts6">
+                {{ errorMessage }}
+            </span>
+        </div>
         <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
             <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
                 <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
@@ -63,7 +68,7 @@
                 Next
                 <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
-            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted"
+            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
                 <span *ngIf="!id">Create {{ wizardTitle }}</span>
                 <span *ngIf="id">Edit {{ wizardTitle }}</span>

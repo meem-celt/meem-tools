@@ -35,7 +35,7 @@ export class WizardComponent implements OnInit {
   activeTabFormName: string = '';
   pageName;
   createAnother: Boolean = false;
-  isConfigDisabled = false;
+  isConfigDisabled:Boolean;
   errorMessage;
   
 
