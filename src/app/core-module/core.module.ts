@@ -43,6 +43,7 @@ import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pa
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
 import { AdDetailComponent } from './ad-detail/ad-detail.component';
 import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-delivery-status.component';
+import { AdSummaryComponent } from './ad-detail/ad-summary/ad-summary.component';
 
 
 @NgModule({
@@ -78,7 +79,8 @@ import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-del
     ApprovalTabComponent,
     AdDetailComponent,
     AdDeliveryStatusComponent,
-    ApprovalTabComponent
+    ApprovalTabComponent,
+    AdSummaryComponent
   ],
   imports: [
     CommonModule,

@@ -380,6 +380,10 @@ export class ApiService {
     return this.http.post(this.config.goal + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
+  setAdTargetingData(data, id) {
+    return this.http.post(this.config.ad + id + '/create_or_update_targeting/', data, { headers: this.headers });
+  }
+
   postReportDownload(jsonRequest): Observable<any> {
     return this.http.post<any>(this.config.reportsJob + 'generate_report/', jsonRequest, { headers: this.headers });
   }

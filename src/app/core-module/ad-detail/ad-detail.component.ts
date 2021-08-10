@@ -64,6 +64,7 @@ export class AdDetailComponent implements OnInit {
         this.counter = '1';
         this.loaded = true;
         this.getMetaData(this.adId);
+        this.getSummaryData();
       });
   }
 
@@ -98,10 +99,10 @@ export class AdDetailComponent implements OnInit {
   }
 
   getSummaryData() {
-    this.service.getAdTargetingData(this.adId)
+    this.service.getAdDetails(this.adId)
       .subscribe((result: any) => {
         if (result) {
-          this.adSummary = result;
+          this.adSummary = result['targetingJSON'];
         }
       });
   }
