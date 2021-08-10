@@ -9,11 +9,10 @@ export class FormatTimePipe implements PipeTransform {
   constructor( private preferences: PrefrencesService) {
     this.preferences.getPreferences().subscribe(result => {
       const index = result.findIndex(x => x['name'] === "display_time_zone");
-      this.timeZone = index > -1 ? result[index]['value'] : 'UTC';
+      this.timeZone = index > -1 && result[index] && result[index]['value'] ? result[index]['value'] : 'UTC';
     });
   }
-  transform(value: unknown, ...args: unknown[]): unknown {
+  transform(value: Date, ...args: unknown[]): unknown {
     return new Date((typeof value === "string" ? new Date(value) : value).toLocaleString("en-US", {timeZone: this.timeZone}));
   }
-
 }
