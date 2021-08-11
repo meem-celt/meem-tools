@@ -13,7 +13,6 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   providedIn: 'root'
 })
 export class UtilsService {
-  isConfigDisabled = false;
   constructor(private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
     private snackbarService: SnackbarService,
@@ -162,6 +161,7 @@ export class UtilsService {
       if (result) {
         let buttonConfig = [];
         let editConfig = {};
+        let isConfigDisabled = false;
 
         result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
@@ -173,7 +173,9 @@ export class UtilsService {
         if (editConfig && editConfig['type']) {
           await this.disableCreateorEditButton(editConfig, 'editFromSidePane', id).then(isDisabled => {
             if (isDisabled) {
-              this.isConfigDisabled = isDisabled;
+              isConfigDisabled = isDisabled;
+            } else {
+              editConfig['snackbarMessage'] = '';
             }
           });
           switch (editConfig['type']) {
@@ -181,14 +183,14 @@ export class UtilsService {
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardComponent, {
                 id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': this.isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
               });
               break;
             case 'lineItemWizard':
-              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': this.isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
+              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
               break;
             case 'sidePane':
-              this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form, 'isConfigDisabled': this.isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
+              this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
               break;
             default:
               break;

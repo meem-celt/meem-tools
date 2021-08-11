@@ -15,7 +15,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
-  isConfigDisabled = false;
   activeUrl;
   isEditDisabled = false;
 
@@ -57,10 +56,13 @@ export class EditButtonComponent implements AfterViewInit {
   async toggleEdit(config) {
     let routes = this.router.url.split('/');
     let id = routes[routes.length - 1];
+    let isConfigDisabled = false;
     if (config && config.type) {
       await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
         if (isDisabled) {
-          this.isConfigDisabled = isDisabled;
+          isConfigDisabled = isDisabled;
+        } else {
+          config['snackbarMessage'] = '';
         }
       });
       switch (config.type) {
@@ -68,14 +70,14 @@ export class EditButtonComponent implements AfterViewInit {
           localStorage.removeItem(config.sessionStorage);
           this.modalService.show(WizardComponent, {
             id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': this.isConfigDisabled, 'errorMessage': config['snackbarMessage']}
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
           });
           break;
         case 'lineItemWizard':
-          this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': this.isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
+          this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
           break;
         case 'sidePane':
-          this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isConfigDisabled': this.isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
+          this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
           break;
         default:
           break;
