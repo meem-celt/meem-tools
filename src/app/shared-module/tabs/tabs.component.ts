@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -75,7 +75,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef) {
       this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
         if (result) {
           this.loaded = false;
@@ -533,7 +534,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         this.loadTab(this.data[0]);
       }
       this.isShowAble = this.result[0].isShowAble;
+      this.cdr.detectChanges();
     }
+
   }
 
   // Function to get Width of Tab Container
