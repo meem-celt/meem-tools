@@ -120,6 +120,7 @@ export class ApprovalButtonComponent implements OnInit {
                   this.ifExist.emit({'type': "isApproval", value : this.isApproval});
                   this.buttonText = 'Submit For Approval';
                   this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+                  this.submitText = 'Submit';
                 }
               });
             } else {
@@ -155,6 +156,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
         this.buttonText = buttonText;
         this.confirmModalText = confirmModalText;
+        this.submitText = 'Submit';
       }
     });
   }
