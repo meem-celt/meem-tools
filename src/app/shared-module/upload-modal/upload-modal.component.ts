@@ -53,7 +53,7 @@ export class UploadModalComponent {
   copiedFormValue = [];
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
-  @ViewChild('deleteModal', { static: true }) deleteModal;
+  // @ViewChild('deleteModal', { static: true }) deleteModal;
 
   constructor(
     private service: ApiService,
@@ -175,7 +175,6 @@ export class UploadModalComponent {
 
   closeModal() {
     if (this.modalRef) {
-      this.closeDeleteModal();
       this.modalService.hide(1);
       this.formFields = [];
       this.files = [];
@@ -586,7 +585,25 @@ export class UploadModalComponent {
 
   openDeleteModal(event) {
     this.deleteId = event;
-    this.modalRef = this.modalService.show(this.deleteModal, { id: 2, class: 'modal-dialog-centered delete-modal', keyboard: false, ignoreBackdropClick: true })
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Delete " + this.view_name.substring(0, this.view_name.length - 1),
+      irreversible: true,
+      message: "Are you sure you want to delete this " + this.view_name.substring(0, this.view_name.length - 1) + "?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: "Delete",
+          class: "btn btn-danger sbh-14 btn-lg",
+          onClick: () => {
+            this.deleteDoc();
+          }
+        }
+      ]
+    });
   }
 
   closeDeleteModal() {

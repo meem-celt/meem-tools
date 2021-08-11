@@ -7,13 +7,15 @@ import { DataShareService } from './dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilsService {
-
+  isConfigDisabled = false;
   constructor(private clientNameService: ClientNameConventionService,
+    private pageConfig: PageComponentActionsService,
     private snackbarService: SnackbarService,
     private service: ApiService,
     private router: Router,
@@ -58,16 +60,16 @@ export class UtilsService {
     });
   }
 
-  async disableCreateorEditButton(buttonConfig, activeUrl) {
+  async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
     const activeRoute = this.router.url.split('/');
-    const id = activeRoute[activeRoute.length - 1];
+    const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
       let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
       const routerlist = meta['routerList'];
       if (routerlist) {
-        let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
-        if (matchRoute && matchRoute.length > 0) {
+        let matchRoute = activeUrl === 'editFromSidePane' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+        if ((matchRoute && matchRoute.length > 0)) {
           await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
             if (res && res.results && res.results[0]) {
               if (!res.results[0][meta['checkField']]) {
@@ -153,5 +155,54 @@ export class UtilsService {
       default:
         break;
     }
+  }
+
+  setCreateEditForm(id, url, form) {
+    this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
+      if (result) {
+        let buttonConfig = [];
+        let editConfig = {};
+
+        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
+        if (buttonConfig.length > 0) {
+          editConfig = buttonConfig[0];
+        } else {
+          editConfig = null;
+        }
+
+        if (editConfig && editConfig['type']) {
+          await this.disableCreateorEditButton(editConfig,'editFromSidePane', id).then(isDisabled => {
+            if (isDisabled) {
+              this.isConfigDisabled = isDisabled;
+              if (editConfig['snackbarMessage']) {
+                this.setToast(editConfig['snackbarMessage']);
+              }
+              return;
+            }
+          });
+          if (!this.isConfigDisabled) {
+            switch (editConfig['type']) {
+              case 'formWizard':
+                localStorage.removeItem(editConfig['sessionStorage']);
+                this.modalService.show(WizardComponent, {
+                  id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                  ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id }
+                });
+                break;
+              case 'lineItemWizard':
+                this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false });
+                break;
+              case 'sidePane':
+                this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form });
+                break;
+              default:
+                break;
+            }
+          } else {
+            this.isConfigDisabled = false;
+          }
+        }
+      }
+    });
   }
 }

@@ -6,7 +6,6 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
-import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 import { format } from 'date-fns';
 @Component({
   selector: 'app-side-pane',
@@ -64,7 +63,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
-    private dialogService: DialogBoxService,
     private snackbarService: SnackbarService,
     private fb: FormBuilder) { }
 
@@ -409,19 +407,17 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   dialogToClose() {
-    this.dialogService.add({
-      icon: "",
-      title: "",
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
       message: "Are you sure you want to discard changes?",
       actions: [
         {
           text: "Cancel",
-          closeable: true,
-          class: "btn btn-link btn-lg sbh-14 mr-2",
-          onClick: () => { }
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
         }, {
           text: "Discard",
-          closeable: true,
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
             this.closeNav();

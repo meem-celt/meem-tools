@@ -77,25 +77,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef) {
-    this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-      if (result) {
-        this.loaded = false;
-        this.getTabCount();
-        setTimeout(() => {
-          this.loaded = true;
-        }, 1500);
-      }
-    });
-    this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
-      if (result && this.data) {
-        this.loaded = false;
-        let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
-        tab ? this.loadTab(tab) : null;
-        setTimeout(() => {
-          this.loaded = true;
-        }, 500);
-      }
-    });
+      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+        if (result) {
+          this.loaded = false;
+          this.getTabCount();
+          setTimeout(() => {
+            this.loaded = true;
+          }, 1500);
+        }
+      })
+      this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
+        if (result) {
+          this.loadTabFromSubscription(result);
+        }
+      });
   }
 
   ngAfterViewInit() {
@@ -124,25 +119,19 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   }
 
-
-  loadDynamicTab(activeTab) {
-    this.active = activeTab.name;
-    this.activeControlType = activeTab.controlType;
-
-    if (activeTab['metaFilters']) {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = {
-        ...this.customConfig,
-        url: activeTab.countEndPoint,
-        name: activeTab.name
-      }
+  loadTabFromSubscription(result) {
+    if (this.data) {
+      this.loaded = false;
+      let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
+      this.loadTab(tab);
+      setTimeout(() => {
+        this.loaded = true;
+      }, 500);
     } else {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = null;
+      setTimeout(() => {
+        this.loadTabFromSubscription(result);
+      }, 100);
     }
-    this.selectedTabOption = activeTab;
-    this.dataShare.setTabChanged(true);
-    this.isSummaryPaneHidden.emit(false);
   }
 
   getUserId() {
@@ -157,7 +146,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  loadTab(activeTab) {
+  loadTab(activeTab, dynamicTab = false) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
@@ -208,6 +197,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.isSummaryPaneHidden.emit(true);
     } else {
       this.isSummaryPaneHidden.emit(false);
+    }
+
+    if (dynamicTab) {
+      this.selectedTabOption = activeTab;
     }
 
     this.dataShare.setTabChanged(true);

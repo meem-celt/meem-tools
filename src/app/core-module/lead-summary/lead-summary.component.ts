@@ -23,7 +23,8 @@ export class LeadSummaryComponent implements OnInit {
   leadClickName:string;
   leadClickId:string;
   summaryPaneTab;
-
+  editButtonToggle: boolean = false;
+  leadId:string;
 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -31,6 +32,7 @@ export class LeadSummaryComponent implements OnInit {
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.setTitle();
+    
     if (this.router.url === '/core') {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
@@ -42,10 +44,10 @@ export class LeadSummaryComponent implements OnInit {
 
     this.dataShare.getApprovalPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
-           this.leadApprovalToggle = result['isOpened'];
-           this.leadClickId = result['id'];
-           this.leadClickName = result['name'];
-           this.summaryPaneTab = result['tab'];
+        this.leadApprovalToggle = result['isOpened'];
+        this.leadClickId = result['id'];
+        this.leadClickName = result['name'];
+        this.summaryPaneTab = result['tab'];
       }   
     });
 

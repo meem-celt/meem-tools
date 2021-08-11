@@ -25,6 +25,10 @@
     -moz-osx-font-smoothing: grayscale;
   }
   
+  .icon3-info:before {
+    content: "\e715";
+    color: #228cff;
+  }
   .icon3-dropdown1:before {
     content: "\e714";
     color: #e5e7ef;

@@ -678,4 +678,12 @@ export class ApiService {
   postRestPassword(data) {
     return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
   }
+
+  getLeadApprovalStatus(id,fields) {
+    return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
+  }
+
+  revokeLeadApprovals(id) {
+    return this.http.post<any>(this.config.lead + id + '/revoke_all_approvals/', {}, { headers: new HttpHeaders() });
+  }
 }

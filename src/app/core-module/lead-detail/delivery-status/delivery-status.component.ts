@@ -58,32 +58,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		const queryString = '&'.concat(this.param, '=', id.toString());
 		this.service.getGoalDeliveryData(queryString)
 			.subscribe((result: any) => {
-				for (let i=0; i<result.length; i++) {
-					// if (result[i].state in this.stateData) {
-					// 	this.stateData[result[i].state] += 1;
-					// }
-					// else {
-					// 	this.stateData[result[i].state] = 1;
-					// }
-					if (result[i].state.includes("At Risk")) {
-						this.stateData["At Risk"] += 1;
-						result[i].state = "At Risk";
-					}
-					if (result[i].state.includes("Over Performing")) {
-						this.stateData["Over Performing"] += 1;
-						result[i].state = "Over Performing";
-					}
-					if (result[i].state.includes("On Track")) {
-						this.stateData["On Track"] += 1;
-						result[i].state = "On Track";
-					}
-					this.bookedRevenue += result[i].bookedRevenue
-					this.deliveredRevenue += result[i].deliveredRevenue
-
-				}
 				this.deliveryData = result;
 				this.loaded = true;
-		});
+			});
 	}
 
 	getStateColor(object: any) {

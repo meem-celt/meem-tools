@@ -1,6 +1,7 @@
 import { BehaviorSubject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
+import { DialogModel } from "../dialog-box/model/dialog.modal";
 
 @Injectable()
 export class DataShareService {
@@ -38,12 +39,14 @@ export class DataShareService {
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     private tabReload = new BehaviorSubject<string>('');
+    private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private dialogBox = new BehaviorSubject<{}>(null);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -74,6 +77,12 @@ export class DataShareService {
     }
     setTabReload(state) {
         this.tabReload.next(state);
+    }
+    getNavTabReload() {
+        return this.navTabReload.asObservable();
+    }
+    setNavTabReload(state) {
+        this.navTabReload.next(state);
     }
     setDocumentsTab(state) {
         this.reloadData.next(state);
@@ -420,5 +429,13 @@ export class DataShareService {
 
     getCampaignPushAdServerStatus() {
         return this.isCampaignPushAdServer.asObservable();
+    }
+
+    showDialogBox(data: DialogModel) {
+        this.dialogBox.next(data);
+    }
+
+    getDialogBoxState() {
+        return this.dialogBox.asObservable();
     }
 }    
