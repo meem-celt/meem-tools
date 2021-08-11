@@ -191,7 +191,7 @@ export class UploadModalComponent {
     }
     this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId }); 
     this.navigateId = '';
-    this.modalService.hide(22);
+    this.dataShare.closeDialogBox();
   }
 
   closeModalForUpload() {

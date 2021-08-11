@@ -158,7 +158,7 @@ export class ReportsHistoryComponent {
       this.reportHistory.splice(index, 1);
       const i = this.checked.indexOf(id);
       this.checked.splice(index, 1);
-      this.modalService.hide(22);
+      this.dataShare.closeDialogBox();
     });
   }
 
@@ -186,7 +186,7 @@ export class ReportsHistoryComponent {
         this.checked = [];
       });
       
-      this.modalService.hide(22);
+      this.dataShare.closeDialogBox();
     });
   }
 

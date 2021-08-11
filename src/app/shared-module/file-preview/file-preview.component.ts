@@ -159,22 +159,22 @@ export class FilePreviewComponent {
     if (this.isGenericComponent) {
       if (this.isScreenShotComponent) {
         this.service.deleteScreenshotDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           this.utilService.setToast('Document deleted successfully.');
           this.dataShare.setDocumentsTab(true);
         }, error => {
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           if (error) {
             this.utilService.setToast('Document could not be deleted.');
           }
         });
       } else {
         this.service.deleteGenericDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           this.utilService.setToast('Document deleted successfully.');
           this.dataShare.setDocumentsTab(true);
         }, error => {
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           if (error) {
             this.utilService.setToast('Document could not be deleted.');
           }
@@ -184,11 +184,11 @@ export class FilePreviewComponent {
       switch (this.docFormGroup) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             this.utilService.setToast('Document deleted successfully.');
             this.dataShare.setDocumentsTab(true);
           }, error => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             if (error) {
               this.utilService.setToast('Document could not be deleted.');
             }
@@ -196,11 +196,11 @@ export class FilePreviewComponent {
           break;
         case 'uploadDealGridLeadForm':
           this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             this.utilService.setToast('Document deleted successfully.');
             this.dataShare.setDocumentsTab(true);
           }, error => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             if (error) {
               this.utilService.setToast('Document could not be deleted.');
             }
@@ -208,11 +208,11 @@ export class FilePreviewComponent {
           break;
         case 'uploadSupportingDocsLeadForm':
           this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             this.utilService.setToast('Document deleted successfully.');
             this.dataShare.setDocumentsTab(true);
           }, error => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             if (error) {
               this.utilService.setToast('Document could not be deleted.');
             }
@@ -220,11 +220,11 @@ export class FilePreviewComponent {
           break;
         case 'uploadTicketDocs':
           this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
               this.utilService.setToast('Document deleted successfully.');
               this.dataShare.setDocumentsTab(true);
           }, error => {
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             if (error) {
               this.utilService.setToast('Document could not be deleted.');
             }
