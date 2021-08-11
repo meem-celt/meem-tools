@@ -26,7 +26,7 @@
             <button type="button" class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state"
               (click)="openConfirmModal(element.name, 'Approve')"
               *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
-            <button type="button" class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 hover-state"
+            <button type="button" class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 reject-hover-state"
               (click)="openConfirmModal(element.name, 'Reject')" *ngIf="!element.isRejected && element.isCurrentUser"
               [disabled]="element.isRejected"
               [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>

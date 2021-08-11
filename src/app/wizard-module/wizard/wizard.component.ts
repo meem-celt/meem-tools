@@ -16,6 +16,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class WizardComponent implements OnInit, OnDestroy {
   @Input() name: string;
   @Input() id;
+  @Input() isConfigDisabled:Boolean;
+  @Input() errorMessage;
 
   wizardTitle: string;
   wizardTabs: any;
