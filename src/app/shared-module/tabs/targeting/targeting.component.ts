@@ -292,8 +292,7 @@ export class TargetingComponent {
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;
-        field.value = this.formValues[preset_code][key];
-
+        field.value = this.formValues[preset_code][key] ? this.formValues[preset_code][key] : this.formValues[preset_code];
       }
     });
     return fields;
@@ -354,6 +353,7 @@ export class TargetingComponent {
           }
         }
         else if (config) {
+          console.log(config, this.targetingData, 'abcd', formName);
           this.isFormArray = false;
           if (formName === 'trackersAndUrl') {
             config.field = TargetingUtlity.processTrackerAndURL(config.fields, this.targetingData);

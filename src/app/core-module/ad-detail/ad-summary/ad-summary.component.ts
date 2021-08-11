@@ -58,7 +58,21 @@ export class AdSummaryComponent implements AfterViewInit {
       presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
     }
     let tableContruct = ""
-    let tableContructBody = ""
+    let tableContructBody = "";
+
+    if (Array.isArray(presetDetails)) {
+      let presetList = []
+      presetDetails.forEach(element => {
+        presetList.push(element.name)
+      });
+      if (presetList && presetList.length > 0) {
+        tableContructBody += `
+          <div class="d-flex my-3">
+            <div class="sbh-10 ts6 l-color targeting-sub-title">${presetName.charAt(0). toUpperCase() + presetName. slice(1)}</div>
+            <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+          </div>`;
+      }
+    }
     if (sendTableBody) {
       return tableContructBody;
     }
