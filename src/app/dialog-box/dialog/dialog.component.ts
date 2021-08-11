@@ -17,6 +17,7 @@ export class DialogComponent {
     this.dataShareService.getDialogBoxState().subscribe(dialog => {
       if (dialog) {
         this.dialog = dialog;
+        this.isSubmit = false;
         setTimeout(() => {
           this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md'}); 
         }, 50);
