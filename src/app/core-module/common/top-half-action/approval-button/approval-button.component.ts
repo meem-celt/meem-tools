@@ -179,7 +179,7 @@ export class ApprovalButtonComponent implements OnInit {
       this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe(res => {
         if (res) {
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           if (res['errors'] && res['warnings']) {
             if (res['errors'].length > 0) {
               this.setErrors(res, 'errors');
@@ -207,7 +207,7 @@ export class ApprovalButtonComponent implements OnInit {
       }, err => {
         if (err) {
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
           this.loaded = false;
           this.checkForLeadApproval();
@@ -227,12 +227,12 @@ export class ApprovalButtonComponent implements OnInit {
         this.api.setApprovalStatus(this.pageId, data).subscribe(res => {
           if (res) {
             this.isSubmit = false;
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved succesfully');
           }
         }, err => {
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
         });
       }
@@ -270,6 +270,28 @@ export class ApprovalButtonComponent implements OnInit {
     this.modalService.hide(22);
   }
 
+  openApprovalConfirmModal() {
+    this.dataShare.showDialogBox({
+      icon: 'icon2-warning',
+      title: this.submitText + ' Confirmation',
+      message: this.confirmModalText,
+      actions: [
+        {
+          text: 'Cancel',
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: this.submitText,
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: false,
+          onClick: () => {
+            this.checkForSumbit();
+          }
+        }
+      ]
+    });
+  }
+  
   openConfirmModal() {
     this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
   }
@@ -370,14 +392,14 @@ export class ApprovalButtonComponent implements OnInit {
     this.api.revokeLeadApprovals(this.pageId).subscribe(res => {
       if(res) {
         this.isSubmit = false;
-        this.modalService.hide(22);
+        this.dataShare.closeDialogBox();
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
         this.checkForLeadApproval();
       }
     }, err => {
       if(err) {
         this.isSubmit = false;
-        this.modalService.hide(22);
+        this.dataShare.closeDialogBox();
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked');
       }
     });
