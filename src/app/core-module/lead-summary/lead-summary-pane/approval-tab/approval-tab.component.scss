@@ -65,7 +65,15 @@
 }
 
 .approval-button {
-  min-width: 85px;
+    min-width: 75px;
+    height: 28px;
+    color: $primary-blue;
+    background-color: white;
+    border: 1px solid $primary-blue;
+}
+
+.reject-button {
+  min-width: 75px;
   height: 28px;
   color: $primary-blue;
   background-color: white;

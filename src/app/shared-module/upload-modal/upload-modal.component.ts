@@ -191,6 +191,7 @@ export class UploadModalComponent {
     }
     this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId }); 
     this.navigateId = '';
+    this.dataShare.closeDialogBox();
   }
 
   closeModalForUpload() {
@@ -597,6 +598,7 @@ export class UploadModalComponent {
           onClick: () => {}
         }, {
           text: "Delete",
+          closeable: false,
           class: "btn btn-danger sbh-14 btn-lg",
           onClick: () => {
             this.deleteDoc();
