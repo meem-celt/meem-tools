@@ -569,7 +569,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
+    /*if (this.form.errors && Object.keys(this.form.errors).length > 0) {
       isValid = false;
     } else {
       this.fields.some(res => {
@@ -593,7 +593,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           }
         }
       });
-    }
+    }*/
     return isValid;
   }
 
