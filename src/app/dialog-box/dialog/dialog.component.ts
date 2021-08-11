@@ -11,6 +11,7 @@ export class DialogComponent {
   @ViewChild('confirmDialog') confirmDialog;
   modalRef: BsModalRef;
   dialog;
+  isSubmit = false;
 
   constructor(private dataShareService: DataShareService, private modalService: BsModalService) {
     this.dataShareService.getDialogBoxState().subscribe(dialog => {
@@ -26,6 +27,8 @@ export class DialogComponent {
   closeable(isClose) {
     if (isClose || isClose === undefined) {
       this.modalRef.hide();
+    } else {
+      this.isSubmit = true;
     }
   }
 }
