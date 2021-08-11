@@ -571,7 +571,6 @@ export class TargetingUtlity {
                 }
             }
         });
-        console.log(currentFormValues, submissionData, 'abcd');
         return submissionData;
     }
 
