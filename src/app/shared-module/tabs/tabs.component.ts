@@ -6,7 +6,6 @@ import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-tabs',

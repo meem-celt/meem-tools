@@ -353,7 +353,6 @@ export class TargetingComponent {
           }
         }
         else if (config) {
-          console.log(config, this.targetingData, 'abcd', formName);
           this.isFormArray = false;
           if (formName === 'trackersAndUrl') {
             config.field = TargetingUtlity.processTrackerAndURL(config.fields, this.targetingData);
