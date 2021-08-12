@@ -440,6 +440,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
+    this.checkForValidation();
     if (this.form.valid) {
       this.disabled = true;
       let values;
@@ -569,7 +570,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
-    /*if (this.form.errors && Object.keys(this.form.errors).length > 0) {
+    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
       isValid = false;
     } else {
       this.fields.some(res => {
@@ -577,23 +578,27 @@ export class SidePaneComponent implements OnInit, OnChanges {
           if (Array.isArray(this.form.getRawValue()[res.key])) {
             if (this.form.getRawValue()[res.key].length <= 0) {
               isValid = false;
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
             }
           } else {
             if (this.form.getRawValue()[res.key]) {
               if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
                 isValid = false;
+                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
               }
             } else {
               isValid = false;
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
             }
           }
         } else {
           if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
             isValid = false;
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
           }
         }
       });
-    }*/
+    }
     return isValid;
   }
 

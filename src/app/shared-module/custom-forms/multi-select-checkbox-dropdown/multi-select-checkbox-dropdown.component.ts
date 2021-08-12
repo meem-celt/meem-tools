@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -145,6 +145,16 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     if (atBottom) {
       this.offset += 10;
       this.getData();
+    }
+  }
+
+  //Function to Check Whether User has Entered Value
+  checkForUserInput(event: any) {
+    if (!this.form.controls[this.fields.key].value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
+      }
     }
   }
 }

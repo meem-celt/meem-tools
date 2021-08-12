@@ -8,7 +8,7 @@
     <div *ngIf="fieldControl.errors.pattern">
         Please enter a valid {{ fields.errorLabel }}.
     </div>
-    <div *ngIf="fieldControl.errors.customError">
+    <div [hidden]="!fieldControl.errors.customError">
         {{ fieldControl.errors.customError }}.
     </div>
 </div>
