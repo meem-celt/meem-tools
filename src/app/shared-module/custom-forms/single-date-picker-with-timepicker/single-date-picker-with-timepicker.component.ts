@@ -104,4 +104,14 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   get placeHolderValue () {
     return this.preselect ? this.preselect : null;
   }
+
+   // Function to Check Whether User has Entered Value
+   checkForUserInput(event: any) {
+    if (!event.target.value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+      }
+    }
+  }
 }

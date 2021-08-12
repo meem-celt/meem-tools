@@ -5,14 +5,15 @@
     <span *ngIf="fields.showIsOptional">OPTIONAL</span>
   </label>
   <div class="input-group mb-3" (click)="showDropDown=!showDropDown">
-    <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder" appFieldFocus (keypress)="$event.preventDefault()">
+    <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder" appFieldFocus (keypress)="$event.preventDefault()" (blur)="checkForUserInput($event)">
     <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control" [value]="preselect | dateRangeTimeFormat" style="background: white;" appFieldFocus disabled (keypress)="$event.preventDefault()">
     <div class="input-group-append input-group-btn">
       <button type="button" class="btn btn-default">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>
     </div>
-  </div>  
+  </div>   
+  <app-error-state [fields]="fields" [form]="form"></app-error-state>
   <div *ngIf="showDropDown" class="dropdown-content date-time-picker">
     <bs-datepicker-inline (bsValueChange)="onValueChange($event)" [bsValue]="preselect" [bsConfig]="bsConfig"></bs-datepicker-inline>
     <div class="d-flex align-items-center mx-3 mb-3">
