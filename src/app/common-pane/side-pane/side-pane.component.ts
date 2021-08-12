@@ -59,7 +59,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   editEntityName;
   formValid = false;
   formFieldOrderingState: OrderingState[] = [];
-
+  index: any;
   constructor(private dataShare: DataShareService,
     private router: Router,
     private fieldCS: FieldControlService,
@@ -68,7 +68,14 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private dialogService: DialogBoxService,
     private snackbarService: SnackbarService,
     private fb: FormBuilder,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService) {
+    this.dataShare.getDocumentUploadIndex().subscribe(index => {
+        if (index > 0) {
+          this.formValid = true;
+        } 
+        this.index = index;
+      });
+     }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
@@ -433,23 +440,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
-  validatePaymentMode() {
-    if (this.form.value.payment_mode) {
-      if (this.form.value.payment_mode.name === "Credit Insurance") {
-        this.dataShare.getDocumentUploadIndex().subscribe(index => {
-          if (index > 0) {
-            this.formValid = true;
-          } else {
-            let msg = "Please attach the mandatory supporting documents for Credit Insurance.";
-            this.utilService.setToast(msg, Error);
-          }
-        });
-      }
-    } else {
-      this.formValid = true;
-    }
-  }
-
   reset() {
     this.form = this.fieldCS.toFormGroup([]);
     this.fields = [];
@@ -464,7 +454,13 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    this.validatePaymentMode();
+    if (this.form.value.payment_mode && this.form.value.payment_mode.name === "Credit Insurance" && this.index>0) {
+      this.formValid = true;
+    } else {
+      this.formValid = false;
+      let msg = "Please attach the mandatory supporting documents for Credit Insurance.";
+      this.utilService.setToast(msg, Error);
+    }
     if (this.formValid) {
       if (this.form.valid) {
         this.disabled = true;
