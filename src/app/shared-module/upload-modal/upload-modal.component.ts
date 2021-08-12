@@ -201,6 +201,7 @@ export class UploadModalComponent {
       this.modalService.hide(1);
       this.closedFromPane = true;
       this.currentUploadIndex = this.currentUploadIndex + 1;
+      this.dataShare.setDocumentUploadIndex(this.currentUploadIndex);
       this.copyOverFields();
     }
   }
@@ -413,8 +414,9 @@ export class UploadModalComponent {
   handleFileRemoved(index) {
     this.overallForm.removeAt(index);
     this.files.splice(index, 1);
-    if (this.insidePane) {
+    if (this.insidePane && this.currentUploadIndex>1) {
       this.currentUploadIndex = this.currentUploadIndex - 1;
+      this.dataShare.setDocumentUploadIndex(this.currentUploadIndex);
     }
   }
 

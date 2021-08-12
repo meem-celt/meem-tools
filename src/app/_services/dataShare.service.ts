@@ -44,6 +44,7 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private isDocumentUploaded = new BehaviorSubject<{}>(0);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -251,6 +252,14 @@ export class DataShareService {
 
     getDropDownData() {
         return this.dropDownData.asObservable();
+    }
+
+    setDocumentUploadIndex(data) {
+        this.isDocumentUploaded.next(data);
+    }
+
+    getDocumentUploadIndex() {
+        return this.isDocumentUploaded.asObservable();
     }
 
     getCurrentMonthAndYear() {

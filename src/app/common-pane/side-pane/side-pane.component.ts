@@ -8,6 +8,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { DialogBoxService } from 'src/app/dialog-box/service/dialog.service';
 import { format } from 'date-fns';
+import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -56,7 +57,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
-
+  formValid = false;
   formFieldOrderingState: OrderingState[] = [];
 
   constructor(private dataShare: DataShareService,
@@ -66,7 +67,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private dialogService: DialogBoxService,
     private snackbarService: SnackbarService,
-    private fb: FormBuilder) { }
+    private fb: FormBuilder,
+    private utilService: UtilsService) { }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
@@ -431,6 +433,23 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
+  validatePaymentMode() {
+    if (this.form.value.payment_mode) {
+      if (this.form.value.payment_mode.name === "Credit Insurance") {
+        this.dataShare.getDocumentUploadIndex().subscribe(index => {
+          if (index > 0) {
+            this.formValid = true;
+          } else {
+            let msg = "Please attach the mandatory supporting documents for Credit Insurance.";
+            this.utilService.setToast(msg, Error);
+          }
+        });
+      }
+    } else {
+      this.formValid = true;
+    }
+  }
+
   reset() {
     this.form = this.fieldCS.toFormGroup([]);
     this.fields = [];
@@ -444,97 +463,100 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    if (this.form.valid) {
-      this.disabled = true;
-      let values;
-      let patchData;
-      if (this.id) {
-        let changedFields = [];
-        let disabledfields = [];
-        Object.keys(this.form.getRawValue()).forEach(element => {
-          if (this.form.controls[element].touched || this.form.controls[element].dirty) {
-            changedFields.push(this.fields.find(el => el.key === element));
-          } else if (this.form.controls[element].disabled) {
-            disabledfields.push(element);
-            changedFields.push(this.fields.find(el => el.key === element));
-          }
-        });
-        disabledfields.forEach((element, index) => {
-          const findIndex = changedFields.findIndex(el => el.key === element);
-          const meta = changedFields[findIndex]['metaData'];
-          const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
-          if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
-            changedFields.splice(findIndex, 1);
-          }
-        });
-        values = this.fieldCS.toValues(changedFields, this.form.getRawValue());
-        patchData = this.fieldCS.toFormDataFromJSON(values);
-      } else {
-        values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-        patchData = this.fieldCS.toFormDataFromJSON(values);
-      }
-
-      if (this.customFields) {
-        this.setCustomFieldsData(patchData, values);
-      }
-
-      if (this.formMeta && this.formMeta['isExtraParams']) {
-        if (!this.formMeta['isSavePressed']) {
-          if (!this.isSavePressed) {
-            if (this.formMeta['params']) {
-              this.formMeta['params'].forEach(param => {
-                patchData.append(param.key, param.value);
-              });
+    this.validatePaymentMode();
+    if (this.formValid) {
+      if (this.form.valid) {
+        this.disabled = true;
+        let values;
+        let patchData;
+        if (this.id) {
+          let changedFields = [];
+          let disabledfields = [];
+          Object.keys(this.form.getRawValue()).forEach(element => {
+            if (this.form.controls[element].touched || this.form.controls[element].dirty) {
+              changedFields.push(this.fields.find(el => el.key === element));
+            } else if (this.form.controls[element].disabled) {
+              disabledfields.push(element);
+              changedFields.push(this.fields.find(el => el.key === element));
             }
-          }
+          });
+          disabledfields.forEach((element, index) => {
+            const findIndex = changedFields.findIndex(el => el.key === element);
+            const meta = changedFields[findIndex]['metaData'];
+            const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
+            if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
+              changedFields.splice(findIndex, 1);
+            }
+          });
+          values = this.fieldCS.toValues(changedFields, this.form.getRawValue());
+          patchData = this.fieldCS.toFormDataFromJSON(values);
         } else {
-          if (this.isSavePressed) {
-            if (this.formMeta['params']) {
-              this.formMeta['params'].forEach(param => {
-                patchData.append(param.key, param.value);
-              });
+          values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+          patchData = this.fieldCS.toFormDataFromJSON(values);
+        }
+
+        if (this.customFields) {
+          this.setCustomFieldsData(patchData, values);
+        }
+
+        if (this.formMeta && this.formMeta['isExtraParams']) {
+          if (!this.formMeta['isSavePressed']) {
+            if (!this.isSavePressed) {
+              if (this.formMeta['params']) {
+                this.formMeta['params'].forEach(param => {
+                  patchData.append(param.key, param.value);
+                });
+              }
+            }
+          } else {
+            if (this.isSavePressed) {
+              if (this.formMeta['params']) {
+                this.formMeta['params'].forEach(param => {
+                  patchData.append(param.key, param.value);
+                });
+              }
             }
           }
         }
-      }
 
-      if (this.id) {
-        this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
-          this.showSnackBar(this.successSnackbarMessage);
-          // if (this.isSavePressed) {
-          this.dataShare.toggleReloadDatatable(true);
-          // }
-          this.closeNav();
-          this.reset();
-          this.disabled = false;
-          this.cdr.detectChanges();
-        }, (error) => {
-          this.disabled = false;
-          this.showSnackBar(this.errorSnackbarMessage);
-        });
-      } else {
-        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
-          this.showSnackBar(this.successSnackbarMessage);
-          if (this.isSavePressed) {
-            if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
-              localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
-            }
+        if (this.id) {
+          this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
+            this.showSnackBar(this.successSnackbarMessage);
+            // if (this.isSavePressed) {
             this.dataShare.toggleReloadDatatable(true);
-            this.closeNav(result.id);
-          } else {
-            if (this.isAnotherButton) {
+            // }
+            this.closeNav();
+            this.reset();
+            this.disabled = false;
+            this.cdr.detectChanges();
+          }, (error) => {
+            this.disabled = false;
+            this.showSnackBar(this.errorSnackbarMessage);
+          });
+        } else {
+          this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
+            this.showSnackBar(this.successSnackbarMessage);
+            if (this.isSavePressed) {
+              if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+                localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+              }
               this.dataShare.toggleReloadDatatable(true);
               this.closeNav(result.id);
+            } else {
+              if (this.isAnotherButton) {
+                this.dataShare.toggleReloadDatatable(true);
+                this.closeNav(result.id);
+              }
             }
-          }
-          this.dataShare.toggleReloadDatatable(true);
-          this.reset();
-          this.disabled = false;
-          this.cdr.detectChanges();
-        }, (error) => {
-          this.disabled = false;
-          this.showSnackBar(this.errorSnackbarMessage);
-        });
+            this.dataShare.toggleReloadDatatable(true);
+            this.reset();
+            this.disabled = false;
+            this.cdr.detectChanges();
+          }, (error) => {
+            this.disabled = false;
+            this.showSnackBar(this.errorSnackbarMessage);
+          });
+        }
       }
     }
   }
