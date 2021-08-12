@@ -753,6 +753,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               onClick: () => {}
             }, {
               text: "Archive",
+              closeable: false,
               class: "btn btn-primary sbh-14 btn-lg",
               onClick: () => {
                 this.archive(id, url);
@@ -796,6 +797,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               onClick: () => {}
             }, {
               text: "Archive",
+              closeable: false,
               class: "btn btn-primary sbh-14 btn-lg",
               onClick: () => {
                 this.archive(id, url);
@@ -817,6 +819,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               onClick: () => {}
             }, {
               text: "Delete",
+              closeable: false,
               class: "btn btn-danger sbh-14 btn-lg",
               onClick: () => {
                 this.delete(id, url);
@@ -838,6 +841,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               onClick: () => {}
             }, {
               text: "Unarchive",
+              closeable: false,
               class: "btn btn-primary sbh-14 btn-lg",
               onClick: () => {
                 this.unarchive(id, url);
@@ -1085,15 +1089,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       url += 'to_bulk_archive/';
       id = id.join(',');
       this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+        this.dataShare.closeDialogBox();
         this.fetch(this.offset);
       }, error => {
+        this.dataShare.closeDialogBox();
         this.fetch(this.offset);
         alert("Either Configurations missing or check for error");
       });
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
+        this.dataShare.closeDialogBox();
         this.fetch(this.offset);
       }, error => {
+        this.dataShare.closeDialogBox();
         alert("Either Configurations missing or check for error");
       });
     }
@@ -1101,8 +1109,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   delete(id: string, url: string) {
     this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.dataShare.closeDialogBox();
       this.fetch(this.offset);
     }, error => {
+      this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
         this.utilService.setToast(error["error"]['message']);
       } else {
@@ -1113,8 +1123,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   unarchive(id: string, url: string) {
     this.service.unArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.dataShare.closeDialogBox();
       this.fetch(this.offset);
     }, error => {
+      this.dataShare.closeDialogBox();
       alert("Either Configurations missing or check for error");
     });
   }

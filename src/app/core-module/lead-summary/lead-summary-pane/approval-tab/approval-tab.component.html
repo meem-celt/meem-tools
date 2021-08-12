@@ -23,10 +23,10 @@
               <span>{{ element.isApproved ? 'Approved' : element.isRejected ? 'Rejected' : 'Pending Approval' }}</span></div>
           </div>
           <div class="col-4 px-0 d-flex flex-row justify-content-end pr-2 align-items-center">
-            <button type="button" class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state"
+            <button type="button" class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state text-nowrap"
               (click)="openConfirmModal(element.name, 'Approve')"
               *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
-            <button type="button" class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 hover-state"
+            <button type="button" class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 reject-hover-state text-nowrap"
               (click)="openConfirmModal(element.name, 'Reject')" *ngIf="!element.isRejected && element.isCurrentUser"
               [disabled]="element.isRejected"
               [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>
@@ -57,26 +57,3 @@
     {{ 'lead' | clientNameConvention | async }}
   </div>
 </div>
-
-<ng-template #closeConfirmModal>
-  <div class="close-confirm-modal bw-color">
-    <div class="position-absolute w-100 h-100 spinner" *ngIf="isLeadApproving">
-      <div class="d-flex text-center align-items-center">
-        <span class="spinner-border text-primary align-middle"></span>
-      </div>
-    </div>
-    <div class="modal-body p-4">
-      <div class="row">
-        <div class="col">
-          {{ confirmModalText }}
-        </div>
-      </div>
-    </div>
-    <div class="footer row m-0">
-      <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isLeadApproving"
-        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'"> {{ cancelText }} </button>
-      <button (click)="approveOrRejectLead()" class="btn modal-btn btn-primary" [disabled]="isLeadApproving"
-        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'"> {{ submitText }} </button>
-    </div>
-  </div>
-</ng-template>

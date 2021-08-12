@@ -25,7 +25,7 @@
   </div>
 
   <div class="bottom-half d-flex w-100 mb-5 pr-0" appBottomHalf *ngIf="isTargeting">
-    <div class="mx-0 mt-3 pl-0" [ngClass]="expandTableView? 'col-12': 'col-9'" >
+    <div class="mx-0 mt-3 pl-0" [ngClass]="expandTableView? 'col-12': 'col-9'" id="tabs">
       <app-tabs [pageName]="page" [displayData]="lineItemDetails" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
     </div>
     <div class="col-3 mx-0 mt-5 px-0 py-0 scrollClass rounded" style="top: 4px;" setRelativeHeight *ngIf="!expandTableView">

@@ -122,6 +122,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           onClick: () => {}
         }, {
           text: title,
+          closeable: false,
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
             this.checkForSubmit();
@@ -152,6 +153,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.api.initiateVerification(data).subscribe(res => {
         if (res) {
           this.isSubmit = false;
+          this.dataShare.closeDialogBox();
           if (res.id){
             setTimeout(() => {
               this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
@@ -164,6 +166,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         }
       }, () => {
         this.isSubmit = false;
+        this.dataShare.closeDialogBox();
         this.setToast('Notify to team failed');
       });
     }
@@ -176,6 +179,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.api.notifyTeam(data).subscribe(res => {
         if (res) {
           this.isSubmit = false;
+          this.dataShare.closeDialogBox();
           if (res.id){
             setTimeout(() => {
               this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
@@ -188,6 +192,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         }
       }, () => {
         this.isSubmit = false;
+        this.dataShare.closeDialogBox();
         this.setToast('Notify to team failed');
       });
     }
@@ -201,10 +206,12 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.api.pushToPTP(data).subscribe(res => {
         if (res) {
           this.isSubmit = false;
+          this.dataShare.closeDialogBox();
           this.setToast(res.message);
         }
       }, (error) => {
         this.isSubmit = false;
+        this.dataShare.closeDialogBox();
         this.setToast(error.error.message, 5000);
       });
     }
