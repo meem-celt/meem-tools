@@ -3,11 +3,11 @@
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
     </label>
     <div (clickOutside)="show = false;">
-        <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
+        <div class="input-group add-on input-field" (click)="show = !show; search('');" *ngIf="!fields.disabled">
             <input             
             [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state}"
             class="form-control cursor" [id]="fields.key" [value]="getValue()"
-            [placeholder]="fields.placeHolder"
+            [placeholder]="fields.placeHolder" (blur)="checkForUserInput($event)"
                 [formControlName]="fields.key" readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
                 <button class="btn btn-default h-100">
@@ -48,5 +48,6 @@
                 </div>
             </div>
         </div>
+        <app-error-state [fields]="fields" [form]="form"></app-error-state>
     </div>
 </div>

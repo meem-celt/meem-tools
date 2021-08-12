@@ -64,12 +64,12 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["right30"]) {
       this.bsConfig.containerClass += ' datepicker-right-90';
-    } 
+    }
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
     }
     if (this.fields["metaData"]["maxDate"]) {
-      switch(this.fields["metaData"]["maxDate"]) {
+      switch (this.fields["metaData"]["maxDate"]) {
         case "today":
           this.maxDate = new Date();
           break;
@@ -89,7 +89,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.fields["queryOperator"] = "__range";
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val === null){
+      if (val === null) {
         this.datePickerRangeRef.nativeElement.value = null;
         this.preselect = null;
       }
@@ -103,10 +103,10 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
-      if(res && !this.datepickerOpen){
+      if (res && !this.datepickerOpen) {
         this.datepicker.hide();
       }
-     });
+    });
     this.cdr.detectChanges();
   }
 
@@ -149,7 +149,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    if(this.datepickerOpen) {
+    if (this.datepickerOpen) {
       this.form.controls[this.fields.key].markAsTouched();
     }
     let value = null
@@ -183,13 +183,13 @@ export class DateRangePickerComponent implements AfterViewInit {
     return this.fields.controlType === InputFieldConfig.datepickerRange;
   }
 
-    //Function to Check Whether User has Entered Value
-    checkForUserInput(event: any) {
-      if (!event.target.value) {
-        if (this.fields.showIsRequired) {
-          this.form.setErrors({ 'customError': 'This is a mandatory field' });
-          this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
-        }
+  // Function to Check Whether User has Entered Value
+  checkForUserInput(event: any) {
+    if (!event.target.value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
       }
     }
+  }
 }
