@@ -336,11 +336,13 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
         if (result) {
           this.utilService.setToast(this.successToast,'success');
           this.disableUpdate.emit(false);
+          this.formLoad.emit(true);
         }
       }, err => {
         if (err) {
           this.utilService.setToast(this.failureToast,'error');
           this.disableUpdate.emit(false);
+          this.formLoad.emit(true);
         }
       });
     }
