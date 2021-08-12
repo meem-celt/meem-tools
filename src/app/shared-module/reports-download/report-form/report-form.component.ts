@@ -30,6 +30,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
   page: string = 'globalReportPane';
   sumbitted = false;
 
+  isValid = true;
+
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService) { }
@@ -125,12 +127,13 @@ export class ReportFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
+    this.checkForValidation();
     if (this.reportFilterForm.valid) {
       this.sumbitted = true;
       let params = {};
       const formData = this.fieldCS.toValues(this.reportFields, this.reportFilterForm.value);
       let reportParams = formData;
-      
+
       if (formData && formData['startDate']) {
         params['date_range'] = { 'start_date': formData['startDate'] };
       }
@@ -197,6 +200,38 @@ export class ReportFormComponent implements OnInit, OnChanges {
       return true;
     }
     return !this.reportFilterForm.valid;
+  }
+
+  checkForValidation() {
+    if (this.reportFilterForm.errors && Object.keys(this.reportFilterForm.errors).length > 0) {
+      this.isValid = false;
+    } else {
+      this.reportFields.some(res => {
+        if (res.required) {
+          if (Array.isArray(this.reportFilterForm.getRawValue()[res.key])) {
+            if (this.reportFilterForm.getRawValue()[res.key].length <= 0) {
+              this.isValid = false;
+              this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
+            }
+          } else {
+            if (this.reportFilterForm.getRawValue()[res.key]) {
+              if (this.reportFilterForm.controls[res.key].errors && Object.keys(this.reportFilterForm.controls[res.key].errors).length > 0) {
+                this.isValid = false;
+                this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
+              }
+            } else {
+              this.isValid = false;
+              this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
+            }
+          }
+        } else {
+          if (this.reportFilterForm.controls[res.key].errors && Object.keys(this.reportFilterForm.controls[res.key].errors).length > 0) {
+            this.isValid = false;
+            this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
+          }
+        }
+      });
+    }
   }
 
 }
