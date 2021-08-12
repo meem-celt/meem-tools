@@ -32,15 +32,15 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
 
   constructor(private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
-      this.bsConfig = Object.assign({},
-        {
-          containerClass: `theme-default single-date-picker-text`,
-          dateInputFormat: 'DD MMM \'YY hh:mm a',
-          isAnimated: true,
-          adaptivePosition: true,
-          showWeekNumbers: false,
-          customTodayClass: 'custom-today-class'
-        });
+    this.bsConfig = Object.assign({},
+      {
+        containerClass: `theme-default single-date-picker-text`,
+        dateInputFormat: 'DD MMM \'YY hh:mm a',
+        isAnimated: true,
+        adaptivePosition: true,
+        showWeekNumbers: false,
+        customTodayClass: 'custom-today-class'
+      });
   }
 
   ngAfterViewInit() {
@@ -80,7 +80,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    if(event && !isNaN(event.getTime())){
+    if (event && !isNaN(event.getTime())) {
       if (typeof event === 'string') {
         event = new Date(event);
       }
@@ -101,12 +101,12 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     return this.fields.controlType === InputFieldConfig.singleDatePickerWithTimePicker;
   }
 
-  get placeHolderValue () {
+  get placeHolderValue() {
     return this.preselect ? this.preselect : null;
   }
 
-   // Function to Check Whether User has Entered Value
-   checkForUserInput(event: any) {
+  // Function to Check Whether User has Entered Value
+  checkForUserInput(event: any) {
     if (!event.target.value) {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
