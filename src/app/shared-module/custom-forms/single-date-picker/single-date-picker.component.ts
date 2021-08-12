@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -26,13 +26,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
-      this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
-      this._bsDatePicker.isAnimated = true;
-      this._bsDatePicker.adaptivePosition = true;
-      this._bsDatePicker.showWeekNumbers = false;
-      this._bsDatePicker.minMode = 'day';
-      this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
-      this._bsDatePicker.customTodayClass = 'custom-today-class';
+    this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
+    this._bsDatePicker.isAnimated = true;
+    this._bsDatePicker.adaptivePosition = true;
+    this._bsDatePicker.showWeekNumbers = false;
+    this._bsDatePicker.minMode = 'day';
+    this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
+    this._bsDatePicker.customTodayClass = 'custom-today-class';
   }
   ngAfterViewInit() {
     this.getHeight();
@@ -59,11 +59,11 @@ export class SingleDatePickerComponent implements AfterViewInit {
 
     this.setDefaultValue();
 
-     if (this.fields.metaData && this.fields.metaData['minDate']) {
-       this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
-         this.minDate = new Date(result);
-       })
-     }
+    if (this.fields.metaData && this.fields.metaData['minDate']) {
+      this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
+        this.minDate = new Date(result);
+      })
+    }
     this.checkForDisabledField();
     this.cdr.detectChanges();
   }
@@ -91,10 +91,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   setDefaultValue() {
-    if(this.fields.metaData && this.fields.metaData.defaultValue && !this.form['isEditForm']) {
-      if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
-         const defaultValue = new Date();
-         // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
+    if (this.fields.metaData && this.fields.metaData.defaultValue && !this.form['isEditForm']) {
+      if (this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+        const defaultValue = new Date();
+        // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
         // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
         this.onValueChange(defaultValue);
       }
@@ -107,10 +107,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.cdr.detectChanges();
     }
   }
-  
+
   onValueChange(event) {
     let value = null
-    if(event && !isNaN(event.getTime())){
+    if (event && !isNaN(event.getTime())) {
       if (typeof event === 'string') {
         event = new Date(event);
       }
@@ -122,7 +122,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }, 100);
     }
   }
-  
+
 
   closeable(event) {
     this.datepickerOpen = false;
@@ -147,6 +147,16 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.form.controls[this.fields.key].disable();
       this.fields.disabled = true;
       this.setDisabledValue();
+    }
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput(event: any) {
+    if (!event.target.value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+      }
     }
   }
 }
