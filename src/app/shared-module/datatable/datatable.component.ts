@@ -1131,7 +1131,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }, error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
-        this.utilService.setToast(error["error"]['message']);
+        this.utilService.setToast(error["error"]['message'], 'error');
       } else {
         alert("Either Configurations missing or check for error");
       }
