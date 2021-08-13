@@ -32,7 +32,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     this.getHeight();
     this.setDefaultOption();
     this.getData();
-    this.fields["queryOperator"] = "__in";
+    this.fields["queryOperator"] = this.fields["metaData"]["useCustomQueryOperator"] ? this.fields["metaData"]["useCustomQueryOperator"] : "__in";
     this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchTerm = searchTextValue;
       this.offset = 0;
