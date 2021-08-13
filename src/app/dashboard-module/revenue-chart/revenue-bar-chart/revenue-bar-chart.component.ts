@@ -33,7 +33,7 @@ export class RevenueBarChartComponent implements OnInit {
   @Input() graphHeight;
   @Input() overallParams;
   @Output() public isResultArrived = new EventEmitter<{}>();
-
+  @Output() public optionChanged = new EventEmitter<{}>();
   @Input() selectedDimensionMetric;
   @Output() public changedDimensionMetric = new EventEmitter<any>();
 
@@ -283,6 +283,7 @@ export class RevenueBarChartComponent implements OnInit {
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.changeDimension(this.selectedDimension);
+    this.optionChanged.emit(this.selectedMetric);
   }
 
 
