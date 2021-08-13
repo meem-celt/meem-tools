@@ -5,6 +5,7 @@ export const listPieWidgetConfig = {
         "content_type": "dsrmeeting",
         "dataUrl": "core/dsrmeeting?depth=1&salesPerson__user__id={1}&meetingDateTime__range={0}&depth=2&fields=id,salesPerson__name,advertiser__name,meetingDateTime",
         "showIcon": false,
+        "showTooltip": false,
         "empty_state": "No meetings scheduled.",
         "data": {
             "highlighter": {
@@ -12,7 +13,7 @@ export const listPieWidgetConfig = {
                 "function_class": "meetingHighlighter"
             },
             "title": {
-                "dataKey": "name",
+                "dataKey": "salesPerson__name",
                 "class": "t-12 w-color"
             },
             "sub-title": {
@@ -38,22 +39,27 @@ export const listPieWidgetConfig = {
         "dataUrl": [
             {
                 "name": "Birthday",
-                "url": "core/contact/?fields=id,salesPerson__name,advertiser__name,primary_phone,primary_email,type&birthday__range={0}&ordering=-name"
+                "url": "core/contact/?fields=id,salesPerson__name,advertiser__name,primary_phone,primary_email&birthday__range={0}"
             },
             {
                 "name": "Marriage Anniversary",
-                "url": "core/contact/?fields=id,salesPerson__name,advertiser__name,primary_phone,primary_email,type&marriage_anniversary__range={0}&ordering=-name"
+                "url": "core/contact/?fields=id,salesPerson__name,advertiser__name,primary_phone,primary_email&marriage_anniversary__range={0}"
             }
         ],
-        "showIcon": false,
+        "showIcon": true,
+        "showTooltip": true,
         "empty_state": "No events to show.",
         "data": {
             "icon": {
                 "dataKey": "type",
                 "function_class": "specialDateIcon"
             },
+            "tooltip": {
+                "dataKey": "type",
+                "function_view": "specialDateTooltip"
+            },
             "title": {
-                "dataKey": "name",
+                "dataKey": "salesPerson__name",
                 "class": "t-12 w-color"
             },
             "sub-title": {
@@ -67,12 +73,20 @@ export const listPieWidgetConfig = {
         "view": "both",
         "highlighter": false,
         "content_type": "actionItems",
-        "dataUrl": "core/actionItems/?fields=id,name,advertiser__name,expected_due_date&daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
+        "dataUrl": {
+            "overdue": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "pending within SLA": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "resolved": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "created": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&created_date__range={0}&{3}",
+            "reopened": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "SLA ending": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date={0}&{3}"
+        },
         "showIcon": false,
+        "showTooltip": false,
         "empty_state": "No action items {2}.",
         "data": {
             "title": {
-                "dataKey": "name",
+                "dataKey": "lead_name",
                 "class": "t-12 w-color"
             },
             "sub-title": {
@@ -93,7 +107,6 @@ export const listPieWidgetConfig = {
             }
         },
         "data_pie_chart": {
-            "dataUrl": "core/actionItems/count/?daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
             "pie_chart": [
                 { 
                     "title": "overdue",
@@ -133,12 +146,20 @@ export const listPieWidgetConfig = {
         "view": "both",
         "highlighter": false,
         "content_type": "ticket",
-        "dataUrl": "core/ticket/?fields=id,name,advertiser__name,expected_due_date&daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
+        "dataUrl": {
+            "overdue": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "pending within SLA": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "resolved": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "created": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&created_date__range={0}&{3}",
+            "reopened": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "SLA ending": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date={0}&{3}"
+        },
         "showIcon": false,
+        "showTooltip": false,
         "empty_state": "No tickets {2}.",
         "data": {
             "title": {
-                "dataKey": "name",
+                "dataKey": "lead_name",
                 "class": "t-12 w-color"
             },
             "sub-title": {
@@ -149,25 +170,29 @@ export const listPieWidgetConfig = {
                 "dataKey": "expected_due_date",
                 "function_class": "statusColor",
                 "function_view": "countdown",
-                "class": "t-10 w-color"
+                "class": "t-10",
+                "prefix": "statusIcon"
             },
             "right-sub-title": {
                 "dataKey": "expected_due_date",
+                "function_view": "showDate",
                 "class": "sbh-10 l-color"
             }
         },
         "data_pie_chart": {
-            "dataUrl": "core/ticket/count/?daterange__range={0}&salesPerson__user__id={1}&object_status={2}&view={3}",
             "pie_chart": [
                 { 
                     "title": "overdue",
-                    "color": "failed"
+                    "color": "failed",
+                    "value": "overdue"
                 }, {
                     "title": "pending within SLA",
-                    "color": "orange-peel"
+                    "color": "orange-peel",
+                    "value": "pending within SLA"
                 }, {
                     "title": "resolved",
-                    "color": "live-green"
+                    "color": "live-green",
+                    "value": "resolved"
                 }
             ],
             "bottom_data": [

@@ -16,7 +16,7 @@
             </div>
         </div>
     </div>
-    <div class="loadingAnim row options-row m-0" *ngIf="false">
+    <div class="loadingAnim row options-row m-0" *ngIf="config['view'] == 'both">
         <div class="col-12">
             <div class="dropdown d-flex align-items-center ml-4 t-12">
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions2" [defaultOption]="selectedOption2"
@@ -40,9 +40,11 @@
             </div>
         </div>
         <ng-container *ngIf="data && data.length !== 0">
-            <div *ngFor="let item of data; let i = index" [class]="'px-2 py-3 row m-0' + (i % 2 == 0 ? ' even-row' : '') + (config['highlighter'] ? ' ' + dynamicFunction(config['data']['highlighter']['function_class'], item, '') : '')" (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
+            <div *ngFor="let item of data; let i = index" [class]="'px-2 py-3 row m-0' + (i % 2 == 0 ? ' even-row' : '') + (config['highlighter'] ? ' ' + dynamicFunction(config['data']['highlighter']['function_class'], item, '') : '')" 
+            [tooltip]="config['showTooltip'] ? dynamicFunction(config['data']['icon']['function_view'], item, config['data']['icon']['dataKey']) : ''"
+            (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
                 <div class="col-4 text-center" *ngIf="config['showIcon']">
-                    <img [src]="'./assets/images/icons/' + dynamicFunction(config['data']['icon']['function_class'], item, config['data']['icon']['dataKey']) + '.svg'" class="op-5">
+                    <i [class]="dynamicFunction(config['data']['icon']['function_class'], item, config['data']['icon']['dataKey'])"></i>
                 </div>
                 <div class="col-8">
                     <div [class]="config['data']['title']['class']">
