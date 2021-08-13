@@ -30,6 +30,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public reloadComponent = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -877,6 +878,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }
   }
 
+  dialogCallBack(event) {
+    this.fetch(this.offset);
+    this.reloadComponent.emit(event)
+  }
+
   getIdFromMetadData(event, action) {
     if (this.hoverIcons && this.hoverIcons[0] && this.hoverIcons[0].metaData && this.hoverIcons[0].metaData.id) {
       return event.row[this.hoverIcons[0].metaData.id];
@@ -1038,7 +1044,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             if (isDisabled) {
               this.isConfigDisabled = isDisabled;
               if (config['snackbarMessage']) {
-                this.utilService.setToast(config['snackbarMessage']);
+                this.utilService.setToast(config['snackbarMessage'],'error');
               }
               return;
             }
@@ -1125,7 +1131,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     }, error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
-        this.utilService.setToast(error["error"]['message']);
+        this.utilService.setToast(error["error"]['message'], 'error');
       } else {
         alert("Either Configurations missing or check for error");
       }
