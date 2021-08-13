@@ -34,7 +34,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   isProgrammatic = false;
   serializedData = [];
   newSerializedData = [];
-  expanded = [{ card_name: '', x: 0, y: 0, width: 0, height: 0 }];
+  expanded = [{ card: -1, x_axis: 0, y_axis: 0, width: 0, height: 0 }];
 
   constructor(
     private breadcrumbService: BreadcrumbService,
@@ -45,15 +45,15 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   ) {
   }
 
-  handleExpandDashboardGraph(card_name) {
-    var el = document.getElementById("gsid" + card_name);
+  handleExpandDashboardGraph(card: number) {
+    var el = document.getElementById("gsid" + card);
 
-    if (this.expanded[0]["i"] == -1) {
-      var maxHeight = this.newSerializedData.reduce((max, val) => (((max["y"] + max["height"]) > (val["y"] + val["height"])) ? max : val));
+    if (this.expanded[0]["card"] == -1) {
+      var maxHeight = this.newSerializedData.reduce((max, val) => (((max["y_axis"] + max["height"]) > (val["y_axis"] + val["height"])) ? max : val));
       
-      this.expanded[0]["card_name"] = card_name;
-      this.expanded[0]["x"] = parseInt(el.getAttribute("gs-x"));
-      this.expanded[0]["y"] = parseInt(el.getAttribute("gs-y"));
+      this.expanded[0]["card"] = card;
+      this.expanded[0]["x_axis"] = parseInt(el.getAttribute("gs-x"));
+      this.expanded[0]["y_axis"] = parseInt(el.getAttribute("gs-y"));
       this.expanded[0]["width"] = parseInt(el.getAttribute("gs-w"));
       this.expanded[0]["height"] = parseInt(el.getAttribute("gs-h"));
 
@@ -61,15 +61,15 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       el.setAttribute("gs-x", "0");
       el.setAttribute("gs-y", "0");
       el.setAttribute("gs-w", "12");
-      el.setAttribute("gs-h", (maxHeight["y"] + maxHeight["height"]).toString());
+      el.setAttribute("gs-h", (maxHeight["y_axis"] + maxHeight["height"]).toString());
     } else {
       // el.setAttribute("draggable", "true");
-      el.setAttribute("gs-x", this.expanded[0]["x"].toString());
-      el.setAttribute("gs-y", this.expanded[0]["y"].toString());
+      el.setAttribute("gs-x", this.expanded[0]["x_axis"].toString());
+      el.setAttribute("gs-y", this.expanded[0]["y_axis"].toString());
       el.setAttribute("gs-w", this.expanded[0]["width"].toString());
       el.setAttribute("gs-h", this.expanded[0]["height"].toString());
 
-      this.expanded = [{ card_name: '', x: 0, y: 0, width: 0, height: 0 }];
+      this.expanded = [{ card: -1, x_axis: 0, y_axis: 0, width: 0, height: 0 }];
     }
   }
 
@@ -105,38 +105,38 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   drag() {
     for (var i = 0; i < this.newSerializedData.length; i++) {
-      var el = document.getElementById("gsid" + i);
+      var el = document.getElementById("gsid" + this.newSerializedData[i]["card"]);
 
-      this.newSerializedData[i]["x"] = parseInt(el.getAttribute("gs-x"));
-      this.newSerializedData[i]["y"] = parseInt(el.getAttribute("gs-y"));
+      this.newSerializedData[i]["x_axis"] = parseInt(el.getAttribute("gs-x"));
+      this.newSerializedData[i]["y_axis"] = parseInt(el.getAttribute("gs-y"));
     }
   }
 
-  getTemplate(component: string) {
+  getTemplate(component: number) {
     switch (component) {
-      case 'Component_1':
+      case 1:
         return this.Component_1;
-      case 'Component_2':
+      case 2:
         return this.Component_2;
-      case 'Component_3':
+      case 3:
         return this.Component_3;
-      case 'Component_4':
+      case 4:
         return this.Component_4;
-      case 'Component_5':
+      case 5:
         return this.Component_5;
-      case 'Component_6':
+      case 6:
         return this.Component_6;
-      case 'Component_7':
+      case 7:
         return this.Component_7;
-      case 'Component_8':
+      case 8:
         return this.Component_8;
-      case 'Component_9':
+      case 9:
         return this.Component_9;
-      case 'Component_10':
+      case 10:
         return this.Component_10;
-      case 'Component_11':
+      case 11:
         return this.Component_11;
-      case 'Component_12':
+      case 12:
         return this.Component_12;
     }
   }
