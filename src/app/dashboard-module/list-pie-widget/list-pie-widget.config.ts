@@ -14,7 +14,7 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": "salesPerson__name",
-                "class": "t-12 w-color"
+                "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
@@ -23,7 +23,7 @@ export const listPieWidgetConfig = {
             "right-title": {
                 "dataKey": "meetingDateTime",
                 "function_view": "formatTime",
-                "class": "t-12 w-color"
+                "class": "t-10 pw-color mb-1"
             },
             "right-sub-title": {
                 "dataKey": "meetingDateTime",
@@ -60,7 +60,7 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": "salesPerson__name",
-                "class": "t-12 w-color"
+                "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
@@ -87,7 +87,7 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "lead_name",
-                "class": "t-12 w-color"
+                "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
@@ -97,7 +97,7 @@ export const listPieWidgetConfig = {
                 "dataKey": "expected_due_date",
                 "function_class": "statusColor",
                 "function_view": "countdown",
-                "class": "t-10",
+                "class": "t-10 mb-1",
                 "prefix": "statusIcon"
             },
             "right-sub-title": {
@@ -160,7 +160,7 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "lead_name",
-                "class": "t-12 w-color"
+                "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
@@ -170,7 +170,7 @@ export const listPieWidgetConfig = {
                 "dataKey": "expected_due_date",
                 "function_class": "statusColor",
                 "function_view": "countdown",
-                "class": "t-10",
+                "class": "t-10 mb-1",
                 "prefix": "statusIcon"
             },
             "right-sub-title": {

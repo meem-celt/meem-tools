@@ -6,7 +6,7 @@ import { ChartType } from 'ng-chartist';
 import { ChartistFillDonut } from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc } from 'date-fns';
+import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc, differenceInMinutes } from 'date-fns';
 
 @Component({
   selector: 'app-list-pie-widget',
@@ -281,6 +281,8 @@ export class ListPieWidgetComponent implements OnInit {
   dynamicFunction(functionName: string, arg1: Array<string>, arg2: any) {
     if (functionName) {
       switch(this[functionName].length) {
+        case 0:
+          return this[functionName]();
         case 1:
           return this[functionName](arg1);
         case 2:
@@ -311,7 +313,7 @@ export class ListPieWidgetComponent implements OnInit {
 
   formatTime(value: Array<string>, args1: string) {
     let date = new Date(value[args1]);
-    return format(date, "hh:mm aaaaa'm'");
+    return format(date, "hh:mm aaaaa'M'");
   }
 
   todayCheckBottom(value: Array<string>, args1: string) {
@@ -332,44 +334,48 @@ export class ListPieWidgetComponent implements OnInit {
     }
   }
 
-  statusColor(value: Array<string>) {
-    switch(value['type']) {
+  statusColor() {
+    switch(this.selectedOption1['value']) {
       case 'overdue':
         return 'failed';
       case 'pending within SLA':
         return 'orange-peel';
       case 'resolved':
         return 'live-green';
+      default:
+        return 'pw-color';
     }
   }
 
-  statusIcon(value: Array<string>) {
-    switch(value['type']) {
+  statusIcon() {
+    switch(this.selectedOption1['value']) {
       case 'overdue':
         return 'icon2-warning';
       case 'pending within SLA':
         return 'icon2-pending';
       case 'resolved':
         return 'icon2-check';
+      default: 
+        return '';
     }
   }
 
   countDown(value: Array<string>, args1: string) {
     let date = new Date(value[args1]);
+    let today = new Date();
     
-    switch(value['type']) {
+    switch(this.selectedOption1['value']) {
       case 'overdue':
-        return formatDistance(date, new Date(), { addSuffix: true });
+        return formatDistance(date, today, { addSuffix: true });
       case 'pending within SLA':
-        return formatDistance(new Date(), date, { addSuffix: true });
+        return formatDistance(today, date, { addSuffix: true });
       case 'resolved':
         return '';
     }
   }
 
   showDate(value: Array<string>, args1: string): string {
-    let date = new Date(value[args1]);
-    return this.formatDatePipe.transform(date.toString());
+    return this.formatDatePipe.transform(new Date(value[args1]).toString());
   }
 
   specialDateIcon(value: Array<string>, args1: string): string {
@@ -381,19 +387,7 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   meetingHighlighter(value: Array<string>, args1: string): string {
-    let date = new Date(value[args1]).getTime();
-    let today = new Date().getTime();
-
-    if (date > today && Math.round((date - today) / 1000 / 60) <= 30) {
-      return 'row-Highlight';
-    } else {
-      return '';
-    }
-  }
-
-  dateDiff(sec: number): string {
-    let days = Math.round(sec / 1000 / 60 / 60 / 24);
-    return days == 0 ? '1' : days.toString();
+    return differenceInMinutes(new Date(), new Date(value[args1])) <= 30 ? 'row-Highlight' : '';
   }
 
   dropdownEvent1(event) {

@@ -1,6 +1,6 @@
 @import 'voiro-color';
 
-.top-horizontal-chart {
+.list-pie-chart {
     height: 416px;
     display: flex;
     flex-direction: column;
@@ -56,6 +56,11 @@
     .chart-series-c {
         font-weight: 500;
         color: $light-gray;
+    }
+
+    .scroller {
+        height: 340px;
+        overflow-y: auto;
     }
 }
 

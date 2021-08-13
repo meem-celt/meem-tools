@@ -1,6 +1,6 @@
 <app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
     backgroundAnimationColor='#22263C'></app-skelton-loader>
-<div @top-half class="top-horizontal-chart d-flex" *ngIf="initialLoad">
+<div @top-half class="list-pie-chart d-flex" *ngIf="initialLoad">
     <div class="loadingAnim row options-row m-0">
         <div class="col-6">
             <span class="pw-color sbh-14 text-capitalize">{{ title }}</span>
@@ -39,7 +39,7 @@
                     (optionChanged)="dropdownEvent1($event)" [count]="data.length"></app-dashboard-dropdown>
             </div>
         </div>
-        <ng-container *ngIf="data && data.length !== 0">
+        <div class="scroller" *ngIf="data && data.length !== 0">
             <div *ngFor="let item of data; let i = index" [class]="'px-2 py-3 row m-0' + (i % 2 == 0 ? ' even-row' : '') + (config['highlighter'] ? ' ' + dynamicFunction(config['data']['highlighter']['function_class'], item, '') : '')" 
             [tooltip]="config['showTooltip'] ? dynamicFunction(config['data']['icon']['function_view'], item, config['data']['icon']['dataKey']) : ''"
             (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
@@ -67,9 +67,9 @@
                     </div>
                 </div>
             </div>
-        </ng-container>
+        </div>
         <ng-container *ngIf="data && data.length === 0">
-            <div class="row mt-4 text-center">{{ config['empty_state'].replace("{2}", selectedOption1['label']) }}</div>
+            <div class="row mt-5 justify-content-center sbh-10 l-color">{{ config['empty_state'].replace("{2}", selectedOption1['label']) }}</div>
         </ng-container>
     </div>
     <div class="loadingAnim dashboard-pie-wrapper d-flex" *ngIf="config['view'] == 'both' && PieGraph && resultArrived">
