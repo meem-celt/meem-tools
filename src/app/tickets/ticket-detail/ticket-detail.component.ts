@@ -11,6 +11,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Utility } from 'src/app/_helper/utils';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'app-ticket-detail',
   templateUrl: './ticket-detail.component.html',
@@ -49,7 +50,8 @@ export class TicketDetailComponent implements OnInit {
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService) {
+    private breadcrumbService: BreadcrumbService,
+    private utilService: UtilsService) {
       this.page = DatatableConfig.TICKET_DETAILS;
       this.dataShare.toggleEditPencilTopHeaderState(true);
       this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -107,17 +109,7 @@ export class TicketDetailComponent implements OnInit {
   patchTicket(data) {
     this.service.patchBaseURL('core/ticket/', this.id, data).subscribe(result => {
       if (result) {
-        this.snackbarService.add({
-          msg: 'Ticket has been updated.',
-          action: [
-            {
-              text: "Close",
-              onClick: () => {
-                this.snackbarService.clear();
-              }
-            }],
-          timeout: 2000
-        });
+        this.utilService.setToast('Ticket has been updated.','success');
       }
       this.getTicketData();
     })

@@ -225,4 +225,11 @@ export class LeadDetailComponent implements OnInit {
     localStorage.removeItem('leadId');
     this.dataSubscription.unsubscribe();
   }
+
+  reloadComponent(event) {
+    if(event) {
+      this.metaDataLoaded = false;
+      this.getMetaData();
+    }
+  }
 }

@@ -7,19 +7,19 @@ import { DataShareService } from './dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { PageComponentActionsService } from './pageConfig.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilsService {
   constructor(private clientNameService: ClientNameConventionService,
-    private pageConfig: PageComponentActionsService,
     private snackbarService: SnackbarService,
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private pageConfig: PageComponentActionsService,
   ) { }
 
   checkForClientNameConvention() {
@@ -45,7 +45,33 @@ export class UtilsService {
     return conventionName;
   }
 
-  setToast(msg) {
+  getPageComponentActions() {
+    let pageConfig = [];
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      if (result) {
+        pageConfig = result;
+      }
+    });
+    return pageConfig;
+  }
+
+  getToasterTimeout(msgType) {
+    let timeout = 2000;
+    let pageComponentActions = this.getPageComponentActions();
+    if (pageComponentActions && pageComponentActions.length > 0) {
+      if (msgType === 'success') {
+        let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+      }
+      if (msgType === 'error') {
+        let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+      }
+    }
+    return timeout;
+  }
+
+  setToast(msg,msgType) {
     this.snackbarService.add({
       msg: msg,
       action: [
@@ -55,7 +81,7 @@ export class UtilsService {
             this.snackbarService.clear();
           }
         }],
-      timeout: 2000
+      timeout: this.getToasterTimeout(msgType)
     });
   }
 
