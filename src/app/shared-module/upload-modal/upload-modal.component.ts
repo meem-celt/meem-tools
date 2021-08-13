@@ -295,6 +295,7 @@ export class UploadModalComponent {
     // Upload each of the files.
     if (this.overallForm.value.length > 0) {
       this.uploadOverallFormLength = this.overallForm.value.length; 
+      this.dataShare.setUploadDocsInfo(this.overallForm.value);
       this.overallForm.value.forEach((doc, index) => {
         if (doc['roNumber']) {
           form = new FormData();

@@ -44,6 +44,7 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private uploadDocsInfo = new BehaviorSubject<[]>([]);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -420,5 +421,13 @@ export class DataShareService {
 
     getCampaignPushAdServerStatus() {
         return this.isCampaignPushAdServer.asObservable();
+    }
+
+    setUploadDocsInfo(state) {
+        this.uploadDocsInfo.next(state);
+    }
+
+    getUploadDocsInfo() {
+        return this.uploadDocsInfo.asObservable();
     }
 }    
