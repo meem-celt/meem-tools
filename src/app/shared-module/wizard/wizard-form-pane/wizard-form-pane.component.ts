@@ -8,9 +8,10 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
   templateUrl: './wizard-form-pane.component.html',
   styleUrls: ['./wizard-form-pane.component.scss']
 })
-export class WizardFormPaneComponent  {
+export class WizardFormPaneComponent {
 
-  form: FormGroup;
+  form: any;
+  fields: any;
   formValid: boolean = false;
   nextClicked: boolean = false;
   isUpdate: boolean = false;
@@ -19,7 +20,7 @@ export class WizardFormPaneComponent  {
   @Input() public id;
   @Input() public index;
   @Input() public first: boolean;
-  @Input() public last:boolean;
+  @Input() public last: boolean;
   @Input() public controlType: string;
   @Input() public displayData;
   @Output() public tabChanged = new EventEmitter<String>();
@@ -27,11 +28,11 @@ export class WizardFormPaneComponent  {
   page: string;
   isReset = false;
   isAction = true;
-  
+
   constructor(private dataShare: DataShareService) {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
   }
-  
+
   ngOnChanges(changes) {
     if (changes && changes.index && changes.index.currentValue !== changes.index.previousValue) {
       this.index = changes.index.currentValue;
@@ -47,12 +48,55 @@ export class WizardFormPaneComponent  {
     this.formValid = status;
   }
 
+  getForm(form) {
+    this.form = form;
+  }
+
+  getFormFields(fields) {
+    this.fields = fields;
+  }
+
   handleTabChanged(dir) {
-    if (dir === 'r') {
-      this.nextClicked = true;
+    if (this.formValid) {
+      if (dir === 'r') {
+        this.nextClicked = true;
+      } else {
+        this.nextClicked = false;
+      }
+      this.tabChanged.emit(dir);
     } else {
-      this.nextClicked = false;
+      this.checkForValidation();
     }
-    this.tabChanged.emit(dir);
+  }
+
+  checkForValidation() {
+    let isValid = true;
+    this.fields.some(res => {
+      if (res.required) {
+        if (Array.isArray(this.form.getRawValue()[res.key])) {
+          if (this.form.getRawValue()[res.key].length <= 0) {
+            isValid = false;
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+          }
+        } else {
+          if (this.form.getRawValue()[res.key]) {
+            if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+              isValid = false;
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            }
+          } else {
+            isValid = false;
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+          }
+        }
+      } else {
+        if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+          isValid = false;
+          this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+        }
+      }
+    });
+
+    return isValid;
   }
 }

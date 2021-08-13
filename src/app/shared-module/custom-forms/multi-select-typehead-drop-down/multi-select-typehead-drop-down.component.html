@@ -13,7 +13,7 @@
                 class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
                 <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
                 <a [ngClass]="fields.metaData['dark'] ? 'w-color' : ''"
-                    (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);checkForUserInput($event);"
+                    (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);checkForUserInput();"
                     class="ml-2 table-delete-btn"><span class="icon2-cross text"></span></a>
             </span>
             <span class="more-text sbh-14 pb-color cursor" *ngIf="valueDropDown.length - textareaTags.length > 0">
@@ -34,7 +34,7 @@
                         </span>
                     </div>
                     <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-                        (input)="search($event.target.value);checkForUserInput($event);" autocomplete="off" appPrefixFocus appFieldFocus searchFocus (blur)="checkForUserInput($event)">
+                        (input)="search($event.target.value);" autocomplete="off" appPrefixFocus appFieldFocus searchFocus (blur)="checkForUserInput()">
                 </div>
                 <div class="mb-2 pl-1" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll"
                     (scroll)="scroll()">
@@ -49,7 +49,7 @@
                     <div *ngIf="fetchSearchData">
                         <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
                             <input class="custom-control-input " type="checkbox" id="item{{option.id}}"
-                                [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'" (change)="setValue(option);checkForUserInput($event);"
+                                [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'" (change)="setValue(option);checkForUserInput();"
                                 [checked]="isSelect(option.id)" [disabled]="fields.disabled">
                             <label class="align-items-center d-flex  custom-control-label t-12 cursor" for="item{{option.id}}"
                                 [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
@@ -66,7 +66,7 @@
                 <div style="height: 240px; overflow-y: auto;" #scrollBottom>
                     <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
                         <span class="text">{{ val.name}}</span>
-                        <a (click)="$event.stopPropagation();delete(val.id);checkForUserInput($event);" class="ml-2 table-delete-btn"><span
+                        <a (click)="$event.stopPropagation();delete(val.id);checkForUserInput();" class="ml-2 table-delete-btn"><span
                                 class="icon2-cross text"></span></a>
                     </span>
                 </div>

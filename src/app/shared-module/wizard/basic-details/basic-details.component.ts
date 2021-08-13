@@ -14,6 +14,8 @@ import { Subscription } from 'rxjs';
 export class BasicDetailsComponent implements OnInit {
 
   @Output() public formValid = new EventEmitter<boolean>();
+  @Output() public currentForm = new EventEmitter<any>();
+  @Output() public currentFormFields = new EventEmitter<any>();
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
@@ -58,13 +60,13 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-      if (changes && changes.id && this.visitStateArr.length > 0) {
-        if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
-          this.service.getLineItem(changes.id.currentValue).subscribe(result => {
-            this.loadFormData(result['id']);
-          })
-        }
+    if (changes && changes.id && this.visitStateArr.length > 0) {
+      if (changes.id.currentValue !== null && !this.visitStateArr[this.index]) {
+        this.service.getLineItem(changes.id.currentValue).subscribe(result => {
+          this.loadFormData(result['id']);
+        })
       }
+    }
   }
 
   loadFormData(id) {
@@ -95,11 +97,15 @@ export class BasicDetailsComponent implements OnInit {
 
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
+      this.currentForm.emit(this.form);
+      this.currentFormFields.emit(this.fields);
     });
 
     this.form.statusChanges.subscribe(res => {
       if (this.form.errors && Object.keys(this.form.errors).length > 0) {
         this.formValid.emit(false);
+        this.currentForm.emit(this.form);
+        this.currentFormFields.emit(this.fields);
       }
     });
   }
@@ -113,7 +119,7 @@ export class BasicDetailsComponent implements OnInit {
   }
 
   populateLeadValues(id) {
-    const param = {'fields': 'brand__name,brand__id', 'depth': 1}
+    const param = { 'fields': 'brand__name,brand__id', 'depth': 1 }
     this.service.getLead(id, param).subscribe(result => {
       if (this.form.controls['brand']) {
         this.form.controls['brand'].setValue(result.brand);
@@ -140,8 +146,8 @@ export class BasicDetailsComponent implements OnInit {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
     let leadAPI: any;
-    if(localStorage.getItem('leadId')) {
-      const param = {'fields': 'id,name,brand__id,brand__name', 'depth': 1};
+    if (localStorage.getItem('leadId')) {
+      const param = { 'fields': 'id,name,brand__id,brand__name', 'depth': 1 };
       this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
         if (result && result['brand']) {
           if (this.form.controls['lead']) {

@@ -15,6 +15,8 @@ import { Subscription, combineLatest } from 'rxjs';
 export class RateDetailsComponent implements OnInit {
 
   @Output() public formValid = new EventEmitter<boolean>();
+  @Output() public currentForm = new EventEmitter<any>();
+  @Output() public currentFormFields = new EventEmitter<any>();
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
@@ -63,7 +65,7 @@ export class RateDetailsComponent implements OnInit {
       } else if (state['nextIndex'] === this.localIndex) {
         let values = JSON.parse(localStorage.getItem('lineItem'));
         let valueKeys = Object.keys(values);
-  
+
         Object.keys(this.form.controls).forEach(key => {
           if (valueKeys.includes(key)) {
             this.form.get(key).setValue(values[key]);
@@ -85,12 +87,14 @@ export class RateDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if(this.control && this.control === 'rateDetailsComponentDSTVDigital') {
+    if (this.control && this.control === 'rateDetailsComponentDSTVDigital') {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
     this.getFormValues(this.title);
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
+      this.currentForm.emit(this.form);
+      this.currentFormFields.emit(this.fields);
     })
   }
 
@@ -118,7 +122,7 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardJourney = result['rateJourney'];
         this.selectedRateCardId = result['rateCard'];
         this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
-        this.addActualRateExchangeInformation({"rateCard": {"id": this.selectedRateCardId}});
+        this.addActualRateExchangeInformation({ "rateCard": { "id": this.selectedRateCardId } });
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
@@ -153,7 +157,7 @@ export class RateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId) {
     const lead = JSON.parse(localStorage.getItem('lineItem'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), {'rateId': rateId['rateCard']['id']}).subscribe(result => {
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
       this.fields.forEach(field => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -216,7 +220,7 @@ export class RateDetailsComponent implements OnInit {
     ])
       .pipe(debounceTime(500))
       .subscribe(change => {
-        let val = {rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value};
+        let val = { rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value };
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
             if (this.selectedRateCard && this.selectedRateCard['divider']) {
@@ -229,10 +233,10 @@ export class RateDetailsComponent implements OnInit {
               } else {
                 this.form.get('value').setValue((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']);
               }
-            } 
+            }
           })
         }
-    })
+      })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));

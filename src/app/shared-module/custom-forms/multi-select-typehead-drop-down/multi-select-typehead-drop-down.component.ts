@@ -399,7 +399,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.calculateTagsShowAble();
     }
     this.form.controls[this.fields.key].markAsTouched();
-    this.checkForUserInput(value);
+    this.checkForUserInput();
   }
 
   isSelect(id) {
@@ -429,6 +429,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.calculateTagsShowAble();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].markAsDirty();
+    this.checkForUserInput();
   }
 
   refreshDropdownData() {
@@ -446,7 +447,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
+  checkForUserInput() {
     if (this.form.controls[this.fields.key].value) {
       if (this.form.controls[this.fields.key].value.length < 1) {
         if (this.fields.showIsRequired) {
@@ -456,8 +457,10 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       }
     }
     else {
-      this.form.setErrors({ 'customError': 'This is a mandatory field' });
-      this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+      }
     }
   }
 }
