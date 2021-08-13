@@ -570,32 +570,37 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
+    let fieldsWithError = [];
     this.fields.some(res => {
       if (res.required) {
         if (Array.isArray(this.form.getRawValue()[res.key])) {
           if (this.form.getRawValue()[res.key].length <= 0) {
             isValid = false;
             this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
           }
         } else {
           if (this.form.getRawValue()[res.key]) {
             if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
               isValid = false;
               this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              fieldsWithError.push(res);
             }
           } else {
             isValid = false;
             this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
           }
         }
       } else {
         if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
           isValid = false;
           this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+          fieldsWithError.push(res);
         }
       }
     });
-
+    this.scroll(fieldsWithError);
     return isValid;
   }
 
@@ -683,5 +688,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   trackByFn(index, field) {
     return field.key;
+  }
+
+  scroll(fieldsWithError) {
+    const firstFieldWithError = [...fieldsWithError].shift();
+    const el = document.getElementById(firstFieldWithError.key);
+    el.scrollIntoView({block: 'center', behavior: 'smooth'});
+   // el.scrollTop = el.scrollHeight;
   }
 }
