@@ -5,7 +5,7 @@
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
         (click)="showDropDown = !showDropDown">
         <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"
-            appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
+            appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()" (blur)="checkForUserInput($event)">
         <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
             [value]="formattedValue" appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
         <div class="input-group-append input-group-btn">
@@ -26,4 +26,5 @@
             </timepicker>
         </div>
     </div>
+    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

@@ -392,7 +392,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (this.isActionItemPane) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
         } else if (this.formMeta && this.formMeta['reloadTab']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
@@ -415,7 +415,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
@@ -546,8 +546,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
               customFields[field.key] = values[field.key].map(item => item.id);
             } else {
               customFields[field.key] = values[field.key];
-            } 
-            patchData.delete(field.key);
+            }
+          patchData.delete(field.key);
         }
       });
       patchData.append('customFields', JSON.stringify(customFields));
@@ -570,35 +570,32 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
-      isValid = false;
-    } else {
-      this.fields.some(res => {
-        if (res.required) {
-          if (Array.isArray(this.form.getRawValue()[res.key])) {
-            if (this.form.getRawValue()[res.key].length <= 0) {
+    this.fields.some(res => {
+      if (res.required) {
+        if (Array.isArray(this.form.getRawValue()[res.key])) {
+          if (this.form.getRawValue()[res.key].length <= 0) {
+            isValid = false;
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+          }
+        } else {
+          if (this.form.getRawValue()[res.key]) {
+            if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
               isValid = false;
               this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
             }
           } else {
-            if (this.form.getRawValue()[res.key]) {
-              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-                isValid = false;
-                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              }
-            } else {
-              isValid = false;
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            }
-          }
-        } else {
-          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
             isValid = false;
             this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
           }
         }
-      });
-    }
+      } else {
+        if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+          isValid = false;
+          this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+        }
+      }
+    });
+
     return isValid;
   }
 

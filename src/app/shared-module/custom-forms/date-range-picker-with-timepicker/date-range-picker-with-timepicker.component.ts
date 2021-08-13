@@ -137,4 +137,14 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     this.preselect[1].setHours('23');
     this.preselect[1].setMinutes('59');
   }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput(event: any) {
+    if (!event.target.value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+      }
+    }
+  }
 }
