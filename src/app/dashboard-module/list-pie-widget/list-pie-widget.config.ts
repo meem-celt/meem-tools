@@ -74,10 +74,10 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "actionItems",
         "dataUrl": {
-            "pending": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date__range={0}&status__name=pending&{3}",
-            "resolved": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
-            "created": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&created_date__range={0}&{3}",
-            "reopened": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}"
+            "pending": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&expected_due_date__range={0}&status__name=pending&{3}",
+            "resolved": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}",
+            "created": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&created_date__range={0}&{3}",
+            "reopened": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}"
         },
         "showIcon": false,
         "showTooltip": false,
@@ -146,10 +146,10 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "ticket",
         "dataUrl": {
-            "pending": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date__range={0}&status__name=pending&{3}",
-            "resolved": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
-            "created": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&created_date__range={0}&{3}",
-            "reopened": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}"
+            "pending": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&expected_due_date__range={0}&status__name=pending&{3}",
+            "resolved": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}",
+            "created": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&created_date__range={0}&{3}",
+            "reopened": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}"
         },
         "showIcon": false,
         "showTooltip": false,

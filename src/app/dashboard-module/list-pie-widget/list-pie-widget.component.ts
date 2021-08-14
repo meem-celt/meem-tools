@@ -84,9 +84,9 @@ export class ListPieWidgetComponent implements OnInit {
     this.title = this.type.replace("_", " ");
     this.service.getUserProfileDetails().toPromise().then((result) => {
       this.user = result['id'];
+      this.getData();
+      this.initialLoad = true;
     });
-    this.getData();
-    this.initialLoad = true;
   }
 
   getData() {
@@ -97,12 +97,14 @@ export class ListPieWidgetComponent implements OnInit {
     let date2: any;
     let dates = '';
     let status = '';
+    let statusTitle = '';
     let view = '';
     this.data = [];
     let date = new Date(new Date().toDateString());
 
     if (this.config['view'] == 'both') {
       status = this.selectedOption1['value'];
+      statusTitle = this.selectedOption1['title'];
       
       switch (this.selectedOption2['value']) {
         case 'today':
@@ -110,16 +112,16 @@ export class ListPieWidgetComponent implements OnInit {
           date2 = endOfDay(date1);
           break;
         case 'mtd':
-          date1 = status == 'pending' ? date : startOfMonth(date);
-          date2 = status == 'overdue' ? subDays(date, 1) : endOfMonth(date);
+          date1 = statusTitle == 'Pending Within SLA' ? date : startOfMonth(date);
+          date2 = statusTitle == 'Overdue' ? subDays(date, 1) : endOfMonth(date);
           break;
         case 'ytd':
-          date1 = status == 'pending' ? date : startOfYear(date);
-          date2 = status == 'overdue' ? subDays(date, 1) : endOfYear(date);
+          date1 = statusTitle == 'Pending Within SLA' ? date : startOfYear(date);
+          date2 = statusTitle == 'Overdue' ? subDays(date, 1) : endOfYear(date);
           break;
       }
 
-      if (status == 'overdue' || status == 'pending') {
+      if (status == 'pending') {
         date1 = format(date1, 'yyyy-MM-dd');
         date2 = format(date2, 'yyyy-MM-dd');
       } else {
@@ -170,7 +172,7 @@ export class ListPieWidgetComponent implements OnInit {
     dates = date1 + ',' + date2;
 
     if (this.config['view'] == 'both') {
-      if (status == 'overdue' && this.selectedOption2['value'] == 'today') {
+      if (statusTitle == 'Overdue' && this.selectedOption2['value'] == 'today') {
         this.data = [];
       } else {
         let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view).replace("{4}", "");
