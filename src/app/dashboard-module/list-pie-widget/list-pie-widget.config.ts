@@ -39,11 +39,11 @@ export const listPieWidgetConfig = {
         "dataUrl": [
             {
                 "name": "Birthday",
-                "url": "core/contact/?fields=id,salesPerson__name,advertiser__name,primary_phone,primary_email&birthday__range={0}"
+                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email&birthday__range={0}"
             },
             {
                 "name": "Marriage Anniversary",
-                "url": "core/contact/?fields=id,salesPerson__name,advertiser__name,primary_phone,primary_email&marriage_anniversary__range={0}"
+                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email&marriage_anniversary__range={0}"
             }
         ],
         "showIcon": true,
@@ -59,7 +59,7 @@ export const listPieWidgetConfig = {
                 "function_view": "specialDateTooltip"
             },
             "title": {
-                "dataKey": "salesPerson__name",
+                "dataKey": "name",
                 "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
@@ -74,12 +74,10 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "actionItems",
         "dataUrl": {
-            "overdue": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
-            "pending within SLA": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "pending": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date__range={0}&status__name=pending&{3}",
             "resolved": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
             "created": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&created_date__range={0}&{3}",
-            "reopened": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
-            "SLA ending": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date={0}&{3}"
+            "reopened": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}"
         },
         "showIcon": false,
         "showTooltip": false,
@@ -97,46 +95,47 @@ export const listPieWidgetConfig = {
                 "dataKey": "expected_due_date",
                 "function_class": "statusColor",
                 "function_view": "countdown",
-                "class": "t-10 mb-1",
-                "prefix": "statusIcon"
+                "class": "t-10",
+                "prefix": "statusIcon",
+                "functionKey": "status__name"
             },
             "right-sub-title": {
                 "dataKey": "expected_due_date",
                 "function_view": "showDate",
-                "class": "sbh-10 l-color"
+                "class": "sbh-10 l-color pt-1"
             }
         },
         "data_pie_chart": {
             "pie_chart": [
                 { 
-                    "title": "overdue",
+                    "title": "Overdue",
                     "color": "failed",
-                    "value": "overdue"
+                    "value": "pending"
                 }, {
-                    "title": "pending within SLA",
+                    "title": "Pending Within SLA",
                     "color": "orange-peel",
-                    "value": "pending within SLA"
+                    "value": "pending"
                 }, {
-                    "title": "resolved",
+                    "title": "Resolved",
                     "color": "live-green",
                     "value": "resolved"
                 }
             ],
             "bottom_data": [
                 {
-                    "text": "Created Today",
+                    "title": "Created Today",
                     "value": "created"
                 },
                 {
-                    "text": "Resolved Today",
+                    "title": "Resolved Today",
                     "value": "resolved"
                 },
                 {
-                    "text": "SLA Ending Today",
-                    "value": "SLA ending"
+                    "title": "SLA Ending Today",
+                    "value": "pending"
                 },
                 {
-                    "text": "Re-opened Today",
+                    "title": "Re-opened Today",
                     "value": "reopened"
                 }
             ]
@@ -147,12 +146,10 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "ticket",
         "dataUrl": {
-            "overdue": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
-            "pending within SLA": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
+            "pending": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date__range={0}&status__name=pending&{3}",
             "resolved": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
             "created": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&created_date__range={0}&{3}",
-            "reopened": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}",
-            "SLA ending": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&expected_due_date={0}&{3}"
+            "reopened": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date&status_modified_date__range={0}&status__name={2}&{3}"
         },
         "showIcon": false,
         "showTooltip": false,
@@ -170,46 +167,47 @@ export const listPieWidgetConfig = {
                 "dataKey": "expected_due_date",
                 "function_class": "statusColor",
                 "function_view": "countdown",
-                "class": "t-10 mb-1",
-                "prefix": "statusIcon"
+                "class": "t-10",
+                "prefix": "statusIcon",
+                "functionKey": "status__name"
             },
             "right-sub-title": {
                 "dataKey": "expected_due_date",
                 "function_view": "showDate",
-                "class": "sbh-10 l-color"
+                "class": "sbh-10 l-color pt-1"
             }
         },
         "data_pie_chart": {
             "pie_chart": [
                 { 
-                    "title": "overdue",
+                    "title": "Overdue",
                     "color": "failed",
-                    "value": "overdue"
+                    "value": "pending"
                 }, {
-                    "title": "pending within SLA",
+                    "title": "Pending Within SLA",
                     "color": "orange-peel",
-                    "value": "pending within SLA"
+                    "value": "pending"
                 }, {
-                    "title": "resolved",
+                    "title": "Resolved",
                     "color": "live-green",
                     "value": "resolved"
                 }
             ],
             "bottom_data": [
                 {
-                    "text": "Created Today",
+                    "title": "Created Today",
                     "value": "created"
                 },
                 {
-                    "text": "Resolved Today",
+                    "title": "Resolved Today",
                     "value": "resolved"
                 },
                 {
-                    "text": "SLA Ending Today",
-                    "value": "SLA ending"
+                    "title": "SLA Ending Today",
+                    "value": "pending"
                 },
                 {
-                    "text": "Re-opened Today",
+                    "title": "Re-opened Today",
                     "value": "reopened"
                 }
             ]

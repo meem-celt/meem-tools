@@ -14,53 +14,36 @@
         .col-6 {
             padding: 16px;
         }
-        .expand-btn {
-            cursor: pointer;
-            margin-left: 1rem;
-            font-size: 16px;
-            &:before {
-                color: $light-gray;
-            }
-        }
-    }
-    .horizontal-chart-wrapper {
-        flex-grow: 1;
-    }
-    .series-indicators {
-        margin: 10px 0 0 10px;
-        width: fit-content;
-        padding: 0 6px;
-        background-color: #11131e;
-        border-radius: 9.5px;
-    }
-    .indicator-wrapper {
-        margin: 0 5px;
-    }
-    .indicator {
-        width: 8px;
-        height: 4px;
-        border-radius: 2px;
-        margin-right: 3px;
-        display: inline-block;
-        top: -1px;
-        position: relative;
-    }
-    .chart-series-a {
-        font-weight: 500;
-        color: $live-green;
-    }
-    .chart-series-b {
-        font-weight: 500;
-        color: $purpley;
-    }
-    .chart-series-c {
-        font-weight: 500;
-        color: $light-gray;
     }
 
-    .scroller {
+    .scroller1 {
         height: 340px;
         overflow-y: auto;
+    }
+    .scroller2 {
+        height: 290px;
+        overflow-y: auto;
+    }
+
+    .oval {
+        height: 8px;
+        width: 8px;
+        margin-top: 2px;
+        display: inline-block;
+        border-radius: 50%;
+    }
+    .failed {
+        background-color: $failed;
+    }
+    .orange-peel {
+        background-color: $orange-peel;
+    }
+    .live-green {
+        background-color: $live-green;
+    }
+
+    .valign-text-top {
+        vertical-align: text-top;
     }
 }
 
@@ -84,16 +67,20 @@
         width: 30px;
         height: 18px;
         text-align: center;
-        padding: 3px 0;
+        padding: 2px 0;
         margin: 2px;
         opacity: 0.5;
         &.active {
             color: white;
             height: 16px;
             border-radius: 13px;
-            padding: 3px 0;
             background-color: $toggler-active-bg;
             opacity: 1;
+        }
+        &.pie {
+            img {
+                transform: translateY(-2px);
+            }
         }
     }
 }
