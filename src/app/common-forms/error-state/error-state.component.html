@@ -1,14 +1,14 @@
-<div *ngIf="fieldControl.invalid" class="error mr-2 text-danger text-capitaliaze t-12 mt-2">
+<div *ngIf="fieldControl.invalid" class="text-danger text-capitaliaze t-12 mt-2">
     <div *ngIf="fieldControl.errors.minlength">
-        {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
+        <span class="icon icon2-warning ic-18"></span>  {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
     </div>
     <div *ngIf="fieldControl.errors.maxlength">
-        {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
+        <span class="icon icon2-warning ic-18"></span>  {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
     </div>
     <div *ngIf="fieldControl.errors.pattern">
-        Please enter a valid {{ fields.errorLabel }}.
+        <span class="icon icon2-warning ic-18"></span>  Please enter a valid {{ fields.errorLabel }}.
     </div>
     <div [hidden]="!fieldControl.errors.customError">
-        {{ fieldControl.errors.customError }}.
+        <span class="icon icon2-warning ic-18"></span> {{ fieldControl.errors.customError }}.
     </div>
 </div>

@@ -690,10 +690,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
     return field.key;
   }
 
+  // Scroll to the First Field with Error
   scroll(fieldsWithError) {
     const firstFieldWithError = [...fieldsWithError].shift();
     const el = document.getElementById(firstFieldWithError.key);
-    el.scrollIntoView({block: 'center', behavior: 'smooth'});
-   // el.scrollTop = el.scrollHeight;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 }
