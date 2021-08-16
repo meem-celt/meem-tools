@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -35,6 +36,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   isDatePickerRange = false;
 
   constructor(private dataShare: DataShareService,
+    private service: ApiService,
     private cdr: ChangeDetectorRef) {
     this.bsConfig = Object.assign({},
       {
@@ -106,7 +108,8 @@ export class DateRangePickerComponent implements AfterViewInit {
       if(res && !this.datepickerOpen){
         this.datepicker.hide();
       }
-     });
+    });
+    this.setValueIfFieldHasLookUp();
     this.cdr.detectChanges();
   }
 
@@ -145,6 +148,21 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {
       this.setHeight = this.fields.metaData['fieldHeight'];
       this.cdr.detectChanges();
+    }
+  }
+
+  // Function to populate date range values from another field.
+  setValueIfFieldHasLookUp() {
+    if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+        if (value) {
+          let lookUp = this.fields.metaData['lookUp'];
+          let params = `?fields=${lookUp['range_keys']['start_date']},${lookUp['range_keys']['end_date']}` 
+          this.service.getBaseURL(lookUp['lookUpUrl'] + value.id.toString() + '/' + params).subscribe(result => {
+            this.onValueChange([new Date(result[lookUp['range_keys']['start_date']]), new Date(result[lookUp['range_keys']['end_date']])]);
+          })
+        }
+      });
     }
   }
 
