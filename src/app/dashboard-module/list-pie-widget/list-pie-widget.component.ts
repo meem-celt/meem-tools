@@ -245,7 +245,7 @@ export class ListPieWidgetComponent implements OnInit {
           this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Resolved' ? 'Resolved' : (isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending');
           delete this.data[i]['status'];
         } else {
-          this.data[i]['status__name'] = "";
+          this.data[i]['status__name'] = isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending';
         }
       }
     } else {
