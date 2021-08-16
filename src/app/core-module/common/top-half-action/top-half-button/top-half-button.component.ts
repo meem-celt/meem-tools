@@ -7,6 +7,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { Subscription } from 'rxjs';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -20,9 +21,6 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   isInitiateVerification = false;
   pageId;
   includeIconRoutes = ['leadDetail', 'advertiser'];
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  cancelText = 'Cancel';
-  submitText = 'Submit';
   confirmModalText;
   isSubmit = false;
   buttonText;
@@ -39,6 +37,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     private route: ActivatedRoute,
     private snackbarService: SnackbarService,
     private pageConfig: PageComponentActionsService,
+    private dataShare: DataShareService,
     private clientNameConventionService: ClientNameConventionService,
     private utilService:UtilsService
   ) {
@@ -96,28 +95,46 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     this.checkForClientNameConvention();
   }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
   openConfirmModal(text, team = null) {
+    var title: string;
     switch (text) {
       case 'isNotifyTeam':
         this.selectedTeam = team;
+        title = "Notify " + team;
         this.confirmModalText = `Are you sure you want to notify the ${team} team?`;
         break;
       case 'pushToPTP':
+        title = "Push To PTP";
         this.confirmModalText = 'Are you sure you want brief to push to PTP?';
         break;
       case 'initiateVerification':
+        title = "Initiate Verification";
         this.confirmModalText = 'Are you sure you want to initiate verification?'
         break;
     }
     this.buttonText = text;
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: title,
+      message: this.confirmModalText,
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: title,
+          closeable: false,
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.checkForSubmit();
+          }
+        }
+      ]
+    });
   }
 
-  checkForSumbit() {
+  checkForSubmit() {
     switch (this.buttonText) {
       case 'isNotifyTeam':
         this.notifyTeam();
@@ -137,8 +154,8 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.isSubmit = true;
       this.api.initiateVerification(data).subscribe(res => {
         if (res) {
-          this.modalService.hide(22);
           this.isSubmit = false;
+          this.dataShare.closeDialogBox();
           if (res.id){
             setTimeout(() => {
               this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
@@ -150,7 +167,6 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           }
         }
       }, () => {
-        this.modalService.hide(22);
         this.isSubmit = false;
         this.utilService.setToast('Notify to team failed','error');
       });
@@ -163,8 +179,8 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.isSubmit = true;
       this.api.notifyTeam(data).subscribe(res => {
         if (res) {
-          this.modalService.hide(22);
           this.isSubmit = false;
+          this.dataShare.closeDialogBox();
           if (res.id){
             setTimeout(() => {
               this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
@@ -176,7 +192,6 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           }
         }
       }, () => {
-        this.modalService.hide(22);
         this.isSubmit = false;
         this.utilService.setToast('Notify to team failed','error');
       });
@@ -190,12 +205,10 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.isSubmit = true;
       this.api.pushToPTP(data).subscribe(res => {
         if (res) {
-          this.modalService.hide(22);
           this.isSubmit = false;
           this.utilService.setToast(res.message,'success');
         }
       }, (error) => {
-        this.modalService.hide(22);
         this.isSubmit = false;
         this.utilService.setToast(error.error.message,'error');
       });

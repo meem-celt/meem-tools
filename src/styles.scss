@@ -2627,6 +2627,16 @@ main::after {
 	margin: 15px 5px;
 }
 
+.chart-control-round {
+    border-radius: 50%;
+    background-color: #007bff;
+    height: 24px;
+    width: 24px;
+    margin: 15px 0px;
+    padding-right: 2px;
+    font-size: 8px;
+}
+
 .search-modal {
 	min-width: 610px;
 	max-width: 610px;
@@ -2912,10 +2922,10 @@ td > .btn-default {
   position: absolute;
   display: block;
   opacity: 0;
-  min-width: 1em;
+  min-width: 1px !important;
   min-height: 1em;
   background: rgba(34, 140, 255, 0.1);  
-  border: 1px solid $primary-blue;
+  border-left: 1px solid $primary-blue;
   border-radius: 3px;
   text-align: center;
   pointer-events: none;
