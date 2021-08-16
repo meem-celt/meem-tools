@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, Validators } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
@@ -54,7 +54,7 @@ export class RateDetailsComponent implements OnInit {
     private service: ApiService,
   ) {
     this.form = this.fieldCS.toFormGroup([]);
-
+    this.dataShare.setCurrentForm(this.form);
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
       this.visitStateArr = result;
     })
@@ -194,10 +194,12 @@ export class RateDetailsComponent implements OnInit {
 
   setDisabledInputs() {
     let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value', 'journey'];
-
     disabledInputs.forEach(input => {
-      this.form.get(input).disable();
-    })
+      let element = document.getElementById(input + 'label');
+      element.setAttribute('readonly', 'true');
+      // this.form.get(input).disable({onlySelf: true});
+      this.form.get(input).setValidators([Validators.required]);
+    });
   }
 
   searchRateCard(ev) {

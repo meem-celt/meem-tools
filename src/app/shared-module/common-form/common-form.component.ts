@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChange
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { InputFieldConfig } from '../_config/input-field.config';
 
@@ -51,7 +52,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   formAPI: any;
 
   constructor(private fieldCS: FieldControlService,
-      private api: ApiService, private fb: FormBuilder) { }
+      private api: ApiService, private fb: FormBuilder,private dataShare: DataShareService) { }
 
 
   ngOnInit() {
@@ -136,6 +137,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
+      this.dataShare.setCurrentForm(this.form);
+      localStorage.setItem('currentFormFields', JSON.stringify(this.fields));
     });
     this.dynamicValueChangeListener(formData);
   }

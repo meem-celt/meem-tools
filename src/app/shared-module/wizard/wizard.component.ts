@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
@@ -60,7 +60,7 @@ export class WizardComponent implements OnInit {
         this.createAnother = state['createAnother']
       }
     })
-    
+
     this.wizardService.getClearDisplayData().subscribe(result => {
       if (result) {
         this.dataObj = {};
@@ -75,7 +75,7 @@ export class WizardComponent implements OnInit {
     if (type === 'lineItemWizard') {
       this.service.getLineItemCaptionData(this.id).subscribe(result => {
         if (result.lead && result.lead.advertiser) {
-          this.caption = result.lead.advertiser.name; 
+          this.caption = result.lead.advertiser.name;
         }
         if (result.lead && result.lead.brand) {
           this.caption += ` | ${result.lead.brand.name}`
@@ -92,7 +92,7 @@ export class WizardComponent implements OnInit {
       if (Array.isArray(result) && result.length > 0) {
         this.wizardTabs = result[0].tab;
         this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
-  
+
         // Set initial state for the wizard
         this.activeTab = this.wizardTabs[this.activeTabIndex];
         this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
@@ -138,19 +138,19 @@ export class WizardComponent implements OnInit {
     localStorage.removeItem('lineItem');
 
     if (this.dataObj['createAnother']) {
-      if(this.createAnother) {
+      if (this.createAnother) {
         this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
       } else {
         this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': 'Create Line Item', 'createAnother': true, 'customDisplayData': false });
       }
     }
-  } 
+  }
 
   resetData() {
     this.wizardTabs = [];
     this.wizardTitle = '';
     this.createAnother = false;
-  
+
     // Active Tab Fields & Name
     this.activeTab = {};
     this.activeTabIndex = 0;
@@ -166,7 +166,7 @@ export class WizardComponent implements OnInit {
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
@@ -181,7 +181,7 @@ export class WizardComponent implements OnInit {
   openModal() {
     this.resetData();
     this.dataObj = {};
-    this.dataShare.setWizardRightClick({right : false, index: 0 });
+    this.dataShare.setWizardRightClick({ right: false, index: 0 });
     this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true, keyboard: false });
   }
 

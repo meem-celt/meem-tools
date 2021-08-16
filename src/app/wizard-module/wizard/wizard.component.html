@@ -71,7 +71,7 @@
         </div>-->
 
         <div class="footer row m-0 p-4 border-top ">
-            <button type="button" (click)="handleTabChanged(-1)" class="btn wizard-btn prev-btn">
+            <button type="button" [disabled]="activeTabIndex===0" (click)="handleTabChanged(-1)" class="btn wizard-btn prev-btn">
                 <span class="mr-1 icon2-chevron-left ic-10 btn-icon"></span>
                 Previous
             </button>

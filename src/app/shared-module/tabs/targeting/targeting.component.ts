@@ -84,6 +84,7 @@ export class TargetingComponent {
     })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
+    this.dataShare.setCurrentForm(this.form);
   }
 
   ngOnInit() {

@@ -38,7 +38,7 @@ export class BasicDetailsComponent implements OnInit {
     private service: ApiService,
   ) {
     this.form = this.fieldCS.toFormGroup([]);
-
+    this.dataShare.setCurrentForm(this.form);
     this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
       if (state['currentIndex'] === this.localIndex) {
         this.onSubmit();

@@ -36,38 +36,41 @@ export class WizardComponent implements OnInit, OnDestroy {
   dataTableHeight: string;
   targetingType: string;
   isFormSubmitted = false;
-  tabChangeFlag  = true;
+  tabChangeFlag = true;
   changeTabFlag = 0;
   sessionStorageUpdate = false;
   modalSubscription;
+  detailForm: any;
+  detailFormFields: any;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService) {
-      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
-        if (result['isOpened']) {
-          this.dataShare.showDialogBox({
-            icon: "icon2-warning",
-            title: "Populate from Line Item",
-            message: "Would you like to populate the associated Line Item Metadata and Targeting?",
-            actions: [
-              {
-                text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                onClick: () => {}
-              }, {
-                text: "Populate",
-                class: "btn btn-primary sbh-14 btn-lg",
-                onClick: () => {
-                  this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
-                }
+    this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
+      if (result['isOpened']) {
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Populate from Line Item",
+          message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Populate",
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
               }
-            ]
-          });
-        }
-      })
+            }
+          ]
+        });
+      }
+    });
+    this.dataShare.getCurrentForm().subscribe(result => this.detailForm = result);
   }
 
   ngOnInit(): void {
@@ -84,7 +87,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
@@ -138,12 +141,15 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
-    this.changeTabFlag = jump;
-    this.submit += 1;
-    this.jump += jump;
-    setTimeout(() => {
-      this.changeTabFlag = 0;
-    }, 1500);
+    let valid = this.checkForValidation();
+    if (valid) {
+      this.changeTabFlag = jump;
+      this.submit += 1;
+      this.jump += jump;
+      setTimeout(() => {
+        this.changeTabFlag = 0;
+      }, 1500);
+    }
   }
 
   initializeMetadataHandler() {
@@ -169,14 +175,14 @@ export class WizardComponent implements OnInit, OnDestroy {
           let formattedResult = {};
           let obj = {};
           Object.keys(result).forEach(key => {
-            if (result.hasOwnProperty(key) 
-                  && result[key] !== null 
-                  && result[key] !== undefined
-                  && key !== 'name') {
+            if (result.hasOwnProperty(key)
+              && result[key] !== null
+              && result[key] !== undefined
+              && key !== 'name') {
               obj[key] = result[key];
             }
           });
-          formattedResult = {...formattedResult, ...obj};
+          formattedResult = { ...formattedResult, ...obj };
           delete formattedResult['id'];
           wizard = { ...wizard, ...formattedResult };
           wizardProcessed = { ...wizardProcessed, ...formattedResult };
@@ -208,7 +214,7 @@ export class WizardComponent implements OnInit, OnDestroy {
       } else {
         this.populated = false;
       }
-    }  
+    }
   }
 
   changeTab($event) {
@@ -270,26 +276,27 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   submitWizard() {
+    let valid = this.checkForValidation();
     if (this.wizardData && this.wizardData['url']) {
       this.isFormSubmitted = true;
       let url = this.wizardData['url'];
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
       if (this.id) {
         // Pass ID as parameter in body
-        let putFormData = {id: parseInt(this.id, 0)};
+        let putFormData = { id: parseInt(this.id, 0) };
 
         let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
         fieldsProcessed.push('targetingJSON');
-        if(fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
+        if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
           fieldsProcessed.forEach(key => {
-              if(data.hasOwnProperty(key)) {
-                putFormData[key] = data[key];
-              }
+            if (data.hasOwnProperty(key)) {
+              putFormData[key] = data[key];
+            }
           });
         }
         // let putFormData = JSON.parse(data);
         // putFormData = { ...putFormData, id: parseInt(this.id, 0) };
-        
+
         // include id in url
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
           url = url + this.id;
@@ -298,7 +305,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         // if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
         //   this.removeKeyValueFromPatchData(putFormData);
         // }
-  
+
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
             if (el['matches']) {
@@ -565,6 +572,53 @@ export class WizardComponent implements OnInit, OnDestroy {
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
     event.preventDefault();
+  }
+
+  checkForValidation() {
+    let isValid = true;
+    const fieldsWithError = [];
+    this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
+    this.detailFormFields.forEach(res => {
+      if (res.required) {
+        if (Array.isArray(this.detailForm.getRawValue()[res.key])) {
+          if (this.detailForm.getRawValue()[res.key].length <= 0) {
+            isValid = false;
+            this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
+          }
+        } else {
+          if (this.detailForm.getRawValue()[res.key]) {
+            if (this.detailForm.controls[res.key].errors && Object.keys(this.detailForm.controls[res.key].errors).length > 0) {
+              isValid = false;
+              this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              fieldsWithError.push(res);
+            }
+          } else {
+            isValid = false;
+            this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
+          }
+        }
+      } else {
+        if (this.detailForm.controls[res.key].errors && Object.keys(this.detailForm.controls[res.key].errors).length > 0) {
+          isValid = false;
+          this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+          fieldsWithError.push(res);
+        }
+      }
+    });
+    this.scroll(fieldsWithError);
+    return isValid;
+  }
+  // Scroll to the First Field with Error
+  scroll(fieldsWithError) {
+    if (fieldsWithError.length > 0) {
+      const firstFieldWithError = [...fieldsWithError].shift();
+      const el = document.getElementById(firstFieldWithError.key + 'label');
+      if (el) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
   }
 
   ngOnDestroy() {
