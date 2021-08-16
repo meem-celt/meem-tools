@@ -271,25 +271,33 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   clickEvent(id: string) {
+    let url = '';
+
     if (this.type == 'tickets') {
-      window.open(window.location.protocol + "//" + window.location.host + "/tickets/ticketDetail/" + id);
+      url = window.location.protocol + "//" + window.location.host + "/tickets/ticketDetail/" + id;
     } else {
+      let tabName = '';
       let formName = '';
 
       switch(this.type) {
         case 'meetings':
+          tabName = 'Meetings';
           formName = 'editMeeting';
           break;
         case 'special_dates':
+          tabName = 'Contacts';
           formName = 'editContact';
           break;
         case 'action_items':
+          tabName = 'Action Items';
           formName = 'editMeetingActionItems';
           break;
       }
 
-      this.service.setCreateEditForm(id, '/channels', formName);
+      url = window.location.protocol + "//" + window.location.host + "/channels?dtTabName=" + tabName + "&editRightPane=" + formName + "&editId=" + id;
     }
+
+    window.open(url);
   }
 
   dynamicFunction(functionName: string, arg1: Array<string>, arg2: any) {
