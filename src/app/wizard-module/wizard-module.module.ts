@@ -20,7 +20,6 @@ import { DeliveryDetailsFormComponent } from './delivery-details-form/delivery-d
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-status/goal-status.component';
 import { TargetingComponent } from './targeting/targeting.component';
-import { PopulateMetadataModalComponent } from './populate-metadata-modal/populate-metadata-modal.component';
 import { GoalNameComponent } from './bulk-goal-creation/goal-listing/goal-name/goal-name.component';
 
 @NgModule({
@@ -39,7 +38,6 @@ import { GoalNameComponent } from './bulk-goal-creation/goal-listing/goal-name/g
     DeliveryDetailsFormComponent,
     GoalStatusComponent,
     TargetingComponent,
-    PopulateMetadataModalComponent,
     GoalNameComponent
   ],
   imports: [

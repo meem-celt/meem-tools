@@ -22,7 +22,7 @@ export class LeadPaneComponent implements OnInit {
   leadFormLoaded = false;
   subTab = 0;
   currentTab;
-  fields = 'id,name,value,startDate,endDate,discount,rate,quantity';
+  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value';
   constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
 
   ngOnInit(): void {
@@ -62,9 +62,9 @@ export class LeadPaneComponent implements OnInit {
              data['id'] = lineItem.id;
              data['name'] = lineItem.name;
              data['info'] = [
-               {'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}`},
-               {'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`},
-               {'name': 'value', 'value': lineItem.value}
+               { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
+               { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})` },
+               { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'] }
              ]
              this.lineItemsData.push(data);
              if(res.results.length  == index + 1) {

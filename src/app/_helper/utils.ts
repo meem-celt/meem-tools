@@ -118,13 +118,37 @@ export class Utility {
     s = s.replace(/^\./, '');           // strip a leading dot
     var a = s.split('.');
     for (var i = 0, n = a.length; i < n; ++i) {
-        var k = a[i];
-        if (k in o) {
-            o = o[k];
-        } else {
-            return;
-        }
+      var k = a[i];
+      if (k in o) {
+        o = o[k];
+      } else {
+        return;
+      }
     }
     return o;
-}
+  }
+
+  static getLeadFromMetaFieldForCurrencyExchange(fields, form) {
+    if (fields.metaData && fields.metaData.hasOwnProperty('appendCurrency')) {
+      let lead;
+      switch (fields.metaData['appendCurrency']['type']) {
+        case "localStorage":
+          lead = JSON.parse(localStorage.getItem(fields.metaData['appendCurrency']['storageKey']));
+          break;
+        case "sessionStorage":
+          lead = JSON.parse(sessionStorage.getItem(fields.metaData['appendCurrency']['storageKey']));
+          break;
+        case "form":
+          lead =form.controls[fields.metaData['appendCurrency']['key']].value;
+          break;
+      }
+      if (lead && fields.metaData['appendCurrency'].hasOwnProperty('key') && fields.metaData['appendCurrency']['key']) {
+        lead = lead[fields.metaData['appendCurrency']['key']];
+      }
+      if (lead && lead.hasOwnProperty("id") && lead['id']) {
+        lead = lead['id'];
+      }
+      return lead;
+    }
+  }
 }

@@ -35,9 +35,11 @@ export class WizardComponent implements OnInit {
   activeTabFormName: string = '';
   pageName;
   createAnother: Boolean = false;
+  isConfigDisabled:Boolean;
+  errorMessage;
+  
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   constructor(
     private modalService: BsModalService,
@@ -57,8 +59,10 @@ export class WizardComponent implements OnInit {
         this.openModal();
         this.getTabs(state['type'])
         this.wizardTitle = state['title'];
-        this.pageName = state['type']
-        this.createAnother = state['createAnother']
+        this.pageName = state['type'];
+        this.createAnother = state['createAnother'];
+        this.isConfigDisabled = state['isConfigDisabled'];
+        this.errorMessage = state['errorMessage'];
       }
     })
     
@@ -135,7 +139,6 @@ export class WizardComponent implements OnInit {
 
     this.dataShare.toggleWizardState({ 'open': false, 'id': this.id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
 
-    this.modalService.hide(22);
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
 
@@ -160,11 +163,24 @@ export class WizardComponent implements OnInit {
   }
 
   closeModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
-
-  confirmModalDiscard() {
-    this.modalService.hide(22);
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard this Line Item?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.confirmModalCloseFunc();
+          }
+        }
+      ]
+    });
   }
 
   openModal() {
