@@ -1,7 +1,8 @@
 <div [formGroup]="form" class="form-group has-feedback cursor">
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        <button type="button" class="btn btn-upload ml-2" (click)="openUploadModal()"><span class="icon2-add ic-12 font-weight-bold pb-color"></span></button>
     </label>
     <div [ngClass]="fields.metaData['insidePane'] ? 'pane-button' : 'normal-button'" class="upload-button-wrapper" *ngIf="uploadDocsInfo && uploadDocsInfo.length === 0"
     (click)="openUploadModal()">

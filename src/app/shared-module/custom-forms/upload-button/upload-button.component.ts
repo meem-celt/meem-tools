@@ -1,5 +1,8 @@
 import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -14,8 +17,13 @@ export class UploadButtonComponent implements OnInit {
   @Input() uploadFormGroup: string;
   uploadDocsInfo;
   currentDocArray = [];
+  pageId;
+  private routeSub: Subscription;
 
-  constructor(private dataShare: DataShareService) { 
+
+  constructor(private dataShare: DataShareService,
+    private service: ApiService,
+    private route: ActivatedRoute,) { 
     this.dataShare.getUploadDocsInfo().subscribe(result => {
       this.uploadDocsInfo = result;
     });   
@@ -25,20 +33,30 @@ export class UploadButtonComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-     console.log(changes)
     //  if(changes.uploadDocsLength && changes.uploadDocsLength.currentValue && changes.uploadDocsLength.currentValue !== undefined) {
     //   console.log(changes)
     //  }
   }
 
+  ngAfterViewInit() {
+    if(this.fields && this.fields['metaData'] && !this.fields['metaData']['hiddenOnEdit']) {
+         if(this.fields.url) {
+          this.routeSub = this.route.params.subscribe(params => {
+            if (params['id']) {
+              this.pageId = params['id'];
+            }
+          });
+          this.service.getAllGenericDocs(this.fields.url, this.pageId).subscribe(result => {
+            if(result && result.results) {
+              console.log(result.results);
+              this.dataShare.setUploadDocsInfo(result.results);
+            }
+          });
+         }
+    }
+  }
+
   openUploadModal() {
-    console.log(this.form)
-    console.log(this.uploadFormGroup)
-    console.log(this.formName)
-    // console.log(this.form.controls[this.fields.key])
-    // console.log(this.uploadFormGroup)
-    // console.log(this.uploadDocsLength)
-    // console.log("cfvgbhnj")
     this.dataShare.setUploadModal({ 
       'isOpened': true, 
       'formGroupName': this.uploadFormGroup, 
@@ -52,4 +70,9 @@ export class UploadButtonComponent implements OnInit {
     this.currentDocArray = this.uploadDocsInfo;
   }
 
+  ngOnDestroy() {
+    if (this.routeSub) {
+      this.routeSub.unsubscribe();
+    }
+  }
 }
