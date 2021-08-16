@@ -41,9 +41,9 @@
         </div>
         <div [class]="'scroller' + (config['view'] != 'both' ? '1' : '2')" *ngIf="data && data.length !== 0">
             <div *ngFor="let item of data; let i = index" [class]="'px-2 py-3 row m-0 cursor' + (i % 2 == 0 ? ' even-row' : '') + (config['highlighter'] ? ' ' + dynamicFunction(config['data']['highlighter']['function_class'], item, config['data']['highlighter']['dataKey']) : '')" 
-            [tooltip]="config['showTooltip'] ? dynamicFunction(config['data']['icon']['function_view'], item, config['data']['icon']['dataKey']) : ''"
-            (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])" placement="bottom">
-                <div class="col-2 text-center" *ngIf="config['showIcon']">
+                (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
+                <div [tooltip]="dynamicFunction(config['data']['icon']['function_view'], item, config['data']['icon']['dataKey'])" 
+                    placement="bottom" class="col-2 text-center" *ngIf="config['showIcon']">
                     <i [class]="dynamicFunction(config['data']['icon']['function_class'], item, config['data']['icon']['dataKey'])"></i>
                 </div>
                 <div [class]="config['showIcon'] ? 'col-10' : 'col-7'">

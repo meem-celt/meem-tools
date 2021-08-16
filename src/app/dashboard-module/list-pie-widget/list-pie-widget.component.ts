@@ -66,8 +66,8 @@ export class ListPieWidgetComponent implements OnInit {
     this.config = listPieWidgetConfig[this.type];
     if (this.config['view'] == 'both') {
       this.dropdownOptions1 = [
-        { label: 'Overdue', value: 'overdue' },
-        { label: 'Pending within SLA', value: 'pending within SLA' },
+        { label: 'Overdue', value: 'pending' },
+        { label: 'Pending within SLA', value: 'pending' },
         { label: 'Resolved', value: 'resolved' },
         { label: 'Created', value: 'created' },
         { label: 'Re-opened', value: 'reopened' }
@@ -89,7 +89,7 @@ export class ListPieWidgetComponent implements OnInit {
     });
   }
 
-  getData() {
+  async getData() {
     this.resultArrived = false;
     this.disabled = true;
 
@@ -104,7 +104,7 @@ export class ListPieWidgetComponent implements OnInit {
 
     if (this.config['view'] == 'both') {
       status = this.selectedOption1['value'];
-      statusTitle = this.selectedOption1['title'];
+      statusTitle = this.selectedOption1['label'];
       
       switch (this.selectedOption2['value']) {
         case 'today':
@@ -176,29 +176,32 @@ export class ListPieWidgetComponent implements OnInit {
         this.data = [];
       } else {
         let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view).replace("{4}", "");
-        this.service.getListPieWidgetData(url).toPromise().then((result) => {
-          this.data = result;
+        await this.service.getListPieWidgetData(url).toPromise().then((result) => {
+          this.data = result["results"];
         });
       }
     } else {
       if (Array.isArray(this.config['dataUrl'])) {
+        let data = [];
+
         for (let i = 0; i < this.config['dataUrl'].length; i++) {
           let url = this.config['dataUrl'][i]['url'].replace("{0}", dates);
-          let data = [];
-          this.service.getListPieWidgetData(url).toPromise().then((result) => {
-            data = result;
+          await this.service.getListPieWidgetData(url).toPromise().then((result) => {
+            let newData = result["results"];
+
+            for (let j = 0; j < newData.length; j++) {
+              newData[j]['type'] = this.config['dataUrl'][i]['name'];
+            }
+
+            data = data.concat(newData);
           });
-  
-          for (let j = 0; j < data.length; j++) {
-            data[j]['type'] = this.config['dataUrl'][i]['name'];
-          }
-  
-          this.data.concat(data);
         }
+
+        this.data = data;
       } else {
         let url = this.config['dataUrl'].replace("{0}", dates).replace("{1}", this.user);
-        this.service.getListPieWidgetData(url).toPromise().then((result) => {
-          this.data = result;
+        await this.service.getListPieWidgetData(url).toPromise().then((result) => {
+          this.data = result["results"];
         });
       }
     }
@@ -213,14 +216,11 @@ export class ListPieWidgetComponent implements OnInit {
 
       for (let i = 0; i < data1.length; i++) {
         let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates).replace("{2}", data1[i]['value']).replace("{3}", view).replace("{4}", "count/");
-        this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
+        await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
           this.count[data1[i]['title']] = result;
+          pieData.push({ 'name': data1[i]['title'], 'data': result });
+          countTotal += parseInt(result);
         });
-      }
-
-      for (let i = 0; i < data1.length; i++) {
-        pieData.push({ 'name': data1['title'], 'data': this.count[data1['title']] });
-        countTotal += parseInt(this.count[data1['title']]);
       }
 
       this.inventoryWidgetData.series = pieData;
@@ -235,27 +235,39 @@ export class ListPieWidgetComponent implements OnInit {
       for (let i = 0; i < data2.length; i++) {
         today = data2[i]['value'] == 'pending' ? format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd') : startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString();
         let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{2}", data2[i]['value']).replace("{3}", view).replace("{4}", "count/");
-        this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
+        await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
           this.count[data2[i]['title']] = result;
         });
       }
       
       for (let i = 0; i < this.data.length; i++) {
-        this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Resolved' ? 'Resolved' : (isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending');
-        delete this.data[i]['status'];
+        if (this.data[i]['status']) {
+          this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Resolved' ? 'Resolved' : (isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending');
+          delete this.data[i]['status'];
+        } else {
+          this.data[i]['status__name'] = isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending';
+        }
       }
     } else {
       if (this.type == 'meetings') {
         for (let i = 0; i < this.data.length; i++) {
-          this.data[i]['salesPerson__name'] = this.data[i]['salesPerson']['name'];
-          delete this.data[i]['salesPerson'];
+          if (this.data[i]['salesPerson']) {
+            this.data[i]['salesPerson__name'] = this.data[i]['salesPerson']['name'];
+            delete this.data[i]['salesPerson'];
+          } else {
+            this.data[i]['salesPerson__name'] = "";
+          }
         }
       }
     }
 
     for (let i = 0; i < this.data.length; i++) {
-      this.data[i]['advertiser__name'] = this.data[i]['advertiser']['name'];
-      delete this.data[i]['advertiser'];
+      if (this.data[i]['advertiser']) {
+        this.data[i]['advertiser__name'] = this.data[i]['advertiser']['name'];
+        delete this.data[i]['advertiser'];
+      } else {
+        this.data[i]['advertiser__name'] = "";
+      }
     }
 
     if (this.type == 'special_dates') {
