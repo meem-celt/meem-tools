@@ -79,6 +79,7 @@ export class FilePreviewComponent {
           onClick: () => {}
         }, {
           text: "Delete",
+          closeable: false,
           class: "btn btn-danger sbh-14 btn-lg",
           onClick: () => {
             this.deleteDoc();
@@ -154,24 +155,43 @@ export class FilePreviewComponent {
     }
   }
 
+  closeDeleteModal() {
+    this.modalService.hide(2);
+  }
+
+  showDeleteSuccessToast() {
+    this.utilService.setToast('Document deleted successfully.','success');
+    this.closeModal();
+    this.dataShare.setDocumentsTab(true);
+  }
+
+  showDeleteFailureToast() {
+    this.utilService.setToast('Document could not be deleted.','error');
+    this.closeModal();
+  }
+
   deleteDoc() {
     if (this.isGenericComponent) {
       if (this.isScreenShotComponent) {
         this.service.deleteScreenshotDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-          this.utilService.setToast('Document deleted successfully.');
+          this.dataShare.closeDialogBox();
+          this.utilService.setToast('Document deleted successfully.', 'success');
           this.dataShare.setDocumentsTab(true);
         }, error => {
+          this.dataShare.closeDialogBox();
           if (error) {
-            this.utilService.setToast('Document could not be deleted.');
+            this.utilService.setToast('Document could not be deleted.', 'error');
           }
         });
       } else {
         this.service.deleteGenericDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-          this.utilService.setToast('Document deleted successfully.');
+          this.dataShare.closeDialogBox();
+          this.utilService.setToast('Document deleted successfully.', 'success');
           this.dataShare.setDocumentsTab(true);
         }, error => {
+          this.dataShare.closeDialogBox();
           if (error) {
-            this.utilService.setToast('Document could not be deleted.');
+            this.utilService.setToast('Document could not be deleted.', 'error');
           }
         });
       }
@@ -179,41 +199,49 @@ export class FilePreviewComponent {
       switch (this.docFormGroup) {
         case 'uploadROLeadForm':
           this.service.deleteLeadRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            this.utilService.setToast('Document deleted successfully.');
+            this.dataShare.closeDialogBox();
+            this.utilService.setToast('Document deleted successfully.', 'success');
             this.dataShare.setDocumentsTab(true);
           }, error => {
+            this.dataShare.closeDialogBox();
             if (error) {
-              this.utilService.setToast('Document could not be deleted.');
+              this.utilService.setToast('Document could not be deleted.', 'error');
             }
           });
           break;
         case 'uploadDealGridLeadForm':
           this.service.deleteLeadDealGridDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            this.utilService.setToast('Document deleted successfully.');
+            this.dataShare.closeDialogBox();
+            this.utilService.setToast('Document deleted successfully.', 'success');
             this.dataShare.setDocumentsTab(true);
           }, error => {
+            this.dataShare.closeDialogBox();
             if (error) {
-              this.utilService.setToast('Document could not be deleted.');
+              this.utilService.setToast('Document could not be deleted.', 'error');
             }
           });
           break;
         case 'uploadSupportingDocsLeadForm':
           this.service.deleteLeadSupportingDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-            this.utilService.setToast('Document deleted successfully.');
+            this.dataShare.closeDialogBox();
+            this.utilService.setToast('Document deleted successfully.', 'success');
             this.dataShare.setDocumentsTab(true);
           }, error => {
+            this.dataShare.closeDialogBox();
             if (error) {
-              this.utilService.setToast('Document could not be deleted.');
+              this.utilService.setToast('Document could not be deleted.', 'error');
             }
           });
           break;
         case 'uploadTicketDocs':
           this.service.deleteTicketDoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-              this.utilService.setToast('Document deleted successfully.');
+            this.dataShare.closeDialogBox();
+              this.utilService.setToast('Document deleted successfully.', 'success');
               this.dataShare.setDocumentsTab(true);
           }, error => {
+            this.dataShare.closeDialogBox();
             if (error) {
-              this.utilService.setToast('Document could not be deleted.');
+              this.utilService.setToast('Document could not be deleted.', 'error');
             }
           });
           break;

@@ -19,6 +19,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Input() isActionItemPane;
   @Input() name;
   @Input() parentEntityId;
+  @Input() isConfigDisabled:Boolean;
+  @Input() errorMessage;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -436,6 +438,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.hasAdditionalFields = false;
     this.isActionItemField = false;
     this.parentEntityData = [];
+    this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
   }
 

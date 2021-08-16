@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -37,6 +37,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Output() public outputData = new EventEmitter<any>();
   @Output() public changeActiveTab = new EventEmitter<any>();
+  @Output() public reloadComponent = new EventEmitter<any>();
 
   data: any;
   active: string;
@@ -75,7 +76,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef) {
       this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
         if (result) {
           this.loaded = false;
@@ -118,7 +120,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   }
 
-
   loadTabFromSubscription(result) {
     if (this.data) {
       this.loaded = false;
@@ -134,27 +135,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
   }
 
-
-  loadDynamicTab(activeTab) {
-    this.active = activeTab.name;
-    this.activeControlType = activeTab.controlType;
-
-    if (activeTab['metaFilters']) {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = {
-        ...this.customConfig,
-        url: activeTab.countEndPoint,
-        name: activeTab.name
-      }
-    } else {
-      this.activeConfig = activeTab.dataConfig;
-      this.customConfig = null;
-    }
-    this.selectedTabOption = activeTab;
-    this.dataShare.setTabChanged(true);
-    this.isSummaryPaneHidden.emit(false);
-  }
-
   getUserId() {
     return this.service.getUserProfileDetails().toPromise().then(result => {
       return result.id;
@@ -167,7 +147,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  loadTab(activeTab) {
+  loadTab(activeTab, dynamicTab = false) {
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
@@ -218,6 +198,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.isSummaryPaneHidden.emit(true);
     } else {
       this.isSummaryPaneHidden.emit(false);
+    }
+
+    if (dynamicTab) {
+      this.selectedTabOption = activeTab;
     }
 
     this.dataShare.setTabChanged(true);
@@ -551,7 +535,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         this.loadTab(this.data[0]);
       }
       this.isShowAble = this.result[0].isShowAble;
+      this.cdr.detectChanges();
     }
+
   }
 
   // Function to get Width of Tab Container
