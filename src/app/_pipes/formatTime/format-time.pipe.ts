@@ -13,6 +13,10 @@ export class FormatTimePipe implements PipeTransform {
     });
   }
   transform(value: Date, ...args: unknown[]): unknown {
-    return new Date((typeof value === "string" ? new Date(value) : value).toLocaleString("en-US", {timeZone: this.timeZone}));
+    if(value) {
+      if(!isNaN(new Date(value).getTime())) {
+        return new Date((typeof value === "string" ? new Date(value) : value).toLocaleString("en-US", {timeZone: this.timeZone}));
+      }
+    }
   }
 }
