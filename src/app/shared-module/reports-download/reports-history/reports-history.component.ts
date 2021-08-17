@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpClient } from '@angular/common/http';
 import { share, retry, takeUntil } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Component({
   selector: 'app-reports-history',
@@ -37,7 +38,9 @@ export class ReportsHistoryComponent {
 
 
   constructor(private api: ApiService,
-    private dataShare: DataShareService, private http: HttpClient) {
+    private dataShare: DataShareService, 
+    private http: HttpClient,
+    private modalService: BsModalService) {
     this.getHistory();
     this.searchObserver();
   }
@@ -155,6 +158,7 @@ export class ReportsHistoryComponent {
       this.reportHistory.splice(index, 1);
       const i = this.checked.indexOf(id);
       this.checked.splice(index, 1);
+      this.dataShare.closeDialogBox();
     });
   }
 
@@ -181,6 +185,8 @@ export class ReportsHistoryComponent {
         this.reportHistory.splice(index, 1);
         this.checked = [];
       });
+      
+      this.dataShare.closeDialogBox();
     });
   }
 
@@ -198,6 +204,7 @@ export class ReportsHistoryComponent {
             onClick: () => {}
           }, {
             text: "Delete",
+            closeable: false,
             class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.bulkDelete();
@@ -218,6 +225,7 @@ export class ReportsHistoryComponent {
             onClick: () => {}
           }, {
             text: "Delete",
+            closeable: false,
             class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.delete(id);

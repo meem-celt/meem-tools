@@ -435,6 +435,10 @@ export class DataShareService {
         this.dialogBox.next(data);
     }
 
+    closeDialogBox() {
+        this.dialogBox.next('close');
+    }
+
     getDialogBoxState() {
         return this.dialogBox.asObservable();
     }

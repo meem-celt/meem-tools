@@ -35,6 +35,9 @@ export class WizardComponent implements OnInit {
   activeTabFormName: string = '';
   pageName;
   createAnother: Boolean = false;
+  isConfigDisabled:Boolean;
+  errorMessage;
+  
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
 
@@ -56,8 +59,10 @@ export class WizardComponent implements OnInit {
         this.openModal();
         this.getTabs(state['type'])
         this.wizardTitle = state['title'];
-        this.pageName = state['type']
-        this.createAnother = state['createAnother']
+        this.pageName = state['type'];
+        this.createAnother = state['createAnother'];
+        this.isConfigDisabled = state['isConfigDisabled'];
+        this.errorMessage = state['errorMessage'];
       }
     })
     

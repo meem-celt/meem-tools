@@ -13,23 +13,31 @@
       <accordion-group [isOpen]="isApprovalStateOpen[i]" (isOpenChange)="toggleChevron(i,$event)">
         <div class="d-flex flex-row align-items-center" accordion-heading>
           <div class="d-flex flex-row align-items-center col-8 pl-0">
-            <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses placement="left">{{ element.name }}</div>
-            <div class="text-nowrap pl-3 sbh-12 sg-color fw-400">
-              <span *ngIf="element.isApproved" class="icon2-ready pr-1 align-middle" style="font-size: 16px;"><span
-                  class="path1"></span><span class="path2"></span></span>
+            <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses placement="left">
+              {{element.name }}</div>
+            <div class="text-nowrap pl-3 sbh-12 sg-color fw-400 d-flex flex-row">
+              <div *ngIf="element.isApproved" class="icon2-ready pr-1 align-middle" style="font-size: 16px;"><span
+                  class="path1"></span><span class="path2"></span></div>
               <span *ngIf="!element.isApproved && !element.isRejected" class="icon2-pending pr-1 align-middle"
-                style="font-size: 18px;"></span>
-              <span *ngIf="element.isRejected" class="icon2-cross mr-1 p-1 align-middle rounded-circle reject failed-color" style="font-size: 8px;"></span>
-              <span>{{ element.isApproved ? 'Approved' : element.isRejected ? 'Rejected' : 'Pending Approval' }}</span></div>
+                style="font-size: 18px;" tooltip="{{windowWidth >= 1300 && windowWidth <= 1550 ? 'Pending Approval' : ''}}"
+                placement="right" container="body"></span>
+              <div *ngIf="element.isRejected" class="icon2-cross mr-1 p-1 align-middle rounded-circle reject failed-color"
+                style="font-size: 8px;">
+              </div>
+              <div
+                [ngClass]="windowWidth >= 1300 && windowWidth <= 1550 && !element.isRejected && !element.isApproved ? 'approval-status-flex': ''">
+                {{ element.isApproved ? 'Approved' : element.isRejected ? 'Rejected' : 'Pending Approval' }}</div>
+            </div>
           </div>
           <div class="col-4 px-0 d-flex flex-row justify-content-end pr-2 align-items-center">
-            <button type="button" class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state"
+            <button type="button"
+              class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state text-nowrap"
               (click)="openConfirmModal(element.name, 'Approve')"
               *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
-            <button type="button" class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 hover-state"
+            <button type="button"
+              class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 reject-hover-state text-nowrap"
               (click)="openConfirmModal(element.name, 'Reject')" *ngIf="!element.isRejected && element.isCurrentUser"
-              [disabled]="element.isRejected"
-              [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>
+              [disabled]="element.isRejected" [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>
             <span class="float-right pull-right mx-2">
               <span [ngClass]="isApprovalStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             </span>
@@ -57,26 +65,3 @@
     {{ 'lead' | clientNameConvention | async }}
   </div>
 </div>
-
-<ng-template #closeConfirmModal>
-  <div class="close-confirm-modal bw-color">
-    <div class="position-absolute w-100 h-100 spinner" *ngIf="isLeadApproving">
-      <div class="d-flex text-center align-items-center">
-        <span class="spinner-border text-primary align-middle"></span>
-      </div>
-    </div>
-    <div class="modal-body p-4">
-      <div class="row">
-        <div class="col">
-          {{ confirmModalText }}
-        </div>
-      </div>
-    </div>
-    <div class="footer row m-0">
-      <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isLeadApproving"
-        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'"> {{ cancelText }} </button>
-      <button (click)="approveOrRejectLead()" class="btn modal-btn btn-primary" [disabled]="isLeadApproving"
-        [ngClass]="isLeadApproving ? 'op5 cursor-disabled' : 'op1'"> {{ submitText }} </button>
-    </div>
-  </div>
-</ng-template>

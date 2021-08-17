@@ -7,20 +7,19 @@ import { DataShareService } from './dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { PageComponentActionsService } from './pageConfig.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilsService {
-
   constructor(private clientNameService: ClientNameConventionService,
-    private pageConfig: PageComponentActionsService,
     private snackbarService: SnackbarService,
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private pageConfig: PageComponentActionsService,
   ) { }
 
   checkForClientNameConvention() {
@@ -46,7 +45,33 @@ export class UtilsService {
     return conventionName;
   }
 
-  setToast(msg) {
+  getPageComponentActions() {
+    let pageConfig = [];
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      if (result) {
+        pageConfig = result;
+      }
+    });
+    return pageConfig;
+  }
+
+  getToasterTimeout(msgType) {
+    let timeout = 2000;
+    let pageComponentActions = this.getPageComponentActions();
+    if (pageComponentActions && pageComponentActions.length > 0) {
+      if (msgType === 'success') {
+        let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+      }
+      if (msgType === 'error') {
+        let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+      }
+    }
+    return timeout;
+  }
+
+  setToast(msg,msgType) {
     this.snackbarService.add({
       msg: msg,
       action: [
@@ -56,20 +81,20 @@ export class UtilsService {
             this.snackbarService.clear();
           }
         }],
-      timeout: 2000
+      timeout: this.getToasterTimeout(msgType)
     });
   }
 
-  async disableCreateorEditButton(buttonConfig, activeUrl) {
+  async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
     const activeRoute = this.router.url.split('/');
-    const id = activeRoute[activeRoute.length - 1];
+    const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
       let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
       const routerlist = meta['routerList'];
       if (routerlist) {
-        let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
-        if (matchRoute && matchRoute.length > 0) {
+        let matchRoute = activeUrl === 'editFromSidePane' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+        if ((matchRoute && matchRoute.length > 0)) {
           await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
             if (res && res.results && res.results[0]) {
               if (!res.results[0][meta['checkField']]) {
@@ -158,10 +183,11 @@ export class UtilsService {
   }
 
   setCreateEditForm(id, url, form) {
-    this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+    this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
       if (result) {
         let buttonConfig = [];
         let editConfig = {};
+        let isConfigDisabled = false;
 
         result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
@@ -171,19 +197,26 @@ export class UtilsService {
         }
 
         if (editConfig && editConfig['type']) {
+          await this.disableCreateorEditButton(editConfig, 'editFromSidePane', id).then(isDisabled => {
+            if (isDisabled) {
+              isConfigDisabled = isDisabled;
+            } else {
+              editConfig['snackbarMessage'] = '';
+            }
+          });
           switch (editConfig['type']) {
             case 'formWizard':
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardComponent, {
                 id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id }
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
               });
               break;
             case 'lineItemWizard':
-              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false });
+              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
               break;
             case 'sidePane':
-              this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form });
+              this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
               break;
             default:
               break;

@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-top-half-button',
@@ -37,7 +38,8 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     private snackbarService: SnackbarService,
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private clientNameConventionService: ClientNameConventionService
+    private clientNameConventionService: ClientNameConventionService,
+    private utilService:UtilsService
   ) {
   }
 
@@ -122,6 +124,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           onClick: () => {}
         }, {
           text: title,
+          closeable: false,
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
             this.checkForSubmit();
@@ -152,19 +155,20 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.api.initiateVerification(data).subscribe(res => {
         if (res) {
           this.isSubmit = false;
+          this.dataShare.closeDialogBox();
           if (res.id){
             setTimeout(() => {
               this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
             }, 2500);
-            this.setToast('Ticket created successfully');
+            this.utilService.setToast('Ticket created successfully','success');
           }
           if (res.is_notified){
-            this.setToast("Notification email sent successfully");
+            this.utilService.setToast("Notification email sent successfully",'success');
           }
         }
       }, () => {
         this.isSubmit = false;
-        this.setToast('Notify to team failed');
+        this.utilService.setToast('Notify to team failed','error');
       });
     }
   }
@@ -176,19 +180,20 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.api.notifyTeam(data).subscribe(res => {
         if (res) {
           this.isSubmit = false;
+          this.dataShare.closeDialogBox();
           if (res.id){
             setTimeout(() => {
               this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
             }, 2500);
-            this.setToast('Ticket created successfully');
+            this.utilService.setToast('Ticket created successfully','success');
           }
           if (res.is_notified){
-            this.setToast("Notification email sent successfully");
+            this.utilService.setToast("Notification email sent successfully",'success');
           }
         }
       }, () => {
         this.isSubmit = false;
-        this.setToast('Notify to team failed');
+        this.utilService.setToast('Notify to team failed','error');
       });
     }
   }
@@ -201,27 +206,13 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       this.api.pushToPTP(data).subscribe(res => {
         if (res) {
           this.isSubmit = false;
-          this.setToast(res.message);
+          this.utilService.setToast(res.message,'success');
         }
       }, (error) => {
         this.isSubmit = false;
-        this.setToast(error.error.message, 5000);
+        this.utilService.setToast(error.error.message,'error');
       });
     }
-  }
-
-  setToast(msg,timeout = 2000) {
-    this.snackbarService.add({
-      msg: msg,
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: timeout
-    });
   }
 
   ngOnDestroy() {

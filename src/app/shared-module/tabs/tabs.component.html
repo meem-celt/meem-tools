@@ -10,7 +10,7 @@
         {{ d.displayName ? d.displayName : d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
     <div dropdown  class="dropdown" *ngIf="dynamicTabData.length > 0">
-        <a (click)="loadDynamicTab(selectedTabOption)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
+        <a (click)="loadTab(selectedTabOption, true)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
             {{selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
             <span class="ic-14 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
                 (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
@@ -18,7 +18,7 @@
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
             <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
-                <li role="menuitem" (click)="loadDynamicTab(option)">
+                <li role="menuitem" (click)="loadTab(option, true)">
                     <a class="dropdown-item t-12 py-2">{{ option.displayName ? option.displayName : option.name}} {{ getRowCount(option.name,
                         option.countEndPoint) }}</a>
                 </li>
@@ -33,7 +33,7 @@
         [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']"
         [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight" [limit]="limit" 
         [darkBackground]="darkBackground" [externalData]="externalData" (outputData)="outputData.emit($event);" 
-        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)">
+        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)">
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"

@@ -1,0 +1,94 @@
+@import 'voiro-color';
+
+.list-pie-chart {
+    height: 416px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 12px 0;
+    background-color: $dashboard-widget-bg;
+    border-radius: 6px;
+    .options-row {
+        height: 50px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col-6 {
+            padding: 16px;
+        }
+    }
+
+    .scroller1 {
+        height: 340px;
+        overflow-y: auto;
+    }
+    .scroller2 {
+        height: 290px;
+        overflow-y: auto;
+    }
+
+    .oval {
+        height: 8px;
+        width: 8px;
+        margin-top: 2px;
+        display: inline-block;
+        border-radius: 50%;
+    }
+    .failed {
+        background-color: $failed;
+    }
+    .orange-peel {
+        background-color: $orange-peel;
+    }
+    .live-green {
+        background-color: $live-green;
+    }
+
+    .valign-text-top {
+        vertical-align: text-top;
+    }
+}
+
+.display-dropdown {
+    display: block;
+    overflow-x: hidden;
+}
+
+.full-height {
+    height: 720px;
+}
+
+.date-toggler {
+    width: 68px;
+    height: 20px;
+    border-radius: 13px;
+    background-color: $toggler-bg;
+    .option {
+        cursor: pointer;
+        color: $light-gray;
+        width: 30px;
+        height: 18px;
+        text-align: center;
+        padding: 2px 0;
+        margin: 2px;
+        opacity: 0.5;
+        &.active {
+            color: white;
+            height: 16px;
+            border-radius: 13px;
+            background-color: $toggler-active-bg;
+            opacity: 1;
+        }
+        &.pie {
+            img {
+                transform: translateY(-2px);
+            }
+        }
+    }
+}
+
+.even-row {
+    background-color: $dashboard-row-bg;
+}
+
+.row-Highlight {
+    border: 1px solid $olivetone-color;
+}
