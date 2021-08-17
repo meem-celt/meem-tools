@@ -44,7 +44,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     private pageConfig: PageComponentActionsService,
   ) {
   }
-
+  
   handleExpandDashboardGraph(card_name) {
     var el = document.getElementById("gsid" + card_name);
 

@@ -172,6 +172,13 @@ export class RevenueFiltersComponent implements OnInit {
             submissionData['orgId'] = this.form.controls[field.key].value.id;
           }
         }
+        if (field && field['metaData'] && field['metaData']['appendToNestedCustomKey'] && field['metaData'].hasOwnProperty('appendToNestedCustomKey')) {
+          let obj = {};
+          let data = [];
+          this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
+          obj[field['metaData']['subNestedKey']] = data;
+          submissionData[field['metaData']['appendToNestedCustomKey']] = JSON.stringify(obj);
+        }
         if (field.key === 'monthSelection') {
           if (this.form.controls[field.key].value) {
             submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];

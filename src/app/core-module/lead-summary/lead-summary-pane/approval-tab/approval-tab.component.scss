@@ -10,7 +10,7 @@
 }
 
 .group-content {
-  max-height: calc(100vh - 15px);
+  max-height: calc(100vh - 250px);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -65,14 +65,53 @@
 }
 
 .approval-button {
-    width: 85px;
+    min-width: 85px;
     height: 28px;
     color: $primary-blue;
     background-color: white;
     border: 1px solid $primary-blue;
 }
 
+.reject-button {
+  min-width: 85px;
+  height: 28px;
+  color: $danger_color;
+  background-color: white;
+  border: 1px solid $danger_color;
+}
+
 .spinner {
   top: 50%;
   left: 210px;
+}
+
+.reject {
+  border: 1px solid $failed;
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 28%;
+  background-color: $white-color;
+  padding: 1rem 1rem 1rem 0;
+  margin-top: 30px;
+}
+
+.revoke-button{
+  border-radius: 6px;
+  border: solid 1px $primary-blue;
+  color: $cyan-blue;
+}
+
+.hover-state:hover {
+  background-color: rgba(34, 140, 255, 0.1);
+}
+
+.reject-hover-state:hover {
+  background-color: rgba(255, 82, 82, 0.1);
+}
+
+.approval-status-flex {
+  display: none;
 }

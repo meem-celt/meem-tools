@@ -102,7 +102,6 @@ export class TicketsComponent implements OnInit {
       }
     });
 
-
     this.dataShare.getTicketsPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.ticketPaneToggle = result['isOpened'];

@@ -2,6 +2,7 @@ import { Component, OnInit, Input, AfterViewInit, SimpleChanges } from '@angular
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-lead-goal-pane',
@@ -14,13 +15,14 @@ export class LeadGoalPaneComponent {
   meta: any;
   goalSummaryCount;
   goalSummary;
-
   goalLoaded = false;
   metaLoaded = false;
   goalSummaryLoaded = false;
+  editConfig: {};
 
   constructor(private dataShare: DataShareService,
     private router: Router,
+    private utilService: UtilsService,
     private service: ApiService) { }
 
 
@@ -61,5 +63,10 @@ export class LeadGoalPaneComponent {
           this.goalSummaryLoaded = true;
         }
       })
+  }
+
+  openEditPaneTrigger() {
+    this.closeNav();
+    this.utilService.setCreateEditForm(this.id, '/core/goalDetail', '');
   }
 }
