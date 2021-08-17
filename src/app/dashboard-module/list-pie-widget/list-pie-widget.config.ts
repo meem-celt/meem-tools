@@ -6,11 +6,11 @@ export const listPieWidgetConfig = {
         "dataUrl": [
             {
                 "name": "Birthday",
-                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email&birthday__range={0}"
+                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday__range={0}"
             },
             {
                 "name": "Marriage Anniversary",
-                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email&marriage_anniversary__range={0}"
+                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary__range={0}"
             }
         ],
         "showIcon": true,
@@ -30,8 +30,13 @@ export const listPieWidgetConfig = {
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color",
+                "class": "sbh-10 l-color overflow-ellipsis",
                 "hoverDataKey": ["primary_phone", "primary_email"]
+            },
+            "right-title": {
+                "dataKey": "type",
+                "function_view": "specialDate",
+                "class": "t-10 pw-color mt-2 pt-1 white-space-nowrap"
             }
         }
     },
@@ -58,7 +63,7 @@ export const listPieWidgetConfig = {
             "right-title": {
                 "dataKey": "meetingDateTime",
                 "function_view": "formatTime",
-                "class": "t-10 pw-color mb-1"
+                "class": "t-10 pw-color mb-1 text-capitalize"
             },
             "right-sub-title": {
                 "dataKey": "meetingDateTime",

@@ -74,6 +74,7 @@ export class ListPieWidgetComponent implements OnInit {
         { label: 'Re-opened', value: 'reopened' }
       ];
     } else {
+      this.PieGraph = false;
       this.dropdownOptions1 = [
         { label: 'Today', value: 'today' },
         { label: 'Tomorrow', value: 'tomorrow' },
@@ -86,7 +87,6 @@ export class ListPieWidgetComponent implements OnInit {
     this.service.getUserProfileDetails().toPromise().then((result) => {
       this.user = result['id'];
       this.getData();
-      this.initialLoad = true;
     });
   }
 
@@ -210,12 +210,12 @@ export class ListPieWidgetComponent implements OnInit {
     if (this.config['view'] == 'both') {
       let pieData = [];
       let countTotal = 0;
-      this.count = {};
       let today = '';
       let data1 = this.config['data_pie_chart']['pie_chart'];
       let data2 = this.config['data_pie_chart']['bottom_data'];
 
       for (let i = 0; i < data1.length; i++) {
+        this.count[data1[i]['title']] = 0;
         let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates).replace("{2}", data1[i]['value']).replace("{3}", view).replace("{4}", "count/?");
         await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
           this.count[data1[i]['title']] = result;
@@ -233,12 +233,14 @@ export class ListPieWidgetComponent implements OnInit {
         ]
       }));
 
-      for (let i = 0; i < data2.length; i++) {
-        today = data2[i]['value'] == 'created' ? startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString() : format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd');
-        let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{2}", data2[i]['value']).replace("{3}", view).replace("{4}", "count/?");
-        await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
-          this.count[data2[i]['title']] = result;
-        });
+      if (!this.initialLoad) {
+        for (let i = 0; i < data2.length; i++) {
+          today = data2[i]['value'] == 'created' ? startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString() : format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd');
+          let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{2}", data2[i]['value']).replace("{3}", view).replace("{4}", "count/?");
+          await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
+            this.count[data2[i]['title']] = result;
+          });
+        }
       }
       
       for (let i = 0; i < this.data.length; i++) {
@@ -281,13 +283,17 @@ export class ListPieWidgetComponent implements OnInit {
 
     this.resultArrived = true;
     this.disabled = false;
+
+    if (!this.initialLoad) {
+      this.initialLoad = true;
+    }
   }
 
   clickEvent(id: string) {
     let url = '';
 
     if (this.type == 'tickets') {
-      url = "/tickets/ticketDetail/" + id;
+      url = "tickets/ticketDetail/" + id;
     } else {
       let tabName = '';
       let formName = '';
@@ -307,10 +313,10 @@ export class ListPieWidgetComponent implements OnInit {
           break;
       }
 
-      url = "/channels?dtTabName=" + tabName + "&editRightPane=" + formName + "&editId=" + id;
+      url = "channels?dtTabName=" + tabName + "&editRightPane=" + formName + "&editId=" + id;
     }
 
-    window.open(window.location.protocol + "//" + window.location.host + environment.base_url + url);
+    window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + url);
   }
 
   dynamicFunction(functionName: string, arg1: Array<string>, arg2: any) {
@@ -328,7 +334,9 @@ export class ListPieWidgetComponent implements OnInit {
 
     if (Array.isArray(args)) {
       args.forEach(val => {
-        result += " | " + value[val];
+        if (value[val] != '' && value[val] != 'null') {
+          result += " | " + value[val];
+        }
       });
 
       result = result.substring(3);
@@ -410,27 +418,31 @@ export class ListPieWidgetComponent implements OnInit {
     return value[args1];
   }
 
+  specialDate(value: Array<string>, args1: string): string {
+    return this.formatDatePipe.transform(new Date(value[value[args1].toLowerCase().replace(" ", "_")]).toString());
+  }
+
   meetingHighlighter(value: Array<string>, args1: string): string {
     let difference = differenceInMinutes(new Date(value[args1]), new Date());
     return difference <= 30 && difference > 0  ? 'row-Highlight' : '';
   }
 
   dropdownEvent1(event) {
-    if (event && event.value !== this.selectedOption1['value']) {
+    if (event && event.label !== this.selectedOption1['label']) {
       this.selectedOption1 = event;
       this.getData();
     }
   }
 
   dropdownEvent2(event) {
-    if (event && event.value !== this.selectedOption2['value']) {
+    if (event && event.label !== this.selectedOption2['label']) {
       this.selectedOption2 = event;
       this.getData();
     }
   }
 
   dropdownEvent3(event) {
-    if (event && event.value !== this.selectedOption3['value']) {
+    if (event && event.label !== this.selectedOption3['label']) {
       this.selectedOption3 = event;
       this.getData();
     }
