@@ -34,7 +34,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   isProgrammatic = false;
   serializedData = [];
   newSerializedData = [];
-  expanded = [{ card: -1, x_axis: 0, y_axis: 0, width: 0, height: 0 }];
+  expanded = [{ card_name: '-1', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
 
   constructor(
     private breadcrumbService: BreadcrumbService,
@@ -45,13 +45,13 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   ) {
   }
 
-  handleExpandDashboardGraph(card: number) {
-    var el = document.getElementById("gsid" + card);
+  handleExpandDashboardGraph(card_name: string) {
+    var el = document.getElementById("gsid" + card_name);
 
-    if (this.expanded[0]["card"] == -1) {
+    if (this.expanded[0]["card_name"] == '-1') {
       var maxHeight = this.newSerializedData.reduce((max, val) => (((max["y_axis"] + max["height"]) > (val["y_axis"] + val["height"])) ? max : val));
       
-      this.expanded[0]["card"] = card;
+      this.expanded[0]["card_name"] = card_name;
       this.expanded[0]["x_axis"] = parseInt(el.getAttribute("gs-x"));
       this.expanded[0]["y_axis"] = parseInt(el.getAttribute("gs-y"));
       this.expanded[0]["width"] = parseInt(el.getAttribute("gs-w"));
@@ -69,7 +69,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       el.setAttribute("gs-w", this.expanded[0]["width"].toString());
       el.setAttribute("gs-h", this.expanded[0]["height"].toString());
 
-      this.expanded = [{ card: -1, x_axis: 0, y_axis: 0, width: 0, height: 0 }];
+      this.expanded = [{ card_name: '-1', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
     }
   }
 
@@ -105,7 +105,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   drag() {
     for (var i = 0; i < this.newSerializedData.length; i++) {
-      var el = document.getElementById("gsid" + this.newSerializedData[i]["card"]);
+      var el = document.getElementById("gsid" + this.newSerializedData[i]["card_name"]);
 
       this.newSerializedData[i]["x_axis"] = parseInt(el.getAttribute("gs-x"));
       this.newSerializedData[i]["y_axis"] = parseInt(el.getAttribute("gs-y"));
