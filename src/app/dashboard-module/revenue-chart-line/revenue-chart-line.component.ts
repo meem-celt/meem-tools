@@ -197,16 +197,14 @@ export class RevenueChartLineComponent implements OnInit {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.revenueGraphOptions.height = '298px';
-    } else {
-      this.expand = true;
-      this.revenueGraphOptions.height = '598px';
-    }
+    this.expand = !this.expand;
     this.resultArrived = false;
     this.changeDateRange();
-    this.expandDashboardGraph.emit({ component: 'revenue-chart', expand: this.expand });
+    this.expandDashboardGraph.emit();
+    
+    setTimeout(() => {
+      this.revenueGraphOptions.height = this.expand ? '598px' : '298px';
+    }, this.expand ? 150 : 250);
   }
 
   // Reset All Filters

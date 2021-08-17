@@ -690,4 +690,8 @@ export class ApiService {
   revokeLeadApprovals(id) {
     return this.http.post<any>(this.config.lead + id + '/revoke_all_approvals/', {}, { headers: new HttpHeaders() });
   }
+
+  getDashboard() {
+    return this.http.get(this.config.dashboard, { headers: this.headers });
+  }
 }
