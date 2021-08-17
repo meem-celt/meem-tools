@@ -2,11 +2,11 @@
     <div class="scroll-container">
         <div class="grid-stack">
             <ng-container *ngFor="let item of serializedData; let i = index">
-                <div [id]="'gsid' + item.card" class="grid-stack-item" [(attr.gs-x)]="item.x_axis" [attr.gs-y]="item.y_axis" 
+                <div [id]="'gsid' + item.card_name" class="grid-stack-item" [(attr.gs-x)]="item.x_axis" [attr.gs-y]="item.y_axis" 
                 [attr.gs-w]="item.width" [attr.gs-h]="item.height" (dragend)="drag()" gs-no-resize="true" gs-no-drag="true"
-                [hidden]="this.expanded[0]['card'] != -1 && this.expanded[0]['card'] != item.card">
+                [hidden]="this.expanded[0]['card_name'] != '-1' && this.expanded[0]['card_name'] != item.card_name">
                     <div class="grid-stack-item-content">
-                        <ng-container [ngTemplateOutlet]="getTemplate(item.card)"></ng-container>
+                        <ng-container [ngTemplateOutlet]="getTemplate(item.card_name)"></ng-container>
                     </div>
                 </div>
             </ng-container>
@@ -15,8 +15,8 @@
 </div>
 
 <ng-template #Component_1>
-    <app-revenue-chart *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph(1)"></app-revenue-chart>
-    <app-revenue-chart-line *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph(1)"></app-revenue-chart-line>
+    <app-revenue-chart *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart>
+    <app-revenue-chart-line *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart-line>
 </ng-template>
 <ng-template #Component_2>
     <app-number-widget></app-number-widget>
@@ -28,14 +28,14 @@
     <app-revenue-pipeline-chart></app-revenue-pipeline-chart>
 </ng-template>
 <ng-template #Component_5>
-    <app-programmatic-dashboard *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph(5)"></app-programmatic-dashboard>
-    <app-revenue-chart-bar *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph(5)"></app-revenue-chart-bar>
+    <app-programmatic-dashboard *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-programmatic-dashboard>
+    <app-revenue-chart-bar *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-revenue-chart-bar>
 </ng-template>
 <ng-template #Component_6>
     <app-fill-rate-widget></app-fill-rate-widget>
 </ng-template>
 <ng-template #Component_7>
-    <app-top-horizontal-chart (expandDashboardGraph)="handleExpandDashboardGraph(7)"></app-top-horizontal-chart>
+    <app-top-horizontal-chart (expandDashboardGraph)="handleExpandDashboardGraph('7')"></app-top-horizontal-chart>
 </ng-template>
 <ng-template #Component_8>
     <app-inventory-widget></app-inventory-widget>
