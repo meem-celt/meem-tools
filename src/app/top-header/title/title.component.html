@@ -24,7 +24,8 @@
 <!-- Lead, line item and Goal page -->
 <ng-template #mainContent>
     <div class="d-flex align-items-center">
-        <div class="{{ pageDetails.icon }} ic-24 w-color"></div>
+        <div *ngIf="pageDetails.icon" class="{{ pageDetails.icon }} ic-24 w-color"></div>
+        <div *ngIf="!pageDetails.icon && pageDetails.iconHTML" [innerHTML]="pageDetails.iconHTML" ></div>
         <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses> {{ pageDetails.data.name }}
         </div>
         <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="pageDetails.id" [hidden]="sticky">{{ pageDetails.id }}
