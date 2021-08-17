@@ -274,7 +274,7 @@ export class ListPieWidgetComponent implements OnInit {
     }
 
     if (this.type == 'special_dates') {
-      this.data.sort((a, b) => a.name < b.name ? -1 : (a.name > b.name ? 1 : 0));
+      this.data.sort((a, b) => compareAsc(new Date(a[a['type'].toLowerCase().replace(" ", "_")]), new Date(b[b['type'].toLowerCase().replace(" ", "_")])));
     } else if (this.type == 'meetings') {
       this.data.sort((a, b) => compareAsc(new Date(a['meetingDateTime']), new Date(b['meetingDateTime'])));
     } else {
