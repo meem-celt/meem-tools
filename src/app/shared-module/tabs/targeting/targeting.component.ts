@@ -480,11 +480,11 @@ export class TargetingComponent {
         if (result) {
           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setToast('Proposal LineItem targeting has been updated');
+          this.setToast('Proposal LineItem targeting has been updated', 'success');
         }
       }, err => {
         this.disableUpdate.emit(false);
-        this.setToast('Proposal LineItem targeting has not been updated');
+        this.setToast('Proposal LineItem targeting has not been updated', 'error');
       });
     } else {
       if (formWizard) {
