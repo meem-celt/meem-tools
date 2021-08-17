@@ -469,12 +469,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    if(this.hasUploadComponent &&  this.uploadDocumentRequiredFields){
+    if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
         this.formValid = false;
         let msg = "Please attach the mandatory supporting documents for Credit Insurance.";
         this.utilService.setToast(msg, Error);
-      }else {
+      } else {
         this.formValid = true;
       }
     }
