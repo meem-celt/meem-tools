@@ -103,7 +103,7 @@ export class TargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData) {
-      if (this.targetingType === 'goal' && this.adServer) {
+      if (this.targetingType && this.adServer) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
         this.formLoaderCounter = 0;
@@ -497,6 +497,18 @@ export class TargetingComponent {
           this.disableUpdate.emit(false);
         });
       }
+    }
+  }
+
+  isInvidiGlobalTargeting(formFields) {
+    if (formFields) {
+      let found = false;
+      formFields.forEach(field => {
+        if (field.key === 'vpOverrideOptions') {
+          found = true;
+        }
+      });
+      return found;
     }
   }
 

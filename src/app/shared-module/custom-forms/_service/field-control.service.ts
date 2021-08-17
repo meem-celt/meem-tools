@@ -31,6 +31,7 @@ import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
+import { CheckboxField } from '../checkbox/checkbox.field';
 import { format, parse } from 'date-fns';
 
 
@@ -197,6 +198,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.contact):
         control = new ContactField(field);
+        break;
+      case (InputFieldConfig.checkbox):
+        control = new CheckboxField(field);
         break;
       default:
         control = null;

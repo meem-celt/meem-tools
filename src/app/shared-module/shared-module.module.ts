@@ -143,6 +143,8 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
+
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -265,7 +267,8 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
     ApprovalButtonComponent,
     TicketPaneComponent,
     TicketTimelineComponent,
-    TicketSummaryPaneComponent
+    TicketSummaryPaneComponent,
+    CheckboxComponent
   ],
   imports: [
     CommonModule,

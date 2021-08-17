@@ -32,6 +32,11 @@ export class CampaignDetailComponent {
 
     goalClickId: number;
     goalPaneToggle = false;
+    editButtonToggle: boolean;
+    adServer = "Invidi";
+    campaignTargetingData;
+    targetingType = "campaign";
+    isTargeting = true;
 
     dataSubscription: any;
 
@@ -44,6 +49,12 @@ export class CampaignDetailComponent {
             this.id = params['id'];
             this.getBaseData();
             this.getMetaData();
+        });
+
+        this.dataShare.getToggleEditPaneState().subscribe(result => {
+            if (this.router.url === result['activeURL']) {
+              this.editButtonToggle = result['isOpened'];
+            }
         });
 
         this.dataShare.getGoalPane().subscribe(result => {
@@ -86,6 +97,11 @@ export class CampaignDetailComponent {
             this.metaDataLoaded = true;
             this.count = 0;
         });
+    }
+
+    reloadPage(event) {
+        this.getBaseData();
+        this.getMetaData();
     }
 
     setElementCount(count) {

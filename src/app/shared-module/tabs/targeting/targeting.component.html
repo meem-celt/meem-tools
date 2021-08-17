@@ -91,7 +91,7 @@
                             </app-form-array>
                         </div>
                     </div>
-                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields)">
+                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isInvidiGlobalTargeting(formFields)">
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
                             (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
                     </div>
@@ -106,6 +106,22 @@
                             <div *ngFor="let field of formFields">
                                 <app-tracker-part *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form">
                                 </app-tracker-part>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- For Invidi Global Targeting / Campaign Create -->
+                    <div class="d-flex flex-row" *ngIf="!isFormArray && isInvidiGlobalTargeting(formFields)">
+                        <div class="col-5 px-0">
+                            <div *ngFor="let field of formFields">
+                                <app-input-fields *ngIf="field.key != 'vpOverrideOptions'" [fields]="field" [form]="form">
+                                </app-input-fields>
+                            </div>
+                        </div>
+                        <div class="col-7 ml-5 pl-5">
+                            <div *ngFor="let field of formFields">
+                                <app-input-fields *ngIf="field.key == 'vpOverrideOptions'" [fields]="field" [form]="form">
+                                </app-input-fields>
                             </div>
                         </div>
                     </div>
