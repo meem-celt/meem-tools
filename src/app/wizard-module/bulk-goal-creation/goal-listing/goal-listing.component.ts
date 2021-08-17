@@ -208,7 +208,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return data;
   }
 
-  addGoal(adserver) {
+  addItem(adserver) {
     let params = {
       'server_id': adserver.id,
       'fields': 'ad_server_defaults,ad_server_defaults_processed'

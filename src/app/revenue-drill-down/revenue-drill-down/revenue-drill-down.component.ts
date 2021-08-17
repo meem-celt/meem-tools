@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-
 @Component({
   selector: 'app-revenue-drill-down',
   templateUrl: './revenue-drill-down.component.html',
@@ -101,7 +102,7 @@ export class RevenueDrillDownComponent implements OnInit {
   ]
 
 
-  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService) {
+  constructor(private preferences: PrefrencesService, private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService) {
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
@@ -207,8 +208,11 @@ export class RevenueDrillDownComponent implements OnInit {
     } else {
       this.useCurrencyFormat = false;
       this.widgetMappings = this.programmaticWidgetMappings;
+
+      const formatCurrencyPipe = new FormatCurrencyPipe(this.preferences);
+
       this.revenueReconciledHeader = {
-        title: 'Revenue (in INR) ',
+        title: `Revenue (in ${formatCurrencyPipe.transform(" ")}) `,
         subtitle: params['partner__name'] ? params['partner__name'].length > 1 ? `${params['partner__name'][0]} + ${params['partner__name'].length - 1} partners selected` : params['partner__name'] : 'Overall'
       }
 
@@ -265,11 +269,11 @@ export class RevenueDrillDownComponent implements OnInit {
       let newParams = { ...params };
       delete newParams['date__range'];
 
-      this.service.getProgrammaticDeliveryDataMetrics(submissionParams).subscribe(res => {
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParams, newParams).subscribe(res => {
         this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "inventory__sum": null, "revenue_in_dollars__sum": null };
       })
 
-      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline).subscribe(res => {
+      this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {
         this.pipelineData = res.length > 0 && res[0]['revenue__sum'] ? (res[0]['revenue__sum']).toString() : '0';
       })
     }

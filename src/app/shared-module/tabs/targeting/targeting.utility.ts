@@ -376,7 +376,7 @@ export class TargetingUtlity {
         }
         submissionData['targetingJSON'] = {};
         activePresetType.forEach(preset => {
-            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
+            if (allFormConfigurations[preset.form__name] && Array.isArray(allFormConfigurations[preset.form__name][0]) && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
                 if (!allFormConfigurations[preset.form__name][0].isArray) {
                     submissionData['targetingJSON'][preset.form__name] = {};
                     allFormConfigurations[preset.form__name][0].fields.forEach(form => {

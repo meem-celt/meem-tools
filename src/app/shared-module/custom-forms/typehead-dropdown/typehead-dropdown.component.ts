@@ -25,12 +25,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
-  clientNameConventions = [];
 
   constructor(private service: ApiService,
     private route: Router,
-    private cdr: ChangeDetectorRef,
-    private clientNameConventionService: ClientNameConventionService) {
+    private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -55,7 +53,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
-    this.checkForClientNameConvention();
     this.setSearchFilterByLocalStorageKey();
     this.form.controls[this.fields.key]
       .valueChanges
@@ -81,7 +78,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
     this.cdr.detectChanges();
   }
-
 
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
@@ -126,7 +122,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           this.setIDName({ "id": this.form.controls[this.fields.key].value });
         }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
-          this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
+          if (this.fields.url.includes('constants')) {
+            this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
+          } else {
+            this.setIDName({ 'name': this.form.controls[this.fields.key].value });
+          }
         }
       }
       if (!this.dropDown) {
@@ -586,14 +586,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.getData();
       }
     }
-  }
-
-  checkForClientNameConvention() {
-    this.clientNameConventionService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        this.clientNameConventions = result;
-      }
-    });
   }
 
   get checkForCustomNameField() {

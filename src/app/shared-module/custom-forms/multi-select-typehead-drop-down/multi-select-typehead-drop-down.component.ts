@@ -146,7 +146,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   calculateTagsShowAble() {
-    if (this.textArea.nativeElement) {
+    if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
         let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 54;
@@ -456,6 +456,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     val.splice(index, 1);
     this.updateValue(val);
     this.calculateTagsShowAble();
+    this.form.controls[this.fields.key].markAsTouched();
+    this.form.controls[this.fields.key].markAsDirty();
   }
 
   refreshDropdownData() {

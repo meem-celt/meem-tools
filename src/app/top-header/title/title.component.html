@@ -32,8 +32,10 @@
         </div>
 
         <!-- For Lead page -->
-        <div class="p-1 ml-3 t-10 delivered-box text-uppercase" *ngIf="pageDetails.data.leadType && pageDetails.data.leadType.name" [hidden]="sticky">
-            {{ pageDetails.data.leadType.name | slice:0:1 }}</div>
+        <div *ngIf="pageDetails.data && pageDetails.data.leadType && pageDetails.data.leadType.name"
+            [innerHTML]="pageDetails.data.leadType.name | typeIcon : 'ml-3 vhl-color lg-color'"
+            tooltip="{{pageDetails.data.leadType.name}}" placement="top" container="body">
+        </div>
 
         <!-- For Goal page  -->
         <div class="p-1 ml-3 delivered-box t-10 text-nowrap text-uppercase" [hidden]="sticky" *ngIf="pageDetails.data.leadData && pageDetails.data.leadData.campaign && pageDetails.data.leadData.campaign

@@ -96,6 +96,14 @@
 .grayish-navy-color, .gnc-color {
     color: $grayish-navy !important;
 }
+
+.failed-color, .flc-color {
+    color: $failed !important;
+}
+    
+.logan-color, .lg-color {
+    color: $logan !important;
+}
  
 // background-color
 .background-dark-gray, .bd-color {
@@ -156,6 +164,10 @@
 
 .background-danger_color , .bdc-color {
     background-color: $danger_color  !important;
+}
+
+.background-valhalla-light , .vhl-color {
+    background-color: $valhalla-light  !important;
 }
 
 .submit-button, .sb-button {

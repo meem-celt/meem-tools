@@ -1,6 +1,6 @@
-<div class="d-flex flex-row">
-    <div class="mx-2" *ngIf="isNotifyTeam">
-        <button (clickOutside)="show=false" class="btn btn-primary btn-md t-12 align-middle"
+<div class="d-flex flex-row top-half-button">
+    <div class="mx-3" *ngIf="isNotifyTeam">
+        <button (clickOutside)="show=false" class="btn btn-primary btn-md t-12 align-middle h-100"
             style="display: block !important">
             <div class="d-flex flex-row">
                 <span class="text-nowrap">Notify</span>
@@ -9,43 +9,13 @@
             </div>
         </button>
         <div class="positon-absolute dropdown-content" *ngIf="show">
-            <option class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of teams"
-                (click)="openConfirmModal('isNotifyTeam', opt.name);show=false">{{opt.name}}</option>
+            <div class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of teams"
+                (click)="openConfirmModal('isNotifyTeam', opt.name);show=false">{{opt.name}}</div>
         </div>
     </div>
     <button *ngIf="isPushToPTP" (click)="openConfirmModal('pushToPTP')"
-        class="btn btn-primary btn-md t-12 text-nowrap mr-n4 ml-2">Push To
+        class="btn btn-primary btn-md t-12 text-nowrap mx-0">Push To
         PTP</button>
     <button *ngIf="isInitiateVerification" (click)="openConfirmModal('initiateVerification')"
-        class="btn btn-primary btn-md t-12 text-nowrap mr-n4 ml-2">Initiate Verification</button>
+        class="btn btn-primary btn-md t-12 text-nowrap ml-3">Initiate Verification</button>
 </div>
-
-<ng-template #closeConfirmModal>
-    <div class="close-confirm-modal bw-color">
-        <div class="position-absolute w-100 h-100 spinner" *ngIf="isSubmit">
-            <div class="d-flex text-center align-items-center">
-                <span class="spinner-border text-primary align-middle"></span>
-            </div>
-        </div>
-        <div class="modal-body p-4">
-            <div class="row">
-                <div class="col">
-                    {{ confirmModalText }}
-                </div>
-            </div>
-        </div>
-        <div class="footer row m-0">
-            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3" [disabled]="isSubmit"
-                [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'">{{ cancelText }}</button>
-            <button *ngIf="isNotifyTeam" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap"
-                [disabled]="isSubmit" [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'"
-                [hidden]="buttonText !== 'isNotifyTeam'">Notify {{selectedTeam}}</button>
-            <button *ngIf="isPushToPTP" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap"
-                [disabled]="isSubmit" [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'"
-                [hidden]="buttonText !== 'pushToPTP'">Push To PTP</button>
-            <button *ngIf="isInitiateVerification" (click)="checkForSumbit()" class="btn modal-btn btn-primary text-nowrap"
-                [disabled]="isSubmit" [ngClass]="isSubmit? 'op5 cursor-disabled' : 'op1'"
-                [hidden]="buttonText !== 'initiateVerification'">Initiate Verification</button>
-        </div>
-    </div>
-</ng-template>

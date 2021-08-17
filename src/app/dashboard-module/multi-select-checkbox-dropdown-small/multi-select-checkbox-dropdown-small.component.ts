@@ -46,7 +46,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       let currentYear = new Date().getFullYear();
       this.options = [];
       for (let i = 1; i <= 5; i++) {
-        this.options.push({ 'id': i, 'name': String(currentYear - i), 'value': currentYear - i });
+        this.options.push({ 'id': i, 'name': String(currentYear - i+1), 'value': currentYear - i+1, 'disabled': false });
       }
       this.options.splice(0, 0, this.firstOption);
     } else if (this.fields.key.includes('dimension')) {
@@ -88,9 +88,24 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       }
       if (data.length < this.maxCheckAble) {
         data.push(opt);
+        if(data.length>0){
+          let ind = data.findIndex(x => x.name === "Last 1 Year");
+          if(opt.id!==0){
+            if (ind > -1) {
+              data.splice(ind, 1);
+            }
+          }else if(opt.id===0){
+            data = [];
+            data.push(opt);
+          }
+        }
         this.form.controls[this.fields.key].setValue(data);
       } else {
-        data.splice(0, 1);
+        if(opt.id===0){
+          data = [];
+        }else{
+          data.splice(0, 1);
+        }
         data.push(opt);
         this.form.controls[this.fields.key].setValue(data);
       }

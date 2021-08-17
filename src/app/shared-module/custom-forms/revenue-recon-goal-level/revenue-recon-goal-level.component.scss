@@ -110,3 +110,21 @@ hr {
 .goal-recon {
   height: calc(100vh - 400px);
 }
+
+.col-7-5 {
+  flex: 0 0 60%;
+  max-width: 60%;
+  position: relative;
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 7px;
+}
+
+.col-4-5 {
+  flex: 0 0 40%;
+  max-width: 40%;
+  position: relative;
+  width: 100%;
+  padding-right: 7px;
+  padding-left: 15px;
+}

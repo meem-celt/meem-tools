@@ -13,6 +13,7 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { topHalfLoadingAnimation } from '../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../../_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
+import { addMonths } from 'date-fns';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -26,10 +27,15 @@ export class RevenueBarChartComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
+  uiElement__name = 'revenue-bar-chart';
+
   @Input() selectedMetrics;
   @Input() graphHeight;
   @Input() overallParams;
   @Output() public isResultArrived = new EventEmitter<{}>();
+  @Output() public optionChanged = new EventEmitter<{}>();
+  @Input() selectedDimensionMetric;
+  @Output() public changedDimensionMetric = new EventEmitter<any>();
 
   /* Dropdown Metric Options */
   dropdownMetrics = [
@@ -39,25 +45,21 @@ export class RevenueBarChartComponent implements OnInit {
   ]
 
   /* Dimension Filter Options */
-  dimensionFilterOptions = [
-    { label: 'Advertiser', value: 'advertiser', filterValue: 'advertiser__name', pluralForm: 'advertisers' },
-    { label: 'Brand', value: 'brand', filterValue: 'brand__name', pluralForm: 'brands' },
-    { label: 'Agency', value: 'agency', filterValue: 'agency__name', pluralForm: 'agencies' },
-    { label: 'Salesperson', value: 'sales_person', filterValue: 'sales_person__user__name', pluralForm: 'salespersons' }
-  ];
+  dimensionFilterOptions = [];
+  dimensionsLoaded = false;
 
   selectedMetric = this.dropdownMetrics[2];
   currentYear = new Date().getFullYear();
   selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
-
+  lastYear = new Date();
   /* Filter Form */
   dateRangeBarOpen = false;
   drilldownOpen = false;
   filterForm: FormGroup;
   filterField: BaseInputField<any>[];
 
-  selectedDimension = this.dimensionFilterOptions[0];
+  selectedDimension;
   selectedDrilldown = '';
 
   expand: boolean = false;
@@ -91,7 +93,7 @@ export class RevenueBarChartComponent implements OnInit {
   revenueGraphOptions: IBarChartOptions = {
     height: '298px',
     width: '100%',
-    seriesBarDistance: 25,
+    seriesBarDistance: 30,
     axisX: {
       showGrid: true,
       labelInterpolationFnc: function (value) {
@@ -177,6 +179,7 @@ export class RevenueBarChartComponent implements OnInit {
   allDimensionsCount = 0;
 
   constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+    this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-bar',
@@ -184,17 +187,39 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 10, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+
+    // Get Dimension Filter Options
+    let params = 'label,value,filter_value,plural_form,url_field';
+    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+      this.dimensionFilterOptions = result;
+      if (!this.selectedDimension) {
+        this.selectedDimension = this.dimensionFilterOptions[0];
+      } else {
+        this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(this.selectedDimension);
+      }
+      this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
+      this.changeDimension(this.selectedDimension);
+      this.dimensionsLoaded = true;
+    });
+  }
+
+  changeToFirstObjectIfSelectedDimensionNotExist(selectedDimension) {
+    if (this.dimensionFilterOptions.length > 0 && this.dimensionFilterOptions.findIndex(el => el.label === selectedDimension.label) === -1) {
+      return this.dimensionFilterOptions[0];
+    } else {
+      return selectedDimension;
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
+    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined && this.dimensionsLoaded) {
       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
 
       // retain selected filters
@@ -204,13 +229,13 @@ export class RevenueBarChartComponent implements OnInit {
         this.retained_dimension_filters = changes.overallParams.currentValue.dimension_filters;
         this.selectedMetric = changes.selectedMetrics.currentValue;
         if (changes.overallParams.currentValue.dimensions && !changes.overallParams.currentValue.dimensions['value']) {
-          this.changeDimension(this.dimensionFilterOptions[0]);
+          this.changeDimension(this.selectedDimension);
         } else {
           this.changeDimension(changes.overallParams.currentValue.dimensions);
         }
       } else {
         this.selectedMetric = changes.selectedMetrics.currentValue;
-        this.changeDimension(this.dimensionFilterOptions[0]);
+        this.changeDimension(this.selectedDimension);
       }
     }
 
@@ -222,6 +247,12 @@ export class RevenueBarChartComponent implements OnInit {
         this.revenueGraphOptions.height = changes.graphHeight.currentValue;
       }
     }
+
+    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue && !changes.selectedDimensionMetric.previousValue) {
+      this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(changes.selectedDimensionMetric.currentValue);
+      this.changeDimension(this.selectedDimension);
+    }
+
   }
 
   // Reset All Filters
@@ -239,7 +270,7 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
       }),
       new MultiSelectCheckboxDropdownSmallField({
         key: 'dimension-bar',
@@ -250,8 +281,9 @@ export class RevenueBarChartComponent implements OnInit {
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
+    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.changeDimension(this.selectedDimension);
+    this.optionChanged.emit(this.selectedMetric);
   }
 
 
@@ -275,7 +307,7 @@ export class RevenueBarChartComponent implements OnInit {
     let newParams = JSON.parse(JSON.stringify(params));
     labels.forEach(val => {
       let filter = {
-        'field': this.selectedDimension.filterValue,
+        'field': this.selectedDimension.filter_value,
         'value': val,
         'operator_string': '=',
         'include': true
@@ -306,8 +338,11 @@ export class RevenueBarChartComponent implements OnInit {
     this.isRightIconHidden = false;
     this.isLeftIconHidden = false;
     this.allDimensionsCount = 0;
+    if (!this.filterForm.controls['year-bar'].value) {
+      return
+    }
 
-    if (this.filterForm.controls['year-bar'].value.length > 1) {
+    if (this.filterForm.controls['year-bar'].value && this.filterForm.controls['year-bar'].value.length > 1) {
       this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years';
     } else {
       this.selectedYear = this.filterForm.controls['year-bar'].value[0].name;
@@ -322,8 +357,14 @@ export class RevenueBarChartComponent implements OnInit {
 
       /* Check if the year is prior to current year */
       let currentYear = new Date().getFullYear();
-
-      if (selectedYears[i].value < currentYear) {
+      if(selectedYears[i].name === "Last 1 Year"){
+        let today = new Date();
+        let year = selectedYears[i].value;
+        let month = this.lastYear.getMonth()+2;
+        params.report_parameters.date_range.start_date = year +'-'+month +'-01';
+        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      }
+      else if (selectedYears[i].value < currentYear) {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
       } else {
@@ -331,7 +372,6 @@ export class RevenueBarChartComponent implements OnInit {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
-
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
       }
@@ -340,8 +380,10 @@ export class RevenueBarChartComponent implements OnInit {
   }
 
   updateFilterField(newFilter) {
-    if (newFilter === 'sales_person') {
-      newFilter = 'salesPerson';
+    if (newFilter.url_field) {
+      newFilter = newFilter.url_field;
+    } else {
+      newFilter = newFilter.value;
     }
 
     let currentYearValue = this.filterForm.controls['year-bar'].value;
@@ -368,11 +410,14 @@ export class RevenueBarChartComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  changeDimension(value) {
+  changeDimension(value, emit=false) {
     this.selectedDimension = value;
+    if (emit) {
+      this.changedDimensionMetric.emit(value);
+    }
 
     if (this.selectedDimension.value !== '') {
-      this.defaultParams.report_parameters.dimensions = [this.selectedDimension.filterValue];
+      this.defaultParams.report_parameters.dimensions = [this.selectedDimension.filter_value];
     } else {
       this.defaultParams.report_parameters.dimensions = [];
     }
@@ -386,12 +431,12 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
       })
     ];
 
     if (this.selectedDimension.value !== '') {
-      this.updateFilterField(this.selectedDimension.value);
+      this.updateFilterField(this.selectedDimension);
       this.changeDrilldownOptions();
     } else {
       this.changeDateRange();
@@ -411,7 +456,7 @@ export class RevenueBarChartComponent implements OnInit {
     };
 
     if (this.filterForm.controls['name-bar'].value.length > 1) {
-      this.selectedDrilldown = this.filterForm.controls['name-bar'].value.length + ' ' + this.selectedDimension.pluralForm;
+      this.selectedDrilldown = this.filterForm.controls['name-bar'].value.length + ' ' + this.selectedDimension.plural_form;
     } else {
       this.selectedDrilldown = this.filterForm.controls['name-bar'].value[0].name;
       if (this.selectedDrilldown.length > 15) {
@@ -492,13 +537,13 @@ export class RevenueBarChartComponent implements OnInit {
           })
         } else {
           revenueGraphList = result.map(x => x[this.selectedMetric.value + '__sum']);
-          newGraphLabels = result.map(x => x[this.selectedDimension.filterValue]);
+          newGraphLabels = result.map(x => x[this.selectedDimension.filter_value]);
           this.revenueGraphData.labels = newGraphLabels;
         }
       } else {
         revenueGraphList = new Array(this.revenueGraphData.labels.length).fill(0);
         result.forEach(x => {
-          let index = this.revenueGraphData.labels.findIndex(y => y === x[this.selectedDimension.filterValue]);
+          let index = this.revenueGraphData.labels.findIndex(y => y === x[this.selectedDimension.filter_value]);
           if (index > -1) {
             revenueGraphList[index] = x[this.selectedMetric.value + '__sum'];
           } else {
@@ -514,14 +559,49 @@ export class RevenueBarChartComponent implements OnInit {
         this.currentMax = max_now;
       }
       this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
-      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList });
+
+      if (passedYear.name === "Last 1 Year") {
+        let year = passedYear.value.toString().substr(-2);
+        year = parseInt(year) + 1;
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let yearname;
+        if (currentMonth === 11) {
+          yearname = passedYear.value;
+        } else {
+          yearname = passedYear.value + '-' + year;
+        }
+        this.revenueGraphData.series.push({ "name": yearname, "actualData": revenueGraphList});
+      } else {
+        this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList});
+      }
 
       if (this.revenueGraphData.series.length === this.filterForm.controls['year-bar'].value.length) {
         this.revenueGraphData.series.forEach(item => {
           item["data"] = item["actualData"].map(el => { return Number(NumberFormat.nFormatter(el, 2, this.currencyFormat, this.maxCurrency.si)) });
         });
 
+      // Sorting Bar graph data in Descending Order
+        if(this.revenueGraphData.series.length === 1){
+          let labels = this.revenueGraphData.labels;
+          let data = this.revenueGraphData.series[0].data;
+          let arr = [], r = {};
+          for (let i = 0; i < labels.length; i++) {
+            r[labels[i]] = data[i];
+          }
+          arr.push(r);
+          arr = this.sortProperties(arr[0]);
+          labels = [];
+          data = [];
+          arr.forEach(item=>{
+            labels.push(item[0]);
+            data.push(item[1]);
+          })
+          this.revenueGraphData.labels = labels;
+          this.revenueGraphData.series[0].data = data;
+        }
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
+        // Sorting Bar graph data in Descending Order
         this.revenueGraphOptions.axisY = {
           labelInterpolationFnc: (value) => {
             let str_value = value.toString();
@@ -574,5 +654,21 @@ export class RevenueBarChartComponent implements OnInit {
 
   ngOnInit() {
 
+  }
+
+  sortProperties(obj)
+  {
+    // convert object into array
+    var sortable=[];
+    for(var key in obj)
+      if(obj.hasOwnProperty(key))
+        sortable.push([key, obj[key]]); // each item is an array in format [key, value]
+    
+    // sort items by value
+    sortable.sort(function(a, b)
+    {
+      return b[1]-a[1]; // compare numbers
+    });
+    return sortable; // array in format [ [ key1, val1 ], [ key2, val2 ], ... ]
   }
 }

@@ -168,6 +168,10 @@ export class ApiService {
     return this.http.get<any>(this.config.radioButtonOptions, { headers: this.headers });
   }
 
+  getDropdownOptions(fields, element) : Observable<any> {
+    return this.http.get<any>(`${this.config.dropdownOptions}?fields=${fields}&uiElement__name=${element}&noPagination=true&ordering=orderingNumber`, { headers: this.headers })
+  }
+
   getTabConfiguration(pageName): Observable<Tabs> {
     return this.http.get<Tabs>(this.config.tabConfiguration + pageName, { headers: this.headers });
   }
@@ -559,6 +563,10 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, params, { headers: new HttpHeaders() });
   }
 
+  uploadChannelsDocuments(url, id, params) {
+    return this.http.post<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
+  }
+
   getAssociationsCount(model, params) {
     return this.http.get<any>(this.config.core + '/' + model + '/count/?' + this.toQueryParams(params), { headers: this.headers });
   }
@@ -674,6 +682,9 @@ export class ApiService {
   notifyMSIteam(data) {
     return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyMSITeam/', data, {headers: new HttpHeaders()});
   }
+  updateChannelsDocuments(url, id, params) {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
+  }
   
   postRequestRestPassword(data) {
     return this.http.post(this.config.requestResetPassword, data, {headers: new HttpHeaders()});
@@ -681,5 +692,13 @@ export class ApiService {
 
   postRestPassword(data) {
     return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
+  }
+
+  getLeadApprovalStatus(id,fields) {
+    return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
+  }
+
+  revokeLeadApprovals(id) {
+    return this.http.post<any>(this.config.lead + id + '/revoke_all_approvals/', {}, { headers: new HttpHeaders() });
   }
 }

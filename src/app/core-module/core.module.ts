@@ -98,6 +98,10 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     RevenueReconcilationEditPaneComponent,
     RevenueReconcilationPaneComponent,
     GoalSummaryComponent,
+    LeadSummaryPaneComponent,
+    LeadPaneComponent,
+    LineItemsListComponent,
+    ApprovalTabComponent
   ],
   providers: [
     SnackbarService

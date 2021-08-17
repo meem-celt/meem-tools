@@ -5,7 +5,6 @@ import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-
 @Component({
   selector: 'app-revenue-filters',
   templateUrl: './revenue-filters.component.html',
@@ -173,6 +172,13 @@ export class RevenueFiltersComponent implements OnInit {
             submissionData['orgId'] = this.form.controls[field.key].value.id;
           }
         }
+        if (field && field['metaData'] && field['metaData']['appendToNestedCustomKey'] && field['metaData'].hasOwnProperty('appendToNestedCustomKey')) {
+          let obj = {};
+          let data = [];
+          this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
+          obj[field['metaData']['subNestedKey']] = data;
+          submissionData[field['metaData']['appendToNestedCustomKey']] = JSON.stringify(obj);
+        }
         if (field.key === 'monthSelection') {
           if (this.form.controls[field.key].value) {
             submissionData['startDate'] = this.form.controls[field.key].value.split(',')[0];
@@ -192,6 +198,13 @@ export class RevenueFiltersComponent implements OnInit {
             this.selectedPartners.emit(this.form.controls[field.key].value);
           } else {
             this.selectedPartners.emit(this.programmaticPartners);
+          }
+        }
+        if (field.key === 'inventory_type') {
+          if (this.form.controls[field.key].value !== 'All') {
+            submissionData['inventory_type'] = this.form.controls[field.key].value;
+          } else {
+            delete submissionData['inventory_type'];
           }
         }
         if (field.key === 'monthSelection') {

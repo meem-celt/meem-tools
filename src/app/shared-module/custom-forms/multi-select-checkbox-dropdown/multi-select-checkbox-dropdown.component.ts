@@ -32,7 +32,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     this.getHeight();
     this.setDefaultOption();
     this.getData();
-    this.fields["queryOperator"] = "__in";
+    this.fields["queryOperator"] = this.fields["metaData"] && this.fields["metaData"]["useCustomQueryOperator"] ? this.fields["metaData"]["useCustomQueryOperator"] : "__in";
     this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchTerm = searchTextValue;
       this.offset = 0;
@@ -136,6 +136,10 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       }
     }
     this.form.controls[this.fields.key].setValue(values);
+
+    if(Array.isArray(values) && values.length === 0) {
+      this.form.controls[this.fields.key].reset();
+    }
   };
 
   // Lazyload Callback

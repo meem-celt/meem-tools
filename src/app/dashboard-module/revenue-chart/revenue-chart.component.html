@@ -23,9 +23,9 @@
         </div>
     </div>
     <div>
-        <app-revenue-line-chart *ngIf="lineGraph === true" [selectedMetrics]="selectedMetric"
-            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)" [overallParams]="overallParams"></app-revenue-line-chart>
-        <app-revenue-bar-chart *ngIf="lineGraph === false" [selectedMetrics]="selectedMetric"
-            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)"  [overallParams]="overallParams"></app-revenue-bar-chart>
+        <app-revenue-line-chart *ngIf="lineGraph === true" [selectedMetrics]="selectedMetric" (changedDimensionMetric)="selectedDimensionMetric=$event;"
+            [graphHeight]="graphHeight" (optionChanged)="changeMetric($event)" (isResultArrived)="isResultArrived($event)" [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-line-chart>
+        <app-revenue-bar-chart *ngIf="lineGraph === false" [selectedMetrics]="selectedMetric" (changedDimensionMetric)="selectedDimensionMetric=$event;"
+            [graphHeight]="graphHeight" (optionChanged)="changeMetric($event)" (isResultArrived)="isResultArrived($event)"  [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-bar-chart>
     </div>
 </div>
