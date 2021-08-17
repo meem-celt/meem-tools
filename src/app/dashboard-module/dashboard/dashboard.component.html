@@ -3,7 +3,7 @@
         <div class="grid-stack">
             <ng-container *ngFor="let item of serializedData; let i = index">
                 <div [id]="'gsid' + item.card_name" class="grid-stack-item" [(attr.gs-x)]="item.x_axis" [attr.gs-y]="item.y_axis" 
-                [attr.gs-w]="item.width" [attr.gs-h]="item.height" (dragend)="drag()" gs-no-resize="true" gs-no-drag="true"
+                [attr.gs-w]="item.width" [attr.gs-h]="item.height" (dragend)="drag()" gs-no-resize="true" gs-no-move="true"
                 [hidden]="this.expanded[0]['card_name'] != '' && this.expanded[0]['card_name'] != item.card_name">
                     <div class="grid-stack-item-content">
                         <ng-container [ngTemplateOutlet]="getTemplate(item.card_name)"></ng-container>
