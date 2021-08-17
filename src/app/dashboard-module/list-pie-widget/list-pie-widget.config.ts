@@ -72,7 +72,7 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "actionItem",
         "dataUrl": {
-            "pending": "core/actionItem/{4}expected_due_date__range={0}&status__name=pending&{3}",
+            "pending": "core/actionItem/{4}expected_due_date__range={0}&status__name={2}}&{3}",
             "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name={2}&{3}",
             "created": "core/actionItem/{4}created_date__range={0}&{3}",
             "reopened": "core/actionItem/{4}status_modified_date__range={0}&status__name={2}&{3}"
@@ -143,7 +143,7 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "ticket",
         "dataUrl": {
-            "pending": "core/ticket/{4}expected_due_date__range={0}&status__name=pending&{3}",
+            "pending": "core/ticket/{4}expected_due_date__range={0}&status__name={2}&{3}",
             "resolved": "core/ticket/{4}status_modified_date__range={0}&status__name={2}&{3}",
             "created": "core/ticket/{4}created_date__range={0}&{3}",
             "reopened": "core/ticket/{4}status_modified_date__range={0}&status__name={2}&{3}"

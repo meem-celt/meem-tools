@@ -234,7 +234,7 @@ export class ListPieWidgetComponent implements OnInit {
       }));
 
       for (let i = 0; i < data2.length; i++) {
-        today = data2[i]['value'] == 'pending' ? format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd') : startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString();
+        today = data2[i]['value'] == 'created' ? startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString() : format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd');
         let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{2}", data2[i]['value']).replace("{3}", view).replace("{4}", "count/?");
         await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
           this.count[data2[i]['title']] = result;
