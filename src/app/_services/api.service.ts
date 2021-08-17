@@ -683,15 +683,15 @@ export class ApiService {
     return this.http.get<any>(this.config.baseUrl + url, { headers: this.headers });
   }
   
+  getDashboard(name: string) {
+    return this.http.get(this.config.dashboard + '?name=' + name, { headers: this.headers });
+  }
+  
   getLeadApprovalStatus(id,fields) {
     return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
   }
 
   revokeLeadApprovals(id) {
     return this.http.post<any>(this.config.lead + id + '/revoke_all_approvals/', {}, { headers: new HttpHeaders() });
-  }
-
-  getDashboard(id: number) {
-    return this.http.get(this.config.dashboard + (id ? id : ''), { headers: this.headers });
   }
 }

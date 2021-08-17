@@ -28,7 +28,7 @@ export class TopHorizontalChartComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
 
 
   currentYear = new Date().getFullYear();

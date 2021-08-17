@@ -12,7 +12,7 @@ export class RevenueChartComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
 
   /* Dropdown Metric Options */
   dropdownMetrics = [

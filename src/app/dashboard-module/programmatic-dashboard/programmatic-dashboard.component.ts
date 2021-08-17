@@ -12,7 +12,7 @@ export class ProgrammaticDashboardComponent implements OnInit,AfterViewChecked {
   expand;
   disabled = false;
   isFormValid = true;
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
   type: ChartType = 'Line';
   initialLoad: boolean = false;
   resultArrived: boolean = false;
@@ -44,12 +44,8 @@ export class ProgrammaticDashboardComponent implements OnInit,AfterViewChecked {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-    } else {
-      this.expand = true;
-    }
-    this.expandDashboardGraph.emit({ component: 'programmatic-chart', expand: this.expand });
+    this.expand = !this.expand;
+    this.expandDashboardGraph.emit();
   }
 
   isResultArrived(event) {

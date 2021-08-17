@@ -34,7 +34,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   isProgrammatic = false;
   serializedData = [];
   newSerializedData = [];
-  expanded = [{ card_name: '-1', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
+  expanded = [{ card_name: '', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
 
   constructor(
     private breadcrumbService: BreadcrumbService,
@@ -44,11 +44,11 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     private pageConfig: PageComponentActionsService,
   ) {
   }
-
-  handleExpandDashboardGraph(card_name: string) {
+  
+  handleExpandDashboardGraph(card_name) {
     var el = document.getElementById("gsid" + card_name);
 
-    if (this.expanded[0]["card_name"] == '-1') {
+    if (this.expanded[0]["card_name"] == '') {
       var maxHeight = this.newSerializedData.reduce((max, val) => (((max["y_axis"] + max["height"]) > (val["y_axis"] + val["height"])) ? max : val));
       
       this.expanded[0]["card_name"] = card_name;
@@ -69,7 +69,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       el.setAttribute("gs-w", this.expanded[0]["width"].toString());
       el.setAttribute("gs-h", this.expanded[0]["height"].toString());
 
-      this.expanded = [{ card_name: '-1', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
+      this.expanded = [{ card_name: '', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
     }
   }
 
@@ -80,9 +80,11 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         this.isProgrammatic = true;
       }
     });
-    this.service.getDashboard(1).toPromise().then((result) => {
-      this.serializedData = result['results']['cards'];
-      this.newSerializedData = result['results']['cards'];
+    this.service.getDashboard('dashboard').toPromise().then((result) => {
+      if (result && result.hasOwnProperty('results') && Array.isArray(result['results']) && result['results'].length === 1) {
+        this.serializedData = result['results']['cards'];
+        this.newSerializedData = result['results']['cards'];
+      }
     });
     document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
     document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
@@ -105,38 +107,38 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   drag() {
     for (var i = 0; i < this.newSerializedData.length; i++) {
-      var el = document.getElementById("gsid" + this.newSerializedData[i]["card_name"]);
+      var el = document.getElementById("gsid" + this.newSerializedData[i]['card_name']);
 
       this.newSerializedData[i]["x_axis"] = parseInt(el.getAttribute("gs-x"));
       this.newSerializedData[i]["y_axis"] = parseInt(el.getAttribute("gs-y"));
     }
   }
 
-  getTemplate(component: number) {
+  getTemplate(component: string) {
     switch (component) {
-      case 1:
+      case '1':
         return this.Component_1;
-      case 2:
+      case '2':
         return this.Component_2;
-      case 3:
+      case '3':
         return this.Component_3;
-      case 4:
+      case '4':
         return this.Component_4;
-      case 5:
+      case '5':
         return this.Component_5;
-      case 6:
+      case '6':
         return this.Component_6;
-      case 7:
+      case '7':
         return this.Component_7;
-      case 8:
+      case '8':
         return this.Component_8;
-      case 9:
+      case '9':
         return this.Component_9;
-      case 10:
+      case '10':
         return this.Component_10;
-      case 11:
+      case '11':
         return this.Component_11;
-      case 12:
+      case '12':
         return this.Component_12;
     }
   }
