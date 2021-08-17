@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-packages',
@@ -11,6 +12,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class PackagesComponent implements OnInit {
   title = 'Packages';
+  page = DatatableConfig.PACKAGES;
 
   constructor(private dataShare: DataShareService) {
   }
