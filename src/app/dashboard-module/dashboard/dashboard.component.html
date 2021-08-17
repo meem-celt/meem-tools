@@ -1,101 +1,54 @@
 <div id="dashboard-wrapper" class="container-fluid row col mx-0 flex-column p-0">
-    <div class="d-flex justify-content-between align-items-center">
-        <!-- <div class="d-flex t-14 l-color">
-            Jump to:
-            <div class="cursor ml-1">
-                <span class="ml-1 icon2-leads ic-12 l-color"></span>
-                {{ 'Lead' | clientNameConvention | async }}
-            </div>
-            <div class="cursor ml-4">
-                <span class="icon2-line-item ic-14 l-color"></span>
-                Line Items
-            </div>
-            <div class="cursor ml-4">
-                <span class="icon2-campaign ic-14 l-color"></span>
-                Campaigns
-            </div>
-            <div class="cursor ml-4">
-                <span class="icon2-goals ic-12 l-color"></span>
-                Goals
-            </div>
-        </div> -->
-    </div>
-    <div class="scroll-container" *ngIf="loaded">
-        <div class="row m-0">
-            <div *ngIf="isProgrammatic" [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
-                <app-revenue-chart
-                    (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart>
-            </div>
-            <div *ngIf="!isProgrammatic" [hidden]="!(expand ? expandedComponent === 'revenue-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
-                <app-revenue-chart-line
-                    (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart-line>
-            </div>
-            <div [hidden]="expand" class="dashboard-col-6 pr-0">
-                <div class="row m-0">
-                    <div class="dashboard-col-6 pl-0">
-                        <app-number-widget></app-number-widget>
-                    </div>
-                    <div class="dashboard-col-6 pr-0">
-                        <app-revenue-progress-chart></app-revenue-progress-chart>
+    <div class="scroll-container">
+        <div class="grid-stack">
+            <ng-container *ngFor="let item of serializedData; let i = index">
+                <div [id]="'gsid' + item.card_name" class="grid-stack-item" [(attr.gs-x)]="item.x_axis" [attr.gs-y]="item.y_axis" 
+                [attr.gs-w]="item.width" [attr.gs-h]="item.height" (dragend)="drag()" gs-no-resize="true" gs-no-drag="true"
+                [hidden]="this.expanded[0]['card_name'] != '' && this.expanded[0]['card_name'] != item.card_name">
+                    <div class="grid-stack-item-content">
+                        <ng-container [ngTemplateOutlet]="getTemplate(item.card_name)"></ng-container>
                     </div>
                 </div>
-                <div class="row m-0">
-                    <div class="dashboard-col-12 p-0">
-                        <app-revenue-pipeline-chart></app-revenue-pipeline-chart>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row m-0">
-            <div *ngIf="isProgrammatic" [hidden]="!(expand ? expandedComponent === 'programmatic-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'programmatic-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
-                <app-programmatic-dashboard  (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-programmatic-dashboard>
-            </div>
-            <div *ngIf="!isProgrammatic" [hidden]="!(expand ? expandedComponent === 'revenue-bar-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'revenue-bar-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pl-0'">
-                <app-revenue-chart-bar
-                    (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-revenue-chart-bar>
-            </div>
-            <div [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pr-0'">
-                <div class="row m-0">
-                    <div [hidden]="expand" class="dashboard-col-6 pl-0">
-                        <div class="row m-0">
-                            <div class="col-12 p-0">
-                                <app-fill-rate-widget></app-fill-rate-widget>
-                            </div>
-                        </div>
-                        <div class="row m-0">
-                            <div class="col-12 p-0">
-                                <app-inventory-widget></app-inventory-widget>
-                            </div>
-                        </div>
-                    </div>
-                    <div [hidden]="!(expand ? expandedComponent === 'top-horizontal-chart' ? true : false : true)" [ngClass]="expand && expandedComponent === 'top-horizontal-chart' ? 'dashboard-col-12 px-0' : 'dashboard-col-6 pr-0'">
-                        <app-top-horizontal-chart
-                            (expandDashboardGraph)="handleExpandDashboardGraph($event)"></app-top-horizontal-chart>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row m-0">
-            <div class="dashboard-col-6 pl-0">
-                <div class="row m-0">
-                    <div [hidden]="expand ? true : false" class="dashboard-col-6 pl-0">
-                        <app-list-pie-widget type="special_dates"></app-list-pie-widget>
-                    </div>
-                    <div [hidden]="expand ? true : false" class="dashboard-col-6 pr-0">
-                        <app-list-pie-widget type="meetings"></app-list-pie-widget>
-                    </div>
-                </div>
-            </div>
-            <div class="dashboard-col-6 pr-0">
-                <div class="row m-0">
-                    <div [hidden]="expand ? true : false" class="dashboard-col-6 pl-0">
-                        <app-list-pie-widget type="action_items"></app-list-pie-widget>
-                    </div>
-                    <div [hidden]="expand ? true : false" class="dashboard-col-6 pr-0">
-                        <app-list-pie-widget type="tickets"></app-list-pie-widget>
-                    </div>
-                </div>
-            </div>
+            </ng-container>
         </div>
     </div>
 </div>
+
+<ng-template #Component_1>
+    <app-revenue-chart *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart>
+    <app-revenue-chart-line *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart-line>
+</ng-template>
+<ng-template #Component_2>
+    <app-number-widget></app-number-widget>
+</ng-template>
+<ng-template #Component_3>
+    <app-revenue-progress-chart></app-revenue-progress-chart>
+</ng-template>
+<ng-template #Component_4>
+    <app-revenue-pipeline-chart></app-revenue-pipeline-chart>
+</ng-template>
+<ng-template #Component_5>
+    <app-programmatic-dashboard *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-programmatic-dashboard>
+    <app-revenue-chart-bar *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-revenue-chart-bar>
+</ng-template>
+<ng-template #Component_6>
+    <app-fill-rate-widget></app-fill-rate-widget>
+</ng-template>
+<ng-template #Component_7>
+    <app-top-horizontal-chart (expandDashboardGraph)="handleExpandDashboardGraph('7')"></app-top-horizontal-chart>
+</ng-template>
+<ng-template #Component_8>
+    <app-inventory-widget></app-inventory-widget>
+</ng-template>
+<!-- <ng-template #Component_9>
+    <app-list-pie-widget type="meetings"></app-list-pie-widget>
+</ng-template>
+<ng-template #Component_10>
+    <app-list-pie-widget type="special_dates"></app-list-pie-widget>
+</ng-template>
+<ng-template #Component_11>
+    <app-list-pie-widget type="action_items"></app-list-pie-widget>
+</ng-template>
+<ng-template #Component_12>
+    <app-list-pie-widget type="tickets"></app-list-pie-widget>
+</ng-template> -->
