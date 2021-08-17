@@ -77,31 +77,64 @@ export class WizardFormPaneComponent {
         if (Array.isArray(this.form.getRawValue()[res.key])) {
           if (this.form.getRawValue()[res.key].length <= 0) {
             isValid = false;
-            this.form.setValidators((form) => Validators.required(form.get(res.key)));
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
+            if (this.form.controls[res.key].disabled) {
+              this.form.controls[res.key].enable();
+              let element = document.getElementById(res.key);
+              element.setAttribute('readonly', 'true');
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              // this.form.controls[res.key].disable();
+              fieldsWithError.push(res);
+            } else {
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              fieldsWithError.push(res);
+            }
           }
         } else {
           if (this.form.getRawValue()[res.key]) {
             if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
               isValid = false;
-              this.form.setValidators((form) => Validators.required(form.get(res.key)));
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
+              if (this.form.controls[res.key].disabled) {
+                this.form.controls[res.key].enable();
+                //this.form.controls[res.key].readonly = true;
+                let element = document.getElementById(res.key);
+                element.setAttribute('readonly', 'true');
+                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+                // this.form.controls[res.key].disable();
+                fieldsWithError.push(res);
+              } else {
+                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+                fieldsWithError.push(res);
+              }
             }
           } else {
             isValid = false;
-            this.form.setValidators((form) => Validators.required(form.get(res.key)));
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
+            if (this.form.controls[res.key].disabled) {
+              this.form.controls[res.key].enable();
+              let element = document.getElementById(res.key);
+              element.setAttribute('readonly', 'true');
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              // this.form.controls[res.key].disable();
+              fieldsWithError.push(res);
+            } else {
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              fieldsWithError.push(res);
+            }
           }
         }
       } else {
         if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
           isValid = false;
-          this.form.setValidators((form) => Validators.required(form.get(res.key)));
-          this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-          fieldsWithError.push(res);
+          if (this.form.controls[res.key].disabled) {
+            this.form.controls[res.key].enable();
+            let element = document.getElementById(res.key);
+            element.setAttribute('readonly', 'true');
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+           // this.form.controls[res.key].disable();
+            fieldsWithError.push(res);
+          } else {
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
+          }
         }
       }
     });

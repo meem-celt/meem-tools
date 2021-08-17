@@ -12,6 +12,7 @@ export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   isValueExist = false;
+  valueEntered = true;
   params = {};
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
@@ -201,7 +202,11 @@ export class TextBoxComponent implements AfterViewInit {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
+        this.valueEntered = false;
       }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
+      this.valueEntered = true;
     }
   }
 }

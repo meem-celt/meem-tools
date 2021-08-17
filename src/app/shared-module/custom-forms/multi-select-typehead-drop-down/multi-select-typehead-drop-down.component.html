@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown dropdownDirection [hidden]="hidden">
     <label
-        [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''"
-        class="ts6 text-uppercase d-flex justify-content-between" [attr.for]="fields.key" [id]="fields.key+'id'">
+        [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''" [id]="fields.key+'label'"
+        class="ts6 text-uppercase d-flex justify-content-between" [attr.for]="fields.key">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>

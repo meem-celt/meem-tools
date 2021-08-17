@@ -1,6 +1,6 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown >
-    <label [attr.for]="fields.key" [id]="fields.key+'label'" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between" >
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
+    <label [attr.for]="fields.key"  *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between" [id]="fields.key+'label'" >
+        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired" >*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <div (clickOutside)="show = false;">

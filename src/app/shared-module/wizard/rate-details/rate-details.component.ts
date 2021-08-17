@@ -195,10 +195,10 @@ export class RateDetailsComponent implements OnInit {
   setDisabledInputs() {
     let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value', 'journey'];
     disabledInputs.forEach(input => {
-      let element = document.getElementById(input + 'label');
-      element.setAttribute('readonly', 'true');
-      // this.form.get(input).disable({onlySelf: true});
+      //let element = document.getElementById(input + 'label');
+      //element.setAttribute('readonly', 'true');
       this.form.get(input).setValidators([Validators.required]);
+      this.form.get(input).disable({onlySelf: true});
     });
   }
 
