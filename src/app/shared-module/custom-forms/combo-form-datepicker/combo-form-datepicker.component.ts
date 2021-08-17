@@ -62,7 +62,6 @@ export class ComboFormDatepickerComponent implements AfterViewInit {
         this.daterange = false;
         this.date_value = toDate(this.date_value);
         this.hideDatepicker = true;
-
         break;
       case 'custom':
         this.daterange = true;
