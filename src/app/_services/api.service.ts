@@ -674,4 +674,8 @@ export class ApiService {
   getListPieWidgetData(url): Observable<any> {
     return this.http.get<any>(this.config.baseUrl + url, { headers: this.headers });
   }
+
+  getDashboard(name: string) {
+    return this.http.get(this.config.dashboard + '?name=' + name, { headers: this.headers });
+  }
 }

@@ -241,7 +241,7 @@ export class TopHorizontalChartComponent implements OnInit {
     
     setTimeout(() => {
       this.revenueGraphData.forEach(chart => {
-        chart.options.height = this.expand ? '298px' : '598px';
+        chart.options.height = this.expand ? '598px' : '298px';
       })
     }, this.expand ? 150 : 250);
   }

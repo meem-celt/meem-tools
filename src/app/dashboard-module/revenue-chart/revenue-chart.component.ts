@@ -38,7 +38,7 @@ export class RevenueChartComponent implements OnInit {
     this.expandDashboardGraph.emit();
     
     setTimeout(() => {
-      this.graphHeight = this.expand ? '298px' : '598px';
+      this.graphHeight = this.expand ? '598px' : '298px';
     }, this.expand ? 150 : 250);
   }
 

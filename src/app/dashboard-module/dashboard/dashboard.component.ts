@@ -32,34 +32,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   expandedComponent = '';
   title = 'Dashboard';
   isProgrammatic = false;
-  serializedData = [
-    { x_axis: 0, y_axis: 0, width: 6, height: 4, card_name: '1' },
-    { x_axis: 6, y_axis: 0, width: 3, height: 2, card_name: '2' },
-    { x_axis: 9, y_axis: 0, width: 3, height: 2, card_name: '3' },
-    { x_axis: 6, y_axis: 2, width: 6, height: 2, card_name: '4' },
-    { x_axis: 0, y_axis: 4, width: 6, height: 4, card_name: '5' },
-    { x_axis: 6, y_axis: 4, width: 3, height: 2, card_name: '6' },
-    { x_axis: 9, y_axis: 4, width: 3, height: 4, card_name: '7' },
-    { x_axis: 6, y_axis: 6, width: 3, height: 2, card_name: '8' },
-    // { x_axis: 0, y_axis: 8, width: 3, height: 4, card_name: '9' },
-    // { x_axis: 3, y_axis: 8, width: 3, height: 4, card_name: '10' },
-    // { x_axis: 6, y_axis: 8, width: 3, height: 4, card_name: '11' },
-    // { x_axis: 9, y_axis: 8, width: 3, height: 4, card_name: '12' }
-  ];
-  newSerializedData = [
-    { x_axis: 0, y_axis: 0, width: 6, height: 4, card_name: '1' },
-    { x_axis: 6, y_axis: 0, width: 3, height: 2, card_name: '2' },
-    { x_axis: 9, y_axis: 0, width: 3, height: 2, card_name: '3' },
-    { x_axis: 6, y_axis: 2, width: 6, height: 2, card_name: '4' },
-    { x_axis: 0, y_axis: 4, width: 6, height: 4, card_name: '5' },
-    { x_axis: 6, y_axis: 4, width: 3, height: 2, card_name: '6' },
-    { x_axis: 9, y_axis: 4, width: 3, height: 4, card_name: '7' },
-    { x_axis: 6, y_axis: 6, width: 3, height: 2, card_name: '8' },
-    // { x_axis: 0, y_axis: 8, width: 3, height: 4, card_name: '9' },
-    // { x_axis: 3, y_axis: 8, width: 3, height: 4, card_name: '10' },
-    // { x_axis: 6, y_axis: 8, width: 3, height: 4, card_name: '11' },
-    // { x_axis: 9, y_axis: 8, width: 3, height: 4, card_name: '12' }
-  ];
+  serializedData = [];
+  newSerializedData = [];
   expanded = [{ card_name: '', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
 
   constructor(
@@ -100,16 +74,18 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit() {
-    // this.pageConfig.getPageComponentActions().subscribe(result => {
-    //   const isProgrammatic = result.findIndex(el => el.name === 'programmaticDashboard');
-    //   if(isProgrammatic > -1) {
-    //     this.isProgrammatic = true;
-    //   }
-    // });
-    // this.service.getDashboard().toPromise().then((result) => {
-    //   this.serializedData = result['results']['cards'];
-    //   this.newSerializedData = result['results']['cards'];
-    // });
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      const isProgrammatic = result.findIndex(el => el.name === 'programmaticDashboard');
+      if(isProgrammatic > -1) {
+        this.isProgrammatic = true;
+      }
+    });
+    this.service.getDashboard('dashboard').toPromise().then((result) => {
+      if (result && result.hasOwnProperty('results') && Array.isArray(result['results']) && result['results'].length === 1) {
+        this.serializedData = result['results']['cards'];
+        this.newSerializedData = result['results']['cards'];
+      }
+    });
     document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
     document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
     document.getElementById('footer-text').classList.remove('d-color');
