@@ -82,8 +82,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     });
     this.service.getDashboard('dashboard').toPromise().then((result) => {
       if (result && result.hasOwnProperty('results') && Array.isArray(result['results']) && result['results'].length === 1) {
-        this.serializedData = result['results']['cards'];
-        this.newSerializedData = result['results']['cards'];
+        this.serializedData = result['results'][0]['cards'];
+        this.newSerializedData = result['results'][0]['cards'];
       }
     });
     document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
