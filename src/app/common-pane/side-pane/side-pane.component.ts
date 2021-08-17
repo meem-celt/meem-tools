@@ -58,9 +58,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
-  formValid = false;
+  formValid = true;
   formFieldOrderingState: OrderingState[] = [];
   index: any;
+  uploadDocumentRequiredFields = {};
   constructor(private dataShare: DataShareService,
     private router: Router,
     private fieldCS: FieldControlService,
@@ -70,9 +71,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private fb: FormBuilder,
     private utilService: UtilsService) {
     this.dataShare.getDocumentUploadIndex().subscribe(index => {
-        if (index > 0) {
-          this.formValid = true;
-        } 
         this.index = index;
       });
      }
@@ -162,6 +160,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
     if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
       this.hasUploadComponent = true;
+      if(formData[0]['meta']['uploadDocumntRequiredFields']){
+        this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
+      }
     }
     if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['uploadFormGroup']) {
       this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
@@ -452,13 +453,30 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.dataShare.setDocumentUploadIndex(0);
   }
 
+  uploadDocumentRequired(values) {
+    let flag = false;
+    Object.entries(this.uploadDocumentRequiredFields).forEach(
+      ([key, value]) => {
+        if (values.hasOwnProperty(key) && values[key] && typeof values[key] === 'object' && values[key].name) {
+          if (values[key].name === value) {
+            flag = true;
+          } else {
+            return false;
+          }
+        }
+      });
+      return flag;
+  }
+
   onSubmit() {
-    if (this.form.value.payment_mode && this.form.value.payment_mode.name === "Credit Insurance" && this.index>0) {
-      this.formValid = true;
-    } else {
-      this.formValid = false;
-      let msg = "Please attach the mandatory supporting documents for Credit Insurance.";
-      this.utilService.setToast(msg, Error);
+    if(this.hasUploadComponent &&  this.uploadDocumentRequiredFields){
+      if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
+        this.formValid = false;
+        let msg = "Please attach the mandatory supporting documents for Credit Insurance.";
+        this.utilService.setToast(msg, Error);
+      }else {
+        this.formValid = true;
+      }
     }
     if (this.formValid) {
       if (this.form.valid) {
