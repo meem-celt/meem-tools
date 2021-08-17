@@ -80,7 +80,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         this.isProgrammatic = true;
       }
     });
-    this.service.getDashboard().toPromise().then((result) => {
+    this.service.getDashboard(1).toPromise().then((result) => {
       this.serializedData = result['results']['cards'];
       this.newSerializedData = result['results']['cards'];
     });
