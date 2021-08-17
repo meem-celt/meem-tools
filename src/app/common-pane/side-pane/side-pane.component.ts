@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { format } from 'date-fns';
+import { ViewportScroller } from '@angular/common';
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -55,6 +56,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
+  private vps: ViewportScroller;
 
   formFieldOrderingState: OrderingState[] = [];
 
@@ -694,9 +696,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
   scroll(fieldsWithError) {
     if (fieldsWithError.length > 0) {
       const firstFieldWithError = [...fieldsWithError].shift();
-      let el = document.getElementById(firstFieldWithError.key + 'label');
-      if (el) {
-        el.scrollIntoView({ block: 'end', behavior: 'smooth' });
+      let element = document.getElementById(firstFieldWithError.key + 'label');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        //this.vps.scrollToAnchor('namelabel');
       }
     }
   }

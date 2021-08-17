@@ -29,6 +29,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
+  valueEntered: boolean=true;
 
   constructor(private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
@@ -111,7 +112,12 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+        this.valueEntered = false;
       }
+    }
+    else {
+      this.form.controls[this.fields.key].setErrors(null);
+      this.valueEntered = true;
     }
   }
 }

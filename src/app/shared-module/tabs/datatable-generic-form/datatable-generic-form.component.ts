@@ -333,6 +333,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   onSubmit() {
+    this.checkForValidation();
     this.disableUpdate.emit(true);
     const values = this.fieldCS.toValues(this.overAllFormFields, this.form.getRawValue());
     let patchData = this.fieldCS.toFormDataFromJSON(values);
@@ -440,6 +441,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   checkForValidation() {
     let isValid = true;
+    let fieldsWithError = [];
     if (this.form.errors && Object.keys(this.form.errors).length > 0) {
       isValid = false;
     } else {
@@ -449,11 +451,15 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
             if (Array.isArray(this.form.getRawValue()[res.key])) {
               if (this.form.getRawValue()[res.key].length <= 0) {
                 isValid = false;
+                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+                fieldsWithError.push(res);
               }
             } else {
               if (this.form.getRawValue()[res.key] || this.form.getRawValue()[res.key] === 0) {
                 if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
                   isValid = false;
+                  this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+                  fieldsWithError.push(res);
                 }
               } else {
                 isValid = false;
@@ -462,6 +468,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
           } else {
             if (this.form.controls && this.form.controls[res.key] && this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
               isValid = false;
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              fieldsWithError.push(res);
             }
           }
         });
@@ -472,6 +480,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     } else {
       this.disableUpdate.emit(true);
     }
+    this.scroll(fieldsWithError);
   }
 
   deleteFormOrderingStateUsingFormOrder(formOrder) {
@@ -558,4 +567,15 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       });
     });
   }
+    // Scroll to the First Field with Error
+    scroll(fieldsWithError) {
+      if (fieldsWithError.length > 0) {
+        const firstFieldWithError = [...fieldsWithError].shift();
+        let element = document.getElementById(firstFieldWithError.key + 'label');
+        if (element) {
+         element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+         //this.vps.scrollToAnchor('namelabel');
+        }
+      }
+    }
 }

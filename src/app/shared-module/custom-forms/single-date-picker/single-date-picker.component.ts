@@ -23,6 +23,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   disabledValue: string;
   setHeight: string = 'h40';
   minDate: any;
+  valueEntered: boolean = true;
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
@@ -156,7 +157,12 @@ export class SingleDatePickerComponent implements AfterViewInit {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+        this.valueEntered = false;
       }
+    }
+    else {
+      this.form.controls[this.fields.key].setErrors(null);
+      this.valueEntered = true;
     }
   }
 }

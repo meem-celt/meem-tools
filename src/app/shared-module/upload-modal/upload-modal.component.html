@@ -21,7 +21,11 @@
                             (fileUploaded)="handleFileUpload($event)" 
                             (fileRemoved)="handleFileRemoved($event)">
                         </app-upload-component>
+                        <!--<div *ngIf="!fileLoaded" class="text-danger text-capitaliaze t-12 mt-2">
+                            <span class="icon icon3-Warningsvg ic-18"></span> This is a mandatory field.
+                        </div>-->
                     </div>
+                   
                     <!-- Form Column -->
                     <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7">
                         <div class="sbh-14 d-color mb-3">Document Details</div>
@@ -33,8 +37,11 @@
         <div class="modal-footer d-flex justify-content-end">
             <div>
                 <button (click)="closeModalWithoutReload()" class="btn cancel-btn sbh-14">Cancel</button>
-                <button *ngIf="!editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="submitForm()" class="btn btn-primary save-btn ml-2 sbh-14">Upload</button>
-                <button *ngIf="editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="editForm()" class="btn btn-primary save-btn ml-2 sbh-14">Update</button>
+                <!--<button *ngIf="!editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="submitForm()" class="btn btn-primary save-btn ml-2 sbh-14">Upload</button>-->
+                <button *ngIf="!editMode" (click)="submitForm()" class="btn btn-primary save-btn ml-2 sbh-14">Upload</button>                
+                <!--<button *ngIf="editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="editForm()" class="btn btn-primary save-btn ml-2 sbh-14">Update</button>-->
+                <button *ngIf="editMode" (click)="editForm()" class="btn btn-primary save-btn ml-2 sbh-14">Update</button>
+
             </div>
         </div>
     </div>
