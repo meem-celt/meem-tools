@@ -70,12 +70,12 @@ export const listPieWidgetConfig = {
     "action_items": {
         "view": "both",
         "highlighter": false,
-        "content_type": "actionItems",
+        "content_type": "actionItem",
         "dataUrl": {
-            "pending": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&expected_due_date__range={0}&status__name=pending&{3}",
-            "resolved": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}",
-            "created": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&created_date__range={0}&{3}",
-            "reopened": "core/actionItems/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}"
+            "pending": "core/actionItem/{4}expected_due_date__range={0}&status__name=pending&{3}",
+            "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name={2}&{3}",
+            "created": "core/actionItem/{4}created_date__range={0}&{3}",
+            "reopened": "core/actionItem/{4}status_modified_date__range={0}&status__name={2}&{3}"
         },
         "showIcon": false,
         "empty_state": "No action items {2}.",
@@ -143,10 +143,10 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "ticket",
         "dataUrl": {
-            "pending": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&expected_due_date__range={0}&status__name=pending&{3}",
-            "resolved": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}",
-            "created": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&created_date__range={0}&{3}",
-            "reopened": "core/ticket/{4}?fields=id,lead_name,advertiser__name,expected_due_date,status__name&status_modified_date__range={0}&status__name={2}&{3}"
+            "pending": "core/ticket/{4}expected_due_date__range={0}&status__name=pending&{3}",
+            "resolved": "core/ticket/{4}status_modified_date__range={0}&status__name={2}&{3}",
+            "created": "core/ticket/{4}created_date__range={0}&{3}",
+            "reopened": "core/ticket/{4}status_modified_date__range={0}&status__name={2}&{3}"
         },
         "showIcon": false,
         "empty_state": "No tickets {2}.",

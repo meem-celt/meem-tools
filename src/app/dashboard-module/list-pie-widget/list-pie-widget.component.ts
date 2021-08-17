@@ -7,6 +7,7 @@ import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc, differenceInMinutes, isPast } from 'date-fns';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-list-pie-widget',
@@ -121,17 +122,17 @@ export class ListPieWidgetComponent implements OnInit {
           break;
       }
 
-      if (status == 'pending') {
-        date1 = format(date1, 'yyyy-MM-dd');
-        date2 = format(date2, 'yyyy-MM-dd');
-      } else {
+      if (status == 'created') {
         date1 = date1.toISOString();
         date2 = date2.toISOString();
+      } else {
+        date1 = format(date1, 'yyyy-MM-dd');
+        date2 = format(date2, 'yyyy-MM-dd');
       }
 
       switch (this.selectedOption3['value']) {
         case 'my view':
-          view = 'assignees__in=' + this.user;
+          view = 'assignees=' + this.user;
           break;
         case 'team view':
           view = 'salesPersons__id__in=' + this.user;
@@ -175,7 +176,7 @@ export class ListPieWidgetComponent implements OnInit {
       if (statusTitle == 'Overdue' && this.selectedOption2['value'] == 'today') {
         this.data = [];
       } else {
-        let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view).replace("{4}", "");
+        let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view).replace("{4}", "?fields=id,lead_name,advertiser__name,expected_due_date,status__name&");
         await this.service.getListPieWidgetData(url).toPromise().then((result) => {
           this.data = result["results"];
         });
@@ -215,7 +216,7 @@ export class ListPieWidgetComponent implements OnInit {
       let data2 = this.config['data_pie_chart']['bottom_data'];
 
       for (let i = 0; i < data1.length; i++) {
-        let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates).replace("{2}", data1[i]['value']).replace("{3}", view).replace("{4}", "count/");
+        let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates).replace("{2}", data1[i]['value']).replace("{3}", view).replace("{4}", "count/?");
         await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
           this.count[data1[i]['title']] = result;
           pieData.push({ 'name': data1[i]['title'], 'data': result });
@@ -234,7 +235,7 @@ export class ListPieWidgetComponent implements OnInit {
 
       for (let i = 0; i < data2.length; i++) {
         today = data2[i]['value'] == 'pending' ? format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd') : startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString();
-        let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{2}", data2[i]['value']).replace("{3}", view).replace("{4}", "count/");
+        let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{2}", data2[i]['value']).replace("{3}", view).replace("{4}", "count/?");
         await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
           this.count[data2[i]['title']] = result;
         });
@@ -286,7 +287,7 @@ export class ListPieWidgetComponent implements OnInit {
     let url = '';
 
     if (this.type == 'tickets') {
-      url = window.location.protocol + "//" + window.location.host + "/tickets/ticketDetail/" + id;
+      url = "/tickets/ticketDetail/" + id;
     } else {
       let tabName = '';
       let formName = '';
@@ -306,10 +307,10 @@ export class ListPieWidgetComponent implements OnInit {
           break;
       }
 
-      url = window.location.protocol + "//" + window.location.host + "/channels?dtTabName=" + tabName + "&editRightPane=" + formName + "&editId=" + id;
+      url = "/channels?dtTabName=" + tabName + "&editRightPane=" + formName + "&editId=" + id;
     }
 
-    window.open(url);
+    window.open(window.location.protocol + "//" + window.location.host + environment.base_url + url);
   }
 
   dynamicFunction(functionName: string, arg1: Array<string>, arg2: any) {
