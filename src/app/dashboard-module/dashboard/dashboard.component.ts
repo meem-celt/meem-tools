@@ -84,6 +84,13 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       if (result && result.hasOwnProperty('results') && Array.isArray(result['results']) && result['results'].length === 1) {
         this.serializedData = result['results'][0]['cards'];
         this.newSerializedData = result['results'][0]['cards'];
+        let options = {
+          cellHeight: '108'
+        };
+      
+        setTimeout(() => {
+          GridStack.init(options);
+        }, 250);
       }
     });
     document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
@@ -96,13 +103,6 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    let options = {
-      cellHeight: '108'
-    };
-  
-    setTimeout(() => {
-      GridStack.init(options);
-    }, 100);
   }
 
   drag() {
