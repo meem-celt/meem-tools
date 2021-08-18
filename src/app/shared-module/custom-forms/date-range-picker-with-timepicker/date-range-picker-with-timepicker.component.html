@@ -1,6 +1,6 @@
 <div [formGroup]="form" class="form-group has-feedback" (clickOutside)="showDropDown = false;">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
-    <label class="control-label text-uppercase ts6" [attr.for]="fields.key"
+    <label class="control-label text-uppercase ts6" [attr.for]="fields.key"  [id]="fields.key+'label'"
         *ngIf="fields.showLabel && isSameComponent">{{fields.label}}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
         (click)="showDropDown = !showDropDown">

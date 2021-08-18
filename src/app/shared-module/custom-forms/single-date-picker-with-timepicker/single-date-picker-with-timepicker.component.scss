@@ -94,22 +94,3 @@
 ::ng-deep bs-datepicker-inline-container .bs-datepicker {
   position: unset;
 }
-
-.error {
-  border: 1px solid $danger_color;
-  box-sizing: border-box;
-  border-right: none;
-  border-radius: 6px;
-}
-
-.error:focus {
-  border: 2px solid $danger_color !important;
-  box-sizing: border-box !important;
-  border-radius: 6px;
-}
-.error-button {
-  border: 1px solid $danger_color !important;
-  border-left: none !important;
-  box-sizing: border-box !important;
-  background-color: transparent;
-}
