@@ -196,7 +196,7 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
-  //Function to Check Whether User has Entered Value
+  // Function to Check Whether User has Entered Value
   checkForUserInput(event: any) {
     if (!event.target.value) {
       if (this.fields.showIsRequired) {

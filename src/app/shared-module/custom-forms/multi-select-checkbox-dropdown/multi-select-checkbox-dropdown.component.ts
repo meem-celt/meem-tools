@@ -149,7 +149,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     }
   }
 
-  //Function to Check Whether User has Entered Value
+  // Function to Check Whether User has Entered Value
   checkForUserInput(event: any) {
     if (this.form.controls[this.fields.key].value.length < 1 || !event.target.value) {
       if (this.fields.showIsRequired) {

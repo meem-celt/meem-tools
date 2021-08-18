@@ -42,11 +42,14 @@
                 (imageCropped)="imageCropped($event)"
               >
               </image-cropper>
+              <div *ngIf="!valid"  class="text-danger text-capitaliaze t-12 mt-2">
+                <span class="icon icon3-Warningsvg ic-18"><span class="path1"><span class="path2"><span class="path3"></span></span></span></span> This is a mandatory field.
+            </div>
           </div>
           <div class="modal-footer d-flex justify-content-end">
             <div>
               <button (click)="closeModal()" class="btn cancel-btn sbh-14">Cancel</button>
-              <button (click)="uploadImage()" [disabled]="!formValid" class="btn btn-primary save-btn ml-2 sbh-14">Save
+              <button (click)="uploadImage()" class="btn btn-primary save-btn ml-2 sbh-14">Save
                 Changes</button>
             </div>
           </div>

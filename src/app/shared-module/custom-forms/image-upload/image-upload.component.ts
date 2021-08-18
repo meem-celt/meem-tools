@@ -24,6 +24,7 @@ export class ImageUploadComponent implements AfterViewInit {
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
   displayPicture: string;
+  valid = true;
 
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
@@ -35,7 +36,7 @@ export class ImageUploadComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      this.displayPicture = this.form.controls[this.fields.key].value;   
+      this.displayPicture = this.form.controls[this.fields.key].value;
       // this.getBase64Image(this.form.controls[this.fields.key].value);
     }
   }
@@ -102,21 +103,24 @@ export class ImageUploadComponent implements AfterViewInit {
   }
 
   uploadImage() {
-    // const form = new FormData();
-    let file = new File([base64ToFile(this.image64)], this.fileName);
-    this.displayPicture = this.image64;
-    // form.append('file', file, this.fileName);
-    this.modalRef.hide();
-    this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
-    this.form.controls[this.fields.key].setValue(file);
-    // this.apiService.postGenericAttachments(form).subscribe(result => {
-    //   if (result) {
-    //     // set value to form Control
-    //     this.displayPicture = result['file'];
-    //     this.form.controls[this.fields.key].setValue(result['id']);
-    //   }
-    // });
+    this.valid = this.checkForUserInput();
+    if (this.valid) {
+      // const form = new FormData();
+      let file = new File([base64ToFile(this.image64)], this.fileName);
+      this.displayPicture = this.image64;
+      // form.append('file', file, this.fileName);
+      this.modalRef.hide();
+      this.form.controls[this.fields.key].markAsDirty();
+      this.form.controls[this.fields.key].markAsTouched();
+      this.form.controls[this.fields.key].setValue(file);
+      // this.apiService.postGenericAttachments(form).subscribe(result => {
+      //   if (result) {
+      //     // set value to form Control
+      //     this.displayPicture = result['file'];
+      //     this.form.controls[this.fields.key].setValue(result['id']);
+      //   }
+      // });
+    }
   }
 
   // getBase64Image(imgUrl) {
@@ -137,5 +141,19 @@ export class ImageUploadComponent implements AfterViewInit {
 
   //     });
   // }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    if (!this.fileDropped) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
+        return false;
+      }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
+      return true;
+    }
+  }
 
 }

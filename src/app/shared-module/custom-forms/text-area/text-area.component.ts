@@ -11,20 +11,20 @@ export class TextAreaComponent implements AfterViewInit {
   @Input() form: FormGroup;
 
   constructor(private cdr: ChangeDetectorRef) { }
-  
-  ngAfterViewInit () {
-    if(this.fields.metaData && this.fields.metaData.disableByDefault) {
+
+  ngAfterViewInit() {
+    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
     }
-    if(this.fields.metaData && this.fields.metaData.type) {
+    if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
     }
 
-    if(this.form.controls[this.fields.key].value) {
-      if(typeof(this.form.controls[this.fields.key].value) === 'number') {
+    if (this.form.controls[this.fields.key].value) {
+      if (typeof (this.form.controls[this.fields.key].value) === 'number') {
         //checking if value has decimal value or not
-        const value = this.form.controls[this.fields.key].value%1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
+        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
         this.form.controls[this.fields.key].setValue(value);
       }
     }
@@ -32,7 +32,7 @@ export class TextAreaComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  onInput(event){
+  onInput(event) {
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
   }
@@ -45,18 +45,30 @@ export class TextAreaComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['checkIfTimeSelectedAlreadyPast']) {
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         const val = this.form.controls[this.fields.key].value;
-         if(new Date().getTime() - new Date(value).getTime() > 0) {
-            this.form.controls[this.fields.key].setErrors({'required':true});
-            this.form.controls[this.fields.key].setValue(val);
-            this.fields['showIsRequired'] = true;
-            this.fields['required'] = true;
-         } else {
-          this.form.controls[this.fields.key].setErrors({'required':false});
+        if (new Date().getTime() - new Date(value).getTime() > 0) {
+          this.form.controls[this.fields.key].setErrors({ 'required': true });
+          this.form.controls[this.fields.key].setValue(val);
+          this.fields['showIsRequired'] = true;
+          this.fields['required'] = true;
+        } else {
+          this.form.controls[this.fields.key].setErrors({ 'required': false });
           this.form.controls[this.fields.key].setValue(val);
           this.fields['showIsRequired'] = false;
           this.fields['required'] = false;
-         }
+        }
       });
+    }
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput(event: any) {
+    if (!event.target.value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
+      }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
     }
   }
 }

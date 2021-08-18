@@ -58,9 +58,22 @@ export class ToggleFieldComponent implements AfterViewInit {
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
+    this.checkForUserInput();
   }
 
   get sliderProperty() {
     return  (this.width - 25).toString().concat('px');
+  }
+
+   // Function to Check Whether User has Entered Value
+   checkForUserInput() {
+    if (!this.form.controls[this.fields.key].value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+      }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
+    }
   }
 }
