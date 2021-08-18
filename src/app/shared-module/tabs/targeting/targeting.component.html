@@ -34,6 +34,11 @@
     <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown ? '100%' : 'calc(100% - 200px)'"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <form [formGroup]="form" autocomplete="off" class="h-100">
+            <div class="mx-4">
+                <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-4 mt-2 font-italic note rounded" *ngIf="errorMessage">
+                    Fields are auto-populated with Global Targeting. You may override them, if required.
+                </div>
+            </div>
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
                 <div class="t-14 d-color" *ngIf="!presetShowDropDown">
                     {{tabName}}
