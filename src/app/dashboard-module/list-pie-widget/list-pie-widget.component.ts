@@ -447,7 +447,7 @@ export class ListPieWidgetComponent implements OnInit {
 
   meetingHighlighter(value: Array<string>, args1: string): string {
     let difference = differenceInMinutes(new Date(value[args1]), new Date());
-    return difference <= 30 && difference > 0  ? 'row-Highlight' : '';
+    return difference < 30 && difference >= 0  ? 'row-Highlight' : '';
   }
 
   dropdownEvent1(event) {
