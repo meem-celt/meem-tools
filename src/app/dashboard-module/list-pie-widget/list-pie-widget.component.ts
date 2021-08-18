@@ -83,9 +83,11 @@ export class ListPieWidgetComponent implements OnInit {
     }
     this.selectedOption1 = this.dropdownOptions1[0];
     this.title = this.type.replace("_", " ");
-    this.service.getUserProfileDetails().toPromise().then((result) => {
-      this.user = result['id'];
-      this.getData();
+    this.service.getUserProfileDetails().toPromise().then((res) => {
+      this.service.getSalesPersonId(res['id']).toPromise().then((result) => {
+        this.user = result['results'][0]['id'];
+        this.getData();
+      });
     });
   }
 
@@ -131,13 +133,13 @@ export class ListPieWidgetComponent implements OnInit {
 
       switch (this.selectedOption3['value']) {
         case 'my view':
-          view = 'assignees=' + this.user;
+          view = 'assignee' + (this.type == 'tickets' ? 's' : '') + '=' + this.user;
           break;
         case 'team view':
           view = 'my_team=true';
           break;
         case 'created by me':
-          view = 'salesPerson__id=' + this.user;
+          view = 'sales_person__user__id=' + this.user;
           break;
       }
     } else {
