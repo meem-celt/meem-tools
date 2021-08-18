@@ -153,11 +153,11 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   // Function to Check Whether User has Entered Value
   checkForUserInput(event: any) {
     if (!this.form.controls[this.fields.key].value || !event.target.value) {
-      //if (this.fields.showIsRequired) {
-      this.form.setErrors({ 'customError': 'This is a mandatory field' });
-      this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-      this.isValid = false;
-      //}
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+        this.isValid = false;
+      }
     } else {
       this.form.controls[this.fields.key].setErrors(null);
       this.isValid = true;

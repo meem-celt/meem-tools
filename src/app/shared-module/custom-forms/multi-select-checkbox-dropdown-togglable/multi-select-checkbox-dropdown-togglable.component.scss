@@ -104,3 +104,15 @@ input:not(:placeholder-shown) {
   max-height: 200px;
   overflow-y: auto;
 }
+
+.error {
+  border: 1px solid #fd0f36 !important;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+
+.error:focus {
+  border: 2px solid #fd0f36 !important;
+  box-sizing: border-box !important;
+  border-radius: 6px;
+}

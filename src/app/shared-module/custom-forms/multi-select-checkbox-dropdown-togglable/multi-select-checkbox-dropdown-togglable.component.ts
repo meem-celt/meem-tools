@@ -19,6 +19,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
   next = 0;
   initial_state = true;
   fetchDropdOwnData = false;
+  valid = true;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -293,11 +294,17 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
 
   // Function to Check Whether User has Entered Value
   checkForUserInput(event: any) {
-    if (this.form.controls[this.fields.key].value.length < 1 || !event.target.value) {
+    if (!this.form.controls[this.fields.key].value || !event.target.value || event.target.value == 'on') {
       if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+        if (this.form.controls[this.fields.key].value.length < 1) {
+          this.form.setErrors({ 'customError': 'This is a mandatory field' });
+          this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+          this.valid = false;
+        }
       }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
+      this.valid = true;
     }
   }
 }
