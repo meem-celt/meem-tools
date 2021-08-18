@@ -1,20 +1,20 @@
 <div *ngIf="fieldControl.invalid" class="text-danger text-capitaliaze t-12 mt-2">
     <div *ngIf="fieldControl.errors.minlength">
-        <span class="icon3-Warningsvg ic-18"><span class="path1"></span><span class="path2"></span><span
+        <span class="icon3-Warningsvg ic-18 error"><span class="path1"></span><span class="path2"></span><span
                 class="path3"></span></span> {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters
         long.
     </div>
     <div *ngIf="fieldControl.errors.maxlength">
-        <span class="icon3-Warningsvg ic-18"><span class="path1"></span><span class="path2"></span><span
+        <span class="icon3-Warningsvg ic-18 error"><span class="path1"></span><span class="path2"></span><span
                 class="path3"></span></span> {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters
         long.
     </div>
     <div *ngIf="fieldControl.errors.pattern">
-        <span class="icon3-Warningsvg ic-18"><span class="path1"></span><span class="path2"></span><span
+        <span class="icon3-Warningsvg ic-18 error"><span class="path1"></span><span class="path2"></span><span
                 class="path3"></span></span> Please enter a valid {{ fields.errorLabel }}.
     </div>
     <div [hidden]="!fieldControl.errors.customError">
-        <span class="icon3-Warningsvg ic-18"><span class="path1"></span><span class="path2"></span><span
+        <span class="icon3-Warningsvg ic-18 error"><span class="path1"></span><span class="path2"></span><span
                 class="path3"></span></span> {{ fieldControl.errors.customError }}.
     </div>
 </div>

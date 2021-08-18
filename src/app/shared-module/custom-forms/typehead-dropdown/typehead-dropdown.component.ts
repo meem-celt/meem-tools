@@ -25,6 +25,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
+  valid = true;
 
   constructor(private service: ApiService,
     private route: Router,
@@ -40,6 +41,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
+
+      console.log(this.fields);
     }
 
     this.setInitialValueDynamically();
@@ -603,7 +606,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
+        this.valid = false;
       }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
+      this.valid = true;
     }
   }
 }
