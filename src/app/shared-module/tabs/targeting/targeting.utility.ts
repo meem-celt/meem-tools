@@ -172,12 +172,12 @@ export class TargetingUtlity {
         return processedFields;
     }
 
-    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations,formWizard) {
+    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations, formWizard) {
         let includedTargetingPresets = [];
         let excludedTargetingPresets = [];
         let data = {};
         let submissionData = {};
-        let localStorageData = {}; 
+        let localStorageData = {};
         Object.assign(data, form.value);
         Object.keys(allFormConfigurations).forEach(result => {
             if (result === 'trackersAndUrl') {
@@ -198,7 +198,7 @@ export class TargetingUtlity {
                     } else {
                         if (formWizard) { localStorageData[field.key] = form.value[field.key]; }
                         else {
-                        submissionData[field.key] = form.value[field.key];
+                            submissionData[field.key] = form.value[field.key];
                             if (!form.value[field.key]) {
                                 submissionData[field.key] = field.metaData.defaultValue;
                             }
@@ -211,8 +211,8 @@ export class TargetingUtlity {
                         if (field.metaData.type === 'include') {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
-                                    if(formWizard) {
-                                        let type = { 'code': result, "name": ele.type_name};
+                                    if (formWizard) {
+                                        let type = { 'code': result, "name": ele.type_name };
                                         includedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
                                     } else {
                                         includedTargetingPresets.push(ele['id']);
@@ -222,8 +222,8 @@ export class TargetingUtlity {
                         } else if (field.metaData.type === 'exclude') {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
-                                    if(formWizard) {
-                                        let type = { 'code': result, "name": ele.type_name};
+                                    if (formWizard) {
+                                        let type = { 'code': result, "name": ele.type_name };
                                         excludedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
                                     } else {
                                         excludedTargetingPresets.push(ele['id']);
@@ -233,8 +233,8 @@ export class TargetingUtlity {
                         } else if (field.metaData.type === 'allInclude') {
                             if (data.hasOwnProperty(field.key) && data[field.key]) {
                                 data[field.key].forEach(ele => {
-                                    if(formWizard) {
-                                        let type = { 'code': field.key, "name": ele.type_name};
+                                    if (formWizard) {
+                                        let type = { 'code': field.key, "name": ele.type_name };
                                         includedTargetingPresets.push({ ...ele, isActive: true, ordering_field: 1, show_in_ui: true, type: type });
                                     } else {
                                         includedTargetingPresets.push(ele['id']);
@@ -244,14 +244,14 @@ export class TargetingUtlity {
                         }
                     } else {
                         allFormConfigurations[result][0].fields.forEach(field => {
-                            if(data.hasOwnProperty(field.key)) {
-                                if(formWizard) {
-                                    if(!localStorageData[result]) {
+                            if (data.hasOwnProperty(field.key)) {
+                                if (formWizard) {
+                                    if (!localStorageData[result]) {
                                         localStorageData[result] = {};
                                     }
                                     localStorageData[result][field.key] = data[field.key];
                                 } else {
-                                  submissionData[field.key] = data[field.key];
+                                    submissionData[field.key] = data[field.key];
                                 }
                             }
                         });
@@ -259,17 +259,17 @@ export class TargetingUtlity {
                 });
             }
         });
-    
+
         // frequency caps
         let t = [];
         if (data.hasOwnProperty('frequencytable') && data['frequencytable']) {
             data['frequencytable'].forEach(ele => {
-                if(formWizard) {
+                if (formWizard) {
                     if (ele['timeUnit'] && ele.impressions) {
                         t.push(ele)
                     }
                 } else {
-                    if(ele['timeUnit'] && ele.impressions) {
+                    if (ele['timeUnit'] && ele.impressions) {
                         const d = {
                             'timeUnit': ele['timeUnit']['id'],
                             'impressions': ele.impressions
@@ -279,7 +279,7 @@ export class TargetingUtlity {
                 }
             });
         }
-        if(formWizard) {
+        if (formWizard) {
             localStorageData['includedTargetingPresets'] = includedTargetingPresets;
             localStorageData['excludedTargetingPresets'] = excludedTargetingPresets;
             localStorageData['lineItemFrequencyCaps'] = t;
@@ -289,14 +289,14 @@ export class TargetingUtlity {
             submissionData['lineItemFrequencyCaps'] = t;
         }
 
-        if(formWizard) {
+        if (formWizard) {
             // Get the initial object, append new values, and set it back to local storage.
             let currentVal = JSON.parse(localStorage.getItem('lineItem'));
             let newVal = { ...currentVal, ...localStorageData }
             localStorage.setItem('lineItem', JSON.stringify(newVal));
 
         }
-        if(!formWizard) {
+        if (!formWizard) {
             return submissionData;
         }
     }
@@ -362,6 +362,44 @@ export class TargetingUtlity {
         return sectionKeyValue;
     }
 
+    public static appendToTargetingStructure(submissionData, form__name, rules, targeting_structure) {
+        if (submissionData['targetingJSON']['custom_parameter_targeting'].find(item => item.parameterName === preset.form__name)) {
+            let idx = submissionData['targetingJSON']['custom_parameter_targeting'].findIndex(item => item.parameterName === preset.form__name);
+            submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'] = [];
+            submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'].push(rules);
+        } else {
+            targeting_structure['rules'] = rules;
+            submissionData['targetingJSON']['custom_parameter_targeting'].push(targeting_structure);
+        }
+    }
+
+    public static getCustomParameterRules(key, values, form__name, submissionData) {
+        let targeting_structure = {
+            'parameterName': form__name,
+            'ignoreParent': false,
+        };
+        let rules = [];
+        if (key.includes('include')) {
+            for (let val of values) {
+                let obj = {
+                    "value": val.name,
+                    "ruleType": "AT_LEAST_ONE_OF"
+                }
+                rules.push(obj);
+            }
+            this.appendToTargetingStructure(submissionData, form__name, rules, targeting_structure);
+        } else if (key.includes('exclude')) {
+            for (let val of values) {
+                let obj = {
+                    "value": val.name,
+                    "ruleType": "NONE_OF"
+                }
+                rules.push(obj);
+            }
+            this.appendToTargetingStructure(submissionData, form__name, rules, targeting_structure);
+        }
+    }
+
     public static getSubmissionDataForGoalTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues,
         keyValuesTargeting, dayPartTargetingValues, timeZoneValue, formWizard = false, service: ApiService = null) {
         let dayOfWeekMapping;
@@ -374,15 +412,15 @@ export class TargetingUtlity {
         if (targetingId) {
             submissionData['campaign_ad_target_id'] = targetingId;
         }
-        submissionData['targetingJSON'] = {};
+        submissionData['targetingJSON'] = { 'custom_parameter_targeting': [] };
         activePresetType.forEach(preset => {
-            if (allFormConfigurations[preset.form__name] && Array.isArray(allFormConfigurations[preset.form__name][0]) && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
+            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
                 if (!allFormConfigurations[preset.form__name][0].isArray) {
                     submissionData['targetingJSON'][preset.form__name] = {};
                     allFormConfigurations[preset.form__name][0].fields.forEach(form => {
                         const key = form.key;
                         let values = [];
-                        if(key === 'allowedCities' || key === 'deniedCities' || key === 'allowedRegions' || key === 'deniedRegions') {
+                        if (key === 'allowedCities' || key === 'deniedCities' || key === 'allowedRegions' || key === 'deniedRegions') {
                             if (currentForm.value[key]) {
                                 currentForm.value[key].filter(val => {
                                     if (formWizard) {
@@ -396,18 +434,22 @@ export class TargetingUtlity {
                             }
                         } else {
                             if (currentForm.value[key]) {
-                                currentForm.value[key].filter(val => {
-                                    if (formWizard) {
-                                        values.push(val);
-                                    } else {
-                                        if (val.hasOwnProperty('id')) {
-                                            values.push(val['id']);
+                                if (preset.meta && preset.meta['custom_parameter_targeting']) {
+                                    this.getCustomParameterRules(key, currentForm.value[key], preset.form__name, submissionData);
+                                } else {
+                                    currentForm.value[key].filter(val => {
+                                        if (formWizard) {
+                                            values.push(val);
+                                        } else {
+                                            if (val.hasOwnProperty('id')) {
+                                                values.push(val['id']);
+                                            }
                                         }
-                                    }
-                                });
+                                    });
+                                    submissionData['targetingJSON'][preset.form__name][key] = values;
+                                }
                             }
                         }
-                        submissionData['targetingJSON'][preset.form__name][key] = values;
                     });
                 } else {
                     submissionData['targetingJSON'][preset.form__name] = {};
@@ -437,8 +479,7 @@ export class TargetingUtlity {
                             }
                         }
                         submissionData['targetingJSON'][preset.form__name] = keyValueArr;
-                    }
-                    else if (preset.form__name === 'videoPositionTargeting') {
+                    } else if (preset.form__name === 'videoPositionTargeting') {
                         let targetedPositions = [];
                         const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
                         if (Object.keys(formValues).some(key => formValues[key] !== undefined)) {
@@ -500,20 +541,39 @@ export class TargetingUtlity {
                                     dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
                                     currentFormValues['dayPartTargeting']['timeZone'];
                                 });
-                            } 
+                            }
                         }
                         submissionData['targetingJSON'][preset.form__name] = dayPartValue;
+                    } else if (preset.meta && preset.meta['custom_parameter_targeting']) {
+
+                    } else if (preset.meta && preset.meta['parentKey']) {
+                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
+                        let valueArr = [];
+                        if (formValues && Array.isArray(formValues)) {
+                            formValues.forEach(value => {
+                                if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
+                                    if (value['access'] && value['access'].hasOwnProperty('id')) {
+                                        value['access'] = value['access']['name'];
+                                    }
+                                    valueArr.push(value);
+                                }
+                            });
+                        }
+                        submissionData['targetingJSON'][preset.meta['parentKey']] = {};
+                        submissionData['targetingJSON'][preset.meta['parentKey']][preset.form__name] = valueArr;
                     } else {
                         const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
                         let valueArr = [];
-                        formValues.forEach(value => {
-                            if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
-                                if (!formWizard && value['timeUnit'].hasOwnProperty('id')) {
-                                    value['timeUnit'] = value['timeUnit'].id;
+                        if (formValues && Array.isArray(formValues)) {
+                            formValues.forEach(value => {
+                                if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
+                                    if (!formWizard && value['timeUnit'] && value['timeUnit'].hasOwnProperty('id')) {
+                                        value['timeUnit'] = value['timeUnit'].id;
+                                    }
+                                    valueArr.push(value);
                                 }
-                                valueArr.push(value);
-                            }
-                        });
+                            });
+                        }
                         submissionData['targetingJSON'][preset.form__name] = valueArr;
                     }
                 }
@@ -523,7 +583,7 @@ export class TargetingUtlity {
         return submissionData;
     }
 
-    setData(currentForm,key,param,formWizard,values) {
+    setData(currentForm, key, param, formWizard, values) {
         if (currentForm.value[key]) {
             currentForm.value[key].filter(val => {
                 if (formWizard) {
@@ -536,10 +596,10 @@ export class TargetingUtlity {
             });
         }
     }
-        
+
     public static checkIfArrayOfObject(value) {
-        let isArray = value.days.some(el => typeof(el) === 'object');
-        if(isArray) {
+        let isArray = value.days.some(el => typeof (el) === 'object');
+        if (isArray) {
             value.days = value.days.map(el => { return el.name });
         }
         return value;
