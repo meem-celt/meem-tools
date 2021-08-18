@@ -31,7 +31,7 @@ export class RevenueLineChartComponent implements OnInit {
   @Input() graphHeight;
   @Input() overallParams;
   @Output() public isResultArrived = new EventEmitter<{}>();
-
+  @Output() public optionChanged = new EventEmitter<{}>();
   @Input() selectedDimensionMetric;
   @Output() public changedDimensionMetric = new EventEmitter<any>();
 
@@ -259,7 +259,7 @@ export class RevenueLineChartComponent implements OnInit {
   resetFilters() {
     this.resetDate();
     this.selectedYear =  String(new Date().getFullYear()).concat(' (This year)');
-    this.selectedMetric = this.dropdownMetrics[1];
+    this.selectedMetric = this.dropdownMetrics[2];
     this.selectedDimension = this.dimensionFilterOptions[0];
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
@@ -277,6 +277,7 @@ export class RevenueLineChartComponent implements OnInit {
     this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.selectedDrilldown = 'All';
     this.changeDimension(this.selectedDimension);
+    this.optionChanged.emit(this.selectedMetric);
   }
 
   actionPerformed(dir) {

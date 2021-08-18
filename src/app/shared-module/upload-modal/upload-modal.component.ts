@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'app-upload-modal',
   templateUrl: './upload-modal.component.html',
@@ -62,7 +63,8 @@ export class UploadModalComponent {
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private utilService: UtilsService
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       if (result['isOpened'] === true && !this.closedFromPane) {
@@ -277,21 +279,6 @@ export class UploadModalComponent {
     }
   }
 
-  setToast(msg) {
-    this.snackbarService.add({
-      msg: msg,
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
-    this.closeModal();
-  }
-
   submitForm() {
     let lead;
     let form;
@@ -360,17 +347,7 @@ export class UploadModalComponent {
               this.checkIfAllDocsUploaded();
             }, err => {
               if (err && err['error'] && err['error']['screenshot']) {
-                this.snackbarService.add({
-                  msg: err.error.screenshot[0],
-                  action: [
-                    {
-                      text: "Close",
-                      onClick: () => {
-                        this.snackbarService.clear();
-                      }
-                    }],
-                  timeout: 2000
-                });
+                this.utilService.setToast(err.error.screenshot[0],'error');
               }
             });
           } else {
@@ -418,17 +395,7 @@ export class UploadModalComponent {
 
   checkIfAllDocsUploaded(edit = false) {
      if (this.uploadOverallFormLength && this.successUpload && (this.successUpload === this.uploadOverallFormLength)) {
-      this.snackbarService.add({
-        msg: edit ? 'Document metadata has been edited.' : 'Document successfully uploaded.',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 2000
-      });
+      this.utilService.setToast(edit ? 'Document metadata has been edited.' : 'Document successfully uploaded.','success');
       this.uploadOverallFormLength = 0;
       this.closeModal();
     }
@@ -612,32 +579,12 @@ export class UploadModalComponent {
   }
 
   showDeleteSuccessToast() {
-    this.snackbarService.add({
-      msg: 'Document deleted successfully.',
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
+    this.utilService.setToast('Document deleted successfully.','success');
     this.closeModal();
   }
 
   showDeleteFailureToast() {
-    this.snackbarService.add({
-      msg: 'Document could not be deleted.',
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
+    this.utilService.setToast('Document could not be deleted.','error');
     this.closeModal();
   }
 

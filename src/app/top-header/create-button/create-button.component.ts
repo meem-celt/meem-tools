@@ -113,7 +113,7 @@ export class CreateButtonComponent implements OnInit {
         if (isDisabled) {
           this.isConfigDisabled = isDisabled;
           if (config['snackbarMessage']) {
-            this.utilService.setToast(config['snackbarMessage']);
+            this.utilService.setToast(config['snackbarMessage'],'error');
           }
           return;
         }

@@ -75,6 +75,8 @@ export class AppConfig {
     public readonly addbuttonconfig = this.gethost() + 'cosmetix/addButtonConfigs/?noPagination=true&identifier__name=';
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
     public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
+    public readonly proposal = this.gethost() + 'core/proposal/';
+    public readonly proposalLineItem = this.gethost() + 'core/proposal_lineitem/';
     public readonly adservers = this.gethost() + 'adservers/';
     public readonly requestResetPassword = this.gethost() + 'accounts/password/reset-password/';
     public readonly submitResetPasswordKey = this.gethost() + 'accounts/password/reset-password-key/';
