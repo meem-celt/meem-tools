@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Tab } from 'src/app/shared-module/_model/tab.model';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -18,8 +19,9 @@ export class SettingsComponent implements OnInit, AfterViewInit {
   tabType = "organizationLogo";
   height = '600px';
   limit = 14;
-  menu = [];
+  menu: Tab[];
   activeMenu: any;
+  navTabReloadSubscription: any;
 
   constructor(
     private dataShare: DataShareService,
@@ -34,6 +36,11 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
     document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+    this.navTabReloadSubscription = this.dataShare.getNavTabReload().subscribe(result => {
+      if (result) {
+        this.loadTabFromSubscription(result);
+      }
+    });
   }
 
   getSettingsList() {
@@ -45,12 +52,25 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  loadTabFromSubscription(result) {
+    if (this.menu) {
+      this.activeMenu = this.menu.find(item => item.displayName ? item.displayName === result : item.name === result);
+    } else {
+      setTimeout(() => {
+        this.loadTabFromSubscription(result);
+      }, 100);
+    }
+  }
+
   ngAfterViewInit() {
     this.setDataTableDisplayMeta();
   }
 
   ngOnDestroy() {
     document.getElementsByTagName('body')[0].style.removeProperty('background');
+    if (this.navTabReloadSubscription) {
+      this.navTabReloadSubscription.unsubscribe();
+    }
   }
 
   setDataTableDisplayMeta() {

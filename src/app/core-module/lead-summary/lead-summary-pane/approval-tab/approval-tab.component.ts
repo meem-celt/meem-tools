@@ -22,6 +22,11 @@ export class ApprovalTabComponent implements OnInit {
   is_no_approval_required = false;
   currentUserUsername;
   typeName = 'lead';
+  confirmModalText;
+  cancelText = 'Cancel';
+  submitText = 'Approve';
+  approverAction;
+  windowWidth = window.innerWidth;
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   constructor(private apiService: ApiService,
@@ -55,6 +60,7 @@ export class ApprovalTabComponent implements OnInit {
         Object.keys(res.groups).forEach((data, index) => {
           let group = {};
           group['isApproved'] = res.groups[data]['approvalStatusForGroup'] ? true : false;
+          group['isRejected'] = res.groups[data]['rejectionStatusForGroup'] ? true : false;
           group['name'] = data;
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
@@ -81,32 +87,58 @@ export class ApprovalTabComponent implements OnInit {
     this.isApprovalStateOpen[i] = $event;
   }
 
-  approveLead() {
+  approveOrRejectLead() {
     if (this.approverGroup) {
       const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
       if (approver && approver[0].approver_id) {
         let data = {
           "approver_id": approver[0].approver_id,
-          "approve": true
         }
+        if (this.approverAction === 'Approve') {
+          data['approve'] = true;
+        } else if (this.approverAction === 'Reject') {
+          data['reject'] = true;
+        }
+
         this.isLeadApproving = true;
         this.apiService.setApprovalStatus(this.leadId, data).subscribe(res => {
           if (res) {
             this.approvalTable = [];
             this.initialLoad = false;
             this.isLeadApproving = false;
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
-            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully','success');
           }
         }, err => {
           this.isLeadApproving = false;
           this.modalService.hide(22);
-          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved','error');
         });
       } else {
-        this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id');
+        this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
+      }
+    } else {
+      if(this.approverAction === 'Revoke') {
+        this.isLeadApproving = true;
+        this.apiService.revokeLeadApprovals(this.leadId).subscribe(res => {
+          if(res) {
+            this.initialLoad = false;
+            this.isLeadApproving = false;
+            this.approvalTable = [];
+            this.dataShare.closeDialogBox();
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
+            this.dataShare.toggleReloadDatatable(true);
+            this.getApprovalStatus(this.leadId);
+          }
+        }, err => {
+          if(err) {
+            this.isLeadApproving = false;
+            this.dataShare.closeDialogBox();
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
+          }
+        });
       }
     }
   }
@@ -115,22 +147,44 @@ export class ApprovalTabComponent implements OnInit {
     this.modalService.hide(22);
   }
 
-  openConfirmModal(group) {
+  openConfirmModal(group, buttonName) {
+    switch (buttonName) {
+      case ('Approve'):
+        this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
+        this.submitText = 'Approve';
+        this.approverAction = 'Approve';
+        break;
+      case ('Reject'):
+        this.confirmModalText = 'Are you sure you want to reject ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
+        this.submitText = 'Reject';
+        this.approverAction = 'Reject';
+        break;
+      case ('Revoke Approval'):
+          this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+          this.submitText = 'Revoke';
+          this.approverAction = 'Revoke';
+          break;  
+    }
     this.approverGroup = group;
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
-
-  setToast(msg) {
-    this.snackbarService.add({
-      msg: msg,
-      action: [
+    this.dataShare.showDialogBox({
+      icon: 'icon2-warning',
+      title: this.submitText + ' Confirmation',
+      message: this.confirmModalText,
+      actions: [
         {
-          text: "Close",
+          text: 'Cancel',
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: this.submitText,
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: false,
           onClick: () => {
-            this.snackbarService.clear();
+            this.approveOrRejectLead();
           }
-        }],
-      timeout: 2000
+        }
+      ]
     });
   }
+
 }

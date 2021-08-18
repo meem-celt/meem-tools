@@ -1,5 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -50,6 +51,7 @@ export class TextBoxComponent implements AfterViewInit {
       }
     });
     this.addFilterParams();
+    this.changeLabelBasedOnLeadCurrency();
     this.cdr.detectChanges();
   }
 
@@ -180,5 +182,16 @@ export class TextBoxComponent implements AfterViewInit {
          }
        }
     }
-  } 
+  }
+  
+  changeLabelBasedOnLeadCurrency() {
+    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
+    if (lead) {
+      this.service.getLead(lead.toString(), {'fields': 'display_currency_exchange'}).subscribe(result => {
+        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
+          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
+        }
+      });
+    }
+  }
 }

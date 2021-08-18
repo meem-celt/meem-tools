@@ -2,10 +2,7 @@
 
 .revenue-bar-chart {
     height: 416px;
-    margin: 12px 0;
     flex-direction: column;
-    background-color: $dashboard-widget-bg;
-    border-radius: 6px;
     .options-row {
         height: 50px;
         margin: 0 16px;
@@ -71,16 +68,29 @@
     }
     .graph-prev {
         cursor: pointer;
-        position: relative;
-        bottom: 40px;
-        left: 50px;
+        position: absolute;
+        z-index: 999;
+        opacity: 0.5;
+        top: 50%;
+        left: 0%;
+        margin-left: 5px;
+        transform: translate(0, -50%);
+        &:hover {
+            opacity: 1;  
+        }
     }
     
     .graph-next {
         cursor: pointer;
-        position: relative;
-        bottom: 40px;
-        left: 97%;
+        position: absolute;
+        opacity: 0.5;
+        top: 50%;
+        right: 0%;
+        margin-right: 5px;
+        transform: translate(0, -50%);
+        &:hover {
+          opacity: 1;  
+        }
     }
 }
 

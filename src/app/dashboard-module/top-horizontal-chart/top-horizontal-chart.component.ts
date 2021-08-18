@@ -28,7 +28,7 @@ export class TopHorizontalChartComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
 
 
   currentYear = new Date().getFullYear();
@@ -234,20 +234,16 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.revenueGraphData.forEach(chart => {
-        chart.options.height = '358px';
-      })
-    } else {
-      this.expand = true;
-      this.revenueGraphData.forEach(chart => {
-        chart.options.height = '598px';
-      })
-    }
+    this.expand = !this.expand;
     this.resultArrived = false;
-    this.expandDashboardGraph.emit({ component: 'top-horizontal-chart', expand: this.expand });
     this.toggleMonthAndYear(true);
+    this.expandDashboardGraph.emit();
+    
+    setTimeout(() => {
+      this.revenueGraphData.forEach(chart => {
+        chart.options.height = this.expand ? '598px' : '298px';
+      })
+    }, this.expand ? 150 : 250);
   }
 
   changeDimension(value) {
