@@ -600,7 +600,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
   }
 
-  //Function to Check Whether User has Entered Value
+  // Function to Check Whether User has Entered Value
   checkForUserInput() {
     if (!this.form.controls[this.fields.key].value) {
       if (this.fields.showIsRequired) {
