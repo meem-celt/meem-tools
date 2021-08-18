@@ -221,6 +221,24 @@ export class TargetingComponent {
               });
             }
           }
+          /* For Invidi Custom Paramter Targeting */
+          if ("custom_parameter_targeting" in this.targetingData) {
+            result.results[0] && result.results[0].fields.forEach(key => {
+              if (key.metaData.type === 'include') {
+                let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
+                let values = form_data && form_data.rules ? form_data.rules.filter(item => item.ruleType === 'AT_LEAST_ONE_OF') : [];
+                if (this.formValues[form_name]) {
+                  this.formValues[form_name][key.key] = values;
+                }
+              } else if (key.metaData.type === 'exclude') {
+                let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
+                let values = form_data && form_data.rules.filter(item => item.ruleType === 'NONE_OF');
+                if (this.formValues[form_name]) {
+                  this.formValues[form_name][key.key] = values;
+                }              
+              } 
+            })
+          }
           this.loadForm(form_name);
         }
         if (this.formLoaderCounter % this.activePresetType.length === 0) {

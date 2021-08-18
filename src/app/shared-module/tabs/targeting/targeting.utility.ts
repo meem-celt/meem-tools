@@ -363,8 +363,8 @@ export class TargetingUtlity {
     }
 
     public static appendToTargetingStructure(submissionData, form__name, rules, targeting_structure) {
-        if (submissionData['targetingJSON']['custom_parameter_targeting'].find(item => item.parameterName === preset.form__name)) {
-            let idx = submissionData['targetingJSON']['custom_parameter_targeting'].findIndex(item => item.parameterName === preset.form__name);
+        if (submissionData['targetingJSON']['custom_parameter_targeting'].find(item => item.parameterName === form__name)) {
+            let idx = submissionData['targetingJSON']['custom_parameter_targeting'].findIndex(item => item.parameterName === form__name);
             submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'] = [];
             submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'].push(rules);
         } else {
