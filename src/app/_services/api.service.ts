@@ -676,6 +676,6 @@ export class ApiService {
   }
 
   getSalesPersonId(userId: string) {
-    return this.http.get<any>(this.config.salesPersonId + userId, { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
   }
 }

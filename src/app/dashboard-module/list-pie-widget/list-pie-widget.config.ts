@@ -44,7 +44,16 @@ export const listPieWidgetConfig = {
         "view": "list",
         "highlighter": true,
         "content_type": "dsrmeeting",
-        "dataUrl": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1",
+        "dataUrl": [
+            {
+                "name": "created",
+                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1"
+            },
+            {
+                "name": "attendee",
+                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPersons__in={1}&meetingDateTime__range={0}&depth=1"
+            }
+        ],
         "showIcon": false,
         "empty_state": "No meetings scheduled.",
         "data": {
