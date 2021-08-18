@@ -62,7 +62,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       el.setAttribute("gs-x", "0");
       el.setAttribute("gs-y", "0");
       el.setAttribute("gs-w", "12");
-      el.setAttribute("gs-h", ((maxHeight["y_axis"] + maxHeight["height"]) < 6 ? (maxHeight["y_axis"] + maxHeight["height"]) : 6).toString());
+      el.setAttribute("gs-h", ((maxHeight["y_axis"] + maxHeight["height"]) < 7 ? (maxHeight["y_axis"] + maxHeight["height"]) : 7).toString());
     } else {
       // el.setAttribute("draggable", "true");
       el.setAttribute("gs-x", this.expanded[0]["x_axis"].toString());
