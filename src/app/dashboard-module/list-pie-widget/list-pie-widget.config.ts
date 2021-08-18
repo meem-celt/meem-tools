@@ -44,7 +44,7 @@ export const listPieWidgetConfig = {
         "view": "list",
         "highlighter": true,
         "content_type": "dsrmeeting",
-        "dataUrl": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPerson__user__id={1}&meetingDateTime__range={0}&depth=1",
+        "dataUrl": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1",
         "showIcon": false,
         "empty_state": "No meetings scheduled.",
         "data": {
@@ -77,10 +77,9 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "actionItem",
         "dataUrl": {
-            "pending": "core/actionItem/{4}expected_due_date__range={0}&status__name={2}}&{3}",
-            "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name={2}&{3}",
-            "created": "core/actionItem/{4}created_date__range={0}&{3}",
-            "reopened": "core/actionItem/{4}status_modified_date__range={0}&status__name={2}&{3}"
+            "pending": "core/actionItem/{4}expected_due_date__range={0}&status__name!=Completed&{3}",
+            "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name=Completed&{3}",
+            "created": "core/actionItem/{4}created_date__range={0}&{3}"
         },
         "showIcon": false,
         "empty_state": "No action items {2}.",
@@ -135,10 +134,6 @@ export const listPieWidgetConfig = {
                 {
                     "title": "SLA Ending Today",
                     "value": "pending"
-                },
-                {
-                    "title": "Re-opened Today",
-                    "value": "reopened"
                 }
             ]
         }
@@ -148,10 +143,9 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "ticket",
         "dataUrl": {
-            "pending": "core/ticket/{4}expected_due_date__range={0}&status__name={2}&{3}",
-            "resolved": "core/ticket/{4}status_modified_date__range={0}&status__name={2}&{3}",
-            "created": "core/ticket/{4}created_date__range={0}&{3}",
-            "reopened": "core/ticket/{4}status_modified_date__range={0}&status__name={2}&{3}"
+            "pending": "core/ticket/{4}expected_due_date__range={0}&status__name!=Completed&{3}",
+            "resolved": "core/ticket/{4}status_modified_date__range={0}&status__name=Completed&{3}",
+            "created": "core/ticket/{4}created_date__range={0}&{3}"
         },
         "showIcon": false,
         "empty_state": "No tickets {2}.",
@@ -206,10 +200,6 @@ export const listPieWidgetConfig = {
                 {
                     "title": "SLA Ending Today",
                     "value": "pending"
-                },
-                {
-                    "title": "Re-opened Today",
-                    "value": "reopened"
                 }
             ]
         }

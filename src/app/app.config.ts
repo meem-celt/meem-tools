@@ -77,5 +77,6 @@ export class AppConfig {
     public readonly adservers = this.gethost() + 'adservers/';
     public readonly requestResetPassword = this.gethost() + 'accounts/password/reset-password/';
     public readonly submitResetPasswordKey = this.gethost() + 'accounts/password/reset-password-key/';
+    public readonly salesPersonId = this.gethost() + 'core/salesPerson/?fields=id&user
     public readonly dashboard = this.gethost() + 'cosmetix/dashboard/';
 }
