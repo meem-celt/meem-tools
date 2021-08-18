@@ -90,7 +90,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   updateControllerValueIfOnlyIDExists() {
     let params = {};
 
-    if (this.valueDropDown && typeof this.valueDropDown === "object" && !this.valueDropDown.some(isNaN)) {
+    if (this.valueDropDown && Array.isArray(this.valueDropDown) && !this.valueDropDown.some(isNaN)) {
       if (this.valueDropDown.length > 0) {
         params = { "id__in": this.valueDropDown.join(",") };
       }
