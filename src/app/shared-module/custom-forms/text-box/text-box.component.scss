@@ -93,13 +93,13 @@ input:disabled, input[disabled]{
  }
 
  .error {
-    border: 1px solid #FD0F36;
+    border: 1px solid $danger_color;
     box-sizing: border-box;
     border-radius: 6px;
  }
 
  .error:focus {
-    border: 2px solid #FD0F36 !important;
+    border: 2px solid $danger_color !important;
     box-sizing: border-box !important;
     border-radius: 6px;
  }

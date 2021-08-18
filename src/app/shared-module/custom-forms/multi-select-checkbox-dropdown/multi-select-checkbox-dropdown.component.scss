@@ -97,13 +97,13 @@
   }
 
   .error {
-    border: 1px solid #fd0f36 !important;
+    border: 1px solid $danger_color !important;
     box-sizing: border-box !important;
     border-radius: 6px !important;
   }
 
   .error:focus {
-    border: 2px solid #fd0f36 !important;
+    border: 2px solid $danger_color !important;
     box-sizing: border-box !important;
     border-radius: 6px !important;
   }
