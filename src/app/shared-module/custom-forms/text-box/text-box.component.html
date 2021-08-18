@@ -6,7 +6,7 @@
     </label>
     <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder"
         [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)" (blur)="checkForUserInput($event)"
-        appFieldFocus [ngClass]="fieldControl.errors['customError'] || !valueEntered ? 'error': ''">
+        appFieldFocus [ngClass]="form.get(fields.key).errors?.customError || !valueEntered ? 'error': ''">
     <div class="danger-color t-12 mt-2 fields-error"
         *ngIf="(isValueExist || form.get(fields.key).errors?.email) && fields.metaData && fields.metaData.error">{{
         fields.metaData.error }}</div>

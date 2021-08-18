@@ -9,6 +9,7 @@ import { FormGroup } from '@angular/forms';
 export class TextAreaComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  valueEntered = true;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
@@ -65,10 +66,12 @@ export class TextAreaComponent implements AfterViewInit {
     if (!event.target.value) {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
+        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" }); 
+        this.valueEntered = false;
       }
     } else {
       this.form.controls[this.fields.key].setErrors(null);
+      this.valueEntered = false;
     }
   }
 }

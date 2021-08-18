@@ -5,6 +5,6 @@
     </label>
     <textarea class="form-control" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
         autocomplete="off" (input)="onInput($event)" rows="5" appFieldFocus (blur)="checkForUserInput($event)"
-        [ngClass]="fieldControl.errors['customError'] ? 'error': ''"></textarea>
+        [ngClass]="form.get(fields.key).errors?.customError || !valueEntered ? 'error': ''"></textarea>
     <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

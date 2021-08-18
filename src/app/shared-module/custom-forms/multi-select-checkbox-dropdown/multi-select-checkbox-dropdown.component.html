@@ -8,7 +8,7 @@
     <input class="form-control pl-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key"
       [placeholder]="fields.placeHolder" (input)="search($event.target.value)" autocomplete="off"
       (blur)="checkForUserInput($event)" appFieldFocus
-      [ngClass]=" (!isValid || this.form.controls[this.fields.key].errors) ? 'error': ''" />
+      [ngClass]="{'error': !isValid || form.controls[fields.key]['errors']}" />
     <input type="hidden" [formControlName]="fields.key" appFieldFocus />
 
   </div>
