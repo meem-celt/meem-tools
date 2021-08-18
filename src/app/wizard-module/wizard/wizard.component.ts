@@ -117,7 +117,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=2`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=${this.wizardData['meta'] && this.wizardData['meta']['useCustomDepth'] ? this.wizardData['meta']['useCustomDepth'] : 1}`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;

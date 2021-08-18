@@ -189,11 +189,7 @@ export class LineItemDetailComponent {
       this.getLineItemDetails();
     }
   }
-
-  get calculateMetadataTableWidth() {
-    return Utility.calculateMetadataTableWidth;
-  }
-
+  
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
   }

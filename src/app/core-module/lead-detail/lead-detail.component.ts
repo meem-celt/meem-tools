@@ -203,10 +203,6 @@ export class LeadDetailComponent implements OnInit {
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
-  get calculateMetadataTableWidth() {
-    return Utility.calculateMetadataTableWidth;
-  }
-
   ngOnDestroy() {
     localStorage.removeItem('leadId');
     this.dataSubscription.unsubscribe();

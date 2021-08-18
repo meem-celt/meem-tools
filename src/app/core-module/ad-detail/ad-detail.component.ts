@@ -114,10 +114,6 @@ export class AdDetailComponent implements OnInit {
     }
   }
 
-  get calculateMetadataTableWidth() {
-    return Utility.calculateMetadataTableWidth;
-  }
-
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
   }

@@ -93,10 +93,6 @@ export class CampaignDetailComponent {
         this.count = count;
     }
 
-    get calculateMetadataTableWidth() {
-        return Utility.calculateMetadataTableWidth;
-    }
-
     ngOnDestroy() {
         this.dataSubscription.unsubscribe();
     }

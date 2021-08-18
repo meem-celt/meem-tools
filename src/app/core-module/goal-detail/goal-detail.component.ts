@@ -182,10 +182,6 @@ export class GoalDetailComponent implements OnInit {
     this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
   }
 
-  get calculateMetadataTableWidth() {
-    return Utility.calculateMetadataTableWidth;
-  }
-
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
   }
