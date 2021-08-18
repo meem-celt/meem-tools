@@ -1,7 +1,7 @@
 <span [ngSwitch]="type">
     <span *ngSwitchCase="'number'">{{ value | numberFormat }}</span>
     <span *ngSwitchCase="'currency'">{{ value | numberFormat | formatCurrency: '' }}</span>
-    <span *ngSwitchCase="'date'">{{ value | date: "dd MMM '''yy": "GMT"}}</span>
-    <span *ngSwitchCase="'datetime'">{{ value | date: "dd MMM '''yy hh:mm" : "GMT"}}</span>
+    <span *ngSwitchCase="'date'">{{ value | date: "dd MMM '''yy" }}</span>
+    <span *ngSwitchCase="'datetime'">{{ value | date: "dd MMM '''yy hh:mm" }}</span>
     <span *ngSwitchDefault>{{value}}</span>
 </span>

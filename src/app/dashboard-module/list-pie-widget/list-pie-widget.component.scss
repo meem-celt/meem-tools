@@ -5,9 +5,6 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    margin: 12px 0;
-    background-color: $dashboard-widget-bg;
-    border-radius: 6px;
     .options-row {
         border-bottom: 1px solid $dashboard-row-border;
         .col-6 {

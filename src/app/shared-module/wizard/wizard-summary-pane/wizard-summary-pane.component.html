@@ -37,7 +37,7 @@
                     <div class="t-12 w-color mb-1">
                         {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' + lineItemdata['quantity']) : '-'}}
                     </div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate (INR) / Qty</div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate ({{ " " | formatCurrency }}) / Qty</div>
                 </span>
             </div>
             <div class="grid-item">
@@ -53,7 +53,7 @@
                 <span>
                     <div class="t-12 w-color mb-1">
                         {{ lineItemdata && lineItemdata['value'] ? lineItemdata['value'] : '-' }}</div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Value (INR)</div>
+                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Value ({{ " " | formatCurrency }})</div>
                 </span>
             </div>
         </div>
@@ -70,11 +70,11 @@
         </div>
     </div>
     <div class="footer d-flex text-nowrap">
-        <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="!createAnother"
+        <button [disabled]="!last || disabled || isConfigDisabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="!createAnother"
         [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Edit & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="createAnother"
         [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
-        <button [disabled]="!last || disabled" (click)="saveWizardItem(false)"
+        <button [disabled]="!last || disabled || isConfigDisabled" (click)="saveWizardItem(false)"
             class="btn btn-primary"
             [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">{{ wizardTitle }}</button>
     </div>

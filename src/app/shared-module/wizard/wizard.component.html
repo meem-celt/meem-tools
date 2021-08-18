@@ -3,7 +3,12 @@
         <div class="header">
             <div class="row m-0">
                 <div *ngIf="!id" class="col-11 p-0 h-24">{{ wizardTitle }}</div>
-                <div *ngIf="id" class="col-11 p-0 h-24">{{ wizardTitle }}</div>
+                <div *ngIf="id" class="col-11 p-0 h-24">
+                    <span>{{ wizardTitle }}</span>
+                    <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
+                        {{ errorMessage }}
+                    </span>
+                </div>
                 <div class="col-1 p-0">
                     <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                         <img src="./assets/icons/ModalCross.svg" />
@@ -44,25 +49,11 @@
                         (lineItemCreated)="handleCreateSuccess($event)"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
                         [wizardTitle]="wizardTitle"
-                        [createAnother]="createAnother">
+                        [createAnother]="createAnother"
+                        [isConfigDisabled]="isConfigDisabled">
                     </app-wizard-summary-pane>
                 </div>
             </div>
-        </div>
-    </div>
-</ng-template>
-<ng-template #closeConfirmModal>
-    <div class="close-confirm-modal bw-color">
-        <div class="modal-body p-4">
-            <div class="row">
-                <div class="col">
-                    Are you sure you want to discard this Line Item?
-                </div>
-            </div>
-        </div>
-        <div class="footer row m-0">
-            <button (click)="confirmModalDiscard()" class="btn btn-link btn-md pr-3">Cancel</button>
-            <button (click)="confirmModalCloseFunc()" class="btn modal-btn btn-primary">Discard</button>
         </div>
     </div>
 </ng-template>

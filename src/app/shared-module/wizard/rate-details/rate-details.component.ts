@@ -118,6 +118,7 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardJourney = result['rateJourney'];
         this.selectedRateCardId = result['rateCard'];
         this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
+        this.addActualRateExchangeInformation({"rateCard": {"id": this.selectedRateCardId}});
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
@@ -146,7 +147,32 @@ export class RateDetailsComponent implements OnInit {
       this.form.get('journey').setValue(this.selectedRateCard['journey']['name']);
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard']['id']);
       this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']);
+      this.addActualRateExchangeInformation(this.selectedRateCard);
     }
+  }
+
+  addActualRateExchangeInformation(rateId) {
+    const lead = JSON.parse(localStorage.getItem('lineItem'))['lead'];
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), {'rateId': rateId['rateCard']['id']}).subscribe(result => {
+      this.fields.forEach(field => {
+        if (field.key === "originalRate") {
+          if (!field['metaData']) {
+            field['metaData'] = {};
+          }
+          field['metaData']['labelTooltip'] = "1 " + result['baseCurrencyShortForm'] + " = " + result['exchangeRate'] + " " + result['targetCurrencyShortForm'];
+          this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value'] * result['exchangeRate']);
+        }
+      });
+    }, (error) => {
+      this.fields.forEach(field => {
+        if (field.key === "originalRate") {
+          if (!field['metaData']) {
+            field['meta'] = {};
+          }
+          field['metaData']['labelTooltip'] = null;
+        }
+      });
+    });
   }
 
   onSubmit() {

@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
+<app-skelton-loader *ngIf="!initialLoad" height="420" backgroundColor="#2E3146"
     backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div class="revenue-chart d-flex" [ngClass]="expand ? 'full-height': ''">
     <div class="loadingAnim row options-row m-0">
@@ -24,8 +24,8 @@
     </div>
     <div>
         <app-revenue-line-chart *ngIf="lineGraph === true" [selectedMetrics]="selectedMetric" (changedDimensionMetric)="selectedDimensionMetric=$event;"
-            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)" [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-line-chart>
+            [graphHeight]="graphHeight" (optionChanged)="changeMetric($event)" (isResultArrived)="isResultArrived($event)" [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-line-chart>
         <app-revenue-bar-chart *ngIf="lineGraph === false" [selectedMetrics]="selectedMetric" (changedDimensionMetric)="selectedDimensionMetric=$event;"
-            [graphHeight]="graphHeight" (isResultArrived)="isResultArrived($event)"  [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-bar-chart>
+            [graphHeight]="graphHeight" (optionChanged)="changeMetric($event)" (isResultArrived)="isResultArrived($event)"  [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-bar-chart>
     </div>
 </div>

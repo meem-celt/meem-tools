@@ -5,7 +5,7 @@
         <div *ngIf="showHeader" class="header sbh-14 d-color">
             Ticket Timeline
         </div>
-        <div class="timeline">
+        <div [ngClass]="showHeader ? 'calc-height' : 'h-100'" class="timeline">
             <div *ngFor="let node of timeline" class="timeline-node {{node.type}}">
                 <div class="timeline-node-content">
                     <div class="row m-0 d-flex justify-content-between">

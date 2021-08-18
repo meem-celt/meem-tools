@@ -563,6 +563,10 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, params, { headers: new HttpHeaders() });
   }
 
+  uploadChannelsDocuments(url, id, params) {
+    return this.http.post<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
+  }
+
   getAssociationsCount(model, params) {
     return this.http.get<any>(this.config.core + '/' + model + '/count/?' + this.toQueryParams(params), { headers: this.headers });
   }
@@ -663,6 +667,10 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
 
+  updateChannelsDocuments(url, id, params) {
+    return this.http.patch<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
+  }
+  
   postRequestRestPassword(data) {
     return this.http.post(this.config.requestResetPassword, data, {headers: new HttpHeaders()});
   }
@@ -677,5 +685,17 @@ export class ApiService {
 
   getSalesPersonId(userId: string) {
     return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
+  }
+  
+  getDashboard(name: string) {
+    return this.http.get(this.config.dashboard + '?name=' + name, { headers: this.headers });
+  }
+  
+  getLeadApprovalStatus(id,fields) {
+    return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
+  }
+
+  revokeLeadApprovals(id) {
+    return this.http.post<any>(this.config.lead + id + '/revoke_all_approvals/', {}, { headers: new HttpHeaders() });
   }
 }

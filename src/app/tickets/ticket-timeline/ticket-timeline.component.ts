@@ -67,6 +67,7 @@ export class TicketTimelineComponent {
           if (node.new) {
             obj.type = 'error';
             obj.leadText = 'Ticket breached SLA';
+            obj.byline = '';
             timeline.push(obj);
           }
           break;
