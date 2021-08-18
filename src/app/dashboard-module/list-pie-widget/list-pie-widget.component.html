@@ -18,15 +18,15 @@
     </div>
     <div class="loadingAnim row options-row mx-3">
         <div class="col-12 d-flex flex-row pt-3 pb-2 px-0">
-            <div class="dropdown t-12 mb-1 ml-1" *ngIf="config['view'] == 'both'">
+            <div class="dropdown t-12 mb-1" *ngIf="config['view'] == 'both'">
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions2" [defaultOption]="selectedOption2"
                     (optionChanged)="dropdownEvent2($event)"></app-dashboard-dropdown>
             </div>
-            <div class="dropdown t-12 mb-1 ml-4" *ngIf="config['view'] == 'both'">
+            <div class="dropdown t-12 mb-1 ml-2" *ngIf="config['view'] == 'both'">
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions3" [defaultOption]="selectedOption3"
                     (optionChanged)="dropdownEvent3($event)"></app-dashboard-dropdown>
             </div>
-            <div [class]="'dropdown t-12 mb-1 ' + (config['view'] == 'both' ? 'ml-4' : 'ml-1')" *ngIf="!PieGraph">
+            <div [class]="'dropdown t-12 mb-1' + (config['view'] == 'both' ? ' ml-2' : '')" *ngIf="!PieGraph">
                 <app-dashboard-dropdown [dropdownOptions]="dropdownOptions1" [defaultOption]="selectedOption1"
                     (optionChanged)="dropdownEvent1($event)" [count]="data.length"></app-dashboard-dropdown>
             </div>

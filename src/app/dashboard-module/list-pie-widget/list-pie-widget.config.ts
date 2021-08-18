@@ -26,7 +26,7 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": "name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
@@ -44,7 +44,16 @@ export const listPieWidgetConfig = {
         "view": "list",
         "highlighter": true,
         "content_type": "dsrmeeting",
-        "dataUrl": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1",
+        "dataUrl": [
+            {
+                "name": "created",
+                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1"
+            },
+            {
+                "name": "attendee",
+                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPersons__in={1}&meetingDateTime__range={0}&depth=1"
+            }
+        ],
         "showIcon": false,
         "empty_state": "No meetings scheduled.",
         "data": {
@@ -54,11 +63,11 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": "salesPerson__name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color"
+                "class": "sbh-10 l-color overflow-ellipsis"
             },
             "right-title": {
                 "dataKey": "meetingDateTime",
@@ -86,11 +95,11 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "lead_name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color",
+                "class": "sbh-10 l-color overflow-ellipsis",
             },
             "right-title": {
                 "dataKey": "expected_due_date",
@@ -152,11 +161,11 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "lead_name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color",
+                "class": "sbh-10 l-color overflow-ellipsis",
             },
             "right-title": {
                 "dataKey": "expected_due_date",

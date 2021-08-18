@@ -98,6 +98,7 @@ export class ListPieWidgetComponent implements OnInit {
     let date1: any;
     let date2: any;
     let dates = '';
+    let dates2 = '';
     let status = '';
     let statusTitle = '';
     let view = '';
@@ -131,6 +132,8 @@ export class ListPieWidgetComponent implements OnInit {
         date2 = format(date2, 'yyyy-MM-dd');
       }
 
+      dates2 = date1 + ',' + date2;
+
       switch (this.selectedOption3['value']) {
         case 'my view':
           view = 'assignee' + (this.type == 'tickets' ? 's' : '') + '=' + this.user;
@@ -139,7 +142,7 @@ export class ListPieWidgetComponent implements OnInit {
           view = 'my_team=true';
           break;
         case 'created by me':
-          view = 'sales_person__user__id=' + this.user;
+          view = (this.type == 'tickets' ? 'sales_person__user__id' : 'created_by') + '=' + this.user;
           break;
       }
     } else {
@@ -183,29 +186,22 @@ export class ListPieWidgetComponent implements OnInit {
         });
       }
     } else {
-      if (Array.isArray(this.config['dataUrl'])) {
-        let data = [];
+      let data = [];
 
-        for (let i = 0; i < this.config['dataUrl'].length; i++) {
-          let url = this.config['dataUrl'][i]['url'].replace("{0}", dates);
-          await this.service.getListPieWidgetData(url).toPromise().then((result) => {
-            let newData = result["results"];
-
-            for (let j = 0; j < newData.length; j++) {
-              newData[j]['type'] = this.config['dataUrl'][i]['name'];
-            }
-
-            data = data.concat(newData);
-          });
-        }
-
-        this.data = data;
-      } else {
-        let url = this.config['dataUrl'].replace("{0}", dates).replace("{1}", this.user);
+      for (let i = 0; i < this.config['dataUrl'].length; i++) {
+        let url = this.config['dataUrl'][i]['url'].replace("{0}", dates).replace("{1}", this.user);
         await this.service.getListPieWidgetData(url).toPromise().then((result) => {
-          this.data = result["results"];
+          let newData = result["results"];
+
+          for (let j = 0; j < newData.length; j++) {
+            newData[j]['type'] = this.config['dataUrl'][i]['name'];
+          }
+
+          data = data.concat(newData);
         });
       }
+
+      this.data = data;
     }
 
     if (this.config['view'] == 'both') {
@@ -217,14 +213,17 @@ export class ListPieWidgetComponent implements OnInit {
 
       for (let i = 0; i < data1.length; i++) {
         this.count[data1[i]['title']] = 0;
-        let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates).replace("{3}", view).replace("{4}", "count/?");
-        await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
-          this.count[data1[i]['title']] = result;
-          if (parseInt(result) > 0) {
-            pieData.push({ 'name': data1[i]['title'], 'data': result });
-            countTotal += parseInt(result);
-          }
-        });
+
+        if (data1[i]['title'] != 'Overdue' && this.selectedOption2['value'] != 'today') {
+          let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates2).replace("{3}", view).replace("{4}", "count/?");
+          await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
+            this.count[data1[i]['title']] = result;
+            if (parseInt(result) > 0) {
+              pieData.push({ 'name': data1[i]['title'], 'data': result });
+              countTotal += parseInt(result);
+            }
+          });
+        }
       }
 
       this.inventoryWidgetData.series = pieData;
@@ -248,7 +247,7 @@ export class ListPieWidgetComponent implements OnInit {
       
       for (let i = 0; i < this.data.length; i++) {
         if (this.data[i]['status']) {
-          this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending');
+          this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(endOfDay(new Date(this.data[i]['expected_due_date']))) ? 'Overdue' : 'Pending');
           delete this.data[i]['status'];
         } else {
           this.data[i]['status__name'] = isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending';
@@ -406,7 +405,11 @@ export class ListPieWidgetComponent implements OnInit {
     let date = new Date(value[args1]);
     let today = new Date();
     
-    return value['status__name'] == 'Resolved' ? '' : formatDistance(date, today, { addSuffix: true });
+    if (isSameDay(date, today) && value['status__name'] == 'Resolved') {
+      return formatDistance(date, today);
+    } else {
+      return '';
+    }
   }
 
   showDate(value: Array<string>, args1: string): string {
