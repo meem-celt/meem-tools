@@ -2485,13 +2485,13 @@ main::after {
 	}
 	.ct-chart-donut {
 		transform: scale(1.005,1.005);
-		.ct-series-a .ct-slice-donut-solid {
+		.ct-series.purpley .ct-slice-donut-solid {
 			fill: $purpley;
 		}
-		.ct-series-b .ct-slice-donut-solid {
+		.ct-series.ash-gray .ct-slice-donut-solid {
 			fill: $ash-gray;
 		}
-		.ct-series-c .ct-slice-donut-solid {
+		.ct-series.barbie-pink .ct-slice-donut-solid {
 			fill: $barbie-pink;
 		}
 	}
@@ -2551,13 +2551,13 @@ main::after {
 	}
 	.ct-chart-donut {
 		transform: scale(1.005,1.005);
-		.ct-series-a .ct-slice-donut-solid {
+		.ct-series.failed .ct-slice-donut-solid {
 			fill: $failed;
 		}
-		.ct-series-b .ct-slice-donut-solid {
+		.ct-series.orange-peel .ct-slice-donut-solid {
 			fill: $orange-peel;
 		}
-		.ct-series-c .ct-slice-donut-solid {
+		.ct-series.live-green .ct-slice-donut-solid {
 			fill: $live-green;
 		}
 	}
@@ -2968,4 +2968,15 @@ td > .btn-default {
 	
 .modal-custom-width {
 	max-width: 720px !important;
+}
+
+.dashwrap {
+    padding-right: 20px !important;
+}
+
+@-moz-document url-prefix() {
+    html, html * {
+        scrollbar-color: #b5b5b5 #e5e5e5;
+        scrollbar-width: thin;
+    }
 }
