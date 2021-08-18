@@ -112,6 +112,7 @@ input:not(:placeholder-shown) {
 .error {
   border: 1px solid $danger_color;
   box-sizing: border-box;
+  border-right: none;
   border-radius: 6px;
 }
 
@@ -122,7 +123,7 @@ input:not(:placeholder-shown) {
 }
 .error-button {
   border: 1px solid $danger_color !important;
-  border-left: hidden !important;
+  border-left: none !important;
   box-sizing: border-box !important;
-  //border-radius: 6px;
+  background-color: transparent;
 }
