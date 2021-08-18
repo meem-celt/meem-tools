@@ -142,7 +142,7 @@ export class ListPieWidgetComponent implements OnInit {
           view = 'my_team=true';
           break;
         case 'created by me':
-          view = 'sales_person__user__id=' + this.user;
+          view = (this.type == 'tickets' ? 'sales_person__user__id' : 'created_by') + '=' + this.user;
           break;
       }
     } else {
