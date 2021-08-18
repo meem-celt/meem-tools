@@ -225,9 +225,6 @@ export class TargetingComponent {
               }
             });
           }
-
-          this.getFormValues(form_name);
-          if (!this.targetingData.hasOwnProperty(form_name)) {
           if (this.targetingData && this.targetingData.hasOwnProperty('lineItemFrequencyCaps')) {
             this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
           }
@@ -512,11 +509,11 @@ export class TargetingComponent {
         if (result) {
           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setToast('Ad targeting has been updated');
+          this.setToast('Ad targeting has been updated', 'success');
         }
       }, err => {
         this.disableUpdate.emit(false);
-        this.setToast('Ad targeting has not been updated');
+        this.setToast('Ad targeting has not been updated', 'error');
       });
     } else {
       if (formWizard) {
