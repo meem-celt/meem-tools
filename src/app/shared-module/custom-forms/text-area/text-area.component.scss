@@ -1,4 +1,4 @@
-@import 'voiro-color';
+@import "voiro-color";
 
 input:focus::placeholder {
     color: transparent !important;
@@ -10,7 +10,7 @@ input:focus::placeholder {
 
 .form-control {
     height: unset;
-    color: $navbar_bg !important;  
+    color: $navbar_bg !important;
 }
 
 ::placeholder {
@@ -25,8 +25,6 @@ input:focus::placeholder {
     background-color: transparent;
     border: solid 1px #8990ad;
 }
-
-
 
 label {
     color: $slate-gray-title;
@@ -50,44 +48,57 @@ label {
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 /* Firefox */
-input[type=number] {
-  -moz-appearance: textfield;
-} 
-
-input:not(:placeholder-shown) {
-    color:  $dark-gray !important;
+input[type="number"] {
+    -moz-appearance: textfield;
 }
 
-input:disabled, input[disabled]{
-cursor:not-allowed !important;
+input:not(:placeholder-shown) {
+    color: $dark-gray !important;
+}
+
+input:disabled,
+input[disabled] {
+    cursor: not-allowed !important;
 }
 
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 /* Firefox */
-input[type=number] {
-  -moz-appearance: textfield;
+input[type="number"] {
+    -moz-appearance: textfield;
 }
 
 input:not(:placeholder-shown) {
-    color:  $dark-gray !important;
+    color: $dark-gray !important;
 }
 
-input:disabled, input[disabled]{
-    cursor:not-allowed !important;
+input:disabled,
+input[disabled] {
+    cursor: not-allowed !important;
 }
 
 ::placeholder {
     color: $cove-gray !important;
     font-size: 12px;
- }
+}
+.error {
+    border: 1px solid #fd0f36;
+    box-sizing: border-box;
+    border-radius: 6px;
+}
+
+.error:focus {
+    border: 2px solid #fd0f36 !important;
+    box-sizing: border-box !important;
+    border-radius: 6px;
+}

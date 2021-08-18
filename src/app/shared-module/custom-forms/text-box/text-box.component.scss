@@ -101,5 +101,5 @@ input:disabled, input[disabled]{
  .error:focus {
     border: 2px solid #FD0F36 !important;
     box-sizing: border-box !important;
-    border-radius: 6px !important;
+    border-radius: 6px;
  }
