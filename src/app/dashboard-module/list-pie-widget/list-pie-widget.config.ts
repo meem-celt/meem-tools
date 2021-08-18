@@ -26,7 +26,7 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": "name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
@@ -63,11 +63,11 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": "salesPerson__name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color"
+                "class": "sbh-10 l-color overflow-ellipsis"
             },
             "right-title": {
                 "dataKey": "meetingDateTime",
@@ -95,11 +95,11 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "lead_name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color",
+                "class": "sbh-10 l-color overflow-ellipsis",
             },
             "right-title": {
                 "dataKey": "expected_due_date",
@@ -161,11 +161,11 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "lead_name",
-                "class": "t-12 pw-color mb-1"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color",
+                "class": "sbh-10 l-color overflow-ellipsis",
             },
             "right-title": {
                 "dataKey": "expected_due_date",
