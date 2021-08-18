@@ -62,7 +62,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       el.setAttribute("gs-x", "0");
       el.setAttribute("gs-y", "0");
       el.setAttribute("gs-w", "12");
-      el.setAttribute("gs-h", (maxHeight["y_axis"] + maxHeight["height"]).toString());
+      el.setAttribute("gs-h", ((maxHeight["y_axis"] + maxHeight["height"]) < 6 ? (maxHeight["y_axis"] + maxHeight["height"]) : 6).toString());
     } else {
       // el.setAttribute("draggable", "true");
       el.setAttribute("gs-x", this.expanded[0]["x_axis"].toString());
@@ -72,6 +72,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
       this.expanded = [{ card_name: '', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
     }
+
+    window.scroll({ top: 0, left: 0, behavior: 'smooth' });
   }
 
   ngOnInit() {
@@ -92,6 +94,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       
         setTimeout(() => {
           GridStack.init(options);
+          this.initialLoad = true;
         }, 250);
       }
     });
