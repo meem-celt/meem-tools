@@ -59,14 +59,18 @@ export class WizardFormPaneComponent {
 
   handleTabChanged(dir) {
     let valid = this.checkForValidation();
-    if (this.formValid && valid) {
-      if (dir === 'r') {
+    // if (this.formValid) {
+    if (dir === 'r') {
+      if (valid) {
         this.nextClicked = true;
-      } else {
-        this.nextClicked = false;
+        this.tabChanged.emit(dir);
       }
+    } else {
+      this.nextClicked = false;
       this.tabChanged.emit(dir);
     }
+
+    // }
   }
 
   checkForValidation() {
@@ -77,64 +81,32 @@ export class WizardFormPaneComponent {
         if (Array.isArray(this.form.getRawValue()[res.key])) {
           if (this.form.getRawValue()[res.key].length <= 0) {
             isValid = false;
-            if (this.form.controls[res.key].disabled) {
-              this.form.controls[res.key].enable();
-              let element = document.getElementById(res.key);
-              element.setAttribute('readonly', 'true');
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              // this.form.controls[res.key].disable();
-              fieldsWithError.push(res);
-            } else {
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
+            let element = document.getElementById(res.key);
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
+
           }
         } else {
           if (this.form.getRawValue()[res.key]) {
             if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
               isValid = false;
-              if (this.form.controls[res.key].disabled) {
-                this.form.controls[res.key].enable();
-                //this.form.controls[res.key].readonly = true;
-                let element = document.getElementById(res.key);
-                element.setAttribute('readonly', 'true');
-                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-                // this.form.controls[res.key].disable();
-                fieldsWithError.push(res);
-              } else {
-                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-                fieldsWithError.push(res);
-              }
+              let element = document.getElementById(res.key);
+              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              fieldsWithError.push(res);
             }
           } else {
             isValid = false;
-            if (this.form.controls[res.key].disabled) {
-              this.form.controls[res.key].enable();
-              let element = document.getElementById(res.key);
-              element.setAttribute('readonly', 'true');
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              // this.form.controls[res.key].disable();
-              fieldsWithError.push(res);
-            } else {
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
+            let element = document.getElementById(res.key);
+            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
           }
         }
       } else {
         if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
           isValid = false;
-          if (this.form.controls[res.key].disabled) {
-            this.form.controls[res.key].enable();
-            let element = document.getElementById(res.key);
-            element.setAttribute('readonly', 'true');
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-           // this.form.controls[res.key].disable();
-            fieldsWithError.push(res);
-          } else {
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
-          }
+          let element = document.getElementById(res.key);
+          this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+          fieldsWithError.push(res);
         }
       }
     });

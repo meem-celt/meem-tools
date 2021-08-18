@@ -141,8 +141,17 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
-    let valid = this.checkForValidation();
-    if (valid) {
+    if (jump === 1) {
+      let valid = this.checkForValidation();
+      if (valid) {
+        this.changeTabFlag = jump;
+        this.submit += 1;
+        this.jump += jump;
+        setTimeout(() => {
+          this.changeTabFlag = 0;
+        }, 1500);
+      }
+    } else {
       this.changeTabFlag = jump;
       this.submit += 1;
       this.jump += jump;

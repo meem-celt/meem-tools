@@ -91,17 +91,14 @@ export class UploadModalComponent {
               this.fieldCS.setValueToFormControl(newForm, this.formFields, doc);
               this.documentIds.push(doc['id']);
               this.overallForm.push(newForm);
-              //this.fileLoaded = true;
             })
             this.activeFileIndex = result['currentDoc'];
             this.initFileIndexOnEdit = result['currentDoc'];
             this.hide = false;
-            //this.fileLoaded = true;
           }, 2000);
         }
       } else if (result['isOpened'] === true && this.closedFromPane) {
         // Modal was closed without uploading anything
-        //this.fileLoaded = true;
         this.formGroupName = result['formGroupName'];
         if (this.overallForm.length === 0) {
           this.openModal(this.formGroupName);
@@ -476,7 +473,6 @@ export class UploadModalComponent {
       this.overallForm.push(newForm);
       this.hide = false;
     }, 500);
-    this.fileLoaded = true;
     this.cdr.detectChanges();
   }
 
@@ -654,12 +650,6 @@ export class UploadModalComponent {
   checkForValidation() {
     let isValid = true;
     let fieldsWithError = [];
-    if (this.files.length < 1) {
-      this.fileLoaded = false;
-    }
-    else {
-      this.fileLoaded = true;
-    }
     if (this.formFields.length > 0) {
       this.formFields.some((res => {
         if (res.required) {
@@ -694,6 +684,8 @@ export class UploadModalComponent {
           }
         }
       }));
+    } else {
+      this.fileLoaded = false;
     }
     this.scroll(fieldsWithError);
     return isValid;
@@ -702,9 +694,9 @@ export class UploadModalComponent {
   scroll(fieldsWithError) {
     if (fieldsWithError.length > 0) {
       const firstFieldWithError = [...fieldsWithError].shift();
-      let el = document.getElementById(firstFieldWithError.key + 'label');
-      if (el) {
-        el.scrollIntoView({ block: 'end', behavior: 'smooth' });
+      let element = document.getElementById(firstFieldWithError.key + 'label');
+      if (element) {
+        element.scrollIntoView({ block: 'end', behavior: 'smooth' });
       }
     }
   }
