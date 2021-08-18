@@ -6,19 +6,14 @@
     flex-direction: column;
     flex: 1;
     .options-row {
-        height: 50px;
         border-bottom: 1px solid $dashboard-row-border;
         .col-6 {
             padding: 16px;
         }
     }
 
-    .scroller1 {
-        height: 340px;
-        overflow-y: auto;
-    }
-    .scroller2 {
-        height: 290px;
+    .scroller {
+        height: 320px;
         overflow-y: auto;
     }
 
@@ -88,4 +83,15 @@
 
 .row-Highlight {
     border: 1px solid $olivetone-color;
+}
+
+.white-space-nowrap {
+    white-space: nowrap;
+    transform: translateX(-10px);
+}
+
+.overflow-ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
