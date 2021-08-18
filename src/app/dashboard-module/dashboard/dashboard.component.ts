@@ -35,6 +35,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   serializedData = [];
   newSerializedData = [];
   expanded = [{ card_name: '', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
+  initialLoad = false;
 
   constructor(
     private breadcrumbService: BreadcrumbService,
@@ -85,7 +86,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         this.serializedData = result['results'][0]['cards'];
         this.newSerializedData = result['results'][0]['cards'];
         let options = {
-          cellHeight: '108'
+          cellHeight: '108',
+          animate: false
         };
       
         setTimeout(() => {

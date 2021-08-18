@@ -15,8 +15,8 @@
 </div>
 
 <ng-template #Component_1>
-    <app-revenue-chart *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart>
-    <app-revenue-chart-line *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart-line>
+    <app-revenue-chart *ngIf="isProgrammatic && initialLoad" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart>
+    <app-revenue-chart-line *ngIf="!isProgrammatic && initialLoad" (expandDashboardGraph)="handleExpandDashboardGraph('1')"></app-revenue-chart-line>
 </ng-template>
 <ng-template #Component_2>
     <app-number-widget></app-number-widget>
@@ -28,8 +28,8 @@
     <app-revenue-pipeline-chart></app-revenue-pipeline-chart>
 </ng-template>
 <ng-template #Component_5>
-    <app-programmatic-dashboard *ngIf="isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-programmatic-dashboard>
-    <app-revenue-chart-bar *ngIf="!isProgrammatic" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-revenue-chart-bar>
+    <app-programmatic-dashboard *ngIf="isProgrammatic && initialLoad" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-programmatic-dashboard>
+    <app-revenue-chart-bar *ngIf="!isProgrammatic && initialLoad" (expandDashboardGraph)="handleExpandDashboardGraph('5')"></app-revenue-chart-bar>
 </ng-template>
 <ng-template #Component_6>
     <app-fill-rate-widget></app-fill-rate-widget>
