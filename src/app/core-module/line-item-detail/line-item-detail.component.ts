@@ -8,6 +8,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -166,26 +167,6 @@ export class LineItemDetailComponent {
   setElementCount(count) {
     this.count = count;
   }
-  calculateMetadataTableWidth() {
-    let width = '';
-    if (this.count >= 12 && this.count <= 14) {
-      document.documentElement.style.setProperty('--cards-columns-count', '5');
-      width = 'col-8';
-    }
-    else if (this.count >= 15 && this.count <= 17) {
-      document.documentElement.style.setProperty('--cards-columns-count', '6');
-      width = 'col-9';
-    }
-    else if (this.count >= 18 && this.count <= 20) {
-      document.documentElement.style.setProperty('--cards-columns-count', '7');
-      width = 'col-10';
-    }
-    else if (this.count >= 21 && this.count <= 23) {
-      document.documentElement.style.setProperty('--cards-columns-count', '8');
-      width = 'col-12';
-    }
-    return width;
-  }
   toggleView(event) {
     this.expandTableView = event;
   }
@@ -207,6 +188,10 @@ export class LineItemDetailComponent {
       this.getMetaData();
       this.getLineItemDetails();
     }
+  }
+
+  get calculateMetadataTableWidth() {
+    return Utility.calculateMetadataTableWidth;
   }
 
   ngOnDestroy() {

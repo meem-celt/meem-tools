@@ -7,6 +7,7 @@ import { CreateButton } from './createButton';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-create-button',
@@ -53,14 +54,8 @@ export class CreateButtonComponent implements OnInit {
   }
 
   config(url) {
-    url = url.split("?")[0];
-    const urls = url.split("/");
-    if (Number.isInteger(Number(urls[urls.length - 1]))) {
-      this.urlId = urls[urls.length - 1];
-      url = urls.splice(0, urls.length - 1).join("/");
-    }
-    this.activeUrl = url;
-    this.pageConfig.getButtonConfig(url).subscribe(result => {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    this.pageConfig.getButtonConfig(this.activeUrl).subscribe(result => {
       if (result) {
         let buttonConfig = [];
         result.reverse().forEach(el => {

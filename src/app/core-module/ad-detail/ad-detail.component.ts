@@ -1,9 +1,10 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-ad-detail',
@@ -113,26 +114,8 @@ export class AdDetailComponent implements OnInit {
     }
   }
 
-  calculateMetadataTableWidth() {
-    let width = 'pl-0 ';
-    if (this.count >= 12 && this.count <= 14) {
-      document.documentElement.style.setProperty('--cards-columns-count', '5');
-      width += 'col-8';
-    }
-    else if (this.count >= 15 && this.count <= 17) {
-      document.documentElement.style.setProperty('--cards-columns-count', '6');
-      width += 'col-9';
-    }
-    else if (this.count >= 18 && this.count <= 20) {
-      document.documentElement.style.setProperty('--cards-columns-count', '7');
-      width += 'col-10';
-    }
-    else if (this.count >= 21 && this.count <= 23) {
-      document.documentElement.style.setProperty('--cards-columns-count', '8');
-      width += 'col-12';
-    }
-
-    return width;
+  get calculateMetadataTableWidth() {
+    return Utility.calculateMetadataTableWidth;
   }
 
   ngOnDestroy() {

@@ -214,7 +214,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       }
       const params = {
         "fields": keys.join(","),
-        "depth": 2
+        "depth": this.metaValues && this.metaValues['useCustomDepth'] ? this.metaValues['useCustomDepth'] : 1
       };
       this.loader = true;
       this.form['isEditForm'] = true;
