@@ -201,10 +201,7 @@ export class RevenueChartLineComponent implements OnInit {
     this.resultArrived = false;
     this.changeDateRange();
     this.expandDashboardGraph.emit();
-    
-    setTimeout(() => {
-      this.revenueGraphOptions.height = this.expand ? '598px' : '298px';
-    }, this.expand ? 150 : 250);
+    this.revenueGraphOptions.height = this.expand ? '598px' : '298px';
   }
 
   // Reset All Filters

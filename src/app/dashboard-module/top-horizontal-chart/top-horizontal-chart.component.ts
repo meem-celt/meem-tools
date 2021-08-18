@@ -238,12 +238,9 @@ export class TopHorizontalChartComponent implements OnInit {
     this.resultArrived = false;
     this.toggleMonthAndYear(true);
     this.expandDashboardGraph.emit();
-    
-    setTimeout(() => {
-      this.revenueGraphData.forEach(chart => {
-        chart.options.height = this.expand ? '598px' : '298px';
-      })
-    }, this.expand ? 150 : 250);
+    this.revenueGraphData.forEach(chart => {
+      chart.options.height = this.expand ? '598px' : '298px';
+    });
   }
 
   changeDimension(value) {

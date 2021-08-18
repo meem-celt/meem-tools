@@ -115,11 +115,11 @@ export class ListPieWidgetComponent implements OnInit {
           date2 = endOfDay(date1);
           break;
         case 'mtd':
-          date1 = statusTitle == 'Pending Within SLA' ? date : startOfMonth(date);
+          date1 = statusTitle == 'Pending within SLA' ? date : startOfMonth(date);
           date2 = statusTitle == 'Overdue' ? subDays(date, 1) : endOfMonth(date);
           break;
         case 'ytd':
-          date1 = statusTitle == 'Pending Within SLA' ? date : startOfYear(date);
+          date1 = statusTitle == 'Pending within SLA' ? date : startOfYear(date);
           date2 = statusTitle == 'Overdue' ? subDays(date, 1) : endOfYear(date);
           break;
       }
@@ -214,7 +214,7 @@ export class ListPieWidgetComponent implements OnInit {
       for (let i = 0; i < data1.length; i++) {
         this.count[data1[i]['title']] = 0;
 
-        if (data1[i]['title'] != 'Overdue' && this.selectedOption2['value'] != 'today') {
+        if (!(data1[i]['title'] == 'Overdue' && this.selectedOption2['value'] == 'today')) {
           let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates2).replace("{3}", view).replace("{4}", "count/?");
           await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
             this.count[data1[i]['title']] = result;
@@ -467,10 +467,6 @@ export class ListPieWidgetComponent implements OnInit {
         break;
       case 'Created Today':
         this.selectedOption1 = this.dropdownOptions1[3];
-        this.selectedOption2 = this.dropdownOptions2[0];
-        break;
-      case 'Re-opened Today':
-        this.selectedOption1 = this.dropdownOptions1[4];
         this.selectedOption2 = this.dropdownOptions2[0];
         break;
       case 'Resolved Today':
