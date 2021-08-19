@@ -1,7 +1,7 @@
 @import 'voiro-color';
 
 .list-pie-chart {
-    height: 416px;
+    height: 412px;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -13,7 +13,7 @@
     }
 
     .scroller {
-        height: 320px;
+        height: 316px;
         overflow-y: auto;
     }
 
@@ -34,8 +34,8 @@
         background-color: $live-green;
     }
 
-    .valign-text-top {
-        vertical-align: text-top;
+    .valign-middle {
+        vertical-align: middle;
     }
 }
 

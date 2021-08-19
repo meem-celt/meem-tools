@@ -41,21 +41,21 @@
             <div *ngFor="let item of data; let i = index" [class]="'px-2 py-3 row m-0 cursor' + (i % 2 == 0 ? ' even-row' : '') + (config['highlighter'] ? ' ' + dynamicFunction(config['data']['highlighter']['function_class'], item, config['data']['highlighter']['dataKey']) : '')" 
                 (mouseover)="hover[i]=true" (mouseout)="hover[i]=false" (click)="clickEvent(item['id'])">
                 <div [tooltip]="dynamicFunction(config['data']['icon']['function_view'], item, config['data']['icon']['dataKey'])" 
-                    placement="bottom" class="col-2 text-center" *ngIf="config['showIcon']">
+                    placement="bottom" class="col-2 text-center px-1" *ngIf="config['showIcon']">
                     <i [class]="dynamicFunction(config['data']['icon']['function_class'], item, config['data']['icon']['dataKey'])"></i>
                 </div>
-                <div class="col-8">
+                <div [class]="(config['showIcon'] ? 'col-8 pl-0' : 'col-9 pr-1')">
                     <div [class]="config['data']['title']['class']">
-                        {{ item[config['data']['title']['dataKey']] }}
+                        {{ dynamicFunction('arrayToString', item, config['data']['title']['dataKey'], ', ') }}
                     </div>
                     <div *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i])" [class]="config['data']['sub-title']['class']">
-                        {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey']) }}
+                        {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey'], ' | ') }}
                     </div>
                     <div *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
                         {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['hoverDataKey']) }}
                     </div>
                 </div>
-                <div [class]="(config['showIcon'] ? 'col-2' : 'col-4') + ' text-right'">
+                <div [class]="(config['showIcon'] ? 'col-2' : 'col-3') + ' text-right pl-0'">
                     <div [class]="config['data']['right-title']['class']" [ngClass]="dynamicFunction(config['data']['right-title']['function_class'], item, config['data']['right-title']['functionKey'])">
                         <span *ngIf="config['data']['right-title']['prefix']" [class]="dynamicFunction(config['data']['right-title']['prefix'], item, config['data']['right-title']['functionKey'])"></span>
                         {{ dynamicFunction(config['data']['right-title']['function_view'], item, config['data']['right-title']['dataKey']) }}

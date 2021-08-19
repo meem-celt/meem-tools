@@ -6,7 +6,7 @@ import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc, differenceInMinutes, isPast } from 'date-fns';
+import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc, isPast, differenceInDays, differenceInSeconds } from 'date-fns';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -98,7 +98,6 @@ export class ListPieWidgetComponent implements OnInit {
     let date1: any;
     let date2: any;
     let dates = '';
-    let dates2 = '';
     let status = '';
     let statusTitle = '';
     let view = '';
@@ -123,8 +122,6 @@ export class ListPieWidgetComponent implements OnInit {
           date2 = statusTitle == 'Overdue' ? subDays(date, 1) : endOfYear(date);
           break;
       }
-
-      dates2 = format(date1, 'yyyy-MM-dd') + ',' + format(date2, 'yyyy-MM-dd');
 
       if (status == 'created') {
         date1 = date1.toISOString();
@@ -180,7 +177,14 @@ export class ListPieWidgetComponent implements OnInit {
       if (statusTitle == 'Overdue' && this.selectedOption2['value'] == 'today') {
         this.data = [];
       } else {
-        let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view).replace("{4}", "?fields=id,advertiser__name,expected_due_date,status__name,content_type__model,object_id&depth=1&");
+        let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view);
+
+        if (this.type == 'tickets') {
+          url = url.replace("{4}", "?fields=id,advertiser__name,expected_due_date,status__name,content_type__model,object_id&depth=1&");
+        } else {
+          url = url.replace("{4}", "?fields=id,due_date,status__name,dsrmeeting__advertiser,dsrmeeting__lead&depth=2&");
+        }
+        
         await this.service.getListPieWidgetData(url).toPromise().then((result) => {
           this.data = result["results"];
         });
@@ -189,8 +193,17 @@ export class ListPieWidgetComponent implements OnInit {
           for (let i = 0; i < this.data.length; i++) {
             await this.service.getListPieWidgetData('core/' + this.data[i]['content_type']['model'] + '/' + this.data[i]['object_id'] + '/?fields=name').toPromise().then((result) => {
               this.data[i]['name'] = result['name'];
+            }).catch(() => {
+              this.data[i]['name'] = '';
             });
-            delete this.data[i]['content_type']['object_id'];
+            delete this.data[i]['content_type'];
+            delete this.data[i]['object_id'];
+          }
+        } else {
+          for (let i = 0; i < this.data.length; i++) {
+            this.data[i]['advertiser'] = this.data[i]['dsrmeeting'] ? this.data[i]['dsrmeeting']['advertiser'] : '';
+            this.data[i]['lead__name'] = this.data[i]['dsrmeeting'] && this.data[i]['dsrmeeting']['lead'] ? this.data[i]['dsrmeeting']['lead']['name'] : '';
+            delete this.data[i]['dsrmeeting'];
           }
         }
       }
@@ -232,6 +245,28 @@ export class ListPieWidgetComponent implements OnInit {
         }
 
         if (!(data1[i]['title'] == 'Overdue' && this.selectedOption2['value'] == 'today')) {
+          let date3: any;
+          let date4: any;
+          let dates2 = '';
+          let tod = new Date(new Date().toDateString())
+      
+          switch (this.selectedOption2['value']) {
+            case 'today':
+              date3 = tod;
+              date4 = endOfDay(date3);
+              break;
+            case 'mtd':
+              date3 = data1[i]['title'] == 'Pending Within SLA' ? tod : startOfMonth(tod);
+              date4 = data1[i]['title'] == 'Overdue' ? subDays(tod, 1) : endOfMonth(tod);
+              break;
+            case 'ytd':
+              date3 = data1[i]['title'] == 'Pending Within SLA' ? tod : startOfYear(tod);
+              date4 = data1[i]['title'] == 'Overdue' ? subDays(tod, 1) : endOfYear(tod);
+              break;
+          }
+    
+          dates2 = format(date3, 'yyyy-MM-dd') + ',' + format(date4, 'yyyy-MM-dd');
+          
           let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates2).replace("{3}", view).replace("{4}", "count/?");
           await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
             this.count[data1[i]['title']] = result;
@@ -264,10 +299,18 @@ export class ListPieWidgetComponent implements OnInit {
       
       for (let i = 0; i < this.data.length; i++) {
         if (this.data[i]['status']) {
-          this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(endOfDay(new Date(this.data[i]['expected_due_date']))) ? 'Overdue' : 'Pending');
+          if (this.type == 'tickets') {
+            this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(endOfDay(new Date(this.data[i]['expected_due_date']))) ? 'Overdue' : 'Pending');
+          } else {
+            this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Resolved' ? 'Resolved' : (isPast(endOfDay(new Date(this.data[i]['due_date']))) ? 'Overdue' : 'Pending');
+          }
           delete this.data[i]['status'];
         } else {
-          this.data[i]['status__name'] = isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending';
+          if (this.type == 'tickets') {
+            this.data[i]['status__name'] = isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending';
+          } else {
+            this.data[i]['status__name'] = isPast(new Date(this.data[i]['due_date'])) ? 'Overdue' : 'Pending';
+          }
         }
       }
     } else {
@@ -278,6 +321,12 @@ export class ListPieWidgetComponent implements OnInit {
             delete this.data[i]['salesPerson'];
           } else {
             this.data[i]['salesPerson__name'] = "";
+          }
+          if (this.data[i]['meetingType']) {
+            this.data[i]['meetingType__name'] = this.data[i]['meetingType']['name'];
+            delete this.data[i]['meetingType'];
+          } else {
+            this.data[i]['meetingType__name'] = "";
           }
         }
       }
@@ -296,8 +345,10 @@ export class ListPieWidgetComponent implements OnInit {
       this.data.sort((a, b) => compareAsc(new Date(a[a['type'].toLowerCase().replace(" ", "_")]), new Date(b[b['type'].toLowerCase().replace(" ", "_")])));
     } else if (this.type == 'meetings') {
       this.data.sort((a, b) => compareAsc(new Date(a['meetingDateTime']), new Date(b['meetingDateTime'])));
-    } else {
+    } else if (this.type == 'tickets') {
       this.data.sort((a, b) => compareAsc(new Date(a['expected_due_date']), new Date(b['expected_due_date'])));
+    } else {
+      this.data.sort((a, b) => compareAsc(new Date(a['due_date']), new Date(b['due_date'])));
     }
 
     this.resultArrived = true;
@@ -338,9 +389,13 @@ export class ListPieWidgetComponent implements OnInit {
     window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + url);
   }
 
-  dynamicFunction(functionName: string, arg1: Array<string>, arg2: any) {
+  dynamicFunction(functionName: string, arg1: Array<string>, arg2: any, arg3: any) {
     if (functionName) {
-      return this[functionName](arg1, arg2);
+      if (this[functionName].length == 2) {
+        return this[functionName](arg1, arg2);
+      } else {
+        return this[functionName](arg1, arg2, arg3);
+      }
     } else if (arg2) {
       return arg1[arg2];
     } else {
@@ -348,19 +403,19 @@ export class ListPieWidgetComponent implements OnInit {
     }
   }
 
-  arrayToString(value: Array<string>, args: string | Array<string>) {
+  arrayToString(value: Array<string>, args1: string | Array<string>, args2: string) {
     let result = "";
 
-    if (Array.isArray(args)) {
-      args.forEach(val => {
+    if (Array.isArray(args1)) {
+      args1.forEach(val => {
         if (value[val] != '' && value[val] != 'null') {
-          result += " | " + value[val];
+          result += args2 + value[val];
         }
       });
 
-      result = result.substring(3);
+      result = result.substring(args2.length);
     } else {
-      result = value[args];
+      result = value[args1];
     }
 
     return result;
@@ -380,13 +435,21 @@ export class ListPieWidgetComponent implements OnInit {
       if (date.getTime() <= today.getTime()) {
         return 'complete';
       } else {
-        return formatDistance(date, today, { addSuffix: true });
+        return formatDistance(date, today, { addSuffix: true }).replace(" about", "");
       }
     } else if (isSameDay(date, tomorrow)) {
       return '';
     } else {
       return this.formatDatePipe.transform(date.toString());
     }
+  }
+
+  meetingHighlighter(value: Array<string>, args1: string): string {
+    let date = new Date(value[args1]);
+    let today = new Date();
+    let difference = differenceInSeconds(date, today);
+
+    return difference < 30 * 60 && difference > 0  ? 'row-Highlight' : '';
   }
 
   statusColor(value: Array<string>, args1: string) {
@@ -415,17 +478,21 @@ export class ListPieWidgetComponent implements OnInit {
         break;
     }
 
-    return css + ' t-14 valign-text-top';
+    return css + ' t-14 valign-middle';
   }
 
   countdown(value: Array<string>, args1: string) {
     let date = new Date(value[args1]);
     let today = new Date();
     
-    if (isSameDay(date, today) && value['status__name'] == 'Resolved') {
-      return formatDistance(date, today);
-    } else {
+    if (isSameDay(date, today) || value['status__name'] == 'Resolved') {
       return '';
+    } else {
+      if (value['status__name'] == 'Pending') {
+        return differenceInDays(date, today) + ' days';
+      } else {
+        return differenceInDays(today, date) + ' days';
+      }
     }
   }
 
@@ -443,11 +510,6 @@ export class ListPieWidgetComponent implements OnInit {
 
   specialDate(value: Array<string>, args1: string): string {
     return this.formatDatePipe.transform(new Date(value[value[args1].toLowerCase().replace(" ", "_")]).toString());
-  }
-
-  meetingHighlighter(value: Array<string>, args1: string): string {
-    let difference = differenceInMinutes(new Date(value[args1]), new Date());
-    return difference < 30 && difference >= 0  ? 'row-Highlight' : '';
   }
 
   dropdownEvent1(event) {
