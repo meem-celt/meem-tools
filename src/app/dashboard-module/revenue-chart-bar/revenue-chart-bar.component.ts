@@ -191,7 +191,7 @@ export class RevenueChartBarComponent implements OnInit {
 
   toggleExpand() {
     this.expand = !this.expand;
-    this.defaultParams.report_parameters.pagination = { 'limit': this.expand ? 6 : 10, 'offset': 0 };
+    this.defaultParams.report_parameters.pagination = { 'limit': this.expand ? 10 : 6, 'offset': 0 };
     this.resultArrived = false;
     this.changeDateRange();
     this.expandDashboardGraph.emit();
