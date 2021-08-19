@@ -1,4 +1,4 @@
-<div *ngIf="fieldControl.invalid" class="text-danger text-capitaliaze t-12 mt-2">
+<div *ngIf="fieldControl.errors" class="text-danger text-capitaliaze t-12 mt-2">
     <div *ngIf="fieldControl.errors.minlength">
         <span class="icon3-Warningsvg ic-18 errors"><span class="path1"></span><span class="path2"></span><span
                 class="path3"></span></span> {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters
