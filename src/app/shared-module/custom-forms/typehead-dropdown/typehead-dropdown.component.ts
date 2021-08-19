@@ -607,10 +607,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
         this.valid = false;
+        this.cdr.detectChanges();
       }
     } else {
       this.form.controls[this.fields.key].setErrors(null);
       this.valid = true;
+      this.cdr.detectChanges();
     }
   }
 }

@@ -16,11 +16,7 @@
                         [form]="overallForm" [inputFilesArray]="files" (currentFileIndex)="setActiveFileIndex($event)"
                         (deleteFile)="openDeleteModal($event)" (fileUploaded)="handleFileUpload($event)"
                         (fileRemoved)="handleFileRemoved($event)">
-                    </app-upload-component>
-                    <div *ngIf="!fileLoaded" class="text-danger text-capitaliaze ml-4 t-12">
-                        <span class="icon3-Warningsvg ic-18 errors"><span class="path1"></span><span
-                                class="path2"></span><span class="path3"></span></span> Please upload a Document.
-                    </div>
+                </app-upload-component>
                 </div>
 
                 <!-- Form Column -->
@@ -32,14 +28,13 @@
                 </div>
             </div>
         </div>
+       
         <div class="modal-footer d-flex justify-content-end">
             <div>
                 <button (click)="closeModalWithoutReload()" class="btn cancel-btn sbh-14">Cancel</button>
-                <!--<button *ngIf="!editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="submitForm()" class="btn btn-primary save-btn ml-2 sbh-14">Upload</button>-->
-                <button *ngIf="!editMode" (click)="submitForm()"
+                 <button *ngIf="!editMode" (click)="submitForm()"  [disabled]=" files.length === 0"
                     class="btn btn-primary save-btn ml-2 sbh-14">Upload</button>
-                <!--<button *ngIf="editMode" [disabled]="overallForm.invalid || files.length === 0" (click)="editForm()" class="btn btn-primary save-btn ml-2 sbh-14">Update</button>-->
-                <button *ngIf="editMode" (click)="editForm()"
+                 <button *ngIf="editMode" (click)="editForm()"  [disabled]="files.length === 0"
                     class="btn btn-primary save-btn ml-2 sbh-14">Update</button>
 
             </div>

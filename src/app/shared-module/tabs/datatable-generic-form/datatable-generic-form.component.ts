@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, AfterViewChecked, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -56,7 +56,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     private router: Router,
     private fb: FormBuilder,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute, 
+    private cdr: ChangeDetectorRef) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -486,6 +487,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.disableUpdate.emit(true);
     }
     this.scroll(fieldsWithError);
+    this.cdr.detectChanges();
     return isValid;
   }
 

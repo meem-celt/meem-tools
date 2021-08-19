@@ -110,7 +110,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       this.cdr.detectChanges();
     } else {
       console.error("daterange time picker error", event);
-      this.checkForUserInput(event);
+      this.checkForUserInput();
     }
   }
 
@@ -140,8 +140,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!event.target.value) {
+  checkForUserInput() {
+    if (this.form.controls[this.fields.key].value) {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });

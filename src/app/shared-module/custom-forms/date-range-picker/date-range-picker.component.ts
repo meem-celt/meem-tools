@@ -159,6 +159,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
+    this.cdr.detectChanges();
   }
 
   getDateValue() {
@@ -189,7 +190,12 @@ export class DateRangePickerComponent implements AfterViewInit {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+        this.cdr.detectChanges();
       }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
+      this.cdr.detectChanges();
     }
   }
+
 }

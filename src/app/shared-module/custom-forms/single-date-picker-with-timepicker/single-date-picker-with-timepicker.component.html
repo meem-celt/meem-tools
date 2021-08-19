@@ -1,4 +1,4 @@
-<div [formGroup]="form" class="dropdown" (clickOutside)="showDropDown = false;">
+<div [formGroup]="form" class="dropdown mb-3" (clickOutside)="showDropDown = false;">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
   <label
     [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''"
@@ -7,7 +7,7 @@
       fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
     <span *ngIf="fields.showIsOptional">OPTIONAL</span>
   </label>
-  <div class="input-group mb-3" (click)="showDropDown=!showDropDown">
+  <div class="input-group" (click)="showDropDown=!showDropDown">
     <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control"
       [placeholder]="fields.placeHolder" appFieldFocus (keypress)="$event.preventDefault()"
       (blur)="checkForUserInput($event)" [ngClass]="{'error': form.get(fields.key).errors?.customError}">
@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <app-error-state [fields]="fields" [form]="form"></app-error-state>
+  <span><app-error-state [fields]="fields" [form]="form"></app-error-state></span>
   
   <div *ngIf="showDropDown" class="dropdown-content date-time-picker">
     <bs-datepicker-inline (bsValueChange)="onValueChange($event)" [bsValue]="preselect" [bsConfig]="bsConfig">

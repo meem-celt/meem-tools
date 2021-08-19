@@ -453,6 +453,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         if (this.fields.showIsRequired) {
           this.form.setErrors({ 'customError': 'This is a mandatory field' });
           this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+          this.cdr.detectChanges();
         }
       }
     }
@@ -460,6 +461,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       if (this.fields.showIsRequired) {
         this.form.setErrors({ 'customError': 'This is a mandatory field' });
         this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+        this.cdr.detectChanges();
       }
     }
   }
