@@ -66,6 +66,7 @@ export class ImageUploadComponent implements AfterViewInit {
         this.dataShare.setSnackbarShow(snackMsg);
       }
     }
+    this.checkForValidation();
   }
 
   imageCropped(event: ImageCroppedEvent) {
@@ -103,25 +104,28 @@ export class ImageUploadComponent implements AfterViewInit {
   }
 
   uploadImage() {
-    this.valid = this.checkForUserInput();
-    if (this.valid) {
-      // const form = new FormData();
-      let file = new File([base64ToFile(this.image64)], this.fileName);
-      this.displayPicture = this.image64;
-      // form.append('file', file, this.fileName);
-      this.modalRef.hide();
-      this.form.controls[this.fields.key].markAsDirty();
-      this.form.controls[this.fields.key].markAsTouched();
-      this.form.controls[this.fields.key].setValue(file);
-      // this.apiService.postGenericAttachments(form).subscribe(result => {
-      //   if (result) {
-      //     // set value to form Control
-      //     this.displayPicture = result['file'];
-      //     this.form.controls[this.fields.key].setValue(result['id']);
-      //   }
-      // });
+    // const form = new FormData();
+    let valid = this.checkForValidation();
+    if (valid) {
+      if (this.files) {
+        let file = new File([base64ToFile(this.image64)], this.fileName);
+        this.displayPicture = this.image64;
+        // form.append('file', file, this.fileName);
+        this.modalRef.hide();
+        this.form.controls[this.fields.key].markAsDirty();
+        this.form.controls[this.fields.key].markAsTouched();
+        this.form.controls[this.fields.key].setValue(file);
+        // this.apiService.postGenericAttachments(form).subscribe(result => {
+        //   if (result) {
+        //     // set value to form Control
+        //     this.displayPicture = result['file'];
+        //     this.form.controls[this.fields.key].setValue(result['id']);
+        //   }
+        // });
+      }
     }
   }
+
 
   // getBase64Image(imgUrl) {
   //   this.http.get(imgUrl, { responseType: 'blob' })
@@ -143,17 +147,13 @@ export class ImageUploadComponent implements AfterViewInit {
   // }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    if (!this.fileDropped) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
-        return false;
-      }
+  checkForValidation(): boolean {
+    if (this.files.length === 0) {
+      this.valid = false;
     } else {
-      this.form.controls[this.fields.key].setErrors(null);
-      return true;
+      this.valid = true;
     }
-  }
 
+    return this.valid;
+  }
 }
