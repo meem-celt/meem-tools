@@ -1,8 +1,9 @@
 @import 'voiro-color';
 
 .programmatic-chart {
-    height: 416px;
+    height: 412px;
     flex-direction: column;
+    position: relative;
     .options-row {
         height: 50px;
         margin: 0 16px;

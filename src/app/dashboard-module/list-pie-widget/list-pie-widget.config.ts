@@ -160,7 +160,7 @@ export const listPieWidgetConfig = {
         "empty_state": "No tickets {2}.",
         "data": {
             "title": {
-                "dataKey": "lead_name",
+                "dataKey": "name",
                 "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {

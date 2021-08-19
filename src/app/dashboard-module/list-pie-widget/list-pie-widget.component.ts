@@ -124,6 +124,8 @@ export class ListPieWidgetComponent implements OnInit {
           break;
       }
 
+      dates2 = format(date1, 'yyyy-MM-dd') + ',' + format(date2, 'yyyy-MM-dd');
+
       if (status == 'created') {
         date1 = date1.toISOString();
         date2 = date2.toISOString();
@@ -131,8 +133,6 @@ export class ListPieWidgetComponent implements OnInit {
         date1 = format(date1, 'yyyy-MM-dd');
         date2 = format(date2, 'yyyy-MM-dd');
       }
-
-      dates2 = date1 + ',' + date2;
 
       switch (this.selectedOption3['value']) {
         case 'my view':
@@ -180,10 +180,19 @@ export class ListPieWidgetComponent implements OnInit {
       if (statusTitle == 'Overdue' && this.selectedOption2['value'] == 'today') {
         this.data = [];
       } else {
-        let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view).replace("{4}", "?fields=id,lead_name,advertiser__name,expected_due_date,status__name&");
+        let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view).replace("{4}", "?fields=id,advertiser__name,expected_due_date,status__name,content_type__model,object_id&depth=1&");
         await this.service.getListPieWidgetData(url).toPromise().then((result) => {
           this.data = result["results"];
         });
+
+        if (this.type == 'tickets') {
+          for (let i = 0; i < this.data.length; i++) {
+            await this.service.getListPieWidgetData('core/' + this.data[i]['content_type']['model'] + '/' + this.data[i]['object_id'] + '/?fields=name').toPromise().then((result) => {
+              this.data[i]['name'] = result['name'];
+            });
+            delete this.data[i]['content_type']['object_id'];
+          }
+        }
       }
     } else {
       let data = [];
@@ -210,16 +219,24 @@ export class ListPieWidgetComponent implements OnInit {
       let today = '';
       let data1 = this.config['data_pie_chart']['pie_chart'];
       let data2 = this.config['data_pie_chart']['bottom_data'];
+      let color = '';
 
       for (let i = 0; i < data1.length; i++) {
         this.count[data1[i]['title']] = 0;
+        if (data1[i]['title'] == 'Overdue') {
+          color = 'failed';
+        } else if (data1[i]['title'] == 'Resolved') {
+          color = 'live-green';
+        } else {
+          color = 'orange-peel';
+        }
 
         if (!(data1[i]['title'] == 'Overdue' && this.selectedOption2['value'] == 'today')) {
           let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates2).replace("{3}", view).replace("{4}", "count/?");
           await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
             this.count[data1[i]['title']] = result;
-            if (parseInt(result) > 0) {
-              pieData.push({ 'name': data1[i]['title'], 'data': result });
+            if (result && parseInt(result) > 0) {
+              pieData.push({ 'name': data1[i]['title'], 'data': result, 'className': color });
               countTotal += parseInt(result);
             }
           });
@@ -430,7 +447,7 @@ export class ListPieWidgetComponent implements OnInit {
 
   meetingHighlighter(value: Array<string>, args1: string): string {
     let difference = differenceInMinutes(new Date(value[args1]), new Date());
-    return difference <= 30 && difference > 0  ? 'row-Highlight' : '';
+    return difference < 30 && difference >= 0  ? 'row-Highlight' : '';
   }
 
   dropdownEvent1(event) {

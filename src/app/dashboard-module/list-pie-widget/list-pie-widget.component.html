@@ -67,7 +67,7 @@
             </div>
         </div>
         <ng-container *ngIf="data && data.length === 0">
-            <div class="row mt-5 justify-content-center sbh-10 l-color">{{ config['empty_state'].replace("{2}", selectedOption1['label']) }}</div>
+            <div class="row mt-5 justify-content-center sbh-10 l-color">{{ config['empty_state'].replace("{2}", selectedOption1['label'].toLowerCase().replace("sla", "SLA")) }}</div>
         </ng-container>
     </div>
     <div class="loadingAnim" *ngIf="config['view'] == 'both' && PieGraph && resultArrived">
