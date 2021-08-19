@@ -7,6 +7,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { format } from 'date-fns';
 import { ActivatedRoute, Router } from '@angular/router';
+import { element } from 'protractor';
 @Component({
   selector: 'app-upload-modal',
   templateUrl: './upload-modal.component.html',
@@ -651,39 +652,42 @@ export class UploadModalComponent {
     let isValid = true;
     let fieldsWithError = [];
     if (this.formFields.length > 0) {
-      this.formFields.some((res => {
-        if (res.required) {
-          if (Array.isArray(this.overallForm.getRawValue()[res.key])) {
-            if (this.overallForm.getRawValue()[res.key].length <= 0) {
-              isValid = false;
-              let form: any = this.overallForm.controls[0];
-              form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
-          } else {
-            if (this.overallForm.getRawValue()[res.key]) {
-              if (this.overallForm.controls[0][res.key].errors && Object.keys(this.overallForm.controls[res.key].errors).length > 0) {
+      this.overallForm.controls.forEach(form => {
+        this.formFields.some((res => {
+          if (res.required) {
+            if (Array.isArray(this.overallForm.getRawValue()[res.key])) {
+              if (this.overallForm.getRawValue()[res.key].length <= 0) {
+                isValid = false;
+                let form: any = this.overallForm.controls[res];
+                form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+                fieldsWithError.push(res);
+              }
+            } else {
+              if (this.overallForm.getRawValue()[res.key]) {
+                if (this.overallForm.controls[0][res.key].errors && Object.keys(this.overallForm.controls[res.key].errors).length > 0) {
+                  isValid = false;
+                  let form: any = this.overallForm.controls[0];
+                  form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+                  fieldsWithError.push(res);
+                }
+              } else {
                 isValid = false;
                 let form: any = this.overallForm.controls[0];
                 form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
                 fieldsWithError.push(res);
               }
-            } else {
+            }
+          } else {
+            if (this.overallForm.controls[res.key].errors && Object.keys(this.overallForm.controls[res.key].errors).length > 0) {
               isValid = false;
               let form: any = this.overallForm.controls[0];
               form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
               fieldsWithError.push(res);
             }
           }
-        } else {
-          if (this.overallForm.controls[res.key].errors && Object.keys(this.overallForm.controls[res.key].errors).length > 0) {
-            isValid = false;
-            let form: any = this.overallForm.controls[0];
-            form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
-          }
-        }
-      }));
+        }));
+      });
+
     } else {
       this.fileLoaded = false;
     }
