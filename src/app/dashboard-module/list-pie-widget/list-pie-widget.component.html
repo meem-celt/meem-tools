@@ -52,12 +52,10 @@
                     <div [class]="config['data']['title']['class']">
                         {{ dynamicFunction('arrayToString', item, config['data']['title']['dataKey']) }}
                     </div>
-                    <div [tooltip]="dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey'])" placement="top" 
-                        *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i])" [class]="config['data']['sub-title']['class']">
+                    <div *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i])" [class]="config['data']['sub-title']['class']">
                         {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey']) }}
                     </div>
-                    <div [tooltip]="dynamicFunction('arrayToString', item, config['data']['sub-title']['hoverDataKey'])" placement="bottom" 
-                        *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
+                    <div *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
                         {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['hoverDataKey']) }}
                     </div>
                 </div>

@@ -192,9 +192,9 @@ export class ListPieWidgetComponent implements OnInit {
         let url = this.config['dataUrl'][status].replace("{0}", dates).replace("{2}", status).replace("{3}", view);
 
         if (this.type == 'tickets') {
-          url = url.replace("{4}", "?fields=id,advertiser__name,expected_due_date,status__name,content_type__model,object_id&depth=1&");
+          url = url.replace("{4}", "?fields=id,advertiser__name,expected_due_date,status__name,display_entity_name&depth=1&");
         } else {
-          url = url.replace("{4}", "?fields=id,due_date,status__name,dsrmeeting__advertiser,dsrmeeting__lead&depth=2&");
+          url = url.replace("{4}", "?fields=id,due_date,status__name,assignee__user,action_summary&depth=2&");
         }
         
         await this.service.getListPieWidgetData(url).toPromise().then((result) => {
@@ -203,21 +203,10 @@ export class ListPieWidgetComponent implements OnInit {
           this.next = result["next"];
         });
 
-        if (this.type == 'tickets') {
+        if (this.type == 'action_items') {
           for (let i = 0; i < this.data.length; i++) {
-            await this.service.getListPieWidgetData('core/' + this.data[i]['content_type']['model'] + '/' + this.data[i]['object_id'] + '/?fields=name').toPromise().then((result) => {
-              this.data[i]['name'] = result['name'];
-            }).catch(() => {
-              this.data[i]['name'] = '';
-            });
-            delete this.data[i]['content_type'];
-            delete this.data[i]['object_id'];
-          }
-        } else {
-          for (let i = 0; i < this.data.length; i++) {
-            this.data[i]['advertiser'] = this.data[i]['dsrmeeting'] ? this.data[i]['dsrmeeting']['advertiser'] : '';
-            this.data[i]['lead__name'] = this.data[i]['dsrmeeting'] && this.data[i]['dsrmeeting']['lead'] ? this.data[i]['dsrmeeting']['lead']['name'] : '';
-            delete this.data[i]['dsrmeeting'];
+            this.data[i]['assignee__user__name'] = this.data[i]['assignee'] && this.data[i]['assignee']['user'] ? this.data[i]['assignee']['user']['name'] : '';
+            delete this.data[i]['assignee'];
           }
         }
       }
@@ -321,7 +310,7 @@ export class ListPieWidgetComponent implements OnInit {
       }
       
       for (let i = 0; i < this.data.length; i++) {
-        if (this.data[i]['expected_due_date'] && this.data[i]['expected_due_date'] != null) {
+        if ((this.type == 'tickets' && this.data[i]['expected_due_date'] && this.data[i]['expected_due_date'] != null) || (this.type == 'action_items' && this.data[i]['due_date'] && this.data[i]['due_date'] != null)) {
           if (this.data[i]['status']) {
             if (this.type == 'tickets') {
               this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(endOfDay(new Date(this.data[i]['expected_due_date']))) ? 'Overdue' : 'Pending');
@@ -343,28 +332,16 @@ export class ListPieWidgetComponent implements OnInit {
     } else {
       if (this.type == 'meetings') {
         for (let i = 0; i < this.data.length; i++) {
-          if (this.data[i]['salesPerson']) {
-            this.data[i]['salesPerson__name'] = this.data[i]['salesPerson']['name'];
-            delete this.data[i]['salesPerson'];
-          } else {
-            this.data[i]['salesPerson__name'] = "";
-          }
-          if (this.data[i]['meetingType']) {
-            this.data[i]['meetingType__name'] = this.data[i]['meetingType']['name'];
-            delete this.data[i]['meetingType'];
-          } else {
-            this.data[i]['meetingType__name'] = "";
-          }
+          this.data[i]['model'] = this.data[i]['customerType'] && this.data[i]['customerType']['content_type'] ? this.data[i]['customerType']['content_type']['model'] : '';
+          delete this.data[i]['customerType'];
         }
       }
     }
 
-    for (let i = 0; i < this.data.length; i++) {
-      if (this.data[i]['advertiser']) {
-        this.data[i]['advertiser__name'] = this.data[i]['advertiser']['name'];
+    if (this.type != 'action_items') {
+      for (let i = 0; i < this.data.length; i++) {
+        this.data[i]['advertiser__name'] = this.data[i]['advertiser'] ? this.data[i]['advertiser']['name'] : '';
         delete this.data[i]['advertiser'];
-      } else {
-        this.data[i]['advertiser__name'] = "";
       }
     }
 
@@ -394,42 +371,21 @@ export class ListPieWidgetComponent implements OnInit {
         }
       });
 
-      if (this.type == 'tickets') {
+      if (this.type == 'action_items') {
         for (let i = 0; i < newData.length; i++) {
-          await this.service.getListPieWidgetData('core/' + newData[i]['content_type']['model'] + '/' + newData[i]['object_id'] + '/?fields=name').toPromise().then((result) => {
-            newData[i]['name'] = result['name'];
-          }).catch(() => {
-            newData[i]['name'] = '';
-          });
-          delete newData[i]['content_type'];
-          delete newData[i]['object_id'];
-        }
-      } else if (this.type == 'action_items') {
-        for (let i = 0; i < newData.length; i++) {
-          newData[i]['advertiser'] = newData[i]['dsrmeeting'] ? newData[i]['dsrmeeting']['advertiser'] : '';
-          newData[i]['lead__name'] = newData[i]['dsrmeeting'] && newData[i]['dsrmeeting']['lead'] ? newData[i]['dsrmeeting']['lead']['name'] : '';
-          delete newData[i]['dsrmeeting'];
+          newData[i]['assignee__user__name'] = newData[i]['assignee'] && newData[i]['assignee']['user'] ? newData[i]['assignee']['user']['name'] : '';
+          delete newData[i]['assignee'];
         }
       } else if (this.type == 'meetings') {
         for (let i = 0; i < newData.length; i++) {
-          if (newData[i]['salesPerson']) {
-            newData[i]['salesPerson__name'] = newData[i]['salesPerson']['name'];
-            delete newData[i]['salesPerson'];
-          } else {
-            newData[i]['salesPerson__name'] = "";
-          }
-          if (newData[i]['meetingType']) {
-            newData[i]['meetingType__name'] = newData[i]['meetingType']['name'];
-            delete newData[i]['meetingType'];
-          } else {
-            newData[i]['meetingType__name'] = "";
-          }
+          newData[i]['model'] = newData[i]['customerType'] && newData[i]['customerType']['content_type'] ? newData[i]['customerType']['content_type']['model'] : '';
+          delete newData[i]['customerType'];
         }
       }
 
       if (this.config['view'] == 'both') {
         for (let i = 0; i < newData.length; i++) {
-          if (newData[i]['expected_due_date'] && newData[i]['expected_due_date'] != null) {
+          if ((this.type == 'tickets' && newData[i]['expected_due_date'] && newData[i]['expected_due_date'] != null) || (this.type == 'action_items' && newData[i]['due_date'] && newData[i]['due_date'] != null)) {
             if (newData[i]['status']) {
               if (this.type == 'tickets') {
                 newData[i]['status__name'] = newData[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(endOfDay(new Date(newData[i]['expected_due_date']))) ? 'Overdue' : 'Pending');
@@ -450,12 +406,10 @@ export class ListPieWidgetComponent implements OnInit {
         }
       }
       
-      for (let i = 0; i < newData.length; i++) {
-        if (newData[i]['advertiser']) {
-          newData[i]['advertiser__name'] = newData[i]['advertiser']['name'];
+      if (this.type != 'action_items') {
+        for (let i = 0; i < newData.length; i++) {
+          newData[i]['advertiser__name'] = newData[i]['advertiser'] ? newData[i]['advertiser']['name'] : '';
           delete newData[i]['advertiser'];
-        } else {
-          newData[i]['advertiser__name'] = "";
         }
       }
   
@@ -536,6 +490,15 @@ export class ListPieWidgetComponent implements OnInit {
     return format(date, "hh:mm aaaaa'M'");
   }
 
+  contact(value: any, args1: string) {
+    if (value[args1] && value[args1][0]) {
+      return value[args1][0]['first_name'] + (value[args1].length > 1 ? (value[args1].length - 1) + ' contacts' : '')
+    } else {
+      return '';
+    }
+    
+  }
+
   todayCheckBottom(value: Array<string>, args1: string) {
     let date = new Date(value[args1]);
     let today = new Date();
@@ -594,16 +557,19 @@ export class ListPieWidgetComponent implements OnInit {
   countdown(value: Array<string>, args1: string) {
     let date = new Date(value[args1]);
     let today = new Date();
+    let difference = 0;
     
     if (isSameDay(date, today) || value['status__name'] == 'Resolved') {
       return '';
     } else {
       if (value['status__name'] == 'Pending') {
-        return differenceInDays(date, today) + ' days';
+        difference = differenceInDays(date, today);
       } else {
-        return differenceInDays(today, date) + ' days';
+        difference = differenceInDays(today, date);
       }
     }
+
+    return difference + ' day' + (difference > 1 ? 's' : '');
   }
 
   showDate(value: Array<string>, args1: string): string {
