@@ -3,16 +3,10 @@ export const listPieWidgetConfig = {
         "view": "list",
         "highlighter": false,
         "content_type": "contact",
-        "dataUrl": [
-            {
-                "name": "Birthday",
-                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday__range={0}&depth=1"
-            },
-            {
-                "name": "Marriage Anniversary",
-                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary__range={0}&depth=1"
-            }
-        ],
+        "dataUrl": {
+            "Birthday": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday__range={0}&depth=1",
+            "Marriage Anniversary": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary__range={0}&depth=1"
+        },
         "showIcon": true,
         "empty_state": "No events to show.",
         "data": {
@@ -44,16 +38,7 @@ export const listPieWidgetConfig = {
         "view": "list",
         "highlighter": true,
         "content_type": "dsrmeeting",
-        "dataUrl": [
-            {
-                "name": "created",
-                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingType__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1"
-            },
-            {
-                "name": "attendee",
-                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingType__name,meetingDateTime&salesPersons__in={1}&meetingDateTime__range={0}&depth=1"
-            }
-        ],
+        "dataUrl": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingType__name,meetingDateTime&sales_person={1}&meetingDateTime__range={0}&depth=1",
         "showIcon": false,
         "empty_state": "No meetings scheduled.",
         "data": {
@@ -154,7 +139,7 @@ export const listPieWidgetConfig = {
         "dataUrl": {
             "pending": "core/ticket/{4}expected_due_date__range={0}&status__name!=Completed&{3}",
             "resolved": "core/ticket/{4}status_modified_date__range={0}&status__name=Completed&{3}",
-            "created": "core/ticket/{4}created_date__range={0}&{3}"
+            "created": "core/ticket/{4}ticket_creation_date__range={0}&{3}"
         },
         "showIcon": false,
         "empty_state": "No tickets {2}.",
