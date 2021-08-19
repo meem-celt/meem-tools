@@ -466,12 +466,11 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  OpenSidePaneorModal(option: string) {
-    if (option === 'Approve')
-    {
-      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails' , 'tab': 'approvalPane'});
+  openSidePaneorModal(option: string) {
+    if (option === 'Approve') {
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails', 'tab': 'approvalPane' });
     } else {
-       this.openConfirmModal();
+      this.openConfirmModal();
     }
   }
 

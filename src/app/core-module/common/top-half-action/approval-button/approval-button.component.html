@@ -15,7 +15,7 @@
     </button>
     <div class="positon-absolute dropdown-content" *ngIf="show">
         <div class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of buttonGroup"
-            (click)="OpenSidePaneorModal(opt.name);show=false">{{opt.name}}</div>
+            (click)="openSidePaneorModal(opt.name);show=false">{{opt.name}}</div>
     </div>
 
 </div>
