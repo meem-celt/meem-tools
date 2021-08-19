@@ -135,7 +135,7 @@ export class ListPieWidgetComponent implements OnInit {
           break;
       }
 
-      if (this.type == 'action_items' && this.dropdownOptions1['value'] == 'created') {
+      if (this.type == 'action_items' && status == 'created') {
         date1 = date1.toISOString();
         date2 = date2.toISOString();
       } else {
@@ -295,18 +295,16 @@ export class ListPieWidgetComponent implements OnInit {
         ]
       }));
 
-      if (!this.initialLoad) {
-        for (let i = 0; i < data2.length; i++) {
-          if (this.type == 'tickets') {
-            today = format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd');
-          } else {
-            today = data2[i]['value'] == 'created' ? startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString() : format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd');
-          }
-          let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{3}", view).replace("{4}", "count/?");
-          await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
-            this.count[data2[i]['title']] = result;
-          });
+      for (let i = 0; i < data2.length; i++) {
+        if (this.type == 'action_items' && data2[i]['value'] == 'created') {
+          today = startOfDay(date).toISOString() + ',' + endOfDay(date).toISOString();
+        } else {
+          today = format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd');
         }
+        let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{3}", view).replace("{4}", "count/?");
+        await this.service.getListPieWidgetData(countUrl).toPromise().then((result) => {
+          this.count[data2[i]['title']] = result;
+        });
       }
       
       for (let i = 0; i < this.data.length; i++) {
@@ -472,12 +470,13 @@ export class ListPieWidgetComponent implements OnInit {
 
     if (Array.isArray(args1)) {
       args1.forEach(val => {
-        if (value[val] != '' && value[val] != 'null') {
+        if (value[val] != '' && value[val] != null) {
           result += ' | ' + value[val];
         }
       });
 
       result = result.substring(3);
+      result = result.charAt(0).toUpperCase() + result.substring(1);
     } else {
       result = value[args1];
     }
@@ -491,12 +490,28 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   contact(value: any, args1: string) {
-    if (value[args1] && value[args1][0]) {
-      return value[args1][0]['first_name'] + (value[args1].length > 1 ? (value[args1].length - 1) + ' contacts' : '')
+    let contacts = value[args1];
+
+    if (contacts && contacts[0]) {
+      return contacts[0]['first_name'] + (contacts.length > 1 ? ' + ' + (contacts.length - 1) + ' others' : '')
     } else {
       return '';
     }
-    
+  }
+
+  contactTooltip(value: any, args1: string) {
+    let contacts = value[args1];
+    let contactTooltip = '';
+
+    if (contacts && contacts.length > 1) {
+      for (let i = 0; i < contacts.length; i++) {
+        contactTooltip += ', ' + contacts[i]['first_name'];
+      }
+
+      contactTooltip = contactTooltip.substring(2);
+    }
+
+    return contactTooltip;
   }
 
   todayCheckBottom(value: Array<string>, args1: string) {
@@ -555,25 +570,33 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   countdown(value: Array<string>, args1: string) {
-    let date = new Date(value[args1]);
-    let today = new Date();
-    let difference = 0;
-    
-    if (isSameDay(date, today) || value['status__name'] == 'Resolved') {
+    if (value[args1] == '' || value[args1] == null) {
       return '';
     } else {
-      if (value['status__name'] == 'Pending') {
-        difference = differenceInDays(date, today);
+      let date = startOfDay(new Date(value[args1]));
+      let today = startOfDay(new Date());
+      let difference = 0;
+      
+      if (isSameDay(date, today) || value['status__name'] == 'Resolved') {
+        return '';
       } else {
-        difference = differenceInDays(today, date);
+        if (value['status__name'] == 'Pending') {
+          difference = differenceInDays(date, today);
+        } else {
+          difference = differenceInDays(today, date);
+        }
       }
+  
+      return difference + ' day' + (difference > 1 ? 's' : '');
     }
-
-    return difference + ' day' + (difference > 1 ? 's' : '');
   }
 
   showDate(value: Array<string>, args1: string): string {
-    return this.formatDatePipe.transform(new Date(value[args1]).toString());
+    if (value[args1] == '' || value[args1] == null) {
+      return '';
+    } else {
+      return this.formatDatePipe.transform(new Date(value[args1]).toString());
+    }
   }
 
   specialDateIcon(value: Array<string>, args1: string): string {
