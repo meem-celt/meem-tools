@@ -6,11 +6,11 @@ export const listPieWidgetConfig = {
         "dataUrl": [
             {
                 "name": "Birthday",
-                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday__range={0}"
+                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday__range={0}&depth=1"
             },
             {
                 "name": "Marriage Anniversary",
-                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary__range={0}"
+                "url": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary__range={0}&depth=1"
             }
         ],
         "showIcon": true,
@@ -30,7 +30,7 @@ export const listPieWidgetConfig = {
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color overflow-ellipsis",
+                "class": "t-10 l-color overflow-ellipsis",
                 "hoverDataKey": ["primary_phone", "primary_email"]
             },
             "right-title": {
@@ -47,11 +47,11 @@ export const listPieWidgetConfig = {
         "dataUrl": [
             {
                 "name": "created",
-                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1"
+                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingType__name,meetingDateTime&salesPerson={1}&meetingDateTime__range={0}&depth=1"
             },
             {
                 "name": "attendee",
-                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingDateTime&salesPersons__in={1}&meetingDateTime__range={0}&depth=1"
+                "url": "core/dsrmeeting/?fields=id,salesPerson__name,advertiser__name,meetingType__name,meetingDateTime&salesPersons__in={1}&meetingDateTime__range={0}&depth=1"
             }
         ],
         "showIcon": false,
@@ -62,7 +62,7 @@ export const listPieWidgetConfig = {
                 "function_class": "meetingHighlighter"
             },
             "title": {
-                "dataKey": "salesPerson__name",
+                "dataKey": ["meetingType__name", "salesPerson__name"],
                 "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
@@ -86,15 +86,15 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "actionItem",
         "dataUrl": {
-            "pending": "core/actionItem/{4}expected_due_date__range={0}&status__name!=Completed&{3}",
-            "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name=Completed&{3}",
+            "pending": "core/actionItem/{4}due_date__range={0}&status__name!=Resolved&{3}",
+            "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name=Pending&{3}",
             "created": "core/actionItem/{4}created_date__range={0}&{3}"
         },
         "showIcon": false,
         "empty_state": "No action items {2}.",
         "data": {
             "title": {
-                "dataKey": "lead_name",
+                "dataKey": "lead__name",
                 "class": "t-12 pw-color mb-1 overflow-ellipsis"
             },
             "sub-title": {
@@ -102,7 +102,7 @@ export const listPieWidgetConfig = {
                 "class": "sbh-10 l-color overflow-ellipsis",
             },
             "right-title": {
-                "dataKey": "expected_due_date",
+                "dataKey": "due_date",
                 "function_class": "statusColor",
                 "function_view": "countdown",
                 "class": "t-10",
@@ -110,7 +110,7 @@ export const listPieWidgetConfig = {
                 "functionKey": "status__name"
             },
             "right-sub-title": {
-                "dataKey": "expected_due_date",
+                "dataKey": "due_date",
                 "function_view": "showDate",
                 "class": "sbh-10 l-color pt-1"
             }
