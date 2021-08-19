@@ -12,7 +12,7 @@ import 'gridstack/dist/h5/gridstack-dd-native';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   host: {
-    class: 'd-flex container-fluid'
+    class: 'd-flex container-fluid dashwrap'
   }
 })
 export class DashboardComponent implements OnInit, AfterViewInit {
@@ -48,6 +48,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   
   handleExpandDashboardGraph(card_name) {
     var el = document.getElementById("gsid" + card_name);
+    var gridstack = document.getElementsByClassName("grid-stack")[0];
 
     if (this.expanded[0]["card_name"] == '') {
       var maxHeight = this.newSerializedData.reduce((max, val) => (((max["y_axis"] + max["height"]) > (val["y_axis"] + val["height"])) ? max : val));
@@ -63,6 +64,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       el.setAttribute("gs-y", "0");
       el.setAttribute("gs-w", "12");
       el.setAttribute("gs-h", ((maxHeight["y_axis"] + maxHeight["height"]) < 7 ? (maxHeight["y_axis"] + maxHeight["height"]) : 7).toString());
+
+      gridstack['style'].height = "756px";
     } else {
       // el.setAttribute("draggable", "true");
       el.setAttribute("gs-x", this.expanded[0]["x_axis"].toString());
@@ -71,6 +74,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       el.setAttribute("gs-h", this.expanded[0]["height"].toString());
 
       this.expanded = [{ card_name: '', x_axis: 0, y_axis: 0, width: 0, height: 0 }];
+      
+      gridstack['style'].height = (parseInt(gridstack.getAttribute("gs-current-row")) * 108) + "px";
     }
 
     window.scroll({ top: 0, left: 0, behavior: 'smooth' });

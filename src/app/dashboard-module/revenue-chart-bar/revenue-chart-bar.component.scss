@@ -1,8 +1,9 @@
 @import 'voiro-color';
 
 .revenue-bar-chart {
-    height: 416px;
+    height: 412px;
     flex-direction: column;
+    position: relative;
     .options-row {
         height: 50px;
         margin: 0 16px;
@@ -73,7 +74,7 @@
         opacity: 0.5;
         top: 50%;
         left: 0%;
-        margin-left: 5px;
+        margin-left: 10px;
         transform: translate(0, -50%);
         &:hover {
             opacity: 1;  
@@ -86,7 +87,7 @@
         opacity: 0.5;
         top: 50%;
         right: 0%;
-        margin-right: 5px;
+        margin-right: 10px;
         transform: translate(0, -50%);
         &:hover {
           opacity: 1;  
