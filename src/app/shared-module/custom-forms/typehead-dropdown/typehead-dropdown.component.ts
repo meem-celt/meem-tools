@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -25,11 +26,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
-  valid = true;
 
   constructor(private service: ApiService,
     private route: Router,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
   }
 
   ngAfterViewInit() {
@@ -602,17 +602,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   // Function to Check Whether User has Entered Value
   checkForUserInput() {
-    if (!this.form.controls[this.fields.key].value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
-        this.valid = false;
-        this.cdr.detectChanges();
-      }
-    } else {
-      this.form.controls[this.fields.key].setErrors(null);
-      this.valid = true;
-      this.cdr.detectChanges();
-    }
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

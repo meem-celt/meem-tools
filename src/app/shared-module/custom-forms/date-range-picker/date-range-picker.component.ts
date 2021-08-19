@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -35,7 +36,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   isDatePickerRange = false;
 
   constructor(private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default date-range-picker-text',
@@ -185,17 +186,8 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-        this.cdr.detectChanges();
-      }
-    } else {
-      this.form.controls[this.fields.key].setErrors(null);
-      this.cdr.detectChanges();
-    }
+  checkForUserInput() {
+   this.fieldCS.checkInput(this.form,this.fields)
   }
 
 }

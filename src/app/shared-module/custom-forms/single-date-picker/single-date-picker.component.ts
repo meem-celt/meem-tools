@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { addMinutes } from 'date-fns';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { FieldControlService } from '../_service/field-control.service';
 @Component({
   selector: 'app-single-date-picker',
   templateUrl: './single-date-picker.component.html',
@@ -26,7 +27,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   valueEntered: boolean = true;
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.isAnimated = true;
     this._bsDatePicker.adaptivePosition = true;
@@ -152,17 +153,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-        this.valueEntered = false;
-      }
-    }
-    else {
-      this.form.controls[this.fields.key].setErrors(null);
-      this.valueEntered = true;
-    }
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

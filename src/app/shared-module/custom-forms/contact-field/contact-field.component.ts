@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-contact-field',
@@ -12,7 +13,7 @@ export class ContactFieldComponent implements AfterViewInit {
 
   prefix: string = "+91";
   
-  constructor() { }
+  constructor(private fieldCS: FieldControlService) { }
 
   ngAfterViewInit(): void {
     if (this.fields.metaData.hasOwnProperty("prefix") && this.fields.metaData['prefix'].length > 0) {
@@ -30,12 +31,7 @@ export class ContactFieldComponent implements AfterViewInit {
   }
 
    // Function to Check Whether User has Entered Value
-   checkForUserInput(event: any) {
-    if (!event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-      }
-    }
+   checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

@@ -5,7 +5,7 @@
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder"
-        [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)" (blur)="checkForUserInput($event)"
+        [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)" (blur)="checkForUserInput()"
         appFieldFocus [ngClass]="form.get(fields.key).errors?.customError ? 'error': ''">
     <div class="danger-color t-12 mt-2 fields-error"
         *ngIf="(isValueExist || form.get(fields.key).errors?.email) && fields.metaData && fields.metaData.error">{{

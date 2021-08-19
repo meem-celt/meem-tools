@@ -10,7 +10,7 @@
             value="{{ getDateValue() | dateRangeFormat }}" [bsConfig]="bsConfig" (keypress)="$event.preventDefault()"
             (onHidden)="closeable(true)" (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)"
             #dp="bsDaterangepicker" [maxDate]="maxDate" #datePickerRange appFieldFocus autocomplete="off"
-            (blur)="checkForUserInput($event)" />
+            (blur)="checkForUserInput()" />
         <div [ngClass]="{'input-focus-blue' : datepickerOpen, 'error-button':form.get(fields.key).errors?.customError }"
             class="input-group-btn d-flex align-items-center h-100">
             <button class="btn btn-default" (click)="datePickerRange.click()" >

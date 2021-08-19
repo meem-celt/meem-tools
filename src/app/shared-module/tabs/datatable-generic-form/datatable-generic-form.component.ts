@@ -56,7 +56,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     private router: Router,
     private fb: FormBuilder,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute, 
+    private route: ActivatedRoute,
     private cdr: ChangeDetectorRef) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
@@ -81,7 +81,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   ngAfterViewChecked() {
-    this.checkForValidation();
+    //this.checkForValidation();
     this.dynamicValueChangeListener();
   }
 
@@ -447,46 +447,12 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   checkForValidation() {
     let isValid = true;
-    let fieldsWithError = [];
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
-      isValid = false;
-    } else {
-      if (this.overAllFormFields && this.overAllFormFields.length > 0) {
-        this.overAllFormFields.some(res => {
-          if (res.required) {
-            if (Array.isArray(this.form.getRawValue()[res.key])) {
-              if (this.form.getRawValue()[res.key].length <= 0) {
-                isValid = false;
-                this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-                fieldsWithError.push(res);
-              }
-            } else {
-              if (this.form.getRawValue()[res.key] || this.form.getRawValue()[res.key] === 0) {
-                if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-                  isValid = false;
-                  this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-                  fieldsWithError.push(res);
-                }
-              } else {
-                isValid = false;
-              }
-            }
-          } else {
-            if (this.form.controls && this.form.controls[res.key] && this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-              isValid = false;
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
-          }
-        });
-      }
-    }
+    isValid = this.fieldCS.checkForValidation(this.form, this.overAllFormFields);
     if (isValid) {
       this.disableUpdate.emit(false);
     } else {
       this.disableUpdate.emit(true);
     }
-    this.scroll(fieldsWithError);
     this.cdr.detectChanges();
     return isValid;
   }

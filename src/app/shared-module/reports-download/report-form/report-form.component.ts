@@ -203,44 +203,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   }
 
   checkForValidation() {
-    let fieldsWithError = [];
-    this.reportFields.some(res => {
-      if (res.required) {
-        if (Array.isArray(this.reportFilterForm.getRawValue()[res.key])) {
-          if (this.reportFilterForm.getRawValue()[res.key].length <= 0) {
-            this.isValid = false;
-            this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
-            fieldsWithError.push(res);
-          }
-        } else {
-          if (this.reportFilterForm.getRawValue()[res.key]) {
-            if (this.reportFilterForm.controls[res.key].errors && Object.keys(this.reportFilterForm.controls[res.key].errors).length > 0) {
-              this.isValid = false;
-              this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
-              fieldsWithError.push(res);
-            }
-          } else {
-            this.isValid = false;
-            this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
-            fieldsWithError.push(res);
-          }
-        }
-      } else {
-        if (this.reportFilterForm.controls[res.key].errors && Object.keys(this.reportFilterForm.controls[res.key].errors).length > 0) {
-          this.isValid = false;
-          this.reportFilterForm.controls[res.key].setErrors({ 'customError': 'This is a mandatory field' });
-          fieldsWithError.push(res);
-        }
-      }
-    });
-    this.scroll(fieldsWithError);
-  }
-
-   // Scroll to the First Field with Error
-   scroll(fieldsWithError) {
-    const firstFieldWithError = [...fieldsWithError].shift();
-    const el = document.getElementById(firstFieldWithError.key);
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    this.fieldCS.checkForValidation(this.reportFilterForm, this.reportFields);
   }
 
 }

@@ -2,6 +2,7 @@ import { AfterContentInit, ChangeDetectorRef, Component, Input } from '@angular/
 import { FormGroup } from '@angular/forms';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-discount-calculator',
@@ -15,7 +16,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
   discount = 0;
 
   constructor(private cdr: ChangeDetectorRef,
-    private service: ApiService) { }
+    private service: ApiService,private fieldCS: FieldControlService) { }
 
   ngAfterContentInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -83,12 +84,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
-      }
-    }
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

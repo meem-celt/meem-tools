@@ -656,56 +656,17 @@ export class UploadModalComponent {
 
   checkForValidation() {
     let isValid = true;
-    let fieldsWithError = [];
     if (this.formFields.length > 0 && this.overallForm.controls.length > 0) {
       for (let index in this.overallForm.controls) {
         let form: any = this.overallForm.controls[index];
-        this.formFields.some((res => {
-          if (res.required) {
-            if (Array.isArray(form.getRawValue()[res.key])) {
-              if (form.getRawValue()[res.key].length <= 0) {
-                isValid = false;
-                form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-                fieldsWithError.push(res);
-              }
-            } else {
-              if (form.getRawValue()[res.key]) {
-                if (form.controls[res.key].errors && Object.keys(form.controls[res.key].errors).length > 0) {
-                  isValid = false;
-                  form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-                  fieldsWithError.push(res);
-                }
-              } else {
-                isValid = false;
-                form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-                fieldsWithError.push(res);
-              }
-            }
-          } else {
-            if (form.controls[res.key].errors && Object.keys(form.controls[res.key].errors).length > 0) {
-              isValid = false;
-              form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
-          }
-        }));
+        isValid = this.fieldCS.checkForValidation(form, this.formFields);
       }
     } else {
       this.fileLoaded = false;
     }
-    this.scroll(fieldsWithError);
     return isValid;
   }
-  // Scroll to the First Field with Error
-  scroll(fieldsWithError) {
-    if (fieldsWithError.length > 0) {
-      const firstFieldWithError = [...fieldsWithError].shift();
-      let element = document.getElementById(firstFieldWithError.key + 'label');
-      if (element) {
-        element.scrollIntoView({ block: 'end', behavior: 'smooth' });
-      }
-    }
-  }
+
 
   ngOnDestroy() {
     this.navigateIdSubscription.unsubscribe();

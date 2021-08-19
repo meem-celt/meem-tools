@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 
 @Component({
   selector: 'app-wizard-form-pane',
@@ -29,7 +30,7 @@ export class WizardFormPaneComponent {
   isReset = false;
   isAction = true;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService, private fieldCS: FieldControlService) {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
   }
 
@@ -75,53 +76,7 @@ export class WizardFormPaneComponent {
 
   checkForValidation() {
     let isValid = true;
-    let fieldsWithError = [];
-    this.fields.some(res => {
-      if (res.required) {
-        if (Array.isArray(this.form.getRawValue()[res.key])) {
-          if (this.form.getRawValue()[res.key].length <= 0) {
-            isValid = false;
-            let element = document.getElementById(res.key);
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
-
-          }
-        } else {
-          if (this.form.getRawValue()[res.key]) {
-            if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-              isValid = false;
-              let element = document.getElementById(res.key);
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
-          } else {
-            isValid = false;
-            let element = document.getElementById(res.key);
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
-          }
-        }
-      } else {
-        if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-          isValid = false;
-          let element = document.getElementById(res.key);
-          this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-          fieldsWithError.push(res);
-        }
-      }
-    });
-    this.scroll(fieldsWithError);
+    isValid = this.fieldCS.checkForValidation(this.form, this.fields);
     return isValid;
-  }
-
-  // Scroll to the First Field with Error
-  scroll(fieldsWithError) {
-    if (fieldsWithError.length > 0) {
-      const firstFieldWithError = [...fieldsWithError].shift();
-      let el = document.getElementById(firstFieldWithError.key + 'label');
-      if (el) {
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }
-    }
   }
 }

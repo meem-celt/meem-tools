@@ -5,7 +5,7 @@
     </label>
     <div clickOutside (clickOutside)="show = false">
         <div class="input-group add-on input-field" (click)="show = !show;">
-            <input [type]="fields.type" [placeholder]="fields.placeHolder" class="form-control cursor"
+            <input [type]="fields.type" [placeholder]="fields.placeHolder" class="form-control cursor" (blur)="checkForUserInput()"
                 [ngClass]="{'error':form.get(fields.key).errors?.customError }" [value]="getValue()" readonly="readonly"
                 appFieldFocus>
             <div class="input-group-btn">

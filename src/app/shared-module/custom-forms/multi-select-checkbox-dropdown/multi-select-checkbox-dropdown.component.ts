@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown',
@@ -24,10 +25,9 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   offset: number = 0;
   setHeight: string = 'h40';
   loading = false;
-  isValid = true;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
     this.getHeight();
@@ -137,7 +137,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       }
     }
     this.form.controls[this.fields.key].setValue(values);
-    this.checkForUserInput(event);
+    this.checkForUserInput();
   }
 
   // Lazyload Callback
@@ -151,16 +151,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!this.form.controls[this.fields.key].value || !event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-        this.isValid = false;
-      }
-    } else {
-      this.form.controls[this.fields.key].setErrors(null);
-      this.isValid = true;
-    }
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

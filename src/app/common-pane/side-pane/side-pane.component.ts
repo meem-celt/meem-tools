@@ -572,37 +572,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
-    let fieldsWithError = [];
-    this.fields.some(res => {
-      if (res.required) {
-        if (Array.isArray(this.form.getRawValue()[res.key])) {
-          if (this.form.getRawValue()[res.key].length <= 0) {
-            isValid = false;
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
-          }
-        } else {
-          if (this.form.getRawValue()[res.key]) {
-            if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-              isValid = false;
-              this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
-          } else {
-            isValid = false;
-            this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
-          }
-        }
-      } else {
-        if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-          isValid = false;
-          this.form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-          fieldsWithError.push(res);
-        }
-      }
-    });
-    this.scroll(fieldsWithError);
+    isValid = this.fieldCS.checkForValidation(this.form, this.fields);
+    this.cdr.detectChanges();
     return isValid;
   }
 
@@ -690,17 +661,5 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   trackByFn(index, field) {
     return field.key;
-  }
-
-  // Scroll to the First Field with Error
-  scroll(fieldsWithError) {
-    if (fieldsWithError.length > 0) {
-      const firstFieldWithError = [...fieldsWithError].shift();
-      let element = document.getElementById(firstFieldWithError.key + 'label');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-        //this.vps.scrollToAnchor('namelabel');
-      }
-    }
   }
 }

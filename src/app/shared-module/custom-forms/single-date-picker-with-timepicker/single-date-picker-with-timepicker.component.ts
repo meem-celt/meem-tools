@@ -107,17 +107,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-        this.valueEntered = false;
-      }
-    }
-    else {
-      this.form.controls[this.fields.key].setErrors(null);
-      this.valueEntered = true;
-    }
+  checkForUserInput() {
+   
   }
 }

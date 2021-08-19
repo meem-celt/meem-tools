@@ -2,6 +2,7 @@ import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, C
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown-togglable',
@@ -22,7 +23,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
   valid = true;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
   }
 
   ngAfterViewInit() {
@@ -294,17 +295,6 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
 
   // Function to Check Whether User has Entered Value
   checkForUserInput(event: any) {
-    if (!this.form.controls[this.fields.key].value || !event.target.value || event.target.value == 'on') {
-      if (this.fields.showIsRequired) {
-        if (this.form.controls[this.fields.key].value.length < 1) {
-          this.form.setErrors({ 'customError': 'This is a mandatory field' });
-          this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-          this.valid = false;
-        }
-      }
-    } else {
-      this.form.controls[this.fields.key].setErrors(null);
-      this.valid = true;
-    }
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/cor
 import { FormGroup, Validators } from '@angular/forms';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -15,7 +16,7 @@ export class TextBoxComponent implements AfterViewInit {
   valueEntered = true;
   params = {};
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -197,16 +198,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
-        this.valueEntered = false;
-      }
-    } else {
-      this.form.controls[this.fields.key].setErrors(null);
-      this.valueEntered = true;
-    }
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }
