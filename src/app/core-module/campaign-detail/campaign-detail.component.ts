@@ -53,7 +53,7 @@ export class CampaignDetailComponent {
 
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
-              this.editButtonToggle = result['isOpened'];
+                this.editButtonToggle = result['isOpened'];
             }
         });
 
@@ -72,9 +72,20 @@ export class CampaignDetailComponent {
     getBaseData() {
         let params = {};
         params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions';
+        /* For Invidi Targeting */
+        params['fields'] = params['fields'] + ',vpPriority,vpFrontLoad,vpOverrideGlobalContentTargeting,vpOverrideGlobalTagTargeting,vpOverrideGlobalGeoTargeting,vpOverrideGlobalFrequencyTargeting,vpOverrideGlobalTimeTargeting';
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
+            this.campaignTargetingData = {
+                'vpPriority': result['vpPriority'],
+                'vpFrontLoad': result['vpFrontLoad'],
+                'vpOverrideGlobalContentTargeting': result['vpOverrideGlobalContentTargeting'],
+                'vpOverrideGlobalTagTargeting': result['vpOverrideGlobalTagTargeting'],
+                'vpOverrideGlobalGeoTargeting': result['vpOverrideGlobalGeoTargeting'],
+                'vpOverrideGlobalFrequencyTargeting': result['vpOverrideGlobalFrequencyTargeting'],
+                'vpOverrideGlobalTimeTargeting': result['vpOverrideGlobalTimeTargeting']
+            }
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({

@@ -170,7 +170,7 @@ export class TargetingComponent {
         let lastItem = presets.length;
         for (let i = 0; i < presets.length; i++) {
           const preset = presets[i];
-          const presetFormId =  this.activePresetType.filter(f => f.form__name === preset)[0].form;
+          const presetFormId = this.activePresetType.filter(f => f.form__name === preset)[0].form;
           if (preset) {
             this.getFormConfiguration(preset, presetFormId, i == lastItem - 1 ? true : false);
           }
@@ -179,9 +179,9 @@ export class TargetingComponent {
     });
   }
 
-  getFormConfiguration(form_name,form__id, isLastForm) {
+  getFormConfiguration(form_name, form__id, isLastForm) {
     if (form_name && form_name != '') {
-      this.service.getFormGroupConfigurationByFormNameAndId(form_name,form__id).subscribe(result => {
+      this.service.getFormGroupConfigurationByFormNameAndId(form_name, form__id).subscribe(result => {
         this.formLoaderCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
@@ -208,14 +208,14 @@ export class TargetingComponent {
             this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
           }
           this.getFormValues(form_name);
-          if(!this.targetingData.hasOwnProperty(form_name)) {
+          if (!this.targetingData.hasOwnProperty(form_name)) {
             let fields = this.allFormConfigurations[form_name][0] ? this.allFormConfigurations[form_name][0].fields.map(el => el.key) : [];
-            if(!this.formValues[form_name]) {
+            if (!this.formValues[form_name]) {
               this.formValues[form_name] = {};
             }
-            if(fields.length > 0) {
+            if (fields.length > 0) {
               fields.forEach(field => {
-                if(this.targetingData && this.targetingData[field]) {
+                if (this.targetingData && this.targetingData[field]) {
                   this.formValues[form_name][field] = this.targetingData[field];
                 }
               });
@@ -235,8 +235,8 @@ export class TargetingComponent {
                 let values = form_data && form_data.rules.filter(item => item.ruleType === 'NONE_OF');
                 if (this.formValues[form_name]) {
                   this.formValues[form_name][key.key] = values;
-                }              
-              } 
+                }
+              }
             })
           }
           this.loadForm(form_name);
@@ -287,7 +287,7 @@ export class TargetingComponent {
   }
 
   processFormData(fields, preset_code: string) {
-   // console.log(this.formValues[preset_code],)
+    // console.log(this.formValues[preset_code],)
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;
@@ -460,14 +460,14 @@ export class TargetingComponent {
           || Boolean(this.form.value['clickThroughURL'] ? this.form.value['clickThroughURL'].length : false)
           || Boolean(this.form.value['trackerOption'] ? this.form.value['trackerOption'].length : false);
       } else {
-        return this.isFormEmpty(this.allFormConfigurations[formName][0] ?this.allFormConfigurations[formName][0].fields: []);
+        return this.isFormEmpty(this.allFormConfigurations[formName][0] ? this.allFormConfigurations[formName][0].fields : []);
       }
     }
   }
 
-  setToast(msg,type) {
+  setToast(msg, type) {
     this.formLoad.emit(true);
-    this.utilService.setToast(msg,type);
+    this.utilService.setToast(msg, type);
   }
 
   onSubmit(formWizard) {
@@ -479,11 +479,24 @@ export class TargetingComponent {
         if (result) {
           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setToast('Goal targeting has been updated','success');
+          this.setToast('Goal targeting has been updated', 'success');
         }
       }, err => {
         this.disableUpdate.emit(false);
-        this.setToast('Goal targeting has not been updated','error');
+        this.setToast('Goal targeting has not been updated', 'error');
+      });
+    } else if (this.targetingType === 'campaign') {
+      this.disableUpdate.emit(true);
+      let submissionData = TargetingUtlity.getSubmissionDataForCampaignTargeting(this.activePresetType, this.allFormConfigurations, this.form);
+      this.service.patchBaseURL('core/campaign/', this.targetingId, submissionData['targetingJSON']).subscribe(result => {
+        if (result) {
+          this.disableUpdate.emit(false);
+          this.targetingDataChange.emit(true);
+          this.setToast('Campaign targeting has been updated', 'success');
+        }
+      }, err => {
+        this.disableUpdate.emit(false);
+        this.setToast('Campaign targeting has not been updated', 'error');
       });
     } else {
       if (formWizard) {
@@ -507,11 +520,11 @@ export class TargetingComponent {
                 window.location.reload();
               });
             } else {
-              this.setToast('Line item targeting has been updated','success');
+              this.setToast('Line item targeting has been updated', 'success');
             }
           }
         }, err => {
-          this.setToast('Line item targeting could not be updated','error');
+          this.setToast('Line item targeting could not be updated', 'error');
           this.disableUpdate.emit(false);
         });
       }

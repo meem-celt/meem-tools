@@ -368,6 +368,14 @@ export class ApiService {
     return this.http.post(this.config.goal + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
+  getCampaignTargetingData(id): Observable<any> {
+    return this.http.get<any>(this.config.core + '/campaign/' + id + '/targeting_details/', { headers: this.headers });
+  }
+
+  setCampaignTargetingData(data, id) {
+    return this.http.post(this.config.campaignSummary + id + '/create_or_update_targeting/', data, { headers: this.headers });
+  }
+
   postReportDownload(jsonRequest): Observable<any> {
     return this.http.post<any>(this.config.reportsJob + 'generate_report/', jsonRequest, { headers: this.headers });
   }

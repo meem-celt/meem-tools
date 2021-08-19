@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, Input, OnInit} from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -13,17 +14,21 @@ export class CheckboxComponent implements AfterViewInit {
   @Input() form: FormGroup;
 
   options: any[];
+  urlId: any;
   selectedOptions = [];
 
   constructor (
+    private route: ActivatedRoute,
     private service: ApiService
   ) { }
 
   ngAfterViewInit() {
+    this.route.params.subscribe(params => {
+      if ('id' in params) {
+        this.urlId = params["id"];
+      }
+    });
     this.getOptions();
-    this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.forEach(item => {
-      this.selectedOptions.push(item);
-    })
   }
 
   getOptions() {
@@ -33,7 +38,29 @@ export class CheckboxComponent implements AfterViewInit {
         this.options.push({ id: 0, name: 'All', label: 'Override All' });
       }
       this.options = this.options.concat(result['results']);
+      if (this.fields["metaData"] && this.fields["metaData"]["url"]) {
+        this.setOptions();
+      } else {
+        this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.forEach(item => {
+          this.selectedOptions.push(item);
+        })
+      }
     });
+  }
+
+  setOptions() {
+    let params = '?fields=' + this.options.map(item => item.name).slice(1).join(',');
+    this.service.getBaseURL(this.fields["metaData"]["url"] + this.urlId + '/' + params).subscribe(result => {
+      Object.keys(result).forEach(key => {
+        if (result[key]) {
+          this.selectedOptions.push(key);
+        }
+      })
+      /* If all options are selected */
+      if (this.selectedOptions.length === this.options.length - 1) {
+        this.selectedOptions.push(this.options[0]['name']);
+      }
+    })
   }
 
   setValue(option) {

@@ -400,6 +400,40 @@ export class TargetingUtlity {
         }
     }
 
+    public static getSubmissionDataForCampaignTargeting(activePresetType, allFormConfigurations, currentForm) {
+        let submissionData = {};
+        submissionData['targetingJSON'] = {
+            'vpPriority': null,
+            'vpFrontLoad': null,
+            'vpOverrideGlobalContentTargeting': false,
+            'vpOverrideGlobalTagTargeting': false,
+            'vpOverrideGlobalGeoTargeting': false,
+            'vpOverrideGlobalFrequencyTargeting': false,
+            'vpOverrideGlobalTimeTargeting': false
+        };
+        activePresetType.forEach(preset => {
+            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
+                if (!allFormConfigurations[preset.form__name][0].isArray) {
+                    submissionData['targetingJSON'][preset.form__name] = {};
+                    allFormConfigurations[preset.form__name][0].fields.forEach(form => {
+                        const key = form.key;
+                        if (currentForm.value[key]) {
+                            if (key !== 'vpOverrideOptions') {
+                                submissionData['targetingJSON'][key] = currentForm.value[key];
+                            } else if (key === 'vpOverrideOptions') {
+                                currentForm.value[key].forEach(el =>  {
+                                    submissionData['targetingJSON'][el] = true;    
+                                })
+                            }   
+                        }
+                    });
+                }
+            }
+        });
+
+        return submissionData;
+    }
+
     public static getSubmissionDataForGoalTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues,
         keyValuesTargeting, dayPartTargetingValues, timeZoneValue, formWizard = false, service: ApiService = null) {
         let dayOfWeekMapping;
