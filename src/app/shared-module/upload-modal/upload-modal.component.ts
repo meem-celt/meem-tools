@@ -121,6 +121,7 @@ export class UploadModalComponent {
         this.routeURL = result['navigationUrl'];
         this.navigateId = result['navigateId'];
         this.submitForm();
+        this.fileLoaded = true;
       }
     })
 
@@ -128,6 +129,8 @@ export class UploadModalComponent {
     this.route.params.subscribe(params => {
       this.pageId = params['id'];
     });
+
+
   }
 
   closeModalWithoutReload(isReset = false) {
@@ -412,6 +415,7 @@ export class UploadModalComponent {
                   this.successUpload = this.successUpload + 1;
                 }
                 this.checkIfAllDocsUploaded();
+                this.closeModal();
               });
             } else {
               this.closeModalForUpload();
@@ -419,7 +423,8 @@ export class UploadModalComponent {
           }
         });
       } else {
-        this.closeModal();
+        this.checkForValidation();
+        //this.closeModal();
       }
     }
   }
@@ -474,6 +479,7 @@ export class UploadModalComponent {
       this.overallForm.push(newForm);
       this.hide = false;
     }, 500);
+    this.fileLoaded = true;
     this.cdr.detectChanges();
   }
 
@@ -651,43 +657,39 @@ export class UploadModalComponent {
   checkForValidation() {
     let isValid = true;
     let fieldsWithError = [];
-    if (this.formFields.length > 0) {
-      this.overallForm.controls.forEach(form => {
+    if (this.formFields.length > 0 && this.overallForm.controls.length > 0) {
+      for (let index in this.overallForm.controls) {
+        let form: any = this.overallForm.controls[index];
         this.formFields.some((res => {
           if (res.required) {
-            if (Array.isArray(this.overallForm.getRawValue()[res.key])) {
-              if (this.overallForm.getRawValue()[res.key].length <= 0) {
+            if (Array.isArray(form.getRawValue()[res.key])) {
+              if (form.getRawValue()[res.key].length <= 0) {
                 isValid = false;
-                let form: any = this.overallForm.controls[res];
                 form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
                 fieldsWithError.push(res);
               }
             } else {
-              if (this.overallForm.getRawValue()[res.key]) {
-                if (this.overallForm.controls[0][res.key].errors && Object.keys(this.overallForm.controls[res.key].errors).length > 0) {
+              if (form.getRawValue()[res.key]) {
+                if (form.controls[res.key].errors && Object.keys(form.controls[res.key].errors).length > 0) {
                   isValid = false;
-                  let form: any = this.overallForm.controls[0];
                   form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
                   fieldsWithError.push(res);
                 }
               } else {
                 isValid = false;
-                let form: any = this.overallForm.controls[0];
                 form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
                 fieldsWithError.push(res);
               }
             }
           } else {
-            if (this.overallForm.controls[res.key].errors && Object.keys(this.overallForm.controls[res.key].errors).length > 0) {
+            if (form.controls[res.key].errors && Object.keys(form.controls[res.key].errors).length > 0) {
               isValid = false;
-              let form: any = this.overallForm.controls[0];
               form.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
               fieldsWithError.push(res);
             }
           }
         }));
-      });
-
+      }
     } else {
       this.fileLoaded = false;
     }

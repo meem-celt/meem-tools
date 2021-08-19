@@ -79,7 +79,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.formName && changes.formName.currentValue) {
+    if (changes.formName && changes.formName.currentValue && changes.formName.currentValue !== changes.formName.previousValue) {
       if (!this.form) {
         this.initialLoad = false;
         this.loader = false;
@@ -94,7 +94,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
     });

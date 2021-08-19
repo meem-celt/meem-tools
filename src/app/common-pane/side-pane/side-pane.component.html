@@ -36,11 +36,11 @@
             <hr class="my-2 mb-3">
         </div> 
         <div *ngIf="!isAnotherTab"><span *ngTemplateOutlet="mainTab"></span></div>
-        <div [ngClass]="tab === 'mainTab' ? 'd-block' : 'd-none'">
+        <div *ngIf="(tab === 'mainTab' || !isAnotherTab)">
             <div *ngTemplateOutlet="mainTab"></div>
         </div>
         
-        <div [ngClass]="tab === 'actionItems' ? 'd-block' : 'd-none'">
+        <div *ngIf="tab === 'actionItems'">
             <app-action-items [id]="id" [formName]="formName"></app-action-items>
         </div>
     </div>
@@ -68,7 +68,7 @@
                         <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="!field['isAdditionalField']"></app-input-fields>
                     </div>
                 </div>
-                <div *ngIf="hasAdditionalFields">
+                <!-- <div *ngIf="hasAdditionalFields">
                     <div class="d-flex flex-row align-items-center my-3">
                         <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">Additional Details</div>
                         <hr class="my-0 ml-2 line">
@@ -76,7 +76,7 @@
                     <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
                         <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="field['isAdditionalField']"></app-input-fields>
                     </div>
-                </div>
+                </div> -->
                 <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">
                     + add more</div>
             </div>
