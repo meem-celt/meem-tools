@@ -22,7 +22,6 @@ export class ListPieWidgetComponent implements OnInit {
   config = {};
   user: string;
   data = [];
-  hover = {};
   PieGraph = true;
   chartType: ChartType = 'Pie';
   inventoryWidgetData: IChartistData = { series: [], labels: [] };

@@ -15,6 +15,26 @@
     .scroller {
         height: 316px;
         overflow-y: auto;
+
+        .row {
+            .unhover {
+                display: block;
+            }
+
+            .hover {
+                display: none;
+            }
+
+            &:hover {
+                .unhover {
+                    display: none;
+                }
+
+                .hover {
+                    display: block;
+                }
+            }
+        }
     }
 
     .oval {
