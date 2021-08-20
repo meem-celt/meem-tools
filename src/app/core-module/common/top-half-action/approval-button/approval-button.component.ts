@@ -120,6 +120,7 @@ export class ApprovalButtonComponent implements OnInit {
                   this.ifExist.emit({'type': "isApproval", value : this.isApproval});
                   this.buttonText = 'Submit For Approval';
                   this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+                  this.submitText = 'Submit';
                 }
               });
             } else {
@@ -155,6 +156,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
         this.buttonText = buttonText;
         this.confirmModalText = confirmModalText;
+        this.submitText = 'Submit';
       }
     });
   }
@@ -179,7 +181,7 @@ export class ApprovalButtonComponent implements OnInit {
       this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe(res => {
         if (res) {
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           if (res['errors'] && res['warnings']) {
             if (res['errors'].length > 0) {
               this.setErrors(res, 'errors');
@@ -207,7 +209,7 @@ export class ApprovalButtonComponent implements OnInit {
       }, err => {
         if (err) {
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
           this.loaded = false;
           this.checkForLeadApproval();
@@ -227,12 +229,12 @@ export class ApprovalButtonComponent implements OnInit {
         this.api.setApprovalStatus(this.pageId, data).subscribe(res => {
           if (res) {
             this.isSubmit = false;
-            this.modalService.hide(22);
+            this.dataShare.closeDialogBox();
             this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved succesfully');
           }
         }, err => {
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
         });
       }
@@ -266,14 +268,28 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
   openConfirmModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
+    this.dataShare.showDialogBox({
+      icon: 'icon2-warning',
+      title: this.submitText + ' Confirmation',
+      message: this.confirmModalText,
+      actions: [
+        {
+          text: 'Cancel',
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: this.submitText,
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: false,
+          onClick: () => {
+            this.checkForSumbit();
+          }
+        }
+      ]
+    });
   }
-
+  
   setToast(msg) {
     this.snackbarService.add({
       msg: msg,
@@ -326,7 +342,7 @@ export class ApprovalButtonComponent implements OnInit {
           let isGoalPushStarted = false;
           let isError = false;
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           if (result.flag) {
             this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -358,7 +374,7 @@ export class ApprovalButtonComponent implements OnInit {
           }
         }
       }, () => {
-        this.modalService.hide(22);
+        this.dataShare.closeDialogBox();
         this.isSubmit = false;
         this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
       });
@@ -370,14 +386,14 @@ export class ApprovalButtonComponent implements OnInit {
     this.api.revokeLeadApprovals(this.pageId).subscribe(res => {
       if(res) {
         this.isSubmit = false;
-        this.modalService.hide(22);
+        this.dataShare.closeDialogBox();
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
         this.checkForLeadApproval();
       }
     }, err => {
       if(err) {
         this.isSubmit = false;
-        this.modalService.hide(22);
+        this.dataShare.closeDialogBox();
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked');
       }
     });
@@ -408,7 +424,7 @@ export class ApprovalButtonComponent implements OnInit {
 
   setConfigurationError() {
     this.isSubmit = false;
-    this.modalService.hide(22);
+    this.dataShare.closeDialogBox();
     this.setToast('There is some problem with configuration. Please Check configuration');
   }
 
@@ -448,7 +464,7 @@ export class ApprovalButtonComponent implements OnInit {
                   this.adServer = { type: pushData.adServers[0], 'name': `Push to ${pushData.adServers[0]}` }
                 }
                 this.cancelText = 'No';
-                this.submitText = 'Yes';
+                this.submitText = 'Push';
                 this.icon = 'icon2-pushed';
               }
             }, err => {

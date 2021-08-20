@@ -8,6 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { WizardService } from '../_service/wizard.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-wizard-summary-pane',
@@ -19,7 +20,9 @@ export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
   @Input() wizardTitle: string;
-  @Input() createAnother: boolean;
+  @Input() createAnother: boolean
+  @Input() isConfigDisabled: boolean;
+
   @Output() public lineItemCreated = new EventEmitter<{}>();
 
   form: FormGroup;
@@ -45,7 +48,8 @@ export class WizardSummaryPaneComponent {
     private wizardService: WizardService,
     private fieldCS: FieldControlService,
     private service: ApiService,
-    private preference: PrefrencesService
+    private preference: PrefrencesService,
+    private utilService: UtilsService
   ) {
     this.form = this.fieldCS.toFormGroup([]);
     this.dataShare.getToggleAddState().subscribe(result => {
@@ -154,17 +158,7 @@ export class WizardSummaryPaneComponent {
       if (!this.id) {
         this.service.createLineItem(formatted_data).subscribe(result => {
           if (result) {
-            this.snackbarService.add({
-              msg: `${title} created successfully`,
-              action: [
-                {
-                  text: "Close",
-                  onClick: () => {
-                    this.snackbarService.clear();
-                  }
-                }],
-              timeout: 2000
-            });
+            this.utilService.setToast(`${title} created successfully`, 'success');
             setTimeout(() => {
               let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother };
               this.lineItemCreated.emit(obj);
@@ -173,57 +167,24 @@ export class WizardSummaryPaneComponent {
         }, error => {
           console.log(error);
           this.disabled = false;
-          this.snackbarService.add({
-            msg: `${title} could not be created`,
-            action: [
-              {
-                text: "Close",
-                onClick: () => {
-                  this.snackbarService.clear();
-                }
-              }],
-            timeout: 3000
-          });
+          this.utilService.setToast(`${this.wizardTitle} could not be created`, 'error');
           this.router.navigate(['core']);
         });
       } else {
         this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
           if (result) {
-            this.snackbarService.add({
-              msg: `${title} updated successfully`,
-              action: [
-                {
-                  text: "Close",
-                  onClick: () => {
-                    this.snackbarService.clear();
-                  }
-                }],
-              timeout: 2000
-            });
+            this.utilService.setToast(`${title} updated successfully`, 'success');
             setTimeout(() => {
               let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother }
               this.lineItemCreated.emit(obj);
             }, 2500);
           }
         }, error => {
-          console.log(error);
-          this.disabled = false;
-          this.snackbarService.add({
-            msg: `${title} could not be updated`,
-            action: [
-              {
-                text: "Close",
-                onClick: () => {
-                  this.snackbarService.clear();
-                }
-              }],
-            timeout: 2000
-          });
+          //this.disabled = false;
+          this.utilService.setToast(`${title} could not be updated`, 'success');
           this.router.navigate(['core']);
         });
       }
-      this.dataShare.setRateCardJourney({});
-      // this.disabled = false;
     }
   }
 

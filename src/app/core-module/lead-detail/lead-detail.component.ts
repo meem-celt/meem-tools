@@ -51,6 +51,8 @@ export class LeadDetailComponent implements OnInit {
   ticketPaneToggle: boolean = false;
   ticketClickId: string;
   editTicketButtonToggle: boolean = false;
+  isConfigDisabled = false;
+  errorMessage;
 
   dataSubscription: any;
 
@@ -66,6 +68,8 @@ export class LeadDetailComponent implements OnInit {
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
+        this.isConfigDisabled = result['isConfigDisabled'];
+        this.errorMessage = result['errorMessage'];
       }
     });
     this.dataShare.getLineItemPane().subscribe(result => {
@@ -220,5 +224,12 @@ export class LeadDetailComponent implements OnInit {
   ngOnDestroy() {
     localStorage.removeItem('leadId');
     this.dataSubscription.unsubscribe();
+  }
+
+  reloadComponent(event) {
+    if(event) {
+      this.metaDataLoaded = false;
+      this.getMetaData();
+    }
   }
 }

@@ -30,6 +30,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public reloadComponent = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -116,7 +117,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private pageConfig: PageComponentActionsService,
     private modalService: BsModalService,
     private utilService: UtilsService
-    ) {
+  ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
     // };
@@ -750,9 +751,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             {
               text: "Cancel",
               class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => {}
+              onClick: () => { }
             }, {
               text: "Archive",
+              closeable: false,
               class: "btn btn-primary sbh-14 btn-lg",
               onClick: () => {
                 this.archive(id, url);
@@ -793,9 +795,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             {
               text: "Cancel",
               class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => {}
+              onClick: () => { }
             }, {
               text: "Archive",
+              closeable: false,
               class: "btn btn-primary sbh-14 btn-lg",
               onClick: () => {
                 this.archive(id, url);
@@ -814,9 +817,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             {
               text: "Cancel",
               class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => {}
+              onClick: () => { }
             }, {
               text: "Delete",
+              closeable: false,
               class: "btn btn-danger sbh-14 btn-lg",
               onClick: () => {
                 this.delete(id, url);
@@ -835,9 +839,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             {
               text: "Cancel",
               class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => {}
+              onClick: () => { }
             }, {
               text: "Unarchive",
+              closeable: false,
               class: "btn btn-primary sbh-14 btn-lg",
               onClick: () => {
                 this.unarchive(id, url);
@@ -863,14 +868,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
         break;
 
-      case(DatatableConfig.APPROVALPANE):
-         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary' , 'tab': 'approvalPane'});
-         
+      case (DatatableConfig.APPROVALPANE):
+        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
+
       // default:
       //   this.header="Default";
       //   this.instructions="Default";
       //   break;
     }
+  }
+
+  dialogCallBack(event) {
+    this.fetch(this.offset);
+    this.reloadComponent.emit(event)
   }
 
   getIdFromMetadData(event, action) {
@@ -898,7 +908,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             } else if (this.rowAction.key === DatatableConfig.LINEITEM) {
               this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            }  else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
+            } else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
               this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, });
             } else if (this.rowAction.key === DatatableConfig.TICKETS) {
               this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
@@ -928,7 +938,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               }
             }
             break;
-          
+
           case (DatatableConfig.OUTPUTDATA):
             if (event.row) {
               this.outputData.emit(event.row);
@@ -1005,7 +1015,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     } else {
       this.selected.splice(0, this.selected.length);
       this.selected.push(...selected);
-  
+
       const diff = this.getIds(this.rows).filter(e => this.getIds(this.selected).indexOf(e) !== -1);
       this.selectAllOnPage[this.page] = diff.length === this.rows.length ? true : false;
     }
@@ -1024,7 +1034,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       }
     }
   }
-  
+
   async createEntity() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.footerTitle) {
@@ -1034,7 +1044,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             if (isDisabled) {
               this.isConfigDisabled = isDisabled;
               if (config['snackbarMessage']) {
-                this.utilService.setToast(config['snackbarMessage']);
+                this.utilService.setToast(config['snackbarMessage'],'error');
               }
               return;
             }
@@ -1046,6 +1056,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           }
         }
       }
+    }
+  }
+
+  getPluralForm(title) {
+    switch (title) {
+      case 'Agency':
+        return 'Agencies';
+      case 'Master Agency':
+        return 'Master Agencies';
+      default:
+        return title + 's';
     }
   }
 
@@ -1068,15 +1089,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   }
 
   checkCreateFromDataTable() {
-    if(this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
+    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       this.isCreateFromDatatable = false;
       const config = 'create' + this.footerTitle.replace(/\s/g, "") + 'FromDatatable';
       this.pageConfig.getPageComponentActions().subscribe(result => {
         const isCreateEntityFromDatatable = result.findIndex(el => el.name === config);
-        if(isCreateEntityFromDatatable > -1) {
+        if (isCreateEntityFromDatatable > -1) {
           this.isCreateFromDatatable = true;
         }
-       });
+      });
     }
   }
 
@@ -1085,15 +1106,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       url += 'to_bulk_archive/';
       id = id.join(',');
       this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+        this.dataShare.closeDialogBox();
         this.fetch(this.offset);
       }, error => {
+        this.dataShare.closeDialogBox();
         this.fetch(this.offset);
         alert("Either Configurations missing or check for error");
       });
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
+        this.dataShare.closeDialogBox();
         this.fetch(this.offset);
       }, error => {
+        this.dataShare.closeDialogBox();
         alert("Either Configurations missing or check for error");
       });
     }
@@ -1101,10 +1126,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   delete(id: string, url: string) {
     this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.dataShare.closeDialogBox();
       this.fetch(this.offset);
     }, error => {
+      this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
-        this.utilService.setToast(error["error"]['message']);
+        this.utilService.setToast(error["error"]['message'], 'error');
       } else {
         alert("Either Configurations missing or check for error");
       }
@@ -1113,8 +1140,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   unarchive(id: string, url: string) {
     this.service.unArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.dataShare.closeDialogBox();
       this.fetch(this.offset);
     }, error => {
+      this.dataShare.closeDialogBox();
       alert("Either Configurations missing or check for error");
     });
   }
