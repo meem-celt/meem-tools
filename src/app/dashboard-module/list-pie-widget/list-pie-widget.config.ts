@@ -24,7 +24,7 @@ export const listPieWidgetConfig = {
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "t-10 l-color",
+                "class": "t-10 l-color overflow-ellipsis",
                 "hoverDataKey": ["primary_phone", "primary_email"],
                 "function_view": "arrayToString"
             },
