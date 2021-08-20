@@ -129,12 +129,10 @@ export class ApprovalButtonComponent implements OnInit {
                 }
               });
             } else {
-              this.loaded = true;
               let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
               this.setApprovalButton(false, 'Submit For Approval', confirmModalText);
             }
           } else {
-            this.loaded = true;
             let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?'
             this.setApprovalButton(true, 'Submit', confirmModalText);
           }
@@ -159,6 +157,7 @@ export class ApprovalButtonComponent implements OnInit {
     this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
       if (result) {
         this.isApproval = result > 0 ? true : false;
+        this.loaded = result > 0 ? true : false;
         this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
         this.isSubmitToCreateDeal = isSubmitToCreateDeal;
         this.ifExist.emit({ 'type': "isSubmitToCreateDeal", value: this.isSubmitToCreateDeal });
