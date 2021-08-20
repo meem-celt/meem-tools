@@ -129,10 +129,12 @@ export class ApprovalButtonComponent implements OnInit {
                 }
               });
             } else {
+              this.loaded = true;
               let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
               this.setApprovalButton(false, 'Submit For Approval', confirmModalText);
             }
           } else {
+            this.loaded = true;
             let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?'
             this.setApprovalButton(true, 'Submit', confirmModalText);
           }
