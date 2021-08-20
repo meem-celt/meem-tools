@@ -1,6 +1,8 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -11,15 +13,16 @@ export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   isValueExist = false;
+  valueEntered = true;
   params = {};
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
-      if(this.fields.metaData.defaultValue) {
+      if (this.fields.metaData.defaultValue) {
         this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
       }
     }
@@ -50,10 +53,11 @@ export class TextBoxComponent implements AfterViewInit {
       }
     });
     this.addFilterParams();
+    this.changeLabelBasedOnLeadCurrency();
     this.cdr.detectChanges();
   }
 
-  onInput(event) {  
+  onInput(event) {
     if (this.fields.metaData && this.fields.metaData.type) {
       switch (this.fields.metaData.type) {
         case 'number':
@@ -87,7 +91,7 @@ export class TextBoxComponent implements AfterViewInit {
   checkIfAlreadyExist(value) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
-      if(this.fields.metaData && this.fields.metaData.editValue ) {
+      if (this.fields.metaData && this.fields.metaData.editValue) {
         if (this.fields.metaData.editValue && value === this.fields.metaData.editValue) {
           this.isValueExist = false;
           this.form.setErrors(null);
@@ -104,10 +108,10 @@ export class TextBoxComponent implements AfterViewInit {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
                 this.isValueExist = false;;
-                  if (this.form.errors && this.form.errors['incorrect'] === true) {
-                    this.form.setErrors(null);
-                    this.form.controls[this.fields.key].setErrors(null);
-                  }
+                if (this.form.errors && this.form.errors['incorrect'] === true) {
+                  this.form.setErrors(null);
+                  this.form.controls[this.fields.key].setErrors(null);
+                }
               }
             });
           }
@@ -135,7 +139,7 @@ export class TextBoxComponent implements AfterViewInit {
             url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
           }
         }
-        if(this.fields.metaData.hasOwnProperty("filtersParams")) {
+        if (this.fields.metaData.hasOwnProperty("filtersParams")) {
           url += '&' + this.service.toQueryParams(this.params);
         }
         this.service.getBaseURL(url).subscribe(result => {
@@ -156,29 +160,45 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   checkToSumUpValuesInOtherField(res) {
-    if(this.fields.metaData['checkForSum']) {
-       if(this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
-         if(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']]) {
+    if (this.fields.metaData['checkForSum']) {
+      if (this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
+        if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']]) {
           let value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
           this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(0);
-          if(value) {
-            if(this.fields.metaData['lookUp']['otherLookUpKeys']) {
-            let sum = 0;
-            this.fields.metaData['lookUp']['otherLookUpKeys'].forEach(el => {
-              if(this.form.controls[el] && this.form.controls[el].value) {
-                if(typeof(this.form.controls[el].value) === 'number') {
-                  sum = sum + Number(this.form.controls[el].value);
+          if (value) {
+            if (this.fields.metaData['lookUp']['otherLookUpKeys']) {
+              let sum = 0;
+              this.fields.metaData['lookUp']['otherLookUpKeys'].forEach(el => {
+                if (this.form.controls[el] && this.form.controls[el].value) {
+                  if (typeof (this.form.controls[el].value) === 'number') {
+                    sum = sum + Number(this.form.controls[el].value);
+                  }
                 }
-              }
-             });
-             sum = sum + Number(res);
-             this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(sum);
+              });
+              sum = sum + Number(res);
+              this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(sum);
             }
           } else {
             this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(res);
           }
-         }
-       }
+        }
+      }
     }
-  } 
+  }
+
+  changeLabelBasedOnLeadCurrency() {
+    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
+    if (lead) {
+      this.service.getLead(lead.toString(), { 'fields': 'display_currency_exchange' }).subscribe(result => {
+        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
+          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
+        }
+      });
+    }
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
+  }
 }

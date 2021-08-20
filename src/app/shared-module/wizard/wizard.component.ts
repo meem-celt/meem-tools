@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
@@ -35,9 +35,11 @@ export class WizardComponent implements OnInit {
   activeTabFormName: string = '';
   pageName;
   createAnother: Boolean = false;
+  isConfigDisabled:Boolean;
+  errorMessage;
+  
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
 
   constructor(
     private modalService: BsModalService,
@@ -57,11 +59,13 @@ export class WizardComponent implements OnInit {
         this.openModal();
         this.getTabs(state['type'])
         this.wizardTitle = state['title'];
-        this.pageName = state['type']
-        this.createAnother = state['createAnother']
+        this.pageName = state['type'];
+        this.createAnother = state['createAnother'];
+        this.isConfigDisabled = state['isConfigDisabled'];
+        this.errorMessage = state['errorMessage'];
       }
     })
-    
+
     this.wizardService.getClearDisplayData().subscribe(result => {
       if (result) {
         this.dataObj = {};
@@ -76,7 +80,7 @@ export class WizardComponent implements OnInit {
     if (type === 'lineItemWizard') {
       this.service.getLineItemCaptionData(this.id).subscribe(result => {
         if (result.lead && result.lead.advertiser) {
-          this.caption = result.lead.advertiser.name; 
+          this.caption = result.lead.advertiser.name;
         }
         if (result.lead && result.lead.brand) {
           this.caption += ` | ${result.lead.brand.name}`
@@ -93,7 +97,7 @@ export class WizardComponent implements OnInit {
       if (Array.isArray(result) && result.length > 0) {
         this.wizardTabs = result[0].tab;
         this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
-  
+
         // Set initial state for the wizard
         this.activeTab = this.wizardTabs[this.activeTabIndex];
         this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
@@ -135,24 +139,23 @@ export class WizardComponent implements OnInit {
 
     this.dataShare.toggleWizardState({ 'open': false, 'id': this.id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
 
-    this.modalService.hide(22);
     this.modalService.hide(12);
     localStorage.removeItem('lineItem');
 
     if (this.dataObj['createAnother']) {
-      if(this.createAnother) {
+      if (this.createAnother) {
         this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
       } else {
         this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': 'Create Line Item', 'createAnother': true, 'customDisplayData': false });
       }
     }
-  } 
+  }
 
   resetData() {
     this.wizardTabs = [];
     this.wizardTitle = '';
     this.createAnother = false;
-  
+
     // Active Tab Fields & Name
     this.activeTab = {};
     this.activeTabIndex = 0;
@@ -160,17 +163,30 @@ export class WizardComponent implements OnInit {
   }
 
   closeModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
-
-  confirmModalDiscard() {
-    this.modalService.hide(22);
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard this Line Item?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.confirmModalCloseFunc();
+          }
+        }
+      ]
+    });
   }
 
   openModal() {
     this.resetData();
     this.dataObj = {};
-    this.dataShare.setWizardRightClick({right : false, index: 0 });
+    this.dataShare.setWizardRightClick({ right: false, index: 0 });
     this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true, keyboard: false });
   }
 

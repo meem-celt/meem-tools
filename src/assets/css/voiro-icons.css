@@ -35,6 +35,13 @@
   height: 12px;
 }
 
+
+.icon-size-14, .ic-14 {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
 .icon-size-16, .ic-16 {
   font-size: 16px;
   width: 16px;
@@ -56,8 +63,6 @@
 
 .icon-size-24, .ic-24 {
   font-size: 24px;
-  width: 24px;
-  height: 24px;
 }
 
 .icon-line-graph {

@@ -20,11 +20,11 @@
             </app-channels-card>
         </div>
     </div>
-    <div class="bottom-half mx-0 col p-0 mt-3" appBottomHalf>
+    <div id="tabs" class="bottom-half mx-0 col p-0 mt-3" appBottomHalf>
         <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>
 </div>
 
-<div class="side-pane" [ngClass]="createOpened ? 'side-pane-open' : 'side-pane-close'">
+<!-- <div class="side-pane" [ngClass]="createOpened ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [formName]="activePaneKey" *ngIf="createOpened" appPaneClose></app-side-pane>
-</div>
+</div> -->

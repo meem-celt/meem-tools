@@ -25,80 +25,109 @@
     -moz-osx-font-smoothing: grayscale;
   }
   
-  .icon3-dropdown1:before {
-    content: "\e714";
-    color: #e5e7ef;
-  }
-  .icon3-pending-in-queue:before {
-    content: "\e713";
-    color: #838baa;
-  }
-  .icon3-pause:before {
-    content: "\e712";
-    color: #838baa;
-  }
-  .icon3-play:before {
-    content: "\e711";
-    color: #838baa;
-  }
-  .icon3-Stop:before {
-    content: "\e710";
-    color: #838baa;
-  }
-  .icon3-proposal .path1:before {
-    content: "\e709";
-    color: rgb(137, 144, 173);
-  }
-  .icon3-proposal .path2:before {
-    content: "\e70a";
-    margin-left: -1em;
-    color: rgb(137, 144, 173);
-  }
-  .icon3-proposal .path3:before {
-    content: "\e70b";
-    margin-left: -1em;
-    color: rgb(85, 105, 255);
-  }
-  .icon3-proposal .path4:before {
-    content: "\e70c";
-    margin-left: -1em;
-    color: rgb(255, 255, 255);
-  }
-  .icon3-proposal-line-item .path1:before {
-    content: "\e704";
-    color: rgb(137, 144, 173);
-  }
-  .icon3-proposal-line-item .path2:before {
-    content: "\e705";
-    margin-left: -1em;
-    color: rgb(137, 144, 173);
-  }
-  .icon3-proposal-line-item .path3:before {
-    content: "\e706";
-    margin-left: -1em;
-    color: rgb(137, 144, 173);
-  }
-  .icon3-proposal-line-item .path4:before {
-    content: "\e707";
-    margin-left: -1em;
-    color: rgb(85, 105, 255);
-  }
-  .icon3-proposal-line-item .path5:before {
-    content: "\e708";
-    margin-left: -1em;
-    color: rgb(255, 255, 255);
-  }
-  .icon3-stats-dots:before {
-    content: "\e701";
-  }
-  .icon3-stats-bars:before {
-    content: "\e702";
-  }
-  .icon3-ticket:before {
-    content: "\e703";
-  }
-  .icon3-dropdown:before {
-    content: "\e700";
-    color: #e5e7ef;
-  }
-  
+.icon3-Warningsvg .path1:before {
+  content: "\e719";
+  color: rgb(255, 82, 82);
+}
+.icon3-Warningsvg .path2:before {
+  content: "\e71a";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-Warningsvg .path3:before {
+  content: "\e71b";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-wedding:before {
+  content: "\e718";
+  color: #5569ff;
+}
+.icon3-birthday:before {
+  content: "\e717";
+  color: #ffaf4d;
+}
+.icon3-bulk-add:before {
+  content: "\e716";
+  color: #8990ad;
+}
+.icon3-info:before {
+  content: "\e715";
+  color: #228cff;
+}
+.icon3-dropdown1:before {
+  content: "\e714";
+  color: #e5e7ef;
+}
+.icon3-pending-in-queue:before {
+  content: "\e713";
+  color: #838baa;
+}
+.icon3-pause:before {
+  content: "\e712";
+  color: #838baa;
+}
+.icon3-play:before {
+  content: "\e711";
+  color: #838baa;
+}
+.icon3-Stop:before {
+  content: "\e710";
+  color: #838baa;
+}
+.icon3-proposal .path1:before {
+  content: "\e709";
+  color: rgb(137, 144, 173);
+}
+.icon3-proposal .path2:before {
+  content: "\e70a";
+  margin-left: -1em;
+  color: rgb(137, 144, 173);
+}
+.icon3-proposal .path3:before {
+  content: "\e70b";
+  margin-left: -1em;
+  color: rgb(85, 105, 255);
+}
+.icon3-proposal .path4:before {
+  content: "\e70c";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-proposal-line-item .path1:before {
+  content: "\e704";
+  color: rgb(137, 144, 173);
+}
+.icon3-proposal-line-item .path2:before {
+  content: "\e705";
+  margin-left: -1em;
+  color: rgb(137, 144, 173);
+}
+.icon3-proposal-line-item .path3:before {
+  content: "\e706";
+  margin-left: -1em;
+  color: rgb(137, 144, 173);
+}
+.icon3-proposal-line-item .path4:before {
+  content: "\e707";
+  margin-left: -1em;
+  color: rgb(85, 105, 255);
+}
+.icon3-proposal-line-item .path5:before {
+  content: "\e708";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-stats-dots:before {
+  content: "\e701";
+}
+.icon3-stats-bars:before {
+  content: "\e702";
+}
+.icon3-ticket:before {
+  content: "\e703";
+}
+.icon3-dropdown:before {
+  content: "\e700";
+  color: #e5e7ef;
+}

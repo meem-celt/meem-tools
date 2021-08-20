@@ -2,6 +2,7 @@ import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, C
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown-togglable',
@@ -19,9 +20,10 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
   next = 0;
   initial_state = true;
   fetchDropdOwnData = false;
+  valid = true;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
   }
 
   ngAfterViewInit() {
@@ -273,6 +275,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       }
     }
     this.form.controls[this.fields.key].setValue(values);
+    this.checkForUserInput(event);
   };
 
   @HostListener('scroll') scroll() {
@@ -288,5 +291,10 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       return true;
     }
     return false;
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput(event: any) {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

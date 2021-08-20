@@ -1,8 +1,9 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown',
@@ -26,13 +27,13 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   loading = false;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
     this.getHeight();
     this.setDefaultOption();
     this.getData();
-    this.fields["queryOperator"] = "__in";
+    this.fields["queryOperator"] = this.fields["metaData"] && this.fields["metaData"]["useCustomQueryOperator"] ? this.fields["metaData"]["useCustomQueryOperator"] : "__in";
     this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchTerm = searchTextValue;
       this.offset = 0;
@@ -136,7 +137,11 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       }
     }
     this.form.controls[this.fields.key].setValue(values);
-  };
+    if (Array.isArray(values) && values.length === 0) {
+      this.form.controls[this.fields.key].reset();
+    }
+    this.checkForUserInput();
+  }
 
   // Lazyload Callback
   onScroll(event) {
@@ -146,5 +151,10 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       this.offset += 10;
       this.getData();
     }
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

@@ -6,14 +6,14 @@
             <app-today></app-today>
         </div>
     </div>
-    <div class="bottom-half mx-0 col-12 p-0 mt-4" appBottomHalf>
+    <div class="bottom-half mx-0 col-12 p-0 mt-4" id="tabs" appBottomHalf>
         <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>
 </div>
 
-<div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+<!-- <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [formName]="paneKey" *ngIf="addButtonToggle" appPaneClose></app-side-pane>
-</div>
+</div> -->
 
 <div class="side-pane"
 [ngClass]="leadApprovalToggle ? 'side-pane-open' : 'side-pane-close'">
