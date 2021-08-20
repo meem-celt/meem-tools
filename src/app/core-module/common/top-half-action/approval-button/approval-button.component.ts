@@ -49,6 +49,7 @@ export class ApprovalButtonComponent implements OnInit {
   buttonGroup = [{ name: 'Revoke Approvals' }, { name: 'Approve' }];
   isApprovalRequired: boolean;
   @Output() ifExist = new EventEmitter<{}>();
+  lineItemsCount: Boolean;
 
   private routeSub: Subscription;
 
@@ -121,6 +122,7 @@ export class ApprovalButtonComponent implements OnInit {
               this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
+                  this.loaded = result > 0 ? true : false;
                   this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
                   this.buttonText = 'Submit For Approval';
                   this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
@@ -140,6 +142,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
           if (result) {
             this.isApproval = result > 0 ? true : false;
+            this.loaded = result > 0 ? true : false;
             this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
             //this.buttonText = 'Revoke Approvals';
             this.cancelText = 'Cancel';
@@ -454,7 +457,7 @@ export class ApprovalButtonComponent implements OnInit {
                 }
                 this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
                 pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-                this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+              //  this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.isApprovalRequired = pushData.adServers.length > 1 ? false : true;
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';

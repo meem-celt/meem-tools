@@ -1,4 +1,4 @@
-<div [ngClass]="isApproval ? 'col-3 ml-4' : 'col-2 ml-4'" class="top-half-button"
+<div [ngClass]="isApproval ? 'col-3 ml-3 align-right px-0' : 'col-2 ml-3 align-right px-0'" class="top-half-button"
     *ngIf="!pushToMultipleGoals && loaded">
     <button *ngIf="isApprovalRequired" (click)="openConfirmModal()"
         class="btn btn-primary btn-md t-12 align-middle h-100 text-nowrap top-half-button"
