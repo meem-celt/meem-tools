@@ -75,6 +75,12 @@ export class ApprovalButtonComponent implements OnInit {
     this.preferences.getPreferences().subscribe(result => {
       this.adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
     });
+    this.dataShare.getApprovalRequiredStatus().subscribe(result => {
+      if (result) {
+        this.loaded = false;
+        this.checkForLeadApproval();
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -284,7 +290,7 @@ export class ApprovalButtonComponent implements OnInit {
         {
           text: 'Cancel',
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: this.submitText,
           class: "btn btn-primary sbh-14 btn-lg",
@@ -296,7 +302,7 @@ export class ApprovalButtonComponent implements OnInit {
       ]
     });
   }
-  
+
   setToast(msg) {
     this.snackbarService.add({
       msg: msg,
@@ -457,7 +463,7 @@ export class ApprovalButtonComponent implements OnInit {
                 }
                 this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
                 pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-              //  this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+                //  this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.isApprovalRequired = pushData.adServers.length > 1 ? false : true;
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';
