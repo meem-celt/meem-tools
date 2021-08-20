@@ -104,7 +104,6 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   async checkForLeadApproval() {
-    this.loaded = true;
     await this.checkForApprovalStatus().then(isApprovalRequired => {
       this.isApprovalRequired = isApprovalRequired;
       if (isApprovalRequired) {
