@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase ts6">
+    <label [attr.for]="fields.key" class="text-uppercase ts6"  [id]="fields.key+'label'">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
@@ -7,7 +7,8 @@
         <!-- <div class="input-group-prepend">
             <span class="input-group-text" [id]="fields.key"> {{ prefix }}</span>
         </div> -->
-        <input type="tel" class="form-control input-field" [placeholder]="fields.placeHolder" 
-            autocomplete="off" [formControlName]="fields.key" (input)="onInput($event)" appFieldFocus>
+        <input type="tel" class="form-control input-field" [placeholder]="fields.placeHolder" [ngClass]="{'error': form.get(fields.key).errors?.customError}"
+            autocomplete="off" [formControlName]="fields.key" (input)="onInput($event)" appFieldFocus (blur)="checkForUserInput()">
     </div>
+    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

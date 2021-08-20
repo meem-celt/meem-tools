@@ -12,4 +12,5 @@ export class MultiSelectCheckBoxOptionField extends BaseInputField<string> {
     this.options = options['maxCheckable'];
     this.options = options['options'];
   }
+
 }

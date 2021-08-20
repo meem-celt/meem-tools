@@ -7,6 +7,7 @@
       </div>
       <input class="form-control h-100" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
     </div>
+    <app-error-state [fields]="fields" [form]="form"></app-error-state>
     <div class="overflow-auto" style="height: 150px;">
       <div class="custom-control custom-checkbox mr-sm-2 dropdown-options mt-2 mb-2" *ngFor="let opt of options" >
         <input type="checkbox" class="custom-control-input" [id]="opt.id" (change)="setValue(opt)" [checked]="isChecked(opt.id)">

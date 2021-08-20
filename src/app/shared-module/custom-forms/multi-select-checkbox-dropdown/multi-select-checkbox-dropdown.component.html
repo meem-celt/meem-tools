@@ -1,15 +1,20 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown>
-  <div class="input-group inside h32" [ngClass]="setHeight">
+  <div class="input-group inside h32" [ngClass]="setHeight" [id]="fields.key+'label'">
     <div class="input-group-prepend h-100">
-      <span class="input-group-text" id="basic-addon1" >
+      <span class="input-group-text" id="basic-addon1">
         <i class="icon ic-12 icon2-search"></i>
       </span>
+    </div>
+    <input class="form-control pl-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key"
+      [placeholder]="fields.placeHolder" (input)="search($event.target.value)" autocomplete="off"
+      (blur)="checkForUserInput()" appFieldFocus
+      [ngClass]="{'error': form.controls[fields.key]['errors']}" />
+    <input type="hidden" [formControlName]="fields.key" appFieldFocus />
+
   </div>
-    <input class="form-control pl-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key" [placeholder]="fields.placeHolder"
-    (input)="search($event.target.value)" autocomplete="off" appFieldFocus/>
-    <input type="hidden" [formControlName]="fields.key" appFieldFocus/>
-  </div>
-  <div #scrollMe (scroll)="onScroll($event)"  class="overflow-auto text-12 d-color scrollable-menu p-2">
+
+  <app-error-state [fields]="fields" [form]="form"></app-error-state>
+  <div #scrollMe (scroll)="onScroll($event)" class="overflow-auto text-12 d-color scrollable-menu p-2">
     <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
       <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
@@ -17,11 +22,13 @@
         {{option.name}}
       </label>
     </div>
-    <div class="d-flex align-items-center justify-content-center d-color sbh-12" *ngIf="options.length == 0 && !loading">
+    <div class="d-flex align-items-center justify-content-center d-color sbh-12"
+      *ngIf="options.length == 0 && !loading">
       No Results Found.
     </div>
     <div class="spinner text-center" *ngIf="loading">
       <span class="spinner-border text-primary align-middle"></span>
+    </div>
   </div>
- </div>
+
 </div>

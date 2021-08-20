@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="form-group has-feedback cursor" (click)="openUploadModal()">
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" [id]="fields.key+'id'" class="ts6 text-uppercase d-flex justify-content-between">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
@@ -9,4 +9,5 @@
             <div class="mt-3 t-14 pb-color">{{fields.placeHolder}}</div>
         </div>
     </div>
+    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

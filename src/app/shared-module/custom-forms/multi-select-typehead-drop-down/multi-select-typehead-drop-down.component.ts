@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise } from 'rxjs/operators';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -36,7 +37,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   fetchSearchData = false;
   @ViewChild('scrollBottom') private scrollBottom: ElementRef;
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
   }
 
   ngAfterViewInit() {
@@ -65,7 +66,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     // remove multiple objects with same ids
-    if(this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
+    if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
         const x = acc.find(item => item.id === current.id);
         if (!x) {
@@ -79,7 +80,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     this.cdr.detectChanges();
   }
-  
+
   clearFilerFromParams() {
     this.params = Object.keys(this.params).filter(el => el === 'start' || el === 'search').reduce((obj, key) => {
       obj[key] = this.params[key];
@@ -329,13 +330,13 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' &&  prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
+              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
                 this.form.controls[this.fields.key].setValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
-              && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
-              this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
-            }
+                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
+                this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+              }
             }
           }
         );
@@ -421,14 +422,15 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.valueChange.emit(excludedata);
     }
     this.updateValue(val);
-    if(this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
+    if (this.fields['metaData'] && this.fields['metaData']['isRightPane']) {
       setTimeout(() => {
         this.calculateTagsShowAble();
-      },1500);
+      }, 1500);
     } else {
       this.calculateTagsShowAble();
-    }    
+    }
     this.form.controls[this.fields.key].markAsTouched();
+    this.checkForUserInput();
   }
 
   isSelect(id) {
@@ -458,6 +460,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.calculateTagsShowAble();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].markAsDirty();
+    this.checkForUserInput();
   }
 
   refreshDropdownData() {
@@ -471,6 +474,26 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && objScrollHeight !== 0) {
       this.getData();
+    }
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    if (this.form.controls[this.fields.key].value) {
+      if (this.form.controls[this.fields.key].value.length < 1) {
+        if (this.fields.showIsRequired) {
+          this.form.setErrors({ 'customError': 'This is a mandatory field' });
+          this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+          this.cdr.detectChanges();
+        }
+      }
+    }
+    else {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
+        this.cdr.detectChanges();
+      }
     }
   }
 }
