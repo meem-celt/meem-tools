@@ -57,6 +57,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   buttonTitle;
   editEntityName;
   private vps: ViewportScroller;
+  saved = false;
 
   formFieldOrderingState: OrderingState[] = [];
 
@@ -381,7 +382,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     } else {
       // If upload component is there, redirection has to happen after documents are uploaded.
       if (this.hasUploadComponent) {
-        if (this.isSavePressed) {
+        if (this.isSavePressed && this.saved) {
           if (this.formMeta && this.formMeta['redirectUrl']) {
             this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id });
           } else {
@@ -402,6 +403,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
       }
+      this.saved = false;
     }
     setTimeout(() => {
       this.dataShare.setUploadModalReset(true);
@@ -503,6 +505,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           // if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
           // }
+          this.saved = true;
           this.closeNav();
           this.reset();
           this.disabled = false;
@@ -519,10 +522,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
             }
             this.dataShare.toggleReloadDatatable(true);
+            this.saved = true;
             this.closeNav(result.id);
           } else {
             if (this.isAnotherButton) {
               this.dataShare.toggleReloadDatatable(true);
+              this.saved = true;
               this.closeNav(result.id);
             }
           }
