@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!initialLoad" height="420" backgroundColor="#2E3146"
+<app-skelton-loader *ngIf="!initialLoad" height="412" backgroundColor="#2E3146"
     backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div @top-half class="list-pie-chart d-flex" *ngIf="initialLoad">
     <div class="loadingAnim row options-row m-0">
@@ -50,13 +50,15 @@
                 </div>
                 <div [class]="config['showIcon'] ? 'col-8 pl-0' : 'col-9 pr-1'">
                     <div [class]="config['data']['title']['class']">
-                        {{ dynamicFunction('arrayToString', item, config['data']['title']['dataKey']) }}
+                        {{ dynamicFunction(config['data']['title']['function_view'], item, config['data']['title']['dataKey']) }}
                     </div>
                     <div *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i])" [class]="config['data']['sub-title']['class']">
-                        {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['dataKey']) }}
+                        <div [tooltip]="dynamicFunction(config['data']['sub-title']['function_tooltip'], item, config['data']['sub-title']['dataKey'])" placement="right">
+                            {{ dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['dataKey']) }}
+                        </div>
                     </div>
                     <div *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
-                        {{ dynamicFunction('arrayToString', item, config['data']['sub-title']['hoverDataKey']) }}
+                        {{ dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['hoverDataKey']) }}
                     </div>
                 </div>
                 <div [class]="(config['showIcon'] ? 'col-2' : 'col-3') + ' text-right pl-0'">

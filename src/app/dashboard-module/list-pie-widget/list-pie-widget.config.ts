@@ -25,7 +25,8 @@ export const listPieWidgetConfig = {
             "sub-title": {
                 "dataKey": "advertiser__name",
                 "class": "t-10 l-color overflow-ellipsis",
-                "hoverDataKey": ["primary_phone", "primary_email"]
+                "hoverDataKey": ["primary_phone", "primary_email"],
+                "function_view": "arrayToString"
             },
             "right-title": {
                 "dataKey": "type",
@@ -48,12 +49,14 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": ["model", "display_entity_name"],
-                "class": "t-12 pw-color mb-1 overflow-ellipsis"
+                "class": "t-12 pw-color mb-1 overflow-ellipsis",
+                "function_view": "arrayToString"
             },
             "sub-title": {
                 "dataKey": "contacts",
                 "class": "sbh-10 l-color overflow-ellipsis",
-                "function_view": "contact"
+                "function_view": "contact",
+                "function_tooltip": "contactTooltip"
             },
             "right-title": {
                 "dataKey": "meetingDateTime",
@@ -73,8 +76,8 @@ export const listPieWidgetConfig = {
         "content_type": "actionItem",
         "dataUrl": {
             "pending": "core/actionItem/{4}due_date__range={0}&status__name=Pending&{3}&ordering=due_date",
-            "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name=Resolved&{3}&ordering=status_modified_date",
-            "created": "core/actionItem/{4}created_date__range={0}&{3}&ordering=created_date,status__name"
+            "resolved": "core/actionItem/{4}status_modified_date__range={0}&status__name=Resolved&{3}&ordering=due_date",
+            "created": "core/actionItem/{4}created_date__range={0}&{3}&ordering=due_date,status__name"
         },
         "showIcon": false,
         "empty_state": "No action items {2}.",
@@ -139,8 +142,8 @@ export const listPieWidgetConfig = {
         "content_type": "ticket",
         "dataUrl": {
             "pending": "core/ticket/{4}expected_due_date__range={0}&status__name!=Completed&{3}&ordering=expected_due_date",
-            "resolved": "core/ticket/{4}status_modified_date__range={0}&status__name=Completed&{3}&ordering=status_modified_date",
-            "created": "core/ticket/{4}ticket_creation_date__range={0}&{3}&ordering=ticket_creation_date"
+            "resolved": "core/ticket/{4}status_modified_date__range={0}&status__name=Completed&{3}&ordering=expected_due_date",
+            "created": "core/ticket/{4}ticket_creation_date__range={0}&{3}&ordering=expected_due_date"
         },
         "showIcon": false,
         "empty_state": "No tickets {2}.",
