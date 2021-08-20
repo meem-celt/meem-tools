@@ -49,15 +49,15 @@
                     <i [class]="dynamicFunction(config['data']['icon']['function_class'], item, config['data']['icon']['dataKey'])"></i>
                 </div>
                 <div [class]="config['showIcon'] ? 'col-8 pl-0' : 'col-9 pr-1'">
-                    <div [class]="config['data']['title']['class']">
+                    <div appEllipses placement="top" style="max-width: 250px" [class]="config['data']['title']['class']">
                         {{ dynamicFunction(config['data']['title']['function_view'], item, config['data']['title']['dataKey']) }}
                     </div>
-                    <div *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i])" [class]="config['data']['sub-title']['class']">
-                        <div [tooltip]="dynamicFunction(config['data']['sub-title']['function_tooltip'], item, config['data']['sub-title']['dataKey'])" placement="right">
+                    <div appEllipses placement="top" style="max-width: 250px" *ngIf="!(config['data']['sub-title']['hoverDataKey'] && hover[i])" [class]="config['data']['sub-title']['class']">
+                        <span [tooltip]="config['data']['sub-title']['function_tooltip'] ? dynamicFunction(config['data']['sub-title']['function_tooltip'], item, config['data']['sub-title']['dataKey']) : ''" placement="right">
                             {{ dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['dataKey']) }}
-                        </div>
+                        </span>
                     </div>
-                    <div *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
+                    <div appEllipses placement="top" style="max-width: 250px" *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
                         {{ dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['hoverDataKey']) }}
                     </div>
                 </div>

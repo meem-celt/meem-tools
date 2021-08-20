@@ -20,11 +20,11 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": "name",
-                "class": "t-12 pw-color mb-1 overflow-ellipsis"
+                "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
                 "dataKey": "advertiser__name",
-                "class": "t-10 l-color overflow-ellipsis",
+                "class": "t-10 l-color",
                 "hoverDataKey": ["primary_phone", "primary_email"],
                 "function_view": "arrayToString"
             },
@@ -49,12 +49,12 @@ export const listPieWidgetConfig = {
             },
             "title": {
                 "dataKey": ["model", "display_entity_name"],
-                "class": "t-12 pw-color mb-1 overflow-ellipsis",
+                "class": "t-12 pw-color mb-1",
                 "function_view": "arrayToString"
             },
             "sub-title": {
                 "dataKey": "contacts",
-                "class": "sbh-10 l-color overflow-ellipsis",
+                "class": "sbh-10 l-color",
                 "function_view": "contact",
                 "function_tooltip": "contactTooltip"
             },
@@ -84,11 +84,11 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "action_summary",
-                "class": "t-12 pw-color mb-1 overflow-ellipsis"
+                "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
                 "dataKey": "assignee__user__name",
-                "class": "sbh-10 l-color overflow-ellipsis",
+                "class": "sbh-10 l-color",
             },
             "right-title": {
                 "dataKey": "due_date",
@@ -150,11 +150,11 @@ export const listPieWidgetConfig = {
         "data": {
             "title": {
                 "dataKey": "display_entity_name",
-                "class": "t-12 pw-color mb-1 overflow-ellipsis"
+                "class": "t-12 pw-color mb-1"
             },
             "sub-title": {
                 // "dataKey": "advertiser__name",
-                "class": "sbh-10 l-color overflow-ellipsis"
+                "class": "sbh-10 l-color"
             },
             "right-title": {
                 "dataKey": "expected_due_date",
