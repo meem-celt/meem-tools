@@ -57,7 +57,8 @@
                             {{ dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['dataKey']) }}
                         </span>
                     </div>
-                    <div appEllipses placement="top" style="max-width: 250px" *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']">
+                    <div placement="bottom" *ngIf="config['data']['sub-title']['hoverDataKey'] && hover[i]" [class]="config['data']['sub-title']['class']"
+                        [tooltip]="dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['hoverDataKey'])">
                         {{ dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['hoverDataKey']) }}
                     </div>
                 </div>
