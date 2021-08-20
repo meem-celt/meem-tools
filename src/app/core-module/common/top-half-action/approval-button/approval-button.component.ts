@@ -455,6 +455,7 @@ export class ApprovalButtonComponent implements OnInit {
                 this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
                 pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
                 this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+                this.isApprovalRequired = pushData.adServers.length > 1 ? false : true;
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';
                 this.confirmModalText = pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
