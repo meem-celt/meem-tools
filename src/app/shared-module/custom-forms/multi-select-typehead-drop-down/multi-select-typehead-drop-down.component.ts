@@ -296,6 +296,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if (selectedValue) {
+              this.form.controls[this.fields.key].setValue(null);
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
@@ -310,7 +311,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           }
         );
     }
-    this.cdr.detectChanges();
   }
 
   setParamsWithGetData(params) {
@@ -333,7 +333,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result ? result : [];
     });
-    this.cdr.detectChanges();
   }
 
   search(search) {

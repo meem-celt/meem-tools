@@ -438,6 +438,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.hasAdditionalFields = false;
     this.isActionItemField = false;
     this.parentEntityData = [];
+    this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
   }
 

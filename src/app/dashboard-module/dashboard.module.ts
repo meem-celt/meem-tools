@@ -13,6 +13,7 @@ import { RevenueProgressChartComponent } from './revenue-progress-chart/revenue-
 import { RevenuePipelineChartComponent } from './revenue-pipeline-chart/revenue-pipeline-chart.component';
 import { DateTogglerComponent } from './date-toggler/date-toggler.component';
 import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizontal-chart.component';
+import { ListPieWidgetComponent } from './list-pie-widget/list-pie-widget.component';
 import { DashboardDropdownComponent } from './dashboard-dropdown/dashboard-dropdown.component';
 
 import { ChartistModule } from 'ng-chartist';
@@ -51,7 +52,8 @@ import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.
     ProgrammaticLineChartComponent,
     ProgrammaticBarChartComponent,
     RevenueChartLineComponent,
-    RevenueChartBarComponent
+    RevenueChartBarComponent,
+    ListPieWidgetComponent
   ],
   imports: [
     SharedModuleModule,

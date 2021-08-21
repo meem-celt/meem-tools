@@ -197,16 +197,11 @@ export class RevenueChartLineComponent implements OnInit {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.revenueGraphOptions.height = '298px';
-    } else {
-      this.expand = true;
-      this.revenueGraphOptions.height = '598px';
-    }
+    this.expand = !this.expand;
     this.resultArrived = false;
     this.changeDateRange();
-    this.expandDashboardGraph.emit({ component: 'revenue-chart', expand: this.expand });
+    this.expandDashboardGraph.emit();
+    this.revenueGraphOptions.height = this.expand ? '598px' : '298px';
   }
 
   // Reset All Filters
@@ -501,7 +496,6 @@ export class RevenueChartLineComponent implements OnInit {
   getChartColor(series) {
     let chartRef = Array.from(document.getElementsByClassName('ct-series') as HTMLCollectionOf<HTMLElement>);
     for (let i = 0; i <= chartRef.length - 1; i++) {
-      console.log()
       if (chartRef[i].getAttribute('ct:series-name') === (series.name).toString()) {
         if(!chartRef[i].classList.contains(((series.name).toString()).replace(/\s/g, '_'))) {
           chartRef[i].classList.add(((series.name).toString()).replace(/\s/g, '_'));

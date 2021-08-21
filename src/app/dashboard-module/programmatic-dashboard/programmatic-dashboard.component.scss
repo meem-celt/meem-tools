@@ -1,11 +1,9 @@
 @import 'voiro-color';
 
 .programmatic-chart {
-    height: 416px;
-    margin: 12px 0;
+    height: 412px;
     flex-direction: column;
-    background-color: $dashboard-widget-bg;
-    border-radius: 6px;
+    position: relative;
     .options-row {
         height: 50px;
         margin: 0 16px;
@@ -98,14 +96,13 @@
         width: 30px;
         height: 18px;
         text-align: center;
-        padding: 3px 0;
+        padding: 2px 0;
         margin: 2px;
         opacity: 0.5;
         &.active {
             color: white;
             height: 16px;
             border-radius: 13px;
-            padding: 3px 0;
             background-color: $toggler-active-bg;
             opacity: 1;
         }
