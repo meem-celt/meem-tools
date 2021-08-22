@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { format } from 'date-fns';
+import { ViewportScroller } from '@angular/common';
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -57,6 +58,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
+  private vps: ViewportScroller;
+  saved = false;
 
   formFieldOrderingState: OrderingState[] = [];
 
@@ -79,7 +82,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.formName && changes.formName.currentValue) {
+    if (changes.formName && changes.formName.currentValue && changes.formName.currentValue !== changes.formName.previousValue) {
       if (!this.form) {
         this.initialLoad = false;
         this.loader = false;
@@ -94,7 +97,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
     });
@@ -381,7 +384,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     } else {
       // If upload component is there, redirection has to happen after documents are uploaded.
       if (this.hasUploadComponent) {
-        if (this.isSavePressed) {
+        if (this.isSavePressed && this.saved) {
           if (this.formMeta && this.formMeta['redirectUrl']) {
             this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id });
           } else {
@@ -394,7 +397,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (this.isActionItemPane) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
         } else if (this.formMeta && this.formMeta['reloadTab']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
@@ -402,6 +405,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
       }
+      this.saved = false;
     }
     setTimeout(() => {
       this.dataShare.setUploadModalReset(true);
@@ -417,7 +421,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
@@ -442,6 +446,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
+    this.checkForValidation();
     if (this.form.valid) {
       this.disabled = true;
       let values;
@@ -502,6 +507,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           // if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
           // }
+          this.saved = true;
           this.closeNav();
           this.reset();
           this.disabled = false;
@@ -518,10 +524,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
             }
             this.dataShare.toggleReloadDatatable(true);
+            this.saved = true;
             this.closeNav(result.id);
           } else {
             if (this.isAnotherButton) {
               this.dataShare.toggleReloadDatatable(true);
+              this.saved = true;
               this.closeNav(result.id);
             }
           }
@@ -547,8 +555,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
               customFields[field.key] = values[field.key].map(item => item.id);
             } else {
               customFields[field.key] = values[field.key];
-            } 
-            patchData.delete(field.key);
+            }
+          patchData.delete(field.key);
         }
       });
       patchData.append('customFields', JSON.stringify(customFields));
@@ -571,31 +579,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
-      isValid = false;
-    } else {
-      this.fields.some(res => {
-        if (res.required) {
-          if (Array.isArray(this.form.getRawValue()[res.key])) {
-            if (this.form.getRawValue()[res.key].length <= 0) {
-              isValid = false;
-            }
-          } else {
-            if (this.form.getRawValue()[res.key]) {
-              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-                isValid = false;
-              }
-            } else {
-              isValid = false;
-            }
-          }
-        } else {
-          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-            isValid = false;
-          }
-        }
-      });
-    }
+    isValid = this.fieldCS.checkForValidation(this.form, this.fields);
+    this.cdr.detectChanges();
     return isValid;
   }
 

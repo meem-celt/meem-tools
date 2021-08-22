@@ -6,6 +6,7 @@ import { DateRangeTimePipe } from 'src/app/shared-module/_pipes/dateRangeTimePip
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-date-range-picker-with-timepicker',
@@ -35,7 +36,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   formattedValue;
 
   constructor(private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: `theme-default date-range-picker-text`,
@@ -61,7 +62,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "__range";
-    
+
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
         this.datePickerRangeRef.nativeElement.value = null
@@ -73,7 +74,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
-    
+
     this.cdr.detectChanges();
   }
 
@@ -84,7 +85,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = this.form.controls[this.fields.key].value;
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
-      } 
+      }
     }
   }
 
@@ -96,7 +97,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   onValueChange(event, opt?: string, onDateChange = false) {
-    if (event && event.length ===2 && event[0] && event[1] && event[0].getTime() && event[1].getTime()) {
+    if (event && event.length === 2 && event[0] && event[1] && event[0].getTime() && event[1].getTime()) {
       this.preselect = event;
       if (this.preselect && this.preselect[0] && this.preselect[1]) {
         if (onDateChange) {
@@ -110,6 +111,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       this.cdr.detectChanges();
     } else {
       console.error("daterange time picker error", event);
+      this.checkForUserInput();
     }
   }
 
@@ -136,5 +138,10 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     this.preselect[0].setMinutes('00');
     this.preselect[1].setHours('23');
     this.preselect[1].setMinutes('59');
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

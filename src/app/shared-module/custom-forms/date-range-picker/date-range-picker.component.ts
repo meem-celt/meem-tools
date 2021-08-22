@@ -6,6 +6,7 @@ import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -37,7 +38,8 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   constructor(private dataShare: DataShareService,
     private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private fieldCS: FieldControlService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default date-range-picker-text',
@@ -66,12 +68,12 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["right30"]) {
       this.bsConfig.containerClass += ' datepicker-right-90';
-    } 
+    }
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
     }
     if (this.fields["metaData"]["maxDate"]) {
-      switch(this.fields["metaData"]["maxDate"]) {
+      switch (this.fields["metaData"]["maxDate"]) {
         case "today":
           this.maxDate = new Date();
           break;
@@ -91,7 +93,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.fields["queryOperator"] = "__range";
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val === null){
+      if (val === null) {
         this.datePickerRangeRef.nativeElement.value = null;
         this.preselect = null;
       }
@@ -105,7 +107,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
-      if(res && !this.datepickerOpen){
+      if (res && !this.datepickerOpen) {
         this.datepicker.hide();
       }
     });
@@ -167,7 +169,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    if(this.datepickerOpen) {
+    if (this.datepickerOpen) {
       this.form.controls[this.fields.key].markAsTouched();
     }
     let value = null
@@ -177,6 +179,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
+    this.cdr.detectChanges();
   }
 
   getDateValue() {
@@ -200,4 +203,10 @@ export class DateRangePickerComponent implements AfterViewInit {
   get isSameComponent() {
     return this.fields.controlType === InputFieldConfig.datepickerRange;
   }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+   this.fieldCS.checkInput(this.form,this.fields)
+  }
+
 }

@@ -268,11 +268,7 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  confirmModalDiscard() {
-    this.modalService.hide(22);
-  }
-
-  openApprovalConfirmModal() {
+  openConfirmModal() {
     this.dataShare.showDialogBox({
       icon: 'icon2-warning',
       title: this.submitText + ' Confirmation',
@@ -294,10 +290,6 @@ export class ApprovalButtonComponent implements OnInit {
     });
   }
   
-  openConfirmModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
-
   setToast(msg) {
     this.snackbarService.add({
       msg: msg,
@@ -350,7 +342,7 @@ export class ApprovalButtonComponent implements OnInit {
           let isGoalPushStarted = false;
           let isError = false;
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           if (result.flag) {
             this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -382,7 +374,7 @@ export class ApprovalButtonComponent implements OnInit {
           }
         }
       }, () => {
-        this.modalService.hide(22);
+        this.dataShare.closeDialogBox();
         this.isSubmit = false;
         this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
       });
@@ -432,7 +424,7 @@ export class ApprovalButtonComponent implements OnInit {
 
   setConfigurationError() {
     this.isSubmit = false;
-    this.modalService.hide(22);
+    this.dataShare.closeDialogBox();
     this.setToast('There is some problem with configuration. Please Check configuration');
   }
 
@@ -472,7 +464,7 @@ export class ApprovalButtonComponent implements OnInit {
                   this.adServer = { type: pushData.adServers[0], 'name': `Push to ${pushData.adServers[0]}` }
                 }
                 this.cancelText = 'No';
-                this.submitText = 'Yes';
+                this.submitText = 'Push';
                 this.icon = 'icon2-pushed';
               }
             }, err => {
