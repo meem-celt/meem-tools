@@ -475,6 +475,7 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
+        case (InputFieldConfig.simpleDropDown):
             if ('customFieldForPost' in field['metaData']) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {

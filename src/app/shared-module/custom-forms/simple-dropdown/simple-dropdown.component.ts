@@ -19,6 +19,9 @@ export class SimpleDropdownComponent implements AfterViewInit {
       this.options = this.fields.metaData['customOptions'];
       if (this.form['isEditForm'] && !this.form.controls[this.fields.key].value) {
         this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
+      } else {
+        let opt = this.options.find(item => item.name === this.form.controls[this.fields.key].value);
+        this.form.controls[this.fields.key].setValue(opt);
       }
     }
     if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
@@ -45,6 +48,8 @@ export class SimpleDropdownComponent implements AfterViewInit {
     } else if (this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue(opt);
     }
+    this.form.controls[this.fields.key].markAsDirty();
+    this.form.controls[this.fields.key].markAsTouched();
     this.show = false;
   }
 

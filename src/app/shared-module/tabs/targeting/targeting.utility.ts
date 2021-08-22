@@ -167,6 +167,20 @@ export class TargetingUtlity {
                         }
                     }
                 }
+            } else if ((formArrayName === 'ipRules' || formArrayName === 'userAgentRules') && values) {
+                for (let i = 0; i < Object.keys(values).length; i++) {
+                    const val = values[i];
+                    const tempArr = [];
+                    for (let j = 0; j < fields.length; j++) {
+                        const field = fields[j];
+                        if (field.key in val) {
+                            let a = Object.assign({}, field);
+                            a.value = val[field.key];
+                            tempArr.push(a);
+                        }
+                    }
+                    processedFields.push(tempArr);
+                }
             }
         }
         return processedFields;
@@ -365,33 +379,34 @@ export class TargetingUtlity {
     public static appendToTargetingStructure(submissionData, form__name, rules, targeting_structure) {
         if (submissionData['targetingJSON']['custom_parameter_targeting'].find(item => item.parameterName === form__name)) {
             let idx = submissionData['targetingJSON']['custom_parameter_targeting'].findIndex(item => item.parameterName === form__name);
-            submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'] = [];
-            submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'].push(rules);
+            if (rules.length > 0) {
+                submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'] = [submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'], ...rules];
+            }
         } else {
             targeting_structure['rules'] = rules;
             submissionData['targetingJSON']['custom_parameter_targeting'].push(targeting_structure);
         }
     }
 
-    public static getCustomParameterRules(key, values, form__name, submissionData) {
+    public static getCustomParameterRules(key, values, form__name, submissionData, formValues) {
         let targeting_structure = {
             'parameterName': form__name,
-            'ignoreParent': false,
+            'ignoreParent': formValues[`ignoreParent_${form__name}`] ? true : false,
         };
         let rules = [];
-        if (key.includes('include')) {
+        if (key.includes('include') && values.length > 0) {
             for (let val of values) {
                 let obj = {
-                    "value": val.name,
+                    "value": val['value'] ? val['value'] : val['name'],
                     "ruleType": "AT_LEAST_ONE_OF"
                 }
                 rules.push(obj);
             }
             this.appendToTargetingStructure(submissionData, form__name, rules, targeting_structure);
-        } else if (key.includes('exclude')) {
+        } else if (key.includes('exclude') && values.length > 0) {
             for (let val of values) {
                 let obj = {
-                    "value": val.name,
+                    "value": val['value'] ? val['value'] : val['name'],
                     "ruleType": "NONE_OF"
                 }
                 rules.push(obj);
@@ -469,7 +484,7 @@ export class TargetingUtlity {
                         } else {
                             if (currentForm.value[key]) {
                                 if (preset.meta && preset.meta['custom_parameter_targeting']) {
-                                    this.getCustomParameterRules(key, currentForm.value[key], preset.form__name, submissionData);
+                                    this.getCustomParameterRules(key, currentForm.value[key], preset.form__name, submissionData, currentForm.value);
                                 } else {
                                     currentForm.value[key].filter(val => {
                                         if (formWizard) {
@@ -578,8 +593,6 @@ export class TargetingUtlity {
                             }
                         }
                         submissionData['targetingJSON'][preset.form__name] = dayPartValue;
-                    } else if (preset.meta && preset.meta['custom_parameter_targeting']) {
-
                     } else if (preset.meta && preset.meta['parentKey']) {
                         const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
                         let valueArr = [];

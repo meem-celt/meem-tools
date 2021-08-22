@@ -236,6 +236,9 @@ export class TargetingComponent {
                 if (this.formValues[form_name]) {
                   this.formValues[form_name][key.key] = values;
                 }
+              } else if (key.metaData.type === 'ignoreParent') {
+                let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
+                this.formValues[form_name][key.key] = form_data.ignoreParent;
               }
             })
           }
@@ -449,6 +452,10 @@ export class TargetingComponent {
               }
             });
           }
+        }
+      } else if (formName === 'ipRules' || formName === 'userAgentRules') {
+        if (this.formValues[formName] && this.formValues[formName].length > 0) {
+          return isFormValid = true;
         }
       }
       return isFormValid;
