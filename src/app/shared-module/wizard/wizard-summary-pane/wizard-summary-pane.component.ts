@@ -39,6 +39,7 @@ export class WizardSummaryPaneComponent {
   lineItemCount: number;
   currencyFormat: string;
   typeName: string;
+  formArrayNames: any;
 
   constructor(
     private dataShare: DataShareService,
@@ -194,47 +195,23 @@ export class WizardSummaryPaneComponent {
   }
 
   checkForValidation() {
+    let overallValid = true;
     let isValid = true;
     const fieldsWithError = [];
     this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
-    this.detailFormFields.some(res => {
-      if (res.required) {
-        if (Array.isArray(this.detailForm.getRawValue()[res.key])) {
-          if (this.detailForm.getRawValue()[res.key].length <= 0) {
-            isValid = false;
-            this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
+    this.formArrayNames = JSON.parse(localStorage.getItem('currentFormArrayNames'));
+    if (this.detailForm.length > 1) {
+      this.detailForm.forEach(form => {
+        this.detailFormFields.forEach(fields => {
+          isValid = this.fieldCS.checkForValidation(form, fields, this.formArrayNames);
+          if (!isValid) {
+            overallValid = isValid;
           }
-        } else {
-          if (this.detailForm.getRawValue()[res.key]) {
-            if (this.detailForm.controls[res.key].errors && Object.keys(this.detailForm.controls[res.key].errors).length > 0) {
-              isValid = false;
-              this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-              fieldsWithError.push(res);
-            }
-          } else {
-            isValid = false;
-            this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-            fieldsWithError.push(res);
-          }
-        }
-      } else {
-        if (this.detailForm.controls[res.key].errors && Object.keys(this.detailForm.controls[res.key].errors).length > 0) {
-          isValid = false;
-          this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
-          fieldsWithError.push(res);
-        }
-      }
-    });
-    this.scroll(fieldsWithError);
-    return isValid;
-  }
-  // Scroll to the First Field with Error
-  scroll(fieldsWithError) {
-    const firstFieldWithError = [...fieldsWithError].shift();
-    const el = document.getElementById(firstFieldWithError.key + 'label');
-    if (el) {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
+      });
+    } else {
+      isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields,[]);
     }
+    return overallValid;
   }
 }

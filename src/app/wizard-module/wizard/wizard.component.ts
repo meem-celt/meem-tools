@@ -507,7 +507,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   checkForValidation() {
     let isValid = true;
     this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
-    isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields);
+    isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields, []);
     this.cdr.detectChanges();
     return isValid;
   }
