@@ -210,7 +210,7 @@ export class WizardSummaryPaneComponent {
         });
       });
     } else {
-      isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields,[]);
+      isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields, []);
     }
     return overallValid;
   }
