@@ -233,7 +233,6 @@ export class RevenueFiltersComponent implements OnInit {
         }
       })
     }
-    console.log(submissionData);
     this.displayDataChange.emit(submissionData);
   }
 
