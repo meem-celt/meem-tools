@@ -167,34 +167,8 @@ export class RevenueFiltersComponent implements OnInit {
           }
         }
         if (this.params.hasOwnProperty(field.key) && field['metaData']) {
-          let data = [];
-          let obj;
-          if (this.form.controls[field.key].value) {
-            this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
-            if (data.length > 0) {
-              Object.keys(this.params[field.key]['paramKeys']).forEach((key) => {
-                obj = {};
-                if (this.params[field.key]['paramKeys'][key]['key_alias'] === "") {
-                  obj[field.key] = data;
-                } else {
-                  obj[this.params[field.key]['paramKeys'][key]['key_alias']] = data;
-                }
-                if (this.params[field.key]['query_parameter']) {
-                  submissionData[field.key] = data;
-                }
-                if (submissionData.hasOwnProperty(key)) {
-                  let data = JSON.parse(submissionData[key]);
-                  let object = {
-                    ...data,
-                    ...obj
-                  };
-                  submissionData[key] = JSON.stringify(object);
-                } else {
-                  submissionData[key] = JSON.stringify(obj);
-                }
-              });
-            }
-          }
+          let data = this.fieldCS.getRequestParams(this.params, this.form.controls, field.key, submissionData);
+          submissionData = data;
         }
         if (field.key === 'monthSelection') {
           if (this.form.controls[field.key].value) {
@@ -233,6 +207,7 @@ export class RevenueFiltersComponent implements OnInit {
         }
       })
     }
+    console.log(submissionData);
     this.displayDataChange.emit(submissionData);
   }
 
