@@ -20,7 +20,7 @@ export class RevenueFiltersComponent implements OnInit {
   initialLoad = false;
   isReset = false;
   programmaticPartners = [];
-
+  params: any;
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public programmaticToggled = new EventEmitter<any>();
   @Output() public selectedPartners = new EventEmitter<any>();
@@ -50,6 +50,7 @@ export class RevenueFiltersComponent implements OnInit {
       this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
         result.results.forEach((formConfig) => {
           let config = formConfig;
+          this.params = config.meta.request_params;
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
           this.formFields.forEach(el => {
@@ -160,25 +161,39 @@ export class RevenueFiltersComponent implements OnInit {
             submissionData['dimension_id'] = this.form.controls[field.key].value.id;
           }
         }
-        if (field.key === 'salesRegion') {
-          if (this.form.controls[field.key].value) {
-            let data = [];
-            this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
-            submissionData['regionIds'] = data;
-          }
-        }
         if (field.key === 'org') {
           if (this.form.controls[field.key].value) {
             submissionData['orgId'] = this.form.controls[field.key].value.id;
           }
         }
-        if (field && field['metaData'] && field['metaData']['appendToNestedCustomKey'] && field['metaData'].hasOwnProperty('appendToNestedCustomKey')) {
-          let obj = {};
+        if (this.params.hasOwnProperty(field.key) && field['metaData']) {
           let data = [];
+          let obj;
           if (this.form.controls[field.key].value) {
-          this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
-          obj[field['metaData']['subNestedKey']] = data;
-          submissionData[field['metaData']['appendToNestedCustomKey']] = JSON.stringify(obj);
+            this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
+            if (data.length > 0) {
+              Object.keys(this.params[field.key]['paramKeys']).forEach((key) => {
+                obj = {};
+                if (this.params[field.key]['paramKeys'][key]['key_alias'] === "") {
+                  obj[field.key] = data;
+                } else {
+                  obj[this.params[field.key]['paramKeys'][key]['key_alias']] = data;
+                }
+                if (this.params[field.key]['query_parameter']) {
+                  submissionData[field.key] = data;
+                }
+                if (submissionData.hasOwnProperty(key)) {
+                  let data = JSON.parse(submissionData[key]);
+                  let object = {
+                    ...data,
+                    ...obj
+                  };
+                  submissionData[key] = JSON.stringify(object);
+                } else {
+                  submissionData[key] = JSON.stringify(obj);
+                }
+              });
+            }
           }
         }
         if (field.key === 'monthSelection') {
@@ -218,6 +233,7 @@ export class RevenueFiltersComponent implements OnInit {
         }
       })
     }
+    console.log(submissionData);
     this.displayDataChange.emit(submissionData);
   }
 
