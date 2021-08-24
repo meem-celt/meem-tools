@@ -16,17 +16,11 @@ export class ContentTreeComponent implements OnInit {
   level = 0;
   parent = 0;
   search: boolean = false;
-  executed: boolean = false;
-  rateCardResult = null;
 
-  @Input() collapseAll: boolean;
-  @Input() expandAll: boolean;
   @Input() searchString: string;
-  @Input() rateCardId: number;
-  @Input() rateCardJourney: number;
+  @Input() clearAll: boolean;
   @Input() form: FormGroup;
 
-  @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
   @ViewChild('tree', { static: false }) treeComponent: TreeComponent
   constructor(
     private service: ApiService,
@@ -35,38 +29,22 @@ export class ContentTreeComponent implements OnInit {
 
   nodes;
   options: ITreeOptions = {
-    hasChildrenField: 'has_children',
+    useCheckbox: true,
+    hasChildrenField: 'hasChildren',
     getChildren: (node) => {
       return this.getChildNodes(node.data.level + 1, node.data.id);
     },
   };
 
-
-  ngOnChanges(changes) {
-    if (changes && changes.searchString) {
-      if (changes.searchString.currentValue.length > 0) {
-        this.getNodesWithSearch(this.searchString)
-      } else {
-        this.getNodes();
-      }
-    }
-  }
-
   ngOnInit(): void {
     this.getNodes();
-    this.executed = false;
   }
 
-  handleRadioChange(evt, node) {
-    if (evt !== undefined) {
-      let target = evt['target'];
-      if (target) {
-        this.service.getRateCardValues(node.id).subscribe(result => {
-          this.rateCardResult = result;
-          this.executed = true;
-        })
-      } else {
-        this.rateCardResult = null;
+  ngOnChanges(changes) {
+    if (changes && changes.clearAll && changes.clearAll.currentValue === true) {
+      this.treeState = {
+        ...this.treeState,
+        selectedLeafNodeIds: {}
       }
     }
   }
@@ -79,26 +57,29 @@ export class ContentTreeComponent implements OnInit {
 
   getNodesWithSearch(search) {
     this.search = true;
-    let params = `?search=${search}&noPagination=true&ordering=level&fields=id,name,level,has_children,rates,isHidden,journeyPathString`;
-    this.service.getRateCardElements(params).then(cards => {
+    let params = `?search=${search}&noPagination=true&ordering=level&`;
+    this.service.getVPShareElements(params).then(cards => {
       this.nodes = cards;
     })
   }
 
+  isChecked(state) {
+    console.log(state, 'abcd');
+  }
+
   getNodes() {
     this.search = false;
-    let params = `?noPagination=true&ordering=level&level=0&fields=id,name,level,has_children,rates,isHidden`;
-    this.service.getRateCardElements(params).then(cards => {
+    let params = `?noPagination=true&ordering=level&level=0&`;
+    this.service.getVPShareElements(params).then(cards => {
       this.nodes = cards;
       this.nodes = this.nodes.filter(node => !node.isHidden);
     });
-    this.executed = false;
   }
 
   getChildNodes(level, id) {
     this.search = false;
-    let params = `?noPagination=true&ordering=level&level=${level}&fields=id,name,level,has_children,rates${id === 0 ? '' : `&parent=${id}`}`;
-    return this.service.getRateCardElements(params).then(cards => {
+    let params = `?noPagination=true&ordering=level&level=${level}${id === 0 ? '' : `&parent=${id}`}`;
+    return this.service.getVPShareElements(params).then(cards => {
       return cards;
     })
   }

@@ -18,6 +18,7 @@ export class ContentTreeWrapperComponent implements OnInit {
   active: string;
   activeControlType: string;
   setPrependColor: boolean = false;
+  clearAll: boolean = false;
 
   // Search String
   searchString: string = '';

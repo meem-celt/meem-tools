@@ -275,6 +275,21 @@ export class ApiService {
     return promise;
   }
 
+  getVPShareElements(params) {
+    let promise = new Promise((resolve, reject) => {
+      this.http
+        .get(this.config.vpShare + params, { headers: this.headers })
+        .toPromise()
+        .then(res => {
+          resolve(res)
+        })
+        .catch(err => {
+          reject(err)
+        })
+    })
+    return promise;
+  }
+
   getRateCardValues(id): Observable<any> {
     return this.http.get<any>(this.config.rateCardValues + id + '/journey/', { headers: this.headers });
   }
