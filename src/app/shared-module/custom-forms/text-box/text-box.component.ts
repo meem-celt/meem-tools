@@ -53,6 +53,13 @@ export class TextBoxComponent implements AfterViewInit {
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
     this.cdr.detectChanges();
+    this.disableOnUpdate();
+  }
+
+  disableOnUpdate() {
+    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+      this.form.controls[this.fields.key].disable();
+    }
   }
 
   onInput(event) {  
