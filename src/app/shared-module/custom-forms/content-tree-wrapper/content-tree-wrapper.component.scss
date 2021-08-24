@@ -51,3 +51,15 @@
         margin: 0 auto;
     }
 }
+
+.search-row {
+    .input-group-prepend {
+        border: 1px solid $light-gray;
+        border-right: none;
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+    }
+    .form-control {
+        border-left: none;
+    }
+}

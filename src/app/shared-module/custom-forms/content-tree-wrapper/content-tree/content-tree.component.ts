@@ -1,5 +1,6 @@
 import { Component, ViewChild, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from '../../../../_services/api.service';
+import { FormGroup } from '@angular/forms';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
@@ -23,6 +24,7 @@ export class ContentTreeComponent implements OnInit {
   @Input() searchString: string;
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
+  @Input() form: FormGroup;
 
   @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
   @ViewChild('tree', { static: false }) treeComponent: TreeComponent
