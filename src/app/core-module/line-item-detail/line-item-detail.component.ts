@@ -48,6 +48,7 @@ export class LineItemDetailComponent {
   isTargeting;
   goalPaneToggle: boolean;
   goalClickId: number;
+  Utility = Utility;
 
   constructor(private route: ActivatedRoute,
     private router: Router,

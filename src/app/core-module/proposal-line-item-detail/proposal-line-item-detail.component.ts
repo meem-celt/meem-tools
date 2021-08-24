@@ -41,6 +41,7 @@ export class ProposalLineItemDetailComponent {
   metaDataLoaded = false;
   preset = 'proposalLineItemTargetingPreset';
   dataSubscription: any;
+  Utility = Utility;
   summaryData;
 
   constructor(private route: ActivatedRoute,

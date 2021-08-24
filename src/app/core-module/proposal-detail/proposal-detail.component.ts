@@ -38,6 +38,7 @@ export class ProposalDetailComponent {
     editButtonToggle = false;
 
     dataSubscription: any;
+    Utility = Utility;
 
     constructor(private route: ActivatedRoute,
         private service: ApiService,

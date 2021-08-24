@@ -30,6 +30,7 @@ export class CampaignDetailComponent {
     page = DatatableConfig.CAMPAIGN_DETAIL;
     loaded = false;
     metaDataLoaded = false;
+    Utility = Utility;
 
     goalClickId: number;
     goalPaneToggle = false;
