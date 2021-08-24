@@ -78,20 +78,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     private dataShare: DataShareService,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef) {
-      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-        if (result) {
-          this.loaded = false;
-          this.getTabCount();
-          setTimeout(() => {
-            this.loaded = true;
-          }, 1500);
-        }
-      })
-      this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
-        if (result) {
-          this.loadTabFromSubscription(result);
-        }
-      });
+    this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+      if (result) {
+        this.loaded = false;
+        this.getTabCount();
+        setTimeout(() => {
+          this.loaded = true;
+        }, 1500);
+      }
+    })
+    this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
+      if (result) {
+        this.loadTabFromSubscription(result);
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -547,8 +547,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.getTabs();
     } else {
       if (this.result[0]) {
-        this.showMax = this.getMaxIndex(this.result[0].tab, false, tabContainerWidth);
-        this.getTabs();
+        if (Array.isArray(this.result[0])) {
+          this.showMax = this.getMaxIndex(this.result[0]['tab'], false, tabContainerWidth);
+          this.getTabs();
+        }
       }
     }
   }
