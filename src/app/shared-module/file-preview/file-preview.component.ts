@@ -2,7 +2,6 @@ import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 

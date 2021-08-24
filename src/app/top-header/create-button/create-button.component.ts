@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { CreateButton } from './createButton';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-create-button',
@@ -17,12 +18,13 @@ export class CreateButtonComponent implements OnInit {
   createConfig = [];
   adserverList = [];
   isConfigDisabled = false;
+  urlId;
   activeUrl;
 
   constructor(private dataShare: DataShareService,
     private service: ApiService,
     public router: Router,
-    private modalService: BsModalService,
+    private route: ActivatedRoute,
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService) { }
@@ -36,7 +38,6 @@ export class CreateButtonComponent implements OnInit {
         this.config(val.url);
       }
     });
-    
   }
 
   getAdServerList() {
@@ -53,21 +54,17 @@ export class CreateButtonComponent implements OnInit {
   }
 
   config(url) {
-    url = url.split("?")[0];
-    const urls = url.split("/");
-    if (Number.isInteger(Number(urls[urls.length - 1]))) {
-      url = urls.splice(0, urls.length - 1).join("/");
-    }
-    this.activeUrl = url;
-    this.pageConfig.getButtonConfig(url).subscribe(result => {
-      if(result) {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    this.pageConfig.getButtonConfig(this.activeUrl).subscribe(result => {
+      if (result) {
         let buttonConfig = [];
         result.reverse().forEach(el => {
           let isConfigEdit = el['identifier'].findIndex(config => config.name === 'isEdit');
           if (isConfigEdit === -1) {
-            buttonConfig.push(el)
+            buttonConfig.push(el);
           }
         });
+        buttonConfig = this.getButtonsAfterChecks(buttonConfig);
         if (buttonConfig.length > 0) {
           this.createConfig = buttonConfig;
           this.createConfig.forEach(element => {
@@ -88,9 +85,31 @@ export class CreateButtonComponent implements OnInit {
     });
   }
 
+
+  getButtonsAfterChecks(buttons) {
+    let updatedButtons = [];
+    buttons.forEach(button => {
+      if (button['meta'] && button['meta']['buttonAdditionalCheck']) {
+        button['meta']['buttonAdditionalCheck'].forEach(el => {
+          if (this.activeUrl.includes(el['route'])) {
+            let url = DatatableUrlReform.urlReform(el.url + this.urlId);
+            this.service.getTabCount(url).subscribe(result => {
+              if (result > 0) {
+                updatedButtons.push(button);
+              }
+            })
+          }
+        })
+      } else {
+        updatedButtons.push(button);
+      }
+    })
+    return updatedButtons;
+  }
+
   async toggle(config) {
     if (config && config.type) {
-      await this.utilService.disableCreateorEditButton(config,this.activeUrl).then(isDisabled => {
+      await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
         if (isDisabled) {
           this.isConfigDisabled = isDisabled;
           if (config['snackbarMessage']) {
@@ -107,4 +126,4 @@ export class CreateButtonComponent implements OnInit {
       }
     }
   }
-} 
+}
