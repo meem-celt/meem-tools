@@ -546,11 +546,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
       this.getTabs();
     } else {
-      if (this.result[0]) {
-        if (Array.isArray(this.result[0])) {
-          this.showMax = this.getMaxIndex(this.result[0]['tab'], false, tabContainerWidth);
-          this.getTabs();
-        }
+      if (this.result && Array.isArray(this.result) && this.result.length > 0) {
+        this.showMax = this.getMaxIndex(this.result[0]['tab'], false, tabContainerWidth);
+        this.getTabs();
       }
     }
   }
