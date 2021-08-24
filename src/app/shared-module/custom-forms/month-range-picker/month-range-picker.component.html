@@ -9,7 +9,7 @@
             [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDaterangepicker
             [bsConfig]="bsConfig" (onHidden)="closeable(true)"
             (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" #dp="bsDaterangepicker"
-            #datePickerRange autocomplete="off" appFieldFocus/>
+            #datePickerRange autocomplete="off" appFieldFocus (blur)="checkForUserInput($event)"/>
         <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center" >
             <button class="btn btn-default" (click)="datePickerRange.click()">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
@@ -26,4 +26,5 @@
             </button>
         </div>
     </div>
+    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

@@ -1,3 +1,6 @@
+<!--<div *ngIf="!rateCardResult" class="error mr-2 text-danger text-capitaliaze t-12 mt-2">
+    This is a mandatory field.
+</div>-->
 <div class="rate-card-tree">
     <tree-root #tree [(state)]="treeState" [nodes]="nodes" [options]="options">
         <ng-template #treeNodeTemplate let-node let-index="index">

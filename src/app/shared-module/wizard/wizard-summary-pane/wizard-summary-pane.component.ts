@@ -20,19 +20,21 @@ export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
   @Input() wizardTitle: string;
-  @Input() createAnother:boolean
-  @Input() isConfigDisabled:boolean;
+  @Input() createAnother: boolean
+  @Input() isConfigDisabled: boolean;
 
   @Output() public lineItemCreated = new EventEmitter<{}>();
 
   form: FormGroup;
+  detailForm: any;
+  detailFormFields: any;
 
   addButtonToggle: any;
   loadTargeting: boolean;
   disabled: boolean = true;
   lineItemdata: any;
-  lineItemDate:string = '-';
-  rateCardName:string = '-';
+  lineItemDate: string = '-';
+  rateCardName: string = '-';
   discount: number = 0;
   lineItemCount: number;
   currencyFormat: string;
@@ -48,7 +50,7 @@ export class WizardSummaryPaneComponent {
     private service: ApiService,
     private preference: PrefrencesService,
     private utilService: UtilsService
-  ) {    
+  ) {
     this.form = this.fieldCS.toFormGroup([]);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -64,6 +66,7 @@ export class WizardSummaryPaneComponent {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
     this.wizardService.setSubmitted(false);
+    this.dataShare.getCurrentForm().subscribe(result => this.detailForm = result);
   }
 
   ngOnChanges(changes) {
@@ -91,12 +94,12 @@ export class WizardSummaryPaneComponent {
       let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
       let startTime = parse(this.lineItemdata['startTime'] ? this.lineItemdata['startTime'] : '00:00:00', 'HH:mm:ss', new Date())
       startDate.setHours(startTime.getHours());
-      startDate.setMinutes(startTime.getMinutes());  
-  
+      startDate.setMinutes(startTime.getMinutes());
+
       let endDate = parse(this.lineItemdata['endDate'], 'yyyy-MM-dd', new Date());
       let endTime = parse(this.lineItemdata['endTime'] ? this.lineItemdata['endTime'] : '00:00:00', 'HH:mm:ss', new Date())
       endDate.setHours(endTime.getHours());
-      endDate.setMinutes(endTime.getMinutes());    
+      endDate.setMinutes(endTime.getMinutes());
 
       this.lineItemDate = new Date(startDate.getTime()).toISOString() + "," + new Date(endDate.getTime()).toISOString()
     } else {
@@ -108,14 +111,14 @@ export class WizardSummaryPaneComponent {
     this.service.getLineItemOptions().subscribe(result => {
       if (this.lineItemdata['lineItemOption']) {
         this.typeName = result.results.find(item => item.id === this.lineItemdata['lineItemOption'])['name'];
-      } 
+      }
     })
   }
 
   setRateCardName() {
     if (this.lineItemdata && this.lineItemdata.rateDetails) {
-     this.rateCardName = this.lineItemdata.rateDetails.split('/')[1];
-    } 
+      this.rateCardName = this.lineItemdata.rateDetails.split('/')[1];
+    }
     if (this.lineItemdata && this.lineItemdata['rateCardJourney']) {
       this.rateCardName = this.lineItemdata['rateCardJourney'][0]['name'];
     }
@@ -123,7 +126,7 @@ export class WizardSummaryPaneComponent {
 
   updateSummaryPane() {
     setTimeout(() => {
-      let { rate, quantity, value} = this.lineItemdata;
+      let { rate, quantity, value } = this.lineItemdata;
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
       this.loadTargetingComponent();
       if (this.lineItemdata['originalRate']) {
@@ -140,52 +143,98 @@ export class WizardSummaryPaneComponent {
   }
 
   saveWizardItem(createAnother) {
-    this.disabled = true;
-    let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata,this.id);
-    this.wizardService.setSubmitted(true);
-    let title;
-    if (this.wizardTitle.includes('Create')) {
-      title = this.wizardTitle.replace('Create ', '').toLowerCase();
-    } else if (this.wizardTitle.includes('Edit')) {
-      title = this.wizardTitle.replace('Edit ', '').toLowerCase();
+    let valid = this.checkForValidation();
+    if (valid) {
+      this.disabled = true;
+      let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata, this.id);
+      this.wizardService.setSubmitted(true);
+      let title;
+      if (this.wizardTitle.includes('Create')) {
+        title = this.wizardTitle.replace('Create ', '').toLowerCase();
+      } else if (this.wizardTitle.includes('Edit')) {
+        title = this.wizardTitle.replace('Edit ', '').toLowerCase();
+      }
+      title = title.charAt(0).toUpperCase() + title.slice(1);
+      if (!this.id) {
+        this.service.createLineItem(formatted_data).subscribe(result => {
+          if (result) {
+            this.utilService.setToast(`${title} created successfully`, 'success');
+            setTimeout(() => {
+              let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother };
+              this.lineItemCreated.emit(obj);
+            }, 2500);
+          }
+        }, error => {
+          console.log(error);
+          this.disabled = false;
+          this.utilService.setToast(`${this.wizardTitle} could not be created`, 'error');
+          this.router.navigate(['core']);
+        });
+      } else {
+        this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
+          if (result) {
+            this.utilService.setToast(`${title} updated successfully`, 'success');
+            setTimeout(() => {
+              let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother }
+              this.lineItemCreated.emit(obj);
+            }, 2500);
+          }
+        }, error => {
+          //this.disabled = false;
+          this.utilService.setToast(`${title} could not be updated`, 'success');
+          this.router.navigate(['core']);
+        });
+      }
     }
-    title = title.charAt(0).toUpperCase() + title.slice(1);
-    if (!this.id) {
-      this.service.createLineItem(formatted_data).subscribe(result => {
-        if (result) {
-          this.utilService.setToast(`${title} created successfully`,'success');
-          setTimeout(() => {
-            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
-            this.lineItemCreated.emit(obj);
-          }, 2500);
-        }
-      }, error => {
-        console.log(error);
-        this.disabled = false;
-        this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
-        this.router.navigate(['core']);
-      });
-    } else {
-      this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
-        if (result) {
-          this.utilService.setToast(`${title} updated successfully`,'success');
-          setTimeout(() => {
-            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
-            this.lineItemCreated.emit(obj);
-          }, 2500);
-        }
-      }, error => {
-        this.disabled = false;
-        this.utilService.setToast( `${title} could not be updated`,'success');
-        this.router.navigate(['core']);
-      });
-    }
-    this.dataShare.setRateCardJourney({});
-    // this.disabled = false;
   }
 
 
-  loadTargetingComponent(){
+  loadTargetingComponent() {
     this.loadTargeting = true;
+  }
+
+  checkForValidation() {
+    let isValid = true;
+    const fieldsWithError = [];
+    this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
+    this.detailFormFields.some(res => {
+      if (res.required) {
+        if (Array.isArray(this.detailForm.getRawValue()[res.key])) {
+          if (this.detailForm.getRawValue()[res.key].length <= 0) {
+            isValid = false;
+            this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
+          }
+        } else {
+          if (this.detailForm.getRawValue()[res.key]) {
+            if (this.detailForm.controls[res.key].errors && Object.keys(this.detailForm.controls[res.key].errors).length > 0) {
+              isValid = false;
+              this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+              fieldsWithError.push(res);
+            }
+          } else {
+            isValid = false;
+            this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+            fieldsWithError.push(res);
+          }
+        }
+      } else {
+        if (this.detailForm.controls[res.key].errors && Object.keys(this.detailForm.controls[res.key].errors).length > 0) {
+          isValid = false;
+          this.detailForm.controls[res.key].setErrors({ "customError": "This is a mandatory field" });
+          fieldsWithError.push(res);
+        }
+      }
+    });
+    this.scroll(fieldsWithError);
+    return isValid;
+  }
+  // Scroll to the First Field with Error
+  scroll(fieldsWithError) {
+    const firstFieldWithError = [...fieldsWithError].shift();
+    const el = document.getElementById(firstFieldWithError.key + 'label');
+    if (el) {
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
   }
 }

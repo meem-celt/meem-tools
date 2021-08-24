@@ -1,6 +1,7 @@
-import { Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -17,7 +18,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class WizardComponent implements OnInit, OnDestroy {
   @Input() name: string;
   @Input() id;
-  @Input() isConfigDisabled:Boolean;
+  @Input() isConfigDisabled: Boolean;
   @Input() errorMessage;
 
   wizardTitle: string;
@@ -39,39 +40,42 @@ export class WizardComponent implements OnInit, OnDestroy {
   dataTableHeight: string;
   targetingType: string;
   isFormSubmitted = false;
-  tabChangeFlag  = true;
+  tabChangeFlag = true;
   changeTabFlag = 0;
   sessionStorageUpdate = false;
   modalSubscription;
+  detailForm: any;
+  detailFormFields: any;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService,
-    private utilService: UtilsService,
-    private dataShare: DataShareService) {
-      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
-        if (result['isOpened']) {
-          this.dataShare.showDialogBox({
-            icon: "icon2-warning",
-            title: "Populate from Line Item",
-            message: "Would you like to populate the associated Line Item Metadata and Targeting?",
-            actions: [
-              {
-                text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                onClick: () => {}
-              }, {
-                text: "Populate",
-                class: "btn btn-primary sbh-14 btn-lg",
-                onClick: () => {
-                  this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
-                }
+    private utilService: UtilsService, private fieldCS: FieldControlService,
+    private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
+    this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
+      if (result['isOpened']) {
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Populate from Line Item",
+          message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Populate",
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
               }
-            ]
-          });
-        }
-      })
+            }
+          ]
+        });
+      }
+    });
+    this.dataShare.getCurrentForm().subscribe(result => this.detailForm = result);
   }
 
   ngOnInit(): void {
@@ -88,7 +92,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
@@ -144,12 +148,24 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
-    this.changeTabFlag = jump;
-    this.submit += 1;
-    this.jump += jump;
-    setTimeout(() => {
-      this.changeTabFlag = 0;
-    }, 1500);
+    if (jump === 1) {
+      let valid = this.checkForValidation();
+      if (valid) {
+        this.changeTabFlag = jump;
+        this.submit += 1;
+        this.jump += jump;
+        setTimeout(() => {
+          this.changeTabFlag = 0;
+        }, 1500);
+      }
+    } else {
+      this.changeTabFlag = jump;
+      this.submit += 1;
+      this.jump += jump;
+      setTimeout(() => {
+        this.changeTabFlag = 0;
+      }, 1500);
+    }
   }
 
   initializeMetadataHandler() {
@@ -175,14 +191,14 @@ export class WizardComponent implements OnInit, OnDestroy {
           let formattedResult = {};
           let obj = {};
           Object.keys(result).forEach(key => {
-            if (result.hasOwnProperty(key) 
-                  && result[key] !== null 
-                  && result[key] !== undefined
-                  && key !== 'name') {
+            if (result.hasOwnProperty(key)
+              && result[key] !== null
+              && result[key] !== undefined
+              && key !== 'name') {
               obj[key] = result[key];
             }
           });
-          formattedResult = {...formattedResult, ...obj};
+          formattedResult = { ...formattedResult, ...obj };
           delete formattedResult['id'];
           wizard = { ...wizard, ...formattedResult };
           wizardProcessed = { ...wizardProcessed, ...formattedResult };
@@ -214,7 +230,7 @@ export class WizardComponent implements OnInit, OnDestroy {
       } else {
         this.populated = false;
       }
-    }  
+    }
   }
 
   changeTab($event) {
@@ -276,176 +292,201 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   submitWizard() {
-    if (this.wizardData && this.wizardData['url']) {
-      this.isFormSubmitted = true;
-      let url = this.wizardData['url'];
-      const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-      if (this.id) {
-        // Pass ID as parameter in body
-        let putFormData = {id: parseInt(this.id, 0)};
+    let valid = this.checkForValidation();
+    if (valid) {
+      if (this.wizardData && this.wizardData['url']) {
+        this.isFormSubmitted = true;
+        let url = this.wizardData['url'];
+        const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        if (this.id) {
+          // Pass ID as parameter in body
+          let putFormData = { id: parseInt(this.id, 0) };
 
-        let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-        fieldsProcessed.push('targetingJSON');
-        if(fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
-          fieldsProcessed.forEach(key => {
-              if(data.hasOwnProperty(key)) {
+          let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
+          fieldsProcessed.push('targetingJSON');
+          if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
+            fieldsProcessed.forEach(key => {
+              if (data.hasOwnProperty(key)) {
                 putFormData[key] = data[key];
               }
-          });
-        }
-        // let putFormData = JSON.parse(data);
-        // putFormData = { ...putFormData, id: parseInt(this.id, 0) };
-        
-        // include id in url
-        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
-          url = url + this.id;
-        }
+            });
+          }
+          // let putFormData = JSON.parse(data);
+          // putFormData = { ...putFormData, id: parseInt(this.id, 0) };
 
-        // if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
-        //   this.removeKeyValueFromPatchData(putFormData);
-        // }
-  
-        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
-          this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
-            if (el['matches']) {
-              let id;
-              if (typeof putFormData[el['matches']['key']] === 'object') {
-                id = putFormData[el['matches']['key']]['id']
-              } else {
-                id = putFormData[el['matches']['key']]
-              }
-              if (el['matches']['value'] === id) {
-                if (el['value']) {
-                  putFormData[el['value']] = putFormData[el['key']]
-                  delete putFormData[el['key']];
+          // include id in url
+          if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
+            url = url + this.id;
+          }
+
+          // if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
+          //   this.removeKeyValueFromPatchData(putFormData);
+          // }
+
+          if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
+            this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
+              if (el['matches']) {
+                let id;
+                if (typeof putFormData[el['matches']['key']] === 'object') {
+                  id = putFormData[el['matches']['key']]['id']
                 } else {
-                  delete putFormData[el['key']];
+                  id = putFormData[el['matches']['key']]
                 }
-              }
-            } else {
-              putFormData[el['value']] = putFormData[el['key']]
-              delete putFormData[el['key']];
-            }
-          })
-
-          // If you need to use patch API for update, pass this in meta.
-          if (this.wizardData['meta']['usePatchForEdit']) {
-            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
-              }
-            }, (error) => {
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
-          } else {
-            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
-              }
-            }, (error) => {
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
-          }
-        } else {
-          if (this.wizardData['meta']['usePatchForEdit']) {
-            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
-              }
-            }, (error) => {
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
-          } else {
-            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
-              }
-            }, (error) => {
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
-          }
-        }
-      } else {
-        let postFormData = data;
-        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
-          this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
-            if (el['matches']) {
-              let id;
-              if (typeof postFormData[el['matches']['key']] === 'object') {
-                id = postFormData[el['matches']['key']]['id']
+                if (el['matches']['value'] === id) {
+                  if (el['value']) {
+                    putFormData[el['value']] = putFormData[el['key']]
+                    delete putFormData[el['key']];
+                  } else {
+                    delete putFormData[el['key']];
+                  }
+                }
               } else {
-                id = postFormData[el['matches']['key']]
+                putFormData[el['value']] = putFormData[el['key']]
+                delete putFormData[el['key']];
               }
-              if (el['matches']['value'] === postFormData[el['matches']['key']]) {
-                if (el['value']) {
+            })
+
+            // If you need to use patch API for update, pass this in meta.
+            if (this.wizardData['meta']['usePatchForEdit']) {
+              this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
+                if (result) {
+                  this.utilService.setToast(`${this.wizardTitle} updated successfully`, 'success');
+                  setTimeout(() => {
+                    this.ngOnDestroy();
+                    this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                      window.location.reload();
+                    });
+                  }, 5000);
+                }
+              }, (error) => {
+                this.isFormSubmitted = false;
+                this.utilService.setToast(`${this.wizardTitle} could not be updated`, 'error');
+              });
+            } else {
+              this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
+                if (result) {
+                  this.utilService.setToast(`${this.wizardTitle} updated successfully`, 'success');
+                  setTimeout(() => {
+                    this.ngOnDestroy();
+                    this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                      window.location.reload();
+                    });
+                  }, 5000);
+                }
+              }, (error) => {
+                this.isFormSubmitted = false;
+                this.utilService.setToast(`${this.wizardTitle} could not be updated`, 'error');
+              });
+            }
+          } else {
+            let postFormData = data;
+            if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
+              this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
+                if (el['matches']) {
+                  let id;
+                  if (typeof postFormData[el['matches']['key']] === 'object') {
+                    id = postFormData[el['matches']['key']]['id']
+                  } else {
+                    id = postFormData[el['matches']['key']]
+                  }
+                  if (el['matches']['value'] === postFormData[el['matches']['key']]) {
+                    if (el['value']) {
+                      postFormData[el['value']] = postFormData[el['key']]
+                      delete postFormData[el['key']];
+                    } else {
+                      delete postFormData[el['key']];
+                    }
+                  }
+                } else {
                   postFormData[el['value']] = postFormData[el['key']]
                   delete postFormData[el['key']];
-                } else {
-                  delete postFormData[el['key']];
                 }
-              }
+              })
+              this.service.postBaseURL(url, postFormData).subscribe(result => {
+                if (result) {
+                  this.utilService.setToast(`${this.wizardTitle} updated successfully`, 'success');
+                  setTimeout(() => {
+                    this.ngOnDestroy();
+                    this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                      window.location.reload();
+                    });
+                  }, 5000);
+                }
+              }, (error) => {
+                this.isFormSubmitted = false;
+                this.utilService.setToast(`${this.wizardTitle} could not be updated`, 'error');
+              });
             } else {
-              postFormData[el['value']] = postFormData[el['key']]
-              delete postFormData[el['key']];
+              this.service.postBaseURL(url, postFormData).subscribe(result => {
+                if (result) {
+                  this.utilService.setToast(`${this.wizardTitle} updated successfully`, 'success');
+                  setTimeout(() => {
+                    this.ngOnDestroy();
+                    this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                      window.location.reload();
+                    });
+                  }, 5000);
+                }
+              }, (error) => {
+                this.isFormSubmitted = false;
+                this.utilService.setToast(`${this.wizardTitle} could not be updated`, 'error');
+              });
             }
-          })
-          this.service.postBaseURL(url, postFormData).subscribe(result => {
-            if (result) {
-              this.utilService.setToast(`${this.wizardTitle} created successfully`,'success');
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
-                });
-              }, 5000);
-            }
-          }, (error) => {
-            this.isFormSubmitted = false;
-            this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
-          });
+          }
         } else {
-          this.service.postBaseURL(url, postFormData).subscribe(result => {
-            if (result) {
-              this.utilService.setToast(`${this.wizardTitle} created successfully`,'success');
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
-                });
-              }, 5000);
-            }
-          }, (error) => {
-            this.isFormSubmitted = false;
-            this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
-          });
+          let postFormData = data;
+          if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
+            this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
+              if (el['matches']) {
+                let id;
+                if (typeof postFormData[el['matches']['key']] === 'object') {
+                  id = postFormData[el['matches']['key']]['id']
+                } else {
+                  id = postFormData[el['matches']['key']]
+                }
+                if (el['matches']['value'] === postFormData[el['matches']['key']]) {
+                  if (el['value']) {
+                    postFormData[el['value']] = postFormData[el['key']]
+                    delete postFormData[el['key']];
+                  } else {
+                    delete postFormData[el['key']];
+                  }
+                }
+              } else {
+                postFormData[el['value']] = postFormData[el['key']]
+                delete postFormData[el['key']];
+              }
+            })
+            this.service.postBaseURL(url, postFormData).subscribe(result => {
+              if (result) {
+                this.utilService.setToast(`${this.wizardTitle} created successfully`, 'success');
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              this.isFormSubmitted = false;
+              this.utilService.setToast(`${this.wizardTitle} could not be created`, 'error');
+            });
+          } else {
+            this.service.postBaseURL(url, postFormData).subscribe(result => {
+              if (result) {
+                this.utilService.setToast(`${this.wizardTitle} created successfully`, 'success');
+                setTimeout(() => {
+                  this.ngOnDestroy();
+                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
+                    window.location.reload();
+                  });
+                }, 5000);
+              }
+            }, (error) => {
+              this.isFormSubmitted = false;
+              this.utilService.setToast(`${this.wizardTitle} could not be created`, 'error');
+            });
+          }
         }
       }
     }
@@ -463,6 +504,14 @@ export class WizardComponent implements OnInit, OnDestroy {
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
     event.preventDefault();
+  }
+
+  checkForValidation() {
+    let isValid = true;
+    this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
+    isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields);
+    this.cdr.detectChanges();
+    return isValid;
   }
 
   ngOnDestroy() {

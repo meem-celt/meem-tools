@@ -1,19 +1,24 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback">
-    <label [attr.for]="fields.key" class="ts6 text-uppercase d-flex justify-content-between" *ngIf="fields.showLabel">
+    <label [attr.for]="fields.key" class="ts6 text-uppercase d-flex justify-content-between" *ngIf="fields.showLabel"  [id]="fields.key+'label'">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <div clickOutside (clickOutside)="show = false">
         <div class="input-group add-on input-field" (click)="show = !show;">
-            <input [type]="fields.type" [placeholder]="fields.placeHolder" class="form-control cursor" [value]="getValue()" readonly="readonly" appFieldFocus>
+            <input [type]="fields.type" [placeholder]="fields.placeHolder" class="form-control cursor" (blur)="checkForUserInput()"
+                [ngClass]="{'error':form.get(fields.key).errors?.customError }" [value]="getValue()" readonly="readonly"
+                appFieldFocus>
             <div class="input-group-btn">
-                <button class="btn btn-default h-100">
+                <button class="btn btn-default h-100"
+                    [ngClass]="{'error-button':form.get(fields.key).errors?.customError }">
                     <span [ngClass]="show? 'icon-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
                 </button>
             </div>
         </div>
         <div class="col-12 dropdown-content" *ngIf="show">
-            <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">{{opt.name}}</div>
+            <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)"
+                [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">{{opt.name}}</div>
         </div>
     </div>
+    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

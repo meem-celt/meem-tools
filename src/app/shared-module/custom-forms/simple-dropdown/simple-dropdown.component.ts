@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-simple-dropdown',
@@ -10,9 +11,9 @@ export class SimpleDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   operatorValue;
-  options = [{'name': 'IS'},{'name': 'IS NOT'}];
+  options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   show = false;
-  constructor() { }
+  constructor(private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData['hasCustomOptions']) {
@@ -21,7 +22,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
         this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
       }
     }
-    if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
+    if (this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');
     }
   }
@@ -36,9 +37,9 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
-  setValue(opt){
+  setValue(opt) {
     if (!this.fields.metaData['hasCustomOptions']) {
-      if(opt.name === 'IS NOT') {
+      if (opt.name === 'IS NOT') {
         opt.name = "IS_NOT";
       }
       this.form.controls[this.fields.key].setValue(opt.name);
@@ -55,4 +56,8 @@ export class SimpleDropdownComponent implements AfterViewInit {
     return false;
   }
 
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
+  }
 }

@@ -57,7 +57,7 @@
                 </div>
             </div>
         </div>
-        <div class="footer row m-0 p-4 border-top ">
+        <!--<div class="footer row m-0 p-4 border-top ">
             <button type="button" [disabled]="activeTabIndex===0" (click)="handleTabChanged(-1)" class="btn wizard-btn prev-btn"
                 [style.visibility]="activeTabIndex > 0 ? 'visible' : 'hidden'">
                 <span class="mr-1 icon2-chevron-left ic-10 btn-icon"></span>
@@ -69,6 +69,23 @@
                 <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
             <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
+                *ngIf="activeTabIndex===(wizardTabs.length - 1)">
+                <span *ngIf="!id">Create {{ wizardTitle }}</span>
+                <span *ngIf="id">Edit {{ wizardTitle }}</span>
+            </button>
+        </div>-->
+
+        <div class="footer row m-0 p-4 border-top ">
+            <button type="button" [hidden]="activeTabIndex===0" (click)="handleTabChanged(-1)" class="btn wizard-btn prev-btn">
+                <span class="mr-1 icon2-chevron-left ic-10 btn-icon" [style.visibility]="activeTabIndex > 0 ? 'visible' : 'hidden'"></span>
+                Previous
+            </button>
+            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto"
+                *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
+                Next
+                <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
+            </button>
+            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
                 <span *ngIf="!id">Create {{ wizardTitle }}</span>
                 <span *ngIf="id">Edit {{ wizardTitle }}</span>

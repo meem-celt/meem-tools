@@ -12,6 +12,8 @@ export class TargetingComponent implements OnInit {
   @Input() tabMeta;
 
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public currentForm = new EventEmitter<any>();
+  @Output() public currentFormFields = new EventEmitter<any>();
   server: string;
   data: any;
   isTargeting = false;
@@ -19,27 +21,26 @@ export class TargetingComponent implements OnInit {
   preset: string;
 
   constructor() { }
-  
+
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('wizard'));
-    if (this.data && this.data.hasOwnProperty('server') && this.data['server']) {
-      if(this.data['server']['name'] === 'Fixed') {
-         this.isTargeting = false;
-         this.valueUpdated.emit(true);
+    if (this.data && this.data.hasOwnProperty('server')) {
+      if (this.data['server']['name'] === 'Fixed') {
+        this.isTargeting = false;
+        this.valueUpdated.emit(true);
       } else {
         this.isTargeting = true;
         this.server = this.data['server']['name'];
-     }
-    } else if (this.targetingType === 'ad') {
-      this.isTargeting = true;
-      this.server = 'Invidi';
+      }
     }
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.submit && changes.submit.currentValue !== undefined) {
-      if(!this.isTargeting) {
+    if (changes && changes.submit && changes.submit.currentValue !== undefined) {
+      if (!this.isTargeting) {
         this.valueUpdated.emit(true);
+        //this.currentForm.emit(this.form);
+        // this.currentFormFields.emit(this.fields);
       }
     }
     if (changes && changes.tabMeta && changes.tabMeta.currentValue) {
@@ -47,9 +48,13 @@ export class TargetingComponent implements OnInit {
       if (this.tabMeta.hasOwnProperty('targetingType') && this.tabMeta['targetingType']) {
         this.targetingType = undefined;
         this.preset = this.tabMeta['targetingType'];
+        //this.currentForm.emit(this.form);
+        //this.currentFormFields.emit(this.fields);
       }
       if (this.tabMeta.hasOwnProperty('dataPickUpKey') && this.tabMeta['dataPickUpKey']) {
         this.dataPickUpKey = this.tabMeta['dataPickUpKey'];
+        //this.currentForm.emit(this.form);
+       // this.currentFormFields.emit(this.fields);
       }
     }
   }
@@ -60,7 +65,7 @@ export class TargetingComponent implements OnInit {
     sessionStorage.setItem("wizard", JSON.stringify(data));
     setTimeout(() => {
       this.valueUpdated.emit(true);
-    },500);
+    }, 500);
   }
 
   saveProcessedData(event) {

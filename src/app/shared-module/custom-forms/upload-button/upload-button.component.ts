@@ -26,5 +26,4 @@ export class UploadButtonComponent implements OnInit {
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false 
     });
   }
-
 }

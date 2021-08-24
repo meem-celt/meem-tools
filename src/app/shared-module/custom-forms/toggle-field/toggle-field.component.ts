@@ -63,4 +63,5 @@ export class ToggleFieldComponent implements AfterViewInit {
   get sliderProperty() {
     return  (this.width - 25).toString().concat('px');
   }
+
 }

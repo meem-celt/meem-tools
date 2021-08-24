@@ -5,18 +5,18 @@
     <div class="flex-grow-1 content">
         <div style="overflow-x: hidden;" class="h-100" [ngSwitch]="controlType">
             <app-basic-details *ngSwitchCase="'basicDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
-            [index]="index" [control]="'basicDetailsComponentDSTVDigital'"></app-basic-details>
+            [index]="index" [control]="'basicDetailsComponentDSTVDigital'" (currentForm)="getForm($event)" (currentFormFields)="getFormFields($event)"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
-            [index]="index" [control] = "'rateDetailsComponentDSTVDigital'"></app-rate-details> 
+            [index]="index" [control] = "'rateDetailsComponentDSTVDigital'" (currentForm)="getForm($event)" (currentFormFields)="getFormFields($event)"></app-rate-details> 
             <app-basic-details *ngSwitchCase="'basicDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
-                [index]="index"></app-basic-details>
+                [index]="index" (currentForm)="getForm($event)" (currentFormFields)="getFormFields($event)"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
-                [index]="index"></app-rate-details>
+                [index]="index" (currentForm)="getForm($event)" (currentFormFields)="getFormFields($event)"></app-rate-details>
             <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData"
-                [preset]="preset" [isReset]="isReset" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index">
+                [preset]="preset" [isReset]="isReset" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index" (currentForm)="getForm($event)" (currentFormFields)="getFormFields($event)">
             </app-targeting>
             <app-line-item-documents *ngSwitchCase="'lineItemDocumentsComponent'" (formValid)="setValidation($event)"
-                [id]="id" [index]="index"></app-line-item-documents>    
+                [id]="id" [index]="index"( currentForm)="getForm($event)" (currentFormFields)="getFormFields($event)"></app-line-item-documents>    
         </div>
     </div>
     <div class="footer row m-0">
@@ -24,7 +24,7 @@
             <span class="mr-1 icon2-chevron-left ic-10"></span>
             Previous
         </button>
-        <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto" [disabled]="!formValid" >
+        <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto">
             Next
             <span class="ml-1 icon2-chevron-right ic-10"  [ngClass]="!formValid ? 'op5 cursor-disabled' : 'op1'"></span>
         </button>

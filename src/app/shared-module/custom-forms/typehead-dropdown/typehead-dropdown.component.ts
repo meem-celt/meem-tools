@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -28,7 +29,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   constructor(private service: ApiService,
     private route: Router,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
   }
 
   ngAfterViewInit() {
@@ -40,6 +41,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
+
+      console.log(this.fields);
     }
 
     this.setInitialValueDynamically();
@@ -93,7 +96,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
         if (this.fields.metaData[urlToMatch]['id']) {
           url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
-        } 
+        }
         this.service.getBaseURL(url).subscribe(data => {
           if (data && data.results && data.results[0] && data.results[0]) {
             if (data.results[0].hasOwnProperty('id')) {
@@ -290,7 +293,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
       && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
         this.form.controls[this.fields.key].value === "")) {
-          this.setValue(this.fields.metaData['initialDefaultValue'], true);
+      this.setValue(this.fields.metaData['initialDefaultValue'], true);
     }
   }
 
@@ -547,6 +550,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
+    this.checkForUserInput();
   }
 
   @HostListener('scroll') scroll() {
@@ -594,5 +598,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     } else {
       return false;
     }
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }
