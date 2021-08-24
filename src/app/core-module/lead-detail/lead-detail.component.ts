@@ -55,6 +55,12 @@ export class LeadDetailComponent implements OnInit {
   isConfigDisabled = false;
   errorMessage;
 
+  leadApprovalToggle: boolean;
+  paneKey: string;
+  leadClickName:string;
+  leadClickId:string;
+  summaryPaneTab;
+
   dataSubscription: any;
   Utility = Utility;
 
@@ -120,6 +126,16 @@ export class LeadDetailComponent implements OnInit {
         this.goalClickId = result['id'].toString();
       }
     });
+
+    this.dataShare.getApprovalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+           this.leadApprovalToggle = result['isOpened'];
+           this.leadClickId = result['id'];
+           this.leadClickName = result['name'];
+           this.summaryPaneTab = result['tab'];
+      }
+    });
+
     this.page = DatatableConfig.LEAD_DETAILS;
   }
 

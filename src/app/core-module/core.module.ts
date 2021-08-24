@@ -96,7 +96,7 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     TooltipModule.forRoot(),
     SnackbarModule,
     RouterModule,
-    CommonPaneModule
+    CommonPaneModule,
   ],
   exports: [
     LeadGoalPaneComponent,
@@ -107,7 +107,7 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
-    ApprovalTabComponent
+    ApprovalTabComponent,
   ],
   providers: [
     SnackbarService
