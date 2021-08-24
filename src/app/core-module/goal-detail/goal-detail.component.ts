@@ -47,6 +47,7 @@ export class GoalDetailComponent implements OnInit {
   contextualPageName: string;
 
   dataSubscription: any;
+  Utility = Utility;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
     private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,

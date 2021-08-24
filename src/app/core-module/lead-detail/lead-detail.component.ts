@@ -56,6 +56,7 @@ export class LeadDetailComponent implements OnInit {
   errorMessage;
 
   dataSubscription: any;
+  Utility = Utility;
 
   @ViewChild('leadOptions') leadOptions: ElementRef;
   constructor(private route: ActivatedRoute,

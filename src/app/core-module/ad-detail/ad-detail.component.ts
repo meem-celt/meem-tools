@@ -40,6 +40,7 @@ export class AdDetailComponent implements OnInit {
   contextualPageName: string;
 
   dataSubscription: any;
+  Utility = Utility;
 
   constructor(
     private service: ApiService,
