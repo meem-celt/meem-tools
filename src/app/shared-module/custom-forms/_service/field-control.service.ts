@@ -259,6 +259,38 @@ export class FieldControlService {
     return formFields;
   }
 
+  getRequestParams(params,formControls,fieldKey,submissionData) {
+    let data = [];
+    let obj;
+    if (formControls[fieldKey].value) {
+      formControls[fieldKey].value.map(el => { data.push((el.id).toString()); });
+      if (data.length > 0) {
+        Object.keys(params[fieldKey]['paramKeys']).forEach((key) => {
+          obj = {};
+          if (params[fieldKey]['paramKeys'][key]['key_alias'] === "") {
+            obj[fieldKey] = data;
+          } else {
+            obj[params[fieldKey]['paramKeys'][key]['key_alias']] = data;
+          }
+          if (params[fieldKey]['query_parameter']) {
+            submissionData[fieldKey] = data;
+          }
+          if (submissionData.hasOwnProperty(key)) {
+            let data = JSON.parse(submissionData[key]);
+            let object = {
+              ...data,
+              ...obj
+            };
+            submissionData[key] = JSON.stringify(object);
+          } else {
+            submissionData[key] = JSON.stringify(obj);
+          }
+        });
+      }
+    }
+    return submissionData;
+  }
+
   getValidValue(value) {
     let data = {};
     Object.keys(value).forEach(key => {
