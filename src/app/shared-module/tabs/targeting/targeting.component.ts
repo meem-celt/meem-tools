@@ -520,6 +520,18 @@ export class TargetingComponent {
     }
   }
 
+  isContentTreeTargeting(formFields) {
+    if (formFields) {
+      let found = false;
+      formFields.forEach(field => {
+        if (field.key === 'contentTree') {
+          return found = true;
+        }
+      })
+      return found;
+    }
+  }
+
   isTrackerAndUrl(formFields) {
     if (formFields) {
       let found = false;

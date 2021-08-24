@@ -54,22 +54,6 @@
                         </li>
                     </ul>
                   </div>
-                <!-- <div class="dropdown rounded d-flex align-items-center justify-content-center"
-                    *ngIf="presetShowDropDown" (clickOutside) = "showPresetDropDown = false">
-                    <div class="d-flex justify-content-between align-items-center cursor h-100 w-100 p-2 rounded preset-dropdown"
-                        (click)="showPresetDropDown = !showPresetDropDown">
-                        <div class="d-flex mr-2 sbh-14 pb-color text-nowrap">{{ tabName }}</div>
-                        <div [ngClass]="showPresetDropDown? 'icon2-dropdown-up': 'icon2-dropdown'" class="ic-8 pb-color"></div>
-                    </div>
-                    <div class="dropdown-content" *ngIf="showPresetDropDown">
-                        <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor"
-                            *ngFor="let presetType of activePresetType"
-                            (click)="showPresetDropDown = !showPresetDropDown;onTabSelect(presetType.form__name, presetType.displayName ? presetType.displayName : presetType.name);"
-                            [ngClass]="isTabActive(presetType.form__name) ? 'active-item': ''">
-                            <span class="text-nowrap">{{ presetType.displayName ? presetType.displayName : presetType.name }}</span>
-                        </div>
-                    </div>
-                </div> -->
                 <div class="t-10 l-color pt-1" [ngClass]="insideWizard ? 'pt-3' : 'pt-1'">
                     {{ getActiveTab()['description'] }}
                 </div>
@@ -91,7 +75,10 @@
                             </app-form-array>
                         </div>
                     </div>
-                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields)">
+                    <div class="" *ngIf="!isFormArray && isContentTreeTargeting(formFields)">
+                        <app-content-tree-wrapper [form]="form"></app-content-tree-wrapper>
+                    </div>
+                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isContentTreeTargeting(formFields)">
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
                             (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
                     </div>

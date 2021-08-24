@@ -1,0 +1,33 @@
+<div class="tab-wrapper d-flex justify-content-start" @bottom-half >
+    <a *ngFor="let d of data" class="nav-link loadingAnim nav-link-hover-dark"
+        [ngClass]="[active == d.name ? 'active': '']"
+        id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
+        aria-selected="true" (click)="loadTab(d)">
+        {{ d.displayName }}
+    </a> 
+</div>
+
+<span [ngSwitch]="activeControlType">
+    <div class="col-12" *ngSwitchCase="'contentTree'">
+        <div class="row mt-4">
+            <div class="col-6 offset-6 p-0 d-flex justify-content-end">
+                <button class="btn link-btn t-12">Clear All</button>
+            </div>
+        </div>
+        <div class="row m-0 search-row">
+            <div class="input-group">
+                <div class="input-group-prepend h-100">
+                    <button [ngClass]="setPrependColor ? 'bg-white' : ''" class="btn btn-default" style="margin-left: 2px;">
+                        <i class="icon ic-12 icon2-search"></i>
+                    </button>
+                </div>
+                <input type="hidden" />
+                <input (focus)="setPrependColor = true" (blur)="setPrependColor = false" (keyup)="searchContentTargeting($event)" class="form-control pl-0 t-10 sg-color h-100" type="text"
+                    placeholder="Start typing to search" />
+            </div>
+        </div>
+        <div class="row t-12 tree-wrapper">
+            <app-content-tree [form]="form"></app-content-tree>
+        </div>
+    </div>
+</span>
