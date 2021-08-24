@@ -61,7 +61,11 @@
 </footer>
 </div>
 <div *ngIf="is_no_approval_required">
-  <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Approvals required for this
+  <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No approvals required for this
     {{ 'lead' | clientNameConvention | async }}
+  </div>
+</div>
+<div *ngIf="approvalData && initialLoad && approvalTable.length === 0">
+  <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No approval groups configured
   </div>
 </div>
