@@ -20,7 +20,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Input() isActionItemPane;
   @Input() name;
   @Input() parentEntityId;
-  @Input() isConfigDisabled:Boolean;
+  @Input() isConfigDisabled: Boolean;
   @Input() errorMessage;
   title: string = "";
   subTitle;
@@ -579,7 +579,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
-    isValid = this.fieldCS.checkForValidation(this.form, this.fields);
+    isValid = this.fieldCS.checkForValidation(this.form, this.fields, []);
     this.cdr.detectChanges();
     return isValid;
   }
