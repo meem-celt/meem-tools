@@ -112,6 +112,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     } else {
       console.error("daterange time picker error", event);
       this.checkForUserInput();
+      this.cdr.detectChanges();
     }
   }
 
