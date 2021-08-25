@@ -4,9 +4,6 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    margin: 12px 0;
-    background-color: $dashboard-widget-bg;
-    border-radius: 6px;
     .options-row {
         height: 50px;
         border-bottom: 1px solid $dashboard-row-border;
@@ -36,13 +33,10 @@
     .t-20 {
         font-size: 20px !important;
     }
-    .t-9 {
-        font-size: 9px !important;
-    }
     .oval {
         height: 8px;
         width: 8px;
-        margin-top: 0.75px;
+        margin-top: 1.75px;
         display: inline-block;
         border-radius: 50%;
     }

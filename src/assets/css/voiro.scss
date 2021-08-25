@@ -374,3 +374,12 @@ input[type=number]::-webkit-outer-spin-button {
   left: 0px;
   filter: alpha(opacity=50);
 }
+
+.hover-state:hover {
+  background-color: rgba(34, 140, 255, 0.1);
+}
+
+.note {
+  color: $olivetone-color;
+  background-color: rgb(255,215,64,0.3);
+}

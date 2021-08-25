@@ -21,6 +21,7 @@ export class WizardSummaryPaneComponent {
   @Input() id: number;
   @Input() wizardTitle: string;
   @Input() createAnother:boolean
+  @Input() isConfigDisabled:boolean;
 
   @Output() public lineItemCreated = new EventEmitter<{}>();
 

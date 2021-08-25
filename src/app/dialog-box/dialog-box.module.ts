@@ -2,9 +2,6 @@ import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DialogComponent } from './dialog/dialog.component';
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal'
-import { DialogBoxService } from './service/dialog.service';
-
-
 
 @NgModule({
   declarations: [DialogComponent],
@@ -16,15 +13,14 @@ import { DialogBoxService } from './service/dialog.service';
     DialogComponent
   ],
   providers: [
-    BsModalRef,
-    DialogBoxService,
+    BsModalRef
   ],
 })
 export class DialogBoxModule {
   static forRoot(): ModuleWithProviders<DialogBoxModule> {
     return {
       ngModule: DialogBoxModule,
-      providers: [DialogBoxService]
+      providers: []
     };
   }
 }

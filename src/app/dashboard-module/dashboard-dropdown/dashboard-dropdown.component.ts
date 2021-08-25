@@ -11,7 +11,8 @@ export class DashboardDropdownComponent implements OnInit {
   @Input() public dashboardLarge: boolean = false;
   @Input() public defaultOption = {'label': ''};
   @Output() public optionChanged = new EventEmitter<{}>();
-  @Input() public disabled:boolean = false;
+  @Input() public disabled: boolean = false;
+  @Input() public count: number;
   
   public isExpanded: boolean = false;
 

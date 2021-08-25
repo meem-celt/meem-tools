@@ -678,4 +678,28 @@ export class ApiService {
   postRestPassword(data) {
     return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
   }
+
+  getListPieWidgetData(url): Observable<any> {
+    return this.http.get<any>(this.config.baseUrl + url, { headers: this.headers });
+  }
+
+  getSalesPersonId(userId: string) {
+    return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
+  }
+  
+  getDashboard(name: string) {
+    return this.http.get(this.config.dashboard + '?name=' + name, { headers: this.headers });
+  }
+  
+  getLeadApprovalStatus(id,fields) {
+    return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
+  }
+
+  revokeLeadApprovals(id) {
+    return this.http.post<any>(this.config.lead + id + '/revoke_all_approvals/', {}, { headers: new HttpHeaders() });
+  }
+  
+  getListPieWidgetDataNext(url: string) {
+    return this.http.get(url, { headers: this.headers });
+  }
 }

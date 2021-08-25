@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { LineItemMetaData } from 'src/app/_models/lineItem';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-lead-li-pane',
@@ -19,12 +20,13 @@ export class LeadLIPaneComponent implements OnChanges {
   lineItemMetadata: any;
   lineItemCount: number;
   currencyFormat: string;
-  
+  editConfig: {};
 
   constructor(
     private dataShare: DataShareService,
     private router: Router,
     private service: ApiService,
+    private utilService: UtilsService,
     private preference: PrefrencesService
   ) {
     this.dataShare.getToggleAddState().subscribe(result => {
@@ -65,5 +67,10 @@ export class LeadLIPaneComponent implements OnChanges {
 
   closeNav() {
     this.dataShare.toggleLineItemPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
+  }
+
+  openEditPaneTrigger() {
+    this.closeNav();
+    this.utilService.setCreateEditForm(this.id, '/core/lineItemDetail', 'editLinearLineItem');
   }
 }
