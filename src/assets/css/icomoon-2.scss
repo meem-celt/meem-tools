@@ -35,10 +35,10 @@
   content: "\e876";
 }
 .icon2-chevrondoubleright:before {
-  content: "\e875";
+  content: "\e878";
 }
 .icon2-chevrondoubleleft:before {
-  content: "\e874";
+  content: "\e879";
 }
 .icon2-unlock:before {
   content: "\e873";
@@ -122,7 +122,7 @@
   content: "\e82e";
 }
 .icon2-dropdown:before {
-  content: "\e822";
+  content: "\e890";
 }
 .icon2-line-item:before {
   content: "\e843";
@@ -326,4 +326,12 @@
 }
 .icon2-add:before {
   content: "\e800";
+}
+.icon2-drilldown1:before {
+  content: "\e875";
+  color: #838baa;
+}
+.icon2-image:before {
+  content: "\e874";
+  color: #8990ad;
 }
