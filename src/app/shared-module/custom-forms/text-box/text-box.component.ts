@@ -58,6 +58,9 @@ export class TextBoxComponent implements AfterViewInit {
       switch (this.fields.metaData.type) {
         case 'number':
           this.form.controls[this.fields.key].setValue(Number(event.target.value));
+          if (this.form.controls[this.fields.key] && this.fields.metaData.hasOwnProperty('wizardKey')) {
+            this.setParamsToSwitchFields(event.target.value, this.fields.metaData, this.fields.key);
+          }
           break;
       }
     } else {
@@ -181,4 +184,24 @@ export class TextBoxComponent implements AfterViewInit {
        }
     }
   } 
+  
+  setParamsToSwitchFields(val, metaData, fieldKey) {
+    if (metaData.hasOwnProperty('wizardKey')) {
+      let displayData = JSON.parse(sessionStorage.getItem('wizard'));
+      let key = displayData.leadType.name.toLowerCase() + '_' + this.fields.key;
+      let data = { key: key, value: val, defaultKey: this.fields.key };
+      let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+      if (val > 0) {
+        wizard[metaData.wizardKey] = data;
+        wizard[fieldKey] = parseInt(val);
+        let keys = { 'keys': metaData.lookupKeys }
+        wizard['wizard_params'] = keys
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
+      } else {
+        delete wizard[metaData.wizardKey];
+        delete wizard[fieldKey];
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
+      }
+    }
+  }
 }

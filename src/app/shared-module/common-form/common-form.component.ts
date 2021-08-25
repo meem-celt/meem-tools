@@ -134,6 +134,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
+      if (fields.hasOwnProperty('meta') && (fields.meta.hasOwnProperty('populateKey'))) {
+        this.fields = this.fieldCS.switchFormFieldValues(this.fields,fields.meta.populateKey);
+      }
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
     });
